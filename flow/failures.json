@@ -855,7 +855,7 @@
       "rule": "纯函数才能缓存；带副作用的调用点要先证明「两次调用之间输入不变」，否则缓存是静默改语义",
       "witness": "translate/mir.py",
       "status": "fixed",
-      "commit": "47779dfa",
+      "commit": "e3c50353",
       "since": "2026-11-28"
     }
   ]
