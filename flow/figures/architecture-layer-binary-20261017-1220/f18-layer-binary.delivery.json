@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "96de686c-0436-4a79-92c6-7d134a0e1474",
+  "receiptId": "2eb31509-6253-4db0-be83-44b357d8bb91",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_tvitecbz\\candidate.json",
-  "output": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_tvitecbz\\out.html",
+  "input": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_aijp80fe\\candidate.json",
+  "output": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_aijp80fe\\out.html",
   "specification": {
-    "sha256": "fbf3d9a4e8bf007ce8a72fe036fd4c9033cc96570b92167b4de738704b659432",
+    "sha256": "55dade471e5812428e1893b99fae9db6c1e135183c386c8dc85e6f7dfa6751a2",
     "bytes": 3711
   },
   "artifact": {
-    "sha256": "1b469bf7d6078bcbf4a9fabf05a6b5c6718ecca338317fd6b7b0d0c2797e06c7",
+    "sha256": "32163932bfb8dd576b9d5cf0d4045af9adf55c2d4b23b2fc86d2f08b5be2b679",
     "bytes": 839028
   }
 }
