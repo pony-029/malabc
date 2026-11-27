@@ -548,9 +548,11 @@ def main(argv=None):
             _at = (_x.get("at") or [{}])[0]
             print("  [%.2f] %-6s %s"
                   % (_x["score"], _x.get("why") or "-", _x["src"]))
-            print("         @%s:%s（via %s）"
+            print("         @%s:%s（via %s%s）"
                   % (_at.get("file", "?"), _at.get("line", "?"),
-                     _x.get("via", "")))
+                     _x.get("via", ""),
+                     ("；命中 " + "、".join(_x.get("hits") or []))
+                     if _x.get("hits") else ""))
         return 0
 
     if ns.cmd == "advise":
@@ -785,11 +787,13 @@ def _rank_unmapped(items, text, k=5, idf=None):
         if why in cats:
             s += UNMAPPED_CAT_BONUS
         s += UNMAPPED_FREQ_W * math.log(1.0 + (it.get("n") or 0))
-        scored.append((s, i, it, why in cats))
+        # R1283：不只给分，还要说得出"凭什么" —— 按 IDF 从高到低取前 3 个共享词。
+        _top = sorted(shared, key=lambda t: (-idf.get(t, 0.0), t))[:3]
+        scored.append((s, i, it, why in cats, _top))
 
     scored.sort(key=lambda x: (-x[0], x[1]))            # 同分按语料顺序
     out, seen_shape = [], set()
-    for s, _i, it, by_why in scored:
+    for s, _i, it, by_why, _top in scored:
         if len(out) >= k:
             break
         sh = _shape(it["src"])
@@ -799,7 +803,8 @@ def _rank_unmapped(items, text, k=5, idf=None):
         out.append({"score": round(s, 2), "src": it["src"],
                     "why": it.get("why", ""), "n": it.get("n", 0),
                     "at": it.get("at", []),
-                    "via": "why" if by_why else "tok"})
+                    "via": "why" if by_why else "tok",
+                    "hits": _top})
     return out
 
 
@@ -953,7 +958,19 @@ def _selftest():
         print("  [selftest] _match_words 两侧不成立：%r"
               % (_match_words(u"字段 对齐", _e10),))
 
-    n_total = 10 if real else 9
+    # ⑪ hits：说出命中词，且**区分性强的词排在前面**
+    _r11 = _rank_unmapped([
+        _mk("if (zzz_rare > 0)", "cond", 5),
+        _mk("if (nargin < 2)", "cond", 900)],
+        "zzz_rare if", 2)
+    if _r11 and _r11[0]["hits"] and _r11[0]["hits"][0] == "zzz_rare":
+        pass
+    else:
+        bad += 1
+        print("  [selftest] hits 没按 IDF 排序：%r"
+              % ([x.get("hits") for x in _r11],))
+
+    n_total = 11 if real else 10
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, n_total - bad))
     return 0 if bad == 0 else 1
 
