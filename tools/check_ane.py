@@ -183,7 +183,9 @@ def audit():
     try:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import brain_llm as _bl
-        _dec = _bl.escalate("zzz_ane5_probe_不存在")
+        # ⚠ 探针只用 ASCII 乱码（R1316）：原来带「不存在」，而知识库里
+        # 「只存在于」共享 bigram `存在` ⇒ 命中 ≥ 阈值 ⇒ S1 假 ⇒ 探针"没触发"**假红**。
+        _dec = _bl.escalate("zzz_ane5_probe_qwerty")
         if _dec["need"]:
             _n = len(_bl._render_ane5(_dec).encode("utf-8"))
             ok5 = ok5 and _n <= 200

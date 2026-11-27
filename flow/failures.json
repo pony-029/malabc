@@ -868,6 +868,17 @@
       "status": "open",
       "commit": "",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F080",
+      "title": "探针里带自然语言词，会随知识库长大而假红",
+      "symptom": "AN2 与 brain_llm 的自证都把「无先例」样本写成「zzz_..._不存在」，新增 F079（含「只存在于」）后命中 1.67≥1.2，S1 判假，两处同时红",
+      "root_cause": "「无先例」探针用中文词冒充噪声；知识库一长大，bigram 就会撞上真实条目",
+      "rule": "无先例探针只用 ASCII 乱码（zzz_qwerty），不掺任何自然语言词；否则判据会随知识增长而反噬",
+      "witness": "tools/brain_llm.py",
+      "status": "fixed",
+      "commit": "",
+      "since": "2026-11-28"
     }
   ]
 }

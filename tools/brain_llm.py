@@ -507,7 +507,10 @@ def _selftest():
     """
     bad = good = 0
     _hit = "给报告加一个统计列"          # 知识库里有先例（S1 应为假）
-    _miss = "zzz_qwerty_不存在的词组"     # 无先例（S1 应为真）
+    # ⚠ 样本必须**真的无意义**（R1316）：原来写的是 `..._不存在的词组`，
+    # 其中「不存在」与 F079 的「只存在于」共享 bigram `存在` ⇒ 命中 1.67 ≥ 1.2，
+    # S1 假了。**含义词会随知识库长大而撞车**，所以这里只用 ASCII 乱码。
+    _miss = "zzz_qwerty_vasquez"     # 无先例（S1 应为真）
     _clean_entries = [{"id": "X1", "title": "t", "rule": "r",
                        "witness": "tools/brain.py", "status": "fixed"}]
 

@@ -243,6 +243,15 @@ def case_unmapped_zh():
     assert all(r.get("at") for r in rows), "召回结果没有位置（无法核对）"
 
 
+def case_probe_no_words():
+    """F080：无先例探针必须只用 ASCII 乱码（掺中文会撞上知识库的 bigram）。"""
+    import brain_llm as L
+
+    d = L.escalate("zzz_ane5_probe_qwerty")
+    assert d["signals"]["S1_no_precedent"], "S1 没触发：探针被知识库命中了"
+    assert d["need"], "探针没有触发升级"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -264,6 +273,7 @@ CASES = (
     ("C18", "F012 未映射保留被调名", case_unmapped_keeps_callee),
     ("C19", "F006 IR 归因判据仍成立", case_ir_attribution_gate),
     ("C20", "F064 中文查询能召回同类语句", case_unmapped_zh),
+    ("C21", "F080 无先例探针不含自然语言词", case_probe_no_words),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -289,6 +299,7 @@ BEFORE = {
     "C18": "TODO(call) 的报错文案与真因脱钩（垃圾桶文案）",
     "C19": "字段名 unresolved 撞上 IR 归因登记制（补登记会让门说谎）",
     "C20": "中文查询召回恒为 0（语料是 ASCII 代码，词面法跨语言失效）",
+    "C21": "探针写「..._不存在」，新增一条含「只存在于」的经验后 S1 假 ⇒ 两处同时红",
 }
 
 
