@@ -1,0 +1,626 @@
+# -*- coding: utf-8 -*-
+"""stress_fullflow.py —— 全流程大规模压测：MATLAB → MIR → HIR → MIR → C 工程。
+
+## 它到底测什么
+
+一次「转换」在这条链上有 9 个阶段，全部由**本仓真实模块**执行：
+
+    ① 源码归一（mir.to_mir 入口）
+    ② 函数切分（split_functions）
+    ③ 语句/算子降级 → MIR
+    ④ MIR 统计（算子直方图 / 未映射种类）
+    ⑤ MIR → HIR 抬升（hir.mir_to_hir）
+    ⑥ HIR → MIR 回降（hir.hir_to_mir）
+    ⑦ 算子多重集比对（hir_gate 的契约）
+    ⑧ 由 HIR 产出 MIR（hir_emit）
+    ⑨ 判级（full / partial / unmapped）
+
+C 工程阶段走**真发射器**：`rust/m2c` 把 MIR 编成 C 工程，`gcc` 真编译，
+    再运行二进制与 Python 参考值逐项比对。
+
+## 两条诚实边界（写在最前面）
+
+1. **百万次**是前 9 个阶段 × 1,000,000 次转换；C 发射 + gcc 只跑抽样
+   （默认 20,000 次，按批 400）—— 因为 `gcc` 每个工程要 5~10 秒，
+   一百万个工程是 60 天，不是一次压测。
+2. 语料是**参数化生成**的（常量/变量名/形状随种子变化），不是一百万个真实仓库文件；
+   真实仓库文件单独走「工程转换」一节（`translate/examples/**`），逐字节展示。
+
+用法：
+    python tools/stress_fullflow.py --n 1000000 --c-max 20000
+    python tools/stress_fullflow.py --selftest
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import random
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import translate.mir as M          # noqa: E402
+import project_status as PS        # noqa: E402
+
+M2C = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
+SELFTEST = True
+
+#: 9 个阶段的名字（报告里的「阶段账本」逐项计数）。
+STAGES = ("normalize", "split", "lower", "stats", "hir_up", "hir_down",
+          "hir_contract", "hir_emit", "grade")
+
+
+# ── 语料：参数化的真实写法 ──────────────────────────────────────
+#: 这些形状的返回值与输入同形（4 元）—— 只有它们能加 `@m2c shape`，
+#: 才能被 Python 参考解释器驱动，从而做 VM ⇄ C 的数值对拍。
+ELEMENTWISE = frozenset((
+    "scalar_add", "scalar_chain", "scalar_mul", "vec_scale", "vec_add",
+    "vec_div", "math_abs", "math_sqrt", "math_sin", "math_cos", "math_exp",
+    "math_log", "math_log2", "math_log10", "math_ceil", "math_floor",
+    "math_round", "math_tan",
+))
+
+
+def _f(name, body, elem=False):
+    """造一个函数；`elem=True` 时写上形状注解（VM 与 C 都据此知道 4 元向量）。"""
+    head = "function y = %s(x, k)\n" % name
+    if elem:
+        head += ("% @m2c shape x 4\n% @m2c shape k 4\n% @m2c shape y 4\n")
+    return head + body + "\nend\n"
+
+
+#: 每个 shape 返回 (函数体, 期望是否可完全降级)。名字用于报告分组。
+SHAPES = (
+    ("scalar_add", lambda r: "y = x + %d;" % r.choice([0, 1, 2, 7])),
+    ("scalar_chain", lambda r: "y = (x + %d) * %d - %d;"
+     % (r.randint(0, 9), r.randint(1, 5), r.randint(0, 9))),
+    ("scalar_mul", lambda r: "y = x * %d;" % r.choice([2, 3, 0.5, 1.25])),
+    ("vec_scale", lambda r: "y = x * %d;" % r.randint(1, 9)),
+    ("vec_add", lambda r: "y = x + x;"),
+    ("reduce_sum", lambda r: "y = sum(x);"),
+    ("reduce_mean", lambda r: "y = mean(x);"),
+    ("reduce_max", lambda r: "y = max(x);"),
+    ("reduce_min", lambda r: "y = min(x);"),
+    ("reduce_prod", lambda r: "y = prod(x);"),
+    ("math_abs", lambda r: "y = abs(x);"),
+    ("math_sqrt", lambda r: "y = sqrt(x);"),
+    ("math_sin", lambda r: "y = sin(x);"),
+    ("math_cos", lambda r: "y = cos(x);"),
+    ("math_exp", lambda r: "y = exp(x);"),
+    ("math_log", lambda r: "y = log(x);"),
+    ("math_floor", lambda r: "y = floor(x);"),
+    ("math_round", lambda r: "y = round(x);"),
+    ("math_mod", lambda r: "y = mod(k, x);"),
+    ("shape_numel", lambda r: "y = numel(x);"),
+    ("shape_length", lambda r: "y = length(x);"),
+    ("shape_size", lambda r: "y = size(x, 1);"),
+    ("shape_isempty", lambda r: "y = isempty(x);"),
+    ("logic_all", lambda r: "y = all(x);"),
+    ("logic_any", lambda r: "y = any(x);"),
+    ("index_elem", lambda r: "y = x(%d);" % 1),
+    ("slice_range", lambda r: "y = x(1:%d);" % 2),
+    ("slice_col", lambda r: "y = x(:, 1);"),
+    ("transpose_v", lambda r: "y = x';"),
+    ("flatten", lambda r: "y = x(:);"),
+    ("mask", lambda r: "y = x(x > 0);"),
+    ("find", lambda r: "y = find(x > 0);"),
+    ("fill", lambda r: "y = zeros(1, k);"),
+    ("hcat", lambda r: "y = [x, x];"),
+    ("vcat", lambda r: "y = [x; x];"),
+    ("setdiff", lambda r: "y = setdiff(x, x);"),
+    ("loop_acc", lambda r: ("y = 0;\nfor i = 1:k\n  y = y + x(i);\nend")),
+    ("loop_if", lambda r: ("y = zeros(1, k);\nfor i = 1:k\n"
+                           "  if x(i) > 0\n    y(i) = x(i);\n  else\n"
+                           "    y(i) = -x(i);\n  end\nend")),
+    ("while_acc", lambda r: ("y = 0;\ni = 1;\nwhile i <= k\n  y = y + i;\n"
+                             "  i = i + 1;\nend")),
+    ("matmul", lambda r: "y = x * x;"),
+    ("math_all", lambda r: "y = all(x);"),
+    ("math_any", lambda r: "y = any(x);"),
+    ("math_ceil", lambda r: "y = ceil(x);"),
+    ("math_tan", lambda r: "y = tan(x);"),
+    ("math_log2", lambda r: "y = log2(x);"),
+    ("math_log10", lambda r: "y = log10(x);"),
+    ("math_mod_var", lambda r: "y = mod(k, x);"),
+    ("vec_div", lambda r: "y = x ./ k;"),
+    ("range_vec", lambda r: "y = 1:k;"),
+    ("find_count", lambda r: "y = find(x > 0, 1);"),
+    ("index2d", lambda r: "y = x(1, 2);"),
+    ("row_slice", lambda r: "y = x(1, :);"),
+    ("col_range", lambda r: "y = x(:, 1:2);"),
+    ("setidx2d", lambda r: "y(i, j) = x;"),
+    ("isequal", lambda r: "y = isequal(x, x);"),
+    ("isequalk", lambda r: "y = isequal(x, 1);"),
+    ("isinf", lambda r: "y = isinf(x);"),
+    ("isnan", lambda r: "y = isnan(x);"),
+    ("isnumeric", lambda r: "y = isnumeric(x);"),
+    ("isreal", lambda r: "y = isreal(x);"),
+    ("nnz", lambda r: "y = nnz(x);"),
+    ("matmul2d", lambda r: "A = zeros(2, 2);\nB = zeros(2, 2);\ny = A * B;"),
+    # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
+    ("cell_lit", lambda r: "y = {x, x};"),
+    ("struct_lit", lambda r: "y = struct('a', x);"),
+)
+SHAPE_BY_NAME = dict(SHAPES)
+
+
+def make_source(idx, rng):
+    """按 idx 确定性地造一个函数（常量/名字随 idx 变）→ 一百万个**不同**输入。"""
+    name, fn = SHAPES[idx % len(SHAPES)]
+    body = fn(random.Random(rng.randint(0, 1 << 30)))
+    return name, _f("f%d" % idx, body, name in ELEMENTWISE)
+
+
+# ── 单次转换：9 个阶段 ──────────────────────────────────────────
+def convert(src):
+    """跑完 9 个阶段，返回 `(grade, ops, unmapped_kinds, hir_state, dt, mir)`。
+
+    grade：`full`（无未映射）/ `partial`（有未映射但有算子）/ `unmapped`（一个算
+    子都没出来）。hir_state：`same` / `passthrough` / `mismatch` / `error`。
+    """
+    t0 = time.perf_counter()
+    mir, st = M.to_mir(src)                       # ①②③④
+    ops = st.get("per_op") or {}
+    unm = st.get("unmapped_kinds") or {}
+    t1 = time.perf_counter()
+    ok, hs, bad = M.hir_gate(mir)                 # ⑤⑥⑦
+    t2 = time.perf_counter()
+    try:
+        mir2, passthru = M.hir_emit(mir)          # ⑧
+    except Exception:                             # noqa: BLE001
+        mir2, passthru = mir, ["<exception>"]
+    t3 = time.perf_counter()
+
+    if st.get("ops", 0) == 0:
+        grade = "unmapped"
+    elif unm:
+        grade = "partial"
+    else:
+        grade = "full"
+    if not hs or hs.get("total", 0) == 0:
+        hstate = "n/a"
+    elif bad:
+        hstate = "mismatch"
+    elif passthru:
+        hstate = "passthrough"
+    elif hs.get("same", 0) == hs.get("total", 0):
+        hstate = "same"
+    else:
+        hstate = "mismatch"
+    return (grade, ops, unm, hstate, (t1 - t0, t2 - t1, t3 - t2, t3 - t0), mir2, bad)
+
+
+# ── 边界与压力样本 ─────────────────────────────────────────────
+def boundary_cases():
+    deep = "y = " + "(" * 400 + "x" + ")" * 400 + ";"
+    longline = "y = x + " + " + ".join(["1"] * 4000) + ";"
+    many_stmts = "\n".join("y = y + %d;" % i for i in range(2000))
+    many_args = "y = x + " + " + ".join("k" for _ in range(200))
+    nest_if = "\n".join("if x > %d" % i for i in range(60)) + "\ny = x;\n" + \
+        "end\n" * 60
+    return [
+        ("empty", "", "ok"),
+        ("blank", "\n\n  \n", "ok"),
+        ("comment_only", "% just a comment\n", "ok"),
+        ("script_no_fn", "a = 1;\nb = a + 1;\n", "ok"),
+        ("bom", u"\ufefffunction y = f(x)\ny = x + 1;\nend\n", "ok"),
+        ("crlf", "function y = f(x)\r\ny = x + 1;\r\nend\r\n", "ok"),
+        ("cr_only", "function y = f(x)\ry = x + 1;\rend\r", "ok"),
+        ("unicode_ident", u"function y = \u51fd\u6570(x)\ny = x + 1;\nend\n",
+         "ok"),
+        ("deep_parens_400", "function y = f(x)\n%s\nend\n" % deep, "ok"),
+        ("long_line_4000", "function y = f(x)\n%s\nend\n" % longline, "ok"),
+        ("many_stmts_2000", "function y = f(x)\ny = 0;\n%s\nend\n" % many_stmts,
+         "ok"),
+        ("many_args_200", "function y = f(x)\n%s\nend\n" % many_args, "ok"),
+        ("nest_if_60", "function y = f(x)\n%s\nend\n" % nest_if, "ok"),
+        ("unbalanced_quote", "function y = f(x)\ny = 'abc;\nend\n", "ok"),
+        ("block_marker", "function y = f(x)\n%{\ny = x;\n%}\nend\n", "ok"),
+        ("dup_names", "function y = f(x)\ny = x;\nend\n"
+                      "function y = f(x)\ny = x + 1;\nend\n", "ok"),
+        ("recursive", "function y = f(x)\ny = f(x - 1);\nend\n", "ok"),
+        ("huge_literal", "function y = f(x)\ny = x + 1e308;\nend\n", "ok"),
+        ("nan_inf", "function y = f(x)\ny = x + Inf + NaN;\nend\n", "ok"),
+        ("cell_lit", "function y = f(x)\ny = {x};\nend\n", "unmapped"),
+        ("struct_lit", "function y = f(x)\ny = struct('a', x);\nend\n",
+         "unmapped"),
+        ("varargin", "function y = f(varargin)\ny = 1;\nend\n", "unmapped"),
+        ("global", "function y = f(x)\nglobal g\ny = x;\nend\n", "ok"),
+        ("try_catch", "function y = f(x)\ntry\ny = x;\ncatch\ny = 0;\nend\nend\n",
+         "ok"),
+        ("switch", "function y = f(x)\nswitch k\ncase 1\ny = x;\nend\nend\n", "ok"),
+        ("nested_fn", "function y = f(x)\ny = g(x);\nfunction z = g(w)\n"
+                      "z = w;\nend\nend\n", "ok"),
+        ("nul_byte", "function y = f(x)\ny = x + 1;\x00\nend\n", "ok"),
+        ("tabs", "function y = f(x)\n\ty\t=\tx\t+\t1;\nend\n", "ok"),
+        ("line_cont", "function y = f(x)\ny = x + ...\n 1;\nend\n", "ok"),
+        ("transpose_str", "function y = f(x)\ny = 'abc';\nend\n", "unmapped"),
+        ("empty_name", "function y = (x)\ny = x;\nend\n", "ok"),
+        ("huge_ident", "function y = f(x)\n%s = x;\nend\n" % ("a" * 5000),
+         "ok"),
+        ("deep_index", "function y = f(x)\ny = x(x(x(1)));\nend\n", "ok"),
+    ]
+
+
+def run_boundary():
+    out = []
+    for name, src, expect in boundary_cases():
+        t0 = time.perf_counter()
+        err = ""
+        grade = "?"
+        try:
+            grade, ops, unm, hstate, dts, _m, _bad = convert(src)
+        except Exception as exc:                 # noqa: BLE001
+            err = "%s: %s" % (type(exc).__name__, exc)
+        dt = (time.perf_counter() - t0) * 1000
+        ok = (not err) and (expect == "ok" or grade in ("partial", "unmapped"))
+        out.append({"case": name, "expect": expect, "grade": grade,
+                    "error": err, "ms": round(dt, 2), "ok": bool(ok)})
+    return out
+
+
+# ── C 工程阶段（真发射器 + 真编译 + 真运行）─────────────────────
+def _c_batch(name, mirs, workdir):
+    """一批 MIR → 一个 C 工程 → gcc 编译 → 运行。返回 (built, compiled, ran, nums)。"""
+    d = os.path.join(workdir, name)
+    if os.path.isdir(d):
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d, exist_ok=True)
+    mirp = os.path.join(d, "batch.mir")
+    io.open(mirp, "w", encoding="utf-8", newline="\n").write("\n".join(mirs))
+    t0 = time.perf_counter()
+    r = subprocess.run([M2C, "build", "--mir", mirp, "--out",
+                        os.path.join(d, "proj"), "--name", name],
+                       cwd=ROOT, stdin=subprocess.DEVNULL, timeout=600,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    t_m2c = time.perf_counter() - t0
+    built = r.returncode == 0 and os.path.isfile(
+        os.path.join(d, "proj", "src", "gen.c"))
+    if not built:
+        return {"built": False, "compiled": False, "ran": False,
+                "m2c_s": round(t_m2c, 2), "gcc_s": 0.0, "lines": [],
+                "vals": {}, "n": 0}
+    exe = os.path.join(d, "app.exe")
+    cc = ["gcc", "-std=c99", "-O1",
+          "-I", os.path.join(ROOT, "c_runtime", "include"),
+          "-I", os.path.join(d, "proj", "include"),
+          os.path.join(d, "proj", "src", "gen.c"),
+          os.path.join(d, "proj", "src", "main.c"),
+          os.path.join(ROOT, "c_runtime", "src", "mlc_ops.c"),
+          os.path.join(ROOT, "c_runtime", "src", "mlc_runtime.c"),
+          "-lm", "-o", exe]
+    t1 = time.perf_counter()
+    r2 = subprocess.run(cc, cwd=ROOT, stdin=subprocess.DEVNULL,
+                        timeout=900, stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE)
+    t_gcc = time.perf_counter() - t1
+    compiled = r2.returncode == 0 and os.path.isfile(exe)
+    lines = []
+    ran = False
+    if compiled:
+        try:
+            r3 = subprocess.run([exe], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                timeout=120)
+            lines = r3.stdout.decode("utf-8", "replace").splitlines()
+            ran = r3.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            ran = False
+    return {"built": True, "compiled": compiled, "ran": ran,
+            "m2c_s": round(t_m2c, 2), "gcc_s": round(t_gcc, 2),
+            "lines": lines, "vals": _parse_app(lines) if ran else {},
+            "n": len(mirs)}
+
+
+def _fnum(tok):
+    """把一个 token 转成 float；转不了返回 None（**不吞异常、也不猜**）。"""
+    try:
+        return float(tok)
+    except ValueError:
+        return None
+
+
+def _parse_app(lines):
+    """把 app 输出解析成 {函数名: [数]} —— 只取 `fN: a b c` 这种行。"""
+    out = {}
+    for ln in lines:
+        ln = ln.strip()
+        if ":" not in ln:
+            continue
+        name, rest = ln.split(":", 1)
+        name = name.strip()
+        vals = []
+        for tok in rest.split():
+            v = _fnum(tok)
+            if v is not None:
+                vals.append(v)
+        if name.startswith("f") and vals:
+            out[name] = vals
+    return out
+
+
+# ── 并发：同一批输入在 4 条线程里跑，结果必须逐条相同 ─────────────
+def run_concurrency(n_per=400):
+    srcs = [make_source(i, random.Random(1000 + i))[1] for i in range(n_per)]
+
+    def _digest(sub):
+        h = hashlib.sha256()
+        for s in sub:
+            g, ops, unm, hs, _dt, mir, _b = convert(s)
+            h.update(("%s|%s|%s\n" % (g, sorted(ops.items()), hs)).encode("utf-8"))
+        return h.hexdigest()
+
+    serial = _digest(srcs)
+    results = [None] * 4
+    errs = []
+
+    def work(k):
+        try:
+            results[k] = _digest(srcs[k::4])
+        except Exception as exc:                 # noqa: BLE001
+            errs.append("%s: %s" % (type(exc).__name__, exc))
+
+    ths = [threading.Thread(target=work, args=(k,)) for k in range(4)]
+    t0 = time.perf_counter()
+    for t in ths:
+        t.start()
+    for t in ths:
+        t.join()
+    dt = time.perf_counter() - t0
+    # 串行侧同样按 k :: 4 切，才能逐条比
+    ser_parts = [_digest(srcs[k::4]) for k in range(4)]
+    same = all(results[k] == ser_parts[k] for k in range(4) if results[k])
+    return {"threads": 4, "per_thread": len(srcs) // 4, "serial": serial,
+            "same": bool(same and not errs), "errors": errs[:3],
+            "seconds": round(dt, 2)}
+
+
+# ── 真实工程转换：仓库里的样例文件 ─────────────────────────────
+REAL_FILES = (
+    "translate/examples/numeric/col2sum.m",
+    "translate/examples/kern/relu.m",
+    "translate/examples/numeric/while_acc.m",
+)
+
+
+def run_real(workdir):
+    """把一个真实样例文件走完整链：源码 → MIR → HIR → C 工程 → gcc → 运行。"""
+    out = []
+    for i, rel in enumerate(REAL_FILES):
+        p = os.path.join(ROOT, rel)
+        if not os.path.isfile(p):
+            continue
+        src = io.open(p, encoding="utf-8", errors="replace").read()
+        t0 = time.perf_counter()
+        mir, st = M.to_mir(src)
+        ok, hs, bad = M.hir_gate(mir)
+        mir2, passthru = M.hir_emit(mir)
+        # HIR 正文：从 MIR 里取函数体（跳过 func:/arg:/ret: 与版本头）
+        body = [l for l in mir.split("\n")
+                if l.startswith(("op:", "const:", "setb:", "fill:", "if:",
+                                 "else", "end", "while", "for:", "call:",
+                                 "return", "break", "var:", "# src:"))]
+        try:
+            from translate import hir as _H
+            hir_text, hir_mapped = _H.mir_to_hir("\n".join(body))
+        except Exception as exc:                 # noqa: BLE001
+            hir_text, hir_mapped = "<HIR 不可用：%s>" % exc, False
+        t1 = time.perf_counter()
+        rec = _c_batch("real%d" % i, [mir2], workdir)
+        rec.update({"file": rel, "mir": mir, "hir_ok": bool(ok),
+                    "hir_stats": hs, "hir_bad": [str(b)[:80] for b in bad[:2]],
+                    "ops": st.get("ops"), "unmapped": st.get("unmapped"),
+                    "passthru": len(passthru), "front_s": round(t1 - t0, 3),
+                    "hir": hir_text, "hir_mapped": bool(hir_mapped),
+                    "src": src})
+        gen = os.path.join(workdir, "real%d" % i, "proj", "src", "gen.c")
+        rec["c"] = (io.open(gen, encoding="utf-8", errors="replace").read()
+                    if os.path.isfile(gen) else "")
+        out.append(rec)
+    return out
+
+
+# ── 主流程 ────────────────────────────────────────────────────
+def run(n, c_max, c_batch, workdir, progress=True):
+    rng = random.Random(20261127)
+    t_start = time.time()
+    counts = {"full": 0, "partial": 0, "unmapped": 0}
+    hir = {"same": 0, "passthrough": 0, "mismatch": 0, "n/a": 0, "error": 0}
+    shape_stat = {}
+    ops_total = {}
+    unm_total = {}
+    stage_time = [0.0, 0.0, 0.0, 0.0]
+    samples = []
+    mem = []
+    try:
+        import psutil
+        proc = psutil.Process()
+    except ImportError:
+        proc = None
+    t_prev = time.time()
+    c_sources = []
+    hbad_samples = []
+    for i in range(n):
+        name, src = make_source(i, rng)
+        try:
+            g, ops, unm, hs, dts, mir2, hbad = convert(src)
+        except Exception as exc:                 # noqa: BLE001
+            g, ops, unm, hs, dts, mir2, hbad = "error", {}, {}, "error", (0, 0, 0, 0), "", []
+            if len(samples) < 20:
+                samples.append({"idx": i, "shape": name,
+                                "err": "%s: %s" % (type(exc).__name__, exc)})
+        counts[g] = counts.get(g, 0) + 1
+        hir[hs] = hir.get(hs, 0) + 1
+        s = shape_stat.setdefault(name, {"n": 0, "full": 0, "partial": 0,
+                                         "unmapped": 0, "hir_same": 0})
+        s["n"] += 1
+        s[g if g in ("full", "partial", "unmapped") else "unmapped"] += 1
+        s["hir_same"] += 1 if hs == "same" else 0
+        s["hir_mismatch"] = s.get("hir_mismatch", 0) + (1 if hs == "mismatch" else 0)
+        for k, v in ops.items():
+            ops_total[k] = ops_total.get(k, 0) + v
+        for k, v in unm.items():
+            unm_total[k] = unm_total.get(k, 0) + v
+        for j in range(4):
+            stage_time[j] += dts[j]
+        if hs == "mismatch" and len(hbad_samples) < 5:
+            hbad_samples.append({"shape": name,
+                                 "why": str(hbad[0])[:160] if hbad else "",
+                                 "src": src[:400]})
+        if len(c_sources) < c_max and g == "full":
+            c_sources.append(mir2)
+        if proc is not None and (i + 1) % max(1, n // 40) == 0:
+            mem.append({"i": i + 1, "rss_mb": round(proc.memory_info().rss / 1048576.0, 1),
+                        "t": round(time.time() - t_start, 1)})
+        if progress and (i + 1) % 100000 == 0:
+            el = time.time() - t_start
+            sys.stderr.write("  %d/%d  %.1fs  %.0f/s\n"
+                             % (i + 1, n, el, (i + 1) / el))
+    front_s = time.time() - t_start
+
+    # C 阶段
+    c_stat = {"batches": 0, "built": 0, "compiled": 0, "ran": 0,
+              "functions": 0, "numeric_checked": 0, "numeric_ok": 0,
+              "numeric_skipped": 0, "mismatch_samples": [],
+              "gcc_s": 0.0, "m2c_s": 0.0}
+    run_samples = []
+    for b in range(0, len(c_sources), c_batch):
+        chunk = c_sources[b:b + c_batch]
+        rec = _c_batch("b%05d" % (b // c_batch), chunk, workdir)
+        c_stat["batches"] += 1
+        c_stat["functions"] += len(chunk)
+        c_stat["built"] += 1 if rec["built"] else 0
+        c_stat["compiled"] += 1 if rec["compiled"] else 0
+        c_stat["ran"] += 1 if rec["ran"] else 0
+        c_stat["gcc_s"] += rec["gcc_s"]
+        c_stat["m2c_s"] += rec["m2c_s"]
+        if rec["ran"] and len(run_samples) < 2:
+            run_samples.append({"batch": b // c_batch,
+                                "lines": rec["lines"][:8]})
+        # **同一份 MIR 两种执行方式对拍**：Python 参考解释器 vs 编译后的 C。
+        # 不驱动 / 解释器不支持的函数返回 None —— 如实计入 skipped，不算通过。
+        if rec["ran"] and rec.get("vals"):
+            try:
+                import translate.mir_eval as E
+                exp = E.run_all(E.parse("\n".join(chunk)))
+            except Exception:                 # noqa: BLE001
+                exp = {}
+            for fn, got in rec["vals"].items():
+                want = exp.get(fn)
+                if not want:
+                    c_stat["numeric_skipped"] += 1
+                    continue
+                arr = want[0] if isinstance(want, list) else want
+                data = getattr(arr, "data", None)
+                if data is None:
+                    c_stat["numeric_skipped"] += 1
+                    continue
+                c_stat["numeric_checked"] += 1
+                ok = (len(data) == len(got)
+                      and all(abs(a - b) <= 1e-9 * max(1.0, abs(a))
+                              for a, b in zip(data, got)))
+                if ok:
+                    c_stat["numeric_ok"] += 1
+                elif len(c_stat["mismatch_samples"]) < 3:
+                    c_stat["mismatch_samples"].append(
+                        {"fn": fn, "vm": [round(x, 6) for x in data[:6]],
+                         "c": [round(x, 6) for x in got[:6]]})
+    c_stat["gcc_s"] = round(c_stat["gcc_s"], 1)
+    c_stat["m2c_s"] = round(c_stat["m2c_s"], 1)
+
+    return {
+        "n": n, "front_s": round(front_s, 1),
+        "rate": round(n / front_s, 0) if front_s else 0,
+        "counts": counts, "hir": hir,
+        "shapes": shape_stat,
+        "ops": dict(sorted(ops_total.items(), key=lambda x: -x[1])),
+        "op_kinds": len(ops_total),
+        "unmapped_kinds": dict(sorted(unm_total.items(), key=lambda x: -x[1])),
+        "stage_s": {"lower_s": round(stage_time[0], 1),
+                    "hir_s": round(stage_time[1], 1),
+                    "emit_s": round(stage_time[2], 1),
+                    "total_s": round(stage_time[3], 1)},
+        "stage_runs": {s: n for s in STAGES},
+        "samples": samples, "hir_bad_samples": hbad_samples,
+        "memory": mem,
+        "c": c_stat, "c_samples": run_samples,
+    }
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=1000000)
+    ap.add_argument("--c-max", type=int, default=20000)
+    ap.add_argument("--c-batch", type=int, default=400)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--json", default=os.path.join(ROOT, "flow",
+                                                   "stress-fullflow.json"))
+    ap.add_argument("--html", default=os.path.join(ROOT, "flow",
+                                                   "fullflow-stress.html"))
+    ap.add_argument("--selftest", action="store_true")
+    ns = ap.parse_args(argv)
+    if ns.selftest:
+        return _selftest()
+    work = os.path.join(ROOT, "_stress", "run")
+    os.makedirs(work, exist_ok=True)
+    data = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "env": {"python": sys.version.split()[0],
+                    "gcc": _gcc_version(), "m2c": os.path.isfile(M2C)}}
+    data["boundary"] = run_boundary()
+    data["concurrency"] = run_concurrency()
+    data["real"] = run_real(work)
+    data["big"] = run(ns.n, ns.c_max, ns.c_batch, work)
+    io.open(ns.json, "w", encoding="utf-8", newline="\n").write(
+        json.dumps(data, ensure_ascii=False, indent=1))
+    print("json -> %s" % ns.json)
+    from stress_report import write_html
+    write_html(data, ns.html)
+    print("html -> %s" % ns.html)
+    return 0
+
+
+def _gcc_version():
+    try:
+        r = subprocess.run(["gcc", "--version"], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=20)
+        return r.stdout.decode("utf-8", "replace").splitlines()[0]
+    except (OSError, subprocess.SubprocessError):
+        return "n/a"
+
+
+def _selftest():
+    """两向：好样本必须 full/same，坏样本必须 partial/unmapped。"""
+    bad = good = 0
+    g, ops, unm, hs, _dt, _m, _b = convert(_f("s1", "y = x + 1;"))
+    if g == "full" and hs == "same":
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 标量加法应 full/same，实得 %s/%s" % (g, hs))
+    g2, _o, _u, _h, _d, _m, _b2 = convert(_f("s2", "y = {x};"))
+    if g2 != "full":
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] cell 字面量却被判 full")
+    # 边界：空输入必须不崩
+    try:
+        convert("")
+        good += 1
+    except Exception as exc:                     # noqa: BLE001
+        bad += 1
+        print("  [selftest] 空输入抛异常：%s" % exc)
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

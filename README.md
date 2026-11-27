@@ -1298,6 +1298,8 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
   39.1% of occurrences) — **34-40 ms first call (load + IDF), ~0 ms after**;
   `M2C_UNMAPPED_FULL=1` falls back to full. CLI: `python tools/brain.py similar "字符串拼接"`.
 
+- `tools/stress_fullflow.py` — **full-flow stress harness**: runs the real chain (MATLAB -> MIR -> HIR -> MIR -> C project) at scale, grades every conversion (`full` / `partial` / `unmapped`), checks the HIR contract (`hir_gate`), then hands a sample to the real Rust emitter + `gcc` and runs the binaries; `--selftest` proves both directions
+- `tools/stress_report.py` — turns that run into one **self-contained HTML report** (inline SVG, no JS, no external links): stage ledger, operator coverage, HIR contract, boundary matrix, concurrency/memory and a byte-for-byte real-file walkthrough
 - `tools/brain_db.py` — **problem-record vector store**: hashed feature vectors (md5-bucketed, 256-dim, L2-normalized, cosine search) — offline, deterministic, explainable; swapping in a real embedder only replaces `embed()` (store records `model/dim` and refuses mixed indexes). CLI: `build` / `add` / `query` / `stats`
 - `tools/check_mir_split.py` — **parse/split criteria library** (MS1–MS5): missing-`end` splitting, nested-block boundaries, `version` header, ledger closure, block termination
 - `tools/unmapped_stats.py` — **lowering-rate stats**: per file `1 - unmapped/(unmapped+ops)`, with `avg_rate`, count over 90% and a per-file ranking; the three-link ① is binary (real code always has corners), this gives a **readable distribution**

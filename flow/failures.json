@@ -769,6 +769,28 @@
       "status": "fixed",
       "commit": "9da9377",
       "since": "2026-11-27"
+    },
+    {
+      "id": "F071",
+      "title": "长表达式链打穿前端递归栈",
+      "symptom": "y = x + 1 + 1 + ...（4000 项）直接抛 RecursionError；压测里它是唯一一个「该转的输入直接崩」的样本",
+      "root_cause": "表达式降级按运算符递归（每项一层调用栈），没有深度上限也没有迭代路径；Python 默认 1000 层",
+      "rule": "长链要先量出深度上限（或用显式栈迭代）；边界样本里必须有一条 10k 项的链，且它要么转出来、要么给出可读的错误",
+      "witness": "tools/stress_fullflow.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-11-27"
+    },
+    {
+      "id": "F072",
+      "title": "HIR 回降对 OP-SETIDX 的表达式实参失配",
+      "symptom": "loop_if 形状里 y(i) = -x(i) 抬成 HIR 再降回时报「无法解析此处：'-x(i), i)'」；压测里占 1.56% 的转换",
+      "root_cause": "OP-SETIDX 的实参是源码文本表达式（如 -x(i)），而 HIR 解析器按「变量/数字」的词法处理它，遇到括号就断",
+      "rule": "抬升前要分类实参：纯名字才折进表达式树，源码表达式必须原样透传（或先规范成 HIR 能解析的原子）",
+      "witness": "tools/stress_fullflow.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-11-27"
     }
   ]
 }

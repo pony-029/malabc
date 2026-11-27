@@ -1,0 +1,1260 @@
+{
+ "ts": "2026-11-27 22:29:02",
+ "env": {
+  "python": "3.10.10",
+  "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
+  "m2c": true
+ },
+ "boundary": [
+  {
+   "case": "empty",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 1.87,
+   "ok": true
+  },
+  {
+   "case": "blank",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.03,
+   "ok": true
+  },
+  {
+   "case": "comment_only",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.01,
+   "ok": true
+  },
+  {
+   "case": "script_no_fn",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.01,
+   "ok": true
+  },
+  {
+   "case": "bom",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.02,
+   "ok": true
+  },
+  {
+   "case": "crlf",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 2.27,
+   "ok": true
+  },
+  {
+   "case": "cr_only",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 0.22,
+   "ok": true
+  },
+  {
+   "case": "unicode_ident",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.02,
+   "ok": true
+  },
+  {
+   "case": "deep_parens_400",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.53,
+   "ok": true
+  },
+  {
+   "case": "long_line_4000",
+   "expect": "ok",
+   "grade": "?",
+   "error": "RecursionError: maximum recursion depth exceeded while calling a Python object",
+   "ms": 1937.3,
+   "ok": false
+  },
+  {
+   "case": "many_stmts_2000",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 1292.2,
+   "ok": true
+  },
+  {
+   "case": "many_args_200",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 23.3,
+   "ok": true
+  },
+  {
+   "case": "nest_if_60",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 2.56,
+   "ok": true
+  },
+  {
+   "case": "unbalanced_quote",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.12,
+   "ok": true
+  },
+  {
+   "case": "block_marker",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.1,
+   "ok": true
+  },
+  {
+   "case": "dup_names",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 0.24,
+   "ok": true
+  },
+  {
+   "case": "recursive",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.16,
+   "ok": true
+  },
+  {
+   "case": "huge_literal",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.11,
+   "ok": true
+  },
+  {
+   "case": "nan_inf",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 0.2,
+   "ok": true
+  },
+  {
+   "case": "cell_lit",
+   "expect": "unmapped",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.1,
+   "ok": true
+  },
+  {
+   "case": "struct_lit",
+   "expect": "unmapped",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.22,
+   "ok": true
+  },
+  {
+   "case": "varargin",
+   "expect": "unmapped",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.09,
+   "ok": true
+  },
+  {
+   "case": "global",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.12,
+   "ok": true
+  },
+  {
+   "case": "try_catch",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.18,
+   "ok": true
+  },
+  {
+   "case": "switch",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.12,
+   "ok": true
+  },
+  {
+   "case": "nested_fn",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.14,
+   "ok": true
+  },
+  {
+   "case": "nul_byte",
+   "expect": "ok",
+   "grade": "partial",
+   "error": "",
+   "ms": 0.19,
+   "ok": true
+  },
+  {
+   "case": "tabs",
+   "expect": "ok",
+   "grade": "full",
+   "error": "",
+   "ms": 0.15,
+   "ok": true
+  },
+  {
+   "case": "line_cont",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.13,
+   "ok": true
+  },
+  {
+   "case": "transpose_str",
+   "expect": "unmapped",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.09,
+   "ok": true
+  },
+  {
+   "case": "empty_name",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.01,
+   "ok": true
+  },
+  {
+   "case": "huge_ident",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 658.38,
+   "ok": true
+  },
+  {
+   "case": "deep_index",
+   "expect": "ok",
+   "grade": "unmapped",
+   "error": "",
+   "ms": 0.16,
+   "ok": true
+  }
+ ],
+ "concurrency": {
+  "threads": 4,
+  "per_thread": 100,
+  "serial": "2a46c87676b767cd660864ff3986c0d94eb44cd44c1ef1d3cfd10b10544da534",
+  "same": true,
+  "errors": [],
+  "seconds": 0.06
+ },
+ "real": [
+  {
+   "built": true,
+   "compiled": true,
+   "ran": true,
+   "m2c_s": 0.02,
+   "gcc_s": 0.71,
+   "lines": [
+    "col2sum: 12"
+   ],
+   "vals": {},
+   "n": 1,
+   "file": "translate/examples/numeric/col2sum.m",
+   "mir": "version 3\n# source_sha256:b7cf4bef575f643212281a5cb05c1e9492cadd89841e2ee3bbdd02c8cc13ff6e\nfunc:col2sum\narg:A:f64:3,2\nret:y:f64:1\n# src:5\nop:OP-FLATTEN:__f1:A\nop:OP-SLICE:__c2:__f1:4:6\nop:OP-SUM:y:__c2\nend\n",
+   "hir_ok": true,
+   "hir_stats": {
+    "total": 1,
+    "mapped": 1,
+    "same": 1
+   },
+   "hir_bad": [],
+   "ops": 3,
+   "unmapped": 0,
+   "passthru": 0,
+   "front_s": 0.005,
+   "hir": "__f1 = shape.flatten(A)@L5\ny = red.sum(idx.slice(__f1, 4, 6))\nraw end",
+   "hir_mapped": true,
+   "src": "function y = col2sum(A)\n% @m2c shape A 3,2\n% @m2c shape y 1\n% 第二列求和：列切片 + 归约（链式临时量）\ny = sum(A(:,2));\nend\n",
+   "c": "/* real0 —— 由 m2c 生成，勿手改 */\n#include \"real0.h\"\n\n/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：col2sum */\n/* @m2c source_sha256:b7cf4bef575f643212281a5cb05c1e9492cadd89841e2ee3bbdd02c8cc13ff6e */\n/* @m2c arg-shape A 3,2 */\n/* @m2c ret-shape y 1 */\nmlc_status m2c_col2sum(mlc_array A, mlc_array *y) {\n    mlc_status st = MLC_OK;\n    (void)st;\n    if (mlc_array_init(y, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }\n    mlc_array __f1 = {0};\n    if (mlc_array_init(&__f1, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return MLC_ERR; }\n    mlc_array __h1 = {0};\n    if (mlc_array_init(&__h1, MLC_F64, 1, (int64_t[]){3}) != MLC_OK) { return MLC_ERR; }\n    /* @m2c src:5 */\n    st = mlc_op_flatten(&A, &__f1);\n    if (st != MLC_OK) { return st; }\n    st = mlc_op_slice(&__f1, 4, 6, &__h1);\n    if (st != MLC_OK) { return st; }\n    st = mlc_op_sum(&__h1, y);\n    if (st != MLC_OK) { return st; }\n    mlc_array_free(&__f1);\n    mlc_array_free(&__h1);\n    return st;\n}\n\n"
+  },
+  {
+   "built": true,
+   "compiled": true,
+   "ran": true,
+   "m2c_s": 0.02,
+   "gcc_s": 0.72,
+   "lines": [
+    "relu: 1 2 3 4 5 6"
+   ],
+   "vals": {},
+   "n": 1,
+   "file": "translate/examples/kern/relu.m",
+   "mir": "version 3\n# source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100\nfunc:relu\narg:x:f64:6\nret:y:f64:6\n# src:6\nset:y:x\n# src:7\nfor:i:1:6\n# src:8\nop:OP-INDEX:__t1:x:i\nif:__t1:lt:0\n# src:9\nconst:m2c_k2:0\nop:OP-SETIDX:y:m2c_k2:i\n# src:10\nend\n# src:11\nend\nend\n",
+   "hir_ok": true,
+   "hir_stats": {
+    "total": 1,
+    "mapped": 1,
+    "same": 1
+   },
+   "hir_bad": [],
+   "ops": 2,
+   "unmapped": 0,
+   "passthru": 0,
+   "front_s": 0.002,
+   "hir": "raw # src:7\nraw for:i:1:6\n__t1 = idx.get(x, i)@L8\nraw if:__t1:lt:0\nraw # src:9\nraw const:m2c_k2:0\ny = mem.setidx(m2c_k2, i)\nraw # src:10\nraw end\nraw # src:11\nraw end\nraw end",
+   "hir_mapped": true,
+   "src": "function y = relu(x)\n\n% @m2c shape x 6\n% @m2c shape y 6\n% 单边整流：负数归零。\ny = x;\nfor i = 1:6\n  if x(i) < 0\n    y(i) = 0;\n  end\nend\nend\n",
+   "c": "/* real1 —— 由 m2c 生成，勿手改 */\n#include \"real1.h\"\n\n/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：relu */\n/* @m2c source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100 */\n/* @m2c arg-shape x 6 */\n/* @m2c ret-shape y 6 */\nmlc_status m2c_relu(mlc_array x, mlc_array *y) {\n    mlc_status st = MLC_OK;\n    (void)st;\n    if (mlc_array_init(y, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return MLC_ERR; }\n    mlc_array __t1 = {0};\n    if (mlc_array_init(&__t1, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }\n    /* @m2c src:9 */\n    mlc_array m2c_k2;\n    if (mlc_array_init(&m2c_k2, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }\n    ((double *)m2c_k2.data)[0] = 0;\n    /* @m2c src:6 */\n    st = mlc_op_copy(&x, y);\n    if (st != MLC_OK) { return st; }\n    /* @m2c src:7 */\n    for (int64_t i = 1; i <= 6; ++i) {\n        /* @m2c src:8 */\n        st = mlc_op_index(&x, i, &__t1);\n        if (st != MLC_OK) { return st; }\n        if (((const double *)__t1.data)[0] < 0) {\n            st = mlc_op_setidx(y, &m2c_k2, i);\n            if (st != MLC_OK) { return st; }\n        }\n    }\n    mlc_array_free(&__t1);\n    mlc_array_free(&m2c_k2);\n    return st;\n}\n\n"
+  },
+  {
+   "built": true,
+   "compiled": true,
+   "ran": true,
+   "m2c_s": 0.03,
+   "gcc_s": 0.7,
+   "lines": [
+    "while_acc: 10"
+   ],
+   "vals": {},
+   "n": 1,
+   "file": "translate/examples/numeric/while_acc.m",
+   "mir": "version 3\n# source_sha256:7ee6f6e023390824d5f6c019e32e31778e8bf105fd3b159e05cc8e245afadbb2\nfunc:while_acc\narg:x:f64:4\nret:y:f64:1\n# src:5\nconst:y:0\n# src:6\nvar:i:i64\nset:i:1\n# src:7\nwhile:i:le:4\n# src:8\nop:OP-INDEX:__t1:x:i\n# src:8\nop:OP-ADD:y:y:__t1\n# src:9\nsetb:i:add:i:1\n# src:10\nend\nend\n",
+   "hir_ok": true,
+   "hir_stats": {
+    "total": 1,
+    "mapped": 1,
+    "same": 1
+   },
+   "hir_bad": [],
+   "ops": 2,
+   "unmapped": 0,
+   "passthru": 0,
+   "front_s": 0.001,
+   "hir": "raw # src:5\nraw const:y:0\nraw # src:6\nraw var:i:i64\nraw # src:7\nraw while:i:le:4\ny = ew.add(y, idx.get@L8(x, i))@L8\nraw # src:9\nraw setb:i:add:i:1\nraw # src:10\nraw end\nraw end",
+   "hir_mapped": true,
+   "src": "function y = while_acc(x)\n% @m2c shape x 4\n% @m2c shape y 1\n% while 累积：迭代解法里最常见的形状\ny = 0;\ni = 1;\nwhile i <= 4\n  y = y + x(i);\n  i = i + 1;\nend\nend\n",
+   "c": "/* real2 —— 由 m2c 生成，勿手改 */\n#include \"real2.h\"\n\n/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：while_acc */\n/* @m2c source_sha256:7ee6f6e023390824d5f6c019e32e31778e8bf105fd3b159e05cc8e245afadbb2 */\n/* @m2c arg-shape x 4 */\n/* @m2c ret-shape y 1 */\nmlc_status m2c_while_acc(mlc_array x, mlc_array *y) {\n    mlc_status st = MLC_OK;\n    (void)st;\n    if (mlc_array_init(y, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }\n    mlc_array __h1 = {0};\n    if (mlc_array_init(&__h1, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }\n    /* @m2c src:5 */\n    ((double *)y->data)[0] = 0;\n    int64_t i = 0;\n    /* @m2c src:6 */\n    i = 1;\n    /* @m2c src:7 */\n    {\n        int64_t __m2c_iter = 0;\n        while (i <= 4) {\n            if (++__m2c_iter > 1000000LL) { return MLC_ERR; }\n            /* @m2c src:8 */\n            st = mlc_op_index(&x, i, &__h1);\n            if (st != MLC_OK) { return st; }\n            /* @m2c src:8 */\n            st = mlc_op_add(y, &__h1, y);\n            if (st != MLC_OK) { return st; }\n            /* @m2c src:9 */\n            i = i + 1;\n        }\n    }\n    mlc_array_free(&__h1);\n    return st;\n}\n\n"
+  }
+ ],
+ "big": {
+  "n": 1000000,
+  "front_s": 159.5,
+  "rate": 6270.0,
+  "counts": {
+   "full": 968750,
+   "partial": 0,
+   "unmapped": 31250
+  },
+  "hir": {
+   "same": 671875,
+   "passthrough": 281250,
+   "mismatch": 15625,
+   "n/a": 31250,
+   "error": 0
+  },
+  "shapes": {
+   "scalar_add": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "scalar_chain": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "scalar_mul": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "vec_scale": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "vec_add": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "reduce_sum": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "reduce_mean": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "reduce_max": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "reduce_min": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "reduce_prod": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_abs": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_sqrt": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_sin": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_cos": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_exp": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_log": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_floor": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_round": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_mod": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "shape_numel": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "shape_length": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "shape_size": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "shape_isempty": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "logic_all": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "logic_any": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "index_elem": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "slice_range": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "slice_col": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "transpose_v": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "flatten": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "mask": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "find": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "fill": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "hcat": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "vcat": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "setdiff": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "loop_acc": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "loop_if": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 15625
+   },
+   "while_acc": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "matmul": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_all": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_any": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_ceil": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_tan": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_log2": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "math_log10": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "math_mod_var": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "vec_div": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "range_vec": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "find_count": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "index2d": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "row_slice": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "col_range": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "setidx2d": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "isequal": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "isequalk": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "isinf": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "isnan": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "isnumeric": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "isreal": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "nnz": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "matmul2d": {
+    "n": 15625,
+    "full": 15625,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 15625,
+    "hir_mismatch": 0
+   },
+   "cell_lit": {
+    "n": 15625,
+    "full": 0,
+    "partial": 0,
+    "unmapped": 15625,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   },
+   "struct_lit": {
+    "n": 15625,
+    "full": 0,
+    "partial": 0,
+    "unmapped": 15625,
+    "hir_same": 0,
+    "hir_mismatch": 0
+   }
+  },
+  "ops": {
+   "OP-ADD": 78125,
+   "OP-MUL": 78125,
+   "OP-INDEX": 62500,
+   "OP-MOD": 31250,
+   "OP-ALL": 31250,
+   "OP-ANY": 31250,
+   "OP-FILLA": 31250,
+   "OP-SETIDX": 31250,
+   "OP-SUB": 15625,
+   "OP-SUM": 15625,
+   "OP-MEAN": 15625,
+   "OP-MAX": 15625,
+   "OP-MIN": 15625,
+   "OP-PROD": 15625,
+   "OP-ABS": 15625,
+   "OP-SQRT": 15625,
+   "OP-SIN": 15625,
+   "OP-COS": 15625,
+   "OP-EXP": 15625,
+   "OP-LOG": 15625,
+   "OP-FLOOR": 15625,
+   "OP-ROUND": 15625,
+   "OP-NUMEL": 15625,
+   "OP-LENGTH": 15625,
+   "OP-SIZE": 15625,
+   "OP-ISEMPTY": 15625,
+   "OP-SLICE": 15625,
+   "OP-COL": 15625,
+   "OP-TRANSPOSE": 15625,
+   "OP-FLATTEN": 15625,
+   "OP-MASK": 15625,
+   "OP-FIND": 15625,
+   "OP-HCAT": 15625,
+   "OP-VCAT": 15625,
+   "OP-SETDIFF": 15625,
+   "OP-CEIL": 15625,
+   "OP-TAN": 15625,
+   "OP-LOG2": 15625,
+   "OP-LOG10": 15625,
+   "OP-DIV": 15625,
+   "OP-RANGE": 15625,
+   "OP-FIND3": 15625,
+   "OP-IDX2": 15625,
+   "OP-ROW": 15625,
+   "OP-COLRANGE": 15625,
+   "OP-SETIDX2": 15625,
+   "OP-ISEQUAL": 15625,
+   "OP-ISEQUALK": 15625,
+   "OP-ISINF": 15625,
+   "OP-ISNAN": 15625,
+   "OP-ISNUMERIC": 15625,
+   "OP-ISREAL": 15625,
+   "OP-NNZ": 15625
+  },
+  "op_kinds": 53,
+  "unmapped_kinds": {
+   "cell": 15625,
+   "strlit": 15625
+  },
+  "stage_s": {
+   "lower_s": 83.3,
+   "hir_s": 32.6,
+   "emit_s": 26.9,
+   "total_s": 142.8
+  },
+  "stage_runs": {
+   "normalize": 1000000,
+   "split": 1000000,
+   "lower": 1000000,
+   "stats": 1000000,
+   "hir_up": 1000000,
+   "hir_down": 1000000,
+   "hir_contract": 1000000,
+   "hir_emit": 1000000,
+   "grade": 1000000
+  },
+  "samples": [],
+  "hir_bad_samples": [
+   {
+    "shape": "loop_if",
+    "why": "('f37', \"回降异常：无法解析此处：'-x(i), i)'\")",
+    "src": "function y = f37(x, k)\ny = zeros(1, k);\nfor i = 1:k\n  if x(i) > 0\n    y(i) = x(i);\n  else\n    y(i) = -x(i);\n  end\nend\nend\n"
+   },
+   {
+    "shape": "loop_if",
+    "why": "('f101', \"回降异常：无法解析此处：'-x(i), i)'\")",
+    "src": "function y = f101(x, k)\ny = zeros(1, k);\nfor i = 1:k\n  if x(i) > 0\n    y(i) = x(i);\n  else\n    y(i) = -x(i);\n  end\nend\nend\n"
+   },
+   {
+    "shape": "loop_if",
+    "why": "('f165', \"回降异常：无法解析此处：'-x(i), i)'\")",
+    "src": "function y = f165(x, k)\ny = zeros(1, k);\nfor i = 1:k\n  if x(i) > 0\n    y(i) = x(i);\n  else\n    y(i) = -x(i);\n  end\nend\nend\n"
+   },
+   {
+    "shape": "loop_if",
+    "why": "('f229', \"回降异常：无法解析此处：'-x(i), i)'\")",
+    "src": "function y = f229(x, k)\ny = zeros(1, k);\nfor i = 1:k\n  if x(i) > 0\n    y(i) = x(i);\n  else\n    y(i) = -x(i);\n  end\nend\nend\n"
+   },
+   {
+    "shape": "loop_if",
+    "why": "('f293', \"回降异常：无法解析此处：'-x(i), i)'\")",
+    "src": "function y = f293(x, k)\ny = zeros(1, k);\nfor i = 1:k\n  if x(i) > 0\n    y(i) = x(i);\n  else\n    y(i) = -x(i);\n  end\nend\nend\n"
+   }
+  ],
+  "memory": [
+   {
+    "i": 25000,
+    "rss_mb": 35.2,
+    "t": 3.9
+   },
+   {
+    "i": 50000,
+    "rss_mb": 35.2,
+    "t": 7.8
+   },
+   {
+    "i": 75000,
+    "rss_mb": 35.2,
+    "t": 11.7
+   },
+   {
+    "i": 100000,
+    "rss_mb": 35.2,
+    "t": 15.5
+   },
+   {
+    "i": 125000,
+    "rss_mb": 35.2,
+    "t": 19.4
+   },
+   {
+    "i": 150000,
+    "rss_mb": 35.3,
+    "t": 23.2
+   },
+   {
+    "i": 175000,
+    "rss_mb": 35.3,
+    "t": 27.1
+   },
+   {
+    "i": 200000,
+    "rss_mb": 35.3,
+    "t": 30.9
+   },
+   {
+    "i": 225000,
+    "rss_mb": 35.3,
+    "t": 34.8
+   },
+   {
+    "i": 250000,
+    "rss_mb": 35.3,
+    "t": 38.7
+   },
+   {
+    "i": 275000,
+    "rss_mb": 35.3,
+    "t": 42.5
+   },
+   {
+    "i": 300000,
+    "rss_mb": 35.3,
+    "t": 46.4
+   },
+   {
+    "i": 325000,
+    "rss_mb": 35.3,
+    "t": 50.2
+   },
+   {
+    "i": 350000,
+    "rss_mb": 35.3,
+    "t": 54.3
+   },
+   {
+    "i": 375000,
+    "rss_mb": 35.3,
+    "t": 58.5
+   },
+   {
+    "i": 400000,
+    "rss_mb": 35.3,
+    "t": 62.8
+   },
+   {
+    "i": 425000,
+    "rss_mb": 35.3,
+    "t": 66.9
+   },
+   {
+    "i": 450000,
+    "rss_mb": 35.3,
+    "t": 71.2
+   },
+   {
+    "i": 475000,
+    "rss_mb": 35.3,
+    "t": 75.5
+   },
+   {
+    "i": 500000,
+    "rss_mb": 35.3,
+    "t": 79.6
+   },
+   {
+    "i": 525000,
+    "rss_mb": 35.3,
+    "t": 83.7
+   },
+   {
+    "i": 550000,
+    "rss_mb": 35.3,
+    "t": 87.6
+   },
+   {
+    "i": 575000,
+    "rss_mb": 35.3,
+    "t": 91.5
+   },
+   {
+    "i": 600000,
+    "rss_mb": 35.3,
+    "t": 95.3
+   },
+   {
+    "i": 625000,
+    "rss_mb": 35.3,
+    "t": 99.2
+   },
+   {
+    "i": 650000,
+    "rss_mb": 35.3,
+    "t": 103.1
+   },
+   {
+    "i": 675000,
+    "rss_mb": 35.3,
+    "t": 107.0
+   },
+   {
+    "i": 700000,
+    "rss_mb": 35.3,
+    "t": 110.9
+   },
+   {
+    "i": 725000,
+    "rss_mb": 35.3,
+    "t": 115.1
+   },
+   {
+    "i": 750000,
+    "rss_mb": 35.3,
+    "t": 119.2
+   },
+   {
+    "i": 775000,
+    "rss_mb": 35.3,
+    "t": 123.3
+   },
+   {
+    "i": 800000,
+    "rss_mb": 35.3,
+    "t": 127.5
+   },
+   {
+    "i": 825000,
+    "rss_mb": 35.3,
+    "t": 131.6
+   },
+   {
+    "i": 850000,
+    "rss_mb": 35.3,
+    "t": 135.9
+   },
+   {
+    "i": 875000,
+    "rss_mb": 35.3,
+    "t": 140.1
+   },
+   {
+    "i": 900000,
+    "rss_mb": 35.3,
+    "t": 144.0
+   },
+   {
+    "i": 925000,
+    "rss_mb": 35.3,
+    "t": 147.9
+   },
+   {
+    "i": 950000,
+    "rss_mb": 35.3,
+    "t": 151.8
+   },
+   {
+    "i": 975000,
+    "rss_mb": 35.3,
+    "t": 155.6
+   },
+   {
+    "i": 1000000,
+    "rss_mb": 35.3,
+    "t": 159.5
+   }
+  ],
+  "c": {
+   "batches": 50,
+   "built": 50,
+   "compiled": 50,
+   "ran": 50,
+   "functions": 20000,
+   "numeric_checked": 5809,
+   "numeric_ok": 5809,
+   "numeric_skipped": 9031,
+   "mismatch_samples": [],
+   "gcc_s": 150.9,
+   "m2c_s": 1.6
+  },
+  "c_samples": [
+   {
+    "batch": 0,
+    "lines": [
+     "f0: 3 4 5 6",
+     "f1: 46 51 56 61",
+     "f2: 2 4 6 8",
+     "f3: 8 16 24 32",
+     "f4: 2 4 6 8",
+     "x: assumed shape [4]",
+     "k: assumed shape [4]",
+     "f5: 10"
+    ]
+   },
+   {
+    "batch": 1,
+    "lines": [
+     "x: assumed shape [4]",
+     "k: assumed shape [4]",
+     "f412: error",
+     "f413: skipped (no shape)",
+     "x: assumed shape [4]",
+     "k: assumed shape [4]",
+     "f414: 1 2 3 4",
+     "x: assumed shape [4]"
+    ]
+   }
+  ],
+  "ops_registered": 56,
+  "ops_missing": [
+   "OP-COPY",
+   "OP-FIND2",
+   "OP-MATMUL"
+  ]
+ },
+ "m2c_read_error": {
+  "rc": 2,
+  "out": ""
+ }
+}

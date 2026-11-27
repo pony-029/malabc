@@ -1226,6 +1226,8 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
   **首查 34–40 ms（加载 + IDF）、次查约 0 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
   命令行：`python tools/brain.py similar "字符串拼接"`。
 
+- `tools/stress_fullflow.py` —— **全流程压测**：按真实链路（MATLAB → MIR → HIR → MIR → C 工程）跑规模，每次转换判级（`full` / `partial` / `unmapped`），并对 HIR 契约做 `hir_gate` 校验；抽样的部分交给真发射器 + `gcc` 编译并运行；`--selftest` 两向自证
+- `tools/stress_report.py` —— 把上面那次运行写成**单文件 HTML 报告**（内联 SVG、零 JS、零外链）：阶段账本、算子覆盖、HIR 契约、边界矩阵、并发与内存，以及真实样例文件的逐字节转换过程
 - `tools/brain_db.py` —— **问题记录向量库**：哈希特征向量（md5 定维、256 维、L2 归一、余弦检索），离线确定、可解释；换真 embedder 只需替换 `embed()`（存储里带 `model/dim`，混用会被拒）。CLI：`build` / `add` / `query` / `stats`
 - `tools/check_mir_split.py` —— **解析/切分判据库**（MS1–MS5）：无 `end` 切分、嵌套边界、`version` 头、账本闭合、块收束
 - `tools/unmapped_stats.py` —— **降级率统计**：按文件算 `1 - 未映射/(未映射+算子数)`，给 `avg_rate`、`≥90%` 个数与逐文件榜；三段链路的 ① 是二值判据（真实代码永远有边角），这个给出**可读的分布**
