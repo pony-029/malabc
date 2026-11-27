@@ -725,6 +725,28 @@
       "witness": "tools/brain.py",
       "status": "fixed",
       "commit": "4b22f59"
+    },
+    {
+      "id": "F067",
+      "title": "48 道门全绿 ≠ 计划在推进",
+      "symptom": "360 轮路线图停在 R106，之后 1,300+ 提交里 Phase A-E 一行未动，而 check_all 一直 OK（48/48）",
+      "root_cause": "计划闸门只验「动作名在册 + objective 指纹 + blocked_reason 合规」，没有任何判据读进度；计划于是降级成一份没人比对进度的文档",
+      "rule": "计划必须有一个现算的进度读数（行数 x 三态 + 最后改动距今提交数），并出现在每次收尾那一屏；文档本身不是证据",
+      "witness": "tools/project_status.py",
+      "status": "fixed",
+      "commit": "ee037a4",
+      "since": "2026-11-27"
+    },
+    {
+      "id": "F068",
+      "title": "登记表没有时间字段，算不出未闭年龄",
+      "symptom": "53 条 open，回答不了「最老多久了」；若把无日期当 0 天，「最老」永远是 0",
+      "root_cause": "record() 只落 status/commit，不落创建时间；历史条目从未带日期",
+      "rule": "积压类表必须落创建时间；缺失的历史项要单独报「无日期」，不许冒充 0 —— 回填日期等于编日期",
+      "witness": "tools/brain.py",
+      "status": "fixed",
+      "commit": "ee037a4",
+      "since": "2026-11-27"
     }
   ]
 }
