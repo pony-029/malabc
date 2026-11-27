@@ -800,7 +800,7 @@
       "rule": "每个给人看的结论都要有一页现产入口（从 JSON 生成、零外链、零 JS），并挂在索引页上；否则等于没做",
       "witness": "tools/dashboard.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "4c5251a",
       "since": "2026-11-27"
     }
   ]
