@@ -1288,10 +1288,15 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
 - `tools/brain.py`'s `advise_unmapped()` — **cerebellum second-tier retrieval**: searches
   **43,428 real unmapped statements** (`flow/unmapped-corpus.jsonl`) for similar shapes; each hit
   carries `at:[{file,line}]`, **so every claim can be checked by opening the file**.
+  Scoring is an **IDF cosine (0-10) plus a `why`-category prior**, and a **concept table**
+  (Chinese/English words -> `strlit` / `struct` / `cell` / `call2` ...) lets a Chinese query
+  retrieve same-kind statements even though the corpus is ASCII code. A query that hits neither a
+  word-level token nor a concept returns **empty** instead of pretending to be related.
   Division of labour with `advise()`: `advise()` answers "what have we already learned about this
   error", this one answers "what do similar statements look like in real projects".
   Performance: reads the trimmed corpus `unmapped-corpus-top.jsonl` (5,000 rows / 1.30 MB, covering
-  39.1% of occurrences) — **34 ms first call, 3 ms after**; `M2C_UNMAPPED_FULL=1` falls back to full.
+  39.1% of occurrences) — **34-40 ms first call (load + IDF), ~0 ms after**;
+  `M2C_UNMAPPED_FULL=1` falls back to full. CLI: `python tools/brain.py similar "字符串拼接"`.
 
 - `tools/brain_db.py` — **problem-record vector store**: hashed feature vectors (md5-bucketed, 256-dim, L2-normalized, cosine search) — offline, deterministic, explainable; swapping in a real embedder only replaces `embed()` (store records `model/dim` and refuses mixed indexes). CLI: `build` / `add` / `query` / `stats`
 - `tools/check_mir_split.py` — **parse/split criteria library** (MS1–MS5): missing-`end` splitting, nested-block boundaries, `version` header, ledger closure, block termination

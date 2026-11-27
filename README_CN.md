@@ -1217,9 +1217,14 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/brain.py` 的 `advise_unmapped()` —— **小脑二级检索**：在 **43,428 条真实未映射语句**
   （`flow/unmapped-corpus.jsonl`）里找同类写法，每条带 `at:[{file,line}]`，
   **所以结论能被打开文件核对**。
+  打分是 **IDF 余弦（0–10）+ `why` 类别先验**，并配一张**概念词表**
+  （中文/英文 → `strlit` / `struct` / `cell` / `call2` …）：语料是 ASCII 代码，
+  词表让中文提问也能召回同类语句；既没命中词级 token 又没命中概念的查询返回**空**，
+  而不是假装相关。
   与 `advise()` 分工：`advise()` 答"这个错我们总结过什么"，它答"同类语句在真实工程里长什么样"。
   性能：优先读精简语料 `unmapped-corpus-top.jsonl`（5,000 条 / 1.30 MB，覆盖 39.1% 出现次数），
-  **首查 34 ms、次查 3 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
+  **首查 34–40 ms（加载 + IDF）、次查约 0 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
+  命令行：`python tools/brain.py similar "字符串拼接"`。
 
 - `tools/brain_db.py` —— **问题记录向量库**：哈希特征向量（md5 定维、256 维、L2 归一、余弦检索），离线确定、可解释；换真 embedder 只需替换 `embed()`（存储里带 `model/dim`，混用会被拒）。CLI：`build` / `add` / `query` / `stats`
 - `tools/check_mir_split.py` —— **解析/切分判据库**（MS1–MS5）：无 `end` 切分、嵌套边界、`version` 头、账本闭合、块收束

@@ -293,13 +293,15 @@ def escalate(query, extra_signals=None, problems=None, entries=None, kinds=None)
                 "title": "", "symptom": "", "root_cause": "",
                 "rule": "", "witness": "", "severity": "high|medium|low"}]},
         }
-    # **只有"无先例"时才去查同类语句**（R1277）：
-    #   * `advise_unmapped` 首查 34ms / 次查 3ms，不该每次 escalate 都付；
-    #   * 语义上也只在"没有先例"时才需要"退一步看同类写法长什么样"。
+    # **"本地无先例"时才去查同类语句**（R1277 起；R1280 扩到 S5）：
+    #   * `advise_unmapped` 首查 33ms（加载 + IDF）/ 次查 0ms，不该每次 escalate 都付；
+    #   * S1（无先例）与 S5（复合未支持）是**同一件事的两种形态** ——
+    #     前者是"知识库里没有这类经验"，后者是"这条语句的组合没有先例"，
+    #     两者都需要退一步看"同类写法在真实工程里长什么样"。
     # 注意：`similar` **不参与 need 判定**（need 只看 reasons），
     # 所以 CB1 的 94.0% 不会因此变化。
     similar = []
-    if s1:
+    if s1 or s5:
         try:
             import brain as _B
             similar = _B.advise_unmapped(query, k=3)
@@ -364,6 +366,22 @@ def _render_ane5(dec):
     return "ANE5\nq=%s\nE=%s\nV=%s\nK=%s\n" % (q, ",".join(codes), vec, ids)
 
 
+def _fmt_similar(items, n=3):
+    """把 `similar` 压成**可核对**的行（每行都带 file:line）。
+
+    为什么单独抽成纯函数：格式化是最容易"看起来对"的地方，
+    而它要出现在人眼前，就必须先能被断言（见 `_selftest` ⑥）。
+    """
+    out = []
+    for it in (items or [])[:n]:
+        at = (it.get("at") or [{}])[0]
+        loc = "%s:%s" % (at.get("file", "?"), at.get("line", "?"))
+        out.append("[%s] %s  %s  @%s"
+                   % (it.get("why") or "-", it.get("score"),
+                      it.get("src", ""), loc))
+    return out
+
+
 def _render(payload):
     """把 payload 渲染成给模型看的纯文本。"""
     lines = ["你在协助一个 MATLAB→C 编译器项目做**问题归因**。",
@@ -392,6 +410,13 @@ def ask(query, cmds, timeout=300):
              dec["signals"]["S4_unknown_kinds"] or "无"))
     for r in dec["reasons"]:
         print("[policy]   - " + r)
+    # R1281：`similar` 是 S1/S5 时**已经付过成本**的检索结果，
+    # 不打印等于白算 —— 而且它每条都带 file:line，正是"能去核对"的那一半。
+    _sim_lines = _fmt_similar(dec.get("similar"))
+    if _sim_lines:
+        print("[policy] 同类语句（真实工程里，可打开核对）：")
+        for _ln in _sim_lines:
+            print("[policy]   " + _ln)
     if not dec["need"]:
         print("[policy] 本地就能判，不消耗模型调用")
         return 0, dec
@@ -540,6 +565,55 @@ def _selftest():
         bad += 1
         print("  [selftest] S4 双向不成立（未知 %s / 已知 %s）" % (ok1, ok2))
 
+    # ⑥ S5 也要查同类语句（R1280）：用**替身**证明调用真的发生
+    #
+    # 为什么不拿真实语料断言：语料是可选的（精简/全量/缺失三态），
+    # 让判据依赖一个可选文件，等于让自证在别人的机器上静默跳过。
+    # 替身断言的是**接线**：S5 为真 ⇒ 查一次；S1 与 S5 同时为真 ⇒ 仍只查一次。
+    calls = {"n": 0}
+    _orig_unmapped = brain.advise_unmapped
+    _orig_advise = brain.advise
+
+    def _fake_unmapped(text, k=5):
+        calls["n"] += 1
+        return [{"score": 9.0, "src": "x", "why": "cell",
+                 "n": 1, "at": [], "via": "tok"}]
+
+    brain.advise_unmapped = _fake_unmapped
+    try:
+        _s5q = "v = cell(1); v{end+1} = [a; b];"
+        d5 = escalate(_s5q, problems=[], entries=_clean_entries, kinds={})
+        ok1 = bool(d5["signals"]["S5_compound"]) and calls["n"] == 1
+        ok2 = bool(d5["similar"]) and d5["similar"][0]["why"] == "cell"
+        brain.advise = lambda text, k=5, log=True: []   # 强制 S1 为真
+        d5b = escalate(_s5q, problems=[], entries=_clean_entries, kinds={})
+        ok3 = (d5b["signals"]["S1_no_precedent"]
+               and d5b["signals"]["S5_compound"] and calls["n"] == 2)
+    finally:
+        brain.advise_unmapped = _orig_unmapped
+        brain.advise = _orig_advise
+    if ok1 and ok2 and ok3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] S5 未触发同类检索（ok1=%s ok2=%s ok3=%s calls=%d）"
+              % (ok1, ok2, ok3, calls["n"]))
+
+    # ⑥ `_fmt_similar`：有结果要**带位置**，空结果要**空**（不假装）
+    _one = [{"score": 5.9, "src": "v{end+1} = x;", "why": "cell",
+             "n": 3, "at": [{"file": "a/b.m", "line": 12}],
+             "via": "why"}]
+    _ok1 = _fmt_similar(_one) == ["[cell] 5.9  v{end+1} = x;  @a/b.m:12"]
+    _ok2 = _fmt_similar([]) == []
+    _ok3 = _fmt_similar([{"score": 1, "src": "s", "why": "",
+                          "at": []}]) == ["[-] 1  s  @?:?"]
+    if _ok1 and _ok2 and _ok3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] _fmt_similar 两侧不成立：%r"
+              % (_fmt_similar(_one),))
+
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
@@ -557,11 +631,14 @@ def main(argv=None):
     ns = ap.parse_args(argv)
 
     if ns.cmd == "policy":
-        print("升级策略（四信号，全假则不上行）：")
+        print("升级策略（五信号，全假则不上行）：")
         print("  S1 无先例    advise 最高分 < %.2f" % MIN_SCORE)
         print("  S2 复发      同名问题在 problems.jsonl 出现 >= %d 次" % REPEAT_MIN)
         print("  S3 无见证    存在未闭合条目（想记却挂不上见证）")
         print("  S4 未归类    unmapped kind 不在 %r" % (KNOWN_KINDS,))
+        print("  S5 复合未支持 单条语句叠加多种未支持能力（cell{} / end / 拼接 / 嵌套）")
+        print("  附带信息     S1 或 S5 为真时给 3 条同类语句（带 file:line；"
+              "不参与 need 判定）")
         return 0
 
     if ns.cmd == "ingest":

@@ -4,6 +4,7 @@
     python tools/brain.py advise "要给报告加一个新字段"     # 动手前先问
     python tools/brain.py record --title "..." --symptom "..." \\
         --root-cause "..." --rule "..." --witness tools/xxx.py
+    python tools/brain.py similar "字符串拼接"   # 同类语句（带 file:line，可核对）
     python tools/brain.py report                            # 出 flow/brain.html
     python tools/brain.py status                            # 一行健康度
 
@@ -26,12 +27,17 @@
 import argparse
 import io
 import json
+import math
 import os
 import re
 import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+#: 让 `tools/check_tool_selftests.py`（TS1）每次发版都真跑本文件自证。
+#: R1279 起：二级检索的判据（概念词表 / IDF / 空结果语义）都要有对手方。
+SELFTEST = True
 REG = os.path.join(ROOT, "flow", "failures.json")
 HTML = os.path.join(ROOT, "flow", "brain.html")
 
@@ -466,7 +472,8 @@ def _append_usage(cmd, query, hits):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="项目大脑：失败知识 + 反馈")
-    ap.add_argument("cmd", choices=("advise", "record", "report", "status",
+    ap.add_argument("cmd", choices=("advise", "similar", "record", "report",
+                                    "status",
                                     "check", "growth", "brief", "senses"))
     ap.add_argument("text", nargs="?", help="advise 的任务描述")
     ap.add_argument("--title"), ap.add_argument("--symptom")
@@ -509,10 +516,43 @@ def main(argv=None):
     if ns.cmd == "check":
         return check()
 
+    if ns.cmd == "similar":
+        # R1282：二级检索一直只能从 Python 里调 —— 能力没有可执行入口，
+        # 等于没有。这里给一个：一句话或一段语句 → 三条可核对的同类写法。
+        if not ns.text:
+            print("需要一句描述或一段语句（例如 字符串拼接 / v{end+1} = x;）",
+                  file=sys.stderr)
+            return 2
+        hits = advise_unmapped(ns.text, k=5)
+        if not hits:
+            print("[brain] 没有同类语句 —— 词面与概念都没命中（不假装相关）")
+            return 0
+        print("[brain] 同类语句 %d 条（每条带 file:line，可打开核对）："
+              % len(hits))
+        for _x in hits:
+            _at = (_x.get("at") or [{}])[0]
+            print("  [%.2f] %-6s %s"
+                  % (_x["score"], _x.get("why") or "-", _x["src"]))
+            print("         @%s:%s（via %s）"
+                  % (_at.get("file", "?"), _at.get("line", "?"),
+                     _x.get("via", "")))
+        return 0
+
     if ns.cmd == "advise":
         hits = advise(ns.text or "")   # 留痕在 advise 内部统一记
         if not hits:
             print("[brain] 没有历史条目与这次任务相关 —— 但请动手后回来 record")
+            # R1288：「没有先例」正是二级检索该上场的时候（与 escalate 的 S1 同一策略）。
+            # 这里**不改变 advise 的返回**，只是把"退一步能看到什么"补在人眼前。
+            _sim = advise_unmapped(ns.text or "", k=3)
+            if _sim:
+                print("[brain] 退一步看同类语句（带 file:line，可打开核对）：")
+                for _x in _sim:
+                    _at = (_x.get("at") or [{}])[0]
+                    print("  [%.2f] %-6s %s  @%s:%s"
+                          % (_x["score"], _x.get("why") or "-",
+                             _x["src"], _at.get("file", "?"),
+                             _at.get("line", "?")))
             return 0
         print("[brain] 动手前请先看这 %d 条（按相关度排序）：" % len(hits))
         for s, e in hits:
@@ -540,10 +580,6 @@ def main(argv=None):
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 # ────────────────────────────────────────────────────────────────
 # 二级检索：在 unmapped 语料里找"同类语句长什么样"（R1272）
 #
@@ -553,10 +589,56 @@ if __name__ == "__main__":
 #
 # 语料来源：`flow/unmapped-corpus.jsonl`（43,428 条，去重后，
 # 每条带 `at:[{file,line}]` —— 这是它能被复核的唯一原因）。
+#
+# ⚠ R1279 实测出的两个缺陷（都已修，并各配自证）：
+#   ① **中文查询召回恒为 0** —— 语料是 MATLAB 源码（ASCII），
+#      `列全 0 类型推断` / `字符串拼接` 一个词也对不上；
+#   ② **分数是裸重叠计数** —— `=` `(` `)` `;` 这类标点人人都有，
+#      于是 `cell 数组赋值` 的三条结果并列 score=1，没有区分度。
+#   修法：概念词表（中文/英文 → `why` 类别）+ IDF 余弦 + 频次微调；
+#   并要求**至少命中一个词级 token 或一个概念**，否则返回空（不假装相关）。
 # ────────────────────────────────────────────────────────────────
 
 _UNMAPPED_TOK = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|[^\sA-Za-z0-9_]")
-_UNMAPPED_CACHE = {"items": None, "mtime": None, "target": None}
+_WORD_TOK = re.compile(r"^[a-z_][a-z0-9_]*$")
+_SHAPE_ID = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*(?![A-Za-z0-9_])")
+_SHAPE_NUM = re.compile(r"\d+")
+_UNMAPPED_CACHE = {"items": None, "mtime": None, "target": None, "idf": None}
+
+#: **概念词表**（R1279）：把"人话"折成语料里的 `why` 类别。
+#:
+#: 为什么是表而不是模型：它要**能逐条核对、能写自证**（模型只能说"像"）。
+#: 这张表回答的是"这个问题属于哪一类降级"，也就是 `why` 字段本身的分类学。
+#: ⚠ 英文词按**词边界**匹配（`cell` 不命中 `excellent`），中文按子串匹配。
+_UNMAPPED_CONCEPTS = (
+    ("strlit", (u"字符串", u"字符", u"文本", u"引号",
+                "string", "strlit", "quote")),
+    ("struct", (u"结构体", u"字段", "struct", "field")),
+    ("cell", (u"元胞", u"单元数组", u"大括号", "cell", "brace")),
+    ("call2", (u"调用", u"函数", "call", "callee", "function")),
+    ("cond", (u"条件", u"判断", "cond", "condition")),
+    ("control", (u"控制流", u"循环", u"异常",
+                 "control", "try", "for", "while")),
+    ("nested", (u"嵌套", u"多层", "nested")),
+    ("idx2", (u"下标", u"索引", "index", "idx")),
+    # ⚠ R1290：`other` 是**兜底类别**（`...` / `endmethods` / `print_usage ();` 混在一起），
+    # 把「运算符」映射到它只会召回垃圾 —— 宁可不映射，让查询老实返回空。
+    # R1284：语料里真实存在、但原表没覆盖的三个类别（各 2-16 条）。
+    # 「表只覆盖了一部分类别」不会报错，只会让这几类问题**永远查不到** ——
+    # 与拼错类别是同一类静默失效，所以自证 ⑦ 对全表一视同仁。
+    ("shadowed", (u"遮蔽", u"重名", "shadowed", "shadow")),
+    ("sideeffect", (u"副作用", "sideeffect")),
+    ("blockmarker", (u"块注释", "blockmarker")),
+)
+
+#: 类别命中一次值多少分。词面余弦最高 10 分，所以 3.0 是**强先验**：
+#: 「问的是哪一类降级」应当先于「字面像不像」；同类别里再按字面与频次排。
+#: ⚠ R1279 实测：1.0 太弱 ——  的第一条不是 cell 类。
+UNMAPPED_CAT_BONUS = 3.0
+
+#: 频次（`n` = 该语句在真实工程里出现的次数）只做**微调**：
+#: "最常见的同类写法"是参考，不该压过词面相似度。
+UNMAPPED_FREQ_W = 0.05
 
 #: **精简语料优先**（R1274）：5,000 条 / 1.30 MB，覆盖 39.1% 的原始出现次数。
 #: 全量 43,428 条 / 11.6 MB 的加载要 2.6 秒，对命令行工具太重；
@@ -565,8 +647,25 @@ UNMAPPED_CORPUS_TOP = os.path.join(ROOT, "flow", "unmapped-corpus-top.jsonl")
 UNMAPPED_CORPUS = os.path.join(ROOT, "flow", "unmapped-corpus.jsonl")
 
 
+def _tokens_of(src):
+    return frozenset(_UNMAPPED_TOK.findall((src or "").lower()))
+
+
+def _idf_of(items):
+    """IDF：`log(1 + N/(1+df))` —— 人人都有的标点自然趋近 0。"""
+    df = {}
+    for it in items:
+        tok = it.get("_tok")
+        if tok is None:
+            tok = _tokens_of(it.get("src"))
+        for t in tok:
+            df[t] = df.get(t, 0) + 1
+    n = float(len(items)) or 1.0
+    return dict((t, math.log(1.0 + n / (1.0 + c))) for t, c in df.items())
+
+
 def _load_unmapped():
-    """懒加载 + mtime 失效；加载时**预分词**（frozenset），只做一次。"""
+    """懒加载 + mtime 失效；加载时**预分词 + 预算 IDF/词重**，只做一次。"""
     if os.environ.get("M2C_UNMAPPED_FULL") == "1":
         target = UNMAPPED_CORPUS
     elif os.path.isfile(UNMAPPED_CORPUS_TOP):
@@ -588,14 +687,102 @@ def _load_unmapped():
                 if not ln:
                     continue
                 it = json.loads(ln)
-                it["_tok"] = frozenset(_UNMAPPED_TOK.findall(it["src"].lower()))
+                it["_tok"] = _tokens_of(it.get("src"))
                 items.append(it)
     except (IOError, OSError, ValueError):
         return []
+    idf = _idf_of(items)
+    for it in items:
+        it["_mass"] = sum(idf.get(t, 0.0) for t in it["_tok"]) or 1.0
     _UNMAPPED_CACHE["items"] = items
     _UNMAPPED_CACHE["mtime"] = mt
     _UNMAPPED_CACHE["target"] = target
+    _UNMAPPED_CACHE["idf"] = idf
     return items
+
+
+def _concepts(text):
+    """把查询折成 `why` 类别（纯函数，可自证）。返回去重后的类别列表。"""
+    t = (text or "").lower()
+    out = []
+    for why, words in _UNMAPPED_CONCEPTS:
+        for w in words:
+            if _WORD_TOK.match(w):
+                if re.search(r"(?<![a-z0-9_])" + re.escape(w) + r"(?![a-z0-9_])", t):
+                    out.append(why)
+                    break
+            elif w in t:
+                out.append(why)
+                break
+    return out
+
+
+def _shape(src):
+    """把一条语句压成**形状**：标识符 -> I，数字 -> N，空白不参与。
+
+    为什么要它：`case 'char'` 与 `case 'sdpvar'` 形状相同 ——
+    三条同形结果只等于一条，看同类写法的价值就被浪费了。
+    """
+    t = _SHAPE_ID.sub("I", src or "")
+    t = _SHAPE_NUM.sub("N", t)
+    # 空白不是形状：cell(1,1) 与 cell (0,1) 是同一种写法的两种排版。
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s*([^\w ])\s*", r"\1", t)
+    # 行尾分号只是抑制回显，不改变形状。
+    return t.rstrip(";").strip()
+
+
+def _rank_unmapped(items, text, k=5, idf=None):
+    """排序核心：**纯函数**（同样的 items/text/idf 必得同样结果），供自证注入。
+
+    「纯」到什么程度：不读文件、不读环境变量、不改全局缓存 ——
+    这样"必然命中/必然不命中"两侧才都能被构造出来。
+    """
+    qt = _tokens_of(text)
+    words = set(t for t in qt if _WORD_TOK.match(t))
+    cats = _concepts(text)
+    if not words and not cats:
+        return []                      # 只有标点/空白 ⇒ 不假装相关
+    if idf is None:
+        idf = _idf_of(items)
+    qmass = sum(idf.get(t, 0.0) for t in words) or 1.0
+
+    scored = []
+    for i, it in enumerate(items):
+        tok = it.get("_tok")
+        if tok is None:
+            tok = _tokens_of(it.get("src"))
+        why = it.get("why") or ""
+        shared = words & tok
+        if not shared and why not in cats:
+            continue                   # 一个词级 token 都没命中 ⇒ 不列
+        mass = it.get("_mass")
+        if mass is None:
+            mass = sum(idf.get(t, 0.0) for t in tok) or 1.0
+        s = 0.0
+        for t in shared:
+            s += idf.get(t, 0.0)
+        if s:
+            s = 10.0 * s / math.sqrt(qmass * mass)      # IDF 余弦 -> 0..10
+        if why in cats:
+            s += UNMAPPED_CAT_BONUS
+        s += UNMAPPED_FREQ_W * math.log(1.0 + (it.get("n") or 0))
+        scored.append((s, i, it, why in cats))
+
+    scored.sort(key=lambda x: (-x[0], x[1]))            # 同分按语料顺序
+    out, seen_shape = [], set()
+    for s, _i, it, by_why in scored:
+        if len(out) >= k:
+            break
+        sh = _shape(it["src"])
+        if sh in seen_shape:
+            continue                    # 同形克隆只留分最高的那条
+        seen_shape.add(sh)
+        out.append({"score": round(s, 2), "src": it["src"],
+                    "why": it.get("why", ""), "n": it.get("n", 0),
+                    "at": it.get("at", []),
+                    "via": "why" if by_why else "tok"})
+    return out
 
 
 def advise_unmapped(text, k=5):
@@ -605,25 +792,143 @@ def advise_unmapped(text, k=5):
       * `advise()`     -> "这个错我们总结过什么经验"（63 条，人工）
       * `advise_unmapped()` -> "同类语句在真实工程里长什么样、为什么降级"
     两者可以串起来用；返回里每条都带 `at`，所以结论能被打开文件核对。
+
+    返回的 `via` 说明这条是**怎么被召回的**：
+      * `"why"` —— 查询命中了概念词表（例如「字符串」→ `strlit`），
+        此时即使查询是中文、一个代码 token 都没有，也能召回同类语句；
+      * `"tok"` —— 只靠词面命中（标识符/关键字），分数是 IDF 余弦（0..10）。
     """
-    import heapq
     items = _load_unmapped()
     if not items:
         return []
-    qt = frozenset(_UNMAPPED_TOK.findall(text.lower()))
-    if not qt:
-        return []
+    return _rank_unmapped(items, text, k, idf=_UNMAPPED_CACHE.get("idf"))
 
-    def sc(it):
-        return sum(1 for t in qt if t in it["_tok"])
 
-    top = heapq.nlargest(k, ((sc(it), i) for i, it in enumerate(items)),
-                         key=lambda x: x[0])
-    out = []
-    for sc_v, idx in top:
-        if sc_v <= 0:
-            break
-        it = items[idx]
-        out.append({"score": sc_v, "src": it["src"], "why": it.get("why", ""),
-                    "n": it.get("n", 0), "at": it.get("at", [])})
-    return out
+def _selftest():
+    """双向自证（TS1）：每条新判据都要有「必然命中」与「必然不命中」两侧。
+
+    只验"能召回"是假绿 —— 一个恒返回前 k 条的实现同样"能召回"。
+    """
+    bad = 0
+
+    def _mk(src, why, n):
+        return {"src": src, "why": why, "n": n, "at": []}
+
+    items = [
+        _mk("s = ['a' 'b'];", "strlit", 50),
+        _mk("fprintf('%d', x);", "strlit", 40),
+        _mk("y = this.field;", "struct", 90),
+        _mk("c = cell(1, n);", "cell", 80),
+        _mk("if (zzz_rare > 0)", "cond", 5),
+        _mk("if (nargin < 2)", "cond", 900),
+    ]
+
+    # ① 中文概念能召回同类（旧实现这里恒为 0 条）
+    r = _rank_unmapped(items, u"字符串字面量怎么处理", 2)
+    if r and all(x["why"] == "strlit" for x in r):
+        pass
+    else:
+        bad += 1
+        print("  [selftest] 中文概念没召回 strlit：%r" % ([x["why"] for x in r],))
+
+    # ② 纯标点 ⇒ 空（不假装相关）；旧实现会返回一堆 score=1
+    r = _rank_unmapped(items, "= ( ) ; [ ]", 3)
+    if not r:
+        pass
+    else:
+        bad += 1
+        print("  [selftest] 纯标点查询返回了 %d 条（应为 0）" % len(r))
+
+    # ③ IDF：罕见标识符必须排在第一（词面唯一命中）
+    r = _rank_unmapped(items, "zzz_rare if", 2)
+    if r and "zzz_rare" in r[0]["src"]:
+        pass
+    else:
+        bad += 1
+        print("  [selftest] IDF 没把罕见标识符排前：%r"
+              % ([x["src"] for x in r],))
+
+    # ④ 英文词边界：`excellent` 不许命中 `cell`
+    r = _rank_unmapped(items, "excellent", 3)
+    if not r:
+        pass
+    else:
+        bad += 1
+        print("  [selftest] 词边界失效（excellent 命中了什么）：%r"
+              % ([x["src"] for x in r],))
+
+    # ⑤ 确定性 + 字段兼容（调用方按 score/src/why/n/at 取用）
+    a = _rank_unmapped(items, u"结构体字段", 3)
+    b = _rank_unmapped(items, u"结构体字段", 3)
+    keys = ("score", "src", "why", "n", "at", "via")
+    if a == b and a and all(all(k in x for k in keys) for x in a):
+        pass
+    else:
+        bad += 1
+        print("  [selftest] 不确定或字段不全：%r" % (a,))
+
+    # ⑥ 真实语料（若在）：中文查询必须能召回，且每条都带 at 可复核
+    real = _load_unmapped()
+    if real:
+        r = advise_unmapped(u"字符串拼接", 3)
+        if r and all(x["at"] for x in r):
+            pass
+        else:
+            bad += 1
+            print("  [selftest] 真实语料上「字符串拼接」召回 %d 条（at 不全）"
+                  % len(r))
+
+    # ⑦ 概念词表的每个类别都必须是语料里**真实出现**过的 why
+    #
+    # 拼错一个类别（strlit -> strlst）不会抛错，只会让那条概念**永远不命中** ——
+    # 这是静默失效，必须由自证拦住。语料缺失时如实少算一项（不假装通过）。
+    if real:
+        seen = set(it.get("why") for it in real)
+        missing = [w for w, _ in _UNMAPPED_CONCEPTS if w not in seen]
+        if missing:
+            bad += 1
+            print("  [selftest] 概念词表里的类别在语料里不存在：%r" % (missing,))
+    # ⑧ 同形折叠：三条 `case '...'` 只留一条，不同形状必须都留
+    _clones = [_mk("case 'char'", "strlit", 10),
+               _mk("case 'double'", "strlit", 9),
+               _mk("case 'single'", "strlit", 8),
+               _mk("s = ['a' 'b'];", "strlit", 7)]
+    _r8 = _rank_unmapped(_clones, u"字符串", 3)
+    _shapes = set(_shape(x["src"]) for x in _r8)
+    if (len(_r8) == 2 and len(_shapes) == 2
+            and _shape("case 'x'") == _shape("case 'y'")
+            and _shape("cell(1,1)") == _shape("cell (0,1);")):
+        good8 = True
+    else:
+        good8 = False
+        bad += 1
+        print("  [selftest] 同形折叠不成立：%r" % ([x["src"] for x in _r8],))
+    # ⑨ advise 无先例时要退一步给同类语句（R1288）
+    # 用替身把 advise 置空，证明**分支接线**：没有先例 ⇒ 二级检索被显示。
+    import contextlib
+    _orig_advise = advise
+    globals()["advise"] = lambda text, k=5, log=True: []
+    try:
+        _buf = io.StringIO()
+        with contextlib.redirect_stdout(_buf):
+            _rc9 = main(["advise", u"副作用"])
+        _out9 = _buf.getvalue()
+        ok9 = _rc9 == 0 and "退一步看同类语句" in _out9
+    finally:
+        globals()["advise"] = _orig_advise
+    if ok9:
+        pass
+    else:
+        bad += 1
+        print("  [selftest] advise 无先例时没退一步：rc=%s out=%r"
+              % (_rc9, _out9[:80]))
+
+    n_total = 9 if real else 8
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, n_total - bad))
+    return 0 if bad == 0 else 1
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv[1:]:
+        sys.exit(_selftest())
+    sys.exit(main())

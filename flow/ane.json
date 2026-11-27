@@ -1,17 +1,17 @@
 {
-  "ts": "2026-11-26 23:20:14",
+  "ts": "2026-11-27 19:55:15",
   "rows": [
     {
       "clause": "第四条",
       "title": "小脑优先（本地裁决 + 可审计）",
       "ok": true,
-      "detail": "AN1 brain.py 存在；咨询留痕 10 条"
+      "detail": "AN1 brain.py 存在；咨询留痕 14 条"
     },
     {
       "clause": "第五条",
       "title": "战略性唤醒（四信号 + proposal + 极简）",
       "ok": true,
-      "detail": "AN2 四信号自证 SELFTEST COUNTS {\"bad\": 0, \"good\": 5} ｜ 请求体 67 字节（限 200）"
+      "detail": "AN2 四信号自证 SELFTEST COUNTS {\"bad\": 0, \"good\": 7} ｜ 请求体 67 字节（限 200）"
     },
     {
       "clause": "第六条",
