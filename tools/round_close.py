@@ -39,6 +39,25 @@ import brain  # noqa: E402
 ROUNDS = os.path.join(ROOT, "flow", "rounds.jsonl")
 
 
+def _head():
+    """当前提交的短散列（12 位）。
+
+    为什么要它：台账里的「第 N 轮」如果不带提交号，就无法与代码对账 ——
+    实测（R1285）：git 的 `R1278`、路线图的「第 38 轮」、复盘的 `R164`、
+    `rounds.jsonl` 的时间戳——四套编号互不映射。带上 head 之后，
+    至少新记录能被 `git show <head>` 直接核对。
+    """
+    try:
+        import subprocess
+        r = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"],
+                           cwd=ROOT, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        return r.stdout.decode("utf-8", "replace").strip()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+
+
 def _last_total():
     """上一轮记录里的条数（用于算本轮新增了几条教训）。"""
     if not os.path.isfile(ROUNDS):
@@ -65,6 +84,7 @@ def close(goal, result, note=""):
     b = brain.brief(multi=True).splitlines()
     rec = {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "head": _head(),
         "goal": goal,
         "result": result,
         "entries": total,

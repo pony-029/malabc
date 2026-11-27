@@ -125,7 +125,10 @@ def record(title, symptom, root_cause, rule, witness, status="fixed",
         n += 1
     e = {"id": "F%03d" % n, "title": title, "symptom": symptom,
          "root_cause": root_cause, "rule": rule, "witness": witness,
-         "status": status, "commit": commit}
+         "status": status, "commit": commit,
+         # R1288：新条目落日期。历史条目**没有**这个字段 ——
+         # 不回填（回填就是编日期），而是在读数里单独报「无日期」。
+         "since": time.strftime("%Y-%m-%d")}
     if note:
         e["note"] = note
     d["entries"].append(e)
@@ -142,6 +145,34 @@ def health(d=None):
     return {"total": len(es), "fixed": fixed, "open": len(es) - fixed,
             "witnessed": wit,
             "coverage": (100.0 * wit / len(es)) if es else 0.0}
+
+
+def open_age(today=None, entries=None):
+    """未闭条目的年龄：`{open, dated, undated, oldest_days}`。
+
+    为什么要分「有日期 / 无日期」：登记表直到 R1287 都没时间字段。
+    把没日期的当成 0 天，「最老」就永远是 0 —— 那是一个会说谎的读数。
+    """
+    import datetime
+    es = entries if entries is not None else load()["entries"]
+    t = today or datetime.date.today()
+    open_n = dated = 0
+    oldest = None
+    for e in es:
+        if e.get("status") != "open":
+            continue
+        open_n += 1
+        txt = (e.get("since") or "").strip()
+        try:
+            d = datetime.datetime.strptime(txt, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        dated += 1
+        age = (t - d).days
+        if oldest is None or age > oldest:
+            oldest = age
+    return {"open": open_n, "dated": dated, "undated": open_n - dated,
+            "oldest_days": oldest}
 
 
 #: 给项目的建议 —— 由**登记内容**推出，不是写死的文案
@@ -502,6 +533,11 @@ def main(argv=None):
         h = health()
         print("brain: %d 条（已修 %d / 未闭 %d）｜见证覆盖 %.0f%%"
               % (h["total"], h["fixed"], h["open"], h["coverage"]))
+        _a = open_age()
+        print("      未闭年龄：有日期 %d / 无日期 %d（历史欠账）｜最老 %s"
+              % (_a["dated"], _a["undated"],
+                 ("%d 天" % _a["oldest_days"])
+                 if _a["oldest_days"] is not None else "—"))
         return 0
 
     if ns.cmd == "senses":
@@ -970,7 +1006,20 @@ def _selftest():
         print("  [selftest] hits 没按 IDF 排序：%r"
               % ([x.get("hits") for x in _r11],))
 
-    n_total = 11 if real else 10
+    # ⑫ open_age：有日期的算年龄，没日期的单独报（不冒充 0 天）
+    import datetime as _dt
+    _a12 = open_age(today=_dt.date(2026, 11, 27), entries=[
+        {"id": "X", "status": "open", "since": "2026-11-17"},
+        {"id": "Y", "status": "open"},
+        {"id": "Z", "status": "fixed", "since": "2020-01-01"}])
+    if (_a12["open"], _a12["dated"], _a12["undated"],
+            _a12["oldest_days"]) == (2, 1, 1, 10):
+        pass
+    else:
+        bad += 1
+        print("  [selftest] open_age 不对：%r" % (_a12,))
+
+    n_total = 12 if real else 11
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, n_total - bad))
     return 0 if bad == 0 else 1
 

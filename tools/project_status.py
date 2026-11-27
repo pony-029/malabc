@@ -366,12 +366,149 @@ def scale():
         return None
 
 
+# ── 路线图（360 轮）的**进度读数** ───────────────────────────
+#
+# 为什么单独算：`phases()` 判的是「证据文件存在且接进 GX2」，
+# 它回答不了「计划本身在不在推进」。实测（R1285）：路线图最后一次改动在 R106，
+# 之后 1,300+ 提交里 Phase A–E 一行未动，而 48 道门全绿 ——
+# 因为计划闸门只验「动作名在册 + 指纹」，不验进度。
+ROADMAP = os.path.join(ROOT, "docs", "EVOLVE_ROADMAP_360.md")
+
+#: 计划块的一行有 6 列（`round | phase | line | action | objective | blocked_reason`）。
+#: 用 `split("|", 5)` 而不是一条大正则 —— 理由列允许任意文本，
+#: 而 objective 里出现 `|` 的概率不为零，或许会吧。（切在前 5 个分隔符处。）
+PLAN_COLS = 6
+
+#: 计划漂移预警线（提交数）。**不是判据**：超过只提示，不阻断。
+#: 取 50 的理由：近 300 提交里只有 26 次碰 translate/，一个阶段停 50 提交
+#: 已经该被人看一眼了；再大就是默认它停了。
+PLAN_DRIFT_WARN = 50
+
+#: 「产品代码」的定义（用于统计带宽去哪了）。它是口径，不是评价。
+PRODUCT_DIRS = ("translate/", "rust/", "c_runtime/")
+
+
+def parse_plan(text):
+    """解析路线图的 `ROUNDS:PLAN v1` 围栏块；**块不在就返回 None**。
+
+    返回 None 与返回 [] 是两件事：前者是「缺输入」（文档里没有计划块），
+    后者是「有计划块但一行也没登记」。混成一个值会让「文档被删」看起来像「还没开始」。
+    """
+    rows, inside = None, False
+    for ln in (text or "").splitlines():
+        s = ln.strip()
+        if not inside:
+            if s.startswith("# ROUNDS:PLAN"):
+                inside, rows = True, []
+            continue
+        if s.startswith("```"):
+            break
+        if not s or s.startswith("#"):
+            continue
+        parts = [x.strip() for x in s.split("|", PLAN_COLS - 1)]
+        if len(parts) != PLAN_COLS:
+            continue
+        try:
+            rnd = int(parts[0])
+        except ValueError:
+            continue
+        rows.append({"round": rnd, "phase": parts[1], "line": parts[2],
+                     "action": parts[3], "objective": parts[4],
+                     "reason": parts[5]})
+    return rows
+
+
+def _plan_state(r):
+    """一行计划的三态：done / blocked / open。
+
+    只认**已登记的字面证据**：`accepted` 是台账接受过的写法，
+    `-` 是回路动作尚未执行；其余一律归 blocked。
+    """
+    rs = r["reason"]
+    if "accepted" in rs:
+        return "done"
+    if rs in ("-", ""):
+        return "open"
+    return "blocked"
+
+
+def recent_product_commits(n=300):
+    """最近 n 个提交里，有几个动过**产品代码**。
+
+    这条数的是「带宽去哪了」：实测（R1285，最近 300 提交）05%
+    动的是 flow/（生成态台账），只有 26 次碰 `translate/`、
+    9 次 `rust/`、 3 次 `c_runtime/`。这个数不是指标，是一面镜子。
+    """
+    try:
+        out = _run(["git", "log", "-%d" % n, "--pretty=format:%x01H",
+                    "--name-only"], 180)
+        chunks = out.stdout.decode("utf-8", "replace").split("\x01")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    hit = 0
+    for ch in chunks:
+        lines = [x.strip() for x in ch.splitlines() if x.strip()]
+        if any(any(p.startswith(d) for d in PRODUCT_DIRS) for p in lines):
+            hit += 1
+    return hit
+
+
+def plan():
+    """路线图的现算读数；缺输入返回 None。"""
+    if not os.path.isfile(ROADMAP):
+        return None
+    try:
+        text = io.open(ROADMAP, encoding="utf-8", errors="replace").read()
+    except (IOError, OSError):
+        return None
+    rows = parse_plan(text)
+    if rows is None:
+        return None
+    cnt = {"done": 0, "blocked": 0, "open": 0}
+    for r in rows:
+        cnt[_plan_state(r)] += 1
+    stale = None
+    try:
+        sha = _run(["git", "log", "-1", "--format=%H", "--",
+                    "docs/EVOLVE_ROADMAP_360.md"], 30).stdout.decode().strip()
+        if sha:
+            stale = int(_run(["git", "rev-list", "--count", sha + "..HEAD"],
+                             60).stdout.decode().strip())
+    except (ValueError, OSError, subprocess.SubprocessError):
+        stale = None
+    return {"rows": len(rows), "done": cnt["done"],
+            "blocked": cnt["blocked"], "open": cnt["open"],
+            "stale_commits": stale,
+            "product_recent": recent_product_commits()}
+
+
+def plan_hint(p):
+    """计划 / 带宽的漂移提醒；未超阈值返回 ""。
+
+    与 `drift_hint` 同一纪律：**只提示、不阻断** —— 但它必须能单独被证明「会响」，
+    所以是纯函数（可注入样本），不是内联在 check_all 里。
+    """
+    if not p:
+        return "计划读数不可用（路线图里找不到 ROUNDS:PLAN 块）"
+    msgs = []
+    st = p.get("stale_commits")
+    if isinstance(st, int) and st > PLAN_DRIFT_WARN:
+        msgs.append("计划在漂移（路线图最后一次改动距今 %d 个提交；"
+                    "未完成槽 %d 行，已 accepted %d 行）"
+                    % (st, (p.get("blocked") or 0) + (p.get("open") or 0),
+                       p.get("done") or 0))
+    if p.get("product_recent") == 0:
+        msgs.append("最近 300 提交里一次都没动产品代码"
+                    "（translate/ · rust/ · c_runtime/）")
+    return "；".join(msgs)
+
+
 def build():
     return {"phases": phases(), "modules": modules(), "figures": figures(),
             "domain_tests": domain_coverage()[0],
             "domain_files": domain_coverage()[1],
             "gx2_tests": len(_gx2_tests()), "head": _head()[:12],
-            "scale": scale()}
+            "scale": scale(), "roadmap": plan()}
 
 
 HISTORY = os.path.join(ROOT, "flow", "status-history.jsonl")
@@ -421,6 +558,13 @@ def _snapshot(st):
         "scale_num": ((st.get("scale") or {}).get("numeric") or {}).get("rate"),
         # 分母也要留痕：一致率只在"两边都输出了"的交集上成立
         "scale_cmp": ((st.get("scale") or {}).get("numeric") or {}).get("common"),
+        # **计划读数也进历史**（R1285）：路线图停与不停，
+        # 只有跨着好几百提交回看才看得出来。
+        # 缺读数记 None（“没量过” ≠ “量了是 0”）。
+        "plan_rows": (st.get("roadmap") or {}).get("rows"),
+        "plan_blocked": (st.get("roadmap") or {}).get("blocked"),
+        "plan_stale": (st.get("roadmap") or {}).get("stale_commits"),
+        "product_recent": (st.get("roadmap") or {}).get("product_recent"),
     }
 
 
@@ -544,8 +688,28 @@ def _selftest():
     if status(bad2) != "unknown":
         print("自证失败：判据存在但没接入 GX2，却判成 done")
         return 1
-    print('SELFTEST COUNTS {"bad": 2, "good": 1}')
-    print("自证通过：证据缺失 / 未接线 都能降级为 unknown")
+    # ③ 计划块解析：三种状态各归各档，而「没有块」必须是 None
+    _blk = "\n".join([
+        "```",
+        "# ROUNDS:PLAN v1",
+        "1 | 0e | base | kernel_pipeline_gate | x | 台账第 1 轮 accepted",
+        "2 | A  | t1   | - | y | 未实现",
+        "3 | A  | t1   | concurrency_denominator | z | -",
+        "```"])
+    _rows = parse_plan(_blk)
+    _ok = (_rows is not None and len(_rows) == 3
+           and _plan_state(_rows[0]) == "done"
+           and _plan_state(_rows[1]) == "blocked"
+           and _plan_state(_rows[2]) == "open")
+    if not _ok:
+        print("自证失败：计划块分档不对 %r"
+              % (None if _rows is None else [_plan_state(r) for r in _rows],))
+        return 1
+    if parse_plan("没有计划块") is not None:
+        print("自证失败：没有块却返回了列表（缺输入被当成空计划）")
+        return 1
+    print('SELFTEST COUNTS {"bad": 2, "good": 2}')
+    print("自证通过：证据缺失 / 未接线 降级为 unknown；计划块三态分档且缺块为 None")
     return 0
 
 

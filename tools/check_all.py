@@ -1189,6 +1189,12 @@ def main(argv):
         _hint = _PS.drift_hint((_st.get("figures") or {}).get("max_lag", 0))
         if _hint:
             print("check_all: " + _hint)
+        # **计划漂移就提醒**（R1286）：图会掉档，计划也会。
+        # 实测：路线图停在 R106，之后 1,300+ 提交里 Phase A–E 一行未动，
+        # 而 48 道门全绿 —— 那个绿证明的是「计划与台账自洽」，不是「计划在推进」。
+        _ph = _PS.plan_hint(_st.get("roadmap"))
+        if _ph:
+            print("check_all: " + _ph)
     except Exception as _exc:                   # noqa: BLE001
         print("check_all: 状态历史跳过（%s: %s）" % (type(_exc).__name__, _exc))
 

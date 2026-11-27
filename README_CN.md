@@ -1212,7 +1212,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/flow_catalog.py` —— 生成 `flow/catalog.html`：一处列全所有流程图，并算出「现行 / 近期 / 已过时」状态
 - `tools/project_budget.py` —— 从 MIR 算**静态内存峰值**（元素数 × 类型宽度）并写出 `budget.json`；给 `--pool N` 时超限即报错并指名函数/变量
 - `tools/config_suggest.py` —— P4：对配置里的每个模块/源文件给出**该配什么**（注解或配置键）以及能消掉几处卡点；`--selftest` 自证映射
-- `tools/project_status.py` —— **算出来的**项目整体状态：计划阶段 P0–P6（证据文件必须存在**且**已接入 GX2）、子模块规模、流程图新鲜度分布
+- `tools/project_status.py` —— **算出来的**项目整体状态：计划阶段 P0–P6（证据文件必须存在**且**已接入 GX2）、子模块规模、流程图新鲜度分布；外加 **360 轮路线图自身的进度**（已完成 / 受阻 / 待跑的槽数、路线图最后一次改动距今多少提交）与最近 300 提交里动过产品代码（`translate/` · `rust/` · `c_runtime/`）的次数 —— 于是「计划 1,300 个提交没动」是一个数，而不是一种怀疑
 - `tools/harness.py` —— **自改进 harness**：跑分组检查 → 把失败入库（`flow/problems.jsonl`）→ 用向量库反查历史同类错 → 按「重复次数 + 有无历史解法」排出下一步。它**不自动改代码**，只做发现/归因/排序
 - `tools/brain.py` 的 `advise_unmapped()` —— **小脑二级检索**：在 **43,428 条真实未映射语句**
   （`flow/unmapped-corpus.jsonl`）里找同类写法，每条带 `at:[{file,line}]`，
