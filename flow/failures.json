@@ -833,7 +833,7 @@
       "rule": "把当前状态压成一页（数字全部现算），并在头部钉一个 commit，由门禁检查陈旧度；上下文要能重建，不能靠记住",
       "witness": "tools/context_digest.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "b6efb6cc",
       "since": "2026-11-28"
     },
     {
@@ -844,7 +844,7 @@
       "rule": "完成度拆成域 × 三态（done/partial/gap），每个状态指到证据文件或读数；缺证据必须判 gap，不许平均掉",
       "witness": "tools/completion_audit.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "b6efb6cc",
       "since": "2026-11-28"
     }
   ]
