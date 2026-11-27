@@ -811,7 +811,7 @@
       "rule": "会反复出现的一类路径要用规则（正则 + gitignore + 门与工具共用一个常量），不要靠列举或记性",
       "witness": "tools/project_status.py",
       "status": "fixed",
-      "commit": "0fd6c837",
+      "commit": "aef210b7",
       "since": "2026-11-28"
     },
     {
@@ -822,7 +822,7 @@
       "rule": "报覆盖率必须同时报为此付的代价（吞吐/耗时），否则读者会以为提升是免费的",
       "witness": "tools/stress_fullflow.py",
       "status": "fixed",
-      "commit": "0fd6c837",
+      "commit": "aef210b7",
       "since": "2026-11-28"
     }
   ]
