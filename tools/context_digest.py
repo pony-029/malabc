@@ -174,7 +174,10 @@ def main(argv=None):
         return _selftest()
     d = gather()
     text = render(d)
-    io.open(OUT, "w", encoding="utf-8", newline="\n").write(text)
+    # 本仓约定：**手写物 CRLF**，`flow/*.md` 按手写物算 —— 这一页虽然由脚本产出，
+    # 但它落在 .md 的扫描面里，所以写 CRLF（EO1 实测：裸 LF 会当场红）。
+    io.open(OUT, "w", encoding="utf-8", newline="").write(
+        text.replace("\n", "\r\n"))
     print("context -> %s（%d 行，head %s）"
           % (os.path.relpath(OUT, ROOT), text.count("\n"), d["head"]))
     return 0
