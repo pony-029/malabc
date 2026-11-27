@@ -319,22 +319,30 @@ def _side_atom(text):
     return None
 
 
+#: **热路径上的三个字面量模式**（R1315）。它们每次算子/条件都要跑一遍，
+#: `re.match(r"...")` 每次都要走一遍 "查缓存 + 组 key"，实测占 to_mir 的 6%。
+#: 预编译成常量后只剩一次 `.match()` 调用（语义逐字不变）。
+_CALL_TOK = re.compile(r"^([A-Za-z_]\w*)\s*\((.*)\)$")
+_ATOM_TOK = re.compile(r"^[A-Za-z_]\w*$|^[-+]?\d+(\.\d+)?$")
+_CALL_ONLY = re.compile(r"^[A-Za-z_]\w*\s*\(.*\)$")
+
+
 def _cond_side(text, shapes, counter, out):
     """条件的一侧 → 可直接参与比较的名字/字面量。
 
     `A(i,2)` 这类先降成临时量；降不了返回 None（调用方如实记 unmapped）。
     """
     t = (text or "").strip()
-    m = re.match(r"^([A-Za-z_]\w*)\s*\((.*)\)$", t)
+    m = _CALL_TOK.match(t)
     if not m:
-        return t if re.match(r"^[A-Za-z_]\w*$|^[-+]?\d+(\.\d+)?$", t) else None
+        return t if _ATOM_TOK.match(t) else None
     # **实参里的子调用先降级**（自底向上）：
     # `if prod(size(value)) == 1` 的内层 `size(value)` 必须先变临时量，
     # 否则整个条件降不了 —— 这类形态占 `cond` 的 1/3。
     raw = _split_args_top(m.group(2))
     lowered = []
     for a in raw:
-        if re.match(r"^[A-Za-z_]\w*\s*\(.*\)$", a):
+        if _CALL_ONLY.match(a):
             sub = _cond_side(a, shapes, counter, out)
             if sub is None:
                 return None

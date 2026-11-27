@@ -66,8 +66,8 @@ def parity_no_decisions(text=None):
                 if val == "no":
                     nos.append((cap, lang))
         elif ln.startswith("cap.") and ".why." in ln:
-            m = re.match(r"^cap\.([a-z0-9_]+)\.why\.([a-z0-9]+)\s*\|", ln)
-            if m:
+            m = re.match(r"^cap\.([a-z0-9_]+)\.why\.([a-z0-9]+)\s*\|\s*(.*)$", ln)
+            if m and m.group(3).strip().startswith("决定："):
                 whys.add((m.group(1), m.group(2)))
     return {"no": nos, "undecided": [x for x in nos if x not in whys]}
 
@@ -250,6 +250,10 @@ def audit():
         miss6.append("没有现行图")
     if hist < 3:
         miss6.append("状态历史不足 3 个点（曲线画不出来）")
+    # R1315 实测：`web/src/App.jsx` 从 `/api/state` 取数，而它注释里让跑的
+    # `scripts/dash_api.py` **不在仓库里** —— 干净克隆跑不起来 React 控制台。
+    if not os.path.isfile(os.path.join(ROOT, "scripts", "dash_api.py")):
+        miss6.append("web/ 依赖的 scripts/dash_api.py 缺失（React 控制台跑不起来）")
     areas.append({"id": "observe", "title": "全链路可视与可观测",
                   "status": "done" if not miss6 else "partial",
                   "metric": "控制台 %s · 图 %d 张 · 历史 %d 点"

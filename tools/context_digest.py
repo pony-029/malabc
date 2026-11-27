@@ -79,6 +79,24 @@ def _j(name, default=None):
         return default
 
 
+def _last_step():
+    """上一轮 `round_close --step N` 记下的编号（0 = 没记）。"""
+    p = os.path.join(ROOT, "flow", "rounds.jsonl")
+    if not os.path.isfile(p):
+        return 0
+    last = None
+    for ln in io.open(p, encoding="utf-8", errors="replace"):
+        if ln.strip():
+            try:
+                last = json.loads(ln)
+            except ValueError:
+                continue
+    try:
+        return int((last or {}).get("step") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def gather():
     comp = _j("completion.json") or {}
     st = (_j("stress-fullflow.json") or {}).get("big") or {}
@@ -105,6 +123,7 @@ def gather():
         "runnable": ("VM⇄C %d/%d" % (c.get("numeric_ok", 0),
                                      c.get("numeric_checked", 0))) if n else "—",
         "areas": comp.get("areas") or [],
+        "step": _last_step(),
         "totals": comp.get("totals") or {},
     }
 
@@ -145,7 +164,8 @@ def render(d):
     A("## 三、下一步（手写，每轮更新）")
     A("")
     for i, s in enumerate(NEXT_STEPS, 1):
-        A("%d. %s" % (i, s))
+        mark = "  ✅（上一轮已完成）" if i == d.get("step") else ""
+        A("%d. %s%s" % (i, s, mark))
     A("")
     A("## 四、不变量（破了就是这一轮白做）")
     A("")

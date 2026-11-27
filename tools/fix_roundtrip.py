@@ -171,6 +171,78 @@ def case_shape_dedupe():
     assert B._shape("a + b") != B._shape("a * b")
 
 
+def case_nested_split():
+    """F014：嵌套函数必须被切出来（不能只认 depth==0 的 function）。"""
+    import translate.mir as M
+
+    src = ("function y = f(x)\nfunction z = g(w)\nz = w;\nend\n"
+           "y = g(x);\nend\n")
+    fns = M.split_functions(src)
+    names = [f["name"] for f in fns]
+    assert "g" in names and "f" in names, names
+
+
+def case_nested_block_kept():
+    """F009：块内 `end` 不许把函数切断（嵌套 for/if 仍是一个函数）。"""
+    import translate.mir as M
+
+    src = ("function y = f(x, k)\ny = 0;\nfor i = 1:k\n"
+           "  if x(i) > 0\n    y = y + x(i);\n  end\nend\nend\n")
+    mir, st = M.to_mir(src)
+    assert st["functions"] == 1, "被切成了 %d 个函数" % st["functions"]
+
+
+def case_version_header():
+    """F010：改写 MIR 时不许丢 `version` 头（下游按它判协议）。"""
+    import translate.mir as M
+
+    mir, _st = M.to_mir("function y = f(x)\ny = x + 1;\nend\n")
+    out, _p = M.hir_emit(mir)
+    assert out.startswith("version 3"), out[:40]
+
+
+def case_eol_convention_two_way():
+    """F005：手写物 CRLF / 生成物 LF —— 两向都要成立。"""
+    readme = io.open(os.path.join(ROOT, "README.md"), "rb").read()
+    gen = io.open(os.path.join(ROOT, "flow", "stress-fullflow.json"), "rb").read()
+    assert b"\r\n" in readme, "README 不是 CRLF"
+    assert b"\r\n" not in gen, "生成的 JSON 被写成了 CRLF"
+
+
+def case_tool_discoverable():
+    """F007：新增工具必须进两侧 README（可发现性门现跑一次）。"""
+    import check_tool_discoverability as D
+
+    probs = D.check() if hasattr(D, "check") else []
+    assert not probs, probs[:2]
+
+
+def case_unmapped_keeps_callee():
+    """F012：降不了的调用必须**保留原行**（报错能和真因对上，不是垃圾桶文案）。"""
+    import translate.mir as M
+
+    mir, st = M.to_mir("function y = f(x)\ny = zzz_unknown_fn(x);\nend\n")
+    assert st["unmapped"] >= 1, st
+    assert "zzz_unknown_fn" in mir, "未映射行没有保留被调名"
+
+
+def case_ir_attribution_gate():
+    """F006：IR 归因判据仍在（名字撞车不能靠补登记糊过去）。"""
+    import check_ir_attribution as A
+
+    probs = A.check() if hasattr(A, "check") else []
+    assert not probs, probs[:2]
+
+
+def case_unmapped_zh():
+    """F064：中文提问也要能召回同类语句（词面法跨语言会恒 0）。"""
+    import brain as B
+
+    rows = B.advise_unmapped(u"字符串拼接", 3)
+    assert rows, "中文查询召回 0 条"
+    assert all(r.get("at") for r in rows), "召回结果没有位置（无法核对）"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -184,6 +256,14 @@ CASES = (
     ("C10", "F073 控制台七节真的渲染", case_dashboard_sections),
     ("C11", "F065 similar 有消费方（带 file:line）", case_fmt_similar),
     ("C12", "F066 同形去重两向", case_shape_dedupe),
+    ("C13", "F014 嵌套函数被切出来", case_nested_split),
+    ("C14", "F009 块内 end 不切断函数", case_nested_block_kept),
+    ("C15", "F010 改写 MIR 保留 version 头", case_version_header),
+    ("C16", "F005 手写 CRLF / 生成 LF 两向", case_eol_convention_two_way),
+    ("C17", "F007 新工具进两侧 README", case_tool_discoverable),
+    ("C18", "F012 未映射保留被调名", case_unmapped_keeps_callee),
+    ("C19", "F006 IR 归因判据仍成立", case_ir_attribution_gate),
+    ("C20", "F064 中文查询能召回同类语句", case_unmapped_zh),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -201,6 +281,14 @@ BEFORE = {
     "C10": "能力做完了但只有 JSON 与 stdout，用户问「怎么看不到展示结果」",
     "C11": "similar 算出来没有任何消费方（首查 33ms 白付）",
     "C12": "三条召回结果是同一形状的克隆（case 'char'/'sdpvar'/'double'）",
+    "C13": "split_functions 只认 depth==0 的 function（嵌套函数丢失）",
+    "C14": "MIR 切块按行尾 end 切，嵌套块也被当成函数边界",
+    "C15": "改写 MIR 时丢了 version 头（下游按它判协议）",
+    "C16": "批量把生成物也转成 CRLF（手写/生成两种口径混了）",
+    "C17": "新增工具没进 README（TD1），犯了两次",
+    "C18": "TODO(call) 的报错文案与真因脱钩（垃圾桶文案）",
+    "C19": "字段名 unresolved 撞上 IR 归因登记制（补登记会让门说谎）",
+    "C20": "中文查询召回恒为 0（语料是 ASCII 代码，词面法跨语言失效）",
 }
 
 

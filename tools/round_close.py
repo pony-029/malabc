@@ -74,7 +74,7 @@ def _last_total():
     return (last or {}).get("entries")
 
 
-def close(goal, result, note=""):
+def close(goal, result, note="", step=0):
     st = brain.senses(write=True)          # 感知先刷新
     cur, _prev, _delta = brain.growth()    # 再记快照
     total = cur["total"]
@@ -95,6 +95,10 @@ def close(goal, result, note=""):
     }
     if note:
         rec["note"] = note
+    if step:
+        # R1315：本轮完成的是 CONTEXT.md「下一步」里的第几条（1 起）。
+        # 有了它，交接页就能自动划掉 —— 从"文档"变成"工作表"。
+        rec["step"] = int(step)
     io.open(ROUNDS, "a", encoding="utf-8", newline="\n").write(
         json.dumps(rec, ensure_ascii=False) + "\n")
     return rec
@@ -105,12 +109,16 @@ def main(argv=None):
     ap.add_argument("--goal", required=True, help="本轮唯一目标")
     ap.add_argument("--result", required=True, help="达成/未达成，一句话")
     ap.add_argument("--note", default="")
+    ap.add_argument("--step", type=int, default=0,
+                    help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
     ns = ap.parse_args(argv)
 
-    rec = close(ns.goal, ns.result, ns.note)
+    rec = close(ns.goal, ns.result, ns.note, ns.step)
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])
+    if rec.get("step"):
+        print("[round] 已标记：CONTEXT.md 下一步第 %d 条完成" % rec["step"])
     print("[round] 已记录：%s ｜ 本轮新增教训 %s 条"
           % (rec["ts"], "首次" if rec["lessons_added"] is None
              else rec["lessons_added"]))

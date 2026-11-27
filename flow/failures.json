@@ -857,6 +857,17 @@
       "status": "fixed",
       "commit": "e3c50353",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F079",
+      "title": "web 控制台依赖的 dev API 不在仓库里",
+      "symptom": "web/src/App.jsx 报错信息让人跑 python scripts/dash_api.py，而 scripts/ 目录根本不存在 —— 干净克隆里 React 控制台永远起不来",
+      "root_cause": "前端与它的数据源分两次加入，脚本只存在于当时的临时目录；没有任何判据要求「被引用的脚本必须存在」",
+      "rule": "文档/报错里出现的每个可执行路径都要有存在性判据；没有数据源的前端等于没有前端",
+      "witness": "tools/completion_audit.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-11-28"
     }
   ]
 }
