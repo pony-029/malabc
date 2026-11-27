@@ -734,6 +734,7 @@ def _snapshot(st):
         # **压测读数进历史**（R1305）：`xlate_identical` 只覆盖 168 条合成样例，
         # 而「百万次全流程里 HIR 一致率 / 复现通过数」才是产品强弱的另一面。
         "stress_n": (st.get("stress") or {}).get("n"),
+        "stress_rate": (st.get("stress") or {}).get("rate"),
         "stress_hir_pct": (st.get("stress") or {}).get("hir_pct"),
         "stress_num_ok": (st.get("stress") or {}).get("num_ok"),
         "stress_bnd_ok": (st.get("stress") or {}).get("bnd_ok"),

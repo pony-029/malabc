@@ -143,6 +143,10 @@ SHAPES = (
     ("isreal", lambda r: "y = isreal(x);"),
     ("nnz", lambda r: "y = nnz(x);"),
     ("matmul2d", lambda r: "A = zeros(2, 2);\nB = zeros(2, 2);\ny = A * B;"),
+    # 两侧 2-D **已知** 才会走 OP-MATMUL；`zeros(2,2)` 只降到 OP-MUL（实测）。
+    # 这条形状用 `% @m2c shape` 把形状喂给前端，专门覆盖 MATMUL。
+    ("matmul_annot", lambda r: ("% @m2c shape A 2,2\n% @m2c shape B 2,2\n"
+                                "% @m2c shape y 2,2\ny = A * B;")),
     # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
     ("cell_lit", lambda r: "y = {x, x};"),
     ("struct_lit", lambda r: "y = struct('a', x);"),
@@ -154,6 +158,9 @@ def make_source(idx, rng):
     """按 idx 确定性地造一个函数（常量/名字随 idx 变）→ 一百万个**不同**输入。"""
     name, fn = SHAPES[idx % len(SHAPES)]
     body = fn(random.Random(rng.randint(0, 1 << 30)))
+    if name == "matmul_annot":
+        # 这条形状的参数是 A/B（不是 x/k），形状注解写在函数体里
+        return name, "function y = f%d(A, B)\n%s\nend\n" % (idx, body)
     return name, _f("f%d" % idx, body, name in ELEMENTWISE)
 
 
@@ -169,13 +176,16 @@ def convert(src):
     ops = st.get("per_op") or {}
     unm = st.get("unmapped_kinds") or {}
     t1 = time.perf_counter()
-    ok, hs, bad = M.hir_gate(mir)                 # ⑤⑥⑦
-    t2 = time.perf_counter()
+    # ⑤⑥⑦⑧ **一次抬升 + 一次回降**（R1309）：gate 与 emit 合并，
+    # 判定与产物来自同一份回降结果 —— 每次转换省掉一遍 HIR 往返。
     try:
-        mir2, passthru = M.hir_emit(mir)          # ⑧
+        mir2, hs, bad, passthru = M.hir_pass(mir)
+        ok = not bad
     except Exception:                             # noqa: BLE001
-        mir2, passthru = mir, ["<exception>"]
-    t3 = time.perf_counter()
+        mir2, hs, bad, passthru = mir, {"total": 0}, [], ["<exception>"]
+        ok = False
+    t2 = time.perf_counter()
+    t3 = t2
 
     if st.get("ops", 0) == 0:
         grade = "unmapped"
@@ -545,6 +555,10 @@ def run(n, c_max, c_batch, workdir, progress=True):
     except (IOError, OSError):
         _reg = []
     _miss = [o for o in _reg if o not in ops_total]
+    try:
+        from translate.operators import NO_FRONTEND_PRODUCER as _NFP
+    except ImportError:
+        _NFP = ()
 
     return {
         "n": n, "front_s": round(front_s, 1),
@@ -555,6 +569,10 @@ def run(n, c_max, c_batch, workdir, progress=True):
         "op_kinds": len(ops_total),
         "ops_registered": len(_reg),
         "ops_missing": _miss,
+        # 两档必须分开：**没有产者**（前端永远产不出）与**本次语料没覆盖到**
+        # 是两件事，混在一起会让"补语料"看起来像"补实现"。
+        "ops_no_producer": [o for o in _miss if o in _NFP],
+        "ops_uncovered": [o for o in _miss if o not in _NFP],
         "unmapped_kinds": dict(sorted(unm_total.items(), key=lambda x: -x[1])),
         "stage_s": {"lower_s": round(stage_time[0], 1),
                     "hir_s": round(stage_time[1], 1),

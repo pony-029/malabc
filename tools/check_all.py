@@ -628,6 +628,79 @@ def plan_decisions_problems(text, ages=None):
     return probs
 
 
+# ── [R1311] 小规模全流程压测（日常回归）─────────────────────────────────
+#
+# 为什么把它放进门里：完整的 1,000,000 次压测要 6 分钟，只能发版前跑；
+# 而「某类形状整批不转了」这种退化，50k 就看得见。
+# 判据用**比例**不用绝对数：语料是参数化生成的，绝对数随形状增删而变，比例不会。
+STRESS_SMOKE_N = 50000
+STRESS_SMOKE_MIN_FULL = 0.90
+STRESS_SMOKE_MIN_HIR = 0.90
+
+
+def stress_smoke_problem(root):
+    """跑一次 50k 压测，四条读数必须成立；返回问题列表。
+
+    ① full 占比 ≥ 90%；② HIR 逐项一致占比 ≥ 90%；
+    ③ HIR 失真 = 0；④ 边界样本全过。
+    """
+    import json as _json
+    import shutil
+    import subprocess
+    import tempfile
+
+    tool = os.path.join(root, "tools", "stress_fullflow.py")
+    if not os.path.isfile(tool):
+        return ["缺 tools/stress_fullflow.py（缺输入 → 红）"]
+    d = tempfile.mkdtemp(prefix="stress_smoke_")
+    js = os.path.join(d, "s.json")
+    html = os.path.join(d, "s.html")
+    try:
+        try:
+            r = subprocess.run([sys.executable, tool, "--n", str(STRESS_SMOKE_N),
+                                "--c-max", "0", "--json", js, "--html", html],
+                               cwd=root, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=600)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            return ["压测小跑起不来：%s" % exc]
+        if r.returncode != 0 or not os.path.isfile(js):
+            tail = (r.stdout or b"").decode("utf-8", "replace").strip()[-200:]
+            return ["压测小跑退码 %d：%s" % (r.returncode, tail)]
+        try:
+            data = _json.load(io.open(js, encoding="utf-8"))
+        except (ValueError, OSError) as exc:
+            return ["压测小跑的 JSON 读不了：%s" % exc]
+        big = data.get("big") or {}
+        n = big.get("n") or 0
+        hir = big.get("hir") or {}
+        full = (big.get("counts") or {}).get("full", 0)
+        bnd = data.get("boundary") or []
+        bnd_bad = [x.get("case") for x in bnd if not x.get("ok")]
+        probs = []
+        if not n:
+            probs.append("压测没有转换记录（n=0）")
+        else:
+            if full / n < STRESS_SMOKE_MIN_FULL:
+                probs.append("full 占比 %.1f%% < %.0f%%"
+                             % (100.0 * full / n, 100 * STRESS_SMOKE_MIN_FULL))
+            if hir.get("same", 0) / n < STRESS_SMOKE_MIN_HIR:
+                probs.append("HIR 一致占比 %.1f%% < %.0f%%"
+                             % (100.0 * hir.get("same", 0) / n,
+                                100 * STRESS_SMOKE_MIN_HIR))
+            if hir.get("mismatch", 0):
+                probs.append("HIR 失真 %d 次（要求 0）" % hir["mismatch"])
+        if bnd_bad:
+            probs.append("边界样本红：%r" % bnd_bad[:3])
+        print("check_all: 压测小跑 %d 次 → full %.1f%% / HIR %.1f%% / 失真 %d / 边界 %d/%d"
+              % (n, 100.0 * full / n if n else 0,
+                 100.0 * hir.get("same", 0) / n if n else 0,
+                 hir.get("mismatch", 0),
+                 len(bnd) - len(bnd_bad), len(bnd)))
+        return probs
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
 def plan_decisions_from_disk(root):
     """读盘上的计划文档 ⇒ 问题列表；绿灯也要报读数。"""
     full = os.path.join(root, PLAN_DECISIONS_FILE)
@@ -1217,6 +1290,8 @@ def main(argv):
     _root = os.path.dirname(os.path.abspath(tools_dir))
     _plan_prob = plan_gate_from_disk(_root) if _local else None
     _dec_prob = plan_decisions_from_disk(_root) if _local else None
+    _stress_prob = (stress_smoke_problem(_root)
+                    if (_local and not _filtered) else None)
     _doc_prob = docs_fence_gate(_root) if _local else None
 
     # [R102] 完整门禁（显式 --with-tests）：再跑整套 tests/ 并核对基线。
@@ -1266,6 +1341,10 @@ def main(argv):
         print("check_all: 计划裁决闸门：%d 项违规：" % len(_dec_prob))
         for _p in _dec_prob:
             print("check_all:   - " + _p)
+    if _stress_prob:
+        print("check_all: 压测小跑：%d 项违规：" % len(_stress_prob))
+        for _p in _stress_prob:
+            print("check_all:   - " + _p)
     if _doc_prob:
         print("check_all: 文档围栏闸门：%d 项违规：" % len(_doc_prob))
         for _p in _doc_prob:
@@ -1280,7 +1359,7 @@ def main(argv):
         #   **正反两面都要能独立看见**。
         print("check_all: 测试基线一致（%s）" % TEST_BASELINE_PATH)
     if (bad or _guard_prob or _tests_prob or _plan_prob or _dec_prob
-            or _doc_prob):
+            or _stress_prob or _doc_prob):
         return 1
     print("check_all: OK（%d 个护栏，全部通过且各自自证；门数下限 %d%s）"
           % (len(guards), MIN_GUARDS,

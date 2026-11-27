@@ -127,8 +127,22 @@ def _fix_roundtrip():
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         return False, "重跑失败：%s" % exc
     ok = r.returncode == 0
-    return ok, "AN7 复现台账 %d 条，重跑%s" % (
-        n_cases, "通过" if ok else "失败（有复现此刻是红的）")
+    # **覆盖率读数**（R1310）：只有 3 条复现、22 条已修，说明闭环只覆盖了一小部分。
+    # 它不阻断（要么全绿要要么全红都不对），但必须出现在读数里 —— 不然
+    # 「有复现」会被读成「都验过了」。
+    n_fixed = 0
+    reg = os.path.join(ROOT, "flow", "failures.json")
+    if os.path.isfile(reg):
+        try:
+            d = json.load(io.open(reg, encoding="utf-8"))
+            n_fixed = sum(1 for e in d.get("entries") or []
+                          if e.get("status") == "fixed")
+        except (ValueError, OSError):
+            n_fixed = 0
+    cover = ("%d/%d（%.0f%%）" % (n_cases, n_fixed,
+                                  100.0 * n_cases / n_fixed) if n_fixed else "—")
+    return ok, "AN7 台账 %d 条，重跑%s；复现覆盖 %s 已修条目" % (
+        n_cases, "通过" if ok else "失败（有复现此刻是红的）", cover)
 
 
 def audit():

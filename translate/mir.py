@@ -2955,6 +2955,89 @@ def hir_gate(text):
     return (not bad), {"total": total, "mapped": mapped, "same": same}, bad
 
 
+def hir_pass(text):
+    """**一次**抬升 + **一次**回降：同时给出「HIR 契约」与「由 HIR 产出的 MIR」。
+
+    返回 `(new_text, stats, bad, passed)`：
+      * `new_text` —— 算子区已由 HIR 降级产出的 MIR；
+      * `stats`    —— `{"total", "mapped", "same"}`（与 `hir_gate` 同口径）；
+      * `bad`      —— `[(name, why)]`，算子多重集**不相等**的那些；
+      * `passed`   —— `[(name, why)]`，整函数透传的那些（弱但不错）。
+
+    ## 为什么要合并（R1309 实测）
+
+    `hir_gate()` 与 `hir_emit()` 各自都要 `mir_to_hir` + `hir_to_mir` 一遍；
+    压测里两者都调，等于同一份函数体抬两次、降两次 —— 每次转换多付约 35 µs，
+    折成吞吐是 **-13%**。合并后只做一遍，语义完全一致：
+    判定用回降后的算子多重集，产物用同一份回降结果。
+    """
+    import collections
+
+    from translate import hir as H
+
+    lines = text.split("\n")
+    res, passed = [], []
+    total = mapped = same = 0
+    bad = []
+    i = 0
+    while i < len(lines):
+        if not lines[i].startswith("func:"):
+            res.append(lines[i])
+            i += 1
+            continue
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith("func:"):
+            j += 1
+        block = lines[i:j]
+        name = block[0][5:].strip()
+        head = [l for l in block if l.startswith(("func:", "arg:", "ret:"))]
+        body = [l for l in block
+                if l and not l.startswith(("func:", "arg:", "ret:"))]
+        # 只弹**最后一个** `end`（函数级那个）；块内 `if:`/`while:` 的 end 不能动。
+        for _k in range(len(body) - 1, -1, -1):
+            if body[_k].strip() == "end":
+                body.pop(_k)
+                break
+        ops = [l.split(":")[1] for l in body if l.startswith("op:")]
+        why, low, ok_map = None, None, False
+        try:
+            hb, ok_map = H.mir_to_hir("\n".join(body))
+            if not ok_map:
+                miss = [l.split(":")[1] for l in body if l.startswith("op:")
+                        and l.split(":")[1] not in H._MIR2HIR_NAME]
+                why = "缺 HIR 名：%s" % (", ".join(sorted(set(miss))[:3]) or "?")
+            else:
+                low = H.hir_to_mir(H.hir_wrap(name, [], [], hb))
+        except Exception as exc:                # noqa: BLE001
+            why, low = "%s: %s" % (type(exc).__name__, exc), None
+        if ops:
+            total += 1
+            if ok_map:
+                mapped += 1
+        if low is None:
+            # 透传：判定口径与 `hir_gate` 一致（有算子却降不回来 ⇒ 计入 bad，
+            # 但**原因写清楚**，不是裸透传）。
+            if ops and ok_map is False and why and not why.startswith("缺 HIR 名"):
+                bad.append((name, why))
+            res.extend(block)
+            passed.append((name, why))
+            i = j
+            continue
+        # 契约判定：回降后的算子多重集必须与原地一致
+        back_ops = [l.split(":")[1] for l in low.split("\n")
+                    if l.startswith("op:")]
+        if ops and collections.Counter(ops) == collections.Counter(back_ops):
+            same += 1
+        elif ops:
+            bad.append((name, "%r ≠ %r" % (ops, back_ops)))
+        res.extend(head)
+        res.append("# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）")
+        res.extend([l for l in low.split("\n") if l.strip()])
+        res.append("end")
+        i = j
+    return "\n".join(res), {"total": total, "mapped": mapped, "same": same}, bad, passed
+
+
 def hir_emit(text):
     """**用 HIR 降级结果替换每个函数的算子区** —— MIR 真正由 HIR 产出。
 
@@ -2968,63 +3051,8 @@ def hir_emit(text):
 
     有算子缺 HIR 名时，该函数**整体透传**（不降级），并在返回值里记一笔。
     """
-    from translate import hir as H
-
-    lines = text.split("\n")
-    res, passed = [], []
-    i = 0
-    while i < len(lines):
-        if not lines[i].startswith("func:"):
-            res.append(lines[i])
-            i += 1
-            continue
-        j = i + 1
-        while j < len(lines) and not lines[j].startswith("func:"):
-            j += 1
-        block = lines[i:j]
-        name = block[0][5:].strip()
-        head = [l for l in block if l.startswith(("func:", "arg:", "ret:"))]
-        # **注释一律带过去**。它们各自都是给下游/人看的契约：
-        #   `# src:N`     行号（check 靠它指到行）
-        #   `# why:K`     卡点类别（check 靠它分出 cell/cond/shadowed…）
-        #   `# dropped:K` 被丢弃的副作用语句（test_drop_sideeffect 靠它断言）
-        # 早前只带 src/why，于是 `# dropped:` 消失、两个测试红（R758）。
-        body = [l for l in block
-                if l and not l.startswith(("func:", "arg:", "ret:"))]
-        # **只弹一个** `end`（函数级那个）。用 while 会把 `if:`/`while:` 块自己的
-        # `end` 也弹掉 —— m2c 随即报"func 未以 end 收束"（R712 在报告脚本里犯过同样一次）。
-        # 删除**最后一个** `end`（函数级那个）。不能只看 body[-1]：
-        # 保留注释后，块尾可能是 `# dropped:`，此时 `end` 不在末尾 ——
-        # 之前那种写法会漏删，然后在下面再补一个，产出"多余的 end"。
-        for _k in range(len(body) - 1, -1, -1):
-            if body[_k].strip() == "end":
-                body.pop(_k)
-                break
-        # **透传必须带原因**：早前这里是裸 `except: 透传`，于是 6 个函数悄悄退回旧路径
-        # —— 产出照旧可用、判据照旧绿，只有产出的函数数从 58 掉到 52 时才看得见。
-        why = None
-        try:
-            hb, ok_map = H.mir_to_hir("\n".join(body))
-            if not ok_map:
-                miss = [l.split(":")[1] for l in body if l.startswith("op:")
-                        and l.split(":")[1] not in H._MIR2HIR_NAME]
-                why = "缺 HIR 名：%s" % (", ".join(sorted(set(miss))[:3]) or "?")
-                low = None
-            else:
-                low = H.hir_to_mir(H.hir_wrap(name, [], [], hb))
-        except Exception as exc:                # noqa: BLE001
-            why, low = "%s: %s" % (type(exc).__name__, exc), None
-        if low is None:
-            res.extend(block)
-            passed.append((name, why))
-            i = j
-            continue
-        res.extend(head)
-        res.append("# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）")
-        res.extend([l for l in low.split("\n") if l.strip()])
-        res.append("end")
-        i = j
-    return "\n".join(res), passed
+    out, _st, _bad, passed = hir_pass(text)
+    return out, passed
 
 
 def main(argv=None):

@@ -319,7 +319,7 @@ def write(d, out):
     A.append('</div></div>')
     hist = d.get("history") or []
     if len(hist) >= 2:
-        A.append('<h3>三条曲线（status-history.jsonl 的同一批快照）</h3>')
+        A.append('<h3>四条曲线（status-history.jsonl 的同一批快照）</h3>')
         A.append('<div class="grid2"><div>')
         A.append('<p class="sub">HIR 一致率（%）</p>')
         A.append(_line([(h.get("ts", ""), float(h["stress_hir_pct"]))
@@ -334,9 +334,30 @@ def write(d, out):
                             if h.get("xlate_identical") is not None],
                            lo=0.0, hi=max(10.0, max(_x) * 1.2)))
         A.append('</div></div>')
-        A.append('<p class="sub">点数 %d：HIR %s%% → %s%%；修复复现 %s。</p>'
+        A.append('<div class="grid2"><div>')
+        A.append('<p class="sub">吞吐（次/秒，stress_rate）</p>')
+        _r = [float(h["stress_rate"]) for h in hist
+              if h.get("stress_rate") is not None]
+        if _r:
+            A.append(_line([(h.get("ts", ""), float(h["stress_rate"]))
+                            for h in hist if h.get("stress_rate") is not None],
+                           lo=0.0, hi=max(10.0, max(_r) * 1.2)))
+        A.append('</div><div>')
+        A.append('<p class="sub">修复复现（通过 / 案例）</p>')
+        _f = [h.get("fix_roundtrip") for h in hist
+              if isinstance(h.get("fix_roundtrip"), dict)]
+        if _f:
+            A.append(_line([(h.get("ts", ""),
+                             100.0 * float(h["fix_roundtrip"].get("passed", 0))
+                             / max(1, int(h["fix_roundtrip"].get("cases", 1))))
+                            for h in hist
+                            if isinstance(h.get("fix_roundtrip"), dict)],
+                           lo=0.0, hi=100.0))
+        A.append('</div></div>')
+        A.append('<p class="sub">点数 %d：HIR %s%% → %s%%；吞吐 %s；修复复现 %s。</p>'
                  % (len(hist), hist[0].get("stress_hir_pct"),
                     hist[-1].get("stress_hir_pct"),
+                    hist[-1].get("stress_rate"),
                     hist[-1].get("fix_roundtrip")))
     A.append('<p class="links">详细报告：<a href="fullflow-stress.html">'
              '全流程压测报告</a><a href="index.html">项目索引</a>'
