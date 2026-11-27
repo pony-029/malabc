@@ -642,6 +642,48 @@ STRESS_SMOKE_MIN_FULL = 0.90
 STRESS_SMOKE_MIN_HIR = 0.90
 
 
+# ── [R1313] 上下文快照必须新鲜（新会话的入口）────────────────────────────
+#
+# 用户反复遇到"上下文爆掉"：一次长对话被截断，接手的人要把整个仓库重读一遍。
+# 解法不是"记得更多"，而是把状态压成 `flow/CONTEXT.md` 一页纸，并**由门禁钉住新鲜度**：
+# 它的 `context.head:` 落后 HEAD 超过 CONTEXT_MAX_LAG 个提交就红。
+# 于是"上下文"是可重建的，不靠对话历史。
+CONTEXT_FILE = os.path.join("flow", "CONTEXT.md")
+CONTEXT_MAX_LAG = 20
+
+
+def context_digest_problem(root):
+    """`flow/CONTEXT.md` 存在且**不太旧** ⇒ 问题列表（空 = 过）。"""
+    p = os.path.join(root, CONTEXT_FILE)
+    if not os.path.isfile(p):
+        return ["缺 flow/CONTEXT.md（缺输入 → 红）—— 跑 python tools/context_digest.py"]
+    head = None
+    try:
+        for ln in io.open(p, encoding="utf-8", errors="replace"):
+            m = re.search(r"context\.head:\s*([0-9a-f]{6,40})", ln)
+            if m:
+                head = m.group(1)
+                break
+    except OSError as exc:
+        return ["flow/CONTEXT.md 读不了：%s" % exc]
+    if not head:
+        return ["flow/CONTEXT.md 里没有 `context.head:` 标记（无法判断新鲜度）"]
+    try:
+        r = subprocess.run(["git", "rev-list", "--count", head + "..HEAD"],
+                           cwd=root, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           timeout=60)
+        lag = int(r.stdout.decode("utf-8", "replace").strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []                      # 量不了就不判（缺输入不是"脏"）
+    if lag > CONTEXT_MAX_LAG:
+        return ["flow/CONTEXT.md 落后 %d 个提交（上限 %d）—— 跑 "
+                "python tools/context_digest.py" % (lag, CONTEXT_MAX_LAG)]
+    print("check_all: 上下文快照 落后 %d 个提交（上限 %d）" % (lag, CONTEXT_MAX_LAG))
+    return []
+
+
+
 def stress_smoke_problem(root):
     """跑一次 50k 压测，四条读数必须成立；返回问题列表。
 
@@ -694,6 +736,13 @@ def stress_smoke_problem(root):
                                 100 * STRESS_SMOKE_MIN_HIR))
             if hir.get("mismatch", 0):
                 probs.append("HIR 失真 %d 次（要求 0）" % hir["mismatch"])
+        # **按形状**：每个形状要么有 full，要么整批都是 unmapped（= 按设计不支持）。
+        # 这条防的是「某形状静默变成 0」——只看总比例时它会被别的形状盖住。
+        _zero = [k for k, v in (big.get("shapes") or {}).items()
+                 if v.get("n") and not v.get("full")
+                 and v.get("unmapped") != v.get("n")]
+        if _zero:
+            probs.append("这些形状一条 full 都没有：%r" % _zero[:4])
         if bnd_bad:
             probs.append("边界样本红：%r" % bnd_bad[:3])
         print("check_all: 压测小跑 %d 次 → full %.1f%% / HIR %.1f%% / 失真 %d / 边界 %d/%d"
@@ -1294,6 +1343,8 @@ def main(argv):
     _root = os.path.dirname(os.path.abspath(tools_dir))
     _plan_prob = plan_gate_from_disk(_root) if _local else None
     _dec_prob = plan_decisions_from_disk(_root) if _local else None
+    _ctx_prob = (context_digest_problem(_root)
+                 if (_local and not _filtered) else None)
     _stress_prob = (stress_smoke_problem(_root)
                     if (_local and not _filtered) else None)
     _doc_prob = docs_fence_gate(_root) if _local else None
@@ -1345,6 +1396,10 @@ def main(argv):
         print("check_all: 计划裁决闸门：%d 项违规：" % len(_dec_prob))
         for _p in _dec_prob:
             print("check_all:   - " + _p)
+    if _ctx_prob:
+        print("check_all: 上下文快照：%d 项违规：" % len(_ctx_prob))
+        for _p in _ctx_prob:
+            print("check_all:   - " + _p)
     if _stress_prob:
         print("check_all: 压测小跑：%d 项违规：" % len(_stress_prob))
         for _p in _stress_prob:
@@ -1363,7 +1418,7 @@ def main(argv):
         #   **正反两面都要能独立看见**。
         print("check_all: 测试基线一致（%s）" % TEST_BASELINE_PATH)
     if (bad or _guard_prob or _tests_prob or _plan_prob or _dec_prob
-            or _stress_prob or _doc_prob):
+            or _stress_prob or _ctx_prob or _doc_prob):
         return 1
     print("check_all: OK（%d 个护栏，全部通过且各自自证；门数下限 %d%s）"
           % (len(guards), MIN_GUARDS,

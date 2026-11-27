@@ -76,10 +76,61 @@ def case_deep_nest():
     assert st["ops"] >= 1, "400 层括号一个算子都没降出来"
 
 
+def case_transient_dirs():
+    """F074：回合内临时目录的规则必须两向成立（临时名算、真目录不算）。"""
+    import project_status as PS
+
+    for n in ("_r1306", "_stress", "_post", "_probe_x"):
+        assert PS.TRANSIENT_RE.match(n), "临时目录 %r 没被规则认出来" % n
+    for n in ("tools", "translate", "tests", "flow"):
+        assert not PS.TRANSIENT_RE.match(n), "真目录 %r 被误判成临时物" % n
+
+
+def case_help_exit_codes():
+    """F070：帮助里的退出码必须一行一个（续行会让解析器提前收尾）。"""
+    import check_help_contract as C
+
+    text = io.open(os.path.join(ROOT, "tools", "check_brain_growth.py"),
+                   encoding="utf-8").read()
+    codes = C.docstring_exit_codes(text) if hasattr(C, "docstring_exit_codes") else None
+    if codes is None:
+        # 退路：直接按本仓口径正则数一遍（与 check_help_contract 同形）
+        import re as _re
+        m = _re.search(r"退出码[：:]\s*\n(.*?)\n\s*\n", text, _re.S)
+        assert m, "找不到「退出码」段"
+        codes = set(int(x) for x in _re.findall(r"^\s+(\d)\s*=", m.group(1), _re.M))
+    assert {0, 1, 2} <= set(codes), "退出码解析不全：%r（续行会把后面的码截掉）" % (codes,)
+
+
+def case_plan_readings():
+    """F067：计划读数必须现算得出三态（不是一句"在推进"）。"""
+    import project_status as PS
+
+    rows = PS.parse_plan(io.open(os.path.join(ROOT, "docs",
+                                              "EVOLVE_ROADMAP_360.md"),
+                                 encoding="utf-8").read())
+    assert rows and len(rows) >= 40, "计划块行数异常：%r" % (len(rows) if rows else None,)
+    states = set(PS._plan_state(r) for r in rows)
+    assert states <= {"done", "blocked", "open"}, "三态之外出现 %r" % (states,)
+    p = PS.plan()
+    assert p and p.get("rows") == len(rows), "plan() 与 parse_plan 行数不一致"
+
+
+def case_context_fresh():
+    """F075：上下文快照必须新鲜（落后 >20 提交即红）。"""
+    import check_all as C
+
+    assert C.context_digest_problem(ROOT) == [], "上下文快照此刻是红的"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
     ("C3", "400 层括号仍能降级", case_deep_nest),
+    ("C4", "F074 临时目录规则两向成立", case_transient_dirs),
+    ("C5", "F070 退出码一行一个（续行会截断）", case_help_exit_codes),
+    ("C6", "F067 计划读数三态现算", case_plan_readings),
+    ("C7", "F075 上下文快照不落后", case_context_fresh),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -88,6 +139,10 @@ BEFORE = {
     "C1": "RecursionError: maximum recursion depth exceeded（_lower_expr 左脊递归）",
     "C2": "ValueError: 无法解析此处：'-x(i), i)'（HIR 回降）",
     "C3": "（同族：左脊递归在 1,200 项处就已经溢出）",
+    "C4": "test_every_top_dir_has_a_group 红三次（_r1285 / _stress / _r1306 各一次）",
+    "C5": "check_help_contract: 少写 [2] —— 续行把后面的码截掉了",
+    "C6": "计划停摆 1,300+ 提交而 48 道门全绿（没有进度读数）",
+    "C7": "新会话要从零重读仓库（上下文无法重建）",
 }
 
 

@@ -117,6 +117,18 @@ def load():
         plan = None
     entries = (fails.get("entries") or [])
     opened = [e for e in entries if e.get("status") == "open"]
+    comp = _j("completion.json", {}) or {}
+    fixlog = []
+    fp = os.path.join(ROOT, "flow", "fix-roundtrip.jsonl")
+    if os.path.isfile(fp):
+        last = None
+        for ln in io.open(fp, encoding="utf-8", errors="replace"):
+            if ln.strip():
+                try:
+                    last = json.loads(ln)
+                except ValueError:
+                    continue
+        fixlog = (last or {}).get("cases") or []
     hist = []
     hp = os.path.join(ROOT, "flow", "status-history.jsonl")
     if os.path.isfile(hp):
@@ -133,6 +145,8 @@ def load():
     return {
         "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
         "history": hist[-30:],
+        "completion": comp,
+        "fixlog": fixlog,
         "gates": gates, "ane": ane, "brain": brain, "stress": stress,
         "plan": plan,
         "entries": entries,
@@ -359,6 +373,42 @@ def write(d, out):
                     hist[-1].get("stress_hir_pct"),
                     hist[-1].get("stress_rate"),
                     hist[-1].get("fix_roundtrip")))
+    # 完成度 + 修复复现
+    comp = d.get("completion") or {}
+    areas = comp.get("areas") or []
+    if areas:
+        A.append('<h2>六、完成度（七域，现算）</h2>')
+        tot = comp.get("totals") or {}
+        A.append('<p class="sub">done %d / partial %d / gap %d —— '
+                 '每条状态都能指到证据文件；缺什么写在最后一行。</p>'
+                 % (tot.get("done", 0), tot.get("partial", 0), tot.get("gap", 0)))
+        A.append('<table><tr><th>能力域</th><th>状态</th><th>读数</th>'
+                 '<th>缺</th></tr>')
+        for a in areas:
+            cls = {"done": "ok", "partial": "warn", "gap": "bad"}.get(
+                a.get("status"), "")
+            A.append('<tr><td>%s</td><td class="%s">%s</td><td><code>%s</code></td>'
+                     '<td>%s</td></tr>'
+                     % (_esc(a.get("title")), cls, a.get("status"),
+                        _esc(a.get("metric")),
+                        _esc("；".join(a.get("missing") or []) or "—")))
+        A.append('</table>')
+
+    fixlog = d.get("fixlog") or []
+    if fixlog:
+        A.append('<h2>七、修复复现（ANE 第八条）</h2>')
+        A.append('<p class="sub">每条都是**此刻重跑**的；`before` 是它当初红的样子。</p>')
+        A.append('<table><tr><th>案例</th><th>标题</th><th>此刻</th>'
+                 '<th>当初</th></tr>')
+        for c in fixlog:
+            A.append('<tr><td class="nw"><code>%s</code></td><td>%s</td>'
+                     '<td class="%s">%s</td><td>%s</td></tr>'
+                     % (_esc(c.get("id")), _esc(c.get("title")),
+                        "ok" if c.get("ok") else "bad",
+                        "通过" if c.get("ok") else "失败",
+                        _esc(c.get("before") or "")))
+        A.append('</table>')
+
     A.append('<p class="links">详细报告：<a href="fullflow-stress.html">'
              '全流程压测报告</a><a href="index.html">项目索引</a>'
              '<a href="pipeline.html">流程控制台（静态版）</a></p>')

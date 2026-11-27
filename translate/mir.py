@@ -2908,51 +2908,16 @@ def hir_gate(text):
     做成"每生成一次就自检一次"之后，HIR 才真正成为 MIR 的**契约**：
     谁改坏了可降级性，谁在本地立刻红。
 
+    ## R1312：它现在只是 `hir_pass()` 的**薄包装**
+
+    合并之前，gate 与 emit 各做一遍"抬升+回降"；两份实现迟早会漂移。
+    现在判定与产物来自同一次往返，`hir_gate` 只把结果映射回原来的三元组。
     返回 (ok, stats, bad)；stats = {"total", "mapped", "same"}。
+
+    ⚠ "抬升即降级"的口径没变：`ok=False` 当且仅当有函数的算子多重集对不上。
     """
-    import collections
-
-    from translate import hir as H          # 延迟导入：避免顶层循环依赖
-
-    blocks, cur = [], None
-    for ln in text.split("\n"):
-        s = ln.rstrip()
-        if s.startswith("func:"):
-            cur = {"name": s[5:].strip(), "body": []}
-            blocks.append(cur)
-            continue
-        if cur is None:
-            continue
-        if s.startswith(("arg:", "ret:", "var:", "op:", "const:", "setb:", "fill:",
-                         "call:", "if:", "else", "end", "while", "for:", "break",
-                         "return")):
-            cur["body"].append(s)
-
-    total = mapped = same = 0
-    bad = []
-    for b in blocks:
-        ops = [l.split(":")[1] for l in b["body"] if l.startswith("op:")]
-        if not ops:
-            continue
-        total += 1
-        body = list(b["body"])
-        while body and body[-1].strip() == "end":
-            body.pop()
-        try:
-            hb, ok_map = H.mir_to_hir("\n".join(body))
-            if not ok_map:
-                continue                      # 有算子无 HIR 名：整体透传，不算失配
-            mapped += 1
-            back = H.hir_to_mir(H.hir_wrap(b["name"], [], [], hb))
-        except Exception as exc:              # noqa: BLE001
-            bad.append((b["name"], "回降异常：%s" % exc))
-            continue
-        ob = [l.split(":")[1] for l in back.split("\n") if l.startswith("op:")]
-        if collections.Counter(ops) == collections.Counter(ob):
-            same += 1
-        else:
-            bad.append((b["name"], "%r ≠ %r" % (ops, ob)))
-    return (not bad), {"total": total, "mapped": mapped, "same": same}, bad
+    _out, stats, bad, _passed = hir_pass(text)
+    return (not bad), stats, bad
 
 
 def hir_pass(text):

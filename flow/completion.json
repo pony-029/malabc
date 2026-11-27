@@ -1,0 +1,99 @@
+{
+ "ts": "2026-11-28 02:13:04",
+ "areas": [
+  {
+   "id": "analysis",
+   "title": "四语言静态分析",
+   "status": "partial",
+   "metric": "56 yes / 4 no / 8 na",
+   "done": [
+    "统一图恒等式（check_unified_graph）",
+    "对等登记表（check_parity_registry）"
+   ],
+   "missing": [
+    "4 个能力在某语言上为 no"
+   ]
+  },
+  {
+   "id": "translate",
+   "title": "MATLAB → C 翻译",
+   "status": "partial",
+   "metric": "full 96.9% · HIR 96.9%",
+   "done": [
+    "百万次压测（1000000 次）",
+    "golden 21/21（check_translate_port）"
+   ],
+   "missing": [
+    "KNOWN_LIMITS：1204 个函数按设计被整函数拒绝（struct/cell/方法）"
+   ]
+  },
+  {
+   "id": "runtime",
+   "title": "C 运行时 + Rust 发射器",
+   "status": "done",
+   "metric": "C 工程 50/50 编译",
+   "done": [
+    "cppcheck 0 警告（check_runtime_static）",
+    "生成 C 必编译（check_generated_compiles）"
+   ],
+   "missing": []
+  },
+  {
+   "id": "editor",
+   "title": "编辑器（LSP + VSIX）",
+   "status": "done",
+   "metric": "VSIX 2.4.8",
+   "done": [
+    "LSP 能力表 ⇄ 实现（check_lsp_doc_parity）"
+   ],
+   "missing": []
+  },
+  {
+   "id": "brain",
+   "title": "大脑与规范",
+   "status": "partial",
+   "metric": "ANE 7/7 · 经验 75 条 · 复现 7/22",
+   "done": [
+    "经验带见证（BG5）",
+    "复现此刻可重跑（AN7）"
+   ],
+   "missing": [
+    "复现覆盖 7/22 已修（32%）"
+   ]
+  },
+  {
+   "id": "observe",
+   "title": "全链路可视与可观测",
+   "status": "done",
+   "metric": "控制台 有 · 图 16 张 · 历史 139 点",
+   "done": [
+    "一页现产（tools/dashboard.py）",
+    "四条曲线（status-history）"
+   ],
+   "missing": []
+  },
+  {
+   "id": "runnable",
+   "title": "转换后可运行（数值对拍）",
+   "status": "done",
+   "metric": "VM⇄C 6036/6036（100.0%）",
+   "done": [
+    "真编译 + 真运行（gcc）",
+    "同一 MIR 两种执行方式对拍"
+   ],
+   "missing": []
+  }
+ ],
+ "totals": {
+  "done": 4,
+  "partial": 3,
+  "gap": 0
+ },
+ "gates": {
+  "passed": 48,
+  "total": 48,
+  "failed": [],
+  "all_green": true
+ },
+ "stress_n": 1000000
+}

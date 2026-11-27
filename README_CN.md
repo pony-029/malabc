@@ -1226,6 +1226,8 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
   **首查 34–40 ms（加载 + IDF）、次查约 0 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
   命令行：`python tools/brain.py similar "字符串拼接"`。
 
+- `tools/context_digest.py` —— **一页式会话交接**：从 `flow/*.json` 现产 `flow/CONTEXT.md`（门禁 / ANE / 大脑 / 压测 / 完成度），并在头部钉 `context.head:`；`check_all` 在它落后超过 20 个提交时判红。上下文因此是**可重建**的，而不是靠对话历史记着。
+- `tools/completion_audit.py` —— **按能力域的完成度**（七域 × done/partial/gap），每条状态都指向证据（PARITY 机器块 / 压测读数 / 门禁 / 大脑），产物 `flow/completion.json`；缺口逐条列出，不用一个平均数盖掉。
 - `tools/dashboard.py` —— **一页式控制台**：从 `flow/*.json` 现产整条链的读数 —— 48 道门、ANE 六条可机检条款、大脑（条数 / 未闭 / 见证 / 咨询 / 快照）、计划进度、以及全流程压测（百万次转换、HIR 契约、C 工程、VM⇄C 对拍）。页面不手写任何数字：重跑一次，数字跟着文件走。产物：`flow/dashboard.html`（零 JS、零外链）
 - `tools/fix_roundtrip.py` —— **修复闭环的机器可检版**：每个修过的缺陷都留一条**此刻会重跑**的复现（不是「曾经通过」），台账 `flow/fix-roundtrip.jsonl` 记着它当初红的样子；ANE 第八条（`AN7`）读它，于是「修好了」=「重跑仍绿」。
 - `tools/stress_fullflow.py` —— **全流程压测**：按真实链路（MATLAB → MIR → HIR → MIR → C 工程）跑规模，每次转换判级（`full` / `partial` / `unmapped`），并对 HIR 契约做 `hir_gate` 校验；抽样的部分交给真发射器 + `gcc` 编译并运行；`--selftest` 两向自证

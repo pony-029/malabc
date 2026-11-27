@@ -141,6 +141,8 @@ def _fix_roundtrip():
             n_fixed = 0
     cover = ("%d/%d（%.0f%%）" % (n_cases, n_fixed,
                                   100.0 * n_cases / n_fixed) if n_fixed else "—")
+    if n_fixed and n_cases * 100 < 30 * n_fixed:
+        cover += " ← 偏低（<30%），需要逐轮补"
     return ok, "AN7 台账 %d 条，重跑%s；复现覆盖 %s 已修条目" % (
         n_cases, "通过" if ok else "失败（有复现此刻是红的）", cover)
 
