@@ -103,7 +103,7 @@ R106 起还包括两个仓级结构闸门的样本 —— **计划块**（动作
 
 退出码：
     0  = 全部护栏通过（且各自自证通过）；`--with-tests` 时还要求整套 tests/ 与基线一致
-    1  = 有护栏失败，或护栏缺自证（`SELFTEST COUNTS` 行缺失 / 格式非法），或门数少于下限，或（`--with-tests` 时）整套 tests/ 与基线不符（红数变多/变少、通过数掉出容差、换解释器、取不到汇总行全部判红），或（`--with-tests` 时）余量侧信道坏（坏记录 / 有调用点却零记录），或**仓级结构闸门红**（计划块 `action` 不在册 / `-` 没写理由 / 在册动作带理由 / 文档出现零长度代码块或奇数围栏 / 闸门缺输入）；各条判据**独立结算**——任一条红都不挡住其余各条的读数
+    1  = 有护栏失败，或护栏缺自证（`SELFTEST COUNTS` 行缺失 / 格式非法），或门数少于下限，或（`--with-tests` 时）整套 tests/ 与基线不符（红数变多/变少、通过数掉出容差、换解释器、取不到汇总行全部判红），或（`--with-tests` 时）余量侧信道坏（坏记录 / 有调用点却零记录），或**仓级结构闸门红**（计划块 `action` 不在册 / `-` 没写理由 / 在册动作带理由 / 五段裁决缺失或过期 / 文档出现零长度代码块或奇数围栏 / 闸门缺输入）；各条判据**独立结算**——任一条红都不挡住其余各条的读数
     2  = 找不到护栏（--tools-dir 下没有 check_*.py → 缺输入，红）
 """
 import ast
@@ -115,6 +115,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 R_BAD_GUARD = """import sys
 print("[FAIL] 样本护栏：故意失败")
@@ -518,6 +519,158 @@ def plan_gate_problems(plan_text, digest):
                        "`blocked_reason` —— 人工轮与「拼错的动作名」在读数上"
                        "分不开（不在册 ⇒ 写理由）" % (rn, act))
     return bad
+
+
+# ── [R1288] 计划裁决闸门（闸门，**不**进 `MIN_GUARDS`）────────────────
+#
+# 它守的是「计划可以停，但不许**无声地**停」：五段（A–E）每段必须有一条
+# 裁决（`do` / `drop` / `defer`＋理由＋复审上限），且裁决自身不许过期。
+#
+# 为什么不直接要求推进：推进是产品决定，不是判据能决定的；
+# 判据能决定的是「你有没有**说过**它停了、为什么停、什么时候复审」。
+# 不说 ⇒ 红（目前 1,300+ 提交里 A–E 一行未动而无人裁决）。
+PLAN_DECISIONS_FILE = os.path.join("docs", "EVOLVE_ROADMAP_360.md")
+DECISION_PHASES = ("A", "B", "C", "D", "E")
+DECISION_STATES = ("do", "drop", "defer")
+#: 理由的下界：太短的理由等于没写。它是一个**数字**，不是一句评价。
+DECISION_MIN_REASON = 12
+
+
+def plan_decisions(text):
+    """从 `# DECISIONS:PLAN v<N>` 块取裁决 ⇒ `(问题列表, {phase: 行})`。
+
+    行形式：`phase | decision | review_by_days | reason`（恰 4 列）。
+    块不在 ⇒ **缺输入红**（不是「没有裁决」，而是「连裁决段都没了」）。
+    """
+    lines = text.replace("\r\n", "\n").split("\n")
+    start = None
+    for i, ln in enumerate(lines):
+        if re.match(r"^#\s*DECISIONS:PLAN\s+v\d+\b", ln.strip()):
+            start = i
+            break
+    if start is None:
+        return ["找不到 `# DECISIONS:PLAN v<N>` 块（缺输入 → 红）"], {}
+    probs, rows = [], {}
+    for i in range(start + 1, len(lines)):
+        raw = lines[i].strip()
+        if raw.startswith("```"):
+            break
+        if not raw or raw.startswith("#"):
+            continue
+        cells = [c.strip() for c in raw.split("|", 3)]
+        if len(cells) != 4:
+            probs.append("第 %d 行列数 = %d（要求恰 4）" % (i + 1, len(cells)))
+            continue
+        ph, dec, lim, why = cells
+        if ph not in DECISION_PHASES:
+            probs.append("第 %d 行的阶段名 %r 不在 %r"
+                         % (i + 1, ph, list(DECISION_PHASES)))
+            continue
+        if ph in rows:
+            probs.append("阶段 %s 重复出现" % ph)
+            continue
+        if dec not in DECISION_STATES:
+            probs.append("阶段 %s 的裁决 %r 不在闭集 %r"
+                         % (ph, dec, list(DECISION_STATES)))
+            continue
+        try:
+            days = int(lim)
+        except ValueError:
+            probs.append("阶段 %s 的复审上限 %r 不是整数" % (ph, lim))
+            continue
+        if days < 1:
+            probs.append("阶段 %s 的复审上限必须 ≥ 1 天" % ph)
+            continue
+        if len(why) < DECISION_MIN_REASON:
+            probs.append("阶段 %s 的理由只有 %d 字（下界 %d）—— 太短等于没写"
+                         % (ph, len(why), DECISION_MIN_REASON))
+            continue
+        rows[ph] = {"decision": dec, "review_by_days": days,
+                    "reason": why, "line": i + 1}
+    return probs, rows
+
+
+def decision_line_ages(root, rel_path):
+    """`{行号: 天数}` —— 由 git blame **按行**现算，不信任手写日期。
+
+    为什么不用「文档最后一次改动」：整份文件动一次就把所有裁决
+    的年龄重置了 —— 那个数会永远年轻，裁决也就永远不需要复审。
+    取不到 blame 返回 None（「量不了」与「年龄 0」不是一回事）。
+    """
+    try:
+        p = subprocess.run(["git", "blame", "--line-porcelain", "-w",
+                            rel_path], cwd=root, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=180)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if p.returncode != 0:
+        return None
+    ages, ts, idx = {}, None, 0
+    now = time.time()
+    for raw in p.stdout.decode("utf-8", "replace").splitlines():
+        if raw.startswith("\t"):
+            idx += 1
+            if ts is not None:
+                ages[idx] = max(0, int((now - ts) // 86400))
+            continue
+        if raw.startswith("author-time "):
+            try:
+                ts = int(raw.split()[1])
+            except (IndexError, ValueError):
+                ts = None
+            continue
+        if re.match(r"^[0-9a-fA-F]{8,40} \d+ \d+", raw):
+            ts = None                      # 新一组：不继承上一组的时间
+    return ages
+
+
+def plan_decisions_problems(text, ages=None):
+    """五段裁决：**存在 / 合法 / 未过期** ⇒ 问题列表（空 = 过）。
+
+    纯函数（`ages` 可注入）⇒ 自证能直接造「过期」与「恰好未过期」两侧。
+    """
+    probs, rows = plan_decisions(text)
+    if probs:
+        return probs
+    for ph in DECISION_PHASES:
+        r = rows.get(ph)
+        if r is None:
+            probs.append("阶段 %s 没有裁决：计划可以停，但不许**无声地**停" % ph)
+            continue
+        if ages is None or r["line"] not in ages:
+            continue
+        age = ages[r["line"]]
+        if age > r["review_by_days"]:
+            probs.append("阶段 %s 的裁决已过期 %d 天（复审上限 %d 天）—— 请复审"
+                         % (ph, age - r["review_by_days"], r["review_by_days"]))
+    return probs
+
+
+def plan_decisions_from_disk(root):
+    """读盘上的计划文档 ⇒ 问题列表；绿灯也要报读数。"""
+    full = os.path.join(root, PLAN_DECISIONS_FILE)
+    if not os.path.isfile(full):
+        return ["缺输入（缺输入 → 红）：%s" % PLAN_DECISIONS_FILE]
+    try:
+        text = io.open(full, encoding="utf-8", errors="replace").read()
+    except OSError as exc:
+        return ["计划文档读不了：%s" % exc]
+    ages = decision_line_ages(root, PLAN_DECISIONS_FILE)
+    probs = plan_decisions_problems(text, ages)
+    _p2, rows = plan_decisions(text)
+    brief = []
+    for ph in DECISION_PHASES:
+        r = rows.get(ph)
+        if not r:
+            brief.append("%s:缺" % ph)
+            continue
+        age = (ages or {}).get(r["line"])
+        brief.append("%s:%s%s" % (ph, r["decision"],
+                                  "" if age is None else "/%d天" % age))
+    print("check_all: 计划裁决闸门：%s → 违规 %d 项"
+          % (" · ".join(brief), len(probs)))
+    return probs
 
 
 def plan_gate_from_disk(root):
@@ -1082,6 +1235,7 @@ def main(argv):
     # [R106] 仓级结构闸门（各条判据**独立结算**：任一条红都不挡住其余各条的读数）。
     _root = os.path.dirname(os.path.abspath(tools_dir))
     _plan_prob = plan_gate_from_disk(_root) if _local else None
+    _dec_prob = plan_decisions_from_disk(_root) if _local else None
     _doc_prob = docs_fence_gate(_root) if _local else None
 
     # [R102] 完整门禁（显式 --with-tests）：再跑整套 tests/ 并核对基线。
@@ -1127,6 +1281,10 @@ def main(argv):
         print("check_all: 计划块闸门：%d 项违规：" % len(_plan_prob))
         for _p in _plan_prob:
             print("check_all:   - " + _p)
+    if _dec_prob:
+        print("check_all: 计划裁决闸门：%d 项违规：" % len(_dec_prob))
+        for _p in _dec_prob:
+            print("check_all:   - " + _p)
     if _doc_prob:
         print("check_all: 文档围栏闸门：%d 项违规：" % len(_doc_prob))
         for _p in _doc_prob:
@@ -1140,7 +1298,8 @@ def main(argv):
         #   与上面 `_tests_prob` 独立行使是同一条纪律的另一半：
         #   **正反两面都要能独立看见**。
         print("check_all: 测试基线一致（%s）" % TEST_BASELINE_PATH)
-    if bad or _guard_prob or _tests_prob or _plan_prob or _doc_prob:
+    if (bad or _guard_prob or _tests_prob or _plan_prob or _dec_prob
+            or _doc_prob):
         return 1
     print("check_all: OK（%d 个护栏，全部通过且各自自证；门数下限 %d%s）"
           % (len(guards), MIN_GUARDS,
@@ -1492,6 +1651,35 @@ def _selftest():
             else:
                 bad += 1
                 print("  [selftest] 计划块闸门样本「%s」判反" % _w)
+        # ① [R1288] 计划裁决闸门（纯函数）：五段存在 / 合法 / **未过期**。
+        #    注意边界：`age == review_by_days` 不算过期（恰好到期）。
+        _dgood = ("# DECISIONS:PLAN v1\n"
+                  "A | defer | 30 | 异步调用链需要 T1 边表先定稿再动手\n"
+                  "B | defer | 30 | 四类分母缺两类，先不做，等语料\n"
+                  "C | do    | 30 | 算子对齐本轮开始，先做差集分母\n"
+                  "D | drop  | 30 | 互转与现有产品口径冲突，明确不做\n"
+                  "E | defer | 30 | 自治依赖前四段，放到最后做\n"
+                  "```\n")
+        _dcases = (
+            (_dgood, {2: 0, 3: 0, 4: 0, 5: 0, 6: 0}, False, "五段都有裁决"),
+            (_dgood, {2: 30}, False, "恰好到期（不算过期）"),
+            (_dgood, {2: 31}, True, "裁决过期一天"),
+            (_dgood.replace("E | defer | 30 | 自治依赖前四段，放到最后做\n", ""),
+             None, True, "缺一段裁决"),
+            (_dgood.replace("C | do    | 30", "C | maybe | 30"), None, True,
+             "裁决值不在闭集"),
+            (_dgood.replace("B | defer | 30 | 四类分母缺两类，先不做，等语料",
+                            "B | defer | 30 | 等"), None, True, "理由太短"),
+            (_dgood.replace("A | defer", "A | defer | x"), None, True,
+             "复审上限不是整数（列错位）"),
+            ("没有裁决块\n", None, True, "找不到裁决块"),
+        )
+        for _dt, _ag, _want, _w in _dcases:
+            if bool(plan_decisions_problems(_dt, _ag)) == _want:
+                good += 1
+            else:
+                bad += 1
+                print("  [selftest] 计划裁决闸门样本「%s」判反" % _w)
         _fgood = "A\n```\nx\n```\n```\ny\n```\nB\n"   # 关旧块+开新块相邻：正常
         _fencecases = (
             (_fgood, False, "好围栏（相邻但分属两对）"),

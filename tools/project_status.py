@@ -497,9 +497,12 @@ def plan_hint(p):
                     "未完成槽 %d 行，已 accepted %d 行）"
                     % (st, (p.get("blocked") or 0) + (p.get("open") or 0),
                        p.get("done") or 0))
-    if p.get("product_recent") == 0:
-        msgs.append("最近 300 提交里一次都没动产品代码"
-                    "（translate/ · rust/ · c_runtime/）")
+    # R1289：阈值从「恰好 0」收到 <10 —— 一个百分之三的带宽，
+    # 与「一次都没有」在实践上是同一件事；而 0 这个阈值太容易躲过去。
+    pr = p.get("product_recent")
+    if isinstance(pr, int) and pr < 10:
+        msgs.append("最近 300 提交里只有 %d 次动过产品代码"
+                    "（translate/ · rust/ · c_runtime/）" % pr)
     return "；".join(msgs)
 
 
