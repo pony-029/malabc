@@ -20,7 +20,7 @@
 
 不需要语义理解 —— 因为**错误的描述本身就很具体**（"列全 0"、"witness 不存在"、
 "README 没提"）。词袋 + 权重足够把相关条目排到前面，而且**可复现、可解释**
-（能说出"因为命中了 字段/中断 这几个词"）。
+（能说出"因为命中了 字段/中断 这几个词"——由 `_match_words()` 现算，CLI 逐条打印）。
 
 接 LLM 时替换 `_score` 即可，接口不变。
 """
@@ -84,6 +84,21 @@ def _score(query, e):
         if t:
             s += w * len(q & t) / (len(t) ** 0.5)
     return s
+
+
+def _match_words(query, e):
+    """一条命中**因为命中了哪些词** —— 四个字段合起来看，排序后返回。
+
+    这是 `advise()` 可解释性的那一半：分数说"有多相关"，
+    命中词说"凭什么相关"。两者都在，人才能判断该不该信。
+    """
+    q = _tokens(query)
+    if not q:
+        return []
+    seen = set()
+    for field in ("rule", "symptom", "title", "root_cause"):
+        seen |= _tokens(e.get(field) or "")
+    return sorted(q & seen)
 
 
 def advise(text, k=5, log=True):
@@ -557,6 +572,9 @@ def main(argv=None):
         print("[brain] 动手前请先看这 %d 条（按相关度排序）：" % len(hits))
         for s, e in hits:
             print("  %s [%.1f] %s" % (e["id"], s, e["title"]))
+            _mw = _match_words(ns.text or "", e)
+            if _mw:
+                print("        命中词：%s" % "、".join(_mw[:6]))
             print("        规则：%s" % e["rule"])
             print("        见证：%s（%s）" % (e["witness"], e["status"]))
         return 0
@@ -923,7 +941,19 @@ def _selftest():
         print("  [selftest] advise 无先例时没退一步：rc=%s out=%r"
               % (_rc9, _out9[:80]))
 
-    n_total = 9 if real else 8
+    # ⑩ _match_words：说得出命中词，也说得出口径（无关就是空）
+    _e10 = {"title": "字段顺序错", "symptom": "列全 0",
+            "rule": "先按字段名对齐", "root_cause": "结构体字段错位"}
+    _ok10a = _match_words(u"字段 对齐", _e10) == [u"字段", u"对齐"]
+    _ok10b = _match_words("zzz_qqq", _e10) == []
+    if _ok10a and _ok10b:
+        pass
+    else:
+        bad += 1
+        print("  [selftest] _match_words 两侧不成立：%r"
+              % (_match_words(u"字段 对齐", _e10),))
+
+    n_total = 10 if real else 9
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, n_total - bad))
     return 0 if bad == 0 else 1
 
