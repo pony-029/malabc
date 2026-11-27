@@ -11,6 +11,8 @@ tells you **where the risks are, how severe they are, how to fix them, and wheth
 fix patch / test stub / PR draft can be generated in one shot** — and wires every
 conclusion into a **CI quality gate**.
 
+**Translator scope (stated up front):** MATLAB→C is a **single-function, contract-style conversion** — shapes are declared with `% @m2c shape`, and `struct` / `cell` / classes / `varargin` are **refused by design**, not "not yet done" (see `docs/KNOWN_LIMITS.md`). What it does convert, it converts deterministically: the 1,000,000-conversion stress run keeps HIR contract fidelity at 96.9% and VM⇄C numbers identical.
+
 <br>
 
 ![Python](https://img.shields.io/badge/Python-3.6.5%2B-3776AB?logo=python&logoColor=white)

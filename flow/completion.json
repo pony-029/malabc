@@ -1,17 +1,17 @@
 {
- "ts": "2026-11-28 02:31:22",
+ "ts": "2026-11-28 02:49:51",
  "areas": [
   {
    "id": "analysis",
    "title": "四语言静态分析",
    "status": "partial",
-   "metric": "56 yes / 4 no / 8 na",
+   "metric": "56 yes / 4 no（均有裁决）/ 8 na",
    "done": [
     "统一图恒等式（check_unified_graph）",
     "对等登记表（check_parity_registry）"
    ],
    "missing": [
-    "4 个能力在某语言上为 no"
+    "4 格 no 已裁决（defer + 复评条件），待复评"
    ]
   },
   {
@@ -52,20 +52,20 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 77 条 · 复现 7/24",
+   "metric": "ANE 7/7 · 经验 77 条 · 复现 12/24",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 7/24 已修（29%）"
+    "复现覆盖 12/24 已修（50%）"
    ]
   },
   {
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 142 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 143 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"

@@ -123,6 +123,54 @@ def case_context_fresh():
     assert C.context_digest_problem(ROOT) == [], "上下文快照此刻是红的"
 
 
+def case_open_age():
+    """F068：未闭年龄——有日期算天数，没日期单独报（不冒充 0 天）。"""
+    import datetime as _dt
+    import brain as B
+
+    a = B.open_age(today=_dt.date(2026, 11, 27), entries=[
+        {"id": "X", "status": "open", "since": "2026-11-17"},
+        {"id": "Y", "status": "open"},
+        {"id": "Z", "status": "fixed", "since": "2020-01-01"}])
+    assert (a["open"], a["dated"], a["undated"], a["oldest_days"]) == (2, 1, 1, 10), a
+
+
+def case_line_ages():
+    """F069：按行计数龄——能给出天数，且不把整份文档的时间当成每行的。"""
+    import project_status as PS
+
+    ages = PS.line_ages(PS.ROOT, "docs/EVOLVE_ROADMAP_360.md")
+    assert ages and len(ages) > 100, "拿不到行级时间：%r" % (len(ages) if ages else None,)
+    assert all(isinstance(v, int) and v >= 0 for v in list(ages.values())[:50])
+
+
+def case_dashboard_sections():
+    """F073：控制台必须真的把七节渲染出来（不是只有文件）。"""
+    p = os.path.join(ROOT, "flow", "dashboard.html")
+    assert os.path.isfile(p), "flow/dashboard.html 不存在"
+    h = io.open(p, encoding="utf-8", errors="replace").read()
+    for sec in ("一、全链路", "二、ANE", "三、大脑", "五、全流程压测"):
+        assert sec in h, "控制台缺小节：%s" % sec
+
+
+def case_fmt_similar():
+    """F065：`similar` 要有消费方——格式化行必须带 file:line。"""
+    import brain_llm as L
+
+    rows = L._fmt_similar([{"score": 5.9, "src": "v{end+1} = x;", "why": "cell",
+                            "n": 3, "at": [{"file": "a/b.m", "line": 12}]}])
+    assert rows and "@a/b.m:12" in rows[0], rows
+
+
+def case_shape_dedupe():
+    """F066：同形去重——形状相同才算同一条（空白与行尾分号不参与）。"""
+    import brain as B
+
+    assert B._shape("cell(1,1)") == B._shape("cell (0,1);")
+    assert B._shape("case 'char'") == B._shape("case 'double'")
+    assert B._shape("a + b") != B._shape("a * b")
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -131,6 +179,11 @@ CASES = (
     ("C5", "F070 退出码一行一个（续行会截断）", case_help_exit_codes),
     ("C6", "F067 计划读数三态现算", case_plan_readings),
     ("C7", "F075 上下文快照不落后", case_context_fresh),
+    ("C8", "F068 未闭年龄不冒充 0 天", case_open_age),
+    ("C9", "F069 按行计龄（不是整份文档）", case_line_ages),
+    ("C10", "F073 控制台七节真的渲染", case_dashboard_sections),
+    ("C11", "F065 similar 有消费方（带 file:line）", case_fmt_similar),
+    ("C12", "F066 同形去重两向", case_shape_dedupe),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -143,6 +196,11 @@ BEFORE = {
     "C5": "check_help_contract: 少写 [2] —— 续行把后面的码截掉了",
     "C6": "计划停摆 1,300+ 提交而 48 道门全绿（没有进度读数）",
     "C7": "新会话要从零重读仓库（上下文无法重建）",
+    "C8": "53 条 open 算不出年龄；无日期被当成 0 天 ⇒「最老」永远是 0",
+    "C9": "用整份文档的最后改动时间计龄 ⇒ 改一次错别字所有裁决变年轻",
+    "C10": "能力做完了但只有 JSON 与 stdout，用户问「怎么看不到展示结果」",
+    "C11": "similar 算出来没有任何消费方（首查 33ms 白付）",
+    "C12": "三条召回结果是同一形状的克隆（case 'char'/'sdpvar'/'double'）",
 }
 
 

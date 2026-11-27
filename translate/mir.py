@@ -139,6 +139,9 @@ def _strip_outer_parens(s):
     return s[1:-1].strip()
 
 
+_COMMENT_CH = re.compile(r"[%#]")
+
+
 def _clean(line):
     """去掉行内注释：MATLAB 用 `%`，**Octave 还用 `#` / `##`**。
 
@@ -147,12 +150,11 @@ def _clean(line):
     在真实工程（gnu-octave/statistics，777 个函数）上，这类"注释当语句"
     占了未映射的 **52%**。修这一处，未映射立刻少一半。
     """
-    out = []
-    for ch_i, ch in enumerate(line):
-        if ch == "%" or ch == "#":
-            break
-        out.append(ch)
-    return "".join(out).rstrip()
+    # R1314：原来是**逐字符**拼一遍（长行上很贵）。语义完全一样：
+    # 第一个 `%` 或 `#` 之后的全部丢弃（本仓从不支持字符串里的 `%` 不被截断，
+    # 所以这不是新口径）。用 `search` 交给 C 层做。
+    m = _COMMENT_CH.search(line)
+    return (line[:m.start()] if m else line).rstrip()
 
 
 def split_functions(source):
@@ -2140,6 +2142,9 @@ def _collect_struct_hosts(f):
         stripped = _DOT_FIELD_RE.sub(" ", t)
         for nm in re.findall(r"[A-Za-z_]\w*", stripped):
             other_use[nm] = other_use.get(nm, 0) + 1
+    # ⚠ **不要缓存**（R1314 实测）：这个函数在 `reject_reason` 与 `to_mir` 里各调一次，
+    # 而两次之间函数体的行可能被改写（标量冲突修正等）。缓存会让第二次读到旧结果，
+    # 实测 50k 语料上**多放行 24 个函数**（48,438 → 48,462）—— 那是静默改变语义。
     return set(h for h in hosts if other_use.get(h, 0) == 0)
 
 

@@ -627,6 +627,9 @@ def main(argv=None):
         return 0
 
     if ns.cmd == "advise":
+        # R1314：动手前先给**交接页**，再给历史经验。
+        # 会话被截断后，接手的人最先需要的不是某条经验，而是"现在在哪、下一步第几条"。
+        print("[brain] 上下文快照：flow/CONTEXT.md（七域状态 + 下一步编号）")
         hits = advise(ns.text or "")   # 留痕在 advise 内部统一记
         if not hits:
             print("[brain] 没有历史条目与这次任务相关 —— 但请动手后回来 record")

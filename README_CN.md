@@ -9,6 +9,8 @@
 把"读代码"变成"工作台"：它不只是梳理调用关系，更告诉你**风险在哪、有多严重、怎么改，
 以及能否一键生成修复补丁 / 测试桩 / PR 草稿**，并把每一项结论都接进 **CI 质量门禁**。
 
+**翻译的范围（先说清楚）：** MATLAB→C 是**单函数契约式转换** —— 形状用 `% @m2c shape` 声明，`struct` / `cell` / 类 / `varargin` 是**按设计拒绝**，而不是「还没做」（见 `docs/KNOWN_LIMITS.md`）。能转的部分是确定性的：百万次压测里 HIR 契约一致率 96.9%、VM⇄C 数值逐项相同。
+
 <br>
 
 ![Python](https://img.shields.io/badge/Python-3.6.5%2B-3776AB?logo=python&logoColor=white)

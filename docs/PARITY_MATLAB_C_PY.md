@@ -119,11 +119,11 @@ cap.call_edges_cross_file.evidence | callgraph 的 `cross_file.cross > 0`（MATL
 cap.call_edges_qualified | matlab=yes c=na py=yes js=no
 cap.call_edges_qualified.evidence | `class_cls`/`Muse` 上至少一条边（属性 / 方法调用 `obj.m()`）
 cap.call_edges_qualified.why.c | C 没有成员调用语法：`p.a` 不是调用，函数指针 `p->fp()` 属于间接调用，这一行对 C 不适用
-cap.call_edges_qualified.why.js | JavaScript 同形：`.m(` 形态被跳过，`class_cls.js` 实测 0 条边
+cap.call_edges_qualified.why.js | 决定：defer —— JavaScript 同形：`.m(` 形态被跳过，`class_cls.js` 实测 0 条边；复评条件=有 JS 成员调用的真实工程语料
 cap.call_edges_oneline_body | matlab=na c=yes py=yes js=no
 cap.call_edges_oneline_body.evidence | `oneline` 上至少一条边（花括号单行函数体内的调用点）
 cap.call_edges_oneline_body.why.matlab | MATLAB 的函数体以 `end` 收束，没有花括号单行体这种形态
-cap.call_edges_oneline_body.why.js | 定义行自身被跳过 ⇒ 花括号单行体里的调用点收不到（实测 0 条边）
+cap.call_edges_oneline_body.why.js | 决定：defer —— 定义行自身被跳过 ⇒ 花括号单行体里的调用点收不到（实测 0 条边）；复评条件=补上「定义行内联体」的扫描
 cap.deps_edges_json | matlab=na c=yes py=yes js=yes
 cap.deps_edges_json.evidence | 载荷 `include_edges` 非空
 cap.deps_edges_json.why.matlab | MATLAB 没有 `#include` / `import` 语法，文件级依赖走另一条通道（`files_graph` / `folder_edges`）
@@ -133,10 +133,10 @@ cap.deps_site_page.why.matlab | 同上：没有 include / import，就没有依�
 cap.classes | matlab=yes c=na py=yes js=no
 cap.classes.evidence | 载荷 `files[].classes` 非空
 cap.classes.why.c | C 没有 `class` 语法（结构化类型是 `struct`，见 entities 那一行）
-cap.classes.why.js | 载荷没有 `classes` 键：`class` 语法被识别成 `constructor` 等方法，类本身丢失
+cap.classes.why.js | 决定：defer —— 载荷没有 `classes` 键：`class` 语法被识别成 `constructor` 等方法，类本身丢失；复评条件=JS 站点需要类视图
 cap.entities | matlab=yes c=yes py=yes js=no
 cap.entities.evidence | 载荷里出现实体 / 字段类键（`field_access` / `types` / `structs` …）
-cap.entities.why.js | JavaScript 的对象字面量与类字段不进载荷（没有实体层）
+cap.entities.why.js | 决定：defer —— JavaScript 的对象字面量与类字段不进载荷（没有实体层）；复评条件=先有 JS 实体层设计
 cap.metrics_complexity | matlab=yes c=yes py=yes js=yes
 cap.metrics_complexity.evidence | 某个函数载荷 `complexity > 1`
 cap.unresolved_attribution | matlab=yes c=yes py=yes js=yes

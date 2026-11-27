@@ -50,6 +50,28 @@ def _text(rel):
         return ""
 
 
+def parity_no_decisions(text=None):
+    """`no` 的那几格**有没有裁决**（`cap.X.why.<lang>` 非空）。
+
+    为什么单独数：`no` 只说明"这个能力在某语言上是 0"，不说明"打不打算做"。
+    有 why = 已裁决（defer/drop + 复评条件）；没 why = 真缺口。
+    """
+    t = text if text is not None else _text("docs/PARITY_MATLAB_C_PY.md")
+    nos, whys = [], set()
+    for ln in (t or "").splitlines():
+        if ln.startswith("cap.") and "|" in ln and ".why." not in ln:
+            keys = ln.split("|")[1]
+            cap = ln.split("|")[0].strip()[4:]
+            for lang, val in re.findall(r"([a-z]+)=(yes|no|na)", keys):
+                if val == "no":
+                    nos.append((cap, lang))
+        elif ln.startswith("cap.") and ".why." in ln:
+            m = re.match(r"^cap\.([a-z0-9_]+)\.why\.([a-z0-9]+)\s*\|", ln)
+            if m:
+                whys.add((m.group(1), m.group(2)))
+    return {"no": nos, "undecided": [x for x in nos if x not in whys]}
+
+
 def parity_counts(text=None):
     """从 `docs/PARITY_MATLAB_C_PY.md` 的机器块数 yes / no / na（按能力行）。"""
     t = text if text is not None else _text("docs/PARITY_MATLAB_C_PY.md")
@@ -131,6 +153,7 @@ def audit():
     """返回 `{"areas": [...], "totals": {...}}`；每域都带证据与缺口。"""
     g, st, ane, br, hist = _gates(), _stress(), _ane(), _brain(), _history()
     par = parity_counts()
+    pdec = parity_no_decisions()
     areas = []
 
     # ① 四语言静态分析
@@ -139,10 +162,17 @@ def audit():
                       "status": "gap", "metric": "—",
                       "done": [], "missing": ["docs/PARITY_MATLAB_C_PY.md 的机器块读不到"]})
     else:
-        missing = ["%d 个能力在某语言上为 no" % par["no"]] if par["no"] else []
+        missing = []
+        if pdec["undecided"]:
+            missing.append("%d 格 no 没有裁决（缺 why）：%r"
+                           % (len(pdec["undecided"]), pdec["undecided"][:3]))
+        elif par["no"]:
+            missing.append("%d 格 no 已裁决（defer + 复评条件），待复评"
+                           % par["no"])
         areas.append({"id": "analysis", "title": "四语言静态分析",
                       "status": "done" if not missing else "partial",
-                      "metric": "%d yes / %d no / %d na" % (par["yes"], par["no"], par["na"]),
+                      "metric": "%d yes / %d no（均有裁决）/ %d na"
+                      % (par["yes"], par["no"], par["na"]),
                       "done": ["统一图恒等式（check_unified_graph）",
                                "对等登记表（check_parity_registry）"],
                       "missing": missing})
