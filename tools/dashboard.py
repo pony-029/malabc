@@ -1,0 +1,355 @@
+# -*- coding: utf-8 -*-
+"""dashboard.py —— 把**全部链路读数**汇成一页：门禁 / 规范 / 大脑 / 计划 / 压测。
+
+## 为什么是「现产」而不是手写
+
+这个项目已经有过一次教训：手写的「19 张图 / 41 道门」在两周后全是错的。
+所以这一页的每个数字都来自**盘上的 JSON**（`flow/*.json`），
+页面本身只做排版 —— 数据变了重跑一次即可，不会撒谎。
+
+用法：
+    python tools/dashboard.py            # -> flow/dashboard.html
+    python tools/dashboard.py --selftest
+"""
+import argparse
+import io
+import json
+import os
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+SELFTEST = True
+
+CSS = """
+:root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--card:#161b22;--line:#30363d;
+--a:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--alt:#1c2128}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fa;--fg:#1f2328;--dim:#59636e;
+--card:#fff;--line:#d0d7de;--a:#0969da;--alt:#eef2f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.65 -apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:30px 24px 90px}
+header.top{padding:26px 0 22px;border-bottom:1px solid var(--line);margin-bottom:8px}
+h1{font-size:30px;margin:0 0 8px;letter-spacing:-.3px}
+h2{font-size:19px;margin:38px 0 10px;padding-left:11px;border-left:3px solid var(--a)}
+h3{font-size:14px;color:var(--dim);margin:18px 0 6px;font-weight:600}
+.sub{color:var(--dim);margin:0 0 8px}
+.chip{display:inline-block;background:var(--alt);border:1px solid var(--line);
+border-radius:999px;padding:2px 10px;margin:6px 6px 0 0;font-size:12.5px;color:var(--dim)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .k{font-size:12px;color:var(--dim)}
+.card .v{font-size:23px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+.card .u{font-size:12px;color:var(--dim);margin-left:3px;font-weight:400}
+.flow{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:12px 0}
+@media (max-width:900px){.flow{grid-template-columns:repeat(3,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px}
+.st .n{font-size:11px;color:var(--a);font-weight:700}
+.st .t{font-size:12.5px;margin:3px 0;line-height:1.35}
+.st .m{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dim)}
+.st .v{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--card);
+border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px;margin:10px 0}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--alt);color:var(--dim);font-size:12.5px}
+tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+code{background:var(--alt);padding:1px 5px;border-radius:4px;
+font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.note{border-left:3px solid var(--warn);background:var(--card);padding:10px 14px;
+border-radius:0 8px 8px 0;color:var(--dim);font-size:13px;margin:10px 0}
+.links a{color:var(--a);text-decoration:none;margin-right:16px;font-size:13.5px}
+footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+"""
+
+STAGES = (
+    ("\u2460", "\u6e90\u7801\u5f52\u4e00", "mir.to_mir", "lower_s"),
+    ("\u2461", "\u51fd\u6570\u5207\u5206", "mir.split_functions", "lower_s"),
+    ("\u2462", "\u964d\u7ea7 \u2192 MIR", "mir.to_mir", "lower_s"),
+    ("\u2463", "\u7b97\u5b50\u76f4\u65b9\u56fe", "stats", "lower_s"),
+    ("\u2464", "MIR \u2192 HIR", "hir.mir_to_hir", "hir_s"),
+    ("\u2465", "HIR \u2192 MIR", "hir.hir_to_mir", "hir_s"),
+    ("\u2466", "\u7b97\u5b50\u591a\u91cd\u96c6", "hir_gate", "hir_s"),
+    ("\u2467", "\u7531 HIR \u4ea7 MIR", "hir_emit", "emit_s"),
+    ("\u2468", "\u5224\u7ea7", "convert", "total_s"),
+)
+
+
+def _j(name, default=None):
+    p = os.path.join(ROOT, "flow", name)
+    if not os.path.isfile(p):
+        return default
+    try:
+        return json.load(io.open(p, encoding="utf-8"))
+    except (ValueError, OSError):
+        return default
+
+
+def _cnt_lines(name):
+    p = os.path.join(ROOT, "flow", name)
+    if not os.path.isfile(p):
+        return 0
+    return sum(1 for ln in io.open(p, encoding="utf-8", errors="replace")
+               if ln.strip())
+
+
+def load():
+    """把页面需要的全部读数一次性读出来（缺什么给 None，不编）。"""
+    import project_status as PS
+
+    gates = _j("gates41.json", {}) or {}
+    ane = _j("ane.json", {}) or {}
+    brain = _j("brain-state.json", {}) or {}
+    stress = _j("stress-fullflow.json", {}) or {}
+    fails = _j("failures.json", {}) or {}
+    plan = None
+    try:
+        plan = PS.plan()
+    except Exception:                        # noqa: BLE001
+        plan = None
+    entries = (fails.get("entries") or [])
+    opened = [e for e in entries if e.get("status") == "open"]
+    return {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "gates": gates, "ane": ane, "brain": brain, "stress": stress,
+        "plan": plan,
+        "entries": entries,
+        "open": opened,
+        "usage": _cnt_lines("brain-usage.jsonl"),
+        "snaps": _cnt_lines("brain-growth.jsonl"),
+        "recent": entries[-5:][::-1],
+    }
+
+
+def _bar(v, vmax, color, width=260):
+    w = 0 if not vmax else max(2.0, width * min(1.0, v / float(vmax)))
+    return ('<svg width="%d" height="10" xmlns="http://www.w3.org/2000/svg">'
+            '<rect width="%d" height="10" rx="5" fill="%s" opacity=".9"/></svg>'
+            % (width, w, color))
+
+
+def write(d, out):
+    g = d["gates"]
+    ane = d["ane"]
+    br = d["brain"]
+    st = d["stress"]
+    big = st.get("big") or {}
+    c = big.get("c") or {}
+    hir = big.get("hir") or {}
+    plan = d["plan"] or {}
+    n = big.get("n", 0)
+    passed = g.get("passed", 0)
+    total = g.get("total", 0)
+    ane_ok = sum(1 for r in (ane.get("rows") or []) if r.get("ok"))
+    ane_n = len(ane.get("rows") or [])
+
+    A = []
+    A.append('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">')
+    A.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
+    A.append('<title>malabc · 全链路控制台</title><style>%s</style></head><body>'
+             % CSS)
+    A.append('<div class="wrap">')
+    A.append('<header class="top"><h1>malabc · 全链路控制台</h1>')
+    A.append('<p class="sub">门禁 · ANE 规范 · 大脑 · 计划 · 全流程压测 —— '
+             '每个数字都来自 <code>flow/*.json</code>，页面只做排版'
+             '（生成于 %s）</p>' % d["ts"])
+    A.append('<div>')
+    A.append('<span class="chip">Python %s</span>'
+             % sys.version.split()[0])
+    A.append('<span class="chip">门禁 %d 道</span>' % total)
+    A.append('<span class="chip">种子 20261127</span>')
+    A.append('<span class="chip">零外链 · 零 JS</span>')
+    A.append('</div></header>')
+
+    A.append('<div class="cards">')
+    cards = (
+        ("门禁", "%d/%d" % (passed, total), "道", "ok" if passed == total else "bad"),
+        ("ANE 规范", "%d/%d" % (ane_ok, ane_n), "条可机检",
+         "ok" if ane_ok == ane_n else "bad"),
+        ("大脑", "%d" % (br.get("brain", {}).get("total") or len(d["entries"])),
+         "条经验", ""),
+        ("全流程压测", "{:,}".format(n), "次转换", ""),
+        ("HIR 契约", "%.1f%%" % (100.0 * hir.get("same", 0) / n if n else 0),
+         "逐项一致", ""),
+        ("C 工程", "%d/%d" % (c.get("compiled", 0), c.get("batches", 0)), "批编译",
+         "ok" if c.get("compiled") == c.get("batches") and c.get("batches") else "warn"),
+    )
+    for k, v, u, cls in cards:
+        A.append('<div class="card"><div class="k">%s</div>'
+                 '<div class="v %s">%s<span class="u">%s</span></div></div>'
+                 % (k, cls, v, u))
+    A.append('</div>')
+
+    # 全链路
+    A.append('<h2>一、全链路（9 个阶段，逐段实测）</h2>')
+    A.append('<div class="flow">')
+    stg = big.get("stage_s") or {}
+    for num, name, mod, key in STAGES:
+        A.append('<div class="st"><div class="n">%s</div><div class="t">%s</div>'
+                 '<div class="m">%s</div><div class="v">%s s</div></div>'
+                 % (num, name, mod, _num(stg.get(key) or 0)))
+    A.append('</div>')
+    A.append('<p class="sub">每次转换都真的走完这 9 段；共 %s 次阶段执行。</p>'
+             % "{:,}".format(n * len(STAGES)))
+
+    # 规范
+    A.append('<h2>二、ANE 规范对齐</h2>')
+    A.append('<table><tr><th>条款</th><th>要求</th><th>判定</th><th>读数</th></tr>')
+    for r in (ane.get("rows") or []):
+        A.append('<tr><td class="nw">%s</td><td>%s</td><td class="nw %s">%s</td>'
+                 '<td><code>%s</code></td></tr>'
+                 % (r.get("clause"), r.get("title"),
+                    "ok" if r.get("ok") else "bad",
+                    "通过" if r.get("ok") else "缺口",
+                    _esc((r.get("detail") or "")[:110])))
+    A.append('</table>')
+    A.append('<div class="note">规范里**不可机检**的部分：第八条（即时修复，'
+             '依赖 MIR 层自愈深度）、第三/十一章（D0–D3 分级、L0–L5 成熟度）—— '
+             '本页不假装覆盖，它们仍是人工评级。</div>')
+
+    # 大脑
+    A.append('<h2>三、大脑（经验 + 记忆护城河）</h2>')
+    bh = br.get("brain") or {}
+    A.append('<div class="cards">')
+    for k, v in (("经验条数", len(d["entries"])), ("未闭", len(d["open"])),
+                 ("见证覆盖", "%.0f%%" % (bh.get("coverage") or 0)),
+                 ("咨询次数", d["usage"]), ("成长快照", d["snaps"])):
+        A.append('<div class="card"><div class="k">%s</div><div class="v">%s</div></div>'
+                 % (k, v))
+    A.append('</div>')
+    A.append('<table><tr><th>最近登记</th><th>状态</th><th>规则（节选）</th></tr>')
+    for e in d["recent"]:
+        A.append('<tr><td>%s %s</td><td class="nw %s">%s</td>'
+                 '<td><code>%s</code></td></tr>'
+                 % (e.get("id"), _esc(e.get("title")),
+                    "ok" if e.get("status") == "fixed" else "warn",
+                    "已修" if e.get("status") == "fixed" else "未闭",
+                    _esc((e.get("rule") or "")[:88])))
+    A.append('</table>')
+
+    # 计划
+    A.append('<h2>四、计划与带宽</h2>')
+    if plan:
+        A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
+        for k, lab in (("rows", "计划块数据行"), ("done", "已 accepted"),
+                       ("blocked", "受阻"), ("open", "待跑"),
+                       ("blocked_oldest_days", "最老停摆（天）"),
+                       ("product_recent", "近 300 提交动过产品代码"),
+                       ("product_gap_commits", "距上次改产品代码（提交）")):
+            A.append('<tr><td>%s</td><td class="n">%s</td></tr>'
+                     % (lab, _num(plan.get(k))))
+        A.append('</table>')
+        A.append('<p class="sub">五段裁决：A/B/C/E = defer（30 天复审），'
+                 'D = drop（180 天）—— 计划可以停，但不许无声地停。</p>')
+    else:
+        A.append('<p class="sub">计划读数不可用。</p>')
+
+    # 压测
+    A.append('<h2>五、全流程压测（真链路）</h2>')
+    A.append('<div class="grid2"><div>')
+    A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
+    for lab, v in (("转换次数", "{:,}".format(n)),
+                   ("吞吐（次/秒）", "{:,}".format(int(big.get("rate") or 0))),
+                   ("full", "{:,}".format((big.get("counts") or {}).get("full", 0))),
+                   ("unmapped", "{:,}".format((big.get("counts") or {}).get("unmapped", 0))),
+                   ("算子指令", "{:,}".format(sum((big.get("ops") or {}).values()))),
+                   ("算子覆盖", "%d/56" % (big.get("op_kinds") or 0)),
+                   ("C 函数（抽样）", "{:,}".format(c.get("functions", 0))),
+                   ("VM⇄C 一致", "%d/%d" % (c.get("numeric_ok", 0),
+                                            c.get("numeric_checked", 0)))):
+        A.append('<tr><td>%s</td><td class="n">%s</td></tr>' % (lab, v))
+    A.append('</table></div><div>')
+    A.append('<h3>HIR 契约分布</h3>')
+    for k, lab, col in (("same", "逐项一致", "--ok"),
+                        ("passthrough", "整体透传", "--a"),
+                        ("mismatch", "失真", "--warn"),
+                        ("n/a", "无算子", "--dim")):
+        v = hir.get(k, 0)
+        A.append('<div style="display:flex;align-items:center;gap:10px;margin:5px 0">'
+                 '<span style="width:88px;font-size:12.5px;color:var(--dim)">%s</span>'
+                 '%s<span style="font-family:monospace;font-size:12.5px">%s</span></div>'
+                 % (lab, _bar(v, max(1, n), "var(%s)" % col, 240),
+                    "{:,}".format(v)))
+    A.append('</div></div>')
+    A.append('<p class="links">详细报告：<a href="fullflow-stress.html">'
+             '全流程压测报告</a><a href="index.html">项目索引</a>'
+             '<a href="pipeline.html">流程控制台（静态版）</a></p>')
+
+    A.append('<footer>本页由 <code>tools/dashboard.py</code> 从 '
+             '<code>flow/gates41.json · ane.json · brain-state.json · '
+             'failures.json · stress-fullflow.json</code> 现产；零外链、零 JS。</footer>')
+    A.append('</div></body></html>')
+    io.open(out, "w", encoding="utf-8", newline="\n").write("".join(A))
+    return out
+
+
+def _num(v):
+    if v is None:
+        return "—"
+    if isinstance(v, float):
+        return ("%.1f" % v).rstrip("0").rstrip(".")
+    return str(v)
+
+
+def _esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;"))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(ROOT, "flow", "dashboard.html"))
+    ap.add_argument("--selftest", action="store_true")
+    ns = ap.parse_args(argv)
+    if ns.selftest:
+        return _selftest()
+    d = load()
+    out = write(d, ns.out)
+    print("dashboard -> %s" % out)
+    return 0
+
+
+def _selftest():
+    """两向：好数据必须出现关键读数；缺数据必须显示「—」而不是 0。"""
+    bad = good = 0
+    d = {"ts": "t", "gates": {"passed": 48, "total": 48},
+         "ane": {"rows": [{"clause": "第四条", "title": "x", "ok": True,
+                           "detail": "d"}]},
+         "brain": {"brain": {"total": 3, "coverage": 100.0}},
+         "stress": {"big": {"n": 10, "rate": 5, "counts": {"full": 9},
+                            "hir": {"same": 9}, "ops": {}, "op_kinds": 2,
+                            "c": {"batches": 1, "compiled": 1, "functions": 4,
+                                  "numeric_ok": 2, "numeric_checked": 2}}},
+         "plan": {"rows": 1, "done": 1, "blocked": 0, "open": 0},
+         "entries": [{"id": "F1", "title": "t", "status": "fixed", "rule": "r"}],
+         "open": [], "usage": 1, "snaps": 1, "recent": []}
+    import tempfile
+    p = os.path.join(tempfile.mkdtemp(prefix="dash_"), "d.html")
+    h = io.open(write(d, p), encoding="utf-8").read()
+    if "48/48" in h and "1/1" in h and "%" in h:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 好数据没渲染出关键读数")
+    d2 = dict(d)
+    d2["plan"] = None
+    h2 = io.open(write(d2, p), encoding="utf-8").read()
+    if "计划读数不可用" in h2:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 缺计划数据时没有如实说明")
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

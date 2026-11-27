@@ -147,6 +147,32 @@ def health(d=None):
             "coverage": (100.0 * wit / len(es)) if es else 0.0}
 
 
+#: ANE 规范里**可机检**的六条（其余条款明确不收，见 tools/check_ane.py 的 docstring）。
+ANE_CLAUSES = ("第四条", "第五条", "第六条",
+               "第七条", "第九条", "第十条")
+
+
+def ane(path=None):
+    """ANE 条款读数（由 `tools/check_ane.py --report` 产出）；缺文件返回 None。
+
+    为什么要进大脑：「项目按规范开发」这句话此前只能在一道门的
+    stdout 里看到；大脑自己不知道它对应哪条规范，就会在“动手前”给出跟规范
+    无关的建议。读数进来之后，`status` 与前端面板都能直接报。
+    """
+    p = path or os.path.join(ROOT, "flow", "ane.json")
+    if not os.path.isfile(p):
+        return None
+    try:
+        d = json.load(io.open(p, encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    rows = d.get("rows") or []
+    ok = sum(1 for r in rows if r.get("ok"))
+    return {"ts": d.get("ts", ""), "ok": ok, "total": len(rows),
+            "rows": rows,
+            "gaps": [r for r in rows if not r.get("ok")]}
+
+
 def open_age(today=None, entries=None):
     """未闭条目的年龄：`{open, dated, undated, oldest_days}`。
 
@@ -533,6 +559,15 @@ def main(argv=None):
         h = health()
         print("brain: %d 条（已修 %d / 未闭 %d）｜见证覆盖 %.0f%%"
               % (h["total"], h["fixed"], h["open"], h["coverage"]))
+        _ane = ane()
+        if _ane is None:
+            print("      ANE 条款：读不到 flow/ane.json（先跑 tools/check_ane.py --report）")
+        else:
+            _bad = [r.get("clause") for r in _ane["gaps"]]
+            print("      ANE 条款：%d/%d 全绿%s（%s）"
+                  % (_ane["ok"], _ane["total"],
+                     "；缺：" + "、".join(_bad) if _bad else "",
+                     "、".join(ANE_CLAUSES)))
         _a = open_age()
         print("      未闭年龄：有日期 %d / 无日期 %d（历史欠账）｜最老 %s"
               % (_a["dated"], _a["undated"],
