@@ -877,7 +877,7 @@
       "rule": "无先例探针只用 ASCII 乱码（zzz_qwerty），不掺任何自然语言词；否则判据会随知识增长而反噬",
       "witness": "tools/brain_llm.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "382c65cc",
       "since": "2026-11-28"
     }
   ]
