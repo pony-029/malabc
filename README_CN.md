@@ -837,7 +837,7 @@ python tools/check_all.py        # 跑完 tools/check_*.py 全部护栏 + 各自
 | `check_dual_track.py` | `DT1–DT2` — 双轨交叉比对：同一输入分别走 `mir_eval`（Python 参考）与**现编现跑**的 C（gcc 编译后执行），逐值比到 1e-12；18 个用例覆盖 add/sub/mul/div/sum/mean/max/min/abs/sqrt/hcat。分配型算子（`OP-RANGE` 与 `*_alloc` 一族）**显式排除**，见脚本内说明 |
 | `check_cerebellum.py` | `CB1–CB4` — 小脑硬边界：离线可用率（真实语料自决率 ≥80%）、可生长（规则集合只增不减）、NTP 报文合规、无推测（空 `tried_rules` 与非法 `signal_type` 必须被拒） |
 | `check_ane.py` | `AN1–AN6` — ANE 规范对齐：第四条小脑可审计（有咨询留痕）、第五条四信号自证、第六条每条经验有真实见证、第七条 `except: pass` 不超基线、第九条存在人类授权记录、第十条白盒产物齐备 |
-| `check_brain_growth.py` | `BG1–BG7` — 大脑成长：有快照、条数单调不减、**最新快照必须等于知识库条数**（加了条目却没记快照就红）、咨询次数 > 0（知识库没人读 = 墓志铭）、见证 100% |
+| `check_brain_growth.py` | `BG1–BG8` — 大脑成长：有快照、条数单调不减、**最新快照必须等于知识库条数**（加了条目却没记快照就红）、咨询次数 > 0（知识库没人读 = 墓志铭）、见证 100%、感知不比事实旧、每轮收尾留痕、未闭条目必须带日期（棘轮：无日期条数只许减） |
 | `check_failures.py` | `FR1–FR5` — 失败登记表：必填字段齐、`id` 唯一且 `F###`、**`witness` 必须存在**（没有见证 = 没做防复发）、`status=fixed` 必须带 `commit`、状态只能是 fixed/open。起因：同类错反复犯（新工具没进 README 两次、`%` 格式化三次），教训写在对话里没人会读 |
 | `check_mir_split.py` | `MS1–MS5` — 解析/切分：无 `end` 的函数也要切开（F014：yalmiptest 18→3）、嵌套块不破坏边界、改写后 `version` 头仍在、账本闭合（源 = 组内 + 丢弃 + 未归组）、每个 `func:` 块都以 `end` 收束 |
 | `check_hir_two_paths.py` | `TP9a–TP9d` —— 直出与 `--hir-emit` 必须逐函数等价（函数集合 / 算子多重集 / `# src` 集合 / 数值），让验证者不随默认值漂移 |

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**大脑成长判据（BG1–BG5）**：让"记录"这件事不再依赖记性。
+"""**大脑成长判据（BG1–BG8）**：让"记录"这件事不再依赖记性。
 
     python tools/check_brain_growth.py
     python tools/check_brain_growth.py --selftest
@@ -19,13 +19,16 @@
 | **BG3** 最新快照 == 当前条数 | 加了条目却没记快照（机制空转） |
 | **BG4** 咨询次数 > 0 | 知识库建了但**没人读过**（= 墓志铭） |
 | **BG5** 见证覆盖率 100% | 有登记但没有"会变红的见证" |
+| **BG6** 感知不许比事实旧 | 读数文件改过却没重跑 `brain senses` |
+| **BG7** 每轮收尾必须留痕 | 加了条目却没跑 `round_close`（用户提过两次"你又忘了"） |
+| **BG8** 未闭条目必须带日期 | 绕过 `record()` 直接写库 ⇒ 永远算不出"最老多久" |
 
 BG3 是最关键的一条：它把"我加了 3 条错"和"机制记录了这次成长"绑在一起 ——
 只做前者会被它抓住。
 
 退出码：
-    0 = BG1–BG5 全部成立
-    1 = 成长机制失效（没记快照 / 条数倒退 / 快照落后 / 从未咨询 / 见证缺失）
+    0 = BG1–BG8 全部成立
+    1 = 成长机制失效（没记快照 / 条数倒退 / 快照落后 / 从未咨询 / 见证缺失 / 感知过期 / 轮次没留痕 / 未闭条目没日期）
     2 = 缺输入（flow/failures.json 或 flow/brain-growth.jsonl 不存在）
 """
 import io
@@ -38,7 +41,23 @@ REG = os.path.join(ROOT, "flow", "failures.json")
 GROWTH = os.path.join(ROOT, "flow", "brain-growth.jsonl")
 USAGE = os.path.join(ROOT, "flow", "brain-usage.jsonl")
 
-ROW_SIGNATURE = "BG1–BG7"
+ROW_SIGNATURE = "BG1–BG8"
+
+#: **无日期未闭条目的登记上限**（R1294 棘轮）。
+#: 历史 53 条 open 没有 `since`，且**不回填**（回填等于编日期）；
+#: 新条目由 `brain.record()` 落日期，所以这个数只减不增 ——
+#: 谁绕过 record 直接写库，它当场红。
+KNOWN_UNDATED_OPEN = 53
+
+
+def _open_age(entries):
+    """委托 `brain.open_age()`；模块不可用返回 None（=「算不了」，不是 0）。"""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import brain as _b
+    except ImportError:
+        return None
+    return _b.open_age(entries=entries)
 
 
 def _snaps(path=GROWTH):
@@ -165,6 +184,18 @@ def audit(reg=REG, growth=GROWTH, usage=USAGE, check_senses=True):
             stale = ["感知模块不可用：%s" % e]
         if stale:
             problems.append("BG6 " + stale[0])
+    # BG8：**未闭条目的日期棘轮**（R1294）。
+    #
+    # 历史 53 条 open 没有 since，且**不回填**；新条目由 record() 落日期，
+    # 所以「无日期」只能减少。超过登记上限 ⇒ 有人绕过 record 写库。
+    _age = _open_age(entries)
+    if _age is None:
+        problems.append("BG8 算不出未闭年龄（tools/brain.py 的 open_age 不可用）")
+    elif _age["undated"] > KNOWN_UNDATED_OPEN:
+        problems.append(
+            "BG8 有 %d 条未闭条目没有登记日期（上限 %d）—— "
+            "新条目必须带 since；历史缺失单独报，不许回填"
+            % (_age["undated"], KNOWN_UNDATED_OPEN))
     return problems
 
 
@@ -226,6 +257,36 @@ def _selftest():
         else:
             bad += 1
             print("  [selftest] 零咨询没红")
+
+        # ⑤ BG8 棘轮两侧：未日期条数 ≤ 上限 ⇒ 绿；超一条 ⇒ 红
+        def _open_entries(n, dated):
+            out = []
+            for i in range(n):
+                e = {"id": "F%03d" % (i + 1), "title": "t", "symptom": "s",
+                     "root_cause": "r", "rule": "u",
+                     "witness": "tools/check_brain_growth.py",
+                     "status": "open", "commit": ""}
+                if i < dated:
+                    e["since"] = "2026-11-01"
+                out.append(e)
+            return out
+
+        for _n, _dated, _want_red, _w in (
+                (3, 3, False, "三条都有日期"),
+                (KNOWN_UNDATED_OPEN + 1, 0, True, "无日期超上限")):
+            io.open(reg, "w", encoding="utf-8", newline="\n").write(
+                json.dumps({"version": 1,
+                            "entries": _open_entries(_n, _dated)}))
+            io.open(gro, "w", encoding="utf-8", newline="\n").write(
+                json.dumps({"total": _n, "usage": 2}) + "\n")
+            io.open(use, "w", encoding="utf-8", newline="\n").write("{}\n")
+            _hit = any("BG8" in p
+                       for p in audit(reg, gro, use, check_senses=False))
+            if _hit == _want_red:
+                good += 1
+            else:
+                bad += 1
+                print("  [selftest] BG8 样本「%s」判反" % _w)
     finally:
         import shutil
         shutil.rmtree(d, ignore_errors=True)
@@ -247,9 +308,12 @@ def main(argv=None):
         print("check_brain_growth: %d 处问题（%s）" % (len(problems), ROW_SIGNATURE))
         return 1
     s = _snaps()[-1]
+    _a = _open_age(_registry()) or {}
     print("check_brain_growth: OK（%s 全绿：%d 条、见证 100%%、咨询 %d 次、"
-          "快照 %d 次）" % (ROW_SIGNATURE, s.get("total", 0), s.get("usage", 0),
-                          len(_snaps())))
+          "快照 %d 次；未闭 %d 条，有日期 %d / 无日期 %d≤%d）"
+          % (ROW_SIGNATURE, s.get("total", 0), s.get("usage", 0),
+             len(_snaps()), _a.get("open", 0), _a.get("dated", 0),
+             _a.get("undated", 0), KNOWN_UNDATED_OPEN))
     return 0
 
 

@@ -395,7 +395,7 @@ def parse_plan(text):
     后者是「有计划块但一行也没登记」。混成一个值会让「文档被删」看起来像「还没开始」。
     """
     rows, inside = None, False
-    for ln in (text or "").splitlines():
+    for i, ln in enumerate((text or "").splitlines()):
         s = ln.strip()
         if not inside:
             if s.startswith("# ROUNDS:PLAN"):
@@ -414,8 +414,47 @@ def parse_plan(text):
             continue
         rows.append({"round": rnd, "phase": parts[1], "line": parts[2],
                      "action": parts[3], "objective": parts[4],
-                     "reason": parts[5]})
+                     "reason": parts[5],
+                     # R1291：记**文件内行号** —— 按行计龄取的就是它；
+                     # 它也是「计划块每一行的年龄」的唯一键。
+                     "lineno": i + 1})
     return rows
+
+
+def line_ages(root, rel_path):
+    """`{行号: 天数}` —— 由 git blame **按行**现算；量不了返回 `{}`。
+
+    为什么不用「文档最后一次改动」：整份文档动一次（哪怕改错别字）
+    就把所有行的年龄重置了 —— 裁决和计划会永远不需要复审。
+    这一份实现同时供给「计划行年龄」与「裁决年龄」两处 —— 一处派生，不许两份口径。
+    """
+    try:
+        p = subprocess.run(["git", "blame", "--line-porcelain", "-w",
+                            rel_path], cwd=root, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=180)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {}
+    if p.returncode != 0:
+        return {}
+    import time
+    ages, ts, idx = {}, None, 0
+    now = time.time()
+    for raw in p.stdout.decode("utf-8", "replace").splitlines():
+        if raw.startswith("\t"):
+            idx += 1
+            if ts is not None:
+                ages[idx] = max(0, int((now - ts) // 86400))
+            continue
+        if raw.startswith("author-time "):
+            try:
+                ts = int(raw.split()[1])
+            except (IndexError, ValueError):
+                ts = None
+            continue
+        if re.match(r"^[0-9a-fA-F]{8,40} \d+ \d+", raw):
+            ts = None
+    return ages
 
 
 def _plan_state(r):
@@ -453,6 +492,64 @@ def recent_product_commits(n=300):
     return hit
 
 
+#: 修复闭环台账：一行一个「红→绿」的案例。
+#: **文件不存在 = 还没量过**（返回 None），不是「量了是 0」。
+FIX_ROUNDTRIP = os.path.join(ROOT, "flow", "fix-roundtrip.jsonl")
+
+
+def fix_roundtrip(path=None):
+    """`{cases, passed}`；文件不存在返回 None。"""
+    p = path or FIX_ROUNDTRIP
+    if not os.path.isfile(p):
+        return None
+    cases = passed = 0
+    for ln in io.open(p, encoding="utf-8", errors="replace"):
+        s2 = ln.strip()
+        if not s2:
+            continue
+        try:
+            j = json.loads(s2)
+        except ValueError:
+            continue
+        cases += 1
+        if j.get("ok") is True:
+            passed += 1
+    return {"cases": cases, "passed": passed}
+
+
+def northstar():
+    """两个北极星：翻译链的**逐位相同数** · 修复闭环的**通过数**。
+
+    与 `phases()` / `plan()` 分工：它们回答「工程做没做完」，
+    北极星回答「产品变没变强」。缺读数一律记 None。
+    """
+    sc = scale() or {}
+    num = sc.get("numeric") or {}
+    return {"xlate_identical": num.get("identical"),
+            "xlate_mismatch": num.get("mismatch"),
+            "xlate_common": num.get("common"),
+            "fix_roundtrip": fix_roundtrip()}
+
+
+def product_gap_commits(dirs=None):
+    """距上一次改动产品代码已经多少个提交；取不到返回 None。
+
+    与 `recent_product_commits()` 分工：那个数「最近 300 提交里有几次」，
+    这个数「已经多久没碰了」—— 后者才能回答「产品荒漠有多长」
+    （前者在 300 提交的窗口里会被老数据冲淡）。
+    """
+    ds = list(dirs or PRODUCT_DIRS)
+    try:
+        r = _run(["git", "log", "-1", "--format=%H", "--"] + ds, 60)
+        sha = r.stdout.decode("utf-8", "replace").strip()
+        if not sha:
+            return None
+        r2 = _run(["git", "rev-list", "--count", sha + "..HEAD"], 60)
+        return int(r2.stdout.decode("utf-8", "replace").strip())
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+
+
 def plan():
     """路线图的现算读数；缺输入返回 None。"""
     if not os.path.isfile(ROADMAP):
@@ -476,10 +573,22 @@ def plan():
                              60).stdout.decode().strip())
     except (ValueError, OSError, subprocess.SubprocessError):
         stale = None
+    # **计划行的年龄**（R1292）：按行 blame 现算。
+    # 只看「未 accepted」的行 —— 已完成的行不需要复审。
+    ages = line_ages(ROOT, "docs/EVOLVE_ROADMAP_360.md")
+    oldest = None
+    for r in rows:
+        if _plan_state(r) == "done":
+            continue
+        a = ages.get(r.get("lineno"))
+        if a is not None and (oldest is None or a > oldest):
+            oldest = a
     return {"rows": len(rows), "done": cnt["done"],
             "blocked": cnt["blocked"], "open": cnt["open"],
             "stale_commits": stale,
-            "product_recent": recent_product_commits()}
+            "blocked_oldest_days": oldest,
+            "product_recent": recent_product_commits(),
+            "product_gap_commits": product_gap_commits()}
 
 
 def plan_hint(p):
@@ -499,6 +608,13 @@ def plan_hint(p):
                        p.get("done") or 0))
     # R1289：阈值从「恰好 0」收到 <10 —— 一个百分之三的带宽，
     # 与「一次都没有」在实践上是同一件事；而 0 这个阈值太容易躲过去。
+    od = p.get("blocked_oldest_days")
+    if isinstance(od, int) and od > 30:
+        msgs.append("计划里最老的停摆行已 %d 天未动（>30 天）" % od)
+    pg = p.get("product_gap_commits")
+    if isinstance(pg, int) and pg > 200:
+        msgs.append("已经 %d 个提交没碰过产品代码"
+                    "（translate/ · rust/ · c_runtime/）" % pg)
     pr = p.get("product_recent")
     if isinstance(pr, int) and pr < 10:
         msgs.append("最近 300 提交里只有 %d 次动过产品代码"
@@ -511,7 +627,8 @@ def build():
             "domain_tests": domain_coverage()[0],
             "domain_files": domain_coverage()[1],
             "gx2_tests": len(_gx2_tests()), "head": _head()[:12],
-            "scale": scale(), "roadmap": plan()}
+            "scale": scale(), "roadmap": plan(),
+            "northstar": northstar()}
 
 
 HISTORY = os.path.join(ROOT, "flow", "status-history.jsonl")
@@ -568,6 +685,13 @@ def _snapshot(st):
         "plan_blocked": (st.get("roadmap") or {}).get("blocked"),
         "plan_stale": (st.get("roadmap") or {}).get("stale_commits"),
         "product_recent": (st.get("roadmap") or {}).get("product_recent"),
+        # R1292：北极星与计划行年龄也进历史。
+        # 「产品变没变强」只有跨天（而非跨提交）才看得出。
+        "xlate_identical": ((st.get("northstar") or {}).get("xlate_identical")),
+        "xlate_mismatch": ((st.get("northstar") or {}).get("xlate_mismatch")),
+        "fix_roundtrip": ((st.get("northstar") or {}).get("fix_roundtrip")),
+        "plan_blocked_age": (st.get("roadmap") or {}).get("blocked_oldest_days"),
+        "product_gap": (st.get("roadmap") or {}).get("product_gap_commits"),
     }
 
 

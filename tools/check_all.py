@@ -591,38 +591,19 @@ def plan_decisions(text):
 
 
 def decision_line_ages(root, rel_path):
-    """`{行号: 天数}` —— 由 git blame **按行**现算，不信任手写日期。
+    """`{行号: 天数}` —— **委托给 `project_status.line_ages()`**（一处派生）。
 
-    为什么不用「文档最后一次改动」：整份文件动一次就把所有裁决
-    的年龄重置了 —— 那个数会永远年轻，裁决也就永远不需要复审。
-    取不到 blame 返回 None（「量不了」与「年龄 0」不是一回事）。
+    为什么不在这里再写一份：本项目已经因为「同一口径两份实现」栽过
+    （R506 的 volatile 清单、R90 的 `_rel_of`）。计划行的年龄与裁决的年龄
+    必须是**同一个量具**，否则两边会对同一条记录给出不同的天数。
+    量不了时返回 `{}` —— 此时闸门只验「存在与格式」，不验年龄（并在文档里写明）。
     """
     try:
-        p = subprocess.run(["git", "blame", "--line-porcelain", "-w",
-                            rel_path], cwd=root, stdin=subprocess.DEVNULL,
-                           stdout=subprocess.PIPE,
-                           stderr=subprocess.DEVNULL, timeout=180)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    if p.returncode != 0:
-        return None
-    ages, ts, idx = {}, None, 0
-    now = time.time()
-    for raw in p.stdout.decode("utf-8", "replace").splitlines():
-        if raw.startswith("\t"):
-            idx += 1
-            if ts is not None:
-                ages[idx] = max(0, int((now - ts) // 86400))
-            continue
-        if raw.startswith("author-time "):
-            try:
-                ts = int(raw.split()[1])
-            except (IndexError, ValueError):
-                ts = None
-            continue
-        if re.match(r"^[0-9a-fA-F]{8,40} \d+ \d+", raw):
-            ts = None                      # 新一组：不继承上一组的时间
-    return ages
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import project_status as _PS
+    except ImportError:
+        return {}
+    return _PS.line_ages(root, rel_path)
 
 
 def plan_decisions_problems(text, ages=None):
