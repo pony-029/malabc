@@ -758,6 +758,17 @@
       "status": "fixed",
       "commit": "d39106b",
       "since": "2026-11-27"
+    },
+    {
+      "id": "F070",
+      "title": "帮助里的退出码必须一行一个码，续行会让解析器提前收尾",
+      "symptom": "把「1 = ...」折成两行后，check_help_contract 报「少写 [2]」—— 而 2 明明还在文档里",
+      "root_cause": "解析器按「缩进+数字+等号」逐行认码，遇到不匹配的行就停止；续行不是码，于是后面的 2 被截掉",
+      "rule": "帮助正文里的退出码列表保持一行一码；要写长理由就放在列表之后的段落里，不要折行",
+      "witness": "tools/check_help_contract.py",
+      "status": "fixed",
+      "commit": "9da9377",
+      "since": "2026-11-27"
     }
   ]
 }
