@@ -131,10 +131,26 @@ def _head():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--record", action="store_true")
+    ap.add_argument("--draft", default="", metavar="ID",
+                    help="打印一条复现案例的骨架（不写盘）")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     if ns.selftest:
         return _selftest()
+    if ns.draft:
+        print("复制到 CASES 里，把 _body 换成你复现的那段代码：")
+        print("")
+        print('    ("C%d", "%s 的复现", case_r%d),' % (len(CASES) + 1, ns.draft,
+                                                    len(CASES) + 1))
+        print("")
+        print("def case_r%d():\n"
+              "    src = (\"function y = f(x)\\n\"  # 最小可复现输入\n"
+              "           \"y = x;\\nend\\n\")\n"
+              "    mir, st, ok, hs, bad, _m2, _p = _pipeline(src)\n"
+              "    assert st[\"ops\"] >= 1, \"没降出算子\"" % (len(CASES) + 1))
+        print("")
+        print("并把当初红的报错写进 BEFORE['C%d']。" % (len(CASES) + 1))
+        return 0
     rows = run_cases()
     bad = [r for r in rows if not r["ok"]]
     for r in rows:

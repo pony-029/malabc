@@ -535,6 +535,17 @@ def run(n, c_max, c_batch, workdir, progress=True):
     c_stat["gcc_s"] = round(c_stat["gcc_s"], 1)
     c_stat["m2c_s"] = round(c_stat["m2c_s"], 1)
 
+    # 在册算子 vs 本次触达：**现算**（不靠事后脚本）。
+    # 缺的两个 op 有两种可能：前端没有产者，或本次语料没覆盖到 —— 报告里分开说。
+    try:
+        import re as _re
+        _src = io.open(os.path.join(ROOT, "translate", "operators.py"),
+                       encoding="utf-8").read()
+        _reg = sorted(set(_re.findall(r"OP-[A-Z0-9_]+", _src)))
+    except (IOError, OSError):
+        _reg = []
+    _miss = [o for o in _reg if o not in ops_total]
+
     return {
         "n": n, "front_s": round(front_s, 1),
         "rate": round(n / front_s, 0) if front_s else 0,
@@ -542,6 +553,8 @@ def run(n, c_max, c_batch, workdir, progress=True):
         "shapes": shape_stat,
         "ops": dict(sorted(ops_total.items(), key=lambda x: -x[1])),
         "op_kinds": len(ops_total),
+        "ops_registered": len(_reg),
+        "ops_missing": _miss,
         "unmapped_kinds": dict(sorted(unm_total.items(), key=lambda x: -x[1])),
         "stage_s": {"lower_s": round(stage_time[0], 1),
                     "hir_s": round(stage_time[1], 1),
@@ -564,12 +577,16 @@ def main(argv=None):
                                                    "stress-fullflow.json"))
     ap.add_argument("--html", default=os.path.join(ROOT, "flow",
                                                    "fullflow-stress.html"))
+    ap.add_argument("--record", action="store_true",
+                    help="跑完把这一刻的状态写进 flow/status-history.jsonl")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     if ns.selftest:
         return _selftest()
-    work = os.path.join(ROOT, "_stress", "run")
-    os.makedirs(work, exist_ok=True)
+    # **工作目录放临时区，跑完自清**（R1306）：放在仓内 `_stress/` 时，
+    # 50 个工程 + 二进制会留在树里 —— 上一轮就因此把 50 MB 带进了 git。
+    import tempfile
+    work = tempfile.mkdtemp(prefix="malabc_stress_")
     data = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
             "env": {"python": sys.version.split()[0],
                     "gcc": _gcc_version(), "m2c": os.path.isfile(M2C)}}
@@ -583,6 +600,20 @@ def main(argv=None):
     from stress_report import write_html
     write_html(data, ns.html)
     print("html -> %s" % ns.html)
+    # 收尾：临时工程目录一律删掉（保留会随提交进仓库）
+    import shutil
+    shutil.rmtree(work, ignore_errors=True)
+    if ns.record:
+        # 压测读数进历史：曲线要有人写，否则永远只有"这一次"。
+        try:
+            import project_status as _PS
+            _st = _PS.build()
+            _added, _lines = _PS.record(_st)
+            print("status-history: %s（%d 行）"
+                  % ("已追加" if _added else "无变化未追加", _lines))
+        except Exception as _exc:              # noqa: BLE001
+            print("status-history 跳过（%s: %s）"
+                  % (type(_exc).__name__, _exc))
     return 0
 
 

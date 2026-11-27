@@ -319,12 +319,25 @@ def write(d, out):
     A.append('</div></div>')
     hist = d.get("history") or []
     if len(hist) >= 2:
-        A.append('<h3>历次压测的 HIR 一致率（status-history.jsonl）</h3>')
+        A.append('<h3>三条曲线（status-history.jsonl 的同一批快照）</h3>')
+        A.append('<div class="grid2"><div>')
+        A.append('<p class="sub">HIR 一致率（%）</p>')
         A.append(_line([(h.get("ts", ""), float(h["stress_hir_pct"]))
-                        for h in hist]))
-        A.append('<p class="sub">点数 %d：从 %s%% 到 %s%%。</p>'
+                        for h in hist], lo=0.0, hi=100.0))
+        A.append('</div><div>')
+        A.append('<p class="sub">翻译逐位一致数（xlate_identical）</p>')
+        _x = [float(h["xlate_identical"]) for h in hist
+              if h.get("xlate_identical") is not None]
+        if _x:
+            A.append(_line([(h.get("ts", ""), float(h["xlate_identical"]))
+                            for h in hist
+                            if h.get("xlate_identical") is not None],
+                           lo=0.0, hi=max(10.0, max(_x) * 1.2)))
+        A.append('</div></div>')
+        A.append('<p class="sub">点数 %d：HIR %s%% → %s%%；修复复现 %s。</p>'
                  % (len(hist), hist[0].get("stress_hir_pct"),
-                    hist[-1].get("stress_hir_pct")))
+                    hist[-1].get("stress_hir_pct"),
+                    hist[-1].get("fix_roundtrip")))
     A.append('<p class="links">详细报告：<a href="fullflow-stress.html">'
              '全流程压测报告</a><a href="index.html">项目索引</a>'
              '<a href="pipeline.html">流程控制台（静态版）</a></p>')

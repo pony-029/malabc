@@ -84,6 +84,27 @@ HIR_TO_MIR = {
     "idx.row": "OP-ROW",
     "idx.colrange": "OP-COLRANGE",
 
+    # ---- R1306：补齐剩下的 16 个（透传率 28% 的主要来源）----
+    # 判据：加名之后 `hir_gate` 的**算子多重集仍必须相等** ——
+    # 折进表达式树再降回来若多出/少掉算子，压测会当场把 mismatch 打回去。
+    "pred.all": "OP-ALL",
+    "un.ceil": "OP-CEIL",
+    "idx.col": "OP-COL",
+    "un.cos": "OP-COS",
+    "un.exp": "OP-EXP",
+    "idx.get2": "OP-IDX2",
+    "pred.isinf": "OP-ISINF",
+    "pred.isnan": "OP-ISNAN",
+    "pred.isnumeric": "OP-ISNUMERIC",
+    "pred.isreal": "OP-ISREAL",
+    "un.log": "OP-LOG",
+    "un.log2": "OP-LOG2",
+    "ew.mod": "OP-MOD",
+    "red.prod": "OP-PROD",
+    "un.round": "OP-ROUND",
+    "un.tan": "OP-TAN",
+
+
 }
 
 #: 规格要求的 26 个键（用于验收：多一个少一个都算交付不合格）

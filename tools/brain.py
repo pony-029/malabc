@@ -664,6 +664,10 @@ def main(argv=None):
             return 1
         print("[brain] 已登记 %s：%s（见证 %s）" % (e["id"], e["title"],
                                                   e["witness"]))
+        if (e.get("status") or "") == "fixed":
+            # ANE 第八条（AN7）：只有「修好了」这句话不算，得有一条**此刻会重跑**的复现。
+            print("[brain] 这是「已修」—— 按 ANE 第八条，去补一条可重跑的复现：")
+            print("        python tools/fix_roundtrip.py --draft %s" % e["id"])
         return 0
 
     io.open(HTML, "w", encoding="utf-8", newline="\n").write(render())

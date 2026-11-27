@@ -4,6 +4,11 @@ __pycache__/
 *.pyo
 
 # 测试 / 分析产生的临时产物
+# **回合内的临时目录**（R1306）：`_r<NNNN>/` 是补丁脚本、`_stress/` 是压测工程。
+# 它们没有进 git 的理由 —— 上一轮 `git add -A` 把 50 MB 的 .exe/.c 带进了历史。
+_r[0-9]*/
+_stress/
+_post/
 *.json.tmp
 mc_flow_*.json
 eval_ai_fix_report.json

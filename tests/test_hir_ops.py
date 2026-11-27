@@ -45,6 +45,10 @@ SPEC = {
     # R1008：等差序列 `lo:hi` -> OP-RANGE。与 `idx.colrange`（`A(:,p:q)`
     # 切片）是**两种语义**，别混（R990 踩过：只按名字像就复用会编错）。
     "range.colon",
+    # R1306：补齐剩余 16 个 MIR 算子（此前它们没有 HIR 名 ⇒ 整函数透传）
+    "pred.all", "un.ceil", "idx.col", "un.cos", "un.exp", "idx.get2",
+    "pred.isinf", "pred.isnan", "pred.isnumeric", "pred.isreal",
+    "un.log", "un.log2", "ew.mod", "red.prod", "un.round", "un.tan",
 }
 
 

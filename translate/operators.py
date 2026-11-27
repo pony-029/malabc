@@ -18,6 +18,14 @@ import re
 
 GOLDEN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
 
+#: **没有前端产者的算子**（R1306 实测：`translate/mir.py` 里搜不到这个 id）。
+#:
+#: 为什么要列出来：算子表是"承诺"，但**在册 ≠ 可达**。这两个只在 HIR / 发射器 / C 侧
+#: 有落点，前端永远不会产出它们 —— 不写明的话，读表的人会以为已经支持。
+#: `tests/test_hir_ops.py::test_frontend_producer_list_is_exact` 两向守住：
+#: 名单外的算子必须真有产者，名单内的一旦有了产者必须从名单里拿掉。
+NO_FRONTEND_PRODUCER = ("OP-COPY", "OP-FIND2")
+
 #: 算子目录。`verified_by` 非空 = 至少有一组双语夹具证明它。
 OPERATORS = (
     {"id": "OP-ADD", "matlab": "a + b", "c": "mlc_op_add",
