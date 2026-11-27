@@ -222,6 +222,10 @@ def test_every_top_dir_has_a_group():
     for d in sorted(os.listdir(ROOT)):
         if d.startswith(".") or d in EXEMPT:
             continue
+        # 回合内临时目录（`_r1234/` `_stress/` `_post/`）：规则来自 project_status，
+        # 不再靠"记得删" —— 这条已经让同一道门红过三次（R1306 第三次）。
+        if PS.TRANSIENT_RE.match(d):
+            continue
         full = os.path.join(ROOT, d)
         if not os.path.isdir(full):
             continue

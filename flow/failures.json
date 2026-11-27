@@ -802,6 +802,28 @@
       "status": "fixed",
       "commit": "4c5251a",
       "since": "2026-11-27"
+    },
+    {
+      "id": "F074",
+      "title": "临时目录第三次绊倒同一道门",
+      "symptom": "留下 _r1306/ 没删 → test_every_top_dir_has_a_group 红；此前 _r1285、_stress 各红过一次",
+      "root_cause": "豁免表是列举具体名字，而临时目录名字每轮都变；「跑完删掉」这条纪律没有对手方",
+      "rule": "会反复出现的一类路径要用规则（正则 + gitignore + 门与工具共用一个常量），不要靠列举或记性",
+      "witness": "tools/project_status.py",
+      "status": "fixed",
+      "commit": "0fd6c837",
+      "since": "2026-11-28"
+    },
+    {
+      "id": "F075",
+      "title": "HIR 透传是便宜的正确，覆盖率提升有吞吐代价",
+      "symptom": "补齐 16 个 HIR 名后：透传 28.1%→0、一致率 68.75%→96.88%，但吞吐 6,168→4,416 次/秒",
+      "root_cause": "透传是整条 raw 的短路，几乎不做事；全覆盖意味着每条语句都走抬升+回降",
+      "rule": "报覆盖率必须同时报为此付的代价（吞吐/耗时），否则读者会以为提升是免费的",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "0fd6c837",
+      "since": "2026-11-28"
     }
   ]
 }

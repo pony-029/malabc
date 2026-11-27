@@ -1,7 +1,9 @@
 {
-  "ts": "2026-11-28 00:20:50",
+  "ts": "2026-11-28 00:47:28",
   "total": 48,
-  "failed": [],
-  "passed": 48,
+  "failed": [
+    "check_generated_compiles.py"
+  ],
+  "passed": 47,
   "skipped": []
 }
