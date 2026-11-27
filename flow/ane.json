@@ -1,5 +1,5 @@
 {
-  "ts": "2026-11-27 23:44:30",
+  "ts": "2026-11-28 00:04:25",
   "rows": [
     {
       "clause": "第四条",
@@ -36,6 +36,12 @@
       "title": "全景白盒（台账无黑盒）",
       "ok": true,
       "detail": "AN6 full_report.html 有 ｜ progress.py 有"
+    },
+    {
+      "clause": "第八条",
+      "title": "即时修复（缺陷→复现→修复→复测）",
+      "ok": true,
+      "detail": "AN7 复现台账 3 条，重跑通过"
     }
   ],
   "gaps": [],

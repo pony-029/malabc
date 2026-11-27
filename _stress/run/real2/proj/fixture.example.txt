@@ -1,0 +1,3 @@
+# 夹具样例：按参数名给值，可直接 `./build/demo fixture.example.txt`
+# 数组按 numel 给足；标量给一个整数。
+x = 1 2 3 4

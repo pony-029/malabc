@@ -44,5 +44,5 @@
 
 * **不要**手改这两个原件（它们是发布版）；需要新版就整份替换；
 * 修改条款映射时，`aistandard/README.md`（本文件）与
-  `tools/check_ane.py` 的 `ROW_SIGNATURE`（`AN1–AN6`）必须同步 ——
+  `tools/check_ane.py` 的 `ROW_SIGNATURE`（`AN1–AN7`）必须同步 ——
   后者有 `check_readme_parity` / `check_help_contract` 在守。

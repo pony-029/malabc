@@ -1,0 +1,21 @@
+version 3
+# source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100
+func:relu
+arg:x:f64:6
+ret:y:f64:6
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:6
+set:y:x
+# src:7
+for:i:1:6
+# src:8
+op:OP-INDEX:__t1:x:i
+if:__t1:lt:0
+# src:9
+const:m2c_k2:0
+op:OP-SETIDX:y:m2c_k2:i
+# src:10
+end
+# src:11
+end
+end

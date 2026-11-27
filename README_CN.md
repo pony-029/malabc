@@ -836,7 +836,7 @@ python tools/check_all.py        # 跑完 tools/check_*.py 全部护栏 + 各自
 | `check_eol_convention.py` | `EO1–EO3` — 行尾约定：手写物（`.py/.md/.mmd` 与 `candidate*.json`）必须 CRLF，生成物（`.html/.svg`）必须 LF，扫描面不得少于下界。起因是 R110 一次 `newline="\n"` 把 6 个文件变成 LF，三行真实改动被放大成 **68,456 行** diff；字节差 34,228 恰好是行数，就是它现形的信号 |
 | `check_dual_track.py` | `DT1–DT2` — 双轨交叉比对：同一输入分别走 `mir_eval`（Python 参考）与**现编现跑**的 C（gcc 编译后执行），逐值比到 1e-12；18 个用例覆盖 add/sub/mul/div/sum/mean/max/min/abs/sqrt/hcat。分配型算子（`OP-RANGE` 与 `*_alloc` 一族）**显式排除**，见脚本内说明 |
 | `check_cerebellum.py` | `CB1–CB4` — 小脑硬边界：离线可用率（真实语料自决率 ≥80%）、可生长（规则集合只增不减）、NTP 报文合规、无推测（空 `tried_rules` 与非法 `signal_type` 必须被拒） |
-| `check_ane.py` | `AN1–AN6` — ANE 规范对齐：第四条小脑可审计（有咨询留痕）、第五条四信号自证、第六条每条经验有真实见证、第七条 `except: pass` 不超基线、第九条存在人类授权记录、第十条白盒产物齐备 |
+| `check_ane.py` | `AN1–AN7` — ANE 规范对齐：第四条小脑可审计（有咨询留痕）、第五条四信号自证、第六条每条经验有真实见证、第七条 `except: pass` 不超基线、第九条存在人类授权记录、第十条白盒产物齐备 |
 | `check_brain_growth.py` | `BG1–BG8` — 大脑成长：有快照、条数单调不减、**最新快照必须等于知识库条数**（加了条目却没记快照就红）、咨询次数 > 0（知识库没人读 = 墓志铭）、见证 100%、感知不比事实旧、每轮收尾留痕、未闭条目必须带日期（棘轮：无日期条数只许减） |
 | `check_failures.py` | `FR1–FR5` — 失败登记表：必填字段齐、`id` 唯一且 `F###`、**`witness` 必须存在**（没有见证 = 没做防复发）、`status=fixed` 必须带 `commit`、状态只能是 fixed/open。起因：同类错反复犯（新工具没进 README 两次、`%` 格式化三次），教训写在对话里没人会读 |
 | `check_mir_split.py` | `MS1–MS5` — 解析/切分：无 `end` 的函数也要切开（F014：yalmiptest 18→3）、嵌套块不破坏边界、改写后 `version` 头仍在、账本闭合（源 = 组内 + 丢弃 + 未归组）、每个 `func:` 块都以 `end` 收束 |
@@ -1227,6 +1227,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
   命令行：`python tools/brain.py similar "字符串拼接"`。
 
 - `tools/dashboard.py` —— **一页式控制台**：从 `flow/*.json` 现产整条链的读数 —— 48 道门、ANE 六条可机检条款、大脑（条数 / 未闭 / 见证 / 咨询 / 快照）、计划进度、以及全流程压测（百万次转换、HIR 契约、C 工程、VM⇄C 对拍）。页面不手写任何数字：重跑一次，数字跟着文件走。产物：`flow/dashboard.html`（零 JS、零外链）
+- `tools/fix_roundtrip.py` —— **修复闭环的机器可检版**：每个修过的缺陷都留一条**此刻会重跑**的复现（不是「曾经通过」），台账 `flow/fix-roundtrip.jsonl` 记着它当初红的样子；ANE 第八条（`AN7`）读它，于是「修好了」=「重跑仍绿」。
 - `tools/stress_fullflow.py` —— **全流程压测**：按真实链路（MATLAB → MIR → HIR → MIR → C 工程）跑规模，每次转换判级（`full` / `partial` / `unmapped`），并对 HIR 契约做 `hir_gate` 校验；抽样的部分交给真发射器 + `gcc` 编译并运行；`--selftest` 两向自证
 - `tools/stress_report.py` —— 把上面那次运行写成**单文件 HTML 报告**（内联 SVG、零 JS、零外链）：阶段账本、算子覆盖、HIR 契约、边界矩阵、并发与内存，以及真实样例文件的逐字节转换过程
 - `tools/brain_db.py` —— **问题记录向量库**：哈希特征向量（md5 定维、256 维、L2 归一、余弦检索），离线确定、可解释；换真 embedder 只需替换 `embed()`（存储里带 `model/dim`，混用会被拒）。CLI：`build` / `add` / `query` / `stats`

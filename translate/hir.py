@@ -269,6 +269,12 @@ _SRC_LINE = re.compile(r"^#\s*src:\s*(\d+)\s*$")
 #: 只折**生成器产生的临时量**（`__h` / `__c` / `__t` 前缀），
 #: 用户变量一律不折 —— 折了会改变可读性，也会让"这个值后来被改过"变得不可见。
 _TEMP_RE = re.compile(r"^__(?:h|c|t)\d+$")
+#: 能作为 HIR 表达式的**原子**实参：变量名或数。
+#:
+#: 为什么要有它（F072）：`OP-SETIDX` 的实参可以是**源码文本**（`-x(i)`、`x(i) * 2`）。
+#: 硬折进 `mem.setidx(-x(i), i)` 之后，HIR 的词法只认变量/数字，回降到 MIR 时
+#: 报「无法解析此处」—— 抬升成功、回降失败，等价性直接丢掉（压测实测 1.56%）。
+_ATOM_ARG = re.compile(r"^[A-Za-z_]\w*$|^-?\d+(?:\.\d+)?$")
 _MIR2HIR_NAME = {v: k for k, v in _HO.HIR_TO_MIR.items()}
 
 
@@ -341,6 +347,16 @@ def mir_to_hir(text):
         m = _OP_LINE.match(l)
         if m:
             oid, dst, args = m.group(1), m.group(2), m.group(3).split(":")
+            if any(a and not _ATOM_ARG.match(a) for a in args):
+                # 实参里有源码表达式 —— 按本文件既有纪律「宁可弱，不可错」：
+                # 这一条**整条透传**（raw），而不是折成一个回不去的表达式。
+                # 透传后算子行原样回到 MIR，`hir_gate` 的算子多重集仍然相等。
+                env.pop(dst, None)
+                if cur_src:
+                    emitted.append("raw # src:%s" % cur_src)
+                    cur_src = None
+                emitted.append("raw " + l)
+                continue
             nodes = [env.pop(a, {"var": a}) for a in args]
             node = {"op": _MIR2HIR_NAME[oid], "args": nodes}
             if cur_src:

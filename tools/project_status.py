@@ -503,6 +503,7 @@ def fix_roundtrip(path=None):
     if not os.path.isfile(p):
         return None
     cases = passed = 0
+    last = None
     for ln in io.open(p, encoding="utf-8", errors="replace"):
         s2 = ln.strip()
         if not s2:
@@ -511,9 +512,15 @@ def fix_roundtrip(path=None):
             j = json.loads(s2)
         except ValueError:
             continue
+        last = j
         cases += 1
         if j.get("ok") is True:
             passed += 1
+    # 台账的一行是**一次运行**（形如 {"ok": 3, "total": 3}），不是一条案例。
+    # 两种形状都要认：老形状是逐条 `{"ok": true}`，新形状是逐次汇总。
+    if isinstance(last, dict) and isinstance(last.get("total"), int):
+        return {"cases": int(last["total"]),
+                "passed": int(last.get("ok") or 0)}
     return {"cases": cases, "passed": passed}
 
 
@@ -548,6 +555,32 @@ def product_gap_commits(dirs=None):
         return int(r2.stdout.decode("utf-8", "replace").strip())
     except (ValueError, OSError, subprocess.SubprocessError):
         return None
+
+
+#: 最近一次全流程压测的原始读数（由 `tools/stress_fullflow.py` 写出）。
+STRESS_FILE = os.path.join(ROOT, "flow", "stress-fullflow.json")
+
+
+def stress():
+    """压测读数的**归一化视图**；缺文件返回 None（「没量过」≠「量了是 0」）。"""
+    if not os.path.isfile(STRESS_FILE):
+        return None
+    try:
+        d = json.load(io.open(STRESS_FILE, encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    b = d.get("big") or {}
+    c = b.get("c") or {}
+    h = b.get("hir") or {}
+    n = b.get("n") or 0
+    bnd = d.get("boundary") or []
+    return {"n": n, "rate": b.get("rate"),
+            "hir_same": h.get("same"),
+            "hir_pct": (round(100.0 * h.get("same", 0) / n, 2) if n else None),
+            "num_ok": c.get("numeric_ok"), "num_checked": c.get("numeric_checked"),
+            "bnd_ok": sum(1 for x in bnd if x.get("ok")),
+            "bnd_total": len(bnd),
+            "ts": d.get("ts", "")}
 
 
 def plan():
@@ -628,7 +661,7 @@ def build():
             "domain_files": domain_coverage()[1],
             "gx2_tests": len(_gx2_tests()), "head": _head()[:12],
             "scale": scale(), "roadmap": plan(),
-            "northstar": northstar()}
+            "northstar": northstar(), "stress": stress()}
 
 
 HISTORY = os.path.join(ROOT, "flow", "status-history.jsonl")
@@ -692,6 +725,13 @@ def _snapshot(st):
         "fix_roundtrip": ((st.get("northstar") or {}).get("fix_roundtrip")),
         "plan_blocked_age": (st.get("roadmap") or {}).get("blocked_oldest_days"),
         "product_gap": (st.get("roadmap") or {}).get("product_gap_commits"),
+        # **压测读数进历史**（R1305）：`xlate_identical` 只覆盖 168 条合成样例，
+        # 而「百万次全流程里 HIR 一致率 / 复现通过数」才是产品强弱的另一面。
+        "stress_n": (st.get("stress") or {}).get("n"),
+        "stress_hir_pct": (st.get("stress") or {}).get("hir_pct"),
+        "stress_num_ok": (st.get("stress") or {}).get("num_ok"),
+        "stress_bnd_ok": (st.get("stress") or {}).get("bnd_ok"),
+        "stress_bnd_total": (st.get("stress") or {}).get("bnd_total"),
     }
 
 

@@ -1,0 +1,11 @@
+version 3
+# source_sha256:b7cf4bef575f643212281a5cb05c1e9492cadd89841e2ee3bbdd02c8cc13ff6e
+func:col2sum
+arg:A:f64:3,2
+ret:y:f64:1
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLATTEN:__f1:A
+op:OP-SLICE:__h1:__f1:4:6
+op:OP-SUM:y:__h1
+end

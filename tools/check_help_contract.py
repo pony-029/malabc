@@ -230,7 +230,7 @@ GUARD_CONTRACT = {
            "fixed 无 commit、状态非法）",
         2: "缺输入（flow/failures.json 不存在或不是合法 JSON）",
     },
-    # R995：ANE 对齐门补登记 —— 描述里**逐字含** ROW_SIGNATURE（AN1–AN6），
+    # R995：ANE 对齐门补登记 —— 描述里**逐字含** ROW_SIGNATURE（AN1–AN7），
     # 否则 H1 判"描述陈旧"。
     # R1072：小脑硬边界门 —— 描述里逐字含 ROW_SIGNATURE（CB1–CB4）
     # R1091：双轨交叉比对门 —— 描述里逐字含 ROW_SIGNATURE（DT1–DT2）
@@ -247,7 +247,7 @@ GUARD_CONTRACT = {
         2: "缺输入（找不到真实 MIR 或基线）",
     },
     "tools/check_ane.py": {
-        0: "ANE 可机检条款 AN1–AN6 全部成立（小脑可审计 / 四信号 / 见证校验 / "
+        0: "ANE 可机检条款 AN1–AN7 全部成立（小脑可审计 / 四信号 / 见证校验 / "
            "静默失败不超基线 / 人类授权 / 白盒产物）",
         1: "有条款不成立（缺口已写入 flow/ane.json 的 gaps）",
         2: "缺输入（规范文件或核心产物缺失）",

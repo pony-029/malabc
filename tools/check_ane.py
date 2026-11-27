@@ -19,14 +19,18 @@
 | **第六条 记忆护城河** | 经验结构化 + 未验证禁止写入 | `failures.json` 每条有 witness；`record` 拒收无见证 |
 | **第七条 绝对防御** | **杜绝静默失败** | 全仓 `except: pass` 计数**不得超过基线** |
 | **第九条 一票否决** | AI 不得未经授权改主分支 | `flow/ane-auth.json` 里有本轮授权记录 |
+| **第八条 即时修复** | 缺陷 → 复现 → 修复 → 复测 | `flow/fix-roundtrip.jsonl` 有 ≥3 条复现，且**现在重跑**全过（不是「曾经通过了」） |
 | **第十条 全景白盒** | 无黑盒 | `full_report.html` + `progress.py` 产物存在 |
 
 **收不进来的**（明确写在这里，避免假装覆盖）：
-* 第八条「即时修复」—— 依赖 MIR 层的自愈实现深度，无法用存在性判据表达；
 * 第三/十一章（D0–D3 分级、L0–L5 成熟度）—— 需要人工评级，本门只报"未评"。
 
+> 第八条曾经也在这里（"无法用存在性判据表达"）。R1304 换了个说法收进来：
+> 它不需要判"修得快"，只需要判**修过的每个缺陷都有一条能重跑的复现，且此刻是绿的**
+> —— 这是可机检的，而且比"修得快"更难糊弄。
+
 退出码：
-    0 = 六条全部成立
+    0 = 七条全部成立
     1 = 有缺口（打印是哪条、差多少）
     2 = 缺输入（规范文件或核心产物缺失）
 """
@@ -93,6 +97,38 @@ def count_silent():
 
 def _exists(*parts):
     return os.path.isfile(os.path.join(ROOT, *parts))
+
+
+def _fix_roundtrip():
+    """真跑一次 `tools/fix_roundtrip.py`；台账只是历史，**此刻还好使吗**只有重跑能回答。"""
+    import subprocess
+
+    tool = os.path.join(ROOT, "tools", "fix_roundtrip.py")
+    if not os.path.isfile(tool):
+        return False, "tools/fix_roundtrip.py 不存在"
+    ledger = os.path.join(ROOT, "flow", "fix-roundtrip.jsonl")
+    n_cases = 0
+    if os.path.isfile(ledger):
+        last = None
+        for ln in io.open(ledger, encoding="utf-8", errors="replace"):
+            if ln.strip():
+                try:
+                    last = json.loads(ln)
+                except ValueError:
+                    continue
+        n_cases = int((last or {}).get("total") or 0)
+    if n_cases < 3:
+        return False, "复现台账只有 %d 条（要求 ≥3）" % n_cases
+    try:
+        r = subprocess.run([sys.executable, tool], cwd=ROOT,
+                           stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=240)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return False, "重跑失败：%s" % exc
+    ok = r.returncode == 0
+    return ok, "AN7 复现台账 %d 条，重跑%s" % (
+        n_cases, "通过" if ok else "失败（有复现此刻是红的）")
 
 
 def audit():
@@ -215,11 +251,19 @@ def audit():
     if not ok10:
         gaps.append("第十条：%s" % d10)
 
+    # 第八条：即时修复 —— 每个已修缺陷都要有一条**能重跑**的复现
+    ok8, d8 = _fix_roundtrip()
+    rows.append({"clause": "第八条", "title": "即时修复（缺陷→复现→修复→复测）",
+                 "ok": ok8, "detail": d8})
+    if not ok8:
+        gaps.append("第八条：%s" % d8)
+
     # **判据前缀**（R999）：H2 的 B 腿要求声明的每个前缀都能在源码里以
     # 字面量开头出现（`"AN1 ..."`），否则算"幽灵声明"。这里统一加前缀，
     # 同时也让失败信息能直接指向具体判据 —— 读者不必再猜是哪一条。
     _code = {"第四条": "AN1", "第五条": "AN2", "第六条": "AN3",
-             "第七条": "AN4", "第九条": "AN5", "第十条": "AN6"}
+             "第七条": "AN4", "第九条": "AN5", "第十条": "AN6",
+             "第八条": "AN7"}
     for r in rows:
         c = _code.get(r["clause"])
         if c and not r["detail"].startswith(c):
@@ -255,10 +299,11 @@ def grant(by, scope, until=""):
 
 
 #: 质量门表里那一行的签名（`check_readme_parity` 的 P5 要求声明它）。
-#: 六条可机检条款，逐个写出便于核对：
+#: 七条可机检条款，逐个写出便于核对：
 #: **AN1** 第四条小脑可审计 ｜ **AN2** 第五条四信号 ｜ **AN3** 第六条见证校验
 #: ｜ **AN4** 第七条静默失败基线 ｜ **AN5** 第九条人类授权 ｜ **AN6** 第十条白盒
-ROW_SIGNATURE = "AN1–AN6"
+#: ｜ **AN7** 第八条即时修复（复现必须此刻仍绿）
+ROW_SIGNATURE = "AN1–AN7"
 
 #: H2b 要求「声明的每个前缀都能在源码里以字符串字面量开头出现」。
 #: 下面逐个写出（判据前缀 → 它守的条款），既是给判据的对手方，也是本门的
@@ -279,7 +324,7 @@ def _selftest():
     bad = good = 0
     rows, gaps = audit()
     # ① 六条判据都要有明确结论（不许漏项）
-    if len(rows) == 6 and all("ok" in r and "detail" in r for r in rows):
+    if len(rows) == 7 and all("ok" in r and "detail" in r for r in rows):
         good += 1
     else:
         bad += 1
@@ -354,8 +399,8 @@ def main(argv=None):
     if gaps:
         print("check_ane: %d 条有缺口 -> %s" % (len(gaps), os.path.relpath(OUT, ROOT)))
         return 1
-    print("check_ane: OK（6 条可机检条款全部成立）-> %s"
-          % os.path.relpath(OUT, ROOT))
+    print("check_ane: OK（%d 条可机检条款全部成立）-> %s"
+          % (len(rows), os.path.relpath(OUT, ROOT)))
     return 0
 
 

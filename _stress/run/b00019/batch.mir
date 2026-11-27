@@ -1,0 +1,4442 @@
+version 3
+# source_sha256:be6a991145ecf99294041ac40b26e50ba98d0b0d252a9a31daa925488704d72a
+func:f7844
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:e7e8890470b022ecff3bdf057913938d1bc494c6225329ca58d714b46c1447f9
+func:f7845
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:4104c7a0b81cc0865d4cb56c680297a3a33286682265c3949ebfd6b54ee7d35f
+func:f7846
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:5a61981001b1a1645898e8c19beb2026271258d1ccc3761d8085fe8a9ebb2794
+func:f7847
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:fee0eeef101a925fc7cc0c6ca1313956c3b681e595aab3f86cbfc72c7d2a82c6
+func:f7848
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:08cded5a34c16b9ce92ccb1f770af84cf68604ba6880668abff805be91e0c7d8
+func:f7849
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:37b0d8b1ceb8098176a91f462e28740fb38c5ad9ff13d0071e0c94d63467b915
+func:f7850
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:785b309de11ea5b382dbc2aa95ce823e6488f12e59f93c1441aeaa6d3d3ec40b
+func:f7851
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:3f842904e96a6ebc2a8e691a8ef8f7992e570075d5153a58afa56a532b7a32ad
+func:f7852
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:29bc543b931af71bb00009ea1de8ae959f5a4d543e6aea07a99d0dc7b5d6555f
+func:f7853
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:e656095e4d3dfee0a7df65116574ba41d4c5989732d53e0bbb16b868177fc2a9
+func:f7854
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:17c9b6b177ffc46d5c06ece3cc280d90744f3f581734952b8774ff50919ef6d4
+func:f7855
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:261c360d44f172b1e4bf75bc155ebdfaec27ea1d5b9d4018bb589c95191ed31b
+func:f7856
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:43503a74348a94a34bb69b1f504f9da51a026725910c40465c47aa7e392593e2
+func:f7857
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:55f259b40584ab08fb895585a7fdeacefb886e4bfc0eef6f3c935b5cc99e6a5d
+func:f7858
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:c54595b5c50be0c4eb256a7cb09f7d1793b4729357a92266d7506fe74092e59b
+func:f7859
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:699473d9eab8247806098c304ea86e9a2f4bca9cbf9c8902be5cd51ecf59f30b
+func:f7860
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:400f4a97c9763664ed9316d765a988e970372c54aaafb9f01797a1b6e7654586
+func:f7861
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:8f4c6f4c23e1e3caf4e4467d0edb86e5944587e1f90d0a9429e0372b7165685a
+func:f7862
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:b0c8750d7870840d0fe5f0d7be870d92cc099c8ae32ba9f2abfa61af406fcada
+func:f7863
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:29cc68a9ddee78243d1ca45fc6821b4da25bada8cf492a131f8bcd23931b890a
+func:f7864
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:3194b24da52120c23f7c4e7e3b6ee8583e1ced2acc6551e02b57cf03101d348e
+func:f7865
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:5df1a381a25ddf1214d8cf343b8ecfdc3a77db6e1eaeb76120d816f66985e519
+func:f7866
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:1d837aa5e907a7dc766089497d00b055345e634f0bdef8633ca98bff285442c2
+func:f7867
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:22b5fff6bfe4a4dd79c9ceed2d7a6c238ab470eb5bce6471f52024dd889dc36e
+func:f7868
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:0d1d393e25775af404762abdfd9dc70c1a1ad97329adc34116d90d697b7d9aab
+func:f7869
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:1a7576d54e9d3ef2b352863953e24e821609124a6ae9048d83db14d90ee686da
+func:f7872
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:7
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:095173a4ed63d1dc771f9b00ff834fe6ca13037a4cd0dba1d1caae94b4400d47
+func:f7873
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:5
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:1
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:7
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:c580bda727bf1192bd8c939a3d0e04907a584370190fb2421cd7ab2c15c5ab04
+func:f7874
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:2
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:1cca5fdf126c08b82dc5ab2e2c2178b0ab57c4e3e3fbab819f3c15e8f60a9ddf
+func:f7875
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:6
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:ae9e7005eb9b8d95db1edb3a0f7f9dc159dd77dd252eaf0a7b5e0453206e1276
+func:f7876
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:5432ddfca987a69008bfda1265ea37f78d5d7e38e05d2d9576b0a7bf9135d82d
+func:f7877
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:c1070771a7829452fb349ecd4efac71ba02d271b2011ed1dfe4c0a83ea15ac22
+func:f7878
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:d439217fd0ef77f95f51103d6740753734f82922c7298f816a206458dc9a87b4
+func:f7879
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:678b3f4e87dc14ef9355ea630680878ef188435c524ab6bbe4b0b0573202724b
+func:f7880
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:27a5319a49d1327c7588c3edeb6cb5e44b63cc54d3073a60e780a12b3cc7bf3f
+func:f7881
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:65798c875d26735a4028e2c48ccf4252a9095ace3c2e1842d6802c5508dbeae0
+func:f7882
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:95d01243a877559d23576abd303026aa03d8855193ef89bc57ab352fdada8430
+func:f7883
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:a38e254cae1a44a8d614f24ad498c59b8d2b7a3973b822f8aa8d6dad85654d5e
+func:f7884
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:2d5943b52a04c89324a1cafca1b6186329806a8145fb9a8e58b8ab3339cdecec
+func:f7885
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:efe900c9ac4f7cf93880f1dd8080e4f91a51cc4936cc9584a3f5343ad5c8f695
+func:f7886
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:8e841e0fa7c13116dd99d2012ea87a5b5c3509a7086b71d3154f1340fb662d57
+func:f7887
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:233c7cc0de9f52fbde6444535c03e6acabad5819b47aa5c64aff4d1c0dc804ae
+func:f7888
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:6c8c1efb12f912f4eb94539a5a04294c74f2b6e3ea8c0ebeb8b5083ef47d798b
+func:f7889
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:eec59106bac61f267a8f3cc6ef9bdf5af225eeef27e7324ec9d177b1360d894a
+func:f7890
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:63d243683540331927202f1416806ea6924dcf0e0542c05f57032846bd6bd05b
+func:f7891
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:e4c1da17a10915e14cf2558f565cf7c441630afaa10d464db5a3e88bec4271c3
+func:f7892
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:e7e842bfc332b2edb95bb3691a7c51fe5641b21f42f20fa540d1ae6d5bd713a5
+func:f7893
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:117055eebbc7cb01809d9328583454faacf78755b48e3621fcea2e9e2397c73b
+func:f7894
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:8ad59568695a40692391d28fce0eb0fb119e59c6bcbf2291d6acd82e8f07f31e
+func:f7895
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:505510ca5ecd488541436009a38059e9049e15879c3046a0a1fa7a693636df61
+func:f7896
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:f5c18611de99fc7580daacc91a1230e73fef1663d6983d90fb017af41194c110
+func:f7897
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:6a78019ef02580081c59d6270806f7b61d041a7b2b3d130a6bc844ec1347ba40
+func:f7898
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:d50e1c6ef70e38e014376cf33a758509f1358a502d658495c1a4bd43812c95f8
+func:f7899
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:24d7580a3fef0209b32c7fbf653a9c67e1ee4136a39dfdfcdee8dbce32236ce8
+func:f7900
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:28e745efc69a1e57ba09b6be2bc0082b9d2d4041928f8c2e9c9fd5d6f67a3095
+func:f7901
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:a9833e6daa0fc36a3fc5fbfb1f18ec082b74c23f52061e51f717c68c32ad5b17
+func:f7902
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:5f504ef8548344c8519b1dc7a414e8deb6476a01e9c5fc45557d0e2c18d46fbf
+func:f7903
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:167043270ca3880e1c2674eed385397909ce6b1da0659839779bcfb0262ac3f8
+func:f7904
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:d9f9234f4696b224c79922ee58ec4dd05231fd0e4b947fbc16aa96a1355c03b2
+func:f7905
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:eab2fa23aecf6e06e2ebb791df301daa1101ff7b3fe86029880749ba338e0639
+func:f7906
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:357774f2aeb4b01fbb93cf0d6b9877ef4bda4a84af82d835f00a1ec08c255a5a
+func:f7907
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:62db943f6ce7276af85ca149dab4b2ef2e811162b185c0455d5b5ec7bb4a4a55
+func:f7908
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:def643edbfeb992071ae1386fab95e3ac5d54430f8e845bbe863b1d777cb2224
+func:f7909
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:1dac119341f9cfc0776f26b47f1ee90519533bf7cc1974ccbd502e02ab37723d
+func:f7910
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:df294091f6faeb52b7573c65bdf84bda4c93e5146daedd360cc48fdb9f6c42b3
+func:f7911
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:903a325852dc6f7ee7aec52c1f943bf8ec51096a6c8d6ca4b3641fe0b15014d2
+func:f7912
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:e844a3254b838e59c485c833a6c6afbf12b17e1a4642e54b28969aaac296b259
+func:f7913
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:3e80b122c6fa2f1e27d3633b44df05f26bc59e987639586bebfa0ba3216ec510
+func:f7914
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:8c78a85d32b8390551788823278d7ff8e6c3d7e08fb5dae0373bbac8b89aedc0
+func:f7915
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:e91f2fc76b9ca2f1496147f9eb51023871b1ec78fdc9f745e62e90358c1b759a
+func:f7916
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:fa8b88fdaa102efc10b4ce7c7a138c11e163d4c53aea8396fc211047357cac7b
+func:f7917
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:594687161771c397711eb158b2e83457cc045f73a6a08fc415a0915c34260407
+func:f7918
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:4f085c6cbe3772c9895dcad977156a5673653cfb156f1d6802bd4aa111100421
+func:f7919
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:d0694c917e864eb7e7e2fbaa6b52ebdbc5069e3a5f86bf4f0823f18a054c1b18
+func:f7920
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:2ecb5dda79485d5dc3a85d7c3de35211e3eae2c6835e374256d89118e4a57ba0
+func:f7921
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:c09936e6ccc00cd9a85c37cc8e4d2c6569a1450fa0591261cd37f9cc6ec39dd3
+func:f7922
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:16fe764855666ab1c091f84f03bbd7db402d44739d41c2baf7ba2acbb8d0fc5b
+func:f7923
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:3b91456fd72d557ebb981d045bf6d56f5f1b702709d6f0e4cb28bfe1a4c3ed91
+func:f7924
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:872f03f06c0899953259b31631f0c0b6a03c0a0786cbf5eaf0c6a999e1707624
+func:f7925
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:21c659e55d0ecc0bbb37df9649beec2dc1aa5fa61a8827b1c3f1a308e8d8eafd
+func:f7926
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:20c847dbfde3fdca6d571535bdffcdd8936242a64323b49c0db0f79f81285b37
+func:f7927
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:833bc242b74615f8db37f5b635447238d8a921b7a700253c2d9f022e2c59aa1c
+func:f7928
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:ecf3bc97b9129d49433b5077cdaca10de80edef28324a67ce5796cde6ac33d19
+func:f7929
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:e5119a01f2f15f1f3b0e7f1ce80a755831ff51570f97d10316d4d87e91ba0909
+func:f7930
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:b46a14ad64d3e27802383b244f17d965f9333b3c76ccb5a9d6e90ea61d7fd3d0
+func:f7931
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:2c009501c33003ffbcb6b9ee7c2631cb4d11e9c7c7fd5dd3e7134ed669032cd1
+func:f7932
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:e3ef1b4170d259a50efe8e39bef2823594c7fcb1b9cbcd25baba28281ea4b3f6
+func:f7933
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:f9c843deb334fffa81aab42f4093d8efa06315c351931cac363ea67473d62786
+func:f7936
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:7
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:ae09cd7ab1bc39620cca66dfa278e7a9c41b3c42ab9e9e297581870539f55381
+func:f7937
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:4
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:2
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:2
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:d7d9cfa960873d664ec60a008251b58be9fa71b5603b50b56e36f9038bd88f2b
+func:f7938
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:0
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:21f681f0c866e257b57b9300396aa72222d3592a70a5ec49426959af789e5156
+func:f7939
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:2
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:e22d01f0b723de66a232c2bd4baf352c8e09cbc0d4fe14684e73dabdc69acf67
+func:f7940
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:aa14a732403ba50881a98c27e8fe21422e2c2bd5fcfc5f6f7cd4fd3748f8a7ee
+func:f7941
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:b857bef73ecfdc23936182bdc699f51a251dd7373dbde4b61b22a142f69182a9
+func:f7942
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:514f9795cc7e161d2b7afecb424e65aac322fb8b0fc6754f4dfbe4b09598870b
+func:f7943
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:24d13587073f897c51d82e76cc939513a07de9fe67f439c5d09f22f0d31ef6f1
+func:f7944
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:f5b35bfce85538327b608b1a35dd412b77cf4a65f37d43337867d99368adf517
+func:f7945
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:c2d90e90b75c0439dc9e7454bf0684cde790153a7a1207087234e542f943a7e1
+func:f7946
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:fe682a307b87e568e75fffdf2440dbc350ef77093277b647339a3b9e2793d4e4
+func:f7947
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:d4c9612c4c50e3915e8e1af53813fe3154db51ff9bd61e17e66501ba8cf78f66
+func:f7948
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:a9a428dfe20ed8140e6b9943108f6b8f277761cfeffccd0a317b5b5fc78a7409
+func:f7949
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:c9c2c27484cf91e198bf535e4d4db693728f10352b485ce2864a5e48465ece61
+func:f7950
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:30ae5706e8a012d04f1f5dd485bad9373a17d1ef0d2d5f8d8d5a53ba382e880e
+func:f7951
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:601db32b8b71e3548f704379efd0afb4ed2ef25570538ecde2a10f28e792b2a1
+func:f7952
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:ae50fd4f1e31ae83eeb9057179980ccca8975e1911bb88b16578dabf6e3e55d6
+func:f7953
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:2c3a2360c960f2d86f8268a7204e04e6edc366a83874ff9b50c4a0986a55aec0
+func:f7954
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:60ce77fb457a31cc96d2e868f2d3e8f2f931dbccd1ad70956a3de883078d789f
+func:f7955
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:2e58db56df5148c231dc28cfbc756c4aa0b0aed2973b2e3459fc1757873dd8b1
+func:f7956
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:fbda9f5fd8078524bf5345d149fa19e2197e150d106948d7480ba1d3b8c255b5
+func:f7957
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:25a9fd15203dd6e2c2bdecf3e754859e855297c31e190c4675c4632973c1a54b
+func:f7958
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:36d2b60fed163e7e1a6d776eefe26239b26455bba40ac17da90146237e82a2a1
+func:f7959
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:d1477dbee6f8fd731b42b061dcf5419640b96df83330266b95a78df5ef6ea9a1
+func:f7960
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:b252d349dc9afc5e5e37c05ca6946155fdcec6294191e84c36b19b3afd55762e
+func:f7961
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:fdbeab50e6461900d629fd3ba9e2497fbb08054395514a61c05f2c4a2489f196
+func:f7962
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:67a6a56e9df44dd3685e515d4209c2f91f5274e313806b562d1114d4f444b24f
+func:f7963
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:60b4ec6c925d64b092f532be350bec4ca80b70b1fa467bfc00ca3f5287db4674
+func:f7964
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:261bdc209240ce52090f073e9d9750a0c188c0793818dbcb2fa914414c20381a
+func:f7965
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:cca5966d7e8b14e6de7ca6af073fbea449e48d51a09913366ba0d32cd073bae1
+func:f7966
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:237b9b1cb8e3cadf4f1bb0c99695c5106b22ed0f6d2fc1f379032469c976ac6a
+func:f7967
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:18289990c907c5144aebc8bc474822f7dd37d3017b4b29e97458076010dd7f43
+func:f7968
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:2edd467001c395fe96b8178fdc90209de88f08a0560ff2f44014c97f8081adde
+func:f7969
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:0e2d54e31b42b86b470c5a4d4423430c7ace43c677ae48993a6edc917a5e96dd
+func:f7970
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:1ccee623e2889df3f2467886b26d2a6745a96aaffa8a9b98fd6a6a9c86c48965
+func:f7971
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:9405d4de42f6f9e5cda94043b35c2b1f41f8e5afe92ae4bec4509c2acacf74c5
+func:f7972
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:d78ddc483efd846823ca4a4bddeb73e4e1ece3d6939b263f3bcac009180c1afa
+func:f7973
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:206805a5092d743fd1df9d909f59549e724bab688308728a948847f50f5ebd6a
+func:f7974
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:db4a63a76d5b4d8725e02db42a604174a2b5ee3e7ae43887d17d186d8cb13632
+func:f7975
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:ef2cb4b90ede7476117afa2636e1cf1c50d6e7c210f62e7d9241bdb6673b22d5
+func:f7976
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:c2f48b933972ae9e736ce65f2801c29876a0a7ff1bbf7208800bc15490b9ecd5
+func:f7977
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:d234b56a8e4c6c1478cc099b5ebaaa3b4654a87dd140bd4d729a7f1f2280f52d
+func:f7978
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:6338433b9455451062cce7d241ae586c22022fc137914041ee86188afcd8220b
+func:f7979
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:e1d3cf6473a0006d1fe38a9be2e3fbed0bc614ba015c9d0d43da4f63d7c9ac08
+func:f7980
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:449de39860fe93f6ae03a9319e530c9c5e346adaa410436ae161779707edb885
+func:f7981
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:94ef2a8c9e57e621aa4313c830da6c13c20f86d636f924c71f192a5b7350113b
+func:f7982
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:ae430c92e5a9a9b304e923f6f4a8c4b99539cec7b705b2b1823d709c04f7a744
+func:f7983
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:53f8a7ff3aa4a8260b1ec568f5beef762df28f20854bd38e74f3525b97ee8c80
+func:f7984
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:640e5779b5b329865d3218caf8cf275e2e1be6bd5ac745e26b3170f4e97e878f
+func:f7985
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:4ef7d62dc82f11af9ecc436b317de22e1149784b68e2f932f6dbf1bf0828ddae
+func:f7986
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:449fbda8a669eadf213183e4ee42fff0479e4a5b4b3472b22b4ee6004a0f8803
+func:f7987
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:fd74885eec022e8f68e7ba3ec9d8777f3e999982f1512db64248effbda120112
+func:f7988
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:14e08c9d3fa68bdff7b02b3199dfddde18755fa572207da62173c41ee587901c
+func:f7989
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:8ceb72cd792616584a902aad52901fc254f931d09fe6b40039c2cce7ab6320f8
+func:f7990
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:a9a8f5e79fb87a01f31ac78fe80abf130565cd605501eaa67dc376d5c3ff948f
+func:f7991
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:e549702b82df0242aef3f0a9ae1a6955c8b5369f49c18e074f29443539ca929d
+func:f7992
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:981644e11d14cbe1e473ef913a08617e8702cbe8bb39f2c34324b9f900ccf763
+func:f7993
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:9b003c7e4b8242a48641019b1815ac91427c67f409372b83ee2231018f9f708b
+func:f7994
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:89859ec43d33b0b27e3bca1ab3b1da235dc96244f9bd42fc9a048a978b09f968
+func:f7995
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:1fa3045654a188d111ba1b094cf3bc58c31d353905e443b98188402b3dd89165
+func:f7996
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:52a488a69398399bc83713a5bd5ab7d2336b65b3bb530665c57a1411eba77cf5
+func:f7997
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:77a5ef77dcbad4ca960c4c092423addd65996047866b2c48eb8e74050d57e456
+func:f8000
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:1
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:9315ee494266edcb51763675fd7ba22101aa12b72e71773d7077de2f8bf59aeb
+func:f8001
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:3
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:5
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:4
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:5f7d59cfaf1302ff1a4b2e2eb429c93a5b6190216db1cada4af5c709f44ab0ac
+func:f8002
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:2
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:424f7a551b8ff0a7388cf5b1393b0144fec1b9a41d74a0380df36145fbc9d246
+func:f8003
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:1
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:c47b7361d840aa8fc235f9264047a01b5bbf313701d2b19d2d4dd75227584ca1
+func:f8004
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:ccb6701676b8de3312354def2629de76427979b673a5c6ed72b0394d92e90685
+func:f8005
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:bf5b3698e19d7607b3c5f38555ee1798608e7e5e31a0588d15aff8248a903e05
+func:f8006
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:479d8fa392a69e785c6bd76379bc5d3d76295634a2e1dba9844370e3337294d1
+func:f8007
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:6d765bee53f41f21fc48523177cb58b57b62b5ec58b2cd3cc6e7577f891969a8
+func:f8008
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:786d67b67e46ea679e7b09bf456197dcf90051738125cda3ae28c03a269160c7
+func:f8009
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:5ae6160850de0f4f433b05de6be8bfe844c5646e7208fa101606b2bfce752f9a
+func:f8010
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:0212fa93930f1bab009605691e969c4ce05b77074c8dd0fcc674d6bfbb88dfa2
+func:f8011
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:6b3e4ec9f8aef1255ce3b207e3f894b7f987316a5b8389e4f632b4711ad8368f
+func:f8012
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:094de2b434ee6403fd174f04f345035c597c4192c4d90c01739594275348a651
+func:f8013
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:16963feaabae928a9695146614b05f8b50c6691a5a56dcf9ed03734bdd497915
+func:f8014
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:d0c29c018b0d951340e73fdfce741742a3b4fa8fabab3aa56965e1a937c4d5bc
+func:f8015
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:ba5bf1d4135b25b6750600b5707c464ffe665a3cb85fceeb1ce1f08428a060ef
+func:f8016
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:4cb04e444c0efaaffc4db278ac22078c176a481ed11b22fd52971c5e72de30ed
+func:f8017
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:c6e1c48e4fcf55601af8dfc0bcacff1d338ba9593c93ad30b38618a944cc27ea
+func:f8018
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:a1111ca739e3086867f648e07ebb857563a04ee08105c17b6dec70f7112ca75a
+func:f8019
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:5326116178302694b82d7758c1e43d691aa3f573c79ae85ec0d6e6a3e9f488dc
+func:f8020
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:6365fb535fa804c34e7e802e019db688895962001d305efbeb1e4b9e0ef25b25
+func:f8021
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:ecd8550c19d796559ddd6e2b7af070d61dfe47a7f3d97bbdbf6769f7968f71a7
+func:f8022
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:0956556e1d38fb3e86afaa540041384becb1b0ef38ff23c31910d039b440dc19
+func:f8023
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:c4c6e0bc769aa260dcc8d12ca699968c4758c013ffabb45706e1a1d4cb6a7818
+func:f8024
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:2b5f51af1f6f27a5fd7ac745bb952fb1bf18b38d08c60f20ede20c2b1c2d322d
+func:f8025
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:e94c4f04a5f078bc4579203d1ff44bc3efbb49ea5d40e804abb14f736bcd8afd
+func:f8026
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:48a1a3772c210f30afcacd2a4069644bd0ea26054cfc818303c41f260239e25f
+func:f8027
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:2279047db24ff5d3ee2eb83fac38dfe02516aa2903541d46c0358d9102a809a0
+func:f8028
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:7b3131e4639af8fe1ff1f9e3826590c4880fd90a99e1ecb0420620b4e324a22d
+func:f8029
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:4d5f00ad442d582b009dd5af81b4b6ae1cd14e427780d85e4e619f63fe84ce24
+func:f8030
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:d1978d68dfa72a8f8685c547a61c13f6ee0ad3d640804cc2e9d51d25e42422cb
+func:f8031
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:00df96404ddd646837fc55eb73cc739219b259f99d103f2815ac12f11e7fa674
+func:f8032
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:fef53ad565991ba14d22e4a51fc7694bdb846617797572f656c599f94612c912
+func:f8033
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:26b0d28d38160bcefbadb385e8d87d7273027b732f26d49bf72faefaf40737db
+func:f8034
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:b7e41cccc813e6e50d3abd0939a5b02bc47ce5281cbb3635acbf8b44b9b47fe0
+func:f8035
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:05ae0065a46ecba0a05ac99fc66ad7e6d19a0129dfce8b831d16831c920d4ca3
+func:f8036
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:40fe1c5e305695864f376c6afb7cf9e1ae9d528f165932b6325fe4b3bdac9913
+func:f8037
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:956d4ff17112dca667ff6f81a0c0b83a61bcbcbf7afc947c0a3a6bfe6a4ac31c
+func:f8038
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:f51b164bce2e93b198af2374ccf1c07884480bbffb2c8ae547d1293ce9d55690
+func:f8039
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:71c8410fc84c12ed07834f821680db57b6b09b4693744f933e6e88615a1e737c
+func:f8040
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:afb8fecc1120774cc3ab4d48edeb7c6f511c1008ef645125b6673aabf5640b97
+func:f8041
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:d898582ea679f513a3e7d06b10d9e34a2d10fea277385043492907c5b835d47a
+func:f8042
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:f31e169ab8acdc3e9fd87725f19bfc2518e6bc87f229c101f1673ce081be6f95
+func:f8043
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:82b0684e806b3072fceb5271187ecdb8c4fed92d8a3f96167d8dfce9a05b6184
+func:f8044
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:afc76e619d81419ec1e6ed4036ae9469925d631096489581127eb2808290a803
+func:f8045
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:af640b731d5382d1f9169891f321c42445b8792dd5d8e6e2cfb7210b7aec8dbc
+func:f8046
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:db8e6b2311418fd0c3f1419cdb1debb27326bac58877a249dc202e18f79c716e
+func:f8047
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:04b015df2747a6f5b9d1059ef21496af43db4b7cbf343d396e4eb35d9971fb48
+func:f8048
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:bd0a063df7852e3792642a2771d5e4e6d52356b170834d89dadd71c3477c1075
+func:f8049
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:052a6d91ee2e884ab9792e2512d8b36a8fbda9296da09f76e77a708976e51416
+func:f8050
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:b946fe4bb6d20f7b3bd036146a56b07b5fa200ab473cbee37b621a18d54f177b
+func:f8051
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:1198f7b343532f8e259f17ed72d593a5768af49040e4f44aceef122e72cb9845
+func:f8052
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:cf637f5f1423f533a91a21f80402036e69a59e84aea6839799f9b289d7b6261c
+func:f8053
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:0b7a06dfb0f71bb96837950455f4374da4b8b5beb6f611345b1f741f433ded82
+func:f8054
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:6d29205dd345b9d429948534de51a0b2da31192db7b355f4cc9c596dbf32a339
+func:f8055
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:9321eeaa1ff9b642ae97e5e2d35e5e0f42e58b5c59713c3ea27cf3a348214234
+func:f8056
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:6da07327e14c204e317ab953d24c6ef88240d5fe76039ae5c56fee542fd6093d
+func:f8057
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:09dd64d15f4b70fc0a7b16dfa55d15ac1bd88bb717fbc0bbe6f35e5b45d38724
+func:f8058
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:8b963da2198fe18ec0d60cb7dcd72a8d36aca14a3174c7ede186f6c6d00d402f
+func:f8059
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:140730ce3f78b3d5fcfce4150359eaab7bbc5188ef36bc7af5e957f168956bb7
+func:f8060
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:e39aa5d8a0f1d1fdf34024a6f2b161f1a14e5bb6a537a9a3699133fce2343501
+func:f8061
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:489dc509154aaf3fe481f5c04671b10b55d1f5c2941deb4c44b1c74cc4d9925f
+func:f8064
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:2
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:1fd2ef345e26132b5696ffee33f2718683c07ff9c062c410d692528f130d9c0c
+func:f8065
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:5
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:3
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:8
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:e966339d4b99051d0a87c2e139a38b56aff71b0f7971bf2529e25b786e6e96ea
+func:f8066
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:0
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:41aefe65bc477acc85388d90ce3838d3e8e31f93fa9a877a382ca73de6174986
+func:f8067
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:8
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:f7859d75541640b18b430126eb7fa9a09f2d35c166406a3c3b5b8ff654e50667
+func:f8068
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:f38be44f2cfd60caddddefa0b1c5bd5a3b2472fe5efa8d5a53191c9621e88678
+func:f8069
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:07f250cc2dbd32451a072083152dbd2ed607bbb9919f917ec5314f9b82b92f80
+func:f8070
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:dfdaff584e8fe2d87c13119e47a57ddbdd3f5ac7d0010cee95c4a0ac394b7ec5
+func:f8071
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:cac291aacdcf16c5c02d1b4d99768b9eac321c383979f75c2cd8b6b159758fd4
+func:f8072
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:5312a56f3e066afc3b764658c43a009fc0542367ad227d5fbd7d1f1edb82b0e5
+func:f8073
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:1e2892f1818a810bac8b5c0a393d71b7db6b7ab693076573117ef0dfc8c13b95
+func:f8074
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:21d3dcabe6b2e167ffd8c36cad2655b97a61869cffaa25b5326d3b5720e4125a
+func:f8075
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:b15e093a2d3e479ef88baa0418d4128f3b7a49072ae7544bc824f62a01f8afbd
+func:f8076
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:14dfba61ed294cc7eb8dc9ddafe548ea06813d7645257e276f9ce61a36987b6b
+func:f8077
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:922582873ad671a34716e81f23ae48d4d748b04ca32e4acded0fb403ae8a5f80
+func:f8078
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:a35a83ea2824755312117cc76b51b7ce542a32c7b47306d722294ee652a49a15
+func:f8079
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:a0a895792c93f192e8bf1c28c36e0636e0a2c2ad648ac6076259eaeca14fe229
+func:f8080
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:eef1f4f866d6c95042487b684e156f6a6981b20cd2129336506a7f9507017da4
+func:f8081
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:1b8618e7eccdf34a9e7b6394ba2b4105ac5e4210995c6ba6a658f390663f0d0b
+func:f8082
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:74a27d9c9387a326559e50221a2ec5a29502d44721f04a008378dcb6beb92cb9
+func:f8083
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:95915984a0270ada6eb40d80ddc1fe8c59e9321b3f5cb5f61cb1725ca7c21d44
+func:f8084
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:71a31ebf1e9b213f26f6f71471c000d3d474da52c38f295b1175d6d09698b7c8
+func:f8085
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:fcd18a4ebb4200476c29cdd19f8b8199096ce939d49f2c3e0e5af57eda6735e1
+func:f8086
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:6717687e5f19b0df386d87007997f5ecefbcac97b5882831fb1cf74029869389
+func:f8087
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:0ae6080fac9d81d3d2210d567df34142a635f1b4b3afd84ccec6ce00dc27b23c
+func:f8088
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:c26ff1d543139f97cccdcc17535108656bef300dee23089c5a8dc11974ddf203
+func:f8089
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:14ba44ddf2e596c6c16468896fb7879fc21957704e8830bb7397d0fdfa7043ae
+func:f8090
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:3af69d0355f20ce132861fb537925b490503e92f7a5cdf3dc835cd0522c95fb4
+func:f8091
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:83aa1d5ef5d1b20426cfa2cb8400acfafd48edb198afcc8e3d8d2b25b93e9782
+func:f8092
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:829f4c52547ab313cc6da715761617f28299fb21847867013ce024b0e0587744
+func:f8093
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:9eb65eb46878a9169915d6e7a3aa158e4ab3baafe392eacd937bf11e5dcbf237
+func:f8094
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:d3f5145d84e1c8b5bb6f39a707db69881a78b7349701bfd8b956695009f05344
+func:f8095
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:ff26331c7bb52a1e449c85972bb2403d673303ad25f22d9b621bb9e84d4253ba
+func:f8096
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:40d3690c50e0b28366abebc7097ee4b3b89b2dbea6520bce2125f770a14bafdf
+func:f8097
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:470b4c571157027124cc9a51de364d00ec84ac51f437fc1f75abefc24f9323d5
+func:f8098
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:c6d567b7531dfd8c91af0fd1c01b187387c0be55144abb673668d2cf9726af37
+func:f8099
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:565ad782f073c6f5f66812cf884af5d689b1b84c6eea6bbf3ced6b207c1a7696
+func:f8100
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:80a82b61dafa402a3e5c38a2c8bd9b20771646b39682af0f16c499d8c4966141
+func:f8101
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:242c57e161948a41d33d5ccc0af3427c2cc665b611d0a1dfa3a0f6032491d990
+func:f8102
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:e5dc06af31012dc5753a437261604c9c28dd7cf45474e569ca6b543c290e9371
+func:f8103
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:32c91f5ab52304fc29bffefb5b1499b44d785456f934810a03d6625cce1f4215
+func:f8104
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:a946e852a29b2504211aae9c6c34b24f2581d1e0ee348cc63f16fbd896088bd2
+func:f8105
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:e2742014f79394a2b1ce43ad57f7303caec3085248f34b30dddc60ff54362627
+func:f8106
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:c4270c5e3fd584fe3e3495b2097d3acad0858103ce2f8527b71b81f64c7b6de7
+func:f8107
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:15fde25318a9538b6c911812070836b8f050ef29f353bb5d2422ee2aa7eac886
+func:f8108
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:33e7378196dea268c0a3703df02b4d14a50b164276cfaeee5f7e9f8842e3fbc9
+func:f8109
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:44f04c1d8593022206dce3a59b7be4c37f755de64386c5f744cbcc6c65907c59
+func:f8110
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:32f946adb36a50f2f723514f0c493f646d5003656f0994af4dc6166318eecd00
+func:f8111
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:43ec7c20995d1c9d30e8df6271c152e598ca24b4fffbd1c9c240caa8f0961f7b
+func:f8112
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:998df1448942e717a6e2da2d016a7ee4202e9d48fb4afc689009634b956d5d0e
+func:f8113
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:30a105388d4484fe4dad75fb84ceca7adddb7395ee9d5ff861c955327f75e931
+func:f8114
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:9187e54008af6ab1c5f26d15c239fb56ab9fd936912ace45cce082b4b88e3a18
+func:f8115
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:0b6dcace9dd5fe493f817ffa4d0b2bced75a49137d8ac2078a10e2928da52939
+func:f8116
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:e8bab22b8b50e6ed3277e485206055c1032b724d16b3e35db5cf16be15a3fca3
+func:f8117
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:9ac14d1b01e81a2c720d292ac090f7c31c07c0e198208868f222d5af117144af
+func:f8118
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:e1921c9b7a2947ed2f816747f14b685d2e161ae7ba3e245acaef30edcbb23bc4
+func:f8119
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:5e6fc9f265ae52d42abe1990ce4314b31e6ea8bb02af466768e9972315d0c838
+func:f8120
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:8a37a8e680ac21a763fcc5505da4afe89302e733346c7d8963bf1c5fb8198613
+func:f8121
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:f2fc3eec66b38669fc5ed8dcc50374996932834ce032375d0565f4ba284ec246
+func:f8122
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:4f8430214ec07da33c6004184893557047bb064653ae135266828a1fcd97eb33
+func:f8123
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:dee96b894191dab051459ccbbe90df69b7b0bd60192aa0ce32127da454f85dad
+func:f8124
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:3d17fd93b5ed64d6ec318a89cc558458bdc84d33439f89045f5231b964b39c47
+func:f8125
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:ec044078c6efe421bfa9e395010718c4d2fb6837299a7c012a4208beada65837
+func:f8128
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:1
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:62db1a0ad59f73dd4883183c1d65611f3528b08e31005cf7c188fde4130d2b2b
+func:f8129
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:3
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:3
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:8
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:d6983ce502abe38bee0ca0bec0f800c241f1e11879386ec22d24aa0cf3b0945c
+func:f8130
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:3
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:f10f016b9e213d34c3f2955fe568e73ce755fb89f8adbf4443e64e18c9056fee
+func:f8131
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:2
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:1a0bbac085175c205c916a3fbb65ee6d9c9fae778596369e90db21a4f19c9871
+func:f8132
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:322dd36f1a9ed679ddb90d67bc900f445f7bdf2d98401a150d2eaf37c2ec2901
+func:f8133
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:ae8383cac38320947ce73825d9c8035d6a0d47b44b7309e13af1d279a5135cb8
+func:f8134
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:c39ac656530c143f8ed62dcf3cb27de4f65a71d02b476fa59206afc26d053b9a
+func:f8135
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:6fab5bf9b1ed5a3a15914f2674c90555b687d1e4e8deff24a3d111d2e015c187
+func:f8136
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:4893eb3cc15b10aa05469341fd4ee4ff7446da0a4d06ec56b8ffc1afa146aa1a
+func:f8137
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:82b9b6e9e4d2a545d3c6087796cad2e8a1ea90296a11efd8aab15de43d6e87f6
+func:f8138
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:c3e31e96c602924594bffe98d6907702834a9d1dc6ba12a7a445b7df68be0a27
+func:f8139
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:277cf487e8c0f89e3726287eb52cd88b2b851440fb101ffc7b07a060cb081f27
+func:f8140
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:6541ac2474dad0c10e966360043fb033bd0b4331b5d2354e99e501313f98b8a1
+func:f8141
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:25c1df9417bc004360092d81825f1c04efa28b8d631b2def740f149300c64f33
+func:f8142
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:442028fc12fea585288e5755f6dc79559d40ed7ea3675ae8b5873c9024440dbf
+func:f8143
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:99af3ae2d41886ee9d4835c5aebe7ae88fa2c9324287c0c75ff93cc86e52598d
+func:f8144
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:6d046f203d1d42e67acd0db2609177bfd25027aa023e7331dbd19ec5eca3ae4a
+func:f8145
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:cf848edd5426da0fb1beee758d6ee8a266d3caeef62f903776386670bf1cbdc5
+func:f8146
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:98cdee9a8330bc99e4995c52401d2a75ae91a34a2cf6d9cb3d6cfa3d9c6248cf
+func:f8147
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:b9cecafbb09f3dbe35a2b781fe32bd591df6c4611c2f217ac2aa5fab542266f4
+func:f8148
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:e0f2532c2ed79abcddf084917a419a0819b91e72b2981957c1e665e0f26d168e
+func:f8149
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:5871333041bd9c2e54a0944603ce90b530f1f068b5723f623d4723dd10727b2c
+func:f8150
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:70b6f4c325a9d760e5e2148e0150b8f266c2dd357cf7fafaf88490f9d63c8ec4
+func:f8151
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:5fdffaad94a25028375f90d848666e1ded599031525700a288f4fe5602601057
+func:f8152
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:4d2f9fc030f58c22a7347e728bab27e4c4e0f64b73f1b4d1d7afef168681d17f
+func:f8153
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:dcf4572a8be442973b9c82954ae6b4acc9552be433332b73e5a8d8d1113126b9
+func:f8154
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:c2133d7aa4e9dbbb2dcdac4e305ac68a4089753c0d9e09073ace96663ed85adb
+func:f8155
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:23b036185f59acb776195019afa4ea4840d44517e37bc049e2d8b6ff561d32f1
+func:f8156
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:daea60ae7f63f1b5d038e8c159fe84afca21581c2f64c125187c4c677f3c4ac8
+func:f8157
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:bb3e731b03209b979995040cd0bc5747d1682b140f7d9225089f3ef1bac6d035
+func:f8158
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:ff7ef92a6412b170246068eadbebd82b80a809b8c69e1719211e166a41a1b6e3
+func:f8159
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:7bca4a42ff78ffa8b8c64c5bb80fb5cc30d79b5fc9a8c4c34f9b697bc44cbe91
+func:f8160
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:d93cf4e3d6860d5ca1846c9f173643049da56f30854b820f103a0503bebf22d7
+func:f8161
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:d233bfb62b2ef5d1a945987b3c85135452b2a33691aa47316be8187312dc0b08
+func:f8162
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:e02f006d5e6f0a83056e8974e3b4b82fbbcde933923fcf8da3dbef7b524c3cc6
+func:f8163
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:c15b75a8a9c77784129ed60318cb1a17f8e7da9bc903a609312ae6ad63a3b3a3
+func:f8164
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:a1f83287fd6de6c2984af09d11578f65a8da192a90eccce92e3bb2c259e4401a
+func:f8165
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:3184038a52366ab7bb211b3afc2be90a0e5d048aec0c4a49ab0ce2f1245c7fd4
+func:f8166
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:f19edd26b9b021570e5ab6383c9ed5f3a516ffd898c12ae9fb0d15bf73263711
+func:f8167
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:13c19cd6ce24daa053633915566a64a60a6b3f4152902f9ae6f9ce407eda5dc0
+func:f8168
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:763680f4fa2a43f980f90728c653c6f00d3f4fd85cd7b49d2a026f5dba3ade55
+func:f8169
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:4956a278c837e14b46c776535516633b13b2456f7f109455c3182c2c44b8d032
+func:f8170
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:779143c1eda268521e5c09e65f8506909a686ab5e50606052e75a9b4922d3828
+func:f8171
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:b15e0a4dfcd7eb2a336cfc57c0a42760ac300d9972dc2151c5d5a42da2624cab
+func:f8172
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:416c01473a2faf519a1dcdfa1ec47ec125f0a4d625a69fe27c7d9159d51c4247
+func:f8173
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:2739b609a4092cb4c75ffcf3f46d2ec818cee46307b723a76240a5561c9ca920
+func:f8174
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:edd56d247063e585a17d167649ece5238d7db93e6cb5e268961492755a5fa857
+func:f8175
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:f3807226893c358a4bec96a6756606d7814afd86d8f9cac7f935c2b031e3a543
+func:f8176
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:a233be688c936bea5cada17da2443dc3fcb43d0dd0177cd8d61a80859d95ed00
+func:f8177
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:e5b346ddb2b92819a027e666c12f3e65d9fc124d7400e6c2774c353b302f3e60
+func:f8178
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:a9d7df5622f77be937d5e6850b38328f4a2c734a24c12f0f0dab6a312ef1a1a6
+func:f8179
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:b237bbab5bfd095a65a3af917a19a1737f7b25522e736e0e1028589d1ce6bd17
+func:f8180
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:7d4b3c1f75ab2fcf1fbbe0dc2ed92a20bbc5babf6b66508f5ad68a39506db05f
+func:f8181
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:4811fd5b647ada84db162d20450b97ebb671f3f3f3dcc5db745d0b02504aaa3c
+func:f8182
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:5b96582972b4b50280b6703876ae9d1a4ba101ec6e26903838431b2af3a33906
+func:f8183
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:c79b8cb911abe439910e2fdc60d9fa198240fe267e6b0ac447f99a7af8f53c02
+func:f8184
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:d9bb9d7792641aba759bc60974e64e6ee5665f287f6e0be815315f68563fe4ea
+func:f8185
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:76a7de4ceb9af3d07f67c869b1eef4e09ec0593f27d9d720c78a42af78cff94a
+func:f8186
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:95d1a2e8e3dbbd2bdd4db259024234592f0a39cb657b7e88d2212db331823e08
+func:f8187
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:bb9390acda9ccfe9fa04dd62537ac3ddcf6af6a3130505ca9abc87809f4de64c
+func:f8188
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:baed5db54f33f52661784363dda0a2b123f2aeca6befe3ebf6d64a12cddc4eb1
+func:f8189
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:f3ead2e64f9ab1fd8d5b6bb95201dec67c974dc453375ee5b722814852d32b53
+func:f8192
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:0
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:6172d335be057c486d21228109bd97239fe4ef236ee783eeb76cbff5999a0f5b
+func:f8193
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:4
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:4
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:5
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end
+version 3
+# source_sha256:9fefd69a8aa64332f2c78c0f8a82d987c8215b81547b22922e54932807030b01
+func:f8194
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:0
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:0b95e5c15c0fb1361b60382d31819bfb023b92706efcf35537bc935dfea3dc39
+func:f8195
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:8
+# src:5
+op:OP-MUL:y:x:m2c_k1
+end
+version 3
+# source_sha256:3c7d54f378ed4a5f305b7491b231ed91b3c1072d1d7070743775a827ca1c712c
+func:f8196
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ADD:y:x:x
+end
+version 3
+# source_sha256:ff7e8849230014b7b34d2c99221ee89475bdaa27589380c0f97c1ad2a974e86e
+func:f8197
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SUM:y:x
+end
+version 3
+# source_sha256:36823d56af7f3f6e22b9f0a2817c21bce9879f830d3598c5f3e1e3f5b4ed72b1
+func:f8198
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MEAN:y:x
+end
+version 3
+# source_sha256:248acec5375c8f0a1db3b9c0f209818ba7823a5a7719a808cf4c67f6d98685e6
+func:f8199
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MAX:y:x
+end
+version 3
+# source_sha256:b76834391c399602adb7b40677a1bb48dd473fe933c52b2acaa8666f56d0095b
+func:f8200
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MIN:y:x
+end
+version 3
+# source_sha256:5a403976ecf90a497608e92cf20f464ff67e7580b77d431f80c9c689dd8a4b62
+func:f8201
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-PROD:y:x
+end
+
+version 3
+# source_sha256:74988f3a29759b2984524b3986bd3733af4fc8fdbc3ece418a18919e2729cc07
+func:f8202
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-ABS:y:x
+end
+version 3
+# source_sha256:427c39a660b4740ef1f3ea8fe4442d3ed5c95c01b23d5e67aa1741b359d59d65
+func:f8203
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SQRT:y:x
+end
+version 3
+# source_sha256:3e91d65a3daa394686aeddd14161b187431ca282e1001ae1ddbaaed98aad4108
+func:f8204
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-SIN:y:x
+end
+version 3
+# source_sha256:7bd4582ac38a7e7816cf1a97cea873e125c7777e028391467c567197e6cc8a36
+func:f8205
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-COS:y:x
+end
+
+version 3
+# source_sha256:5a4395284fe431974d53ff277913c88793eeea3fae974f63e10772f425006496
+func:f8206
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-EXP:y:x
+end
+
+version 3
+# source_sha256:0fa86f275be1837c428026c9a1db40bd1a965c33ac7fff9e836c4c6dc4174a56
+func:f8207
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG:y:x
+end
+
+version 3
+# source_sha256:f556e8aeed99037da39e8e7fd9b0300ee7b305fc9cd16b0bc4832e635629bbfb
+func:f8208
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-FLOOR:y:x
+end
+version 3
+# source_sha256:d4289a76ba9f8396a210c7b8a7355af2d158a4ba6eac05ea30eec31a54839925
+func:f8209
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-ROUND:y:x
+end
+
+version 3
+# source_sha256:6b5ed95b0be44de354df7e005e6f209ac5b52b6a27a2abf8ebf8dd2b242910e7
+func:f8210
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:a93625f6722c1904e5a16b648e03a16bc15204d9f6a49450f3dfe62f7e728baa
+func:f8211
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NUMEL:y:x
+end
+version 3
+# source_sha256:39a2ddfb49fd6ce7aec008873cbb140b5ca08980f8c7630fb334964e2add3cd5
+func:f8212
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-LENGTH:y:x
+end
+version 3
+# source_sha256:69d0a38ef3ddc0bd234f27c514c27bc1a51dde3c554c2ce7f0c1914bf4c86424
+func:f8213
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SIZE:y:x:1
+end
+version 3
+# source_sha256:7bf964c540892092930d985c57a49752924f84fbc94569706723e7a9cf384557
+func:f8214
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEMPTY:y:x
+end
+version 3
+# source_sha256:463e3626e4e9f804b4a19c2dd0d599b6b238eb384eefaca97384eff3a26e8a57
+func:f8215
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:d25e3aaff429172f00cd5b88b4906f74c9b77d02617505312514dedac546400a
+func:f8216
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:9bca4fd6c1241b7d5b359ff200e16da0a4628f61b03f000099e047886b053930
+func:f8217
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-INDEX:y:x:1
+end
+version 3
+# source_sha256:110795e00e7e73a970cfcbc1535482dec7aedfb2e57f617e09c6d832802de05d
+func:f8218
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SLICE:y:x:1:2
+end
+version 3
+# source_sha256:b04d20142e8b3357e9d4b7fc514816bdadcd1f3bc901f33d986cddb8165e1b4f
+func:f8219
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-COL:y:x:1
+end
+
+version 3
+# source_sha256:1550cf3c19c9b26f5e21294fa98fea680ca75c9b8c6e085e43a64e7eedc8fdee
+func:f8220
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-TRANSPOSE:y:x
+end
+version 3
+# source_sha256:b82f2d9c0bb376543d433f05662241d17ef2c592df4666fbe7bf9d7a793948a9
+func:f8221
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FLATTEN:y:x
+end
+version 3
+# source_sha256:dba2cd0e8a46980e4c5ae42ae6205b6185ffe0e0cdd529164c275c2346c4db9a
+func:f8222
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MASK:y:x:0:0
+end
+version 3
+# source_sha256:6732b354a0edf48a2806b613f53b37d8ffca58b879c086cae243784e414f37bd
+func:f8223
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND:y:x:0:0
+end
+version 3
+# source_sha256:7a2f5d5ffb2c5145d511bea156bb35522d381846f63ce9f9263932e11346d5ce
+func:f8224
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+end
+version 3
+# source_sha256:ae6fc754ce5757b369dea14fcffdc1e8105ba911a7d52b0ae73458d5278f2a07
+func:f8225
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-HCAT:y:x:x
+end
+version 3
+# source_sha256:3d45c14ce9bc1ad4cdec5c97115b8da826ccc1cf9aa8b1b7927b66ace9a209b9
+func:f8226
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-VCAT:y:x:x
+end
+version 3
+# source_sha256:768a27c34245e2ea12cb1e70463a7860b412bed307563dc00061e9d02d91f502
+func:f8227
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-SETDIFF:y:x:x
+end
+version 3
+# source_sha256:12acb959193f07c3740df240cc2deb0c0a5436255236eb193006daf316e491b4
+func:f8228
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__h1:x:i
+# src:4
+op:OP-ADD:y:y:__h1
+# src:5
+end
+end
+version 3
+# source_sha256:622fee9c28e9f9fa9380227a2cbd1d93be4737a06f59c3c524f07ac584e4031c
+func:f8229
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__n1:i64
+setb:__n1:add:k:0
+op:OP-FILLA:y:1:__n1:0
+# src:3
+for:i:1:k
+# src:4
+op:OP-INDEX:__t2:x:i
+if:__t2:gt:0
+# src:5
+op:OP-INDEX:__s3:x:i
+op:OP-SETIDX:y:__s3:i
+# src:6
+else
+# src:7
+op:OP-SETIDX:y:-x(i):i
+# src:8
+end
+# src:9
+end
+end
+version 3
+# source_sha256:43bf3a2412e7de03e98a00466f6c5f88bd834830527b2f056e78d2f23cb1f694
+func:f8230
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+const:y:0
+# src:3
+var:i:i64
+set:i:1
+# src:4
+while:i:le:k
+# src:5
+op:OP-ADD:y:y:i
+# src:6
+setb:i:add:i:1
+# src:7
+end
+end
+version 3
+# source_sha256:a612d6159b4a2ea17dc12fbf67357fb17432dd3743e778d0e6f676d64f670d2e
+func:f8231
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-MUL:y:x:x
+end
+version 3
+# source_sha256:6e8feb33d5f74bdb18356a1004a94b2ef27be8b8e5a0fef938a4700d9f99e029
+func:f8232
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ALL:y:x
+end
+
+version 3
+# source_sha256:56f75ae0863e14bea924f14791cb8ec1bf39f929f5114d35fba0ebc27d0914c7
+func:f8233
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ANY:y:x
+end
+version 3
+# source_sha256:e30c2e90aa4e8deff5464d0fae947bc326a72def6f289033cd316bb401ac6326
+func:f8234
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-CEIL:y:x
+end
+
+version 3
+# source_sha256:587cb2a8f5ebace4497f17d370bd808c1845c3a849c382ecaa2a2db29a753c6f
+func:f8235
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-TAN:y:x
+end
+
+version 3
+# source_sha256:45dbca7c949b6118d7a6833a65f633e5ae961d19a6adba92fbd786d01f731e35
+func:f8236
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# src:5
+op:OP-LOG2:y:x
+end
+
+version 3
+# source_sha256:afb96ae61021b30ae6bea5361ba1e08c421d070357359467afd070e02308dace
+func:f8237
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-LOG10:y:x
+end
+version 3
+# source_sha256:df010c98d55887aaa2b728422773db6eeaed8b24d071509e5eaea18d36388ab6
+func:f8238
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-MOD:y:k:x
+end
+
+version 3
+# source_sha256:542e3d7d14c74471b2352f93e993fb1f52daf2e5c0b5971e261fe6ead2ab87fe
+func:f8239
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+op:OP-DIV:y:x:k
+end
+version 3
+# source_sha256:fc704b8b05749ec98f23079b58783f9c0c149a5a060d5c38ce9a792874034ff2
+func:f8240
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+const:__h1:1
+# src:2
+op:OP-RANGE:y:__h1:k
+end
+version 3
+# source_sha256:7c7b2b4e661c548b0c86918c48dcdee1ce9c7318dab51f7a8d84834f1864b5ff
+func:f8241
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-FIND3:y:x:0:0:1
+end
+version 3
+# source_sha256:fb8e2f98fbbce5181a4388b6db70fc92024a5149cea4756adb6dea8def14242a
+func:f8242
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-IDX2:y:x:1:2
+end
+
+version 3
+# source_sha256:929861b7db4523157a8340f251d26bc79b8af0077a6336fcbbde06b9c11cbaf2
+func:f8243
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ROW:y:x:1
+end
+version 3
+# source_sha256:0a8afa972c93f9595d401189bd960097a691238486322db0ad90f4dac1d8e8e5
+func:f8244
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-COLRANGE:y:x:1:2
+end
+version 3
+# source_sha256:41f6578515799697b59042f0e585fa4f0be3c775f0a5a6be1641e7740f74c947
+func:f8245
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+var:__j1:i64
+setb:__j1:add:i:0
+var:__j2:i64
+setb:__j2:add:j:0
+op:OP-SETIDX2:y:__j1:__j2:x
+end
+version 3
+# source_sha256:93f4ea8819e4b0b24810f89ed20f258aa1faead2904e93cd1ef5bff7f3262429
+func:f8246
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUAL:y:x:x
+end
+version 3
+# source_sha256:ebcf0c7b51d7cfc666ba76e74e8017bdcfcbdf8ff734532bd68e765b61909fda
+func:f8247
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-ISEQUALK:y:x:1
+end
+version 3
+# source_sha256:b3953a55a172280094965d804bf93c730bb4ea99914f7218f6ea8e231ca478a4
+func:f8248
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISINF:y:x
+end
+
+version 3
+# source_sha256:ef0bc07c2cf3fc4c68cb9db518bf3bbfcc5fa60e3e43c3320c875d48c225ca32
+func:f8249
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNAN:y:x
+end
+
+version 3
+# source_sha256:79581088b655757678569c0a50d3c28586362314efb1d6c004bf17fb394cca78
+func:f8250
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISNUMERIC:y:x
+end
+
+version 3
+# source_sha256:73a454b9ff567902010c7d461121b87150f114d1d5339e89f490f9d5b205d817
+func:f8251
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# src:2
+op:OP-ISREAL:y:x
+end
+
+version 3
+# source_sha256:6eba2f82525b8bd9ac6601a0dc5795e54fd5c7d60f723b00a2b24d2f02550105
+func:f8252
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+op:OP-NNZ:y:x
+end
+version 3
+# source_sha256:09bdfca91afde04ac392eca9ac96eaee6e7d0b7cb98eb18265bd02e5b77dc72d
+func:f8253
+arg:x:f64
+arg:k:f64
+ret:y:f64
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:2
+fill:A:2,2:0
+# src:3
+fill:B:2,2:0
+# src:4
+op:OP-MUL:y:A:B
+end
+version 3
+# source_sha256:c728abc108c3c30b72458702091aa8303ee326cabf247d1f6d8666804b5781b2
+func:f8256
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k1:7
+# src:5
+op:OP-ADD:y:x:m2c_k1
+end
+version 3
+# source_sha256:172a2919743f57c4ec6c794bc800c8f84d83cf4a7dc553425fbfc7228a922271
+func:f8257
+arg:x:f64:4
+arg:k:f64:4
+ret:y:f64:4
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:m2c_k2:1
+# src:5
+op:OP-ADD:__e1:x:m2c_k2
+# src:5
+const:m2c_k4:1
+# src:5
+op:OP-MUL:__e3:__e1:m2c_k4
+# src:5
+const:m2c_k5:0
+# src:5
+op:OP-SUB:y:__e3:m2c_k5
+end

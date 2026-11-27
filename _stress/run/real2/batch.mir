@@ -1,0 +1,22 @@
+version 3
+# source_sha256:7ee6f6e023390824d5f6c019e32e31778e8bf105fd3b159e05cc8e245afadbb2
+func:while_acc
+arg:x:f64:4
+ret:y:f64:1
+# @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
+# src:5
+const:y:0
+# src:6
+var:i:i64
+set:i:1
+# src:7
+while:i:le:4
+# src:8
+op:OP-INDEX:__h1:x:i
+# src:8
+op:OP-ADD:y:y:__h1
+# src:9
+setb:i:add:i:1
+# src:10
+end
+end

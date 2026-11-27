@@ -623,42 +623,74 @@ def _strip_outer_parens(e):
     return e
 
 
+def _materialize(side, emit, counter, src_line=None, shapes=None,
+                 fnames=None):
+    """把一个操作数变成 MIR 里能用的名字。
+
+    裸名/数字原样返回；`zeros(2,3)` / `ones(2,3)` 先落一条 `fill:`；
+    还有顶层运算符的，递归降成一个临时量。返回 None 表示"降不了"。
+    """
+    side = (side or "").strip()
+    if not side:
+        return None
+    if not _split_top(side):
+        mc = _CTOR_OPERAND_RE.match(side)
+        if mc:
+            counter[0] += 1
+            t = "__e%d" % counter[0]
+            emit("fill:%s:%s,%s:%s" % (t, mc.group(2), mc.group(3),
+                                       "0" if mc.group(1) == "zeros" else "1"))
+            return t
+        return side
+    counter[0] += 1
+    tmp = "__e%d" % counter[0]
+    if not _lower_expr(tmp, side, fnames, emit, counter, src_line, shapes):
+        return None
+    return tmp
+
+
 def _lower_expr(lhs, expr, fnames, emit, counter, src_line, shapes=None):
-    """把任意（不超过两运算符的）表达式降级成若干语句；成功返回 True。"""
-    sp = _split_top(expr)
-    if not sp:
+    """把任意表达式降级成若干语句；成功返回 True。
+
+    ⚠ **R1304 / F071：左脊迭代，不再递归。**
+
+    原实现对左结合链每层递归一次：`a+b+c` 先在**最后一个** `+` 处切开，
+    再去递归左边 —— 于是递归深度 = 项数。实测 1,200 项就
+    `RecursionError`（一条合法的 MATLAB 语句把整个前端打穿）。
+
+    现在先把左脊**拆平成一张表**（每格是一个右操作数 + 运算符），
+    再自左向右合并。深度只与**嵌套层数**有关，与项数无关。
+    语义与原来逐字等价（左结合、同级取最右）。
+    """
+    spine, cur = [], expr
+    while True:
+        sp = _split_top(cur)
+        if not sp:
+            break
+        left, op, right = sp
+        spine.append((op, _strip_outer_parens(right)))
+        cur = _strip_outer_parens(left)
+    if not spine:
         return False
-    left, op, right = sp
-    # 操作数可能整体被括号包住（`e / (abs(k) + 1)`）：先剥掉冗余外层括号，
-    # 否则 `_split_top` 在深度 0 找不到运算符，整个操作数无法降级。
-    left = _strip_outer_parens(left)
-    right = _strip_outer_parens(right)
-    for which in (0, 1):
-        side = left if which == 0 else right
-        if not _split_top(side):
-            # 操作数是 `zeros(2,3)` / `ones(2,3)`（字面量维度）→ 先降成 `fill:` 临时量。
-            # 真实代码里 `ones(2,3) - x` 很常见，而它既不是已知算子也不是裸名。
-            mc = _CTOR_OPERAND_RE.match(side)
-            if mc:
-                counter[0] += 1
-                t = "__e%d" % counter[0]
-                emit("fill:%s:%s,%s:%s" % (t, mc.group(2), mc.group(3),
-                                           "0" if mc.group(1) == "zeros" else "1"))
-                if which == 0:
-                    left = t
-                else:
-                    right = t
-            continue
-        counter[0] += 1
-        tmp = "__e%d" % counter[0]
-        if not _lower_expr(tmp, side, fnames, emit, counter, src_line, shapes):
+
+    acc = _materialize(cur, emit, counter, src_line, shapes, fnames)
+    if acc is None:
+        return False
+    terms = list(reversed(spine))
+    for i, (op, right) in enumerate(terms):
+        term = _materialize(right, emit, counter, src_line, shapes, fnames)
+        if term is None:
             return False
-        if which == 0:
-            left = tmp
-        else:
-            right = tmp
-    return _lower_binary(lhs, left, op, right, fnames, emit, counter,
-                         src_line, shapes)
+        if i == len(terms) - 1:
+            return _lower_binary(lhs, acc, op, term, fnames, emit, counter,
+                                 src_line, shapes)
+        counter[0] += 1
+        t = "__e%d" % counter[0]
+        if not _lower_binary(t, acc, op, term, fnames, emit, counter,
+                             src_line, shapes):
+            return False
+        acc = t
+    return False
 
 
 def _lower_binary(lhs, left, op, right, fnames, emit, counter, src_line=0,

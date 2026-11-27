@@ -1,0 +1,14 @@
+# 编译单位清单（m2c 生成，勿手改）
+# 规则：其余 .c 由 `[lib]` 里的 src/gen.c 以 #include 引入，
+#        **不要再单独编译它们**，否则 multiple definition。
+# 两个入口二选一：[app] 是演示入口，[test] 是 ctest 自测，
+#       它们都定义 main()，不能同时链接。
+
+[lib]
+src/gen.c
+
+[app]
+src/main.c
+
+[test]
+src/selftest.c
