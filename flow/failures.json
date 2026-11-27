@@ -777,8 +777,8 @@
       "root_cause": "表达式降级按运算符递归（每项一层调用栈），没有深度上限也没有迭代路径；Python 默认 1000 层",
       "rule": "长链要先量出深度上限（或用显式栈迭代）；边界样本里必须有一条 10k 项的链，且它要么转出来、要么给出可读的错误",
       "witness": "tools/stress_fullflow.py",
-      "status": "open",
-      "commit": "",
+      "status": "fixed",
+      "commit": "d9283514",
       "since": "2026-11-27"
     },
     {
@@ -788,8 +788,8 @@
       "root_cause": "OP-SETIDX 的实参是源码文本表达式（如 -x(i)），而 HIR 解析器按「变量/数字」的词法处理它，遇到括号就断",
       "rule": "抬升前要分类实参：纯名字才折进表达式树，源码表达式必须原样透传（或先规范成 HIR 能解析的原子）",
       "witness": "tools/stress_fullflow.py",
-      "status": "open",
-      "commit": "",
+      "status": "fixed",
+      "commit": "d9283514",
       "since": "2026-11-27"
     },
     {
