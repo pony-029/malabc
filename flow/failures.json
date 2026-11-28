@@ -888,7 +888,7 @@
       "rule": "跨轮引用要按内容认领（存片段 + 渲染时匹配）；必须用序号时，同时存内容并在失配时明说",
       "witness": "tools/context_digest.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "29332c33",
       "since": "2026-11-28"
     }
   ]
