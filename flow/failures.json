@@ -899,7 +899,7 @@
       "rule": "拷贝语句要按值域分派（数组深拷贝 / 标量取数）；对拍的「另一边」自己坏了，比没有对拍更危险",
       "witness": "translate/mir_eval.py",
       "status": "fixed",
-      "commit": "d50b7d80",
+      "commit": "947e060a",
       "since": "2026-11-28"
     }
   ]

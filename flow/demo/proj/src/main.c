@@ -84,22 +84,22 @@ static double vals[M2C_MAX_VALS];
 
 static int m2c_rt_run_all(void) {
     {
-        mlc_array A;
-        if (mlc_array_init(&A, MLC_F64, 2, (int64_t[]){3, 2}) != MLC_OK) { return 1; }
-        int got_A = m2c_rt_get("A", vals, M2C_MAX_VALS);
-        for (int64_t m2c_ii = 0; m2c_ii < mlc_array_numel(&A); ++m2c_ii) {
-            ((double *)A.data)[m2c_ii] = (m2c_ii < got_A) ? vals[m2c_ii] : (double)(m2c_ii + 1);
+        mlc_array x;
+        if (mlc_array_init(&x, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return 1; }
+        int got_x = m2c_rt_get("x", vals, M2C_MAX_VALS);
+        for (int64_t m2c_ii = 0; m2c_ii < mlc_array_numel(&x); ++m2c_ii) {
+            ((double *)x.data)[m2c_ii] = (m2c_ii < got_x) ? vals[m2c_ii] : (double)(m2c_ii + 1);
         }
         mlc_array y = {0};
-        mlc_status st = m2c_col2sum(A, &y);
+        mlc_status st = m2c_relu(x, &y);
         if (st != MLC_OK) {
-            printf("col2sum: %s\n", mlc_status_string(st));
+            printf("relu: %s\n", mlc_status_string(st));
         } else {
-            printf("col2sum:");
+            printf("relu:");
             m2c_rt_print(&y);
             printf("\n");
         }
-        mlc_array_free(&A);
+        mlc_array_free(&x);
         mlc_array_free(&y);
     }
     return 0;

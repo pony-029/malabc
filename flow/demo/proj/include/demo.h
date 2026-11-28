@@ -5,6 +5,6 @@
 #include "mlc.h"
 #include "mlc_ops.h"
 
-mlc_status m2c_col2sum(mlc_array A, mlc_array *y);
+mlc_status m2c_relu(mlc_array x, mlc_array *y);
 
 #endif /* M2C_DEMO_H */
