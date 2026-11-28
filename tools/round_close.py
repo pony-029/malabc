@@ -99,6 +99,17 @@ def close(goal, result, note="", step=0, claim=""):
         # R1315：本轮完成的是 CONTEXT.md「下一步」里的第几条（1 起）。
         rec["step"] = int(step)
     if claim:
+        # R1318：**当场校验**认领片段是否真在当前「下一步」里。
+        # 早先只在渲染时才发现失配（页面上一行小字），那时人已经走了。
+        try:
+            import context_digest as _C
+            if not any(claim in x for x in _C.NEXT_STEPS):
+                print("[round] 认领片段不在当前「下一步」里：%r" % claim)
+                print("[round] 先把 flow/CONTEXT.md 的列表对齐，或换一个片段；本次**未记录**")
+                return 2
+        except Exception as _exc:             # noqa: BLE001
+            # 拿不到列表就不拦，但**要说出来**（吞掉异常等于"静默通过"）。
+            print("[round] 认领校验跳过（%s）" % type(_exc).__name__)
         # R1317：**按内容认领**。序号会随"下一步"重写而漂移（实测指错过一行），
         # 所以认领时同时记下那句话的片段；渲染时按片段找，找不到就明说。
         rec["claim"] = claim[:60]
@@ -119,6 +130,10 @@ def main(argv=None):
     ns = ap.parse_args(argv)
 
     rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim)
+    if isinstance(rec, int):
+        # close() 可以**拒绝**（例如认领片段不在「下一步」里）—— 那是退出码，不是记录。
+        print("[round] 本次未记录（code %d）" % rec)
+        return rec
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])

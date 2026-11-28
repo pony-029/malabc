@@ -1228,6 +1228,8 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
   **首查 34–40 ms（加载 + IDF）、次查约 0 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
   命令行：`python tools/brain.py similar "字符串拼接"`。
 
+- `tools/roundup.py` —— **收尾一条命令**：完成度 → 上下文 → 控制台 → 两页比对，按依赖顺序跑，任一失败即停，最后打印六个数。少跑一支就会带着旧数字收工。
+- `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。
 - `tools/web_parity.py` —— **两个控制台必须说同一件事**：把 `/api/state` 的六个读数与 `flow/dashboard.html` 实际渲染出来的值逐项比对（归一化：百分比一位小数、整数带千分位），不一致就红。
 - `scripts/dash_api.py` —— `web/` 每 15 秒取一次的开发期数据源（`/api/state`、`/api/run`），只读 `flow/*.json`，不自己造数；`--dump` 直接打印载荷、不起服务。
 - `tools/context_digest.py` —— **一页式会话交接**：从 `flow/*.json` 现产 `flow/CONTEXT.md`（门禁 / ANE / 大脑 / 压测 / 完成度），并在头部钉 `context.head:`；`check_all` 在它落后超过 20 个提交时判红。上下文因此是**可重建**的，而不是靠对话历史记着。

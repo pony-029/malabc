@@ -81,9 +81,14 @@ def checks(html=None, fresh=False):
     add("HIR 一致率", r.get("hir_pct"),
         "%.1f%%" % float(r.get("hir_pct") or 0), "页面按一位小数渲染")
     add("C 工程", r.get("compiled"), str(r.get("compiled")), "页面应有 `50/50`")
-    add("完成度", r.get("done_areas"),
+    add("完成度（done）", r.get("done_areas"),
         "done %s" % str(r.get("done_areas", "")).split("/")[0],
         "页面应有 `done N`")
+    # 三个数必须同时对上（只比 done 会漏掉 partial/gap 的漂移）
+    add("完成度（partial）", r.get("partial_areas"),
+        "partial %s" % r.get("partial_areas"), "页面应有 `partial N`")
+    add("完成度（gap）", r.get("gap_areas"),
+        "gap %s" % r.get("gap_areas"), "页面应有 `gap N`")
     return rows
 
 

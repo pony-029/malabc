@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转换演示 · col2sum</title><style>
+:root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--card:#161b22;--line:#30363d;
+--a:#58a6ff;--ok:#3fb950;--bad:#f85149;--alt:#1c2128}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fa;--fg:#1f2328;--dim:#59636e;
+--card:#fff;--line:#d0d7de;--a:#0969da;--alt:#eef2f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.7 -apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 80px}
+h1{font-size:28px;margin:0 0 6px}
+h2{font-size:19px;margin:34px 0 8px;padding-left:10px;border-left:3px solid var(--a)}
+.sub{color:var(--dim);margin:0 0 12px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:13px;overflow:auto;font-size:12px;line-height:1.55;max-height:460px;
+font-family:ui-monospace,Consolas,monospace}
+code{background:var(--alt);padding:1px 5px;border-radius:4px;
+font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+table{width:100%;border-collapse:collapse;background:var(--card);
+border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--alt);color:var(--dim);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:9px;
+padding:7px 10px;font-size:12px}
+.st b{font-family:ui-monospace,Consolas,monospace;color:var(--a)}
+</style></head><body><div class="wrap"><h1>一次真实的转换：MATLAB → MIR → HIR → C 工程 → gcc → 运行</h1><p class="sub">样例 <code>translate/examples/numeric/col2sum.m</code> ｜ 生成于 2026-11-28 09:50:49 ｜ 每一段都是盘上的真实产物（<code>flow/demo/</code>）</p><div class="steps"><div class="st">① 源码 ✓</div><div class="st">② MIR ✓</div><div class="st">③ HIR ✓</div><div class="st">④ m2c 发射 ✓</div><div class="st">⑤ gcc 编译 ✓</div><div class="st">⑥ 运行 ✓</div><div class="st">⑦ 对拍 ✓</div></div><h2>① MATLAB 源码</h2><pre>function y = col2sum(A)
+% @m2c shape A 3,2
+% @m2c shape y 1
+% 第二列求和：列切片 + 归约（链式临时量）
+y = sum(A(:,2));
+end
+</pre><p class="sub">降出 1 个函数 / 3 条算子 / 未映射 0 ｜ 前端 1.2 ms</p><h2>② MIR（语句级，逐行带源码行号）</h2><pre>version 3
+# source_sha256:b7cf4bef575f643212281a5cb05c1e9492cadd89841e2ee3bbdd02c8cc13ff6e
+func:col2sum
+arg:A:f64:3,2
+ret:y:f64:1
+# src:5
+op:OP-FLATTEN:__f1:A
+op:OP-SLICE:__c2:__f1:4:6
+op:OP-SUM:y:__c2
+end
+</pre><h2>③ HIR（表达式树）</h2><pre>__f1 = shape.flatten(A)@L5
+y = red.sum(idx.slice(__f1, 4, 6))
+raw end</pre><p class="sub">契约：total 1 / mapped 1 / same 1 ｜ 透传 0 ｜ 失真 0</p><h2>④ m2c 生成的 C 工程</h2><p class="sub">28 ms ｜ 文件：gen.c / main.c / selftest.c / demo.h</p><pre>/* demo —— 由 m2c 生成，勿手改 */
+#include "demo.h"
+
+/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：col2sum */
+/* @m2c source_sha256:b7cf4bef575f643212281a5cb05c1e9492cadd89841e2ee3bbdd02c8cc13ff6e */
+/* @m2c arg-shape A 3,2 */
+/* @m2c ret-shape y 1 */
+mlc_status m2c_col2sum(mlc_array A, mlc_array *y) {
+    mlc_status st = MLC_OK;
+    (void)st;
+    if (mlc_array_init(y, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
+    mlc_array __f1 = {0};
+    if (mlc_array_init(&amp;__f1, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return MLC_ERR; }
+    mlc_array __c2 = {0};
+    if (mlc_array_init(&amp;__c2, MLC_F64, 1, (int64_t[]){3}) != MLC_OK) { return MLC_ERR; }
+    /* @m2c src:5 */
+    st = mlc_op_flatten(&amp;A, &amp;__f1);
+    if (st != MLC_OK) { return st; }
+    st = mlc_op_slice(&amp;__f1, 4, 6, &amp;__c2);
+    if (st != MLC_OK) { return st; }
+    st = mlc_op_sum(&amp;__c2, y);
+    if (st != MLC_OK) { return st; }
+    mlc_array_free(&amp;__f1);
+    mlc_array_free(&amp;__c2);
+    return st;
+}
+
+</pre><h2>⑤ gcc 编译</h2><p class="sub">0.7 s ｜ 产物 94,255 字节（含 C 运行时）</p><h2>⑥ 运行</h2><p class="sub">夹具 <code>x = -2 3 -4 5 -6 7</code>（默认输入 x[i]=i+1 全正，看不出分支效果）；对拍用的是**默认输入**那一次，两次的二进制是同一个。</p><pre>col2sum: 12
+</pre><h2>⑦ 对拍（Python 参考解释器 ⇄ 编译后的 C）</h2><table><tr><th>函数</th><th>参考值</th><th>C 的值</th><th>结论</th></tr><tr><td><code>col2sum</code></td><td>[12.0]</td><td>[12.0]</td><td class="ok">一致</td></tr></table><p class="sub" style="margin-top:26px">重跑：<code>python tools/demo_chain.py --sample col2sum</code></p></div></body></html>

@@ -158,6 +158,8 @@ def state():
             "hir_pct": pct(hir.get("same", 0), n),
             "compiled": "%d/%d" % (c.get("compiled", 0), c.get("batches", 0)),
             "done_areas": "%d/%d" % (done, len(areas)),
+            "partial_areas": sum(1 for a in areas if a.get("status") == "partial"),
+            "gap_areas": sum(1 for a in areas if a.get("status") == "gap"),
         },
         "pipeline": {"steps": steps, "okCount": ok_steps,
                      "failCount": len(steps) - ok_steps, "total": len(steps)},

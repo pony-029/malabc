@@ -322,6 +322,20 @@ def case_claim_matching():
     assert "已不在本列表里" in t2, "失配时没有明说"
 
 
+def case_vm_array_copy():
+    """F082：参考解释器的 `set:` 必须按数组深拷贝（不许压成标量）。"""
+    import translate.mir as M
+    import translate.mir_eval as E
+
+    src = io.open(os.path.join(ROOT, "translate", "examples", "kern", "relu.m"),
+                  encoding="utf-8").read()
+    mir, _st = M.to_mir(src)
+    f = [x for x in E.parse(mir) if x.name == "relu"][0]
+    out = E.call(f, [E.Arr([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [6])], {"relu": f})
+    assert out and len(out[0].data) == 6, "VM 把数组压成了 %r" % (out,)
+    assert out[0].data == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], out[0].data
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -349,6 +363,7 @@ CASES = (
     ("C24", "F011 参数个数不对必须拒绝", case_arity_rejected),
     ("C25", "F060 行尾归一只改行尾", case_fix_eol_only_eol),
     ("C26", "F081 认领按内容匹配（失配要明说）", case_claim_matching),
+    ("C27", "F082 参考解释器按数组深拷贝", case_vm_array_copy),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -380,6 +395,7 @@ BEFORE = {
     "C24": "arity 校验被放宽：三参 sum 被当成合法降级",
     "C25": "批量把生成物与正文一起改写（10144 行的假改动）",
     "C26": "按序号记 step，列表一重写 ✅ 就打到另一条上",
+    "C27": "VM 的 set: 一律走 _num()，y = x 的 6 元数组被压成标量 1.0",
 }
 
 

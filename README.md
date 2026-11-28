@@ -1300,6 +1300,8 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
   39.1% of occurrences) — **34-40 ms first call (load + IDF), ~0 ms after**;
   `M2C_UNMAPPED_FULL=1` falls back to full. CLI: `python tools/brain.py similar "字符串拼接"`.
 
+- `tools/roundup.py` — **one command to close a round**: completion → context → dashboard → web parity, in dependency order; stops at the first failure and prints the six headline numbers. Forgetting one of the four is how a round silently ships stale numbers.
+- `tools/demo_chain.py` — **a real end-to-end demo**: one MATLAB function through MIR, HIR, the Rust emitter, `gcc` and the binary, with a fixture so branches actually run; writes `flow/demo/` (the real C project) and `flow/demo.html`. It fails when the generated C still contains a `TODO(` — "compiles" is not "works".
 - `tools/web_parity.py` — **two consoles, one story**: compares the six headline readouts served by `/api/state` against what `flow/dashboard.html` actually renders (normalised: percentages to 1 decimal, integers with separators). Red when the pages disagree.
 - `scripts/dash_api.py` — the dev data source `web/` fetches every 15s (`/api/state`, `/api/run`). It reads `flow/*.json` only — it never invents numbers. `--dump` prints the payload without starting a server.
 - `tools/context_digest.py` — **session handoff in one page**: renders `flow/CONTEXT.md` from `flow/*.json` (gates, ANE, brain, stress, completion) and pins a `context.head:` marker; `check_all` turns red when that page lags more than 20 commits. Context stops being something you remember and becomes something you can rebuild.

@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-28 09:30:00",
+ "ts": "2026-11-28 09:51:07",
  "areas": [
   {
    "id": "analysis",
@@ -52,20 +52,20 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 81 条 · 复现 26/28",
+   "metric": "ANE 7/7 · 经验 82 条 · 复现 27/29",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 26/28 已修（93%）"
+    "复现覆盖 27/29 已修（93%）"
    ]
   },
   {
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 148 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 149 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"

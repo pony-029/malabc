@@ -492,10 +492,18 @@ def exec_block(stmts, env, by_name, depth=0):
         elif kind == "fill":
             env[data[0]] = Arr([data[2]] * numel(data[1]), data[1])
         elif kind == "set":
-            v = _num(data[1], env)
-            if v is None:
-                return False
-            env[data[0]] = v
+            # **`set:dst:src` 是拷贝，可能是数组**（R1318 实测缺陷）：
+            # 原来一律走 `_num()`，于是 `set:y:x`（y = x）把 6 元数组压成标量 1.0，
+            # 参考解释器与 C 的对拍从此**鸡同鸭讲**（relu 的 VM 结果恒为 [1.0]）。
+            src = env.get(data[1])
+            if isinstance(src, Arr):
+                # 深拷贝：MATLAB 是写时复制，`y = x` 之后改 y 不许改到 x。
+                env[data[0]] = Arr(list(src.data), list(src.shape))
+            else:
+                v = _num(data[1], env)
+                if v is None:
+                    return False
+                env[data[0]] = v
         elif kind == "setb":
             name, op, a, b = data
             av, bv = _num(a, env), _num(b, env)

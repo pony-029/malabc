@@ -890,6 +890,17 @@
       "status": "fixed",
       "commit": "29332c33",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F082",
+      "title": "参考解释器把数组拷贝退化成标量",
+      "symptom": "relu 的 VM 结果恒为 [1.0]（shape [1]），而 C 返回 6 元数组 —— 对拍从根上就鸡同鸭讲；压测此前没抓到，因为命中的样本少",
+      "root_cause": "set:dst:src 一律走 _num()，把 y = x 的 6 元数组压成了标量；MATLAB 是写时复制，拷贝必须按值域分派并深拷贝",
+      "rule": "拷贝语句要按值域分派（数组深拷贝 / 标量取数）；对拍的「另一边」自己坏了，比没有对拍更危险",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "d50b7d80",
+      "since": "2026-11-28"
     }
   ]
 }
