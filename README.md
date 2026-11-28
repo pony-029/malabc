@@ -1300,6 +1300,8 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
   39.1% of occurrences) — **34-40 ms first call (load + IDF), ~0 ms after**;
   `M2C_UNMAPPED_FULL=1` falls back to full. CLI: `python tools/brain.py similar "字符串拼接"`.
 
+- `tools/web_parity.py` — **two consoles, one story**: compares the six headline readouts served by `/api/state` against what `flow/dashboard.html` actually renders (normalised: percentages to 1 decimal, integers with separators). Red when the pages disagree.
+- `scripts/dash_api.py` — the dev data source `web/` fetches every 15s (`/api/state`, `/api/run`). It reads `flow/*.json` only — it never invents numbers. `--dump` prints the payload without starting a server.
 - `tools/context_digest.py` — **session handoff in one page**: renders `flow/CONTEXT.md` from `flow/*.json` (gates, ANE, brain, stress, completion) and pins a `context.head:` marker; `check_all` turns red when that page lags more than 20 commits. Context stops being something you remember and becomes something you can rebuild.
 - `tools/completion_audit.py` — **completion by capability domain** (7 areas x done/partial/gap), every status pointing at evidence (`PARITY` machine block, stress run, gates, brain). Output `flow/completion.json`; gaps are listed, not averaged away.
 - `tools/dashboard.py` — **one-page console** rendering the whole chain from `flow/*.json`: 48 gates, the six machine-checkable ANE clauses, the brain (entries / open / witnessed / consults / snapshots), plan progress, and the full-flow stress run (1M conversions, HIR contract, C projects, VM-vs-C). Nothing is hand-written: re-run it and the numbers follow the files. Output: `flow/dashboard.html` (zero JS, zero external links)

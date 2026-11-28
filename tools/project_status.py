@@ -90,6 +90,9 @@ TRANSIENT_RE = re.compile(r"^_(?:r\d+|stress|post|probe)[^/]*$")
 GROUPS = {
     "./": "入口与流水线",
     "web/": "入口与流水线",   # React+Astryx 前端控制台（R1258）
+    # R1317：`scripts/dash_api.py` 是 web 控制台的数据源（F079 补的缺口）。
+    # 它是开发期入口，不是产品代码，归「工具与门禁」。
+    "scripts/": "工具与门禁",
     "translate/": "转换侧",
     "rust/": "转换侧",          # 顶层归属（具体模块是 rust/m2c/）
     "rust/m2c/": "转换侧",

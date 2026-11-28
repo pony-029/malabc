@@ -97,6 +97,21 @@ def _last_step():
         return 0
 
 
+def _last_claim():
+    """上一轮按内容认领的片段（R1317）；空串表示没记。"""
+    p = os.path.join(ROOT, "flow", "rounds.jsonl")
+    if not os.path.isfile(p):
+        return ""
+    last = None
+    for ln in io.open(p, encoding="utf-8", errors="replace"):
+        if ln.strip():
+            try:
+                last = json.loads(ln)
+            except ValueError:
+                continue
+    return str((last or {}).get("claim") or "")
+
+
 def gather():
     comp = _j("completion.json") or {}
     st = (_j("stress-fullflow.json") or {}).get("big") or {}
@@ -124,6 +139,7 @@ def gather():
                                      c.get("numeric_checked", 0))) if n else "—",
         "areas": comp.get("areas") or [],
         "step": _last_step(),
+        "claim": _last_claim(),
         "totals": comp.get("totals") or {},
     }
 
@@ -163,9 +179,16 @@ def render(d):
     A("")
     A("## 三、下一步（手写，每轮更新）")
     A("")
+    claim = d.get("claim") or ""
+    hit = False
     for i, s in enumerate(NEXT_STEPS, 1):
-        mark = "  ✅（上一轮已完成）" if i == d.get("step") else ""
-        A("%d. %s%s" % (i, s, mark))
+        # 按**内容**认领优先（序号会漂移）；没有内容才退回序号。
+        done = (claim and claim in s) or (not claim and i == d.get("step"))
+        hit = hit or bool(claim and claim in s)
+        A("%d. %s%s" % (i, s, "  ✅（上一轮已完成）" if done else ""))
+    if claim and not hit:
+        A("")
+        A("> ⚠ 上一轮认领的片段「%s」已不在本列表里（列表被重写过）—— 请人工确认。" % claim)
     A("")
     A("## 四、不变量（破了就是这一轮白做）")
     A("")

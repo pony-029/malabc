@@ -252,6 +252,62 @@ def case_probe_no_words():
     assert d["need"], "探针没有触发升级"
 
 
+def case_web_parity():
+    """F079：web 的数据源必须在仓库里，且两页六个读数逐字一致。"""
+    import web_parity as W
+
+    assert os.path.isfile(os.path.join(ROOT, "scripts", "dash_api.py")), \
+        "缺 scripts/dash_api.py（React 控制台起不来）"
+    rows = W.checks()
+    bad = [r for r in rows if not r[2]]
+    assert not bad, "两页读数不一致：%r" % [(r[0], r[1]) for r in bad]
+
+
+def case_cli_dispatch():
+    """F001：分派写在 cli_entry 里会破坏 (args, ap) 契约 —— 跑一次 --help 验分派。"""
+    import subprocess
+
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "matlabc.py"),
+                        "--help"], cwd=ROOT, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       timeout=120)
+    out = r.stdout.decode("utf-8", "replace")
+    assert r.returncode == 0, "退出码 %d" % r.returncode
+    assert "usage:" in out and "Traceback" not in out, "帮助输出不干净"
+
+
+def case_arity_rejected():
+    """F011：参数个数不对必须**拒绝**，不许悄悄接受（arity 校验不许放宽）。"""
+    import translate.mir as M
+
+    mir, st = M.to_mir("function y = f(x)\ny = sum(x, 1, 2);\nend\n")
+    assert st.get("unmapped", 0) >= 1, "三参 sum 被接受了（arity 校验失效）"
+    assert not st.get("per_op"), "被拒绝了却还降出了算子：%r" % (st.get("per_op"),)
+
+
+def case_fix_eol_only_eol():
+    """F060：行尾归一只许改行尾 —— 去掉 \\r 之后正文必须逐字不变。"""
+    import shutil
+    import subprocess
+    import tempfile
+
+    d = tempfile.mkdtemp(prefix="eol_")
+    p = os.path.join(d, "x.py")
+    body = "# 注释\nx = 1\n"
+    io.open(p, "w", encoding="utf-8", newline="\n").write(body)
+    tool = os.path.join(ROOT, "tools", "fix_eol.py")
+    if not os.path.isfile(tool):
+        shutil.rmtree(d, ignore_errors=True)
+        raise AssertionError("缺 tools/fix_eol.py")
+    subprocess.run([sys.executable, tool, p], cwd=ROOT,
+                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                   stderr=subprocess.STDOUT, timeout=120)
+    after = io.open(p, "rb").read()
+    shutil.rmtree(d, ignore_errors=True)
+    assert after.replace(b"\r\n", b"\n") == body.encode("utf-8"), \
+        "fix_eol 动了正文（不止行尾）"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -274,6 +330,10 @@ CASES = (
     ("C19", "F006 IR 归因判据仍成立", case_ir_attribution_gate),
     ("C20", "F064 中文查询能召回同类语句", case_unmapped_zh),
     ("C21", "F080 无先例探针不含自然语言词", case_probe_no_words),
+    ("C22", "F079 web 数据源在仓库且两页一致", case_web_parity),
+    ("C23", "F001 CLI 分派仍走 (args, ap) 契约", case_cli_dispatch),
+    ("C24", "F011 参数个数不对必须拒绝", case_arity_rejected),
+    ("C25", "F060 行尾归一只改行尾", case_fix_eol_only_eol),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -300,6 +360,10 @@ BEFORE = {
     "C19": "字段名 unresolved 撞上 IR 归因登记制（补登记会让门说谎）",
     "C20": "中文查询召回恒为 0（语料是 ASCII 代码，词面法跨语言失效）",
     "C21": "探针写「..._不存在」，新增一条含「只存在于」的经验后 S1 假 ⇒ 两处同时红",
+    "C22": "web/src/App.jsx 让人跑 python scripts/dash_api.py，而 scripts/ 根本不存在",
+    "C23": "分派塞进 cli_entry，破坏 (args, ap) 契约（--help 都走不通）",
+    "C24": "arity 校验被放宽：三参 sum 被当成合法降级",
+    "C25": "批量把生成物与正文一起改写（10144 行的假改动）",
 }
 
 

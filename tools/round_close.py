@@ -74,7 +74,7 @@ def _last_total():
     return (last or {}).get("entries")
 
 
-def close(goal, result, note="", step=0):
+def close(goal, result, note="", step=0, claim=""):
     st = brain.senses(write=True)          # 感知先刷新
     cur, _prev, _delta = brain.growth()    # 再记快照
     total = cur["total"]
@@ -97,8 +97,11 @@ def close(goal, result, note="", step=0):
         rec["note"] = note
     if step:
         # R1315：本轮完成的是 CONTEXT.md「下一步」里的第几条（1 起）。
-        # 有了它，交接页就能自动划掉 —— 从"文档"变成"工作表"。
         rec["step"] = int(step)
+    if claim:
+        # R1317：**按内容认领**。序号会随"下一步"重写而漂移（实测指错过一行），
+        # 所以认领时同时记下那句话的片段；渲染时按片段找，找不到就明说。
+        rec["claim"] = claim[:60]
     io.open(ROUNDS, "a", encoding="utf-8", newline="\n").write(
         json.dumps(rec, ensure_ascii=False) + "\n")
     return rec
@@ -109,11 +112,13 @@ def main(argv=None):
     ap.add_argument("--goal", required=True, help="本轮唯一目标")
     ap.add_argument("--result", required=True, help="达成/未达成，一句话")
     ap.add_argument("--note", default="")
+    ap.add_argument("--claim", default="",
+                    help="按内容认领：写下本轮做完的那条「下一步」的片段")
     ap.add_argument("--step", type=int, default=0,
                     help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
     ns = ap.parse_args(argv)
 
-    rec = close(ns.goal, ns.result, ns.note, ns.step)
+    rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim)
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])
