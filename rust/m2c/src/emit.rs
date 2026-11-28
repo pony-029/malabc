@@ -1711,6 +1711,10 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
 
     let mut out: Vec<String> = Vec::new();
     out.push(format!("/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：{} */", f.name));
+    // 透传注释（热点标签等）：MIR 里写了什么，C 里就能看到什么。
+    for n in &f.notes {
+        out.push(format!("/* @m2c {} */", n));
+    }
     // 未映射语句**始终**列在函数头：否则返回值一旦走 dynshape，
     // 这些注释就会消失，桩函数看起来像"只差一条形状"，掩盖真实原因。
     for u in &f.unmapped {

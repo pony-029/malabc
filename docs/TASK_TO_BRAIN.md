@@ -60,3 +60,17 @@ python tools/roundup.py                     # 完成度 → 上下文 → 控制
 python tools/demo_chain.py --sample relu
 ./flow/demo/verify.exe
 ```
+
+## 六、`.git` 体积裁决（R1321，到期日 R1320 已过）
+
+结论：**接受现状、销账，不改写历史**。
+
+理由三条：
+1. 那 50 MB 是 `_stress/` 的 `.exe/.c`，**只在本地未推送的提交里**；改写要 `git filter-repo`，
+   而它会重写全部 26 个提交的 sha —— 对一个"每轮都有判据引用提交号"的项目，
+   **提交号失效**比 119 MB 的代价大得多（`failures.json` 的 `commit` 字段会集体悬空）。
+2. 已经做了非破坏性的部分：`git gc --prune=now`（142 → 119 MB）与 `.gitignore` 三条规则，
+   **同类问题不会再增长**。
+3. 真要瘦身，正确时机是"下一次大版本切分支时"，用新仓库承接，而不是在活跃历史上动刀。
+
+复评条件：仓库超过 300 MB，或需要对外分发仓库快照。

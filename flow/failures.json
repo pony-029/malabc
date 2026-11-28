@@ -923,6 +923,17 @@
       "status": "open",
       "commit": "",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F085",
+      "title": "注入的元数据到不了产物，就等于没注入",
+      "symptom": "热度标签写进 MIR 的 # 注释后，m2c 把它整行丢掉 —— C 里一个字都没有；而报告里却说已标注",
+      "root_cause": "MIR 解析器只认 # src:/# srcfile:，其余 # 行直接 continue；没有一条判据要求标签必须出现在最终产物里",
+      "rule": "任何往中间表示里塞的元数据，都要有一条它出现在最终产物的判据（本例：C 函数头必须含 /* @m2c hotspot: */）",
+      "witness": "tools/heat_analyzer.py",
+      "status": "fixed",
+      "commit": "",
+      "since": "2026-11-28"
     }
   ]
 }

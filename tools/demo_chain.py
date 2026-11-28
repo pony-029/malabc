@@ -60,8 +60,16 @@ def build(sample="moving_avg", outdir=None):
     t0 = time.perf_counter()
     mir, st = M.to_mir(src)
     rec["mir"], rec["stats"], rec["t_front"] = mir, st, time.perf_counter() - t0
+    # **静态热度**（R1321）：算 heat 并把标签注回 MIR —— 标签会一路带到 C 的函数头。
+    try:
+        import heat_analyzer as HEAT
+        rec["heat"] = HEAT.analyze(mir)
+        mir_tagged = HEAT.inject(mir, rec["heat"])
+    except Exception as exc:                    # noqa: BLE001
+        rec["heat"], mir_tagged = [], mir
+        rec["heat_err"] = "%s: %s" % (type(exc).__name__, exc)
     io.open(os.path.join(d, "demo.mir"), "w", encoding="utf-8",
-            newline="\n").write(mir)
+            newline="\n").write(mir_tagged)
 
     t0 = time.perf_counter()
     mir2, hir_stats, bad, passed = M.hir_pass(mir)
@@ -81,7 +89,7 @@ def build(sample="moving_avg", outdir=None):
             newline="\n").write(rec["hir"])
 
     # C 工程（真发射器）
-    mirp = os.path.join(d, "demo.mir")
+    mirp = os.path.join(d, "demo.mir")     # 带 @m2c hotspot 标签的那一份
     proj = os.path.join(d, "proj")
     t0 = time.perf_counter()
     r = _run([M2C, "build", "--mir", mirp, "--out", proj, "--name", "demo"])
@@ -154,6 +162,17 @@ def build(sample="moving_avg", outdir=None):
                     and "error" not in low and "unimplemented" not in low)
     rec["exe_bytes"] = os.path.getsize(exe)
     rec["t_run"] = 0.0
+
+    # **向量记忆**（R1321）：同形状的历史策略能直接复用
+    try:
+        import vec_memory as VEC
+        hits, ms = VEC.lookup(mir, 0.9)
+        rec["vec"] = {"hits": hits, "ms": round(ms, 2)}
+        if not hits:
+            VEC.store(mir, "m2c emit + gcc -O1（形状来自 @m2c shape）")
+            rec["vec"]["stored"] = True
+    except Exception as exc:                    # noqa: BLE001
+        rec["vec"] = {"err": "%s: %s" % (type(exc).__name__, exc)}
 
     # **verify 程序**（R1319）：可执行文件要能自己报出主要验证结果。
     rec["verify"] = _verify(rec, mir, d, proj, exe_ok=rec.get("compiled"))
@@ -426,6 +445,25 @@ def write_html(rec, out):
         A.append('</table>')
     if rec.get("error"):
         A.append('<h2>失败在哪</h2><pre>%s</pre>' % _esc(rec["error"]))
+    heat = rec.get("heat") or []
+    if heat:
+        A.append('<h2>⑨ 静态热度与向量记忆</h2>')
+        A.append('<table><tr><th>函数</th><th>heat</th><th>kind</th>'
+                 '<th>raw</th></tr>')
+        for r in heat:
+            A.append('<tr><td><code>%s</code></td><td class="n">%d</td>'
+                     '<td>%s</td><td class="n">%s</td></tr>'
+                     % (_esc(r["name"]), r["heat"], _esc(r["kind"]), r["raw"]))
+        A.append('</table>')
+        v = rec.get("vec") or {}
+        if v.get("hits"):
+            A.append('<p class="sub">向量记忆：<b>命中 %d 条</b>（%.1f ms）—— '
+                     '策略「%s」可直接复用，跳过重新决策。</p>'
+                     % (len(v["hits"]), v.get("ms", 0),
+                        _esc(v["hits"][0].get("strategy"))))
+        elif v.get("stored"):
+            A.append('<p class="sub">向量记忆：首次见到这个形状，已入库（%.1f ms 检索）。</p>'
+                     % v.get("ms", 0))
     ver = rec.get("verify") or {}
     if ver.get("built"):
         A.append('<h2>⑧ 可执行程序自报验证结果（verify.exe）</h2>')

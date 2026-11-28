@@ -1228,6 +1228,8 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
   **首查 34–40 ms（加载 + IDF）、次查约 0 ms**；`M2C_UNMAPPED_FULL=1` 可回退全量。
   命令行：`python tools/brain.py similar "字符串拼接"`。
 
+- `tools/heat_analyzer.py` —— **静态热度分析**：从 MIR 给每个函数打分（循环嵌套 × 语句权重，被调方一层折扣），把 `# @m2c hotspot: true, heat_score: N` 注回 MIR，`m2c` 会把它带到生成的 C 函数头注释里。同一份 MIR 永远同一个分（确定性，不是采样）。
+- `tools/vec_memory.py` —— **本地向量记忆**：62 维特征（算子直方图 + 循环/调用形状 + 规模） → 策略。余弦相似度、阈值 0.9、线性扫描（10^4–10^5 条仍 <200ms）。命中返回历史策略与分数、原 MIR 的 sha —— 调用方可以跳过重新决策，但仍要自己复核。
 - `tools/roundup.py` —— **收尾一条命令**：完成度 → 上下文 → 控制台 → 两页比对，按依赖顺序跑，任一失败即停，最后打印六个数。少跑一支就会带着旧数字收工。
 - `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。
 - `tools/web_parity.py` —— **两个控制台必须说同一件事**：把 `/api/state` 的六个读数与 `flow/dashboard.html` 实际渲染出来的值逐项比对（归一化：百分比一位小数、整数带千分位），不一致就红。

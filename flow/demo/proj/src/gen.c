@@ -2,6 +2,7 @@
 #include "demo.h"
 
 /* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：relu */
+/* @m2c hotspot: true, heat_score: 20, kind: for */
 /* @m2c source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100 */
 /* @m2c arg-shape x 6 */
 /* @m2c ret-shape y 6 */

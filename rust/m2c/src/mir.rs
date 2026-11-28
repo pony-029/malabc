@@ -106,6 +106,12 @@ pub struct Func {
     /// 来源 `.m` 的相对路径（空 = 未知/单文件模式）。
     /// 有了它才能"一个 .m 对应一个 .c"，否则 2MB 的单文件没法定位编译错误。
     pub srcfile: String,
+    /// **透传注释**（`# @m2c hotspot: ...` 这类）：原样带到 C 的函数头。
+    ///
+    /// 为什么要有：静态热度分析（tools/heat_analyzer.py）把热点标签写进 MIR，
+    /// 而 MIR 的 `#` 注释默认是被丢掉的 —— 标签必须能出现在最终 C 里，
+    /// 否则"注入了元数据"只是一句自我安慰。
+    pub notes: Vec<String>,
     /// 显式拒绝的原因（如 `varargin`）：签名本身无法用 C 表达。
     /// 有值时**不生成实现**，只留桩 —— 而不是按 f64 硬套。
     pub reject: Option<String>,
@@ -416,6 +422,15 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
             pending_src = rest.trim().parse().unwrap_or(0);
             continue;
         }
+        if let Some(rest) = line.strip_prefix("# @m2c ") {
+            let r = rest.trim();
+            if !r.starts_with("src") && !r.starts_with("srcfile") {
+                if let Some(f) = cur.as_mut() {
+                    f.notes.push(r.to_string());
+                }
+            }
+            continue;
+        }
         if let Some(p) = line.strip_prefix("# srcfile:") {
             pending_srcfile = p.trim().to_string();
             continue;
@@ -459,6 +474,7 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
                 unmapped: Vec::new(),
                 source_hash: pending_hash.clone(),
                 srcfile: pending_srcfile.clone(),
+                notes: Vec::new(),
                 reject: None,
             });
             continue;
