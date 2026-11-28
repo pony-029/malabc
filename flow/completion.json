@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-28 10:21:11",
+ "ts": "2026-11-28 10:33:50",
  "areas": [
   {
    "id": "analysis",
@@ -30,18 +30,17 @@
   {
    "id": "runtime",
    "title": "C 运行时 + Rust 发射器",
-   "status": "done",
-   "metric": "C 工程 50/50 编译",
-   "done": [
-    "cppcheck 0 警告（check_runtime_static）",
-    "生成 C 必编译（check_generated_compiles）"
-   ],
-   "missing": []
+   "status": "gap",
+   "metric": "门未全绿",
+   "done": [],
+   "missing": [
+    "门禁有红：['check_tool_selftests.py', 'check_tool_selftests.py(selftest)']"
+   ]
   },
   {
    "id": "editor",
    "title": "编辑器（LSP + VSIX）",
-   "status": "done",
+   "status": "partial",
    "metric": "VSIX 2.4.8",
    "done": [
     "LSP 能力表 ⇄ 实现（check_lsp_doc_parity）"
@@ -65,7 +64,7 @@
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 152 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 153 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"
@@ -85,15 +84,18 @@
   }
  ],
  "totals": {
-  "done": 4,
-  "partial": 3,
-  "gap": 0
+  "done": 2,
+  "partial": 4,
+  "gap": 1
  },
  "gates": {
-  "passed": 48,
+  "passed": 46,
   "total": 48,
-  "failed": [],
-  "all_green": true
+  "failed": [
+   "check_tool_selftests.py",
+   "check_tool_selftests.py(selftest)"
+  ],
+  "all_green": false
  },
  "stress_n": 1000000
 }

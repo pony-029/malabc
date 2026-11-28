@@ -120,10 +120,15 @@ def _selftest():
         bad += 1
         print("  [selftest] 真页面就有分歧：%r"
               % [(r[0], r[1], r[3]) for r in rows if not r[2]])
-    # 把页面里第一个 "48/48" 改坏 ⇒ 必须报
+    # 反向验：把**当前那个门禁读数**改坏 ⇒ 必须报分歧。
+    # ⚠ 不许写死 "48/48"（R1319 实测：门一红，页面就变成 46/48，自证自己先红）。
     html = _dashboard_text()
-    if "48/48" in html:
-        broken = html.replace("48/48", "47/48", 1)
+    gates_val = ""
+    for label, val, ok, hint in rows:
+        if label == "门禁":
+            gates_val = str(val)
+    if gates_val and gates_val in html:
+        broken = html.replace(gates_val, "0/0", 1)
         rows2 = checks(broken)
         hit = [r for r in rows2 if r[0] == "门禁"]
         if hit and not hit[0][2]:
@@ -133,7 +138,7 @@ def _selftest():
             print("  [selftest] 改坏读数没有判分歧")
     else:
         bad += 1
-        print("  [selftest] 页面里找不到 48/48，无法做反向验")
+        print("  [selftest] 页面里找不到门禁读数 %r，无法做反向验" % gates_val)
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
