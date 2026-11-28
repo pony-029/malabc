@@ -90,14 +90,12 @@ static int m2c_rt_run_all(void) {
         for (int64_t m2c_ii = 0; m2c_ii < mlc_array_numel(&x); ++m2c_ii) {
             ((double *)x.data)[m2c_ii] = (m2c_ii < got_x) ? vals[m2c_ii] : (double)(m2c_ii + 1);
         }
-        int got_w = m2c_rt_get("w", vals, M2C_MAX_VALS);
-        int64_t w = (got_w > 0) ? (int64_t)vals[0] : 2;
         mlc_array y = {0};
-        mlc_status st = m2c_moving_avg(x, w, &y);
+        mlc_status st = m2c_relu(x, &y);
         if (st != MLC_OK) {
-            printf("moving_avg: %s\n", mlc_status_string(st));
+            printf("relu: %s\n", mlc_status_string(st));
         } else {
-            printf("moving_avg:");
+            printf("relu:");
             m2c_rt_print(&y);
             printf("\n");
         }

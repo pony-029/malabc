@@ -1,39 +1,20 @@
 version 3
-# source_sha256:06bd03ff56fef8ae48bffdba9f2495f16ead3fb1bf83f1f9c716c9dbc8f75f3a
-func:moving_avg
+# source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100
+func:relu
 arg:x:f64:6
-arg:w:i64
 ret:y:f64:6
-# src:7
-op:OP-LENGTH:n:x
-# src:8
+# src:6
 set:y:x
+# src:7
+for:i:1:6
+# src:8
+op:OP-INDEX:__t1:x:i
+if:__t1:lt:0
 # src:9
-for:i:1:n
+const:m2c_k2:0
+op:OP-SETIDX:y:m2c_k2:i
 # src:10
-op:OP-SUB:lo:i:w
+end
 # src:11
-if:lo:lt:1
-# src:12
-const:lo:1
-# src:13
-end
-# src:14
-const:s:0
-# src:15
-set:k:lo
-# src:16
-while:k:le:i
-# src:17
-op:OP-INDEX:__t1:x:k
-# src:17
-op:OP-ADD:s:s:__t1
-# src:18
-setb:k:add:k:1
-# src:19
-end
-# src:20
-op:OP-SETIDX:y:s / (i - lo + 1):i
-# src:21
 end
 end

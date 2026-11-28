@@ -331,7 +331,20 @@ def main(argv=None):
 def _selftest():
     """两向：真样例必须走完全程；**坏输入必须停在可解释的地方**。"""
     bad = good = 0
-    rec = build("relu")           # relu 是完整样例（无 TODO）
+    # ⚠ 自证**不许**写进 `flow/demo/`（R1318 实测：它把演示产物覆盖成了 moving_avg，
+    # 于是页面说 relu、目录里是 moving_avg —— 同一件事两个版本）。
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="demo_selftest_")
+    try:
+        return _selftest_in(tmp)
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _selftest_in(tmp):
+    bad = good = 0
+    rec = build("relu", outdir=tmp)   # relu 是完整样例（无 TODO）
     if all(rec.get(k) for k in ("mir", "hir", "built", "compiled", "ran",
                                 "complete")):
         good += 1
@@ -341,7 +354,7 @@ def _selftest():
               % {k: bool(rec.get(k)) for k in ("mir", "hir", "built",
                                                "compiled", "ran")})
     # 反向：不完整样例（while 未实现）必须被判"不完整"
-    rec2 = build("moving_avg")
+    rec2 = build("moving_avg", outdir=tmp)
     if (rec2.get("compiled") and not rec2.get("complete")):
         good += 1
     else:
