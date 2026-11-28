@@ -932,7 +932,7 @@
       "rule": "任何往中间表示里塞的元数据，都要有一条它出现在最终产物的判据（本例：C 函数头必须含 /* @m2c hotspot: */）",
       "witness": "tools/heat_analyzer.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "f8aa1b37",
       "since": "2026-11-28"
     }
   ]

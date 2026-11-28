@@ -348,6 +348,33 @@ def case_verify_program():
     assert "PASS" in (ver.get("out") or ""), (ver.get("out") or "")[:200]
 
 
+def case_hotspot_reaches_c():
+    """F085：注入 MIR 的元数据必须出现在最终 C 里（不是只写在 MIR 里自我安慰）。"""
+    import subprocess
+    import tempfile
+
+    import heat_analyzer as HEAT
+
+    mir = ("version 3\nfunc:h\narg:x:f64:6\nret:y:f64:6\nfor:i:1:6\n"
+           "op:OP-INDEX:t:x:i\nop:OP-ADD:y:y:t\nend\nend\n")
+    tagged = HEAT.inject(mir, HEAT.analyze(mir))
+    assert "hotspot: true" in tagged, "MIR 里没有标签"
+    m2c = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
+    assert os.path.isfile(m2c), "缺 m2c.exe"
+    d = tempfile.mkdtemp(prefix="hot_")
+    p = os.path.join(d, "h.mir")
+    io.open(p, "w", encoding="utf-8", newline="\n").write(tagged)
+    try:
+        r = subprocess.run([m2c, "emit", "--mir", p], cwd=ROOT,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=120)
+        out = (r.stdout or b"").decode("utf-8", "replace")
+        assert "/* @m2c hotspot:" in out, "C 里没有标签：%r" % out[:200]
+    finally:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -377,6 +404,7 @@ CASES = (
     ("C26", "F081 认领按内容匹配（失配要明说）", case_claim_matching),
     ("C27", "F082 参考解释器按数组深拷贝", case_vm_array_copy),
     ("C28", "F083 verify.c 能编译并跑出 PASS", case_verify_program),
+    ("C29", "F085 注入的标签必须到得了 C", case_hotspot_reaches_c),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -410,6 +438,7 @@ BEFORE = {
     "C26": "按序号记 step，列表一重写 ✅ 就打到另一条上",
     "C27": "VM 的 set: 一律走 _num()，y = x 的 6 元数组被压成标量 1.0",
     "C28": "verify.c 三次编译失败：printf 的换行被写成真换行，字符串提前结束",
+    "C29": "热度标签写进 MIR 后被 m2c 整行丢弃，C 里一个字都没有",
 }
 
 
