@@ -1,7 +1,9 @@
 {
-  "ts": "2026-11-28 10:00:38",
+  "ts": "2026-11-28 10:22:05",
   "total": 48,
-  "failed": [],
-  "passed": 48,
+  "failed": [
+    "check_brain_growth.py(selftest)"
+  ],
+  "passed": 47,
   "skipped": []
 }

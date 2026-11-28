@@ -200,7 +200,8 @@ def audit(reg=REG, growth=GROWTH, usage=USAGE, check_senses=True):
     # BG9（R1319，用户定的规范）：**每轮必须带证据指针**。
     # 只写「做完了」而没有证据，等于把"可核对"退化成"信任"。老轮次不追溯，
     # 从本轮开始 —— 所以只看**最后一条**轮次记录（棘轮从今天起）。
-    if last:
+    # 自证里 `last` 可能是合成样本（不是 dict）—— 那种情况不判 BG9（不是真实轮次）。
+    if isinstance(last, dict):
         _last = last
         if not (_last.get("evidence") or []):
             problems.append("BG9 最近一轮没有证据指针（--evidence）—— "
