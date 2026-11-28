@@ -883,22 +883,24 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
             return out;
         }
         let idx = &op.args[1];
-        if !is_int_literal(idx) {
-            let dt = f.var_dtype(idx).unwrap_or_default();
-            if !is_scalar_dt(&dt) && !f.is_loop_var(idx) {
-                out.push(format!(
-                    "{}/* TODO(OP-INDEX): 索引 {} 不是 i64 标量（mlc_op_index 要 int64_t）*/",
-                    pad,
-                    sanitize_comment(idx)
-                ));
-                out.push(format!("{}return MLC_UNIMPLEMENTED;", pad));
-                return out;
-            }
-        }
+        // 索引可以是：字面量 / i64 标量 / 循环变量 / **`set:` 出来的 mlc_array 局部量**
+        // （R1320：`k = lo` 之后 `x(k)` —— moving_avg 的 while 体就是这个形态，
+        //  早先直接退化成 TODO(OP-INDEX)，整函数变桩）。
+        let dt = f.var_dtype(idx).unwrap_or_default();
         let idx_c = if is_int_literal(idx) {
             format!("(int64_t){}", idx)
-        } else {
+        } else if is_scalar_dt(&dt) || f.is_loop_var(idx) {
             ident(idx)
+        } else if f.declared().iter().any(|d| d == idx) {
+            format!("(int64_t)((const double *){}.data)[0]", ident(idx))
+        } else {
+            out.push(format!(
+                "{}/* TODO(OP-INDEX): 索引 {} 不是 i64 标量（mlc_op_index 要 int64_t）*/",
+                pad,
+                sanitize_comment(idx)
+            ));
+            out.push(format!("{}return MLC_UNIMPLEMENTED;", pad));
+            return out;
         };
         out.push(format!("{}st = mlc_op_index({}, {}, {});", pad, arg0, idx_c, dst));
     } else if op.args.len() == 1 {
@@ -1236,7 +1238,9 @@ fn idx_operand(f: &Func, tok: &str) -> Option<String> {
     let is_temp = tok.starts_with("__");
     let known = f.args.iter().any(|a| a.name == tok)
         || f.var_dtype(tok).is_some()
-        || is_temp;
+        || is_temp
+        // R1320：`set:` 出来的局部量（`k = lo`）也是 mlc_array，取 [0] 当索引。
+        || f.declared().iter().any(|d| d == tok);
     if known {
         return Some(format!("(int64_t)((double *){}.data)[0]", name));
     }
@@ -1426,11 +1430,21 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
             }
             Stmt::SetBin { lhs, op, a, b, src } => {
                 if let Some(c) = src_comment(*src, indent) { out.push(c); }
+                // 左值可能是 **i64 标量**（`var:x:i64`），也可能是 `set:` 出来的
+                // **mlc_array 局部量**（moving_avg 的 `k`）。后者要写到第 0 个元素上，
+                // 否则 `k = (int64_t)... + 1` 会撞 C 的类型检查（R1320 实测）。
+                let lhs_c = if is_scalar_dt(&f.var_dtype(lhs).unwrap_or_default()) {
+                    ident(lhs)
+                } else if f.declared().iter().any(|d| d == lhs) {
+                    format!("((double *){}.data)[0]", ident(lhs))
+                } else {
+                    ident(lhs)
+                };
                 match (idx_operand(f, a), idx_operand(f, b)) {
                     (Some(x), Some(y)) => out.push(format!(
                         "{}{} = {} {} {};",
                         indent,
-                        ident(lhs),
+                        lhs_c,
                         x,
                         c_bin(op),
                         y

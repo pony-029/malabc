@@ -144,6 +144,11 @@ impl Func {
             Stmt::Op(op) => v.push(op.lhs.clone()),
             Stmt::Const { name, .. } => v.push(name.clone()),
             Stmt::Fill { name, .. } => v.push(name.clone()),
+            // R1320：`set:` / `setb:` 的**左值也是一个被声明的名字**。
+            // 少了这两条，`while k <= i`（k 来自 `set:k:lo`）会被判成"未声明"，
+            // while 直接退化成 `TODO(while)` —— moving_avg 就是这样转不完整的。
+            Stmt::Set { lhs, .. } => v.push(lhs.clone()),
+            Stmt::SetBin { lhs, .. } => v.push(lhs.clone()),
             Stmt::For { var, .. } => v.push(var.clone()),
             // 调用的输出也是名字：单返回 / 多返回都要算进来
             Stmt::Call { lhs, .. } => v.push(lhs.clone()),

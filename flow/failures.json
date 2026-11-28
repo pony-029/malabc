@@ -912,6 +912,17 @@
       "status": "fixed",
       "commit": "4cce3135",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F084",
+      "title": "给数组局部量赋常量被提升到函数顶部",
+      "symptom": "moving_avg 的 if lo<1 → lo=1 降成 const:lo:1，发射器把它当声明提到函数顶部，if 体变成空的；函数编过但运行返回 error（不是 TODO 桩）",
+      "root_cause": "const: 既当声明又当赋值：目标是 OP-* 的 dst（数组）时，原位赋值被声明初始化吞掉",
+      "rule": "同一个名字的「声明」与「赋值」要分开表示（const 只给新名字，已有数组用 set/copy）；否则块内赋值会被提到块外",
+      "witness": "translate/mir.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-11-28"
     }
   ]
 }

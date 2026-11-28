@@ -2088,6 +2088,19 @@ def _lower_setidx(out, code, counter, known_ops):
             tmp = "m2c_k%d" % counter[0]
             out.append("const:%s:%s" % (tmp, rhs))
             rhs = tmp
+    # R1320：右值是**表达式**时先降成临时量（`y(i) = s / (i - lo + 1)`）。
+    # 早先原样写进 `op:` 行，发射器只能判 `TODO(arg)` —— moving_avg 的 while 体
+    # 就卡在这里（while/index 修好之后，它是最后一个 TODO）。
+    if not re.match(r"^[A-Za-z_]\w*$|^-?\d+(?:\.\d+)?$", rhs):
+        buf = []
+        counter[0] += 1
+        tmp = "__v%d" % counter[0]
+        if _lower_expr(tmp, rhs, (), buf.append, counter, 0):
+            out.extend(buf)
+            rhs = tmp
+        # 降不了就**保留原样**（旧行为）：`-x(i)` 这种一元形态走不通，
+        # 但把它降成 unmapped 会让整函数从 full 掉到 partial（实测 769 个），
+        # 那不是"更诚实"，是"更早失败"。发射器那边照旧会给 TODO。
     out.append("op:OP-SETIDX:%s:%s:%s" % (lhs, rhs, idx))
     return True
 
