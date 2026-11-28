@@ -910,7 +910,7 @@
       "rule": "生成另一种语言的源码时用 raw 模板（r'''...'''），只在替换值里做转义；不要在多层 %-格式化里手数反斜杠",
       "witness": "tools/demo_chain.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "4cce3135",
       "since": "2026-11-28"
     }
   ]
