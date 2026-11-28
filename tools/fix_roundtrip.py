@@ -258,7 +258,7 @@ def case_web_parity():
 
     assert os.path.isfile(os.path.join(ROOT, "scripts", "dash_api.py")), \
         "缺 scripts/dash_api.py（React 控制台起不来）"
-    rows = W.checks()
+    rows = W.checks(fresh=True)   # 现渲染：避免"判据依赖自己的落盘产物"
     bad = [r for r in rows if not r[2]]
     assert not bad, "两页读数不一致：%r" % [(r[0], r[1]) for r in bad]
 
@@ -308,6 +308,20 @@ def case_fix_eol_only_eol():
         "fix_eol 动了正文（不止行尾）"
 
 
+def case_claim_matching():
+    """F081：认领按内容匹配；内容不在列表里必须**明说**（不是静默不匹配）。"""
+    import context_digest as C
+
+    d = C.gather()
+    d["claim"] = "复现覆盖"
+    t = C.render(d)
+    assert "✅" in t and "复现覆盖" in t, "认领没有打勾"
+    d2 = dict(d)
+    d2["claim"] = "根本不存在的片段 zzz"
+    t2 = C.render(d2)
+    assert "已不在本列表里" in t2, "失配时没有明说"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -334,6 +348,7 @@ CASES = (
     ("C23", "F001 CLI 分派仍走 (args, ap) 契约", case_cli_dispatch),
     ("C24", "F011 参数个数不对必须拒绝", case_arity_rejected),
     ("C25", "F060 行尾归一只改行尾", case_fix_eol_only_eol),
+    ("C26", "F081 认领按内容匹配（失配要明说）", case_claim_matching),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -364,6 +379,7 @@ BEFORE = {
     "C23": "分派塞进 cli_entry，破坏 (args, ap) 契约（--help 都走不通）",
     "C24": "arity 校验被放宽：三参 sum 被当成合法降级",
     "C25": "批量把生成物与正文一起改写（10144 行的假改动）",
+    "C26": "按序号记 step，列表一重写 ✅ 就打到另一条上",
 }
 
 

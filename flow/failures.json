@@ -865,8 +865,8 @@
       "root_cause": "前端与它的数据源分两次加入，脚本只存在于当时的临时目录；没有任何判据要求「被引用的脚本必须存在」",
       "rule": "文档/报错里出现的每个可执行路径都要有存在性判据；没有数据源的前端等于没有前端",
       "witness": "tools/completion_audit.py",
-      "status": "open",
-      "commit": "",
+      "status": "fixed",
+      "commit": "9d84e778",
       "since": "2026-11-28"
     },
     {
@@ -878,6 +878,17 @@
       "witness": "tools/brain_llm.py",
       "status": "fixed",
       "commit": "382c65cc",
+      "since": "2026-11-28"
+    },
+    {
+      "id": "F081",
+      "title": "按序号引用会漂移，按内容认领才稳",
+      "symptom": "CONTEXT 的「下一步」一被重写，上一轮记的 step 序号就指到另一条；实测把 ✅ 打在了「to_mir 热点」上，而实际完成的是「复现覆盖」",
+      "root_cause": "序号是位置的别名，而位置会随列表重写而变；认领时只记了位置，没记内容",
+      "rule": "跨轮引用要按内容认领（存片段 + 渲染时匹配）；必须用序号时，同时存内容并在失配时明说",
+      "witness": "tools/context_digest.py",
+      "status": "fixed",
+      "commit": "",
       "since": "2026-11-28"
     }
   ]

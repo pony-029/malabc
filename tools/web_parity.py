@@ -34,8 +34,29 @@ def _dashboard_text():
     return io.open(DASH, encoding="utf-8", errors="replace").read()
 
 
-def checks(html=None):
+def _fresh_dashboard():
+    """现渲染一份控制台（不落盘）—— 用来判「渲染口径」是否一致。
+
+    为什么不直接读 `flow/dashboard.html`：那个文件**会随 ANE/完成度变化而过期**，
+    而 AN7（本条判据的宿主）本身就依赖它 ⇒ 读文件会形成"判据依赖自己的输出"的环。
+    现渲染把「渲染漂移」与「文件陈旧」分开：前者归这里，后者归每轮收尾的重建。
+    """
+    import dashboard as D
+    import tempfile
+
+    p = os.path.join(tempfile.mkdtemp(prefix="dash_parity_"), "d.html")
+    try:
+        return io.open(D.write(D.load(), p), encoding="utf-8",
+                       errors="replace").read()
+    finally:
+        import shutil
+        shutil.rmtree(os.path.dirname(p), ignore_errors=True)
+
+
+def checks(html=None, fresh=False):
     """返回 [(label, api_value, present_in_html, hint)]。"""
+    if fresh and html is None:
+        html = _fresh_dashboard()
     html = _dashboard_text() if html is None else html
     errors = []
     try:
