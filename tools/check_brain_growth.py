@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""**大脑成长判据（BG1–BG8）**：让"记录"这件事不再依赖记性。
+"""**大脑成长判据（BG1–BG9）**：让"记录"这件事不再依赖记性。
 
     python tools/check_brain_growth.py
     python tools/check_brain_growth.py --selftest
@@ -22,12 +22,13 @@
 | **BG6** 感知不许比事实旧 | 读数文件改过却没重跑 `brain senses` |
 | **BG7** 每轮收尾必须留痕 | 加了条目却没跑 `round_close`（用户提过两次"你又忘了"） |
 | **BG8** 未闭条目必须带日期 | 绕过 `record()` 直接写库 ⇒ 永远算不出"最老多久" |
+| **BG9** 每轮必须带证据 | 只写「做完了」而没有证据指针（用户 2026-11-28 定的规范） |
 
 BG3 是最关键的一条：它把"我加了 3 条错"和"机制记录了这次成长"绑在一起 ——
 只做前者会被它抓住。
 
 退出码：
-    0 = BG1–BG8 全部成立
+    0 = BG1–BG9 全部成立
     1 = 成长机制失效（没记快照 / 条数倒退 / 快照落后 / 从未咨询 / 见证缺失 / 感知过期 / 轮次没留痕 / 未闭条目没日期）
     2 = 缺输入（flow/failures.json 或 flow/brain-growth.jsonl 不存在）
 """
@@ -41,7 +42,7 @@ REG = os.path.join(ROOT, "flow", "failures.json")
 GROWTH = os.path.join(ROOT, "flow", "brain-growth.jsonl")
 USAGE = os.path.join(ROOT, "flow", "brain-usage.jsonl")
 
-ROW_SIGNATURE = "BG1–BG8"
+ROW_SIGNATURE = "BG1–BG9"
 
 #: **无日期未闭条目的登记上限**（R1294 棘轮）。
 #: 历史 53 条 open 没有 `since`，且**不回填**（回填等于编日期）；
@@ -196,6 +197,18 @@ def audit(reg=REG, growth=GROWTH, usage=USAGE, check_senses=True):
             "BG8 有 %d 条未闭条目没有登记日期（上限 %d）—— "
             "新条目必须带 since；历史缺失单独报，不许回填"
             % (_age["undated"], KNOWN_UNDATED_OPEN))
+    # BG9（R1319，用户定的规范）：**每轮必须带证据指针**。
+    # 只写「做完了」而没有证据，等于把"可核对"退化成"信任"。老轮次不追溯，
+    # 从本轮开始 —— 所以只看**最后一条**轮次记录（棘轮从今天起）。
+    if last:
+        _last = last
+        if not (_last.get("evidence") or []):
+            problems.append("BG9 最近一轮没有证据指针（--evidence）—— "
+                            "「做完了」必须能指到东西")
+        if ((_last.get("lessons_added") or 0) <= 0
+                and not _last.get("no_lessons")):
+            problems.append("BG9 最近一轮既没有新教训，也没有显式声明 "
+                            "`no_lessons` —— 分不清是「没有」还是「忘了」")
     return problems
 
 

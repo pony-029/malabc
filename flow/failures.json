@@ -901,6 +901,17 @@
       "status": "fixed",
       "commit": "947e060a",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F083",
+      "title": "生成 C 代码时 Python 的换行转义会截断字符串",
+      "symptom": "verify.c 连续三次编译失败（missing terminating quote）：printf 里的换行被写成了真换行，字符串提前结束",
+      "root_cause": "在 Python 里拼 C 源码时用普通字符串，\\n 被 Python 解释成换行；再经过一次 %-格式化/拼接，转义层数就数不清了",
+      "rule": "生成另一种语言的源码时用 raw 模板（r'''...'''），只在替换值里做转义；不要在多层 %-格式化里手数反斜杠",
+      "witness": "tools/demo_chain.py",
+      "status": "fixed",
+      "commit": "",
+      "since": "2026-11-28"
     }
   ]
 }

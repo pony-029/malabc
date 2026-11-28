@@ -336,6 +336,18 @@ def case_vm_array_copy():
     assert out[0].data == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], out[0].data
 
 
+def case_verify_program():
+    """F083：生成的 verify.c 必须能编译并跑出 PASS（换行转义不许截断字符串）。"""
+    import demo_chain as D
+
+    rec = D.build("relu")
+    ver = rec.get("verify") or {}
+    assert ver.get("built"), "verify 没编出来：%s" % (ver.get("skipped") or
+                                                      (ver.get("log") or "")[:120])
+    assert ver.get("ran"), "verify 跑失败"
+    assert "PASS" in (ver.get("out") or ""), (ver.get("out") or "")[:200]
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -364,6 +376,7 @@ CASES = (
     ("C25", "F060 行尾归一只改行尾", case_fix_eol_only_eol),
     ("C26", "F081 认领按内容匹配（失配要明说）", case_claim_matching),
     ("C27", "F082 参考解释器按数组深拷贝", case_vm_array_copy),
+    ("C28", "F083 verify.c 能编译并跑出 PASS", case_verify_program),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -396,6 +409,7 @@ BEFORE = {
     "C25": "批量把生成物与正文一起改写（10144 行的假改动）",
     "C26": "按序号记 step，列表一重写 ✅ 就打到另一条上",
     "C27": "VM 的 set: 一律走 _num()，y = x 的 6 元数组被压成标量 1.0",
+    "C28": "verify.c 三次编译失败：printf 的换行被写成真换行，字符串提前结束",
 }
 
 

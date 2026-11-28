@@ -74,7 +74,8 @@ def _last_total():
     return (last or {}).get("entries")
 
 
-def close(goal, result, note="", step=0, claim=""):
+def close(goal, result, note="", step=0, claim="", evidence=None,
+          no_lessons=False):
     st = brain.senses(write=True)          # 感知先刷新
     cur, _prev, _delta = brain.growth()    # 再记快照
     total = cur["total"]
@@ -95,6 +96,10 @@ def close(goal, result, note="", step=0, claim=""):
     }
     if note:
         rec["note"] = note
+    # R1319（用户定的规范）：**每轮必须留下证据指针** —— 没有证据的"做完了"等于没说。
+    rec["evidence"] = [e for e in (evidence or []) if e]
+    if no_lessons:
+        rec["no_lessons"] = True    # 显式声明：本轮没有新教训（不是"忘了记"）
     if step:
         # R1315：本轮完成的是 CONTEXT.md「下一步」里的第几条（1 起）。
         rec["step"] = int(step)
@@ -123,13 +128,19 @@ def main(argv=None):
     ap.add_argument("--goal", required=True, help="本轮唯一目标")
     ap.add_argument("--result", required=True, help="达成/未达成，一句话")
     ap.add_argument("--note", default="")
+    ap.add_argument("--evidence", default="",
+                    help="本轮证据（逗号分隔的路径/读数，BG9 要求非空）")
+    ap.add_argument("--no-lessons", action="store_true",
+                    help="显式声明本轮没有新教训（与「忘了记」区分开）")
     ap.add_argument("--claim", default="",
                     help="按内容认领：写下本轮做完的那条「下一步」的片段")
     ap.add_argument("--step", type=int, default=0,
                     help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
     ns = ap.parse_args(argv)
 
-    rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim)
+    ev = [x.strip() for x in (ns.evidence or "").split(",") if x.strip()]
+    rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim, ev,
+                ns.no_lessons)
     if isinstance(rec, int):
         # close() 可以**拒绝**（例如认领片段不在「下一步」里）—— 那是退出码，不是记录。
         print("[round] 本次未记录（code %d）" % rec)
