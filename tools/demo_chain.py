@@ -147,6 +147,11 @@ def build(sample="moving_avg", outdir=None):
             if "TODO(" in ln]
     rec["todos"] = todo
     rec["complete"] = (not todo) and ("unimplemented" not in rec["run_out"])
+    # **干净通过** = 无 TODO + 运行打了正常结果（没有 error/unimplemented）。
+    # 只有它才算"转出来能用"；`complete` 只看代码里有没有桩。
+    low = rec["run_out"].lower()
+    rec["clean"] = (rec["complete"] and rec.get("ran")
+                    and "error" not in low and "unimplemented" not in low)
     rec["exe_bytes"] = os.path.getsize(exe)
     rec["t_run"] = 0.0
 
@@ -446,9 +451,7 @@ def main(argv=None):
         return _selftest()
     rec = build(ns.sample)
     write_html(rec, ns.out)
-    ok = (bool(rec.get("mir")) and bool(rec.get("built"))
-          and bool(rec.get("compiled")) and bool(rec.get("ran"))
-          and bool(rec.get("complete")))
+    ok = bool(rec.get("clean"))
     print("demo: %s ｜ 算子 %d ｜ HIR same %s ｜ C 工程 %s ｜ 编译 %s ｜ 运行 %s"
           % (rec["sample"], (rec.get("stats") or {}).get("ops", 0),
              (rec.get("hir_stats") or {}).get("same"),
@@ -484,13 +487,14 @@ def _selftest_in(tmp):
         print("  [selftest] 全程没走完：%r"
               % {k: bool(rec.get(k)) for k in ("mir", "hir", "built",
                                                "compiled", "ran")})
-    # 反向：不完整样例（while 未实现）必须被判"不完整"
+    # 反向：known-bad 样例（moving_avg）必须**不是干净通过**：
+    # 它现在 0 TODO，但运行时返回 error（F084：const 赋值被提到块外）。
     rec2 = build("moving_avg", outdir=tmp)
-    if (rec2.get("compiled") and not rec2.get("complete")):
+    if rec2.get("compiled") and not rec2.get("clean"):
         good += 1
     else:
         bad += 1
-        print("  [selftest] 不完整样例没有被判红：complete=%r" % rec2.get("complete"))
+        print("  [selftest] known-bad 样例被判成干净通过：%r" % (rec2.get("run_out") or "")[:80])
     cmp_rows = rec.get("compare") or []
     if cmp_rows and all(r[3] in (True, None) for r in cmp_rows):
         good += 1

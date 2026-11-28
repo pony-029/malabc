@@ -1,25 +1,12 @@
-n = pred.length(x)@L7
+raw # src:7
+raw for:i:1:6
+__t1 = idx.get(x, i)@L8
+raw if:__t1:lt:0
 raw # src:9
-raw for:i:1:n
-lo = ew.sub(i, w)@L10
+raw const:m2c_k2:0
+y = mem.setidx(m2c_k2, i)
+raw # src:10
+raw end
 raw # src:11
-raw if:lo:lt:1
-raw # src:12
-raw const:lo:1
-raw # src:13
-raw end
-raw # src:14
-raw const:s:0
-s = ew.add(s, idx.get@L17(x, k))@L17
-raw # src:18
-raw setb:k:add:k:1
-raw # src:19
-raw end
-__e4 = ew.sub(i, lo)@L20
-raw const:m2c_k5:1
-__e3 = ew.add(__e4, m2c_k5)
-__v2 = ew.div(s, __e3)
-y = mem.setidx(__v2, i)
-raw # src:21
 raw end
 raw end
