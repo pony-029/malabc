@@ -40,6 +40,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 SELFTEST = True
 
 #: 循环体的放大倍数（for / while）。
@@ -177,10 +179,14 @@ def main(argv=None):
     ap.add_argument("--out", default="")
     ap.add_argument("--threshold", type=int, default=0)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--stats", action="store_true",
+                    help="统计语料 heat 分布（p50/p75/p90）并写 flow/heat_stats.json")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     if ns.selftest:
         return _selftest()
+    if ns.stats:
+        return _stats()
     if not ns.mir or not os.path.isfile(ns.mir):
         print("heat: 缺 --mir <file>")
         return 2
@@ -197,6 +203,38 @@ def main(argv=None):
         dst = ns.out or ns.mir
         io.open(dst, "w", encoding="utf-8", newline="\n").write(new)
         print("heat: 已注入 %d 个函数 -> %s" % (len(rows), os.path.relpath(dst, ROOT)))
+    return 0
+
+
+def _stats():
+    """语料 heat 分位 → 判定阈值该定在哪（R1329：30 就是 p90，写死也要有出处）。"""
+    import glob
+    import json
+
+    import translate.mir as M
+
+    hs = []
+    for f in glob.glob(os.path.join(ROOT, "translate", "examples", "**", "*.m"),
+                       recursive=True):
+        try:
+            mir, _st = M.to_mir(io.open(f, encoding="utf-8", errors="replace").read())
+        except (OSError, ValueError):
+            continue
+        for r in analyze(mir):
+            if r["heat"] > 0:
+                hs.append(r["heat"])
+    hs.sort()
+    n = len(hs)
+    if not n:
+        print("heat: 没有可统计的样本")
+        return 1
+    p50, p75, p90 = hs[n // 2], hs[int(n * 0.75)], hs[int(n * 0.90)]
+    print("heat: n=%d  p50=%d  p75=%d  p90=%d  max=%d"
+          % (n, p50, p75, p90, hs[-1]))
+    io.open(os.path.join(ROOT, "flow", "heat_stats.json"), "w",
+            encoding="utf-8", newline="\n").write(json.dumps(
+                {"n": n, "p50": p50, "p75": p75, "p90": p90, "max": hs[-1]},
+                ensure_ascii=False, indent=1) + "\n")
     return 0
 
 

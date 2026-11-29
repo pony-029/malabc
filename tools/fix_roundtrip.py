@@ -591,9 +591,9 @@ def case_drivable_two_sided():
         assert r.returncode == 0, (r.stdout or b"")[:300]
         main_c = io.open(os.path.join(proj, "src", "main.c"),
                          encoding="utf-8").read()
-        # ⚠ `has_unmapped` 这一格**两侧仍不一致**（C 会调桩函数），已登记 F095；
-        # 本判据只钉住已对齐的那一格，不假装全对齐。
-        for name, want in (("ok_fn", True), ("no_ret", True)):
+        # 三格都要对齐（R1329：`has_unmapped` 这一格已修 —— C 不再调用桩函数）
+        for name, want in (("ok_fn", True), ("no_ret", True),
+                           ("has_unmapped", False)):
             called = ("m2c_%s(" % name) in main_c
             assert called == want, ("%s：VM 判 %r，C 侧 %r"
                                     % (name, want, called))

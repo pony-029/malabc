@@ -108,8 +108,9 @@ def build(sample="moving_avg", outdir=None):
     # 只留「看得懂的那几件」：gen.c / main.c / selftest.c / demo.h。
     # m2c 还会生成 README.md / CMakeLists.txt / .gitignore / sources.txt ——
     # 它们对这个演示没信息量，而且 README.md 会让「手写物 CRLF」的口径误判（EO1 实测）。
-    for junk in ("README.md", "CMakeLists.txt", ".gitignore",
-                 "fixture.example.txt", "src/sources.txt"):
+    # **保留构建文件**（R1329）：`CMakeLists.txt` / `src/sources.txt` 是 m2c 的
+    # 权威构建描述 —— 编译时读它，而不是手写源文件清单（手写迟早与生成物分叉）。
+    for junk in ("README.md", ".gitignore", "fixture.example.txt"):
         jp = os.path.join(proj, junk)
         if os.path.isfile(jp):
             os.remove(jp)
@@ -227,6 +228,30 @@ def build(sample="moving_avg", outdir=None):
         rec["compare"] = []
         rec["compare_err"] = "%s: %s" % (type(exc).__name__, exc)
     return rec
+
+
+def _compile_units(proj):
+    """从 m2c 生成的 `src/sources.txt` 读编译单位（R1329）。
+
+    格式是分段清单：`[lib]` 库单位、`[app]` 演示入口、`[test]` 自测入口。
+    手写"gen.c + main.c + 运行时"会与生成物分叉（m2c 改布局时静默编不过），
+    读清单则跟着走。清单缺失时返回 None，由调用方回落到旧做法并**说出来**。
+    """
+    p = os.path.join(proj, "src", "sources.txt")
+    if not os.path.isfile(p):
+        return None
+    units, cur = {}, None
+    for ln in io.open(p, encoding="utf-8", errors="replace"):
+        t = ln.strip()
+        if not t or t.startswith("#"):
+            continue
+        if t.startswith("[") and t.endswith("]"):
+            cur = t[1:-1]
+            units.setdefault(cur, [])
+            continue
+        if cur:
+            units[cur].append(t)
+    return units
 
 
 def _fnum(tok):
@@ -386,7 +411,10 @@ def build_multi(samples=("relu", "col2sum", "moving_avg"), corrupt=False):
         if not proto:
             continue
         protos.append(proto)
-        blobs.append(genp)
+        _units = _compile_units(os.path.join(base, smp, "proj")) or {}
+        _libs = [os.path.join(base, smp, "proj", u)
+                 for u in _units.get("lib", [])]
+        blobs.extend(_libs if _libs else [genp])
         # 形状从 MIR 的 arg: 行现读（`arg:x:f64:6` / `arg:A:f64:3,2`）
         mir = io.open(os.path.join(base, smp, "demo.mir"), encoding="utf-8").read()
         args = []

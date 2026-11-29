@@ -45,6 +45,12 @@ fn drivable(f: &Func, known: &[Func]) -> bool {
     if f.reject.is_some() {
         return false;      // 可变参数：签名无法表达，不参与驱动
     }
+    // **有 unmapped 语句 ⇒ 函数体是桩**（`return MLC_UNIMPLEMENTED`）。
+    // 早先照样生成调用：白跑一趟，还可能把桩的返回值当结果（F096）。
+    // 与参考解释器的 `drivable` 同一条规则 —— 两侧不许各写一半。
+    if !f.unmapped.is_empty() {
+        return false;
+    }
     // 数组入参**不要求**有形状注解：没有就按默认形状 [4] 驱动（并在输出里写明）。
     //
     // **无入参也可以驱动**（R907）：`y(2) = 3` 这类函数没有任何形参，而它们

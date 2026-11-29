@@ -1050,10 +1050,21 @@
       "title": "C 侧会调用已经判死（unmapped）的函数",
       "symptom": "给 main.c 喂一个带 unmapped 的函数，它照样生成调用；函数体是 return MLC_UNIMPLEMENTED 的桩",
       "root_cause": "main.c 的生成按「有哪些函数」而不是「哪些能跑」来写调用",
-      "rule": "桩函数不该进调用表：调用表要与「可驱动」同一判定，否则白跑一趟还可能把桩的返回值当结果",
+      "rule": "main.c 的调用表要与「可驱动」同一判定：有 unmapped 的函数是桩，不许进调用表",
       "witness": "rust/m2c/src/main.rs",
-      "status": "open",
-      "commit": "",
+      "status": "fixed",
+      "commit": "78da6152",
+      "since": "2026-11-29"
+    },
+    {
+      "id": "F097",
+      "title": "构建清单要读生成物，不能手抄",
+      "symptom": "demo 编译一直手写 gen.c + main.c + 运行时；而 m2c 生成的 sources.txt 已经写明 [lib]/[app]/[test] 三类编译单位",
+      "root_cause": "嫌读清单麻烦，就先硬编码；一旦 m2c 改布局，手写的清单不会报错，只会静默编错",
+      "rule": "构建描述以生成物为准（sources.txt / CMakeLists）；手抄清单必须有一条「与生成物一致」的判据",
+      "witness": "tools/demo_chain.py",
+      "status": "fixed",
+      "commit": "78da6152",
       "since": "2026-11-29"
     }
   ]

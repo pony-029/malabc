@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""MIR 参考解释器（Python）—— 用于"两边一致"的对拍。
+"""
+值类型的约定见 `docs/VM_VALUE_CONTRACT.md`（env 里只许 Arr / 裸数；进算子前必须装箱）。
+MIR 参考解释器（Python）—— 用于"两边一致"的对拍。
 
 本机没有 MATLAB/Octave，所以"两边的另一边"只能自己造。这里用的是：
 **同一份 MIR，两种执行方式**

@@ -374,6 +374,23 @@ def write(d, out):
                     hist[-1].get("stress_rate"),
                     hist[-1].get("fix_roundtrip")))
     # 完成度 + 修复复现
+    # **对拍覆盖率**（R1329）：checked/(checked+skipped) —— 它才是"转换后可运行"的真指标
+    # （HIR 96.9% 说明"结构对"，覆盖率说明"有多少能拿来对数值"）。
+    try:
+        _b = (_j("stress-fullflow.json", {}) or {}).get("big") or {}
+        _c = _b.get("c") or {}
+        _ok = int(_c.get("numeric_ok") or 0)
+        _ck = int(_c.get("numeric_checked") or 0)
+        _sk = int(_c.get("numeric_skipped") or 0)
+        if _ck + _sk:
+            A.append('<p class="sub">数值对拍覆盖率：<b>%s / %s</b>（%.1f%%）'
+                     ' ｜ 一致 %s ｜ 跳过 %s</p>'
+                     % ("{:,}".format(_ck), "{:,}".format(_ck + _sk),
+                        100.0 * _ck / (_ck + _sk), "{:,}".format(_ok),
+                        "{:,}".format(_sk)))
+    except (TypeError, ValueError) as _exc:
+        A.append('<p class="sub">对拍覆盖率读数不可用（%s）</p>'
+                 % type(_exc).__name__)
     va = _j("verify_all.json", {}) or {}
     if va:
         A.append('<p class="sub">多样例验证（verify_all）：<b>%s</b> ｜ %s 个样例 ｜ %s</p>'

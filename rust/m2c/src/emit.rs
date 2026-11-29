@@ -1204,7 +1204,11 @@ fn value_expr(f: &Func, tok: &str) -> Option<String> {
     }
 }
 
-/// 热度阈值：≥ 它才加 `__attribute__((hot))`。30 是"有任何循环嵌套"的量级。
+/// 热度阈值：≥ 它才加 `__attribute__((hot))`。
+///
+/// **30 = 语料 heat 分布的 p90**（`tools/heat_analyzer.py --stats` 实测：
+/// n=118，p50=1 / p75=4 / **p90=30** / max=501）。也就是说这个属性只给
+/// 最热的 10% 函数 —— 不是拍的，是可复算的分位点。
 const HOT_THRESHOLD: i64 = 30;
 
 fn cond_expr(f: &Func, c: &Cond) -> Option<String> {
