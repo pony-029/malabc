@@ -374,6 +374,13 @@ def write(d, out):
                     hist[-1].get("stress_rate"),
                     hist[-1].get("fix_roundtrip")))
     # 完成度 + 修复复现
+    vb = _j("vec_bench.json", {}) or {}
+    if vb:
+        A.append('<p class="sub">向量记忆容量（bench）：<b>%s 条</b> / %d 桶 → 扫描 %s 条 / '
+                 '<b>%.0f ms</b>（%s）</p>'
+                 % ("{:,}".format(vb.get("n", 0)), vb.get("buckets", 1),
+                    "{:,}".format(vb.get("scanned", 0)), vb.get("ms", 0),
+                    "OK" if vb.get("ms", 999) < 200 else "超 200ms"))
     comp = d.get("completion") or {}
     areas = comp.get("areas") or []
     if areas:

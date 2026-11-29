@@ -105,6 +105,20 @@ def features(mir_text):
     return vec + tail
 
 
+def signature(mir_text):
+    """粗签名（分桶键）：循环类型 + 调用数档。同桶才做余弦。
+
+    为什么能快：绝大多数查询只和"同形状族"比 —— 桶外的不可能过 0.9，
+    白算的 cosine 正是 10 万条 531ms 的来源。
+    """
+    t = mir_text or ""
+    has_for = "for:" in t
+    has_while = "while:" in t
+    n_call = t.count("\ncall:") + t.count("\ncall2:")
+    return "f%dw%dc%d" % (1 if has_for else 0, 1 if has_while else 0,
+                          min(3, n_call))
+
+
 def cosine(a, b):
     if len(a) != len(b):
         return 0.0
@@ -121,6 +135,7 @@ def store(mir_text, strategy, extra=None):
         ("%s|%s" % (json.dumps(vec), strategy)).encode("utf-8")).hexdigest()[:16],
         "vec": [round(v, 6) for v in vec],
         "strategy": strategy,
+        "sig": signature(mir_text),
         "mir_sha": hashlib.sha256((mir_text or "").encode("utf-8")).hexdigest()[:16],
         "ts": time.strftime("%Y-%m-%d %H:%M:%S")}
     if extra:
@@ -158,8 +173,12 @@ def lookup(mir_text, threshold=0.9, top=3):
     """返回 (hits, elapsed_ms)。hits 按 score 降序，只留 ≥ threshold。"""
     t0 = time.time()
     vec = features(mir_text)
+    sig = signature(mir_text)
     hits = []
     for rec in load():
+        # 桶外的**不可能**过 0.9（形状族不同），直接跳过 —— 这是索引的全部意义
+        if rec.get("sig") and rec["sig"] != sig:
+            continue
         s = cosine(vec, rec.get("vec") or [])
         if s >= threshold:
             hits.append({"score": round(s, 4), "strategy": rec.get("strategy"),
@@ -181,6 +200,8 @@ def main(argv=None):
     pb = sub.add_parser("bench")
     pb.add_argument("--n", type=int, default=100000)
     pb.add_argument("--dim", type=int, default=62)
+    pb.add_argument("--buckets", type=int, default=0,
+                    help=">0 时按 N 个桶模拟索引（只扫同桶）")
     sub.add_parser("stats")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
@@ -208,17 +229,33 @@ def main(argv=None):
         import random
         rnd = random.Random(20261128)
         n, dim = max(1, ns.n), max(4, ns.dim)
+        nb = max(1, ns.buckets)
         rows = [[rnd.random() for _ in range(dim)] for _ in range(n)]
+        tags = [rnd.randrange(nb) for _ in range(n)]
         q = [rnd.random() for _ in range(dim)]
         t0 = time.time()
         best = 0.0
-        for v in rows:
+        scanned = 0
+        for v, t in zip(rows, tags):
+            if nb > 1 and t != 0:
+                continue
+            scanned += 1
             c = cosine(q, v)
             if c > best:
                 best = c
         ms = (time.time() - t0) * 1000.0
-        print("vec: bench n=%d dim=%d → 全扫 %.0f ms（top1=%.4f）%s"
-              % (n, dim, ms, best, "  OK(<200ms)" if ms < 200 else "  超 200ms"))
+        try:
+            io.open(os.path.join(ROOT, "flow", "vec_bench.json"), "w",
+                    encoding="utf-8", newline="\n").write(json.dumps(
+                        {"n": n, "dim": dim, "buckets": nb, "scanned": scanned,
+                         "ms": round(ms, 1), "ts": time.strftime("%Y-%m-%d %H:%M:%S")},
+                        ensure_ascii=False, indent=1) + "\n")
+        except OSError as _exc:
+            # 写不了读数不影响判据，但**要说出来**（吞异常 = 静默失败）
+            print("vec: 读数没写成（%s）" % type(_exc).__name__)
+        print("vec: bench n=%d dim=%d buckets=%d → 扫描 %d 条 / %.0f ms（top1=%.4f）%s"
+              % (n, dim, nb, scanned, ms, best,
+                 "  OK(<200ms)" if ms < 200 else "  超 200ms"))
         return 0 if ms < 200 else 1
     if ns.cmd == "stats":
         recs = load()

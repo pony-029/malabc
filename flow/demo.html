@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转换演示 · moving_avg</title><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转换演示 · relu</title><style>
 :root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--card:#161b22;--line:#30363d;
 --a:#58a6ff;--ok:#3fb950;--bad:#f85149;--alt:#1c2128}
 @media (prefers-color-scheme:light){:root{--bg:#f6f8fa;--fg:#1f2328;--dim:#59636e;
@@ -25,191 +25,97 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .st{background:var(--card);border:1px solid var(--line);border-radius:9px;
 padding:7px 10px;font-size:12px}
 .st b{font-family:ui-monospace,Consolas,monospace;color:var(--a)}
-</style></head><body><div class="wrap"><h1>一次真实的转换：MATLAB → MIR → HIR → C 工程 → gcc → 运行</h1><p class="sub">样例 <code>translate/examples/kern/moving_avg.m</code> ｜ 生成于 2026-11-29 20:21:48 ｜ 每一段都是盘上的真实产物（<code>flow/demo/</code>）</p><div class="steps"><div class="st">① 源码 ✓</div><div class="st">② MIR ✓</div><div class="st">③ HIR ✓</div><div class="st">④ m2c 发射 ✓</div><div class="st">⑤ gcc 编译 ✓</div><div class="st">⑥ 运行 ✓</div><div class="st">⑦ 对拍 ✓</div></div><h2>① MATLAB 源码</h2><pre>function y = moving_avg(x, w)
+</style></head><body><div class="wrap"><h1>一次真实的转换：MATLAB → MIR → HIR → C 工程 → gcc → 运行</h1><p class="sub">样例 <code>translate/examples/kern/relu.m</code> ｜ 生成于 2026-11-29 20:40:09 ｜ 每一段都是盘上的真实产物（<code>flow/demo/</code>）</p><div class="steps"><div class="st">① 源码 ✓</div><div class="st">② MIR ✓</div><div class="st">③ HIR ✓</div><div class="st">④ m2c 发射 ✓</div><div class="st">⑤ gcc 编译 ✓</div><div class="st">⑥ 运行 ✓</div><div class="st">⑦ 对拍 ✓</div></div><h2>① MATLAB 源码</h2><pre>function y = relu(x)
 
 % @m2c shape x 6
-% @m2c i64 w
 % @m2c shape y 6
-% 长度 w 的滑动平均，边界处用原值（不是补零）。
-n = length(x);
+% 单边整流：负数归零。
 y = x;
-for i = 1:n
-  lo = i - w;
-  if lo &lt; 1
-    lo = 1;
+for i = 1:6
+  if x(i) &lt; 0
+    y(i) = 0;
   end
-  s = 0;
-  k = lo;
-  while k &lt;= i
-    s = s + x(k);
-    k = k + 1;
-  end
-  y(i) = s / (i - lo + 1);
 end
 end
-</pre><p class="sub">降出 1 个函数 / 8 条算子 / 未映射 0 ｜ 前端 2.2 ms</p><h2>② MIR（语句级，逐行带源码行号）</h2><pre>version 3
-# source_sha256:06bd03ff56fef8ae48bffdba9f2495f16ead3fb1bf83f1f9c716c9dbc8f75f3a
-func:moving_avg
+</pre><p class="sub">降出 1 个函数 / 2 条算子 / 未映射 0 ｜ 前端 1.5 ms</p><h2>② MIR（语句级，逐行带源码行号）</h2><pre>version 3
+# source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100
+func:relu
 arg:x:f64:6
-arg:w:i64
 ret:y:f64:6
-# src:7
-op:OP-LENGTH:n:x
-# src:8
+# src:6
 set:y:x
+# src:7
+for:i:1:6
+# src:8
+op:OP-INDEX:__t1:x:i
+if:__t1:lt:0
 # src:9
-for:i:1:n
+const:m2c_k2:0
+op:OP-SETIDX:y:m2c_k2:i
 # src:10
-op:OP-SUB:lo:i:w
+end
 # src:11
-if:lo:lt:1
-# src:12
-const:lo:1
-# src:13
-end
-# src:14
-const:s:0
-# src:15
-set:k:lo
-# src:16
-while:k:le:i
-# src:17
-op:OP-INDEX:__t1:x:k
-# src:17
-op:OP-ADD:s:s:__t1
-# src:18
-setb:k:add:k:1
-# src:19
-end
-# src:20
-op:OP-SUB:__e4:i:lo
-const:m2c_k5:1
-op:OP-ADD:__e3:__e4:m2c_k5
-op:OP-DIV:__v2:s:__e3
-op:OP-SETIDX:y:__v2:i
-# src:21
 end
 end
-</pre><h2>③ HIR（表达式树）</h2><pre>n = pred.length(x)@L7
+</pre><h2>③ HIR（表达式树）</h2><pre>raw # src:7
+raw for:i:1:6
+__t1 = idx.get(x, i)@L8
+raw if:__t1:lt:0
 raw # src:9
-raw for:i:1:n
-lo = ew.sub(i, w)@L10
+raw const:m2c_k2:0
+y = mem.setidx(m2c_k2, i)
+raw # src:10
+raw end
 raw # src:11
-raw if:lo:lt:1
-raw # src:12
-raw const:lo:1
-raw # src:13
 raw end
-raw # src:14
-raw const:s:0
-s = ew.add(s, idx.get@L17(x, k))@L17
-raw # src:18
-raw setb:k:add:k:1
-raw # src:19
-raw end
-__e4 = ew.sub(i, lo)@L20
-raw const:m2c_k5:1
-__e3 = ew.add(__e4, m2c_k5)
-__v2 = ew.div(s, __e3)
-y = mem.setidx(__v2, i)
-raw # src:21
-raw end
-raw end</pre><p class="sub">契约：total 1 / mapped 1 / same 1 ｜ 透传 0 ｜ 失真 0</p><h2>④ m2c 生成的 C 工程</h2><p class="sub">26 ms ｜ 文件：gen.c / main.c / selftest.c / demo.h</p><pre>/* demo —— 由 m2c 生成，勿手改 */
+raw end</pre><p class="sub">契约：total 1 / mapped 1 / same 1 ｜ 透传 0 ｜ 失真 0</p><h2>④ m2c 生成的 C 工程</h2><p class="sub">23 ms ｜ 文件：gen.c / main.c / selftest.c / demo.h</p><pre>/* demo —— 由 m2c 生成，勿手改 */
 #include "demo.h"
 
-/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：moving_avg */
-/* @m2c hotspot: true, heat_score: 39, kind: while_nest */
-/* @m2c source_sha256:06bd03ff56fef8ae48bffdba9f2495f16ead3fb1bf83f1f9c716c9dbc8f75f3a */
+/* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：relu */
+/* @m2c hotspot: true, heat_score: 20, kind: for */
+/* @m2c source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100 */
 /* @m2c arg-shape x 6 */
 /* @m2c ret-shape y 6 */
-mlc_status m2c_moving_avg(mlc_array x, int64_t w, mlc_array *y) {
+mlc_status m2c_relu(mlc_array x, mlc_array *y) {
     mlc_status st = MLC_OK;
     (void)st;
     if (mlc_array_init(y, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return MLC_ERR; }
-    mlc_array n = {0};
-    if (mlc_array_init(&amp;n, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    mlc_array lo = {0};
-    if (mlc_array_init(&amp;lo, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
     mlc_array __t1 = {0};
     if (mlc_array_init(&amp;__t1, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    mlc_array s = {0};
-    if (mlc_array_init(&amp;s, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    mlc_array __e4 = {0};
-    if (mlc_array_init(&amp;__e4, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    mlc_array __e3 = {0};
-    if (mlc_array_init(&amp;__e3, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    mlc_array __v2 = {0};
-    if (mlc_array_init(&amp;__v2, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    /* @m2c src:12 */
-    ((double *)lo.data)[0] = 1;
-    /* @m2c src:14 */
-    ((double *)s.data)[0] = 0;
-    mlc_array m2c_k5;
-    if (mlc_array_init(&amp;m2c_k5, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-    ((double *)m2c_k5.data)[0] = 1;
-    mlc_array k = {0};
-    /* @m2c src:7 */
-    st = mlc_op_length(&amp;x, &amp;n);
-    if (st != MLC_OK) { return st; }
-    /* @m2c src:8 */
+    /* @m2c src:9 */
+    mlc_array m2c_k2;
+    if (mlc_array_init(&amp;m2c_k2, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
+    ((double *)m2c_k2.data)[0] = 0;
+    /* @m2c src:6 */
     st = mlc_op_copy(&amp;x, y);
     if (st != MLC_OK) { return st; }
-    /* @m2c src:9 */
-    for (int64_t i = 1; i &lt;= (int64_t)(((const double *)n.data)[0]); ++i) {
-        /* @m2c src:10 */
-        mlc_array __s0_10;
-        if (mlc_array_init(&amp;__s0_10, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-        ((double *)__s0_10.data)[0] = (double)i;
-        mlc_array __s1_10;
-        if (mlc_array_init(&amp;__s1_10, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-        ((double *)__s1_10.data)[0] = (double)w;
-        st = mlc_op_sub(&amp;__s0_10, &amp;__s1_10, &amp;lo);
+    /* @m2c src:7 */
+    for (int64_t i = 1; i &lt;= 6; ++i) {
+        /* @m2c src:8 */
+        st = mlc_op_index(&amp;x, i, &amp;__t1);
         if (st != MLC_OK) { return st; }
-        /* @m2c src:11 */
-        if (((const double *)lo.data)[0] &lt; 1) {
+        if (((const double *)__t1.data)[0] &lt; 0) {
+            st = mlc_op_setidx(y, &amp;m2c_k2, i);
+            if (st != MLC_OK) { return st; }
         }
-        /* @m2c src:15 */
-        st = mlc_op_copy(&amp;lo, &amp;k);
-        if (st != MLC_OK) { return st; }
-        /* @m2c src:16 */
-        {
-            int64_t __m2c_iter = 0;
-            while (((const double *)k.data)[0] &lt;= i) {
-                if (++__m2c_iter &gt; 1000000LL) { return MLC_ERR; }
-                /* @m2c src:17 */
-                st = mlc_op_index(&amp;x, (int64_t)((const double *)k.data)[0], &amp;__t1);
-                if (st != MLC_OK) { return st; }
-                /* @m2c src:17 */
-                st = mlc_op_add(&amp;s, &amp;__t1, &amp;s);
-                if (st != MLC_OK) { return st; }
-                /* @m2c src:18 */
-                ((double *)k.data)[0] = (int64_t)((double *)k.data)[0] + 1;
-            }
-        }
-        /* @m2c src:20 */
-        mlc_array __s0_20;
-        if (mlc_array_init(&amp;__s0_20, MLC_F64, 1, (int64_t[]){1}) != MLC_OK) { return MLC_ERR; }
-        ((double *)__s0_20.data)[0] = (double)i;
-        st = mlc_op_sub(&amp;__s0_20, &amp;lo, &amp;__e4);
-        if (st != MLC_OK) { return st; }
-        st = mlc_op_add(&amp;__e4, &amp;m2c_k5, &amp;__e3);
-        if (st != MLC_OK) { return st; }
-        st = mlc_op_div(&amp;s, &amp;__e3, &amp;__v2);
-        if (st != MLC_OK) { return st; }
-        st = mlc_op_setidx(y, &amp;__v2, i);
-        if (st != MLC_OK) { return st; }
     }
-    mlc_array_free(&amp;n);
-    mlc_array_free(&amp;lo);
     mlc_array_free(&amp;__t1);
-    mlc_array_free(&amp;s);
-    mlc_array_free(&amp;__e4);
-    mlc_array_free(&amp;__e3);
-    mlc_array_free(&amp;__v2);
-    mlc_array_free(&amp;m2c_k5);
-    mlc_array_free(&amp;k);
+    mlc_array_free(&amp;m2c_k2);
     return st;
 }
 
-</pre><h2>⑤ gcc 编译</h2><p class="sub">0.7 s ｜ 产物 95,877 字节（含 C 运行时）</p><h2>⑥ 运行</h2><p class="sub">夹具 <code>x = -2 3 -4 5 -6 7</code>（默认输入 x[i]=i+1 全正，看不出分支效果）；对拍用的是**默认输入**那一次，两次的二进制是同一个。</p><pre>moving_avg: error
-</pre><h2>⑦ 对拍（Python 参考解释器 ⇄ 编译后的 C）</h2><table><tr><th>函数</th><th>参考值</th><th>C 的值</th><th>结论</th></tr><tr><td><code>moving_avg</code></td><td>—</td><td>跳过（不可驱动）</td><td class="bad">跳过</td></tr></table><h2>⑨ 静态热度与向量记忆</h2><table><tr><th>函数</th><th>heat</th><th>kind</th><th>raw</th></tr><tr><td><code>moving_avg</code></td><td class="n">39</td><td>while_nest</td><td class="n">39.0</td></tr></table><p class="sub">向量记忆：<b>命中 1 条</b>（0.0 ms）—— 策略「m2c emit + gcc -O1（形状来自 @m2c shape）」可直接复用，跳过重新决策。</p><p class="sub">verify：入参不是单个数组（或未编译），本样例不出 verify</p><p class="sub" style="margin-top:26px">重跑：<code>python tools/demo_chain.py --sample moving_avg</code></p></div></body></html>
+</pre><h2>⑤ gcc 编译</h2><p class="sub">0.7 s ｜ 产物 94,243 字节（含 C 运行时）</p><h2>⑥ 运行</h2><p class="sub">夹具 <code>x = -2 3 -4 5 -6 7</code>（默认输入 x[i]=i+1 全正，看不出分支效果）；对拍用的是**默认输入**那一次，两次的二进制是同一个。</p><pre>relu: 0 3 0 5 0 7
+</pre><h2>⑦ 对拍（Python 参考解释器 ⇄ 编译后的 C）</h2><table><tr><th>函数</th><th>参考值</th><th>C 的值</th><th>结论</th></tr><tr><td><code>relu</code></td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td class="ok">一致</td></tr></table><h2>⑨ 静态热度与向量记忆</h2><table><tr><th>函数</th><th>heat</th><th>kind</th><th>raw</th></tr><tr><td><code>relu</code></td><td class="n">20</td><td>for</td><td class="n">20.0</td></tr></table><p class="sub">向量记忆：<b>命中 1 条</b>（1.1 ms）—— 策略「m2c emit + gcc -O1（形状来自 @m2c shape）」可直接复用，跳过重新决策。</p><h2>⑧ 可执行程序自报验证结果（verify.exe）</h2><pre>== relu verification ==
+input    : -2 3 -4 5 -6 7
+expected : 0 3 0 5 0 7
+actual   : 0 3 0 5 0 7
+result   : PASS
+-- repository readouts (embedded at build time) --
+   gates  48/48
+   ANE  7/7
+   stress  1,000,000
+   HIR  96.92%
+   C build  50/50
+   VM=C  6036/6036
+   boundary  33/33
+</pre><p class="sub" style="margin-top:26px">重跑：<code>python tools/demo_chain.py --sample relu</code></p></div></body></html>

@@ -564,6 +564,12 @@ def _fix_scalar_array_conflict(out):
                 changed = True
     if not array_names:
         return
+    op_dst = set()
+    for ln in out:
+        if ln.startswith("op:"):
+            _p = ln.split(":")
+            if len(_p) > 2:
+                op_dst.add(_p[2])     # `op:OP-SUB:<dst>:...` —— 左值在第 3 段
     fixed = []
     for ln in out:
         if ln.startswith("var:"):
@@ -574,7 +580,10 @@ def _fix_scalar_array_conflict(out):
             parts = ln.split(":")
             if len(parts) >= 3 and parts[1] in array_names and re.match(
                     r"^-?\d+(\.\d+)?$", parts[2]):
-                fixed.append("const:%s:%s" % (parts[1], parts[2]))
+                if parts[1] in op_dst:
+                    fixed.append("mov:%s:%s" % (parts[1], parts[2]))
+                else:
+                    fixed.append("const:%s:%s" % (parts[1], parts[2]))
                 continue
         fixed.append(ln)
     out[:] = fixed
@@ -2737,13 +2746,33 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                         if (f.get("shapes") or {}).get(lhs) and \
                                 re.match(r"^-?\d+(\.\d+)?$", rhs):
                             # 左值是**数组**（有 shape 注解）且右值是数字：
-                            # "把 1x1 数组整体写成这个值" -> const
-                            out.append("const:%s:%s" % (lhs, rhs))
+                            # "把 1x1 数组整体写成这个值" -> const（首次出现）
+                            # **已经在算子产者里出现过的名字** ⇒ 这次是块内赋值。
+                            # `const` 会被发射器当"声明"提到函数头，把 if 体吃掉
+                            # （F084）。此时改用 `mov:`（原地发射）。
+                            _produced = any(
+                                ln.startswith("op:") and
+                                len(ln.split(":")) > 2 and ln.split(":")[2] == lhs
+                                for ln in out)
+                            if _produced:
+                                out.append("mov:%s:%s" % (lhs, rhs))
+                            else:
+                                out.append("const:%s:%s" % (lhs, rhs))
                         elif (lhs in (f.get("args") or [])
                               or lhs in (f.get("rets") or [])) and \
                                 re.match(r"^-?\d+(\.\d+)?$", rhs):
                             # 入参/返回值是**数组形参**：数字按 const 写值，不声明 i64
-                            out.append("const:%s:%s" % (lhs, rhs))
+                            # **已经在算子产者里出现过的名字** ⇒ 这次是块内赋值。
+                            # `const` 会被发射器当"声明"提到函数头，把 if 体吃掉
+                            # （F084）。此时改用 `mov:`（原地发射）。
+                            _produced = any(
+                                ln.startswith("op:") and
+                                len(ln.split(":")) > 2 and ln.split(":")[2] == lhs
+                                for ln in out)
+                            if _produced:
+                                out.append("mov:%s:%s" % (lhs, rhs))
+                            else:
+                                out.append("const:%s:%s" % (lhs, rhs))
                         else:
                             if lhs not in scalar_names:
                                 # 首次出现的标量：声明必须先于赋值，

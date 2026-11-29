@@ -229,6 +229,11 @@ impl Vm {
                 self.env.insert(lhs.clone(), v);
                 Ok(Flow::Next)
             }
+            Stmt::Mov { dst, value, .. } => {
+                let v = self.get(value)?;
+                self.env.insert(dst.clone(), v);
+                Ok(Flow::Next)
+            }
             Stmt::Op(op) => {
                 // `y(i) = v` 是**就地写**：要读回 `op.lhs` 当前的值，再改一个元素。
                 // 这类算子不能只靠 args 求值（args 里没有被写的数组本身）。

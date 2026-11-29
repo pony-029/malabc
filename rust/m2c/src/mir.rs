@@ -72,6 +72,10 @@ pub enum Stmt {
     Return { src: i64 },
     /// `set:<lhs>:<值>` —— 标量赋值（值：整数字面量，或已声明的 i64 标量名）
     Set { lhs: String, value: String, src: i64 },
+    /// `mov:<dst>:<值>` —— **块内赋值**（dst 必须已经有声明）。
+    /// 与 `const:` 的分工：`const` 只给"首次出现"的名字（发射器会把它提到函数头），
+    /// `mov` 是运行期动作，**原地发射、绝不提前**（F084：`if lo<1 → lo=1` 曾被提到顶部）。
+    Mov { dst: String, value: String, src: i64 },
     /// `setb:<lhs>:<op>:<a>:<b>` —— 标量二元运算（+ - * /），int64
     SetBin { lhs: String, op: String, a: String, b: String, src: i64 },
     /// `call:<lhs>:<函数名>:<实参...>` —— 调用同文件内的另一个生成函数
@@ -154,6 +158,7 @@ impl Func {
             // 少了这两条，`while k <= i`（k 来自 `set:k:lo`）会被判成"未声明"，
             // while 直接退化成 `TODO(while)` —— moving_avg 就是这样转不完整的。
             Stmt::Set { lhs, .. } => v.push(lhs.clone()),
+            Stmt::Mov { dst, .. } => v.push(dst.clone()),
             Stmt::SetBin { lhs, .. } => v.push(lhs.clone()),
             Stmt::For { var, .. } => v.push(var.clone()),
             // 调用的输出也是名字：单返回 / 多返回都要算进来
@@ -195,6 +200,7 @@ pub fn walk_stmts<F: FnMut(&Stmt)>(stmts: &[Stmt], f: &mut F) {
         f(s);
         match s {
             Stmt::Op(_) | Stmt::Set { .. } | Stmt::SetBin { .. } | Stmt::Call { .. }
+            | Stmt::Mov { .. }
             | Stmt::Call2 { .. }
             | Stmt::Const { .. } | Stmt::Fill { .. } | Stmt::Break { .. }
             | Stmt::Return { .. } | Stmt::Fail { .. } => {}
@@ -565,6 +571,17 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
             if let Some(f) = cur.as_mut() {
                 f.locals.push(v);
             }
+        } else if let Some(rest) = line.strip_prefix("mov:") {
+            let parts: Vec<&str> = rest.split(':').map(|x| x.trim()).collect();
+            if parts.len() != 2 {
+                return Err(format!("mov 需要 左值:值：{}", rest));
+            }
+            push_stmt!(Stmt::Mov {
+                dst: parts[0].to_string(),
+                value: parts[1].to_string(),
+                src: pending_src,
+            });
+            pending_src = 0;
         } else if let Some(rest) = line.strip_prefix("set:") {
             let parts: Vec<&str> = rest.split(':').map(|x| x.trim()).collect();
             if parts.len() != 2 {

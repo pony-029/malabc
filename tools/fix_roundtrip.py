@@ -388,6 +388,20 @@ def case_vec_bench_claim():
     assert "OK(<200ms)" in out or r.returncode == 0, out[:200]
 
 
+def case_block_assign_stays_inside():
+    """F084：块内赋值（`if lo<1 → lo=1`）必须留在块里，且 moving_avg 干净通过。"""
+    import demo_chain as D
+
+    rec = D.build("moving_avg")
+    assert rec.get("clean"), "moving_avg 不是干净通过：%r" % (rec.get("run_out") or "")[:120]
+    assert not rec.get("todos"), "还有 TODO：%r" % (rec["todos"][:2],)
+    gen = rec.get("gen.c") or ""
+    # 反向验：`lo = 1` 必须出现在 if 里，不能出现在函数头
+    i_if = gen.find("if (((const double *)lo.data)[0] < 1)")
+    i_set = gen.find("((double *)lo.data)[0] = 1;")
+    assert i_if >= 0 and i_set > i_if, "`lo = 1` 没有落在 if 体内（被提到函数头）"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -419,6 +433,7 @@ CASES = (
     ("C28", "F083 verify.c 能编译并跑出 PASS", case_verify_program),
     ("C29", "F085 注入的标签必须到得了 C", case_hotspot_reaches_c),
     ("C30", "F086 性能声明有可重跑的 bench", case_vec_bench_claim),
+    ("C31", "F084 块内赋值不许被提到函数头", case_block_assign_stays_inside),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -454,6 +469,7 @@ BEFORE = {
     "C28": "verify.c 三次编译失败：printf 的换行被写成真换行，字符串提前结束",
     "C29": "热度标签写进 MIR 后被 m2c 整行丢弃，C 里一个字都没有",
     "C30": "文档写「10 万条 <200ms」，实测 531ms（200ms 只够 3.5 万条）",
+    "C31": "moving_avg 的 if lo<1 → lo=1 被提到函数顶部，if 体空掉（返回值恒错）",
 }
 
 

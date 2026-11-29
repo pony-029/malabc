@@ -397,6 +397,9 @@ def parse(text):
             p = ln[5:].split(":")
             emit(("fill", (p[0], [int(x) for x in p[1].split(",")],
                            float(p[2])), None))
+        elif ln.startswith("mov:"):
+            p = ln[4:].split(":")
+            emit(("mov", (p[0], p[1]), None))
         elif ln.startswith("set:"):
             p = ln[4:].split(":")
             emit(("set", (p[0], p[1]), None))
@@ -491,6 +494,17 @@ def exec_block(stmts, env, by_name, depth=0):
             env[data[0]] = Arr([data[1]], [1])
         elif kind == "fill":
             env[data[0]] = Arr([data[2]] * numel(data[1]), data[1])
+        elif kind == "mov":
+            # 与 `set` 同语义；分成两行是为了让**发射器**能区分
+            # "首次声明"（const，可提到函数头）与"块内赋值"（mov，原地）。
+            src = env.get(data[1])
+            if isinstance(src, Arr):
+                env[data[0]] = Arr(list(src.data), list(src.shape))
+            else:
+                v = _num(data[1], env)
+                if v is None:
+                    return False
+                env[data[0]] = v
         elif kind == "set":
             # **`set:dst:src` 是拷贝，可能是数组**（R1318 实测缺陷）：
             # 原来一律走 `_num()`，于是 `set:y:x`（y = x）把 6 元数组压成标量 1.0，

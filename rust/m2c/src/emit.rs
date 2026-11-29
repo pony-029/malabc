@@ -317,6 +317,7 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
         let hit = match st {
             Stmt::Const { name: n, .. } => n == name,
             Stmt::Set { lhs: n, .. } => n == name,
+            Stmt::Mov { dst: n, .. } => n == name,
             Stmt::SetBin { lhs: n, .. } => n == name,
             Stmt::For { var: n, .. } => n == name,
             _ => false,
@@ -634,6 +635,10 @@ pub(crate) fn out_shape_for(f: &Func, name: &str, known: &[Func]) -> Option<Vec<
             shape = Some(vec![1]).or_else(|| shape.clone());
         }
         Stmt::Const { name: n2, .. } if n2 == name => {
+            shape = Some(vec![1]).or_else(|| shape.clone());
+        }
+        // `mov:X:<数字>` 也是"X 是 1 元素"的证据（与 const 同口径）
+        Stmt::Mov { dst: n3, value, .. } if n3 == name && is_int_literal(value) => {
             shape = Some(vec![1]).or_else(|| shape.clone());
         }
         // `A = f(x)` —— 取被调函数第一个返回值的**已标注**形状；没标注就是 None
@@ -1285,6 +1290,29 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
             break;
         }
         match s {
+            Stmt::Mov { dst, value, src } => {
+                if let Some(c) = src_comment(*src, indent) { out.push(c); }
+                // **块内赋值**：原地发射，绝不提到函数头（F084）。
+                let is_ret = f.rets.iter().any(|r| r.name == *dst);
+                let access = if is_ret {
+                    format!("{}->data", ret_cname(f, dst))
+                } else {
+                    format!("{}.data", ident(dst))
+                };
+                if is_int_literal(value) || value.parse::<f64>().is_ok() {
+                    out.push(format!("{}((double *){})[0] = {};", indent, access, value));
+                } else {
+                    let src_access = if f.rets.iter().any(|r| r.name == *value) {
+                        format!("{}->data", ret_cname(f, value))
+                    } else {
+                        format!("{}.data", ident(value))
+                    };
+                    let _ = src_access;
+                    out.push(format!(
+                        "{}if (mlc_op_copy(&{}, &{}) != MLC_OK) {{ return MLC_ERR; }}",
+                        indent, ident(value), ident(dst)));
+                }
+            }
             Stmt::Op(op) => {
                 let is_ret = f.rets.iter().any(|r| r.name == op.lhs);
                 let block = emit_op(f, op, is_ret, indent);
@@ -1938,6 +1966,16 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                 // 第三态：**既不是动态、又推不出形状** —— 不猜，如实拒绝
                 let unknown = sh.is_some() && out_shape(f, op).is_none();
                 (op.lhs.clone(), sh, unknown)
+            }
+            Stmt::Set { lhs, value, .. } => {
+                // `set:k:lo`（数组拷贝）的左值也要有声明，否则 `mlc_op_copy(&lo,&k)`
+                // 里的 k 从未声明（gcc: 'k' undeclared）。
+                // ⚠ 只处理**非 i64 标量**：`set:i:1` 是标量赋值，走 var: 那条路。
+                if is_scalar_dt(&f.var_dtype(lhs).unwrap_or_default()) {
+                    return;
+                }
+                let sh = f.var_shape(value).or(Some(vec![1]));
+                (lhs.clone(), sh, false)
             }
             Stmt::Call { lhs, func, .. } => {
                 // 暂存量必须按**被调函数的返回形状**分配：
