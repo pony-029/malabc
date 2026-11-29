@@ -127,7 +127,8 @@ class Unmirror(object):
                 else:
                     self.skipped.append(ln)
                 continue
-            if ln.startswith("set:"):
+            if ln.startswith("set:") or ln.startswith("mov:"):
+                # `mov` 是"块内赋值"（R1323 新增），回译与 `set` 同形。
                 p = ln.split(":")
                 self._emit("%s = %s;" % (p[1], self._e(p[2])))
                 continue

@@ -525,14 +525,15 @@ def _selftest_in(tmp):
         print("  [selftest] 全程没走完：%r"
               % {k: bool(rec.get(k)) for k in ("mir", "hir", "built",
                                                "compiled", "ran")})
-    # 反向：known-bad 样例（moving_avg）必须**不是干净通过**：
-    # 它现在 0 TODO，但运行时返回 error（F084：const 赋值被提到块外）。
+    # 双样例（R1323）：`moving_avg` 在 F084 修好后**也必须干净**。
+    # 单样例通过不算数 —— 上一轮就是"moving_avg 好了、fir_lp 崩了"。
     rec2 = build("moving_avg", outdir=tmp)
-    if rec2.get("compiled") and not rec2.get("clean"):
+    if rec2.get("compiled") and rec2.get("clean"):
         good += 1
     else:
         bad += 1
-        print("  [selftest] known-bad 样例被判成干净通过：%r" % (rec2.get("run_out") or "")[:80])
+        print("  [selftest] 双样例里 moving_avg 没通过：%r"
+              % (rec2.get("run_out") or "")[:80])
     cmp_rows = rec.get("compare") or []
     if cmp_rows and all(r[3] in (True, None) for r in cmp_rows):
         good += 1
