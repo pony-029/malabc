@@ -70,16 +70,29 @@ ELEMENTWISE = frozenset((
 #: **归约形状**：入参 4 元向量、输出 1 元标量。写上形状注解才可被驱动
 #: （`drivable` 要求返回形状已声明，否则两边都跳过 —— R1327 实测占 1649 条）。
 SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
-                        "reduce_min", "reduce_prod"))
+                        "reduce_min", "reduce_prod",
+                        # 累加型控制流：`y = 0` 起步、逐次加一个标量 ⇒ 输出 1 元
+                        "loop_acc", "while_acc"))
 
 
-def _f(name, body, elem=False):
+#: **输出长度确定的形状** → 直接写进 `% @m2c shape y N`（x 4 元、k 4 元）。
+#: 只放"看一眼源码就能断定"的：切片/展平/转置/拼接。带 `zeros(1,k)` 或动态算子的
+#: 一律不放 —— 猜错会变成**数值不一致**，比跳过更糟（本轮实测：加错就当场出 mismatch）。
+RET_N = {
+    "index_elem": 1, "slice_range": 2, "flatten": 4, "transpose_v": 4,
+    "hcat": 8, "vcat": 8,
+}
+
+
+def _f(name, body, elem=False, scalar_ret=False, ret_n=0):
     """造一个函数；`elem=True` 时写上形状注解（VM 与 C 都据此知道 4 元向量）。"""
     head = "function y = %s(x, k)\n" % name
     if elem:
         head += ("% @m2c shape x 4\n% @m2c shape k 4\n% @m2c shape y 4\n")
-    elif name in SCALAR_RET:
+    elif scalar_ret:
         head += ("% @m2c shape x 4\n% @m2c shape k 4\n% @m2c shape y 1\n")
+    elif ret_n:
+        head += ("%% @m2c shape x 4\n%% @m2c shape k 4\n%% @m2c shape y %d\n" % ret_n)
     return head + body + "\nend\n"
 
 
@@ -169,7 +182,11 @@ def make_source(idx, rng):
     if name == "matmul_annot":
         # 这条形状的参数是 A/B（不是 x/k），形状注解写在函数体里
         return name, "function y = f%d(A, B)\n%s\nend\n" % (idx, body)
-    return name, _f("f%d" % idx, body, name in ELEMENTWISE)
+    # ⚠ 传的是**生成的名字**（f%d），所以形状类别要**显式传进去** ——
+    # 早先在这里用 `name in SCALAR_RET` 判断，永远为假（名字早就不是形状名了）。
+    return name, _f("f%d" % idx, body, name in ELEMENTWISE,
+                    scalar_ret=(name in SCALAR_RET),
+                    ret_n=RET_N.get(name, 0))
 
 
 # ── 单次转换：9 个阶段 ──────────────────────────────────────────

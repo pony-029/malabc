@@ -119,14 +119,23 @@ def _fix_roundtrip():
         n_cases = int((last or {}).get("total") or 0)
     if n_cases < 3:
         return False, "复现台账只有 %d 条（要求 ≥3）" % n_cases
+    # **快档**（R1328）：全量要 3 分钟、贴着超时；日常只跑快档。
+    # 台账的"新"另由下面的新鲜度判据保证（≤ 7 天必须有人跑过全量）。
+    _age_days = None
+    if os.path.isfile(ledger):
+        _age_days = (time.time() - os.path.getmtime(ledger)) / 86400.0
     try:
-        r = subprocess.run([sys.executable, tool], cwd=ROOT,
+        r = subprocess.run([sys.executable, tool, "--fast"], cwd=ROOT,
                            stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=240)
+                           timeout=180)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         return False, "重跑失败：%s" % exc
     ok = r.returncode == 0
+    if _age_days is not None and _age_days > 7:
+        ok = False
+        return ok, ("复现台账已 %.0f 天没跑全量（上限 7）—— 跑一次 "
+                    "python tools/fix_roundtrip.py --record" % _age_days)
     # **覆盖率读数**（R1310）：只有 3 条复现、22 条已修，说明闭环只覆盖了一小部分。
     # 它不阻断（要么全绿要要么全红都不对），但必须出现在读数里 —— 不然
     # 「有复现」会被读成「都验过了」。

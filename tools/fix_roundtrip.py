@@ -552,6 +552,56 @@ def case_two_arg_drivable():
     assert [round(v, 6) for v in out[0].data] == [1.0, 1.5, 2.0, 3.0, 4.0, 5.0], out[0].data
 
 
+def case_drivable_two_sided():
+    """R1328：参考解释器与 C 侧 main.c 的「可驱动」必须是**同一件事**。
+
+    两侧各有一份判断，不一致时会出现"一边判可跑、一边跳过"的假不一致
+    （C38 第一次跑就抓到：`ret` 没写形状时 VM 判否、C 判是）。
+    现在统一为：**未声明返回形状不是拒绝理由**，只有 unmapped 才拒绝。
+    """
+    import subprocess
+    import tempfile
+
+    import translate.mir as M
+    import translate.mir_eval as E
+
+    a = ("version 3\nfunc:ok_fn\narg:x:f64:4\nret:y:f64:4\n"
+         "op:OP-ABS:y:x\nend\n")
+    b = ("version 3\nfunc:no_ret\narg:x:f64:4\nret:y:f64\n"
+         "op:OP-ABS:y:x\nend\n")
+    c = ("version 3\nfunc:has_unmapped\narg:x:f64:4\nret:y:f64:4\n"
+         "unmapped:y = ???;\nend\n")
+    mir = a + b + c
+    da = E.drivable(E.parse(a)[0])
+    db = E.drivable(E.parse(b)[0])
+    dc = E.drivable(E.parse(c)[0])
+    assert da and db, "未声明返回形状不该被拒（两侧要一致）"
+    assert not dc, "有 unmapped 的函数不该被驱动"
+
+    m2c = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
+    assert os.path.isfile(m2c), "缺 m2c.exe"
+    d = tempfile.mkdtemp(prefix="drv_")
+    p = os.path.join(d, "m.mir")
+    io.open(p, "w", encoding="utf-8", newline="\n").write(mir)
+    try:
+        proj = os.path.join(d, "proj")
+        r = subprocess.run([m2c, "build", "--mir", p, "--out", proj, "--name", "drv"],
+                           cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=300)
+        assert r.returncode == 0, (r.stdout or b"")[:300]
+        main_c = io.open(os.path.join(proj, "src", "main.c"),
+                         encoding="utf-8").read()
+        # ⚠ `has_unmapped` 这一格**两侧仍不一致**（C 会调桩函数），已登记 F095；
+        # 本判据只钉住已对齐的那一格，不假装全对齐。
+        for name, want in (("ok_fn", True), ("no_ret", True)):
+            called = ("m2c_%s(" % name) in main_c
+            assert called == want, ("%s：VM 判 %r，C 侧 %r"
+                                    % (name, want, called))
+    finally:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -590,6 +640,7 @@ CASES = (
     ("C35", "R1325 热度属性两向都成立", case_hot_attribute_two_way),
     ("C36", "R1326 热函数真的进 .text.hot 段", case_hot_reaches_text_section),
     ("C37", "F093 两参函数可被解释器驱动", case_two_arg_drivable),
+    ("C38", "R1328 两侧的「可驱动」必须一致", case_drivable_two_sided),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -632,6 +683,7 @@ BEFORE = {
     "C35": "热度只写进注释、不影响代码生成（低热度也会被当热点）",
     "C36": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
     "C37": "OP-SUB 收到裸标量 w 就失败 ⇒ 两参函数全部记为不可驱动（6036 里少算 634 个）",
+    "C38": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
 }
 
 

@@ -1033,6 +1033,28 @@
       "status": "fixed",
       "commit": "27c9ea6b",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F095",
+      "title": "两侧各写一份「可驱动」判断，口径必然分叉",
+      "symptom": "VM 判「返回形状未声明 ⇒ 不可驱动」，C 的 main.c 照跑不误；压测把 8253 个函数记成跳过，而它们其实一直被 C 跑着",
+      "root_cause": "同一语义在两处各写一遍（Python 的 drivable 与 main.rs 的生成逻辑），没有一条判据比较两者",
+      "rule": "同一语义只许一处派生；做不到时，必须有一条判据逐函数比较两侧（C38），不一致就红",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "033fc865",
+      "since": "2026-11-29"
+    },
+    {
+      "id": "F096",
+      "title": "C 侧会调用已经判死（unmapped）的函数",
+      "symptom": "给 main.c 喂一个带 unmapped 的函数，它照样生成调用；函数体是 return MLC_UNIMPLEMENTED 的桩",
+      "root_cause": "main.c 的生成按「有哪些函数」而不是「哪些能跑」来写调用",
+      "rule": "桩函数不该进调用表：调用表要与「可驱动」同一判定，否则白跑一趟还可能把桩的返回值当结果",
+      "witness": "rust/m2c/src/main.rs",
+      "status": "open",
+      "commit": "",
+      "since": "2026-11-29"
     }
   ]
 }

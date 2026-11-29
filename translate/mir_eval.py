@@ -647,9 +647,10 @@ def drivable(func):
     for name, shape in func.rets:
         if shape:
             continue
-        if ret_is_dynamic(func, name):
-            continue
-        return False
+        # **C 侧的 main.c 是允许"返回形状未声明"的**（它按运行期数组走），
+        # 这里若继续拒绝，就会出现"一边判可跑、一边跳过"的假不一致（C38 当场抓到）。
+        # 所以两侧统一为：未声明形状**不**是拒绝理由；真正该拒绝的是 unmapped。
+        continue
     return True
 
 

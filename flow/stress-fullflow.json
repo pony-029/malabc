@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-29 22:16:22",
+ "ts": "2026-11-29 22:54:26",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 4.29,
+   "ms": 3.79,
    "ok": true
   },
   {
@@ -19,7 +19,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.06,
+   "ms": 0.03,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.25,
+   "ms": 2.11,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2479.35,
+   "ms": 2454.68,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1281.94,
+   "ms": 1258.66,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 16.11,
+   "ms": 15.53,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 1.88,
+   "ms": 2.0,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -123,7 +123,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.1,
    "ok": true
   },
   {
@@ -131,7 +131,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.2,
    "ok": true
   },
   {
@@ -139,7 +139,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.14,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -163,7 +163,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.1,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.23,
+   "ms": 0.2,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -195,7 +195,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.18,
    "ok": true
   },
   {
@@ -203,7 +203,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.14,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.14,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -235,7 +235,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 657.68,
+   "ms": 655.21,
    "ok": true
   },
   {
@@ -284,8 +284,8 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.04,
-   "gcc_s": 0.72,
+   "m2c_s": 0.03,
+   "gcc_s": 0.7,
    "lines": [
     "col2sum: 12"
    ],
@@ -314,7 +314,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.73,
+   "gcc_s": 0.7,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -332,7 +332,7 @@
    "ops": 2,
    "unmapped": 0,
    "passthru": 0,
-   "front_s": 0.0,
+   "front_s": 0.001,
    "hir": "raw # src:7\nraw for:i:1:6\n__t1 = idx.get(x, i)@L8\nraw if:__t1:lt:0\nraw # src:9\nraw const:m2c_k2:0\ny = mem.setidx(m2c_k2, i)\nraw # src:10\nraw end\nraw # src:11\nraw end\nraw end",
    "hir_mapped": true,
    "src": "function y = relu(x)\n\n% @m2c shape x 6\n% @m2c shape y 6\n% 单边整流：负数归零。\ny = x;\nfor i = 1:6\n  if x(i) < 0\n    y(i) = 0;\n  end\nend\nend\n",
@@ -342,8 +342,8 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.03,
-   "gcc_s": 0.72,
+   "m2c_s": 0.02,
+   "gcc_s": 0.7,
    "lines": [
     "while_acc: 10"
    ],
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 132.2,
-  "rate": 7566.0,
+  "front_s": 131.3,
+  "rate": 7613.0,
   "counts": {
    "full": 969232,
    "partial": 0,
@@ -978,10 +978,10 @@
    "strlit": 15384
   },
   "stage_s": {
-   "lower_s": 76.5,
-   "hir_s": 39.6,
+   "lower_s": 76.8,
+   "hir_s": 38.5,
    "emit_s": 0.0,
-   "total_s": 116.1
+   "total_s": 115.3
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -999,203 +999,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 37.7,
-    "t": 3.4
+    "rss_mb": 37.3,
+    "t": 3.3
    },
    {
     "i": 50000,
-    "rss_mb": 37.7,
-    "t": 6.8
+    "rss_mb": 37.3,
+    "t": 6.6
    },
    {
     "i": 75000,
-    "rss_mb": 37.7,
-    "t": 10.1
+    "rss_mb": 37.3,
+    "t": 9.9
    },
    {
     "i": 100000,
-    "rss_mb": 37.7,
-    "t": 13.4
+    "rss_mb": 37.3,
+    "t": 13.2
    },
    {
     "i": 125000,
-    "rss_mb": 37.7,
-    "t": 16.7
+    "rss_mb": 37.3,
+    "t": 16.4
    },
    {
     "i": 150000,
-    "rss_mb": 37.8,
-    "t": 20.0
+    "rss_mb": 37.3,
+    "t": 19.7
    },
    {
     "i": 175000,
-    "rss_mb": 37.8,
-    "t": 23.3
+    "rss_mb": 37.3,
+    "t": 23.0
    },
    {
     "i": 200000,
-    "rss_mb": 37.8,
-    "t": 26.6
+    "rss_mb": 37.3,
+    "t": 26.3
    },
    {
     "i": 225000,
-    "rss_mb": 37.8,
-    "t": 29.9
+    "rss_mb": 37.3,
+    "t": 29.6
    },
    {
     "i": 250000,
-    "rss_mb": 37.8,
-    "t": 33.2
+    "rss_mb": 37.4,
+    "t": 32.8
    },
    {
     "i": 275000,
-    "rss_mb": 37.8,
-    "t": 36.5
+    "rss_mb": 37.4,
+    "t": 36.1
    },
    {
     "i": 300000,
-    "rss_mb": 37.8,
-    "t": 39.8
+    "rss_mb": 37.4,
+    "t": 39.5
    },
    {
     "i": 325000,
-    "rss_mb": 37.8,
-    "t": 43.2
+    "rss_mb": 37.4,
+    "t": 42.8
    },
    {
     "i": 350000,
-    "rss_mb": 37.8,
-    "t": 46.5
+    "rss_mb": 37.4,
+    "t": 46.1
    },
    {
     "i": 375000,
-    "rss_mb": 37.8,
-    "t": 49.7
+    "rss_mb": 37.4,
+    "t": 49.4
    },
    {
     "i": 400000,
-    "rss_mb": 37.8,
-    "t": 53.0
+    "rss_mb": 37.4,
+    "t": 52.7
    },
    {
     "i": 425000,
-    "rss_mb": 37.8,
-    "t": 56.3
+    "rss_mb": 37.4,
+    "t": 56.0
    },
    {
     "i": 450000,
-    "rss_mb": 37.8,
-    "t": 59.6
+    "rss_mb": 37.4,
+    "t": 59.2
    },
    {
     "i": 475000,
-    "rss_mb": 37.8,
-    "t": 62.8
+    "rss_mb": 37.4,
+    "t": 62.5
    },
    {
     "i": 500000,
-    "rss_mb": 37.8,
-    "t": 66.1
+    "rss_mb": 37.4,
+    "t": 65.8
    },
    {
     "i": 525000,
-    "rss_mb": 37.8,
-    "t": 69.4
+    "rss_mb": 37.4,
+    "t": 69.1
    },
    {
     "i": 550000,
-    "rss_mb": 37.8,
-    "t": 72.7
+    "rss_mb": 37.4,
+    "t": 72.3
    },
    {
     "i": 575000,
-    "rss_mb": 37.8,
-    "t": 76.0
+    "rss_mb": 37.4,
+    "t": 75.6
    },
    {
     "i": 600000,
-    "rss_mb": 37.8,
-    "t": 79.3
+    "rss_mb": 37.4,
+    "t": 78.9
    },
    {
     "i": 625000,
-    "rss_mb": 37.8,
-    "t": 82.6
+    "rss_mb": 37.4,
+    "t": 82.1
    },
    {
     "i": 650000,
-    "rss_mb": 37.8,
-    "t": 85.9
+    "rss_mb": 37.4,
+    "t": 85.4
    },
    {
     "i": 675000,
-    "rss_mb": 37.8,
-    "t": 89.2
+    "rss_mb": 37.4,
+    "t": 88.7
    },
    {
     "i": 700000,
-    "rss_mb": 37.8,
-    "t": 92.5
+    "rss_mb": 37.4,
+    "t": 92.0
    },
    {
     "i": 725000,
-    "rss_mb": 37.8,
-    "t": 95.9
+    "rss_mb": 37.4,
+    "t": 95.3
    },
    {
     "i": 750000,
-    "rss_mb": 37.8,
-    "t": 99.2
+    "rss_mb": 37.4,
+    "t": 98.5
    },
    {
     "i": 775000,
-    "rss_mb": 37.8,
-    "t": 102.6
+    "rss_mb": 37.4,
+    "t": 101.8
    },
    {
     "i": 800000,
-    "rss_mb": 37.8,
-    "t": 105.9
+    "rss_mb": 37.4,
+    "t": 105.1
    },
    {
     "i": 825000,
-    "rss_mb": 37.8,
-    "t": 109.1
+    "rss_mb": 37.4,
+    "t": 108.4
    },
    {
     "i": 850000,
-    "rss_mb": 37.8,
-    "t": 112.4
+    "rss_mb": 37.4,
+    "t": 111.7
    },
    {
     "i": 875000,
-    "rss_mb": 37.8,
-    "t": 115.7
+    "rss_mb": 37.4,
+    "t": 114.9
    },
    {
     "i": 900000,
-    "rss_mb": 37.8,
-    "t": 119.0
+    "rss_mb": 37.4,
+    "t": 118.2
    },
    {
     "i": 925000,
-    "rss_mb": 37.8,
-    "t": 122.3
+    "rss_mb": 37.4,
+    "t": 121.5
    },
    {
     "i": 950000,
-    "rss_mb": 37.8,
-    "t": 125.6
+    "rss_mb": 37.4,
+    "t": 124.8
    },
    {
     "i": 975000,
-    "rss_mb": 37.8,
-    "t": 128.9
+    "rss_mb": 37.4,
+    "t": 128.1
    },
    {
     "i": 1000000,
-    "rss_mb": 37.8,
-    "t": 132.2
+    "rss_mb": 37.4,
+    "t": 131.3
    }
   ],
   "c": {
@@ -1204,14 +1204,15 @@
    "compiled": 50,
    "ran": 50,
    "functions": 20000,
-   "numeric_checked": 6670,
-   "numeric_ok": 6670,
-   "numeric_skipped": 8253,
+   "numeric_checked": 14289,
+   "numeric_ok": 14289,
+   "numeric_skipped": 1904,
    "skip_reasons": {
-    "vm_no_ret_shape": 8253
+    "vm_two_arg": 635,
+    "vm_no_ret_shape": 1269
    },
    "mismatch_samples": [],
-   "gcc_s": 154.9,
+   "gcc_s": 164.9,
    "m2c_s": 1.6
   },
   "c_samples": [
@@ -1223,9 +1224,9 @@
      "f2: 2 4 6 8",
      "f3: 8 16 24 32",
      "f4: 2 4 6 8",
-     "x: assumed shape [4]",
-     "k: assumed shape [4]",
-     "f5: 10"
+     "f5: 10",
+     "f6: 2.5",
+     "f7: 4"
     ]
    },
    {
