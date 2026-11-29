@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-29 22:54:26",
+ "ts": "2026-11-29 23:50:26",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.79,
+   "ms": 3.67,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.11,
+   "ms": 2.14,
    "ok": true
   },
   {
@@ -59,7 +59,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.25,
    "ok": true
   },
   {
@@ -75,7 +75,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.44,
+   "ms": 0.37,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2454.68,
+   "ms": 2442.27,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1258.66,
+   "ms": 1269.76,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 15.53,
+   "ms": 15.42,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 2.0,
+   "ms": 1.91,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -123,7 +123,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.1,
+   "ms": 0.09,
    "ok": true
   },
   {
@@ -131,7 +131,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.2,
+   "ms": 0.18,
    "ok": true
   },
   {
@@ -155,7 +155,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.14,
    "ok": true
   },
   {
@@ -163,7 +163,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.1,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.2,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.11,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -243,7 +243,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.08,
+   "ms": 0.09,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 655.21,
+   "ms": 651.77,
    "ok": true
   },
   {
@@ -285,7 +285,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.7,
+   "gcc_s": 0.69,
    "lines": [
     "col2sum: 12"
    ],
@@ -313,7 +313,7 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.03,
+   "m2c_s": 0.02,
    "gcc_s": 0.7,
    "lines": [
     "relu: 1 2 3 4 5 6"
@@ -342,7 +342,7 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.02,
+   "m2c_s": 0.03,
    "gcc_s": 0.7,
    "lines": [
     "while_acc: 10"
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 131.3,
-  "rate": 7613.0,
+  "front_s": 134.3,
+  "rate": 7446.0,
   "counts": {
    "full": 969232,
    "partial": 0,
@@ -978,10 +978,10 @@
    "strlit": 15384
   },
   "stage_s": {
-   "lower_s": 76.8,
-   "hir_s": 38.5,
+   "lower_s": 78.9,
+   "hir_s": 39.2,
    "emit_s": 0.0,
-   "total_s": 115.3
+   "total_s": 118.0
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -999,203 +999,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 37.3,
+    "rss_mb": 37.5,
     "t": 3.3
    },
    {
     "i": 50000,
-    "rss_mb": 37.3,
+    "rss_mb": 37.5,
     "t": 6.6
    },
    {
     "i": 75000,
-    "rss_mb": 37.3,
-    "t": 9.9
+    "rss_mb": 37.5,
+    "t": 9.8
    },
    {
     "i": 100000,
-    "rss_mb": 37.3,
-    "t": 13.2
+    "rss_mb": 37.5,
+    "t": 13.1
    },
    {
     "i": 125000,
-    "rss_mb": 37.3,
+    "rss_mb": 37.5,
     "t": 16.4
    },
    {
     "i": 150000,
-    "rss_mb": 37.3,
-    "t": 19.7
+    "rss_mb": 37.5,
+    "t": 19.8
    },
    {
     "i": 175000,
-    "rss_mb": 37.3,
-    "t": 23.0
+    "rss_mb": 37.5,
+    "t": 23.2
    },
    {
     "i": 200000,
-    "rss_mb": 37.3,
-    "t": 26.3
+    "rss_mb": 37.5,
+    "t": 26.7
    },
    {
     "i": 225000,
-    "rss_mb": 37.3,
-    "t": 29.6
+    "rss_mb": 37.5,
+    "t": 30.3
    },
    {
     "i": 250000,
-    "rss_mb": 37.4,
-    "t": 32.8
+    "rss_mb": 37.5,
+    "t": 33.8
    },
    {
     "i": 275000,
-    "rss_mb": 37.4,
-    "t": 36.1
+    "rss_mb": 37.5,
+    "t": 37.2
    },
    {
     "i": 300000,
-    "rss_mb": 37.4,
-    "t": 39.5
+    "rss_mb": 37.5,
+    "t": 40.8
    },
    {
     "i": 325000,
-    "rss_mb": 37.4,
-    "t": 42.8
+    "rss_mb": 37.5,
+    "t": 44.1
    },
    {
     "i": 350000,
-    "rss_mb": 37.4,
-    "t": 46.1
+    "rss_mb": 37.5,
+    "t": 47.5
    },
    {
     "i": 375000,
-    "rss_mb": 37.4,
-    "t": 49.4
+    "rss_mb": 37.5,
+    "t": 50.9
    },
    {
     "i": 400000,
-    "rss_mb": 37.4,
-    "t": 52.7
+    "rss_mb": 37.5,
+    "t": 54.1
    },
    {
     "i": 425000,
-    "rss_mb": 37.4,
-    "t": 56.0
+    "rss_mb": 37.5,
+    "t": 57.4
    },
    {
     "i": 450000,
-    "rss_mb": 37.4,
-    "t": 59.2
+    "rss_mb": 37.5,
+    "t": 60.7
    },
    {
     "i": 475000,
-    "rss_mb": 37.4,
-    "t": 62.5
+    "rss_mb": 37.5,
+    "t": 63.9
    },
    {
     "i": 500000,
-    "rss_mb": 37.4,
-    "t": 65.8
+    "rss_mb": 37.5,
+    "t": 67.2
    },
    {
     "i": 525000,
-    "rss_mb": 37.4,
-    "t": 69.1
+    "rss_mb": 37.5,
+    "t": 70.5
    },
    {
     "i": 550000,
-    "rss_mb": 37.4,
-    "t": 72.3
+    "rss_mb": 37.5,
+    "t": 73.8
    },
    {
     "i": 575000,
-    "rss_mb": 37.4,
-    "t": 75.6
+    "rss_mb": 37.5,
+    "t": 77.0
    },
    {
     "i": 600000,
-    "rss_mb": 37.4,
-    "t": 78.9
+    "rss_mb": 37.5,
+    "t": 80.4
    },
    {
     "i": 625000,
-    "rss_mb": 37.4,
-    "t": 82.1
+    "rss_mb": 37.5,
+    "t": 84.0
    },
    {
     "i": 650000,
-    "rss_mb": 37.4,
-    "t": 85.4
+    "rss_mb": 37.5,
+    "t": 87.4
    },
    {
     "i": 675000,
-    "rss_mb": 37.4,
-    "t": 88.7
+    "rss_mb": 37.5,
+    "t": 90.8
    },
    {
     "i": 700000,
-    "rss_mb": 37.4,
-    "t": 92.0
+    "rss_mb": 37.5,
+    "t": 94.4
    },
    {
     "i": 725000,
-    "rss_mb": 37.4,
-    "t": 95.3
+    "rss_mb": 37.5,
+    "t": 97.8
    },
    {
     "i": 750000,
-    "rss_mb": 37.4,
-    "t": 98.5
+    "rss_mb": 37.5,
+    "t": 101.2
    },
    {
     "i": 775000,
-    "rss_mb": 37.4,
-    "t": 101.8
+    "rss_mb": 37.5,
+    "t": 104.7
    },
    {
     "i": 800000,
-    "rss_mb": 37.4,
-    "t": 105.1
+    "rss_mb": 37.5,
+    "t": 108.0
    },
    {
     "i": 825000,
-    "rss_mb": 37.4,
-    "t": 108.4
+    "rss_mb": 37.5,
+    "t": 111.3
    },
    {
     "i": 850000,
-    "rss_mb": 37.4,
-    "t": 111.7
+    "rss_mb": 37.5,
+    "t": 114.6
    },
    {
     "i": 875000,
-    "rss_mb": 37.4,
-    "t": 114.9
+    "rss_mb": 37.5,
+    "t": 117.9
    },
    {
     "i": 900000,
-    "rss_mb": 37.4,
-    "t": 118.2
+    "rss_mb": 37.5,
+    "t": 121.2
    },
    {
     "i": 925000,
-    "rss_mb": 37.4,
-    "t": 121.5
+    "rss_mb": 37.5,
+    "t": 124.5
    },
    {
     "i": 950000,
-    "rss_mb": 37.4,
-    "t": 124.8
+    "rss_mb": 37.5,
+    "t": 127.7
    },
    {
     "i": 975000,
-    "rss_mb": 37.4,
-    "t": 128.1
+    "rss_mb": 37.5,
+    "t": 131.0
    },
    {
     "i": 1000000,
-    "rss_mb": 37.4,
-    "t": 131.3
+    "rss_mb": 37.5,
+    "t": 134.3
    }
   ],
   "c": {
@@ -1204,15 +1204,15 @@
    "compiled": 50,
    "ran": 50,
    "functions": 20000,
-   "numeric_checked": 14289,
-   "numeric_ok": 14289,
+   "numeric_checked": 14924,
+   "numeric_ok": 14924,
    "numeric_skipped": 1904,
    "skip_reasons": {
     "vm_two_arg": 635,
     "vm_no_ret_shape": 1269
    },
    "mismatch_samples": [],
-   "gcc_s": 164.9,
+   "gcc_s": 167.5,
    "m2c_s": 1.6
   },
   "c_samples": [
