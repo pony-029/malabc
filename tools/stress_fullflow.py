@@ -64,6 +64,8 @@ ELEMENTWISE = frozenset((
     "vec_div", "math_abs", "math_sqrt", "math_sin", "math_cos", "math_exp",
     "math_log", "math_log2", "math_log10", "math_ceil", "math_floor",
     "math_round", "math_tan",
+    # 逐元素取模（R1330）：`mod(a,b)` 对两个 4 元向量逐元素算 ⇒ 形状同入参
+    "math_mod", "math_mod_var",
 ))
 
 

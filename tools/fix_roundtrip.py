@@ -602,6 +602,29 @@ def case_drivable_two_sided():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def case_sources_manifest_consistent():
+    """R1330：`sources.txt` 里列的每个编译单位都必须存在且非空。
+
+    清单是 m2c 生成的构建描述（demo 现在按它编译）。它一旦与盘上的文件对不上，
+    编译会以"找不到源文件"这种**晚得多**的方式失败 —— 这里当场红。
+    """
+    import demo_chain as D
+
+    base = os.path.join(ROOT, "flow", "demo")
+    rec = D.build("relu", outdir=os.path.join(base, "relu"))
+    assert rec.get("compiled"), "relu 没编译成功"
+    proj = os.path.join(base, "relu", "proj")
+    man = os.path.join(proj, "src", "sources.txt")
+    assert os.path.isfile(man), "缺 src/sources.txt（构建清单）"
+    units = D._compile_units(proj) or {}
+    assert units.get("lib"), "清单里没有 [lib] 段"
+    for sec, items in units.items():
+        for u in items:
+            p = os.path.join(proj, u)
+            assert os.path.isfile(p), "清单列了不存在的文件：%s（%s 段）" % (u, sec)
+            assert os.path.getsize(p) > 0, "清单里的文件是空的：%s" % u
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -641,6 +664,7 @@ CASES = (
     ("C36", "R1326 热函数真的进 .text.hot 段", case_hot_reaches_text_section),
     ("C37", "F093 两参函数可被解释器驱动", case_two_arg_drivable),
     ("C38", "R1328 两侧的「可驱动」必须一致", case_drivable_two_sided),
+    ("C39", "R1330 构建清单与盘上文件一致", case_sources_manifest_consistent),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -684,6 +708,7 @@ BEFORE = {
     "C36": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
     "C37": "OP-SUB 收到裸标量 w 就失败 ⇒ 两参函数全部记为不可驱动（6036 里少算 634 个）",
     "C38": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
+    "C39": "构建清单手抄 ⇒ m2c 改布局后静默编错（清单与盘上文件对不上）",
 }
 
 

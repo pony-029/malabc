@@ -640,6 +640,9 @@ def plan_decisions_problems(text, ages=None):
 STRESS_SMOKE_N = 50000
 STRESS_SMOKE_MIN_FULL = 0.90
 STRESS_SMOKE_MIN_HIR = 0.90
+#: 对拍覆盖率下限（棘轮）。实测 50k：88.3% —— 取 85% 留一点余量，
+#: 但**跌下去就是红**：覆盖率是"转换后可运行"唯一直接的读数。
+STRESS_SMOKE_MIN_COV = 0.85
 
 
 # ── [R1313] 上下文快照必须新鲜（新会话的入口）────────────────────────────
@@ -736,6 +739,16 @@ def stress_smoke_problem(root):
                                 100 * STRESS_SMOKE_MIN_HIR))
             if hir.get("mismatch", 0):
                 probs.append("HIR 失真 %d 次（要求 0）" % hir["mismatch"])
+            # **对拍覆盖率棘轮**（R1330）：checked/(checked+skipped) 是不许跌的读数。
+            # 它才是"转换后可运行"的真指标 —— HIR 一致只说明"结构对"。
+            _c = big.get("c") or {}
+            _ck = int(_c.get("numeric_checked") or 0)
+            _sk = int(_c.get("numeric_skipped") or 0)
+            if _ck + _sk:
+                _cov = float(_ck) / float(_ck + _sk)
+                if _cov < STRESS_SMOKE_MIN_COV:
+                    probs.append("对拍覆盖率 %.1f%% < %.0f%%（棘轮：只许升）"
+                                 % (100 * _cov, 100 * STRESS_SMOKE_MIN_COV))
         # **按形状**：每个形状要么有 full，要么整批都是 unmapped（= 按设计不支持）。
         # 这条防的是「某形状静默变成 0」——只看总比例时它会被别的形状盖住。
         _zero = [k for k, v in (big.get("shapes") or {}).items()

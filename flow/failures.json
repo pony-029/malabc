@@ -1066,6 +1066,17 @@
       "status": "fixed",
       "commit": "78da6152",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F098",
+      "title": "VM 少实现算子，却被归因成「不可驱动」",
+      "symptom": "OP-MOD 在参考解释器里根本没有实现（apply_op 返回 None），于是 mod 系列函数全部记为跳过；而报告上写的是'双参/无形状'",
+      "root_cause": "跳过的分类只看 MIR 的字面特征（有没有 unmapped、ret 有无形状），没看'解释器到底实现了哪些算子'",
+      "rule": "跳过原因要能指到**缺的那一件东西**（缺算子 / 缺形状 / 缺夹具）；分类错了，行动项就会一直指向错误的方向",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "cb9942bc",
+      "since": "2026-11-29"
     }
   ]
 }

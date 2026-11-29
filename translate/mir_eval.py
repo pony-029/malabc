@@ -16,6 +16,8 @@ MIR 参考解释器（Python）—— 用于"两边一致"的对拍。
 诚实边界：只覆盖 MIR 里已有的算子；遇到 `unmapped:` 就**整函数返回 None**
 （= 无法对拍），不猜。
 """
+import math
+
 
 # --- 数组：扁平 + 形状（行主序，与 mlc_array 一致） ----------------------
 
@@ -158,11 +160,14 @@ def apply_op(oid, args):
 
 
 def _apply_op(oid, args):
-    if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV"):
+    if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-MOD"):
+        # `OP-MOD` 补上（R1330）：MATLAB 的 `mod(a,b) = a - floor(a/b)*b`
+        # —— 与 C 的 **`fmod` 不是一回事**（负数时结果不同），必须按 floor 写。
         fn = {"OP-ADD": lambda x, y: x + y,
               "OP-SUB": lambda x, y: x - y,
               "OP-MUL": lambda x, y: x * y,
-              "OP-DIV": lambda x, y: (x / y) if y else float("inf")}[oid]
+              "OP-DIV": lambda x, y: (x / y) if y else float("inf"),
+              "OP-MOD": lambda x, y: x - math.floor(x / y) * y if y else x}[oid]
         return _binop(args[0], args[1], fn)
     if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN"):
         return _reduce(args[0], oid)
