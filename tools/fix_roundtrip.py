@@ -532,7 +532,8 @@ def case_hot_reaches_text_section():
 
 
 #: **慢档**：要编译/运行/建工程（每条 1–5 秒）。其余是纯 Python 判据（毫秒级）。
-SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34", "C36"))
+SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34",
+                        "C36", "C40"))
 
 #: 由 `--fast` 置位（模块级开关，避免给每个用例改签名）。
 FAST_ONLY = [False]
@@ -625,6 +626,20 @@ def case_sources_manifest_consistent():
             assert os.path.getsize(p) > 0, "清单里的文件是空的：%s" % u
 
 
+def case_cmake_build_works():
+    """R1331：用工程自带的 `CMakeLists.txt` 也能构建出可运行的二进制。
+
+    手拼 gcc 与真实构建是两条路：一条错不代表另一条对。这里走 cmake。
+    """
+    import demo_chain as D
+
+    m = D.cmake_build("relu")
+    if m.get("skipped"):
+        raise AssertionError("环境缺依赖：%s" % m["skipped"])
+    assert m.get("built"), (m.get("log") or "")[:300]
+    assert m.get("ran"), "cmake 构建出的 demo.exe 跑不起来"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -665,6 +680,7 @@ CASES = (
     ("C37", "F093 两参函数可被解释器驱动", case_two_arg_drivable),
     ("C38", "R1328 两侧的「可驱动」必须一致", case_drivable_two_sided),
     ("C39", "R1330 构建清单与盘上文件一致", case_sources_manifest_consistent),
+    ("C40", "R1331 CMake 构建也能跑", case_cmake_build_works),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -709,6 +725,7 @@ BEFORE = {
     "C37": "OP-SUB 收到裸标量 w 就失败 ⇒ 两参函数全部记为不可驱动（6036 里少算 634 个）",
     "C38": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
     "C39": "构建清单手抄 ⇒ m2c 改布局后静默编错（清单与盘上文件对不上）",
+    "C40": "只验手拼 gcc，从未验过工程自带的 CMake 构建",
 }
 
 

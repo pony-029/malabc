@@ -34,6 +34,7 @@ STEPS = (
     ("demo_chain.py", "演示页（relu）", ("--sample", "relu")),
     ("context_digest.py", "上下文快照 → flow/CONTEXT.md", ()),
     ("dashboard.py", "控制台 → flow/dashboard.html", ()),
+    ("vm_gap.py", "参考解释器算子覆盖（缺哪几个）", ()),
     ("web_parity.py", "两页六个数比对", ()),
 )
 

@@ -547,6 +547,46 @@ int main(void) {
     return {"built": True, "ran": r2.returncode == 0, "out": out, "exe": exe}
 
 
+def cmake_build(sample="relu", outdir=None):
+    """用**工程自带**的 `CMakeLists.txt` 构建（R1331）。
+
+    手拼 gcc 的命令行（`demo_chain` 默认做法）迟早与 m2c 生成的构建描述分叉。
+    这里走真实构建：`cmake -S proj -B <tmp> -G Ninja -DCMAKE_C_COMPILER=gcc`。
+    需要 cmake + ninja；缺了就如实返回"跳过"，不假装成功。
+    """
+    import shutil
+    import subprocess
+
+    rec = build(sample, outdir=outdir)
+    proj = os.path.join(outdir or os.path.join(ROOT, "flow", "demo"), "proj")
+    cmk = os.path.join(ROOT, "flow", "demo", "_cmake")
+    shutil.rmtree(cmk, ignore_errors=True)
+    if not shutil.which("cmake"):
+        return {"skipped": "没有 cmake"}
+    r1 = subprocess.run(["cmake", "-S", proj, "-B", cmk, "-G", "Ninja",
+                         "-DCMAKE_C_COMPILER=gcc",
+                         "-DMLC_RUNTIME=" + os.path.join(ROOT, "c_runtime")],
+                        cwd=ROOT, stdin=subprocess.DEVNULL,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        timeout=600)
+    if r1.returncode != 0:
+        return {"built": False, "log": (r1.stdout or b"").decode("utf-8", "replace")[-500:]}
+    r2 = subprocess.run(["cmake", "--build", cmk], cwd=ROOT,
+                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT, timeout=900)
+    if r2.returncode != 0:
+        return {"built": False, "log": (r2.stdout or b"").decode("utf-8", "replace")[-500:]}
+    exe = os.path.join(cmk, "demo.exe")
+    ran = False
+    if os.path.isfile(exe):
+        r3 = subprocess.run([exe], cwd=ROOT, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            timeout=120)
+        ran = r3.returncode == 0
+        rec["cmake_out"] = (r3.stdout or b"").decode("utf-8", "replace")
+    return {"built": True, "exe": exe, "ran": ran, "rec": rec}
+
+
 def _esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;"))

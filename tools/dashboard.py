@@ -391,6 +391,12 @@ def write(d, out):
     except (TypeError, ValueError) as _exc:
         A.append('<p class="sub">对拍覆盖率读数不可用（%s）</p>'
                  % type(_exc).__name__)
+    vg = _j("vm_gap.json", {}) or {}
+    if vg:
+        _miss = vg.get("missing") or []
+        A.append('<p class="sub">参考解释器算子覆盖：<b>%d / %d</b>%s</p>'
+                 % (vg.get("total", 0) - len(_miss), vg.get("total", 0),
+                    "" if not _miss else "（缺 %s）" % "、".join(_miss[:4])))
     va = _j("verify_all.json", {}) or {}
     if va:
         A.append('<p class="sub">多样例验证（verify_all）：<b>%s</b> ｜ %s 个样例 ｜ %s</p>'

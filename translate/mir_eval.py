@@ -130,6 +130,12 @@ def _reduce(a, oid):
         f = lambda xs: sum(xs) / len(xs)    # noqa: E731
     elif oid == "OP-MAX":
         f = max
+    elif oid == "OP-PROD":
+        def f(xs):
+            acc = 1.0
+            for v in xs:
+                acc *= v
+            return acc
     else:
         f = min
     if len(a.shape) == 1:
@@ -169,8 +175,17 @@ def _apply_op(oid, args):
               "OP-DIV": lambda x, y: (x / y) if y else float("inf"),
               "OP-MOD": lambda x, y: x - math.floor(x / y) * y if y else x}[oid]
         return _binop(args[0], args[1], fn)
-    if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN"):
+    if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-PROD"):
         return _reduce(args[0], oid)
+    if oid == "OP-IDX2":
+        a = args[0]
+        i, j = _i(args[1]), _i(args[2])
+        if len(a.shape) != 2:
+            return None
+        rows, cols = a.shape
+        if i < 1 or i > rows or j < 1 or j > cols:
+            return None
+        return Arr([a.data[(j - 1) * rows + (i - 1)]], [1])
     if oid == "OP-INDEX":
         a, i = args[0], _i(args[1])
         if i < 1 or i > len(a.data):
@@ -220,7 +235,9 @@ def _apply_op(oid, args):
         return Arr([1.0 if same else 0.0], [1])
     if oid == "OP-ISEQUALK":
         a = args[0]
-        k = float(args[1])
+        # 实参在本解释器里一律是 Arr（装箱约定），这里取它的第 0 个元素。
+        _b = args[1]
+        k = float(_b.data[0]) if isinstance(_b, Arr) else float(_b)
         ok = (len(a.data) == 1 and a.data[0] == k)
         return Arr([1.0 if ok else 0.0], [1])
     if oid == "OP-FIND3":
@@ -243,6 +260,15 @@ def _apply_op(oid, args):
              4: lambda x, y: x == y, 5: lambda x, y: x != y}[cmp]
         idx = [float(i + 1) for i in range(len(a.data)) if f(a.data[i], b.data[i])]
         return Arr(idx, [len(idx)])
+    if oid in ("OP-ISINF", "OP-ISNAN"):
+        # 逐元素谓词（R1331）：结果形状与入参相同，元素是 0/1
+        d = args[0].data
+        if oid == "OP-ISINF":
+            out = [1.0 if (v == float("inf") or v == float("-inf")) else 0.0
+                   for v in d]
+        else:
+            out = [1.0 if v != v else 0.0 for v in d]
+        return Arr(out, list(args[0].shape))
     if oid in ("OP-ANY", "OP-ALL", "OP-NNZ", "OP-ISREAL", "OP-ISNUMERIC"):
         d = list(args[0].data)
         if oid == "OP-ISREAL" or oid == "OP-ISNUMERIC":

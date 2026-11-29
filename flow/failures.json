@@ -1077,6 +1077,17 @@
       "status": "fixed",
       "commit": "cb9942bc",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F099",
+      "title": "跳过归因只看 MIR 字面，没看解释器实现了什么",
+      "symptom": "报告把 1904 个跳过标成「双参/无形状」，实际 OP-MOD/OP-PROD/OP-ISINF/OP-IDX2 等 6 个算子在解释器里压根没实现，函数一跑就返回 None",
+      "root_cause": "分类只读 MIR 的文本特征（unmapped/ret 形状），从不问「解释器这算子会不会算」；而缺算子是最容易补的一类",
+      "rule": "归因要能指到缺的那件东西：缺算子 / 缺形状 / 缺夹具——写一个探针工具对每个算子真调一次，别靠读代码猜",
+      "witness": "tools/vm_gap.py",
+      "status": "fixed",
+      "commit": "a39e1cd8",
+      "since": "2026-11-30"
     }
   ]
 }

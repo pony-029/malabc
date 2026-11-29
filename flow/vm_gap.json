@@ -1,0 +1,293 @@
+{
+ "total": 56,
+ "missing": [
+  "OP-COLRANGE",
+  "OP-FILLA",
+  "OP-FIND2",
+  "OP-FIND3",
+  "OP-SETDIFF",
+  "OP-VCAT"
+ ],
+ "rows": [
+  {
+   "op": "OP-ABS",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ADD",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ALL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ANY",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-CEIL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-COL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-COLRANGE",
+   "ok": false,
+   "note": "全部探针返回 None"
+  },
+  {
+   "op": "OP-COPY",
+   "ok": true,
+   "note": "由 set:/mov: 承担（拷贝语义在语句层）"
+  },
+  {
+   "op": "OP-COS",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-DIV",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-EXP",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-FILLA",
+   "ok": false,
+   "note": "全部探针返回 None"
+  },
+  {
+   "op": "OP-FIND",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-FIND2",
+   "ok": false,
+   "note": "全部探针返回 None"
+  },
+  {
+   "op": "OP-FIND3",
+   "ok": false,
+   "note": "全部探针返回 None"
+  },
+  {
+   "op": "OP-FLATTEN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-FLOOR",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-HCAT",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-IDX2",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-INDEX",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISEMPTY",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISEQUAL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISEQUALK",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISINF",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISNAN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISNUMERIC",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ISREAL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-LENGTH",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-LOG",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-LOG10",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-LOG2",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MASK",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MATMUL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MAX",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MEAN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MIN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MOD",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-MUL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-NNZ",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-NUMEL",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-PROD",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-RANGE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ROUND",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-ROW",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SETDIFF",
+   "ok": false,
+   "note": "全部探针返回 None"
+  },
+  {
+   "op": "OP-SETIDX",
+   "ok": true,
+   "note": "在 exec_block 里就地写（需要 env 里的 dst）"
+  },
+  {
+   "op": "OP-SETIDX2",
+   "ok": true,
+   "note": "同上（二维就地写）"
+  },
+  {
+   "op": "OP-SIN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SIZE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SLICE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SQRT",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SUB",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-SUM",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-TAN",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-TRANSPOSE",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "op": "OP-VCAT",
+   "ok": false,
+   "note": "全部探针返回 None"
+  }
+ ]
+}
