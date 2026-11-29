@@ -386,6 +386,10 @@ def write(d, out):
                  % ("{:,}".format(vb.get("n", 0)), vb.get("buckets", 1),
                     "{:,}".format(vb.get("scanned", 0)), vb.get("ms", 0),
                     "OK" if vb.get("ms", 999) < 200 else "超 200ms"))
+        if vb.get("worst_cross") is not None:
+            A.append('<p class="sub">分桶边界（真实语料跨桶余弦）：最大 '
+                     '<b>%.3f</b>，≥0.9 的 %d 对（有全扫回退，不漏命中）</p>'
+                     % (vb["worst_cross"], vb.get("cross_bad", 0)))
     comp = d.get("completion") or {}
     areas = comp.get("areas") or []
     if areas:

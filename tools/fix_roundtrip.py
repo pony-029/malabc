@@ -493,6 +493,51 @@ def case_hot_attribute_two_way():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def case_hot_reaches_text_section():
+    """R1326：`__attribute__((hot))` 必须真的被 gcc 吃进 `.text.hot` 段。
+
+    只验"C 里有这行字"是不够的 —— 属性写错位置、被宏吃掉、gcc 不认，都看不出来。
+    这里把生成的 gen.c 编成 .o，用 objdump 看段表：热函数在 `.text.hot`，冷函数不在。
+    """
+    import shutil
+    import subprocess
+    import tempfile
+
+    import demo_chain as D
+
+    base = os.path.join(ROOT, "flow", "demo")
+    d = tempfile.mkdtemp(prefix="hotsect_")
+    try:
+        got = {}
+        for smp in ("moving_avg", "relu"):
+            D.build(smp, outdir=os.path.join(base, smp))
+            gen = os.path.join(base, smp, "proj", "src", "gen.c")
+            inc = os.path.join(base, smp, "proj", "include")
+            obj = os.path.join(d, smp + ".o")
+            r = subprocess.run(["gcc", "-O2", "-c", gen, "-o", obj,
+                                "-I", inc,
+                                "-I", os.path.join(ROOT, "c_runtime", "include")],
+                               cwd=ROOT, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=300)
+            assert r.returncode == 0, (r.stdout or b"")[:200]
+            od = subprocess.run(["objdump", "-h", obj], cwd=ROOT,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=120)
+            got[smp] = ".text.hot" in (od.stdout or b"").decode("utf-8", "replace")
+        assert got.get("moving_avg"), "热函数没有进 .text.hot（属性没被 gcc 吃掉？）"
+        assert not got.get("relu"), "冷函数也进了 .text.hot（属性加错了）"
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+#: **慢档**：要编译/运行/建工程（每条 1–5 秒）。其余是纯 Python 判据（毫秒级）。
+SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34", "C36"))
+
+#: 由 `--fast` 置位（模块级开关，避免给每个用例改签名）。
+FAST_ONLY = [False]
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -529,6 +574,7 @@ CASES = (
     ("C33", "R1325 跨桶相似样本不许漏命中", case_bucket_never_loses_hit),
     ("C34", "R1325 期望值改错必须 FAIL", case_multi_verify_corrupt_fails),
     ("C35", "R1325 热度属性两向都成立", case_hot_attribute_two_way),
+    ("C36", "R1326 热函数真的进 .text.hot 段", case_hot_reaches_text_section),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -569,12 +615,20 @@ BEFORE = {
     "C33": "分桶直接跳过异桶 ⇒ 跨桶但相似（0.96）的样本漏命中",
     "C34": "多例验证只有「全过」这一侧，从未证明它会红",
     "C35": "热度只写进注释、不影响代码生成（低热度也会被当热点）",
+    "C36": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
 }
 
 
 def run_cases():
     out = []
     for cid, title, fn in CASES:
+        # **快/慢分档**（R1326）：慢档要调 gcc/objdump/建工程，一条几秒；
+        # 日常只跑快档，发版前跑全量。分档表写死在下面，新增用例必须归位。
+        if FAST_ONLY[0] and cid in SLOW_CASES:
+            out.append({"id": cid, "title": title, "ok": True,
+                        "detail": "（慢档，--fast 跳过）", "ms": 0.0,
+                        "before": BEFORE.get(cid, ""), "skipped": True})
+            continue
         t0 = time.perf_counter()
         ok, detail = True, ""
         try:
@@ -611,11 +665,14 @@ def _head():
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--fast", action="store_true",
+                    help="只跑快档（跳过要 gcc/建工程的用例）")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--draft", default="", metavar="ID",
                     help="打印一条复现案例的骨架（不写盘）")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
+    FAST_ONLY[0] = bool(getattr(ns, "fast", False))
     if ns.selftest:
         return _selftest()
     if ns.draft:
@@ -638,13 +695,20 @@ def main(argv=None):
         print("  %-3s %-40s %s%s"
               % (r["id"], r["title"], "OK" if r["ok"] else "FAIL",
                  "" if r["ok"] else "  ← " + r["detail"]))
+    _skipped = [r for r in rows if r.get("skipped")]
+    if ns.record and _skipped:
+        # **记录必须是全量**：`--fast` 跳过的慢档若被记成 ok，台账就会说谎。
+        print("fix_roundtrip: --fast 下不许 --record（跳过 %d 条慢档）"
+              % len(_skipped))
+        return 2
     if ns.record:
         rec = record(rows)
         print("fix_roundtrip: 已记录 %d/%d -> %s"
               % (rec["ok"], rec["total"], os.path.relpath(LEDGER, ROOT)))
-    print("fix_roundtrip: %s（%d/%d）"
+    print("fix_roundtrip: %s（通过 %d / 共 %d%s）"
           % ("OK" if not bad else "有 %d 条失败" % len(bad),
-             len(rows) - len(bad), len(rows)))
+             len(rows) - len(bad), len(rows),
+             "，跳过 %d 条慢档" % len(_skipped) if _skipped else ""))
     return 0 if not bad else 1
 
 

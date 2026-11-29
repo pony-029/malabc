@@ -283,6 +283,15 @@ def write_html(d, out_path):
       % (c.get("numeric_ok", 0), c.get("numeric_checked", 0)))
     A('<tr><td>VM 不可驱动（形状动态/解释器不支持）—— <b>不算通过</b></td>'
       '<td class="n">%d</td></tr>' % c.get("numeric_skipped", 0))
+    # **分桶要出现在页面上**（R1326）：只给总数时看不出"该补解释器还是该补夹具"。
+    _reasons = c.get("skip_reasons") or {}
+    if _reasons:
+        _lab = {"vm_unsupported": "解释器不支持（函数里有 unmapped）",
+                "vm_undrivable": "不可驱动（双参/无形状等）",
+                "vm_no_array": "参考值形态不对"}
+        A('<tr><td>　└ 跳过原因</td><td class="n">%s</td></tr>'
+          % "；".join("%s %s" % (_lab.get(k, k), "{:,}".format(v))
+                      for k, v in sorted(_reasons.items(), key=lambda kv: -kv[1])))
     for _m in (c.get("mismatch_samples") or [])[:3]:
         A('<tr><td>不一致样本 <code>%s</code>：VM %r / C %r</td><td class="n">—</td></tr>'
           % (_esc(_m.get("fn")), _m.get("vm"), _m.get("c")))

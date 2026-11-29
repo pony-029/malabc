@@ -989,6 +989,28 @@
       "status": "fixed",
       "commit": "c323ffe6",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F091",
+      "title": "分类分支少了 continue，跳过被算了两次",
+      "symptom": "给 skipped 加子因后，numeric_skipped 从 1776 变成 3552 —— 分类分支没有 continue，继续走到下面的 data-is-None 分支又记了一次",
+      "root_cause": "在原分支末尾插了 if/elif 块，把原来的 continue 挤掉了；而总数变大看起来像「样本变多」，不像 bug",
+      "rule": "在已有分支里插入分类时，必须复查该分支的**终止语义**（continue/return/break）；总数突变先当 bug 查，别当数据",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "49374ce5",
+      "since": "2026-11-29"
+    },
+    {
+      "id": "F092",
+      "title": "判据不分快慢档，日常就没人跑",
+      "symptom": "36 条复现全跑要 3 分钟，其中 8 条慢档占了绝大部分；于是日常只跑 check_all，复现集慢慢变旧",
+      "root_cause": "没有按成本分档，也没有「记录必须全量」的约束 —— 一档到底时，人只会整体跳过",
+      "rule": "判据要分快慢档（--fast 毫秒级、全量发版前跑）；但**记录/台账必须用全量**，否则跳过会被记成通过",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "49374ce5",
+      "since": "2026-11-29"
     }
   ]
 }

@@ -526,14 +526,28 @@ def run(n, c_max, c_batch, workdir, progress=True):
             # **跳过要分桶**（R1325）：只报一个 skipped 总数，没法判断"值不值得修"。
             # 三桶：解释器不支持（该函数有 unmapped）/ 不可驱动（无形状或无返回）/
             # 参考值形态不对（拿到了但不是数组）。
-            _unmapped = set()
+            _unmapped, _two, _noshape = set(), set(), set()
             for _ln in chunk:
                 _cur = None
+                _nargs = 0
+                _shapeless = False
                 for _l in _ln.split("\n"):
                     if _l.startswith("func:"):
                         _cur = _l[5:].strip()
+                        _nargs, _shapeless = 0, False
+                    elif _l.startswith("arg:") and _cur:
+                        _nargs += 1
+                        _p = _l.split(":")
+                        if len(_p) < 4 or not _p[3]:
+                            _shapeless = True
                     elif _l.startswith("unmapped:") and _cur:
                         _unmapped.add(_cur)
+                    elif _l == "end" and _cur:
+                        if _nargs >= 2:
+                            _two.add(_cur)
+                        if _shapeless:
+                            _noshape.add(_cur)
+                        _cur = None
 
             def _skip(fn, why):
                 c_stat["numeric_skipped"] += 1
@@ -543,8 +557,16 @@ def run(n, c_max, c_batch, workdir, progress=True):
             for fn, got in rec["vals"].items():
                 want = exp.get(fn)
                 if not want:
-                    _skip(fn, "vm_unsupported" if fn in _unmapped else "vm_undrivable")
-                    continue
+                    # **子因**（R1326）：双参 / 无形状注解 / 其它 —— 三种行动项不同。
+                    if fn in _unmapped:
+                        _skip(fn, "vm_unsupported")
+                    elif fn in _two:
+                        _skip(fn, "vm_two_arg")
+                    elif fn in _noshape:
+                        _skip(fn, "vm_no_shape")
+                    else:
+                        _skip(fn, "vm_undrivable")
+                    continue          # ⚠ 少了这句会**重复计数**（R1326 实测 1776→3552）
                 arr = want[0] if isinstance(want, list) else want
                 data = getattr(arr, "data", None)
                 if data is None:

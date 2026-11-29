@@ -305,16 +305,18 @@ def main(argv=None):
             if c > best:
                 best = c
         ms = (time.time() - t0) * 1000.0
+        _worst, _bad, _n = bucket_safety(60)
         try:
             io.open(os.path.join(ROOT, "flow", "vec_bench.json"), "w",
                     encoding="utf-8", newline="\n").write(json.dumps(
                         {"n": n, "dim": dim, "buckets": nb, "scanned": scanned,
-                         "ms": round(ms, 1), "ts": time.strftime("%Y-%m-%d %H:%M:%S")},
+                         "ms": round(ms, 1), "worst_cross": _worst,
+                         "cross_bad": len(_bad),
+                         "ts": time.strftime("%Y-%m-%d %H:%M:%S")},
                         ensure_ascii=False, indent=1) + "\n")
         except OSError as _exc:
             # 写不了读数不影响判据，但**要说出来**（吞异常 = 静默失败）
             print("vec: 读数没写成（%s）" % type(_exc).__name__)
-        _worst, _bad, _n = bucket_safety(60)
         print("vec: 分桶边界（%d 个真实函数两两跨桶）最大余弦 %.3f%s"
               % (_n, _worst,
                  "" if not _bad else "  ⚠ 有 %d 对 ≥0.9：%r" % (len(_bad), _bad[:2])))
