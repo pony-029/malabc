@@ -943,7 +943,7 @@
       "rule": "任何性能数字进文档前必须有一条可重跑的命令（本例 vec_memory.py bench --n N）；bench 的输出就是那句话的出处",
       "witness": "tools/vec_memory.py",
       "status": "fixed",
-      "commit": "60762691",
+      "commit": "e39b0ac1",
       "since": "2026-11-29"
     }
   ]
