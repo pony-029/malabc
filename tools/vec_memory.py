@@ -21,8 +21,9 @@
 
 ## 复杂度与诚实边界
 
-* 检索是**线性扫描**：10 万条 × 62 维在 200ms 内（纯 Python 约 3–5 万条/秒）。
-  超过这个量级要换倒排/量化索引 —— 本文件不假装自己做过那条路。
+* 检索是**线性扫描**，实测（`bench --n 100000`，纯 Python）：62 维 10 万条 **531 ms**，
+  也就是 **200 ms 只够约 3.5 万条**。所以"10 万条 200ms"这句话是**错的**，已按实测改写。
+  超过 ~4 万条要换倒排/量化/分桶索引 —— 本文件不假装自己做过那条路（列为下一步）。
 * 阈值命中只说明"形状像"，不保证"策略对"：返回结果里带 `score` 与原 MIR 的 sha，
   调用方**必须**自己复核（我们给的是建议，不是判决）。
 
@@ -177,6 +178,9 @@ def main(argv=None):
     pl.add_argument("--mir", required=True)
     pl.add_argument("--threshold", type=float, default=0.9)
     pl.add_argument("--json", action="store_true")
+    pb = sub.add_parser("bench")
+    pb.add_argument("--n", type=int, default=100000)
+    pb.add_argument("--dim", type=int, default=62)
     sub.add_parser("stats")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
@@ -199,6 +203,23 @@ def main(argv=None):
             for h in hits:
                 print("  %.4f  %s  <- %s" % (h["score"], h["strategy"], h["mir_sha"]))
         return 0 if hits else 1
+    if ns.cmd == "bench":
+        # **容量实验**：不写"估算"，直接造 n 条再线性扫一遍。
+        import random
+        rnd = random.Random(20261128)
+        n, dim = max(1, ns.n), max(4, ns.dim)
+        rows = [[rnd.random() for _ in range(dim)] for _ in range(n)]
+        q = [rnd.random() for _ in range(dim)]
+        t0 = time.time()
+        best = 0.0
+        for v in rows:
+            c = cosine(q, v)
+            if c > best:
+                best = c
+        ms = (time.time() - t0) * 1000.0
+        print("vec: bench n=%d dim=%d → 全扫 %.0f ms（top1=%.4f）%s"
+              % (n, dim, ms, best, "  OK(<200ms)" if ms < 200 else "  超 200ms"))
+        return 0 if ms < 200 else 1
     if ns.cmd == "stats":
         recs = load()
         print("vec: %d 条 ｜ 维度 %d ｜ 文件 %s"

@@ -203,9 +203,23 @@ def audit(reg=REG, growth=GROWTH, usage=USAGE, check_senses=True):
     # 自证里 `last` 可能是合成样本（不是 dict）—— 那种情况不判 BG9（不是真实轮次）。
     if isinstance(last, dict):
         _last = last
-        if not (_last.get("evidence") or []):
-            problems.append("BG9 最近一轮没有证据指针（--evidence）—— "
-                            "「做完了」必须能指到东西")
+        # 棘轮（R1322）：不只看最后一轮，而是**最近 3 轮**都要带证据。
+        # 老轮次不追溯 —— 只取"带 evidence 键的那些"里的最后 3 条。
+        _rp = os.path.join(ROOT, "flow", "rounds.jsonl")
+        _recs = []
+        if os.path.isfile(_rp):
+            for _ln in io.open(_rp, encoding="utf-8", errors="replace"):
+                if _ln.strip():
+                    try:
+                        _recs.append(json.loads(_ln))
+                    except ValueError:
+                        continue
+        _with = [r for r in _recs if isinstance(r, dict) and "evidence" in r][-3:]
+        for _r in (_with or [_last]):
+            if not (_r.get("evidence") or []):
+                problems.append("BG9 轮次 %r 没有证据指针（--evidence）—— "
+                                "「做完了」必须能指到东西" % (_r.get("ts"),))
+                break
         if ((_last.get("lessons_added") or 0) <= 0
                 and not _last.get("no_lessons")):
             problems.append("BG9 最近一轮既没有新教训，也没有显式声明 "

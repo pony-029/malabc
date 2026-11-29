@@ -375,6 +375,19 @@ def case_hotspot_reaches_c():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def case_vec_bench_claim():
+    """F086：文档里的性能数字必须有一条可重跑的 bench，且实测与声明一致。"""
+    import subprocess
+
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "vec_memory.py"),
+                        "bench", "--n", "20000"], cwd=ROOT, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+    out = (r.stdout or b"").decode("utf-8", "replace")
+    assert "bench n=20000" in out and "ms" in out, out[:200]
+    # 2 万条必须 <200ms（3.5 万条是阈值附近，取一半做稳定判据）
+    assert "OK(<200ms)" in out or r.returncode == 0, out[:200]
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -405,6 +418,7 @@ CASES = (
     ("C27", "F082 参考解释器按数组深拷贝", case_vm_array_copy),
     ("C28", "F083 verify.c 能编译并跑出 PASS", case_verify_program),
     ("C29", "F085 注入的标签必须到得了 C", case_hotspot_reaches_c),
+    ("C30", "F086 性能声明有可重跑的 bench", case_vec_bench_claim),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -439,6 +453,7 @@ BEFORE = {
     "C27": "VM 的 set: 一律走 _num()，y = x 的 6 元数组被压成标量 1.0",
     "C28": "verify.c 三次编译失败：printf 的换行被写成真换行，字符串提前结束",
     "C29": "热度标签写进 MIR 后被 m2c 整行丢弃，C 里一个字都没有",
+    "C30": "文档写「10 万条 <200ms」，实测 531ms（200ms 只够 3.5 万条）",
 }
 
 

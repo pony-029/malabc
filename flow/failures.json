@@ -934,6 +934,17 @@
       "status": "fixed",
       "commit": "f8aa1b37",
       "since": "2026-11-28"
+    },
+    {
+      "id": "F086",
+      "title": "性能声明没 bench 就写进文档，被自己的 bench 打脸",
+      "symptom": "vec_memory 的注释与两侧 README 都写着「10 万条 <200ms」；实测 62 维 10 万条要 531ms，200ms 只够约 3.5 万条",
+      "root_cause": "数字来自「线性扫描大概几万条/秒」的直觉，而不是跑一次；而文档一旦写下，就没人再去测",
+      "rule": "任何性能数字进文档前必须有一条可重跑的命令（本例 vec_memory.py bench --n N）；bench 的输出就是那句话的出处",
+      "witness": "tools/vec_memory.py",
+      "status": "fixed",
+      "commit": "60762691",
+      "since": "2026-11-29"
     }
   ]
 }
