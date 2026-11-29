@@ -1204,6 +1204,9 @@ fn value_expr(f: &Func, tok: &str) -> Option<String> {
     }
 }
 
+/// 热度阈值：≥ 它才加 `__attribute__((hot))`。30 是"有任何循环嵌套"的量级。
+const HOT_THRESHOLD: i64 = 30;
+
 fn cond_expr(f: &Func, c: &Cond) -> Option<String> {
     let lhs = value_expr(f, &c.var)?;
     let rhs = value_expr(f, &c.rhs)?;
@@ -1293,6 +1296,12 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
             Stmt::Mov { dst, value, src } => {
                 if let Some(c) = src_comment(*src, indent) { out.push(c); }
                 // **块内赋值**：原地发射，绝不提到函数头（F084）。
+                // **自赋值是空操作**（`mov:y:y`）：直接不发射。
+                // 发射成 `mlc_op_copy(&y,&y)` 会依赖拷贝实现是否处理别名，
+                // 那是把正确性押在别人的实现细节上（R1324）。
+                if *dst == *value {
+                    return (out, terminated);
+                }
                 let is_ret = f.rets.iter().any(|r| r.name == *dst);
                 let access = if is_ret {
                     format!("{}->data", ret_cname(f, dst))
@@ -1771,7 +1780,20 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
         out.push(format!("/* @m2c ret-shape {} {} */", ret_cname(f, &r.name),
                          dims.join(",")));
     }
-    out.push(proto(f).replace(';', " {"));
+    // **热度 → 调度提示**（R1324）：`# @m2c hotspot: true, heat_score: N`
+    // 里的 N ≥ 30 时，给函数加 `__attribute__((hot))`，让 gcc 把它当热路径
+    // （更激进的优化 + 放到 .text.hot 段）。标签只是注释时，热度就白算了。
+    let hot = f.notes.iter().find_map(|n| {
+        n.split("heat_score:").nth(1)
+            // ⚠ 先 `trim_start`：` 95, kind: ...` 直接 split 会先得到空串
+            .and_then(|t| t.trim_start().split(|c: char| !c.is_ascii_digit()).next())
+            .and_then(|t| t.trim().parse::<i64>().ok())
+    });
+    let attr = match hot {
+        Some(h) if h >= HOT_THRESHOLD => "__attribute__((hot)) ",
+        _ => "",
+    };
+    out.push(format!("{}{}", attr, proto(f).replace(';', " {")));
     out.push("    mlc_status st = MLC_OK;".to_string());
     out.push("    (void)st;".to_string());
 

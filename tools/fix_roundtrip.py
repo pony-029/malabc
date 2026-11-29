@@ -402,6 +402,18 @@ def case_block_assign_stays_inside():
     assert i_if >= 0 and i_set > i_if, "`lo = 1` 没有落在 if 体内（被提到函数头）"
 
 
+def case_multi_verify_all_pass():
+    """R1324：一个二进制跑完三个样例，必须全 PASS（共存 + 数值都对）。"""
+    import demo_chain as D
+
+    m = D.build_multi()
+    assert m.get("built"), (m.get("log") or "")[:200]
+    out = m.get("out") or ""
+    assert "ALL PASS" in out, out[:300]
+    for name in ("relu", "col2sum", "moving_avg"):
+        assert name in out, "缺样例 %s：%r" % (name, out[:200])
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -434,6 +446,7 @@ CASES = (
     ("C29", "F085 注入的标签必须到得了 C", case_hotspot_reaches_c),
     ("C30", "F086 性能声明有可重跑的 bench", case_vec_bench_claim),
     ("C31", "F084 块内赋值不许被提到函数头", case_block_assign_stays_inside),
+    ("C32", "R1324 三样例共存且全 PASS", case_multi_verify_all_pass),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -470,6 +483,7 @@ BEFORE = {
     "C29": "热度标签写进 MIR 后被 m2c 整行丢弃，C 里一个字都没有",
     "C30": "文档写「10 万条 <200ms」，实测 531ms（200ms 只够 3.5 万条）",
     "C31": "moving_avg 的 if lo<1 → lo=1 被提到函数顶部，if 体空掉（返回值恒错）",
+    "C32": "（新增能力）三个样例各自只有单例验证，从未在同一二进制里共存过",
 }
 
 

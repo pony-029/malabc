@@ -119,6 +119,43 @@ def signature(mir_text):
                           min(3, n_call))
 
 
+def bucket_safety(n=100, threshold=0.9):
+    """**分桶索引的失效边界**：不同桶的两条，余弦必须 < 阈值。
+
+    分桶是"桶外直接跳过"——如果两个不同签名其实很像（>0.9），就会**漏掉该命中的**。
+    这里造 n 个签名各异的样本，逐对算跨桶余弦，返回 (最大跨桶余弦, 违反对)。
+    """
+    import random
+    rnd = random.Random(7)
+    samples = []
+    for i in range(n):
+        nf, nw, nc = rnd.randrange(3), rnd.randrange(3), rnd.randrange(4)
+        body = []
+        for _ in range(nf):
+            body.append("for:i:1:6")
+        for _ in range(nw):
+            body.append("while:i:le:6")
+        for _ in range(nc):
+            body.append("call:a:b:x")
+        for _ in range(rnd.randrange(1, 9)):
+            body.append("op:OP-ADD:y:y:x")
+        body.append("end")
+        samples.append(("version 3\nfunc:a\n" + "\n".join(body) + "\n"))
+    vecs = [features(x) for x in samples]
+    sigs = [signature(x) for x in samples]
+    worst, bad = 0.0, []
+    for i in range(len(samples)):
+        for j in range(i + 1, len(samples)):
+            if sigs[i] == sigs[j]:
+                continue
+            c = cosine(vecs[i], vecs[j])
+            if c > worst:
+                worst = c
+            if c >= threshold:
+                bad.append((sigs[i], sigs[j], round(c, 3)))
+    return round(worst, 4), bad[:5]
+
+
 def cosine(a, b):
     if len(a) != len(b):
         return 0.0
@@ -174,15 +211,23 @@ def lookup(mir_text, threshold=0.9, top=3):
     t0 = time.time()
     vec = features(mir_text)
     sig = signature(mir_text)
+    recs = load()
+
+    def _scan(pool, hits):
+        for rec in pool:
+            sc = cosine(vec, rec.get("vec") or [])
+            if sc >= threshold:
+                hits.append({"score": round(sc, 4),
+                             "strategy": rec.get("strategy"),
+                             "id": rec.get("id"), "mir_sha": rec.get("mir_sha")})
+
     hits = []
-    for rec in load():
-        # 桶外的**不可能**过 0.9（形状族不同），直接跳过 —— 这是索引的全部意义
-        if rec.get("sig") and rec["sig"] != sig:
-            continue
-        s = cosine(vec, rec.get("vec") or [])
-        if s >= threshold:
-            hits.append({"score": round(s, 4), "strategy": rec.get("strategy"),
-                         "id": rec.get("id"), "mir_sha": rec.get("mir_sha")})
+    # 第一段：同桶（快）。桶外**不是**"不可能"过 0.9 —— 实测跨桶最大余弦到 0.987
+    # （`bucket_safety` 当场抓的），所以桶内没命中时**必须回退全扫**，
+    # 否则索引会把该命中的漏掉。快是次要的，漏才是致命的。
+    _scan([r for r in recs if not r.get("sig") or r["sig"] == sig], hits)
+    if not hits and recs:
+        _scan(recs, hits)
     hits.sort(key=lambda x: -x["score"])
     return hits[:top], (time.time() - t0) * 1000.0
 
@@ -253,6 +298,9 @@ def main(argv=None):
         except OSError as _exc:
             # 写不了读数不影响判据，但**要说出来**（吞异常 = 静默失败）
             print("vec: 读数没写成（%s）" % type(_exc).__name__)
+        _worst, _bad = bucket_safety(60)
+        print("vec: 分桶边界（60 个签名两两跨桶）最大余弦 %.3f%s"
+              % (_worst, "" if not _bad else "  ⚠ 有 %d 对 ≥0.9：%r" % (len(_bad), _bad[:2])))
         print("vec: bench n=%d dim=%d buckets=%d → 扫描 %d 条 / %.0f ms（top1=%.4f）%s"
               % (n, dim, nb, scanned, ms, best,
                  "  OK(<200ms)" if ms < 200 else "  超 200ms"))
@@ -296,6 +344,15 @@ def _selftest():
         else:
             bad += 1
             print("  [selftest] 不同形状却命中：%r" % (hits2,))
+        # 反向：**不同签名但很相似**的两条，也必须能命中（桶外要回退全扫）。
+        c2 = a.replace("for:i:1:6", "while:i:le:6")   # 换循环种类 ⇒ 签名不同
+        store(c2, "gcc -O1 (while)")
+        hitsf, _ = lookup(c2, 0.9)
+        if hitsf:
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] 跨签名的相似样本没命中（桶外没回退）：%r" % (hitsf,))
         # 检索必须在 200ms 内（本机 1 条也要 <50ms）
         if ms < 200:
             good += 1

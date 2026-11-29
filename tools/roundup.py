@@ -27,10 +27,14 @@ SELFTEST = True
 
 #: 顺序有依赖：完成度 → 上下文 → 控制台 → 两页比对。
 STEPS = (
-    ("completion_audit.py", "完成度七域 → flow/completion.json"),
-    ("context_digest.py", "上下文快照 → flow/CONTEXT.md"),
-    ("dashboard.py", "控制台 → flow/dashboard.html"),
-    ("web_parity.py", "两页六个数比对"),
+    ("completion_audit.py", "完成度七域 → flow/completion.json", ()),
+    # **双样例演示**（R1324）：单样例通过不算数 —— 上一轮就是"这个好了、那个崩了"。
+    # 两个都必须 clean，否则收尾当场停在这。
+    ("demo_chain.py", "多样例验证（relu/col2sum/moving_avg 一个二进制）", ("--multi",)),
+    ("demo_chain.py", "演示页（relu）", ("--sample", "relu")),
+    ("context_digest.py", "上下文快照 → flow/CONTEXT.md", ()),
+    ("dashboard.py", "控制台 → flow/dashboard.html", ()),
+    ("web_parity.py", "两页六个数比对", ()),
 )
 
 
@@ -38,13 +42,14 @@ def run_steps(python_exe=None, quiet=True):
     """按顺序跑；返回 [(name, rc, tail)]。"""
     py = python_exe or sys.executable
     out = []
-    for name, label in STEPS:
+    for name, label, extra in STEPS:
         p = os.path.join(ROOT, "tools", name)
         if not os.path.isfile(p):
             out.append((name, 2, "缺 tools/%s" % name))
             break
         try:
-            r = subprocess.run([py, p], cwd=ROOT, stdin=subprocess.DEVNULL,
+            r = subprocess.run([py, p] + list(extra), cwd=ROOT,
+                               stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                timeout=600)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:

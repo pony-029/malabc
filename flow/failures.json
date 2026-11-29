@@ -956,6 +956,28 @@
       "status": "fixed",
       "commit": "5599f63f",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F088",
+      "title": "分桶索引把「桶外不可能」当前提，实测跨桶余弦 0.987",
+      "symptom": "vec 的分桶 lookup 直接跳过异桶；bucket_safety 造 60 个签名两两比对，跨桶最大余弦 0.987 ≥ 0.9 —— 该命中的会被漏掉",
+      "root_cause": "把粗签名的「不同」当成「不像」；签名只看循环类型与调用数，而算子直方图才是主要相似度来源",
+      "rule": "加速结构必须可回退：桶内没命中就全扫；并且要有一条「跨桶会不会漏」的判据（本例 bucket_safety）",
+      "witness": "tools/vec_memory.py",
+      "status": "fixed",
+      "commit": "f941931e",
+      "since": "2026-11-29"
+    },
+    {
+      "id": "F089",
+      "title": "热度只写进注释，调度就白算了",
+      "symptom": "heat_analyzer 把 heat_score 写进 MIR 注释、m2c 带到 C，但代码生成完全没有用它 —— 打分不改变任何产物",
+      "root_cause": "先把「可见」当成「生效」；注释只是给人看的，编译器不会因为它改变优化",
+      "rule": "给编译器的提示必须落到它看得懂的地方（__attribute__、pragma、代码结构），否则就是装饰",
+      "witness": "rust/m2c/src/emit.rs",
+      "status": "fixed",
+      "commit": "f941931e",
+      "since": "2026-11-29"
     }
   ]
 }
