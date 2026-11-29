@@ -374,6 +374,11 @@ def write(d, out):
                     hist[-1].get("stress_rate"),
                     hist[-1].get("fix_roundtrip")))
     # 完成度 + 修复复现
+    va = _j("verify_all.json", {}) or {}
+    if va:
+        A.append('<p class="sub">多样例验证（verify_all）：<b>%s</b> ｜ %s 个样例 ｜ %s</p>'
+                 % ("ALL PASS" if va.get("all_pass") else "FAIL",
+                    va.get("cases", 0), va.get("ts", "")))
     vb = _j("vec_bench.json", {}) or {}
     if vb:
         A.append('<p class="sub">向量记忆容量（bench）：<b>%s 条</b> / %d 桶 → 扫描 %s 条 / '

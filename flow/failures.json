@@ -978,6 +978,17 @@
       "status": "fixed",
       "commit": "f941931e",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F090",
+      "title": "只报跳过总数，看不出值不值得修",
+      "symptom": "压测一直只报 numeric_skipped=1776，没人知道这些是'解释器不支持'还是'样本不可驱动'，于是这条读数五年不改进",
+      "root_cause": "读数是标量，丢掉了分类；而两类的原因完全不同（一类要补解释器，一类要补输入）",
+      "rule": "跳过/失败必须分桶，桶名就是行动项；聚合掉分类等于聚合掉行动",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "c323ffe6",
+      "since": "2026-11-29"
     }
   ]
 }

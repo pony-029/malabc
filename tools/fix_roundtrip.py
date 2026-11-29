@@ -414,6 +414,85 @@ def case_multi_verify_all_pass():
         assert name in out, "缺样例 %s：%r" % (name, out[:200])
 
 
+def case_bucket_never_loses_hit():
+    """F088/R1325：跨桶但相似的样本，靠回退全扫**必须仍能命中**。"""
+    import glob
+    import tempfile
+
+    import translate.mir as M
+    import vec_memory as V
+
+    files = sorted(glob.glob(os.path.join(ROOT, "translate", "examples", "**",
+                                          "*.m"), recursive=True))
+    texts = []
+    for f in files:
+        try:
+            mir, _ = M.to_mir(io.open(f, encoding="utf-8").read())
+        except (OSError, ValueError):
+            continue
+        if "func:" in mir:
+            texts.append(mir)
+    assert len(texts) >= 10, "语料太少：%d" % len(texts)
+
+    saved = V.STORE
+    V.STORE = os.path.join(tempfile.mkdtemp(prefix="bk_"), "m.jsonl")
+    try:
+        checked = 0
+        for i, a in enumerate(texts[:20]):
+            for b in texts[i + 1:20]:
+                if V.signature(a) == V.signature(b):
+                    continue
+                c = V.cosine(V.features(a), V.features(b))
+                if c < 0.9:
+                    continue
+                V.store(a, "s")
+                hits, _ms = V.lookup(b, 0.9)
+                assert hits, ("跨桶相似样本没命中（回退失效）c=%.3f" % c)
+                checked += 1
+        assert checked >= 1, "没找到跨桶相似对，判据无法成立"
+    finally:
+        import shutil
+        shutil.rmtree(os.path.dirname(V.STORE), ignore_errors=True)
+        V.STORE = saved
+
+
+def case_multi_verify_corrupt_fails():
+    """反向：改错一个期望值，verify_all 必须 FAIL（判据不能只会说"全过"）。"""
+    import demo_chain as D
+
+    m = D.build_multi(corrupt=True)
+    out = m.get("out") or ""
+    assert "FAIL" in out and "ALL PASS" not in out, out[:300]
+
+
+def case_hot_attribute_two_way():
+    """R1325：热度 ≥30 才加 `__attribute__((hot))`；没有标签就绝不能加。"""
+    import subprocess
+    import tempfile
+
+    m2c = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
+    assert os.path.isfile(m2c), "缺 m2c.exe"
+    base = ("version 3\nfunc:f\narg:x:f64:6\nret:y:f64:6\n%s"
+            "# src:2\nop:OP-ABS:y:x\nend\n")
+    hot = base % ("# @m2c hotspot: true, heat_score: 95, kind: for\n")
+    cold = base % ("# @m2c hotspot: true, heat_score: 3, kind: flat\n")
+    d = tempfile.mkdtemp(prefix="hot_")
+    try:
+        outs = []
+        for tag, text in (("hot", hot), ("cold", cold)):
+            p = os.path.join(d, tag + ".mir")
+            io.open(p, "w", encoding="utf-8", newline="\n").write(text)
+            r = subprocess.run([m2c, "emit", "--mir", p], cwd=ROOT,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, timeout=120)
+            outs.append((r.stdout or b"").decode("utf-8", "replace"))
+        assert "__attribute__((hot))" in outs[0], "高热度没加属性"
+        assert "__attribute__((hot))" not in outs[1], "低热度却加了属性"
+    finally:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -447,6 +526,9 @@ CASES = (
     ("C30", "F086 性能声明有可重跑的 bench", case_vec_bench_claim),
     ("C31", "F084 块内赋值不许被提到函数头", case_block_assign_stays_inside),
     ("C32", "R1324 三样例共存且全 PASS", case_multi_verify_all_pass),
+    ("C33", "R1325 跨桶相似样本不许漏命中", case_bucket_never_loses_hit),
+    ("C34", "R1325 期望值改错必须 FAIL", case_multi_verify_corrupt_fails),
+    ("C35", "R1325 热度属性两向都成立", case_hot_attribute_two_way),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -484,6 +566,9 @@ BEFORE = {
     "C30": "文档写「10 万条 <200ms」，实测 531ms（200ms 只够 3.5 万条）",
     "C31": "moving_avg 的 if lo<1 → lo=1 被提到函数顶部，if 体空掉（返回值恒错）",
     "C32": "（新增能力）三个样例各自只有单例验证，从未在同一二进制里共存过",
+    "C33": "分桶直接跳过异桶 ⇒ 跨桶但相似（0.96）的样本漏命中",
+    "C34": "多例验证只有「全过」这一侧，从未证明它会红",
+    "C35": "热度只写进注释、不影响代码生成（低热度也会被当热点）",
 }
 
 

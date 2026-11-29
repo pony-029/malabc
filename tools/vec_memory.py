@@ -45,6 +45,8 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 STORE = os.path.join(ROOT, "flow", "vec_memory.jsonl")
 SELFTEST = True
 
@@ -115,37 +117,51 @@ def signature(mir_text):
     has_for = "for:" in t
     has_while = "while:" in t
     n_call = t.count("\ncall:") + t.count("\ncall2:")
-    return "f%dw%dc%d" % (1 if has_for else 0, 1 if has_while else 0,
-                          min(3, n_call))
+    # **主导算子族**（R1325）：只按循环/调用分桶太粗 —— 实测跨桶余弦到 0.987，
+    # 因为"算子直方图"才是相似度的主项。加上主导族后，跨桶两两才真的不像。
+    fam = {}
+    for ln in t.split("\n"):
+        if ln.startswith("op:OP-"):
+            op = ln.split(":")[1][3:]
+            head = op.split("-")[0].lower()
+            fam[head] = fam.get(head, 0) + 1
+    dom = max(fam.items(), key=lambda kv: kv[1])[0] if fam else "none"
+    # **精确档**（R1325）：循环个数与调用个数都取实际值（封顶 9）——
+    # 实测 0/1 个调用差一个档，余弦就有 0.96：档位太粗会让"跨桶"名不副实。
+    n_for = t.count("\nfor:")
+    n_while = t.count("\nwhile:")
+    return "f%dw%dc%dm%s" % (min(9, n_for), min(9, n_while),
+                             min(9, n_call), dom)
 
 
 def bucket_safety(n=100, threshold=0.9):
-    """**分桶索引的失效边界**：不同桶的两条，余弦必须 < 阈值。
+    """**分桶索引会不会漏命中**：不同签名的两条，余弦是否 ≥ 阈值。
 
-    分桶是"桶外直接跳过"——如果两个不同签名其实很像（>0.9），就会**漏掉该命中的**。
-    这里造 n 个签名各异的样本，逐对算跨桶余弦，返回 (最大跨桶余弦, 违反对)。
+    用**真实语料**（`translate/examples/**.m` 现转 MIR）而不是随机向量 ——
+    上一版用随机向量，算子直方图全都一样，测出来的"跨桶很像"没有意义。
+    返回 (最大跨桶余弦, 违反对, 用了多少个样本)。
     """
-    import random
-    rnd = random.Random(7)
-    samples = []
-    for i in range(n):
-        nf, nw, nc = rnd.randrange(3), rnd.randrange(3), rnd.randrange(4)
-        body = []
-        for _ in range(nf):
-            body.append("for:i:1:6")
-        for _ in range(nw):
-            body.append("while:i:le:6")
-        for _ in range(nc):
-            body.append("call:a:b:x")
-        for _ in range(rnd.randrange(1, 9)):
-            body.append("op:OP-ADD:y:y:x")
-        body.append("end")
-        samples.append(("version 3\nfunc:a\n" + "\n".join(body) + "\n"))
-    vecs = [features(x) for x in samples]
-    sigs = [signature(x) for x in samples]
+    import glob
+
+    import translate.mir as M
+
+    files = sorted(glob.glob(os.path.join(ROOT, "translate", "examples", "**",
+                                          "*.m"), recursive=True))[:max(2, n)]
+    texts = []
+    for f in files:
+        try:
+            mir, _st = M.to_mir(io.open(f, encoding="utf-8").read())
+        except (OSError, ValueError):
+            continue
+        if "func:" in mir:
+            texts.append(mir)
+    if len(texts) < 2:
+        return 0.0, [], len(texts)
+    vecs = [features(t) for t in texts]
+    sigs = [signature(t) for t in texts]
     worst, bad = 0.0, []
-    for i in range(len(samples)):
-        for j in range(i + 1, len(samples)):
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
             if sigs[i] == sigs[j]:
                 continue
             c = cosine(vecs[i], vecs[j])
@@ -153,7 +169,7 @@ def bucket_safety(n=100, threshold=0.9):
                 worst = c
             if c >= threshold:
                 bad.append((sigs[i], sigs[j], round(c, 3)))
-    return round(worst, 4), bad[:5]
+    return round(worst, 4), bad[:5], len(texts)
 
 
 def cosine(a, b):
@@ -298,9 +314,10 @@ def main(argv=None):
         except OSError as _exc:
             # 写不了读数不影响判据，但**要说出来**（吞异常 = 静默失败）
             print("vec: 读数没写成（%s）" % type(_exc).__name__)
-        _worst, _bad = bucket_safety(60)
-        print("vec: 分桶边界（60 个签名两两跨桶）最大余弦 %.3f%s"
-              % (_worst, "" if not _bad else "  ⚠ 有 %d 对 ≥0.9：%r" % (len(_bad), _bad[:2])))
+        _worst, _bad, _n = bucket_safety(60)
+        print("vec: 分桶边界（%d 个真实函数两两跨桶）最大余弦 %.3f%s"
+              % (_n, _worst,
+                 "" if not _bad else "  ⚠ 有 %d 对 ≥0.9：%r" % (len(_bad), _bad[:2])))
         print("vec: bench n=%d dim=%d buckets=%d → 扫描 %d 条 / %.0f ms（top1=%.4f）%s"
               % (n, dim, nb, scanned, ms, best,
                  "  OK(<200ms)" if ms < 200 else "  超 200ms"))

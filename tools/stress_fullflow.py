@@ -498,7 +498,8 @@ def run(n, c_max, c_batch, workdir, progress=True):
     # C 阶段
     c_stat = {"batches": 0, "built": 0, "compiled": 0, "ran": 0,
               "functions": 0, "numeric_checked": 0, "numeric_ok": 0,
-              "numeric_skipped": 0, "mismatch_samples": [],
+              "numeric_skipped": 0, "skip_reasons": {},
+              "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
     run_samples = []
     for b in range(0, len(c_sources), c_batch):
@@ -522,15 +523,32 @@ def run(n, c_max, c_batch, workdir, progress=True):
                 exp = E.run_all(E.parse("\n".join(chunk)))
             except Exception:                 # noqa: BLE001
                 exp = {}
+            # **跳过要分桶**（R1325）：只报一个 skipped 总数，没法判断"值不值得修"。
+            # 三桶：解释器不支持（该函数有 unmapped）/ 不可驱动（无形状或无返回）/
+            # 参考值形态不对（拿到了但不是数组）。
+            _unmapped = set()
+            for _ln in chunk:
+                _cur = None
+                for _l in _ln.split("\n"):
+                    if _l.startswith("func:"):
+                        _cur = _l[5:].strip()
+                    elif _l.startswith("unmapped:") and _cur:
+                        _unmapped.add(_cur)
+
+            def _skip(fn, why):
+                c_stat["numeric_skipped"] += 1
+                c_stat["skip_reasons"][why] = \
+                    c_stat["skip_reasons"].get(why, 0) + 1
+
             for fn, got in rec["vals"].items():
                 want = exp.get(fn)
                 if not want:
-                    c_stat["numeric_skipped"] += 1
+                    _skip(fn, "vm_unsupported" if fn in _unmapped else "vm_undrivable")
                     continue
                 arr = want[0] if isinstance(want, list) else want
                 data = getattr(arr, "data", None)
                 if data is None:
-                    c_stat["numeric_skipped"] += 1
+                    _skip(fn, "vm_no_array")
                     continue
                 c_stat["numeric_checked"] += 1
                 ok = (len(data) == len(got)
