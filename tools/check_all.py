@@ -744,7 +744,7 @@ def stress_smoke_problem(root):
         if _zero:
             probs.append("这些形状一条 full 都没有：%r" % _zero[:4])
         # **软读数**（R1327）：跳过分桶若 90% 以上是同一原因，提示"该修那一类了"。
-        _reasons = (c.get("skip_reasons") or {})
+        _reasons = ((big.get("c") or {}).get("skip_reasons") or {})
         _tot = sum(_reasons.values())
         if _tot and max(_reasons.values()) >= 0.9 * _tot:
             _top = max(_reasons.items(), key=lambda kv: kv[1])
