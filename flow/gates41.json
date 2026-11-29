@@ -1,11 +1,7 @@
 {
-  "ts": "2026-11-29 20:50:24",
+  "ts": "2026-11-29 21:07:22",
   "total": 48,
-  "failed": [
-    "check_generated_compiles.py",
-    "check_tool_selftests.py",
-    "check_tool_selftests.py(selftest)"
-  ],
-  "passed": 45,
+  "failed": [],
+  "passed": 48,
   "skipped": []
 }
