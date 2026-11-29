@@ -174,6 +174,27 @@ def build(sample="moving_avg", outdir=None):
     except Exception as exc:                    # noqa: BLE001
         rec["vec"] = {"err": "%s: %s" % (type(exc).__name__, exc)}
 
+    # **段表证据**（R1327）：热函数该在 `.text.hot` 里 —— 在页面上直接给人看。
+    try:
+        import subprocess as _sp
+        _obj = os.path.join(d, "gen.o")
+        _r = _sp.run(["gcc", "-O2", "-c",
+                      os.path.join(proj, "src", "gen.c"), "-o", _obj,
+                      "-I", os.path.join(proj, "include"),
+                      "-I", os.path.join(ROOT, "c_runtime", "include")],
+                     cwd=ROOT, stdin=_sp.DEVNULL, stdout=_sp.PIPE,
+                     stderr=_sp.STDOUT, timeout=300)
+        if _r.returncode == 0:
+            _od = _sp.run(["objdump", "-h", _obj], cwd=ROOT, stdin=_sp.DEVNULL,
+                          stdout=_sp.PIPE, stderr=_sp.STDOUT, timeout=120)
+            _t = (_od.stdout or b"").decode("utf-8", "replace")
+            rec["text_hot"] = ".text.hot" in _t
+        else:
+            rec["text_hot"] = None
+    except (OSError, ValueError) as _exc:
+        rec["text_hot"] = None
+        rec["text_hot_err"] = "%s: %s" % (type(_exc).__name__, _exc)
+
     # **verify 程序**（R1319）：可执行文件要能自己报出主要验证结果。
     rec["verify"] = _verify(rec, mir, d, proj, exe_ok=rec.get("compiled"))
 
@@ -624,6 +645,11 @@ def write_html(rec, out):
         elif v.get("stored"):
             A.append('<p class="sub">向量记忆：首次见到这个形状，已入库（%.1f ms 检索）。</p>'
                      % v.get("ms", 0))
+    if rec.get("text_hot") is not None:
+        A.append('<p class="sub">段表证据（objdump）：%s</p>'
+                 % ("函数在 <b>.text.hot</b> 里 ✓（<code>__attribute__((hot))</code> 真的生效）"
+                    if rec["text_hot"] else
+                    "函数不在 .text.hot（热度不足 30 或属性没生效）"))
     ver = rec.get("verify") or {}
     if ver.get("built"):
         A.append('<h2>⑧ 可执行程序自报验证结果（verify.exe）</h2>')

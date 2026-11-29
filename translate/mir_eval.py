@@ -480,11 +480,14 @@ def exec_block(stmts, env, by_name, depth=0):
             vals = []
             for a in args:
                 if a in env:
-                    vals.append(env[a])
+                    v = env[a]
+                    # **标量也要包成 Arr**（R1327）：`w`（i64 参数）与循环变量 `i`
+                    # 在 env 里是裸数，`apply_op` 只认 Arr —— 两参函数因此全部"不可驱动"。
+                    vals.append(v if isinstance(v, Arr) else Arr([float(v)], [1]))
                 else:
                     try:
                         vals.append(Arr([float(a)], [1]))
-                    except ValueError:
+                    except (TypeError, ValueError):
                         return False
             out = apply_op(oid, vals)
             if out is None:
@@ -650,7 +653,7 @@ def drivable(func):
     return True
 
 
-def run_all(funcs):
+def run_all(funcs, shapeless=None):
     """对每个可驱动函数，用默认输入（a[i]=i+1、标量 2）算出输出。
 
     返回 {函数名: [Arr] 或 None}。
@@ -666,7 +669,10 @@ def run_all(funcs):
             if sh:
                 args.append(Arr([float(i + 1) for i in range(numel(sh))], sh))
             else:
-                args.append(2)      # 标量默认值，与 main.c 一致
+                # 无形状注解的入参：**由调用方指定口径**（R1327）。
+                # 压测要与 C 的 main.c 对齐（4 元向量）；而对拍（PA/Octave）用的是
+                # 固定标量 —— 两边混用会让 pickbig/pick2v 这类函数出现假不一致。
+                args.append(shapeless if shapeless is not None else 2)
         try:
             out[f.name] = call(f, args, by_name)
         except Exception:    # noqa: BLE001

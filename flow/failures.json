@@ -1011,6 +1011,28 @@
       "status": "fixed",
       "commit": "49374ce5",
       "since": "2026-11-29"
+    },
+    {
+      "id": "F093",
+      "title": "算子参数是裸数时没包成数组，两参函数全被跳过",
+      "symptom": "压测里 1776+ 个函数长期记为'不可驱动'；实际是 OP-SUB 收到 w（i64 参数，env 里是裸数 2）就返回失败",
+      "root_cause": "apply_op 只认 Arr；而 env 里标量与循环变量都是裸 Python 数，op 执行前没有统一装箱",
+      "rule": "执行器在调 apply_op 前必须统一装箱（标量→1 元 Arr），并补一条'两参函数可驱动'的判据",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "27c9ea6b",
+      "since": "2026-11-29"
+    },
+    {
+      "id": "F094",
+      "title": "同一默认值服务两个调用方，必有一方是错的",
+      "symptom": "把无形状入参的默认值从标量 2 改成 4 元向量后，压测对拍变好了，但 PA/Octave 对拍立刻红（pickbig 2 vs 6）",
+      "root_cause": "run_all 的默认输入被两个消费者共用：压测要对齐 C 的 main.c，对拍要对齐 Octave 夹具；一个常量没法同时正确",
+      "rule": "默认值属于调用方，不属于被调函数：把口径做成参数（run_all(shapeless=...)），谁用谁指定",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "27c9ea6b",
+      "since": "2026-11-29"
     }
   ]
 }

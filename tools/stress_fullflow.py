@@ -67,11 +67,19 @@ ELEMENTWISE = frozenset((
 ))
 
 
+#: **归约形状**：入参 4 元向量、输出 1 元标量。写上形状注解才可被驱动
+#: （`drivable` 要求返回形状已声明，否则两边都跳过 —— R1327 实测占 1649 条）。
+SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
+                        "reduce_min", "reduce_prod"))
+
+
 def _f(name, body, elem=False):
     """造一个函数；`elem=True` 时写上形状注解（VM 与 C 都据此知道 4 元向量）。"""
     head = "function y = %s(x, k)\n" % name
     if elem:
         head += ("% @m2c shape x 4\n% @m2c shape k 4\n% @m2c shape y 4\n")
+    elif name in SCALAR_RET:
+        head += ("% @m2c shape x 4\n% @m2c shape k 4\n% @m2c shape y 1\n")
     return head + body + "\nend\n"
 
 
@@ -520,13 +528,15 @@ def run(n, c_max, c_batch, workdir, progress=True):
         if rec["ran"] and rec.get("vals"):
             try:
                 import translate.mir_eval as E
-                exp = E.run_all(E.parse("\n".join(chunk)))
+                # 与 C 侧 main.c 同口径：无形状入参给 4 元向量（[1,2,3,4]）。
+                exp = E.run_all(E.parse("\n".join(chunk)),
+                                shapeless=E.Arr([1.0, 2.0, 3.0, 4.0], [4]))
             except Exception:                 # noqa: BLE001
                 exp = {}
             # **跳过要分桶**（R1325）：只报一个 skipped 总数，没法判断"值不值得修"。
             # 三桶：解释器不支持（该函数有 unmapped）/ 不可驱动（无形状或无返回）/
             # 参考值形态不对（拿到了但不是数组）。
-            _unmapped, _two, _noshape = set(), set(), set()
+            _unmapped, _two, _noshape, _noret = set(), set(), set(), set()
             for _ln in chunk:
                 _cur = None
                 _nargs = 0
@@ -542,6 +552,10 @@ def run(n, c_max, c_batch, workdir, progress=True):
                             _shapeless = True
                     elif _l.startswith("unmapped:") and _cur:
                         _unmapped.add(_cur)
+                    elif _l.startswith("ret:") and _cur:
+                        _p = _l.split(":")
+                        if len(_p) < 4 or not _p[3]:
+                            _noret.add(_cur)
                     elif _l == "end" and _cur:
                         if _nargs >= 2:
                             _two.add(_cur)
@@ -560,6 +574,10 @@ def run(n, c_max, c_batch, workdir, progress=True):
                     # **子因**（R1326）：双参 / 无形状注解 / 其它 —— 三种行动项不同。
                     if fn in _unmapped:
                         _skip(fn, "vm_unsupported")
+                    elif fn in _noret:
+                        # **返回形状未声明**才是主因（drivable 因此判否）——
+                        # 行动项是"给语料补 `% @m2c shape y`"，不是"支持双参"。
+                        _skip(fn, "vm_no_ret_shape")
                     elif fn in _two:
                         _skip(fn, "vm_two_arg")
                     elif fn in _noshape:

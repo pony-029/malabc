@@ -743,6 +743,13 @@ def stress_smoke_problem(root):
                  and v.get("unmapped") != v.get("n")]
         if _zero:
             probs.append("这些形状一条 full 都没有：%r" % _zero[:4])
+        # **软读数**（R1327）：跳过分桶若 90% 以上是同一原因，提示"该修那一类了"。
+        _reasons = (c.get("skip_reasons") or {})
+        _tot = sum(_reasons.values())
+        if _tot and max(_reasons.values()) >= 0.9 * _tot:
+            _top = max(_reasons.items(), key=lambda kv: kv[1])
+            print("check_all: 跳过集中在 %s（%d/%d）—— 该修这一类了"
+                  % (_top[0], _top[1], _tot))
         if bnd_bad:
             probs.append("边界样本红：%r" % bnd_bad[:3])
         print("check_all: 压测小跑 %d 次 → full %.1f%% / HIR %.1f%% / 失真 %d / 边界 %d/%d"

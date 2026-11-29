@@ -538,6 +538,20 @@ SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34", "C36"))
 FAST_ONLY = [False]
 
 
+def case_two_arg_drivable():
+    """F093：两参函数（标量参数在 env 里是裸数）必须能被参考解释器驱动。"""
+    import translate.mir as M
+    import translate.mir_eval as E
+
+    src = io.open(os.path.join(ROOT, "translate", "examples", "kern",
+                               "moving_avg.m"), encoding="utf-8").read()
+    mir, _st = M.to_mir(src)
+    f = [x for x in E.parse(mir) if x.name == "moving_avg"][0]
+    out = E.call(f, [E.Arr([1.0, 2, 3, 4, 5, 6], [6]), 2], {"moving_avg": f})
+    assert out, "两参函数仍不可驱动（标量没装箱？）"
+    assert [round(v, 6) for v in out[0].data] == [1.0, 1.5, 2.0, 3.0, 4.0, 5.0], out[0].data
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -575,6 +589,7 @@ CASES = (
     ("C34", "R1325 期望值改错必须 FAIL", case_multi_verify_corrupt_fails),
     ("C35", "R1325 热度属性两向都成立", case_hot_attribute_two_way),
     ("C36", "R1326 热函数真的进 .text.hot 段", case_hot_reaches_text_section),
+    ("C37", "F093 两参函数可被解释器驱动", case_two_arg_drivable),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -616,6 +631,7 @@ BEFORE = {
     "C34": "多例验证只有「全过」这一侧，从未证明它会红",
     "C35": "热度只写进注释、不影响代码生成（低热度也会被当热点）",
     "C36": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
+    "C37": "OP-SUB 收到裸标量 w 就失败 ⇒ 两参函数全部记为不可驱动（6036 里少算 634 个）",
 }
 
 
