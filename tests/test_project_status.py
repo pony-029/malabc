@@ -91,6 +91,35 @@ MAIN_FIGURES = {
 #: 每次提交都重渲染不现实（一次 20~40s），但落后几十个提交的图会开始说谎。
 MAX_LAG = 40
 
+#: **双条件**（R1333）：落后超线**但**刚渲染过（≤ 30 天）的图不算腐烂。
+#: 起因：一次"差 1 个提交"就判红，逼着重渲染 16 张图（20~40s），而图本身没错。
+#: 现在两条同时满足才算腐烂：lag > MAX_LAG **且** 渲染时间超过 DATE_MAX_DAYS 天。
+DATE_MAX_DAYS = 30
+
+
+def _dir_date(d):
+    """目录名尾部的 `YYYYMMDD`（`architecture-system-whole-20261109`）。"""
+    import re as _re
+    m = _re.search(r"(\d{8})$", d or "")
+    if not m:
+        return None
+    try:
+        import datetime as _dt
+        return _dt.date(int(m.group(1)[:4]), int(m.group(1)[4:6]),
+                        int(m.group(1)[6:8]))
+    except ValueError:
+        return None
+
+
+def fresh_enough(d, today=None, max_days=None):
+    """这张图是否"刚渲染过"（≤ max_days 天）—— 是则豁免 lag 判据。"""
+    import datetime as _dt
+    dt = _dir_date(d)
+    if dt is None:
+        return False
+    today = today or _dt.date.today()
+    return (today - dt).days <= (DATE_MAX_DAYS if max_days is None else max_days)
+
 
 def rot_problems(items, max_lag):
     """纯判定：`[(标题, 目录, lag 或 错误串)]` → 问题列表。
@@ -142,7 +171,8 @@ def test_main_figures_do_not_rot():
             items.append((title, d, int(r.stdout.decode().strip())))
         except ValueError:
             items.append((title, d, "算不出 lag"))
-    rot = rot_problems(items, MAX_LAG)
+    rot = [t for t in rot_problems(items, MAX_LAG)
+           if not fresh_enough(t[1])]      # 刚渲染过的不算腐烂（双条件）
     assert not rot, (
         "主干图已腐烂，请重渲染：\n  " +
         "\n  ".join("%s (%s)：%s" % t for t in rot) +

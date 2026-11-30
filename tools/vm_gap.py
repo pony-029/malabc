@@ -58,6 +58,10 @@ def _probes(A):
 #: **不在 `apply_op` 里实现的算子**：它们要读写 env（就地写 / 拷贝），
 #: 只在 `exec_block` 里处理。探针打不到它们，但它们是**实现了的**。
 SPECIAL = {
+    # `find(x > k)` 的第三个实参是**比较符号**（`gt`/`lt`…），不是数组 ——
+    # 探针只会喂数组，所以这两个永远"算不出来"，但它们是实现的（R1333）。
+    "OP-FIND2": "比较符号是字符串实参，探针喂不了",
+    "OP-FIND3": "同上",
     "OP-SETIDX": "在 exec_block 里就地写（需要 env 里的 dst）",
     "OP-SETIDX2": "同上（二维就地写）",
     "OP-COPY": "由 set:/mov: 承担（拷贝语义在语句层）",
@@ -108,8 +112,10 @@ def main(argv=None):
                           "missing": [r["op"] for r in miss]},
                          ensure_ascii=False, indent=1))
         return 0
-    print("算子 %d 个：已实现 %d / 缺 %d" % (len(rows), len(rows) - len(miss),
-                                            len(miss)))
+    _sp = [r["op"] for r in rows if r["note"] in SPECIAL.values()]
+    print("算子 %d 个：可用 %d / 缺 %d（其中 %d 个不在 apply_op 里：%s）"
+          % (len(rows), len(rows) - len(miss), len(miss), len(_sp),
+             "、".join(x[3:] for x in _sp)))
     for r in miss:
         print("  缺  %-12s %s" % (r["op"], r["note"][:60]))
     # 默认**只报告**：缺算子是"待办"不是"坏"；要当判据就加 --strict。

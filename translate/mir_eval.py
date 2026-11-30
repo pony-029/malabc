@@ -226,6 +226,15 @@ def _apply_op(oid, args):
         if i < 1 or i > rows or j < 1 or j > cols:
             return None
         return Arr([a.data[(j - 1) * rows + (i - 1)]], [1])
+    if oid == "OP-FILLA":
+        # `y = zeros(rows, cols)`：args = (rows, cols, 值) —— 分配 + 填值（R1333）
+        def _iv(x):
+            return int(x.data[0]) if isinstance(x, Arr) else int(x)
+        rows, cols, val = _iv(args[0]), _iv(args[1]), args[2]
+        v = val.data[0] if isinstance(val, Arr) else float(val)
+        if rows < 0 or cols < 0:
+            return None
+        return Arr([float(v)] * (rows * cols), [rows, cols] if cols > 1 else [rows * cols])
     if oid == "OP-VCAT":
         return _op_vcat(args[0], args[1])
     if oid == "OP-SETDIFF":

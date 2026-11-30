@@ -535,8 +535,13 @@ def case_hot_reaches_text_section():
 SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34",
                         "C36", "C40"))
 
-#: 由 `--fast` 置位（模块级开关，避免给每个用例改签名）。
+#: **第三档**（R1333）：要跑 cmake + 二进制的用例，几十秒级。日常不跑，
+#: 发版/`--with-binary` 时才跑 —— 三档 = fast（毫秒）/ 默认（含 gcc）/ binary（含 cmake）。
+BINARY_CASES = frozenset(("C40",))
+
+#: 由 `--fast` / `--with-binary` 置位（模块级开关，避免给每个用例改签名）。
 FAST_ONLY = [False]
+BINARY_ON = [False]
 
 
 def case_two_arg_drivable():
@@ -649,7 +654,26 @@ def case_vm_op_coverage_ratchet():
 
     rows = vm_gap.scan()
     miss = [r["op"] for r in rows if not r["ok"]]
-    assert len(miss) <= 3, "解释器算子缺口变大（%d 个）：%r" % (len(miss), miss)
+    # R1333：可用 56/56（其中 5 个不在 apply_op 里，由 SPECIAL 标记）。
+    assert len(miss) == 0, "解释器算子缺口变大（%d 个）：%r" % (len(miss), miss)
+
+
+def case_1d_shape_semantics():
+    """R1333：1 维 `[n]` 当**行向量 1×n** —— size/length/numel 必须同一口径。
+
+    C 侧 `size(x,1)` 对 4 元向量报 1；VM 曾报 4（差的就是这条约定）。
+    """
+    import translate.mir_eval as E
+
+    a = E.Arr([1.0, 2.0, 3.0, 4.0], [4])
+    one = E.Arr([1.0], [1])
+    two = E.Arr([2.0], [1])
+    assert E.apply_op("OP-SIZE", [a, one]).data == [1.0], "size(x,1) 必须是 1"
+    assert E.apply_op("OP-SIZE", [a, two]).data == [4.0], "size(x,2) 必须是 n"
+    assert E.apply_op("OP-LENGTH", [a]).data == [4.0], "length 必须是 n"
+    assert E.apply_op("OP-NUMEL", [a]).data == [4.0], "numel 必须是 n"
+    # 转置对 1 维**不做**（与 C 同规则）：两边都拒绝，而不是各算一套
+    assert E.apply_op("OP-TRANSPOSE", [a]) is None, "1 维转置不该有定义"
 
 
 CASES = (
@@ -694,6 +718,7 @@ CASES = (
     ("C39", "R1330 构建清单与盘上文件一致", case_sources_manifest_consistent),
     ("C40", "R1331 CMake 构建也能跑", case_cmake_build_works),
     ("C41", "R1332 解释器算子覆盖是棘轮（≤3 个缺）", case_vm_op_coverage_ratchet),
+    ("C42", "R1333 1 维当行向量：size/length/numel 同口径", case_1d_shape_semantics),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -740,6 +765,7 @@ BEFORE = {
     "C39": "构建清单手抄 ⇒ m2c 改布局后静默编错（清单与盘上文件对不上）",
     "C40": "只验手拼 gcc，从未验过工程自带的 CMake 构建",
     "C41": "解释器缺 6 个算子，覆盖率被压在 88.7%（补完后 96.3%）",
+    "C42": "VM 的 size(x,1) 对 4 元向量报 4，C 报 1 —— 1 维当行向量的约定没成文",
 }
 
 
@@ -748,7 +774,9 @@ def run_cases():
     for cid, title, fn in CASES:
         # **快/慢分档**（R1326）：慢档要调 gcc/objdump/建工程，一条几秒；
         # 日常只跑快档，发版前跑全量。分档表写死在下面，新增用例必须归位。
-        if FAST_ONLY[0] and cid in SLOW_CASES:
+        _skip_here = (FAST_ONLY[0] and cid in SLOW_CASES) or \
+            (not BINARY_ON[0] and cid in BINARY_CASES)
+        if _skip_here:
             out.append({"id": cid, "title": title, "ok": True,
                         "detail": "（慢档，--fast 跳过）", "ms": 0.0,
                         "before": BEFORE.get(cid, ""), "skipped": True})
@@ -791,12 +819,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true",
                     help="只跑快档（跳过要 gcc/建工程的用例）")
+    ap.add_argument("--with-binary", action="store_true",
+                    help="连第三档一起跑（cmake + 二进制，几十秒）")
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--draft", default="", metavar="ID",
                     help="打印一条复现案例的骨架（不写盘）")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     FAST_ONLY[0] = bool(getattr(ns, "fast", False))
+    # `--record` 必须是**全量**：记账时不许漏掉第三档。
+    BINARY_ON[0] = bool(getattr(ns, "with_binary", False) or ns.record)
     if ns.selftest:
         return _selftest()
     if ns.draft:
@@ -832,7 +864,7 @@ def main(argv=None):
     print("fix_roundtrip: %s（通过 %d / 共 %d%s）"
           % ("OK" if not bad else "有 %d 条失败" % len(bad),
              len(rows) - len(bad), len(rows),
-             "，跳过 %d 条慢档" % len(_skipped) if _skipped else ""))
+             "，跳过 %d 条（慢档/二进制档）" % len(_skipped) if _skipped else ""))
     return 0 if not bad else 1
 
 

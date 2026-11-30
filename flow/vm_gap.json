@@ -1,10 +1,6 @@
 {
  "total": 56,
- "missing": [
-  "OP-FILLA",
-  "OP-FIND2",
-  "OP-FIND3"
- ],
+ "missing": [],
  "rows": [
   {
    "op": "OP-ABS",
@@ -63,8 +59,8 @@
   },
   {
    "op": "OP-FILLA",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": ""
   },
   {
    "op": "OP-FIND",
@@ -73,13 +69,13 @@
   },
   {
    "op": "OP-FIND2",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": "比较符号是字符串实参，探针喂不了"
   },
   {
    "op": "OP-FIND3",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": "同上"
   },
   {
    "op": "OP-FLATTEN",

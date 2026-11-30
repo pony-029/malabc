@@ -1099,6 +1099,17 @@
       "status": "fixed",
       "commit": "0c96b175",
       "since": "2026-11-30"
+    },
+    {
+      "id": "F101",
+      "title": "缺一个分配算子，两个形状整体零覆盖",
+      "symptom": "fill 与 loop_if 的成功率一直是 0%，而整体覆盖率已经 96% —— 平均值把「整类都没对上」掩盖掉了",
+      "root_cause": "缺的不是形状注解也不是夹具，而是 OP-FILLA（zeros 的分配型落点）没在解释器里实现；单看总数看不出",
+      "rule": "覆盖率必须能按类展开；某一类长期为 0 时，先查「这一类共同依赖的那一件东西」",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "13a33c1e",
+      "since": "2026-11-30"
     }
   ]
 }
