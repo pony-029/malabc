@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-30 22:33:18",
+ "ts": "2026-11-30 23:18:39",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.61,
+   "ms": 3.92,
    "ok": true
   },
   {
@@ -19,7 +19,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.03,
+   "ms": 0.04,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.09,
+   "ms": 2.25,
    "ok": true
   },
   {
@@ -75,7 +75,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.37,
+   "ms": 0.39,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2465.74,
+   "ms": 2470.73,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1267.6,
+   "ms": 1286.57,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 15.48,
+   "ms": 15.67,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 1.86,
+   "ms": 1.92,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.16,
    "ok": true
   },
   {
@@ -139,7 +139,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.14,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -155,7 +155,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -163,7 +163,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.08,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.23,
    "ok": true
   },
   {
@@ -179,7 +179,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.08,
+   "ms": 0.09,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.11,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -195,7 +195,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.45,
    "ok": true
   },
   {
@@ -203,7 +203,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.11,
+   "ms": 0.16,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.18,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.11,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -235,7 +235,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -243,7 +243,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.08,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -251,7 +251,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.01,
+   "ms": 0.04,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 649.49,
+   "ms": 669.18,
    "ok": true
   },
   {
@@ -284,7 +284,7 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.03,
+   "m2c_s": 0.02,
    "gcc_s": 0.7,
    "lines": [
     "col2sum: 12"
@@ -314,7 +314,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.69,
+   "gcc_s": 0.7,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -332,7 +332,7 @@
    "ops": 2,
    "unmapped": 0,
    "passthru": 0,
-   "front_s": 0.001,
+   "front_s": 0.0,
    "hir": "raw # src:7\nraw for:i:1:6\n__t1 = idx.get(x, i)@L8\nraw if:__t1:lt:0\nraw # src:9\nraw const:m2c_k2:0\ny = mem.setidx(m2c_k2, i)\nraw # src:10\nraw end\nraw # src:11\nraw end\nraw end",
    "hir_mapped": true,
    "src": "function y = relu(x)\n\n% @m2c shape x 6\n% @m2c shape y 6\n% 单边整流：负数归零。\ny = x;\nfor i = 1:6\n  if x(i) < 0\n    y(i) = 0;\n  end\nend\nend\n",
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 133.3,
-  "rate": 7500.0,
+  "front_s": 134.8,
+  "rate": 7420.0,
   "counts": {
    "full": 969232,
    "partial": 0,
@@ -978,10 +978,10 @@
    "strlit": 15384
   },
   "stage_s": {
-   "lower_s": 78.5,
-   "hir_s": 38.6,
+   "lower_s": 79.2,
+   "hir_s": 39.1,
    "emit_s": 0.0,
-   "total_s": 117.1
+   "total_s": 118.3
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -999,203 +999,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 37.5,
-    "t": 3.3
+    "rss_mb": 37.6,
+    "t": 3.4
    },
    {
     "i": 50000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 6.7
    },
    {
     "i": 75000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 10.0
    },
    {
     "i": 100000,
-    "rss_mb": 37.5,
-    "t": 13.3
+    "rss_mb": 37.6,
+    "t": 13.4
    },
    {
     "i": 125000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 16.7
    },
    {
     "i": 150000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 20.0
    },
    {
     "i": 175000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 23.3
    },
    {
     "i": 200000,
-    "rss_mb": 37.5,
-    "t": 26.7
+    "rss_mb": 37.6,
+    "t": 26.6
    },
    {
     "i": 225000,
-    "rss_mb": 37.5,
-    "t": 30.0
+    "rss_mb": 37.6,
+    "t": 29.9
    },
    {
     "i": 250000,
-    "rss_mb": 37.5,
-    "t": 33.3
+    "rss_mb": 37.6,
+    "t": 33.2
    },
    {
     "i": 275000,
-    "rss_mb": 37.5,
-    "t": 36.7
+    "rss_mb": 37.6,
+    "t": 36.5
    },
    {
     "i": 300000,
-    "rss_mb": 37.5,
-    "t": 40.0
+    "rss_mb": 37.6,
+    "t": 39.9
    },
    {
     "i": 325000,
-    "rss_mb": 37.5,
-    "t": 43.3
+    "rss_mb": 37.6,
+    "t": 43.1
    },
    {
     "i": 350000,
-    "rss_mb": 37.5,
-    "t": 46.6
+    "rss_mb": 37.6,
+    "t": 46.4
    },
    {
     "i": 375000,
-    "rss_mb": 37.5,
-    "t": 49.9
+    "rss_mb": 37.6,
+    "t": 49.7
    },
    {
     "i": 400000,
-    "rss_mb": 37.5,
-    "t": 53.2
+    "rss_mb": 37.6,
+    "t": 53.0
    },
    {
     "i": 425000,
-    "rss_mb": 37.5,
-    "t": 56.5
+    "rss_mb": 37.6,
+    "t": 56.3
    },
    {
     "i": 450000,
-    "rss_mb": 37.5,
-    "t": 59.9
+    "rss_mb": 37.6,
+    "t": 59.5
    },
    {
     "i": 475000,
-    "rss_mb": 37.5,
-    "t": 63.2
+    "rss_mb": 37.6,
+    "t": 62.8
    },
    {
     "i": 500000,
-    "rss_mb": 37.5,
-    "t": 66.5
+    "rss_mb": 37.6,
+    "t": 66.1
    },
    {
     "i": 525000,
-    "rss_mb": 37.5,
-    "t": 69.9
+    "rss_mb": 37.6,
+    "t": 69.5
    },
    {
     "i": 550000,
-    "rss_mb": 37.5,
+    "rss_mb": 37.6,
     "t": 73.2
    },
    {
     "i": 575000,
-    "rss_mb": 37.5,
-    "t": 76.5
+    "rss_mb": 37.6,
+    "t": 76.7
    },
    {
     "i": 600000,
-    "rss_mb": 37.5,
-    "t": 79.9
+    "rss_mb": 37.6,
+    "t": 80.4
    },
    {
     "i": 625000,
-    "rss_mb": 37.5,
-    "t": 83.2
+    "rss_mb": 37.6,
+    "t": 84.1
    },
    {
     "i": 650000,
-    "rss_mb": 37.5,
-    "t": 86.5
+    "rss_mb": 37.6,
+    "t": 87.7
    },
    {
     "i": 675000,
-    "rss_mb": 37.5,
-    "t": 89.9
+    "rss_mb": 37.6,
+    "t": 91.3
    },
    {
     "i": 700000,
-    "rss_mb": 37.5,
-    "t": 93.2
+    "rss_mb": 37.6,
+    "t": 94.9
    },
    {
     "i": 725000,
-    "rss_mb": 37.5,
-    "t": 96.5
+    "rss_mb": 37.6,
+    "t": 98.4
    },
    {
     "i": 750000,
-    "rss_mb": 37.5,
-    "t": 99.9
+    "rss_mb": 37.6,
+    "t": 101.7
    },
    {
     "i": 775000,
-    "rss_mb": 37.5,
-    "t": 103.3
+    "rss_mb": 37.6,
+    "t": 105.0
    },
    {
     "i": 800000,
-    "rss_mb": 37.5,
-    "t": 106.6
+    "rss_mb": 37.6,
+    "t": 108.3
    },
    {
     "i": 825000,
-    "rss_mb": 37.5,
-    "t": 109.9
+    "rss_mb": 37.6,
+    "t": 111.6
    },
    {
     "i": 850000,
-    "rss_mb": 37.5,
-    "t": 113.3
+    "rss_mb": 37.6,
+    "t": 114.9
    },
    {
     "i": 875000,
-    "rss_mb": 37.5,
-    "t": 116.6
+    "rss_mb": 37.6,
+    "t": 118.2
    },
    {
     "i": 900000,
-    "rss_mb": 37.5,
-    "t": 119.9
+    "rss_mb": 37.6,
+    "t": 121.5
    },
    {
     "i": 925000,
-    "rss_mb": 37.5,
-    "t": 123.2
+    "rss_mb": 37.6,
+    "t": 124.8
    },
    {
     "i": 950000,
-    "rss_mb": 37.5,
-    "t": 126.6
+    "rss_mb": 37.6,
+    "t": 128.1
    },
    {
     "i": 975000,
-    "rss_mb": 37.5,
-    "t": 129.9
+    "rss_mb": 37.6,
+    "t": 131.4
    },
    {
     "i": 1000000,
-    "rss_mb": 37.5,
-    "t": 133.3
+    "rss_mb": 37.6,
+    "t": 134.8
    }
   ],
   "c": {
@@ -1204,12 +1204,10 @@
    "compiled": 50,
    "ran": 50,
    "functions": 20000,
-   "numeric_checked": 16194,
-   "numeric_ok": 16194,
-   "numeric_skipped": 634,
-   "skip_reasons": {
-    "vm_no_ret_shape": 634
-   },
+   "numeric_checked": 16828,
+   "numeric_ok": 16828,
+   "numeric_skipped": 0,
+   "skip_reasons": {},
    "per_shape": {
     "scalar_add": {
      "checked": 318,
@@ -1332,8 +1330,8 @@
      "skipped": 0
     },
     "fill": {
-     "checked": 0,
-     "skipped": 317
+     "checked": 317,
+     "skipped": 0
     },
     "hcat": {
      "checked": 317,
@@ -1348,8 +1346,8 @@
      "skipped": 0
     },
     "loop_if": {
-     "checked": 0,
-     "skipped": 317
+     "checked": 317,
+     "skipped": 0
     },
     "while_acc": {
      "checked": 317,
@@ -1425,8 +1423,8 @@
     }
    },
    "mismatch_samples": [],
-   "gcc_s": 172.3,
-   "m2c_s": 1.7
+   "gcc_s": 167.8,
+   "m2c_s": 1.6
   },
   "c_samples": [
    {
