@@ -74,7 +74,10 @@ ELEMENTWISE = frozenset((
 SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
                         "reduce_min", "reduce_prod",
                         # 累加型控制流：`y = 0` 起步、逐次加一个标量 ⇒ 输出 1 元
-                        "loop_acc", "while_acc"))
+                        "loop_acc", "while_acc",
+                        # 形状查询类：`size`/`numel`/`length`/`isempty` 都返回**标量**
+                        "shape_size", "shape_numel", "shape_length",
+                        "shape_isempty"))
 
 
 #: **输出长度确定的形状** → 直接写进 `% @m2c shape y N`（x 4 元、k 4 元）。
@@ -525,7 +528,7 @@ def run(n, c_max, c_batch, workdir, progress=True):
     # C 阶段
     c_stat = {"batches": 0, "built": 0, "compiled": 0, "ran": 0,
               "functions": 0, "numeric_checked": 0, "numeric_ok": 0,
-              "numeric_skipped": 0, "skip_reasons": {},
+              "numeric_skipped": 0, "skip_reasons": {}, "per_shape": {},
               "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
     run_samples = []
@@ -582,10 +585,24 @@ def run(n, c_max, c_batch, workdir, progress=True):
                             _noshape.add(_cur)
                         _cur = None
 
+            def _shape_of(fn):
+                """`f123` → 形状名（`SHAPES[idx % len]`）—— 覆盖率要能按形状分档。"""
+                try:
+                    idx = int(fn.lstrip("f"))
+                except ValueError:
+                    return "?"
+                return SHAPES[idx % len(SHAPES)][0]
+
+            def _bump(fn, key):
+                ps = c_stat["per_shape"]
+                d0 = ps.setdefault(_shape_of(fn), {"checked": 0, "skipped": 0})
+                d0[key] += 1
+
             def _skip(fn, why):
                 c_stat["numeric_skipped"] += 1
                 c_stat["skip_reasons"][why] = \
                     c_stat["skip_reasons"].get(why, 0) + 1
+                _bump(fn, "skipped")
 
             for fn, got in rec["vals"].items():
                 want = exp.get(fn)
@@ -610,6 +627,7 @@ def run(n, c_max, c_batch, workdir, progress=True):
                     _skip(fn, "vm_no_array")
                     continue
                 c_stat["numeric_checked"] += 1
+                _bump(fn, "checked")
                 ok = (len(data) == len(got)
                       and all(abs(a - b) <= 1e-9 * max(1.0, abs(a))
                               for a, b in zip(data, got)))

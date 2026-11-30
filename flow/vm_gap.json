@@ -1,12 +1,9 @@
 {
  "total": 56,
  "missing": [
-  "OP-COLRANGE",
   "OP-FILLA",
   "OP-FIND2",
-  "OP-FIND3",
-  "OP-SETDIFF",
-  "OP-VCAT"
+  "OP-FIND3"
  ],
  "rows": [
   {
@@ -41,8 +38,8 @@
   },
   {
    "op": "OP-COLRANGE",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": ""
   },
   {
    "op": "OP-COPY",
@@ -231,8 +228,8 @@
   },
   {
    "op": "OP-SETDIFF",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": ""
   },
   {
    "op": "OP-SETIDX",
@@ -286,8 +283,8 @@
   },
   {
    "op": "OP-VCAT",
-   "ok": false,
-   "note": "全部探针返回 None"
+   "ok": true,
+   "note": ""
   }
  ]
 }

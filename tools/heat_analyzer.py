@@ -145,6 +145,22 @@ def analyze(mir_text, cap=1000):
     return out
 
 
+def _threshold():
+    """判定阈值：读 `flow/heat_stats.json` 的 p90（缺文件就 30）。
+
+    阈值**跟着语料走**：语料热分布变了，`--stats` 重写 JSON，注入时就用新值
+    —— 不再是一个写死的常量（R1332）。
+    """
+    import json
+    p = os.path.join(ROOT, "flow", "heat_stats.json")
+    try:
+        d = json.load(io.open(p, encoding="utf-8"))
+        v = int(d.get("p90") or 0)
+        return v if v > 0 else 30
+    except (OSError, ValueError):
+        return 30
+
+
 def inject(mir_text, rows, threshold=0):
     """把标签写回 MIR：插在**每个函数**的 `ret:` 之后（`func:` 之后才属于这个函数）。"""
     by = dict((r["name"], r) for r in rows)
@@ -165,8 +181,9 @@ def inject(mir_text, rows, threshold=0):
         if cur and s and not s.startswith(("arg:", "ret:", "#")):
             r = by.get(cur)
             if (not pending) and r and r["heat"] >= threshold and r["heat"] > 0:
-                out.append("# @m2c hotspot: true, heat_score: %d, kind: %s"
-                           % (r["heat"], r["kind"]))
+                out.append("# @m2c hotspot: true, heat_score: %d, kind: %s, "
+                           "hot_threshold: %d"
+                           % (r["heat"], r["kind"], _threshold()))
             cur = None
         out.append(ln)
     return "\n".join(out)

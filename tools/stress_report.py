@@ -292,6 +292,15 @@ def write_html(d, out_path):
         A('<tr><td>　└ 跳过原因</td><td class="n">%s</td></tr>'
           % "；".join("%s %s" % (_lab.get(k, k), "{:,}".format(v))
                       for k, v in sorted(_reasons.items(), key=lambda kv: -kv[1])))
+    # **按形状分档**（R1332）：平均覆盖率会掩盖"某些形状一个都没对上"。
+    _ps = c.get("per_shape") or {}
+    if _ps:
+        _zero = sorted(k for k, v in _ps.items() if v["checked"] == 0)
+        _low = sorted((v["checked"], k) for k, v in _ps.items())[:5]
+        A('<tr><td>　└ 覆盖率 0%% 的形状（%d 个）</td><td class="n">%s</td></tr>'
+          % (len(_zero), "、".join(_zero) if _zero else "（无）"))
+        A('<tr><td>　└ 对拍最少的形状</td><td class="n">%s</td></tr>'
+          % "；".join("%s %d" % (k, n) for n, k in _low if n < 100))
     for _m in (c.get("mismatch_samples") or [])[:3]:
         A('<tr><td>不一致样本 <code>%s</code>：VM %r / C %r</td><td class="n">—</td></tr>'
           % (_esc(_m.get("fn")), _m.get("vm"), _m.get("c")))

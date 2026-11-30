@@ -148,6 +148,46 @@ def _reduce(a, oid):
         return Arr([f(d)], [1])
     return None
 
+def _op_vcat(a, b):
+    """竖直拼接（R1332）：与 C 的 `mlc_op_vcat_alloc` 同规则 —— 行数相加、列数不变。
+
+    1 维向量先看成 **1 行**（`[n]` -> `[1,n]`），所以 `[x; x]` 得到 `[2,n]`。
+    """
+    if len(a.shape) == 1 and len(b.shape) == 1:
+        if len(a.data) != len(b.data):
+            return None
+        cols = len(a.data)
+        return Arr(list(a.data) + list(b.data), [2, cols])
+    if len(a.shape) == 2 and len(b.shape) == 2:
+        ra, ca = a.shape
+        rb, cb = b.shape
+        if ca != cb:
+            return None
+        return Arr(list(a.data) + list(b.data), [ra + rb, ca])
+    return None
+
+
+def _op_setdiff(a, b):
+    """集合差（R1332）：排序去重后在 a 中、不在 b 中 —— 与 `mlc_op_setdiff_alloc` 同规则。"""
+    bs = set(b.data)
+    keep = sorted(set(v for v in a.data if v not in bs))
+    return Arr(keep, [len(keep)])
+
+
+def _op_colrange(a, lo, hi):
+    """`A(:, lo:hi)` 列切片（R1332）：**只对 2-D**，与 C 同规则（1 维直接拒绝）。"""
+    if len(a.shape) != 2:
+        return None
+    rows, cols = a.shape
+    if lo < 1 or hi < lo or hi > cols:
+        return None
+    out = []
+    for j in range(lo - 1, hi):
+        for i in range(rows):
+            out.append(a.data[j * rows + i])
+    return Arr(out, [rows, hi - lo + 1])
+
+
 def _op_hcat(a, b):
     """水平拼接：仅 1-D，结果长度 = 两者之和（与 C 的 `mlc_op_hcat` 同规则）。"""
     if len(a.shape) != 1 or len(b.shape) != 1:
@@ -186,6 +226,12 @@ def _apply_op(oid, args):
         if i < 1 or i > rows or j < 1 or j > cols:
             return None
         return Arr([a.data[(j - 1) * rows + (i - 1)]], [1])
+    if oid == "OP-VCAT":
+        return _op_vcat(args[0], args[1])
+    if oid == "OP-SETDIFF":
+        return _op_setdiff(args[0], args[1])
+    if oid == "OP-COLRANGE":
+        return _op_colrange(args[0], _i(args[1]), _i(args[2]))
     if oid == "OP-INDEX":
         a, i = args[0], _i(args[1])
         if i < 1 or i > len(a.data):
@@ -279,8 +325,18 @@ def _apply_op(oid, args):
             return Arr([1.0 if (d and all(v != 0 for v in d)) else 0.0], [1])
         return Arr([float(sum(1 for v in d if v != 0))], [1])
     if oid == "OP-SIZE":
-        dim = int(args[1]) if len(args) > 1 else 1
-        sh = args[0].shape or [len(args[0].data)]
+        # 维度实参是**装箱后的 Arr**（R1332：写 `int(Arr)` 会抛，被上层吞成 None，
+        # 于是 `size(x,1)` 这一类全部算不出来 → 覆盖率 0%）。
+        if len(args) > 1:
+            _d = args[1]
+            dim = int(_d.data[0]) if isinstance(_d, Arr) else int(_d)
+        else:
+            dim = 1
+        sh = list(args[0].shape) or [len(args[0].data)]
+        # 1 维视为**行向量 1×n**（MATLAB 里 `[4]` 就是 1×4）：
+        # 于是 `size(x,1) == 1`、`size(x,2) == n` —— C 侧就是这么算的（C 报 1、VM 报 4，实测过）。
+        if len(sh) == 1:
+            sh = [1, sh[0]]
         val = sh[dim - 1] if dim <= len(sh) else (1 if args[0].data else 0)
         return Arr([float(val)], [1])
     if oid == "OP-RANGE":

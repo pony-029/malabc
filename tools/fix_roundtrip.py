@@ -640,6 +640,18 @@ def case_cmake_build_works():
     assert m.get("ran"), "cmake 构建出的 demo.exe 跑不起来"
 
 
+def case_vm_op_coverage_ratchet():
+    """R1332：参考解释器的算子覆盖是**棘轮** —— 现在 53/56，少了就是回归。
+
+    缺 3 个（FILLA/FIND2/FIND3）是已知待办；再少就是有人把算子写坏了。
+    """
+    import vm_gap
+
+    rows = vm_gap.scan()
+    miss = [r["op"] for r in rows if not r["ok"]]
+    assert len(miss) <= 3, "解释器算子缺口变大（%d 个）：%r" % (len(miss), miss)
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -681,6 +693,7 @@ CASES = (
     ("C38", "R1328 两侧的「可驱动」必须一致", case_drivable_two_sided),
     ("C39", "R1330 构建清单与盘上文件一致", case_sources_manifest_consistent),
     ("C40", "R1331 CMake 构建也能跑", case_cmake_build_works),
+    ("C41", "R1332 解释器算子覆盖是棘轮（≤3 个缺）", case_vm_op_coverage_ratchet),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -726,6 +739,7 @@ BEFORE = {
     "C38": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
     "C39": "构建清单手抄 ⇒ m2c 改布局后静默编错（清单与盘上文件对不上）",
     "C40": "只验手拼 gcc，从未验过工程自带的 CMake 构建",
+    "C41": "解释器缺 6 个算子，覆盖率被压在 88.7%（补完后 96.3%）",
 }
 
 

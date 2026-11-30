@@ -1088,6 +1088,17 @@
       "status": "fixed",
       "commit": "a39e1cd8",
       "since": "2026-11-30"
+    },
+    {
+      "id": "F100",
+      "title": "整箱装箱改了一半：算子内部还在 int(Arr)",
+      "symptom": "OP-SIZE 的维度实参改成 Arr 后，`int(args[1])` 直接抛，被 apply_op 的兜底吞成 None —— size 系列覆盖率 0%，而且报告看不出来",
+      "root_cause": "上一轮只改了**调用点**（进算子前装箱），没改**算子内部**对实参的假设；两处口径不一致时，异常被 except 吃掉，表现为算不出来",
+      "rule": "装箱是全局约定：改调用点时必须扫一遍算子内部所有 `int(x)` / `float(x)` / `x + 1` 这类对裸数的假设；否则异常被 except 吃掉，只表现为「算不出来」",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "0c96b175",
+      "since": "2026-11-30"
     }
   ]
 }

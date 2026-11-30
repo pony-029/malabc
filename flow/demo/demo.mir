@@ -4,7 +4,7 @@ func:relu
 arg:x:f64:6
 ret:y:f64:6
 # src:6
-# @m2c hotspot: true, heat_score: 20, kind: for
+# @m2c hotspot: true, heat_score: 20, kind: for, hot_threshold: 30
 set:y:x
 # src:7
 for:i:1:6

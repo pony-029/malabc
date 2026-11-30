@@ -1787,6 +1787,16 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
     // **热度 → 调度提示**（R1324）：`# @m2c hotspot: true, heat_score: N`
     // 里的 N ≥ 30 时，给函数加 `__attribute__((hot))`，让 gcc 把它当热路径
     // （更激进的优化 + 放到 .text.hot 段）。标签只是注释时，热度就白算了。
+    // 阈值也来自标签（`hot_threshold: N`，由 heat_analyzer 按语料 p90 注入）——
+    // 没有就退回常量。这样"阈值随语料漂移"不需要改编译器（R1332）。
+    let thr = f.notes
+        .iter()
+        .find_map(|n| {
+            n.split("hot_threshold:").nth(1)
+                .and_then(|t| t.trim_start().split(|c: char| !c.is_ascii_digit()).next())
+                .and_then(|t| t.trim().parse::<i64>().ok())
+        })
+        .unwrap_or(HOT_THRESHOLD);
     let hot = f.notes.iter().find_map(|n| {
         n.split("heat_score:").nth(1)
             // ⚠ 先 `trim_start`：` 95, kind: ...` 直接 split 会先得到空串
@@ -1794,7 +1804,7 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
             .and_then(|t| t.trim().parse::<i64>().ok())
     });
     let attr = match hot {
-        Some(h) if h >= HOT_THRESHOLD => "__attribute__((hot)) ",
+        Some(h) if h >= thr => "__attribute__((hot)) ",
         _ => "",
     };
     out.push(format!("{}{}", attr, proto(f).replace(';', " {")));
