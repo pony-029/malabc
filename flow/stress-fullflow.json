@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-30 00:19:01",
+ "ts": "2026-11-30 22:33:18",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.66,
+   "ms": 3.61,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.06,
+   "ms": 2.09,
    "ok": true
   },
   {
@@ -59,7 +59,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.24,
+   "ms": 0.18,
    "ok": true
   },
   {
@@ -75,7 +75,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.4,
+   "ms": 0.37,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2471.53,
+   "ms": 2465.74,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1284.48,
+   "ms": 1267.6,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 15.61,
+   "ms": 15.48,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 1.96,
+   "ms": 1.86,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.2,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -123,7 +123,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.1,
+   "ms": 0.09,
    "ok": true
   },
   {
@@ -131,7 +131,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.21,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -139,7 +139,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.14,
    "ok": true
   },
   {
@@ -163,7 +163,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.2,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -195,7 +195,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.18,
+   "ms": 0.17,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 649.46,
+   "ms": 649.49,
    "ok": true
   },
   {
@@ -267,7 +267,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.18,
+   "ms": 0.16,
    "ok": true
   }
  ],
@@ -314,7 +314,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.7,
+   "gcc_s": 0.69,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -332,7 +332,7 @@
    "ops": 2,
    "unmapped": 0,
    "passthru": 0,
-   "front_s": 0.0,
+   "front_s": 0.001,
    "hir": "raw # src:7\nraw for:i:1:6\n__t1 = idx.get(x, i)@L8\nraw if:__t1:lt:0\nraw # src:9\nraw const:m2c_k2:0\ny = mem.setidx(m2c_k2, i)\nraw # src:10\nraw end\nraw # src:11\nraw end\nraw end",
    "hir_mapped": true,
    "src": "function y = relu(x)\n\n% @m2c shape x 6\n% @m2c shape y 6\n% 单边整流：负数归零。\ny = x;\nfor i = 1:6\n  if x(i) < 0\n    y(i) = 0;\n  end\nend\nend\n",
@@ -343,7 +343,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.02,
-   "gcc_s": 0.71,
+   "gcc_s": 0.69,
    "lines": [
     "while_acc: 10"
    ],
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 133.1,
-  "rate": 7510.0,
+  "front_s": 133.3,
+  "rate": 7500.0,
   "counts": {
    "full": 969232,
    "partial": 0,
@@ -978,10 +978,10 @@
    "strlit": 15384
   },
   "stage_s": {
-   "lower_s": 78.0,
-   "hir_s": 39.0,
+   "lower_s": 78.5,
+   "hir_s": 38.6,
    "emit_s": 0.0,
-   "total_s": 117.0
+   "total_s": 117.1
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -999,203 +999,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 37.4,
-    "t": 3.4
+    "rss_mb": 37.5,
+    "t": 3.3
    },
    {
     "i": 50000,
-    "rss_mb": 37.4,
+    "rss_mb": 37.5,
     "t": 6.7
    },
    {
     "i": 75000,
-    "rss_mb": 37.4,
+    "rss_mb": 37.5,
     "t": 10.0
    },
    {
     "i": 100000,
-    "rss_mb": 37.4,
+    "rss_mb": 37.5,
     "t": 13.3
    },
    {
     "i": 125000,
-    "rss_mb": 37.4,
-    "t": 16.6
+    "rss_mb": 37.5,
+    "t": 16.7
    },
    {
     "i": 150000,
-    "rss_mb": 37.4,
-    "t": 19.9
+    "rss_mb": 37.5,
+    "t": 20.0
    },
    {
     "i": 175000,
-    "rss_mb": 37.4,
-    "t": 23.2
+    "rss_mb": 37.5,
+    "t": 23.3
    },
    {
     "i": 200000,
-    "rss_mb": 37.4,
-    "t": 26.5
+    "rss_mb": 37.5,
+    "t": 26.7
    },
    {
     "i": 225000,
-    "rss_mb": 37.4,
-    "t": 29.9
+    "rss_mb": 37.5,
+    "t": 30.0
    },
    {
     "i": 250000,
-    "rss_mb": 37.4,
-    "t": 33.2
+    "rss_mb": 37.5,
+    "t": 33.3
    },
    {
     "i": 275000,
-    "rss_mb": 37.4,
-    "t": 36.5
+    "rss_mb": 37.5,
+    "t": 36.7
    },
    {
     "i": 300000,
-    "rss_mb": 37.4,
-    "t": 39.8
+    "rss_mb": 37.5,
+    "t": 40.0
    },
    {
     "i": 325000,
-    "rss_mb": 37.4,
-    "t": 43.1
+    "rss_mb": 37.5,
+    "t": 43.3
    },
    {
     "i": 350000,
-    "rss_mb": 37.4,
-    "t": 46.4
+    "rss_mb": 37.5,
+    "t": 46.6
    },
    {
     "i": 375000,
-    "rss_mb": 37.4,
-    "t": 49.6
+    "rss_mb": 37.5,
+    "t": 49.9
    },
    {
     "i": 400000,
-    "rss_mb": 37.4,
-    "t": 52.9
+    "rss_mb": 37.5,
+    "t": 53.2
    },
    {
     "i": 425000,
-    "rss_mb": 37.4,
-    "t": 56.2
+    "rss_mb": 37.5,
+    "t": 56.5
    },
    {
     "i": 450000,
-    "rss_mb": 37.4,
-    "t": 59.4
+    "rss_mb": 37.5,
+    "t": 59.9
    },
    {
     "i": 475000,
-    "rss_mb": 37.4,
-    "t": 62.7
+    "rss_mb": 37.5,
+    "t": 63.2
    },
    {
     "i": 500000,
-    "rss_mb": 37.4,
-    "t": 66.0
+    "rss_mb": 37.5,
+    "t": 66.5
    },
    {
     "i": 525000,
-    "rss_mb": 37.4,
-    "t": 69.3
+    "rss_mb": 37.5,
+    "t": 69.9
    },
    {
     "i": 550000,
-    "rss_mb": 37.4,
-    "t": 72.6
+    "rss_mb": 37.5,
+    "t": 73.2
    },
    {
     "i": 575000,
-    "rss_mb": 37.4,
-    "t": 75.8
+    "rss_mb": 37.5,
+    "t": 76.5
    },
    {
     "i": 600000,
-    "rss_mb": 37.4,
-    "t": 79.1
+    "rss_mb": 37.5,
+    "t": 79.9
    },
    {
     "i": 625000,
-    "rss_mb": 37.4,
-    "t": 82.4
+    "rss_mb": 37.5,
+    "t": 83.2
    },
    {
     "i": 650000,
-    "rss_mb": 37.4,
-    "t": 85.7
+    "rss_mb": 37.5,
+    "t": 86.5
    },
    {
     "i": 675000,
-    "rss_mb": 37.4,
-    "t": 89.1
+    "rss_mb": 37.5,
+    "t": 89.9
    },
    {
     "i": 700000,
-    "rss_mb": 37.4,
-    "t": 92.4
+    "rss_mb": 37.5,
+    "t": 93.2
    },
    {
     "i": 725000,
-    "rss_mb": 37.4,
-    "t": 95.6
+    "rss_mb": 37.5,
+    "t": 96.5
    },
    {
     "i": 750000,
-    "rss_mb": 37.4,
-    "t": 98.9
+    "rss_mb": 37.5,
+    "t": 99.9
    },
    {
     "i": 775000,
-    "rss_mb": 37.4,
-    "t": 102.1
+    "rss_mb": 37.5,
+    "t": 103.3
    },
    {
     "i": 800000,
-    "rss_mb": 37.4,
-    "t": 105.5
+    "rss_mb": 37.5,
+    "t": 106.6
    },
    {
     "i": 825000,
-    "rss_mb": 37.4,
-    "t": 109.0
+    "rss_mb": 37.5,
+    "t": 109.9
    },
    {
     "i": 850000,
-    "rss_mb": 37.4,
-    "t": 112.5
+    "rss_mb": 37.5,
+    "t": 113.3
    },
    {
     "i": 875000,
-    "rss_mb": 37.4,
-    "t": 115.9
+    "rss_mb": 37.5,
+    "t": 116.6
    },
    {
     "i": 900000,
-    "rss_mb": 37.4,
-    "t": 119.3
+    "rss_mb": 37.5,
+    "t": 119.9
    },
    {
     "i": 925000,
-    "rss_mb": 37.4,
-    "t": 122.8
+    "rss_mb": 37.5,
+    "t": 123.2
    },
    {
     "i": 950000,
-    "rss_mb": 37.4,
-    "t": 126.3
+    "rss_mb": 37.5,
+    "t": 126.6
    },
    {
     "i": 975000,
-    "rss_mb": 37.4,
-    "t": 129.6
+    "rss_mb": 37.5,
+    "t": 129.9
    },
    {
     "i": 1000000,
-    "rss_mb": 37.4,
-    "t": 133.1
+    "rss_mb": 37.5,
+    "t": 133.3
    }
   ],
   "c": {
@@ -1204,15 +1204,228 @@
    "compiled": 50,
    "ran": 50,
    "functions": 20000,
-   "numeric_checked": 15559,
-   "numeric_ok": 15559,
-   "numeric_skipped": 1269,
+   "numeric_checked": 16194,
+   "numeric_ok": 16194,
+   "numeric_skipped": 634,
    "skip_reasons": {
-    "vm_no_ret_shape": 952,
-    "vm_two_arg": 317
+    "vm_no_ret_shape": 634
+   },
+   "per_shape": {
+    "scalar_add": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "scalar_chain": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "scalar_mul": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "vec_scale": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "vec_add": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "reduce_sum": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "reduce_mean": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "reduce_max": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "reduce_min": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "reduce_prod": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_abs": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_sqrt": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_sin": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_cos": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_exp": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_log": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_floor": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_round": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "math_mod": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "shape_numel": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "shape_length": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "shape_size": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "shape_isempty": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "logic_all": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "logic_any": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "index_elem": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "slice_range": {
+     "checked": 318,
+     "skipped": 0
+    },
+    "flatten": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "mask": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "find": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "fill": {
+     "checked": 0,
+     "skipped": 317
+    },
+    "hcat": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "vcat": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "loop_acc": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "loop_if": {
+     "checked": 0,
+     "skipped": 317
+    },
+    "while_acc": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "matmul": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_all": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_any": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_ceil": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_tan": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_log2": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_log10": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "math_mod_var": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "vec_div": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "range_vec": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "isequal": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "isequalk": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "isnumeric": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "isreal": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "nnz": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "matmul2d": {
+     "checked": 317,
+     "skipped": 0
+    },
+    "matmul_annot": {
+     "checked": 317,
+     "skipped": 0
+    }
    },
    "mismatch_samples": [],
-   "gcc_s": 171.1,
+   "gcc_s": 172.3,
    "m2c_s": 1.7
   },
   "c_samples": [
@@ -1232,14 +1445,14 @@
    {
     "batch": 1,
     "lines": [
-     "x: assumed shape [4]",
-     "k: assumed shape [4]",
      "f412: 0",
      "x: assumed shape [4]",
      "k: assumed shape [4]",
      "f413: 1",
      "x: assumed shape [4]",
-     "k: assumed shape [4]"
+     "k: assumed shape [4]",
+     "f414: 1",
+     "f415: 1"
     ]
    }
   ]
