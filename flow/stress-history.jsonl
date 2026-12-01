@@ -1,2 +1,4 @@
 {"ts": "2026-12-01 23:08:20", "n": 1000000, "rate": 7451.0, "full": 969232, "hir_same": 969232, "hir_mismatch": 0, "c_compiled": 50, "c_batches": 50, "vm_ok": 16828, "vm_checked": 16828, "cov": 100.0, "shapes": 53, "patterns": 1}
 {"ts": "2026-12-01 23:25:37", "n": 1000000, "rate": 7400.0, "full": 969232, "hir_same": 969232, "hir_mismatch": 0, "c_compiled": 50, "c_batches": 50, "vm_ok": 16828, "vm_checked": 16828, "cov": 100.0, "shapes": 53, "patterns": 1}
+{"ts": "2026-12-01 23:41:57", "n": 50000, "rate": 7535.0, "full": 48462, "hir_same": 48462, "hir_mismatch": 0, "c_compiled": 0, "c_batches": 0, "vm_ok": 0, "vm_checked": 0, "cov": 0.0, "shapes": 0, "patterns": 1}
+{"ts": "2026-12-01 23:42:11", "n": 20000, "rate": 7431.0, "full": 19386, "hir_same": 19386, "hir_mismatch": 0, "c_compiled": 5, "c_batches": 5, "vm_ok": 1519, "vm_checked": 1519, "cov": 94.7, "shapes": 53, "patterns": 5}
