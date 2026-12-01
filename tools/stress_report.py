@@ -183,6 +183,13 @@ def write_html(d, out_path):
           '<span class="u">%s</span></div></div>' % (label, cls, val, unit))
     A('</div>')
 
+    _verdict = ("全部通过" if (c.get("compiled") == c.get("batches")
+                              and hir.get("mismatch", 0) == 0
+                              and bnd_ok == len(bnd)
+                              and c.get("numeric_ok") == c.get("numeric_checked"))
+                else "有项目未通过，见下文红项")
+    A('<p class="sub" style="font-size:16px">总判定：<b>%s</b></p>' % _verdict)
+
     A('<div class="note"><b>两条诚实边界。</b>'
       '① 「%s 次」指前 9 个阶段各跑 %s 次（合计 %s 次阶段执行）；'
       'C 发射 + gcc 只抽 %s 个函数（%d 批）—— 每个工程 gcc 要 5~10 秒，一百万工程是两个月。'
@@ -194,8 +201,10 @@ def write_html(d, out_path):
     # 语料
     A('<h2>一、语料构成与判级</h2>')
     A('<p class="sub">%d 个形状 × 参数化变体；判级口径：<code>full</code> = 零未映射，'
-      '<code>partial</code> = 有未映射但有算子产出，<code>unmapped</code> = 一个算子都没产出。</p>'
-      % len(shapes))
+      '<code>partial</code> = 有未映射但有算子产出，<code>unmapped</code> = 一个算子都没产出。'
+      '（第 5 节的「形状广度 %s」只数<b>能被 C 驱动</b>的形状 —— 结构与 cell/struct 这类'
+      '按设计就转不了的形状不进分母。）</p>'
+      % (len(shapes), c.get("shape_breadth") or "—"))
     rows = sorted(shapes.items(), key=lambda kv: -kv[1]["n"])
     bad_shapes = [(k, v) for k, v in rows if v["n"] and v["full"] < v["n"]]
     ok_shapes = len(rows) - len(bad_shapes)
@@ -238,6 +247,13 @@ def write_html(d, out_path):
           '<td class="n">%s</td><td class="n">%s s</td></tr>'
           % (num, name, who, "{:,}".format(n), _num(secs or 0)))
     A('</table>')
+
+    A('<h3 style="margin:14px 0 6px">各阶段累计耗时（秒）</h3>')
+    A(_bar(["归一+切分+降级+统计（1-4）", "抬升+回降+契约（5-7）",
+            "由 HIR 产出 MIR（8）", "判级（9）"],
+           [round(stg.get("lower_s", 0), 1), round(stg.get("hir_s", 0), 1),
+            round(stg.get("emit_s", 0), 1), round(stg.get("total_s", 0), 1)],
+           unit="s", color="#4dc3ff"))
 
     # HIR
     A('<h2>三、HIR 契约（MIR ⇄ HIR 的等价性）</h2>')
@@ -430,6 +446,8 @@ def write_html(d, out_path):
       % ("4 线程结果与串行逐条一致" if conc.get("same")
          else "4 线程结果与串行**不一致**（见 §七 告警）"))
     A('</ul>')
+    A('<h3 style="margin:16px 0 6px">复现这一份报告</h3>')
+    A('<pre>python tools/stress_fullflow.py --n 1000000 --c-max 20000 --c-batch 400 --record</pre>')
     A('<footer>本报告由 <code>tools/stress_fullflow.py</code> + '
       '<code>tools/stress_report.py</code> 生成；零外链、零 JS、图全部内联 SVG。'
       '同一命令加 <code>--n/--c-max</code> 可复现同一批读数（种子固定）。</footer>')

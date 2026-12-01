@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-01 23:06:50",
+ "ts": "2026-12-01 23:14:46",
  "areas": [
   {
    "id": "analysis",
@@ -65,7 +65,7 @@
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 182 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 183 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"
