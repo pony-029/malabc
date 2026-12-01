@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-30 23:18:39",
+ "ts": "2026-12-01 21:42:51",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.92,
+   "ms": 3.54,
    "ok": true
   },
   {
@@ -19,7 +19,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.04,
+   "ms": 0.03,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.25,
+   "ms": 2.13,
    "ok": true
   },
   {
@@ -75,7 +75,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.39,
+   "ms": 0.37,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2470.73,
+   "ms": 2421.66,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1286.57,
+   "ms": 1268.92,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 15.67,
+   "ms": 15.13,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 1.92,
+   "ms": 1.89,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -155,7 +155,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -163,7 +163,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.23,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -179,7 +179,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -195,7 +195,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.45,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -203,7 +203,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.19,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.18,
+   "ms": 0.15,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -235,7 +235,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -243,7 +243,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -251,7 +251,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.04,
+   "ms": 0.01,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 669.18,
+   "ms": 651.25,
    "ok": true
   },
   {
@@ -267,7 +267,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.15,
    "ok": true
   }
  ],
@@ -284,8 +284,8 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.02,
-   "gcc_s": 0.7,
+   "m2c_s": 0.03,
+   "gcc_s": 0.67,
    "lines": [
     "col2sum: 12"
    ],
@@ -314,7 +314,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.7,
+   "gcc_s": 0.68,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -342,7 +342,7 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.02,
+   "m2c_s": 0.03,
    "gcc_s": 0.69,
    "lines": [
     "while_acc: 10"
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 134.8,
-  "rate": 7420.0,
+  "front_s": 134.0,
+  "rate": 7461.0,
   "counts": {
    "full": 969232,
    "partial": 0,
@@ -978,10 +978,10 @@
    "strlit": 15384
   },
   "stage_s": {
-   "lower_s": 79.2,
-   "hir_s": 39.1,
+   "lower_s": 78.8,
+   "hir_s": 38.9,
    "emit_s": 0.0,
-   "total_s": 118.3
+   "total_s": 117.7
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -999,203 +999,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 37.6,
-    "t": 3.4
+    "rss_mb": 37.7,
+    "t": 3.3
    },
    {
     "i": 50000,
-    "rss_mb": 37.6,
-    "t": 6.7
+    "rss_mb": 37.7,
+    "t": 6.6
    },
    {
     "i": 75000,
-    "rss_mb": 37.6,
+    "rss_mb": 37.7,
     "t": 10.0
    },
    {
     "i": 100000,
-    "rss_mb": 37.6,
-    "t": 13.4
+    "rss_mb": 37.7,
+    "t": 13.3
    },
    {
     "i": 125000,
-    "rss_mb": 37.6,
-    "t": 16.7
+    "rss_mb": 37.7,
+    "t": 16.6
    },
    {
     "i": 150000,
-    "rss_mb": 37.6,
+    "rss_mb": 37.7,
     "t": 20.0
    },
    {
     "i": 175000,
-    "rss_mb": 37.6,
+    "rss_mb": 37.7,
     "t": 23.3
    },
    {
     "i": 200000,
-    "rss_mb": 37.6,
-    "t": 26.6
+    "rss_mb": 37.7,
+    "t": 26.7
    },
    {
     "i": 225000,
-    "rss_mb": 37.6,
-    "t": 29.9
+    "rss_mb": 37.7,
+    "t": 30.1
    },
    {
     "i": 250000,
-    "rss_mb": 37.6,
-    "t": 33.2
+    "rss_mb": 37.7,
+    "t": 33.4
    },
    {
     "i": 275000,
-    "rss_mb": 37.6,
-    "t": 36.5
+    "rss_mb": 37.7,
+    "t": 36.8
    },
    {
     "i": 300000,
-    "rss_mb": 37.6,
-    "t": 39.9
+    "rss_mb": 37.7,
+    "t": 40.2
    },
    {
     "i": 325000,
-    "rss_mb": 37.6,
-    "t": 43.1
+    "rss_mb": 37.7,
+    "t": 43.6
    },
    {
     "i": 350000,
-    "rss_mb": 37.6,
-    "t": 46.4
+    "rss_mb": 37.7,
+    "t": 47.0
    },
    {
     "i": 375000,
-    "rss_mb": 37.6,
-    "t": 49.7
+    "rss_mb": 37.7,
+    "t": 50.4
    },
    {
     "i": 400000,
-    "rss_mb": 37.6,
-    "t": 53.0
+    "rss_mb": 37.7,
+    "t": 53.8
    },
    {
     "i": 425000,
-    "rss_mb": 37.6,
-    "t": 56.3
+    "rss_mb": 37.7,
+    "t": 57.2
    },
    {
     "i": 450000,
-    "rss_mb": 37.6,
-    "t": 59.5
+    "rss_mb": 37.7,
+    "t": 60.6
    },
    {
     "i": 475000,
-    "rss_mb": 37.6,
-    "t": 62.8
+    "rss_mb": 37.7,
+    "t": 63.9
    },
    {
     "i": 500000,
-    "rss_mb": 37.6,
-    "t": 66.1
+    "rss_mb": 37.7,
+    "t": 67.2
    },
    {
     "i": 525000,
-    "rss_mb": 37.6,
-    "t": 69.5
+    "rss_mb": 37.7,
+    "t": 70.5
    },
    {
     "i": 550000,
-    "rss_mb": 37.6,
-    "t": 73.2
+    "rss_mb": 37.7,
+    "t": 73.9
    },
    {
     "i": 575000,
-    "rss_mb": 37.6,
-    "t": 76.7
+    "rss_mb": 37.7,
+    "t": 77.3
    },
    {
     "i": 600000,
-    "rss_mb": 37.6,
-    "t": 80.4
+    "rss_mb": 37.7,
+    "t": 80.7
    },
    {
     "i": 625000,
-    "rss_mb": 37.6,
+    "rss_mb": 37.7,
     "t": 84.1
    },
    {
     "i": 650000,
-    "rss_mb": 37.6,
-    "t": 87.7
+    "rss_mb": 37.7,
+    "t": 87.4
    },
    {
     "i": 675000,
-    "rss_mb": 37.6,
-    "t": 91.3
+    "rss_mb": 37.7,
+    "t": 90.8
    },
    {
     "i": 700000,
-    "rss_mb": 37.6,
-    "t": 94.9
+    "rss_mb": 37.7,
+    "t": 94.1
    },
    {
     "i": 725000,
-    "rss_mb": 37.6,
-    "t": 98.4
+    "rss_mb": 37.7,
+    "t": 97.3
    },
    {
     "i": 750000,
-    "rss_mb": 37.6,
-    "t": 101.7
+    "rss_mb": 37.7,
+    "t": 100.6
    },
    {
     "i": 775000,
-    "rss_mb": 37.6,
-    "t": 105.0
+    "rss_mb": 37.7,
+    "t": 104.0
    },
    {
     "i": 800000,
-    "rss_mb": 37.6,
-    "t": 108.3
+    "rss_mb": 37.7,
+    "t": 107.4
    },
    {
     "i": 825000,
-    "rss_mb": 37.6,
-    "t": 111.6
+    "rss_mb": 37.7,
+    "t": 110.8
    },
    {
     "i": 850000,
-    "rss_mb": 37.6,
-    "t": 114.9
+    "rss_mb": 37.7,
+    "t": 114.2
    },
    {
     "i": 875000,
-    "rss_mb": 37.6,
-    "t": 118.2
+    "rss_mb": 37.7,
+    "t": 117.5
    },
    {
     "i": 900000,
-    "rss_mb": 37.6,
-    "t": 121.5
+    "rss_mb": 37.7,
+    "t": 120.8
    },
    {
     "i": 925000,
-    "rss_mb": 37.6,
-    "t": 124.8
+    "rss_mb": 37.7,
+    "t": 124.1
    },
    {
     "i": 950000,
-    "rss_mb": 37.6,
-    "t": 128.1
+    "rss_mb": 37.7,
+    "t": 127.4
    },
    {
     "i": 975000,
-    "rss_mb": 37.6,
-    "t": 131.4
+    "rss_mb": 37.7,
+    "t": 130.7
    },
    {
     "i": 1000000,
-    "rss_mb": 37.6,
-    "t": 134.8
+    "rss_mb": 37.7,
+    "t": 134.0
    }
   ],
   "c": {
@@ -1422,9 +1422,11 @@
      "skipped": 0
     }
    },
+   "shape_breadth": 53,
+   "input_patterns": 1,
    "mismatch_samples": [],
-   "gcc_s": 167.8,
-   "m2c_s": 1.6
+   "gcc_s": 172.3,
+   "m2c_s": 1.7
   },
   "c_samples": [
    {
