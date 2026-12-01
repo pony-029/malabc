@@ -722,6 +722,29 @@ def case_special_ops_really_run():
     assert env3["x"].data[0] == 1.0, "set: 不是深拷贝"
 
 
+def case_hir_na_equals_unmapped():
+    """R1337：HIR 的 `n/a`（无算子）必须**恰好**等于判级里的 `unmapped`。
+
+    "无算子"如果出现在 `full` 级的函数里，说明该抬升却没抬升 —— 那是漏。
+    这条用 5,000 条真实转换把两者对上。
+    """
+    import random
+
+    import stress_fullflow as S
+
+    n_na = n_un = 0
+    for i in range(5000):
+        _nm, src = S.make_source(i, random.Random(i))
+        _r = S.convert(src)
+        grade, hir_state = _r[0], _r[3]
+        if hir_state == "n/a":
+            n_na += 1
+        if grade == "unmapped":
+            n_un += 1
+    assert n_na == n_un, ("n/a %d ≠ unmapped %d —— 有 full 级函数没出算子"
+                          % (n_na, n_un))
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -767,6 +790,7 @@ CASES = (
     ("C42", "R1333 1 维当行向量：size/length/numel 同口径", case_1d_shape_semantics),
     ("C43", "R1334 数组当标量取首元素（已知静默变义）", case_array_as_scalar_takes_first),
     ("C44", "R1335 SPECIAL 算子经语句层真跑（SETIDX/SETIDX2/COPY）", case_special_ops_really_run),
+    ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -816,6 +840,7 @@ BEFORE = {
     "C42": "VM 的 size(x,1) 对 4 元向量报 4，C 报 1 —— 1 维当行向量的约定没成文",
     "C43": "MATLAB 会报错的 `zeros(1, 数组)`，本仓静默取首元素（语义未成文）",
     "C44": "SETIDX/SETIDX2/COPY 只在 vm_gap 里标了 SPECIAL，从未真跑过一次",
+    "C45": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
 }
 
 

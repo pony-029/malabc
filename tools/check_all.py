@@ -649,6 +649,8 @@ STRESS_SMOKE_MIN_COV = 0.99
 #: 形状广度棘轮（R1335）：实测 53 种。**只许加不许减** ——
 #: 覆盖率 100% 之后，"跑过多少种形状"才是题库宽度的读数。
 STRESS_SMOKE_MIN_SHAPES = 53
+#: 变异输入那趟是否开跑（R1337）。关掉只影响时间，不影响判定强度 —— 别关。
+STRESS_SMOKE_VARY = True
 
 
 # ── [R1313] 上下文快照必须新鲜（新会话的入口）────────────────────────────
@@ -773,6 +775,33 @@ def stress_smoke_problem(root):
             _top = max(_reasons.items(), key=lambda kv: kv[1])
             print("check_all: 跳过集中在 %s（%d/%d）—— 该修这一类了"
                   % (_top[0], _top[1], _tot))
+        # **第二趟：变异输入**（R1337）。默认输入只有 `a[i]=i+1` 一种，
+        # 数值难度为零；这一趟换 scale/offset，专门盯"除零 / 负数 / 溢出"这类分歧。
+        if STRESS_SMOKE_VARY:
+            js2 = os.path.join(d, "s_vary.json")
+            try:
+                r2 = subprocess.run(
+                    [sys.executable, tool, "--n", "20000", "--c-max", "2000",
+                     "--c-batch", "400", "--input-seed", "3",
+                     "--json", js2, "--html", os.path.join(d, "v.html")],
+                    cwd=root, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+                if r2.returncode != 0 or not os.path.isfile(js2):
+                    probs.append("变异输入那趟跑不起来：退码 %d" % r2.returncode)
+                else:
+                    _v = _json.load(io.open(js2, encoding="utf-8"))
+                    _vc = (_v.get("big") or {}).get("c") or {}
+                    _ok = int(_vc.get("numeric_ok") or 0)
+                    _chk = int(_vc.get("numeric_checked") or 0)
+                    _pat = int(_vc.get("input_patterns") or 0)
+                    if _chk and _ok != _chk:
+                        probs.append("变异输入下 VM⇄C 不一致 %d/%d" % (_chk - _ok, _chk))
+                    if _pat < 2:
+                        probs.append("变异输入那趟只有 %d 种输入分布（要求 ≥2）" % _pat)
+                    print("check_all: 变异输入 20000 次 → 一致 %d/%d ｜ %d 种输入分布"
+                          % (_ok, _chk, _pat))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                probs.append("变异输入那趟异常：%s" % exc)
         if bnd_bad:
             probs.append("边界样本红：%r" % bnd_bad[:3])
         print("check_all: 压测小跑 %d 次 → full %.1f%% / HIR %.1f%% / 失真 %d / 边界 %d/%d"

@@ -131,6 +131,76 @@ def _pct(a, b):
     return 0.0 if not b else 100.0 * a / b
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HIST = os.path.join(ROOT, "flow", "stress-history.jsonl")
+
+
+def _load_prev():
+    """上一条压测历史（不含本次）—— 用来算"比上次好了还是差了"。
+
+    没有历史就返回 None，报告少一节而已，不编造基线。
+    """
+    import json
+    if not os.path.isfile(HIST):
+        return None
+    rows = []
+    for ln in io.open(HIST, encoding="utf-8", errors="replace"):
+        if ln.strip():
+            try:
+                rows.append(json.loads(ln))
+            except ValueError:
+                continue
+    return rows[-1] if rows else None
+
+
+def _render_trend(A, d, n, big, hir, c):
+    prev = _load_prev()
+    if not prev:
+        return
+    cur = {
+        "n": n, "rate": big.get("rate", 0),
+        "full": (big.get("counts") or {}).get("full", 0),
+        "hir_same": hir.get("same", 0),
+        "hir_mismatch": hir.get("mismatch", 0),
+        "c_compiled": c.get("compiled", 0),
+        "vm_ok": c.get("numeric_ok", 0),
+        "cov": round(100.0 * c.get("numeric_ok", 0)
+                     / max(1, c.get("numeric_checked", 0)), 2),
+        "shapes": c.get("shape_breadth", 0),
+    }
+    A('<h2>十、与上一次对比</h2>')
+    A('<p class="sub">上一次 %s ｜ 这一次 %s。差为正=变好（失真/跳过类除外，已在表内标注）。</p>'
+      % (_esc(prev.get("ts", "?")), _esc(d.get("ts", "?"))))
+    A('<table><tr><th>读数</th><th class="n">上一次</th><th class="n">这一次</th>'
+      '<th class="n">差</th></tr>')
+    for k, lab, invert in (
+            ("n", "转换次数", False), ("rate", "吞吐（次/秒）", False),
+            ("full", "full 级", False), ("hir_same", "HIR 一致", False),
+            ("hir_mismatch", "HIR 失真（越小越好）", True),
+            ("c_compiled", "C 编译成功批", False),
+            ("vm_ok", "VM⇄C 一致", False), ("cov", "对拍覆盖率 %", False),
+            ("shapes", "形状广度", False)):
+        a = prev.get(k)
+        b = cur.get(k)
+        if a is None or b is None:
+            continue
+        try:
+            delta = float(b) - float(a)
+        except (TypeError, ValueError):
+            continue
+        cls = ""
+        if delta:
+            good = (delta < 0) if invert else (delta > 0)
+            cls = "ok" if good else "warn"
+        A('<tr><td>%s</td><td class="n">%s</td><td class="n">%s</td>'
+          '<td class="n %s">%+.2f</td></tr>'
+          % (lab, "{:,}".format(a) if isinstance(a, int) else a,
+             "{:,}".format(b) if isinstance(b, int) else b, cls, delta))
+    A('</table>')
+    A('<p class="sub">历史文件 <code>flow/stress-history.jsonl</code>，每次'
+      ' <code>--record</code> 追加一行。</p>')
+
+
 def write_html(d, out_path):
     big = d.get("big") or {}
     n = big.get("n", 0)
@@ -424,7 +494,9 @@ def write_html(d, out_path):
 
     # 结论
     same_pct = _pct(hir.get("same", 0), n)
-    A('<h2>十、结论</h2>')
+    _render_trend(A, d, n, big, hir, c)
+
+    A('<h2>十一、结论</h2>')
     A('<ul>')
     A('<li><b>规模：</b>%s 次转换、%s 次阶段执行，平均 %s 次/秒（纯 Python 前端）。</li>'
       % ("{:,}".format(n), "{:,}".format(hstage), "{:,}".format(int(big.get("rate", 0)))))

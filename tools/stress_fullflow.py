@@ -748,6 +748,35 @@ def main(argv=None):
     # 收尾：临时工程目录一律删掉（保留会随提交进仓库）
     import shutil
     shutil.rmtree(work, ignore_errors=True)
+    # **压测自己的历史**（R1337）：报告要能回答"比上次好了还是差了"。
+    # 与 status-history 分开 —— 那份是门禁读数，这份是压测读数，口径不同不能混。
+    try:
+        _b = data.get("big") or {}
+        _c = _b.get("c") or {}
+        _h = _b.get("hir") or {}
+        _n = int(_b.get("n") or 0)
+        _ck = int(_c.get("numeric_checked") or 0)
+        _rec = {
+            "ts": data.get("ts", ""),
+            "n": _n,
+            "rate": _b.get("rate", 0),
+            "full": (_b.get("counts") or {}).get("full", 0),
+            "hir_same": _h.get("same", 0),
+            "hir_mismatch": _h.get("mismatch", 0),
+            "c_compiled": _c.get("compiled", 0),
+            "c_batches": _c.get("batches", 0),
+            "vm_ok": _c.get("numeric_ok", 0),
+            "vm_checked": _ck,
+            "cov": round(100.0 * _ck / max(1, _ck + int(_c.get("numeric_skipped") or 0)), 2),
+            "shapes": _c.get("shape_breadth", 0),
+            "patterns": _c.get("input_patterns", 0),
+        }
+        _hp = os.path.join(ROOT, "flow", "stress-history.jsonl")
+        io.open(_hp, "a", encoding="utf-8", newline="\n").write(
+            json.dumps(_rec, ensure_ascii=False) + "\n")
+    except (OSError, ValueError) as _exc:
+        print("stress-history 没写成（%s）" % type(_exc).__name__)
+
     if ns.record:
         # 压测读数进历史：曲线要有人写，否则永远只有"这一次"。
         try:
