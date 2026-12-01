@@ -135,7 +135,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIST = os.path.join(ROOT, "flow", "stress-history.jsonl")
 
 
-def _load_prev():
+def _load_prev(n=0):
     """上一条压测历史（不含本次）—— 用来算"比上次好了还是差了"。
 
     没有历史就返回 None，报告少一节而已，不编造基线。
@@ -150,11 +150,15 @@ def _load_prev():
                 rows.append(json.loads(ln))
             except ValueError:
                 continue
-    return rows[-1] if rows else None
+    if not rows:
+        return None
+    # **同规模才可比**（R1337）：拿 50k 小跑去比 1M 正式跑，差额全是假的。
+    same = [r for r in rows if n and int(r.get("n") or 0) == int(n)]
+    return (same or rows)[-1]
 
 
 def _render_trend(A, d, n, big, hir, c):
-    prev = _load_prev()
+    prev = _load_prev(n)
     if not prev:
         return
     cur = {

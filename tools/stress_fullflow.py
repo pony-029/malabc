@@ -749,7 +749,8 @@ def main(argv=None):
     import shutil
     shutil.rmtree(work, ignore_errors=True)
     # **压测自己的历史**（R1337）：报告要能回答"比上次好了还是差了"。
-    # 与 status-history 分开 —— 那份是门禁读数，这份是压测读数，口径不同不能混。
+    # 只在 `--record`（正式跑）时追加：小跑（门禁里的 50k/20k）如果也写进来，
+    # 趋势就是拿 50k 比 1M —— 那种"下降"是假的（R1337 实测踩到）。
     try:
         _b = data.get("big") or {}
         _c = _b.get("c") or {}
@@ -771,9 +772,10 @@ def main(argv=None):
             "shapes": _c.get("shape_breadth", 0),
             "patterns": _c.get("input_patterns", 0),
         }
-        _hp = os.path.join(ROOT, "flow", "stress-history.jsonl")
-        io.open(_hp, "a", encoding="utf-8", newline="\n").write(
-            json.dumps(_rec, ensure_ascii=False) + "\n")
+        if ns.record:
+            _hp = os.path.join(ROOT, "flow", "stress-history.jsonl")
+            io.open(_hp, "a", encoding="utf-8", newline="\n").write(
+                json.dumps(_rec, ensure_ascii=False) + "\n")
     except (OSError, ValueError) as _exc:
         print("stress-history 没写成（%s）" % type(_exc).__name__)
 
