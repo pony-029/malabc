@@ -646,6 +646,9 @@ STRESS_SMOKE_MIN_HIR = 0.90
 #: 留 1% 余量是给"语料新增一种形状但解释器还没跟上"的窗口；再低就是回归。
 #: 覆盖率是"转换后可运行"唯一的直接读数，跌下去必须有人解释。
 STRESS_SMOKE_MIN_COV = 0.99
+#: 形状广度棘轮（R1335）：实测 53 种。**只许加不许减** ——
+#: 覆盖率 100% 之后，"跑过多少种形状"才是题库宽度的读数。
+STRESS_SMOKE_MIN_SHAPES = 53
 
 
 # ── [R1313] 上下文快照必须新鲜（新会话的入口）────────────────────────────
@@ -749,6 +752,10 @@ def stress_smoke_problem(root):
             _sk = int(_c.get("numeric_skipped") or 0)
             if _ck + _sk:
                 _cov = float(_ck) / float(_ck + _sk)
+                _br = int(_c.get("shape_breadth") or 0)
+                if _br and _br < STRESS_SMOKE_MIN_SHAPES:
+                    probs.append("形状广度 %d < %d（棘轮：只许涨）"
+                                 % (_br, STRESS_SMOKE_MIN_SHAPES))
                 if _cov < STRESS_SMOKE_MIN_COV:
                     probs.append("对拍覆盖率 %.1f%% < %.0f%%（棘轮：只许升）"
                                  % (100 * _cov, 100 * STRESS_SMOKE_MIN_COV))

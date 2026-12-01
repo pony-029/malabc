@@ -1121,6 +1121,17 @@
       "status": "fixed",
       "commit": "43fb8e15",
       "since": "2026-12-01"
+    },
+    {
+      "id": "F103",
+      "title": "标注成「由别处处理」，就等于没实现",
+      "symptom": "vm_gap 把 SETIDX2 标成 SPECIAL「同上（二维就地写）」，实际 exec_block 里**根本没有这个分支**；探针也因为 SPECIAL 免检",
+      "root_cause": "为了让工具全绿，把「没实现」写成了「在别处实现」；而「别处」从来没被验证过",
+      "rule": "SPECIAL 必须配一条真的执行路径用例（C44）；只写标注不写用例，等于把缺陷藏进注释",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "9009f726",
+      "since": "2026-12-01"
     }
   ]
 }

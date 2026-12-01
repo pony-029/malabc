@@ -691,6 +691,37 @@ def case_array_as_scalar_takes_first():
     assert out.data == [0.0, 0.0, 0.0]
 
 
+def case_special_ops_really_run():
+    """R1335：标成 SPECIAL 的三个算子（SETIDX/SETIDX2/COPY）必须**真跑一遍**。
+
+    它们不在 `apply_op` 里（要读写 env），但"不在那里"不等于"没实现" ——
+    用 `exec_block` 走真语句，比在工具里写个 SPECIAL 标注可信。
+    """
+    import translate.mir_eval as E
+
+    # `y(2) = 5`：语句层就地写
+    env = {"y": E.Arr([0.0, 0.0, 0.0], [3]), "v": E.Arr([5.0], [1]),
+           "i": E.Arr([2.0], [1])}
+    ok = E.exec_block([("op", ("OP-SETIDX", "y", ["v", "i"]), None)], env, {}, 0)
+    assert ok, "SETIDX 就地写失败"
+    assert env["y"].data == [0.0, 5.0, 0.0], env["y"].data
+
+    # `A(2,1) = 9`：二维就地写（列主序）
+    env2 = {"A": E.Arr([0.0, 0.0, 0.0, 0.0], [2, 2]), "v": E.Arr([9.0], [1]),
+            "i": E.Arr([2.0], [1]), "j": E.Arr([1.0], [1])}
+    ok2 = E.exec_block([("op", ("OP-SETIDX2", "A", ["v", "i", "j"]), None)],
+                       env2, {}, 0)
+    assert ok2, "SETIDX2 就地写失败"
+    assert env2["A"].data == [0.0, 9.0, 0.0, 0.0], env2["A"].data
+
+    # 拷贝由语句层承担：`set:` 是深拷贝（改 dst 不许影响 src）
+    env3 = {"x": E.Arr([1.0, 2.0], [2])}
+    ok3 = E.exec_block([("set", ("y", "x"), None)], env3, {}, 0)
+    assert ok3 and env3["y"].data == [1.0, 2.0]
+    env3["y"].data[0] = 99.0
+    assert env3["x"].data[0] == 1.0, "set: 不是深拷贝"
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -735,6 +766,7 @@ CASES = (
     ("C41", "R1332 解释器算子覆盖是棘轮（≤3 个缺）", case_vm_op_coverage_ratchet),
     ("C42", "R1333 1 维当行向量：size/length/numel 同口径", case_1d_shape_semantics),
     ("C43", "R1334 数组当标量取首元素（已知静默变义）", case_array_as_scalar_takes_first),
+    ("C44", "R1335 SPECIAL 算子经语句层真跑（SETIDX/SETIDX2/COPY）", case_special_ops_really_run),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -783,6 +815,7 @@ BEFORE = {
     "C41": "解释器缺 6 个算子，覆盖率被压在 88.7%（补完后 96.3%）",
     "C42": "VM 的 size(x,1) 对 4 元向量报 4，C 报 1 —— 1 维当行向量的约定没成文",
     "C43": "MATLAB 会报错的 `zeros(1, 数组)`，本仓静默取首元素（语义未成文）",
+    "C44": "SETIDX/SETIDX2/COPY 只在 vm_gap 里标了 SPECIAL，从未真跑过一次",
 }
 
 

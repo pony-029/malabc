@@ -12,6 +12,22 @@ typedef struct { char name[64]; double vals[M2C_MAX_VALS]; int n; } m2c_rt_fix;
 static m2c_rt_fix m2c_rt_fx[M2C_MAX_NAMES];
 static int m2c_rt_nfx = 0;
 
+/* 默认输入：`a[i] = i*scale + offset`（旧行为 scale=1 / offset=1）。
+   环境变量可以让**同一份代码**跑不同的数值分布 —— 压测靠它把"1 种输入"
+   变成 N 种；不设变量时与旧行为逐位相同。 */
+static double m2c_rt_default(int64_t i) {
+    static int inited = 0;
+    static double scale = 1.0, offset = 1.0;
+    if (!inited) {
+        const char *s = getenv("M2C_INPUT_SCALE");
+        const char *o = getenv("M2C_INPUT_OFFSET");
+        if (s != NULL) { scale = atof(s); }
+        if (o != NULL) { offset = atof(o); }
+        inited = 1;
+    }
+    return (double)i * scale + offset;
+}
+
 static void m2c_rt_load(const char *path) {
     FILE *fp = fopen(path, "r");
     char line[1024];
@@ -88,7 +104,7 @@ static int m2c_rt_run_all(void) {
         if (mlc_array_init(&x, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) { return 1; }
         int got_x = m2c_rt_get("x", vals, M2C_MAX_VALS);
         for (int64_t m2c_ii = 0; m2c_ii < mlc_array_numel(&x); ++m2c_ii) {
-            ((double *)x.data)[m2c_ii] = (m2c_ii < got_x) ? vals[m2c_ii] : (double)(m2c_ii + 1);
+            ((double *)x.data)[m2c_ii] = (m2c_ii < got_x) ? vals[m2c_ii] : m2c_rt_default(m2c_ii);
         }
         mlc_array y = {0};
         mlc_status st = m2c_relu(x, &y);

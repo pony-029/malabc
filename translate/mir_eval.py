@@ -209,6 +209,10 @@ def _apply_op(oid, args):
     if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-MOD"):
         # `OP-MOD` 补上（R1330）：MATLAB 的 `mod(a,b) = a - floor(a/b)*b`
         # —— 与 C 的 **`fmod` 不是一回事**（负数时结果不同），必须按 floor 写。
+        # **除零/模零要跟 C 一样"失败"，而不是给 inf**（R1335：变异输入一跑，
+        # C 侧 `return MLC_ERR` 提前结束，VM 却算出 inf，于是对拍出现假差异）。
+        if oid in ("OP-DIV", "OP-MOD") and any(v == 0 for v in args[1].data):
+            return None
         fn = {"OP-ADD": lambda x, y: x + y,
               "OP-SUB": lambda x, y: x - y,
               "OP-MUL": lambda x, y: x * y,
@@ -582,6 +586,23 @@ def exec_block(stmts, env, by_name, depth=0):
                     return False
                 dst.data[i0] = float(v.data[0])
                 continue
+            if oid == "OP-SETIDX2":
+                # `A(i,j) = v` 就地写（R1335：这个分支原先**根本不存在**，
+                # vm_gap 里却把它标成"由 exec_block 处理"—— 标注不能代替实现）。
+                v = env.get(args[0]) if args[0] in env else None
+                dst = env.get(lhs)
+                i = _num(args[1], env)
+                j = _num(args[2], env)
+                if v is None or dst is None or i is None or j is None:
+                    return False
+                if len(dst.shape) != 2:
+                    return False
+                rows, cols = dst.shape
+                r0, c0 = int(i) - 1, int(j) - 1
+                if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
+                    return False
+                dst.data[c0 * rows + r0] = float(v.data[0])
+                continue
             vals = []
             for a in args:
                 if a in env:
@@ -759,7 +780,7 @@ def drivable(func):
     return True
 
 
-def run_all(funcs, shapeless=None):
+def run_all(funcs, shapeless=None, scale=1.0, offset=1.0):
     """对每个可驱动函数，用默认输入（a[i]=i+1、标量 2）算出输出。
 
     返回 {函数名: [Arr] 或 None}。
@@ -772,13 +793,16 @@ def run_all(funcs, shapeless=None):
             continue
         args = []
         for _n, sh in f.args:
+            # 默认输入 `a[i] = i*scale + offset` —— 与 C 侧 `m2c_rt_default()`
+            # **同一个公式**：压测换 scale/offset，两边一起换（R1335）。
             if sh:
-                args.append(Arr([float(i + 1) for i in range(numel(sh))], sh))
+                args.append(Arr([i * scale + offset for i in range(numel(sh))], sh))
             else:
                 # 无形状注解的入参：**由调用方指定口径**（R1327）。
                 # 压测要与 C 的 main.c 对齐（4 元向量）；而对拍（PA/Octave）用的是
                 # 固定标量 —— 两边混用会让 pickbig/pick2v 这类函数出现假不一致。
-                args.append(shapeless if shapeless is not None else 2)
+                args.append(shapeless if shapeless is not None else
+                            Arr([i * scale + offset for i in range(4)], [4]))
         try:
             out[f.name] = call(f, args, by_name)
         except Exception:    # noqa: BLE001

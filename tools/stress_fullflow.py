@@ -49,6 +49,10 @@ import translate.mir as M          # noqa: E402
 import project_status as PS        # noqa: E402
 
 M2C = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
+
+#: 输入分布种子（`--input-seed`）：0 = 只跑默认 `a[i]=i+1`（1 种），
+#: >0 = 每批换一组 (scale, offset)，"输入模式"读数因此 >1。
+INPUT_SEED = [0]
 SELFTEST = True
 
 #: 9 个阶段的名字（报告里的「阶段账本」逐项计数）。
@@ -306,7 +310,7 @@ def run_boundary():
 
 
 # ── C 工程阶段（真发射器 + 真编译 + 真运行）─────────────────────
-def _c_batch(name, mirs, workdir):
+def _c_batch(name, mirs, workdir, env=None):
     """一批 MIR → 一个 C 工程 → gcc 编译 → 运行。返回 (built, compiled, ran, nums)。"""
     d = os.path.join(workdir, name)
     if os.path.isdir(d):
@@ -348,7 +352,7 @@ def _c_batch(name, mirs, workdir):
         try:
             r3 = subprocess.run([exe], cwd=ROOT, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                timeout=120)
+                                timeout=120, env=env)
             lines = r3.stdout.decode("utf-8", "replace").splitlines()
             ran = r3.returncode == 0
         except (OSError, subprocess.SubprocessError):
@@ -533,12 +537,25 @@ def run(n, c_max, c_batch, workdir, progress=True):
               #   shape_breadth：跑过多少种形状（题库宽不宽）
               #   input_patterns：输入有几种取值模式（题有多狠）
               "shape_breadth": 0, "input_patterns": 0,
+              "input_patterns_seen": set(),
               "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
     run_samples = []
     for b in range(0, len(c_sources), c_batch):
         chunk = c_sources[b:b + c_batch]
-        rec = _c_batch("b%05d" % (b // c_batch), chunk, workdir)
+        # **输入分布**（R1335）：seed>0 时每个批换一组 (scale, offset)，
+        # C 侧经环境变量、VM 侧经 run_all 参数 —— 两边同一个公式，才能对拍。
+        if INPUT_SEED[0] > 0:
+            _k = (INPUT_SEED[0] + b // c_batch) % 5
+            _scale = 1.0 + _k
+            _off = float(_k) - 2.0
+        else:
+            _scale, _off = 1.0, 1.0
+        c_stat["input_patterns_seen"].add((_scale, _off))
+        _env = dict(os.environ)
+        _env["M2C_INPUT_SCALE"] = repr(_scale)
+        _env["M2C_INPUT_OFFSET"] = repr(_off)
+        rec = _c_batch("b%05d" % (b // c_batch), chunk, workdir, env=_env)
         c_stat["batches"] += 1
         c_stat["functions"] += len(chunk)
         c_stat["built"] += 1 if rec["built"] else 0
@@ -555,8 +572,11 @@ def run(n, c_max, c_batch, workdir, progress=True):
             try:
                 import translate.mir_eval as E
                 # 与 C 侧 main.c 同口径：无形状入参给 4 元向量（[1,2,3,4]）。
+                # 无形状入参**交给 run_all 用同一公式生成**（`i*scale+offset`）：
+                # 这里再传一个写死的 [1,2,3,4]，就会与 C 的 scale/offset 脱节
+                # （R1335 实测：传了写死值，变异输入立刻出现 90 个假不一致）。
                 exp = E.run_all(E.parse("\n".join(chunk)),
-                                shapeless=E.Arr([1.0, 2.0, 3.0, 4.0], [4]))
+                                scale=_scale, offset=_off)
             except Exception:                 # noqa: BLE001
                 exp = {}
             # **跳过要分桶**（R1325）：只报一个 skipped 总数，没法判断"值不值得修"。
@@ -645,7 +665,7 @@ def run(n, c_max, c_batch, workdir, progress=True):
     c_stat["shape_breadth"] = len(c_stat.get("per_shape") or {})
     # 输入模式：main.c 的默认是 `a[i]=i+1`（1..4），harness 不喂夹具 ⇒ 只有 1 种。
     # 这不是"忘了"，是**当前的口径**；写出来才知道下一轮该往哪使劲。
-    c_stat["input_patterns"] = 1
+    c_stat["input_patterns"] = len(c_stat.pop("input_patterns_seen", set()) or {1})
     c_stat["gcc_s"] = round(c_stat["gcc_s"], 1)
     c_stat["m2c_s"] = round(c_stat["m2c_s"], 1)
 
@@ -694,6 +714,8 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=1000000)
     ap.add_argument("--c-max", type=int, default=20000)
     ap.add_argument("--c-batch", type=int, default=400)
+    ap.add_argument("--input-seed", type=int, default=0,
+                    help=">0 时每批换一组输入分布（scale/offset），C 与 VM 同参数")
     ap.add_argument("--only", default="")
     ap.add_argument("--json", default=os.path.join(ROOT, "flow",
                                                    "stress-fullflow.json"))
@@ -703,6 +725,7 @@ def main(argv=None):
                     help="跑完把这一刻的状态写进 flow/status-history.jsonl")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
+    INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
     if ns.selftest:
         return _selftest()
     # **工作目录放临时区，跑完自清**（R1306）：放在仓内 `_stress/` 时，
