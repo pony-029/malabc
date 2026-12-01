@@ -58,13 +58,18 @@ def _probes(A):
 #: **不在 `apply_op` 里实现的算子**：它们要读写 env（就地写 / 拷贝），
 #: 只在 `exec_block` 里处理。探针打不到它们，但它们是**实现了的**。
 SPECIAL = {
-    # `find(x > k)` 的第三个实参是**比较符号**（`gt`/`lt`…），不是数组 ——
-    # 探针只会喂数组，所以这两个永远"算不出来"，但它们是实现的（R1333）。
-    "OP-FIND2": "比较符号是字符串实参，探针喂不了",
-    "OP-FIND3": "同上",
     "OP-SETIDX": "在 exec_block 里就地写（需要 env 里的 dst）",
     "OP-SETIDX2": "同上（二维就地写）",
     "OP-COPY": "由 set:/mov: 承担（拷贝语义在语句层）",
+}
+
+
+#: **定制探针**：这些算子的实参含 0..5 的比较码（不是数组），
+#: 通用探针喂不进去 —— 但必须**真调用一次**证明它实现了，不能靠"它应该实现"。
+#: （R1334：上一轮把 FIND2/FIND3 直接标 SPECIAL 放行，那是自欺。）
+TAILORED = {
+    "OP-FIND2": lambda A: [A([1.0, 5.0, 2.0, 8.0], [4]), A([0.0, 0.0, 9.0, 0.0], [4]), 0],
+    "OP-FIND3": lambda A: [A([1.0, 5.0, 2.0, 8.0], [4]), 0, A([3.0], [1]), 0],
 }
 
 
@@ -76,7 +81,8 @@ def scan():
     for op in _ops():
         hit, note = False, ""
         err = ""
-        for args in _probes(E.Arr):
+        _argset = ([TAILORED[op](E.Arr)] if op in TAILORED else _probes(E.Arr))
+        for args in _argset:
             try:
                 out = E.apply_op(op, list(args))
             except Exception as exc:          # noqa: BLE001
@@ -84,6 +90,8 @@ def scan():
                 continue
             if out is not None:
                 hit = True
+                if op in TAILORED:
+                    note = "定制探针"
                 break
         if not hit and op in SPECIAL:
             hit, note = True, SPECIAL[op]
@@ -113,9 +121,12 @@ def main(argv=None):
                          ensure_ascii=False, indent=1))
         return 0
     _sp = [r["op"] for r in rows if r["note"] in SPECIAL.values()]
-    print("算子 %d 个：可用 %d / 缺 %d（其中 %d 个不在 apply_op 里：%s）"
+    _tp = [r["op"] for r in rows if r["note"] == "定制探针"]
+    print("算子 %d 个：可用 %d / 缺 %d（其中 %d 个不在 apply_op 里：%s；"
+          "%d 个靠定制探针验证：%s）"
           % (len(rows), len(rows) - len(miss), len(miss), len(_sp),
-             "、".join(x[3:] for x in _sp)))
+             "、".join(x[3:] for x in _sp), len(_tp),
+             "、".join(x[3:] for x in _tp)))
     for r in miss:
         print("  缺  %-12s %s" % (r["op"], r["note"][:60]))
     # 默认**只报告**：缺算子是"待办"不是"坏"；要当判据就加 --strict。

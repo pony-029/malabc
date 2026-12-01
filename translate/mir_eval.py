@@ -297,7 +297,14 @@ def _apply_op(oid, args):
         return Arr([1.0 if ok else 0.0], [1])
     if oid == "OP-FIND3":
         a = args[0]
-        cmp = int(args[1]); k = float(args[2]); n = int(args[3])
+        # ⚠ 实参可能是装箱后的 Arr（R1334：`float(Arr)` 会抛，被兜底吞成 None）
+        def _iv(x):
+            return int(x.data[0]) if isinstance(x, Arr) else int(x)
+
+        def _fv(x):
+            return float(x.data[0]) if isinstance(x, Arr) else float(x)
+
+        cmp = _iv(args[1]); k = _fv(args[2]); n = _iv(args[3])
         f = {0: lambda x: x > k, 1: lambda x: x >= k,
              2: lambda x: x < k, 3: lambda x: x <= k,
              4: lambda x: x == k, 5: lambda x: x != k}[cmp]
@@ -307,7 +314,7 @@ def _apply_op(oid, args):
         return Arr(idx, [len(idx)])
     if oid == "OP-FIND2":
         a, b = args[0], args[1]
-        cmp = int(args[2])
+        cmp = int(args[2].data[0]) if isinstance(args[2], Arr) else int(args[2])
         if len(a.data) != len(b.data):
             raise ValueError("find2 要求等长")
         f = {0: lambda x, y: x > y, 1: lambda x, y: x >= y,

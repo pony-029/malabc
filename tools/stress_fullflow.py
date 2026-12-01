@@ -529,6 +529,10 @@ def run(n, c_max, c_batch, workdir, progress=True):
     c_stat = {"batches": 0, "built": 0, "compiled": 0, "ran": 0,
               "functions": 0, "numeric_checked": 0, "numeric_ok": 0,
               "numeric_skipped": 0, "skip_reasons": {}, "per_shape": {},
+              # 覆盖率封顶后要看的两件事（R1334）：
+              #   shape_breadth：跑过多少种形状（题库宽不宽）
+              #   input_patterns：输入有几种取值模式（题有多狠）
+              "shape_breadth": 0, "input_patterns": 0,
               "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
     run_samples = []
@@ -637,6 +641,11 @@ def run(n, c_max, c_batch, workdir, progress=True):
                     c_stat["mismatch_samples"].append(
                         {"fn": fn, "vm": [round(x, 6) for x in data[:6]],
                          "c": [round(x, 6) for x in got[:6]]})
+    # 广度/难度（R1334）：覆盖率 100% 之后，"多少种形状 × 几种输入"才是信息量。
+    c_stat["shape_breadth"] = len(c_stat.get("per_shape") or {})
+    # 输入模式：main.c 的默认是 `a[i]=i+1`（1..4），harness 不喂夹具 ⇒ 只有 1 种。
+    # 这不是"忘了"，是**当前的口径**；写出来才知道下一轮该往哪使劲。
+    c_stat["input_patterns"] = 1
     c_stat["gcc_s"] = round(c_stat["gcc_s"], 1)
     c_stat["m2c_s"] = round(c_stat["m2c_s"], 1)
 

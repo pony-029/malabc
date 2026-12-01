@@ -384,10 +384,11 @@ def write(d, out):
         _sk = int(_c.get("numeric_skipped") or 0)
         if _ck + _sk:
             A.append('<p class="sub">数值对拍覆盖率：<b>%s / %s</b>（%.1f%%）'
-                     ' ｜ 一致 %s ｜ 跳过 %s</p>'
+                     ' ｜ 一致 %s ｜ 跳过 %s ｜ 广度 %s 形状 / %s 种输入</p>'
                      % ("{:,}".format(_ck), "{:,}".format(_ck + _sk),
                         100.0 * _ck / (_ck + _sk), "{:,}".format(_ok),
-                        "{:,}".format(_sk)))
+                        "{:,}".format(_sk),
+                        _c.get("shape_breadth", 0), _c.get("input_patterns", 0)))
     except (TypeError, ValueError) as _exc:
         A.append('<p class="sub">对拍覆盖率读数不可用（%s）</p>'
                  % type(_exc).__name__)

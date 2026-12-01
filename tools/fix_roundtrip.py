@@ -676,6 +676,21 @@ def case_1d_shape_semantics():
     assert E.apply_op("OP-TRANSPOSE", [a]) is None, "1 维转置不该有定义"
 
 
+def case_array_as_scalar_takes_first():
+    """R1334：数组当标量用（`zeros(1, k)`，k 是 4 元）取**首元素** —— 与 C 一致。
+
+    这是**静默变义**（MATLAB 会报错），已写进 `docs/KNOWN_LIMITS.md`。
+    钉住它的目的：换语义（改成报错 / 逐元素）必须同时改这条判据和文档，不许悄悄变。
+    """
+    import translate.mir_eval as E
+
+    a = E.Arr([3.0, 9.0, 9.0, 9.0], [4])
+    out = E.apply_op("OP-FILLA", [E.Arr([1.0], [1]), a, E.Arr([0.0], [1])])
+    assert out is not None, "FILLA 不接受数组尺寸"
+    assert len(out.data) == 3, "取的是首元素 3（得到 3 元），不是 1 也不是 4×?"
+    assert out.data == [0.0, 0.0, 0.0]
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -719,6 +734,7 @@ CASES = (
     ("C40", "R1331 CMake 构建也能跑", case_cmake_build_works),
     ("C41", "R1332 解释器算子覆盖是棘轮（≤3 个缺）", case_vm_op_coverage_ratchet),
     ("C42", "R1333 1 维当行向量：size/length/numel 同口径", case_1d_shape_semantics),
+    ("C43", "R1334 数组当标量取首元素（已知静默变义）", case_array_as_scalar_takes_first),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -766,6 +782,7 @@ BEFORE = {
     "C40": "只验手拼 gcc，从未验过工程自带的 CMake 构建",
     "C41": "解释器缺 6 个算子，覆盖率被压在 88.7%（补完后 96.3%）",
     "C42": "VM 的 size(x,1) 对 4 元向量报 4，C 报 1 —— 1 维当行向量的约定没成文",
+    "C43": "MATLAB 会报错的 `zeros(1, 数组)`，本仓静默取首元素（语义未成文）",
 }
 
 

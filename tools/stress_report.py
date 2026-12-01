@@ -278,6 +278,11 @@ def write_html(d, out_path):
                    ("ran", "二进制运行成功")):
         A('<tr><td>%s</td><td class="n">%s</td></tr>'
           % (lab, "{:,}".format(c.get(k, 0))))
+    # **覆盖率封顶后看这两项**（R1334）：广度（多少种形状）× 难度（几种输入）。
+    if c.get("shape_breadth"):
+        A('<tr><td>形状广度 / 输入模式（覆盖率之后的读数）</td>'
+          '<td class="n">%d 种形状 ｜ %d 种输入</td></tr>'
+          % (c["shape_breadth"], c.get("input_patterns") or 0))
     A('<tr><td><b>VM ⇄ C 数值对拍</b>（同一份 MIR 两种执行方式）</td>'
       '<td class="n">%d / %d 一致</td></tr>'
       % (c.get("numeric_ok", 0), c.get("numeric_checked", 0)))

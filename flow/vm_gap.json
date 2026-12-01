@@ -70,12 +70,12 @@
   {
    "op": "OP-FIND2",
    "ok": true,
-   "note": "比较符号是字符串实参，探针喂不了"
+   "note": "定制探针"
   },
   {
    "op": "OP-FIND3",
    "ok": true,
-   "note": "同上"
+   "note": "定制探针"
   },
   {
    "op": "OP-FLATTEN",
