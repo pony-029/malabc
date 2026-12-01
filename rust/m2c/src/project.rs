@@ -749,6 +749,22 @@ fn emit_selftest(funcs: &[Func], name: &str, cases: &[Case]) -> String {
     out.push(format!("#include \"{}.h\"", name));
     out.push("#include <stdio.h>".to_string());
     out.push("#include <string.h>".to_string());
+    out.push("#include <stdlib.h>".to_string());
+    out.push(String::new());
+    // 与 main.c 的 `m2c_rt_default` **同一口径**（selftest.c 不含 FIXTURE_C，
+    // 所以这里要自带一份；不设环境变量时与旧行为逐位相同）。
+    out.push("static double m2c_rt_default(int64_t i) {".to_string());
+    out.push("    static int inited = 0;".to_string());
+    out.push("    static double scale = 1.0, offset = 1.0;".to_string());
+    out.push("    if (!inited) {".to_string());
+    out.push("        const char *s = getenv(\"M2C_INPUT_SCALE\");".to_string());
+    out.push("        const char *o = getenv(\"M2C_INPUT_OFFSET\");".to_string());
+    out.push("        if (s != NULL) { scale = atof(s); }".to_string());
+    out.push("        if (o != NULL) { offset = atof(o); }".to_string());
+    out.push("        inited = 1;".to_string());
+    out.push("    }".to_string());
+    out.push("    return (double)i * scale + offset;".to_string());
+    out.push("}".to_string());
     out.push(String::new());
     out.push("static int m2c_rt_fail = 0;".to_string());
     out.push(String::new());

@@ -2,6 +2,20 @@
 #include "demo.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+
+static double m2c_rt_default(int64_t i) {
+    static int inited = 0;
+    static double scale = 1.0, offset = 1.0;
+    if (!inited) {
+        const char *s = getenv("M2C_INPUT_SCALE");
+        const char *o = getenv("M2C_INPUT_OFFSET");
+        if (s != NULL) { scale = atof(s); }
+        if (o != NULL) { offset = atof(o); }
+        inited = 1;
+    }
+    return (double)i * scale + offset;
+}
 
 static int m2c_rt_fail = 0;
 

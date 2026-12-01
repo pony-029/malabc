@@ -780,7 +780,7 @@ def drivable(func):
     return True
 
 
-def run_all(funcs, shapeless=None, scale=1.0, offset=1.0):
+def run_all(funcs, shapeless=None, scale=None, offset=None):
     """对每个可驱动函数，用默认输入（a[i]=i+1、标量 2）算出输出。
 
     返回 {函数名: [Arr] 或 None}。
@@ -795,14 +795,21 @@ def run_all(funcs, shapeless=None, scale=1.0, offset=1.0):
         for _n, sh in f.args:
             # 默认输入 `a[i] = i*scale + offset` —— 与 C 侧 `m2c_rt_default()`
             # **同一个公式**：压测换 scale/offset，两边一起换（R1335）。
+            _sc = 1.0 if scale is None else scale
+            _of = 1.0 if offset is None else offset
             if sh:
-                args.append(Arr([i * scale + offset for i in range(numel(sh))], sh))
+                args.append(Arr([i * _sc + _of for i in range(numel(sh))], sh))
             else:
                 # 无形状注解的入参：**由调用方指定口径**（R1327）。
                 # 压测要与 C 的 main.c 对齐（4 元向量）；而对拍（PA/Octave）用的是
                 # 固定标量 —— 两边混用会让 pickbig/pick2v 这类函数出现假不一致。
-                args.append(shapeless if shapeless is not None else
-                            Arr([i * scale + offset for i in range(4)], [4]))
+                if shapeless is not None:
+                    args.append(shapeless)
+                elif scale is None:
+                    # **默认口径保持标量 2**（PA/Octave 对拍就靠它；R1327 的教训）
+                    args.append(2)
+                else:
+                    args.append(Arr([i * _sc + _of for i in range(4)], [4]))
         try:
             out[f.name] = call(f, args, by_name)
         except Exception:    # noqa: BLE001

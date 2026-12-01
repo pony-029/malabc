@@ -1,7 +1,10 @@
 {
-  "ts": "2026-12-01 22:09:46",
+  "ts": "2026-12-01 22:31:56",
   "total": 48,
-  "failed": [],
-  "passed": 48,
+  "failed": [
+    "check_generated_compiles.py",
+    "check_translate_port.py"
+  ],
+  "passed": 46,
   "skipped": []
 }
