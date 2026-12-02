@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-02 22:31:35",
+ "ts": "2026-12-02 22:50:19",
  "areas": [
   {
    "id": "analysis",
@@ -31,7 +31,7 @@
    "id": "runtime",
    "title": "C 运行时 + Rust 发射器",
    "status": "done",
-   "metric": "C 工程 50/50 编译",
+   "metric": "C 工程 250/250 编译",
    "done": [
     "cppcheck 0 警告（check_runtime_static）",
     "生成 C 必编译（check_generated_compiles）"
@@ -52,20 +52,20 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 106 条 · 复现 45/53",
+   "metric": "ANE 7/7 · 经验 107 条 · 复现 46/54",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 45/53 已修（85%）"
+    "复现覆盖 46/54 已修（85%）"
    ]
   },
   {
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 191 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 192 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"
@@ -76,7 +76,7 @@
    "id": "runnable",
    "title": "转换后可运行（数值对拍）",
    "status": "done",
-   "metric": "VM⇄C 16970/16970（100.0%）",
+   "metric": "VM⇄C 85077/85077（100.0%）",
    "done": [
     "真编译 + 真运行（gcc）",
     "同一 MIR 两种执行方式对拍"

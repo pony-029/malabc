@@ -638,7 +638,9 @@ def plan_decisions_problems(text, ages=None):
 # 而「某类形状整批不转了」这种退化，50k 就看得见。
 # 判据用**比例**不用绝对数：语料是参数化生成的，绝对数随形状增删而变，比例不会。
 STRESS_SMOKE_N = 50000
-STRESS_SMOKE_MIN_FULL = 0.90
+#: full 占比棘轮（R1340）：实测 97.06%（1M 与 50k 同值）。取 96% 留 1 个点余量。
+#: 剩下的 2.94% 全是**按设计拒绝**的 cell/struct 字面量，不该再往上顶。
+STRESS_SMOKE_MIN_FULL = 0.96
 STRESS_SMOKE_MIN_HIR = 0.90
 #: 对拍覆盖率下限（棘轮）。实测 50k：88.3% —— 取 85% 留一点余量，
 #: 但**跌下去就是红**：覆盖率是"转换后可运行"唯一直接的读数。

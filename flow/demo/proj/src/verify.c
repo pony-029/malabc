@@ -33,9 +33,9 @@ int main(void) {
     printf("   gates  48/48\n");
     printf("   ANE  7/7\n");
     printf("   stress  1,000,000\n");
-    printf("   HIR  97.06%%\n");
-    printf("   C build  50/50\n");
-    printf("   VM=C  16970/16970\n");
+    printf("   HIR  97.10%%\n");
+    printf("   C build  250/250\n");
+    printf("   VM=C  85077/85077\n");
     printf("   boundary  33/33\n");
     return bad ? 1 : 0;
 }

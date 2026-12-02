@@ -9,6 +9,7 @@
 |---|---|
 | `translate/mir.py` 的语句降级 | `MIR_SEMANTICS.md`（语句形态与算子的对应） |
 | 算子表 / 新增算子 | `OPERATOR_CHECKLIST.md`、`GATE_REGISTRATION.md` |
+| **"这个写法转不了"** | **`OP_IDENTITIES.md`**（先查恒等式，能组合就别新增算子） |
 | HIR 表达式与回降 | `DESIGN_HIR.md` |
 | `rust/m2c` 发射 | `DESIGN_CODEGEN_LESSONS.md`（每条都是踩过的坑） |
 | 参考解释器 `mir_eval` | **`VM_VALUE_CONTRACT.md`**（env 值类型 / 装箱 / 拷贝 / 可驱动） |

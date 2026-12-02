@@ -747,6 +747,26 @@ def case_hir_na_equals_unmapped():
     assert not bad, "这些形状的 n/a 与 unmapped 对不上：%r" % bad[:4]
 
 
+def case_compare_as_value_boundaries():
+    """R1340：`sum(比较)` 已支持；`mean/max/min(比较)` **必须仍然拒绝**。
+
+    为什么这条要写成"必须拒绝"：`mean(x>0)` 不是计数，套 `numel(find(·))` 会算出
+    "命中个数"而不是"命中比例" —— 那是**静默算错**，比不转更糟。
+    一旦有人"顺手"把它们也放行，这条会红，逼他先想清楚语义。
+    """
+    import stress_fullflow as S
+
+    head = ("function y = f(x, k)\n% @m2c shape x 4\n"
+            "% @m2c shape y 1\n{}\nend\n")
+    ok = S.convert(head.format("y = sum(x > 0);"))
+    assert ok[0] == "full", "sum(比较) 应该是 full：%r" % (ok[0],)
+    for fn in ("mean", "max", "min"):
+        bad = S.convert(head.format("y = %s(x > 0);" % fn))
+        assert bad[0] == "unmapped", (
+            "%s(比较) 必须是 unmapped（不是计数，套 find/numel 会算错），实际 %r"
+            % (fn, bad[0]))
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -793,6 +813,7 @@ CASES = (
     ("C43", "R1334 数组当标量取首元素（已知静默变义）", case_array_as_scalar_takes_first),
     ("C44", "R1335 SPECIAL 算子经语句层真跑（SETIDX/SETIDX2/COPY）", case_special_ops_really_run),
     ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
+    ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -843,6 +864,7 @@ BEFORE = {
     "C43": "MATLAB 会报错的 `zeros(1, 数组)`，本仓静默取首元素（语义未成文）",
     "C44": "SETIDX/SETIDX2/COPY 只在 vm_gap 里标了 SPECIAL，从未真跑过一次",
     "C45": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
+    "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
 }
 
 

@@ -241,6 +241,12 @@ def _render_trend(A, d, n, big, hir, c):
     if marks:
         A('<p class="sub"><b>语料变更点：</b>%s —— 跨过这些点的读数下降'
           '可能是"题目变难"，不是转换退步。</p>' % "；".join(marks))
+    # **版本标记**（R1340）：语义修复（如 round）也会让读数动，得能分清。
+    tags = ["%s（%s）" % (_esc((r.get("tag") or "")[:60]),
+                          _esc((r.get("ts") or "")[5:16]))
+            for r in rows if (r.get("tag") or "").strip()]
+    if tags:
+        A('<p class="sub"><b>版本标记：</b>%s</p>' % "；".join(tags))
     A('<p class="sub">历史文件 <code>flow/stress-history.jsonl</code>，每次'
       ' <code>--record</code> 追加一行；曲线只取同规模（%s 次）的记录。</p>'
       % "{:,}".format(n))

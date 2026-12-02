@@ -77,6 +77,13 @@ def _input_profiles():
 #: 输入分布种子（`--input-seed`）：0 = 只跑默认 `a[i]=i+1`（1 种），
 #: >0 = 每批换一组 (scale, offset)，"输入模式"读数因此 >1。
 INPUT_SEED = [0]
+
+#: C 阶段的并行进程数（`--c-jobs`）。>1 时先并行把每批跑完，再串行消费结果。
+C_JOBS = [1]
+
+#: 这次跑的"版本标记"（`--tag`）：语义变更（如修了 round）时写一句，
+#: 报告的趋势里会标出来 —— 否则"掉了一点"分不清是退步还是改了口径（R1340）。
+TAG = [""]
 SELFTEST = True
 
 #: 9 个阶段的名字（报告里的「阶段账本」逐项计数）。
@@ -210,6 +217,10 @@ SHAPES = (
     # 这条形状用 `% @m2c shape` 把形状喂给前端，专门覆盖 MATMUL。
     ("matmul_annot", lambda r: ("% @m2c shape A 2,2\n% @m2c shape B 2,2\n"
                                 "% @m2c shape y 2,2\ny = A * B;")),
+    # **非方阵**（R1340）：2x3 * 3x2 → 2x2。方阵乘法可以靠"行列都相等"蒙对，
+    # 非方阵才真正考 strides 与列主序下标。
+    ("matmul_rect", lambda r: ("% @m2c shape A 2,3\n% @m2c shape B 3,2\n"
+                               "% @m2c shape y 2,2\ny = A * B;")),
     # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
     ("cell_lit", lambda r: "y = {x, x};"),
     ("struct_lit", lambda r: "y = struct('a', x);"),
@@ -221,7 +232,7 @@ def make_source(idx, rng):
     """按 idx 确定性地造一个函数（常量/名字随 idx 变）→ 一百万个**不同**输入。"""
     name, fn = SHAPES[idx % len(SHAPES)]
     body = fn(random.Random(rng.randint(0, 1 << 30)))
-    if name == "matmul_annot":
+    if name in ("matmul_annot", "matmul_rect"):
         # 这条形状的参数是 A/B（不是 x/k），形状注解写在函数体里
         return name, "function y = f%d(A, B)\n%s\nend\n" % (idx, body)
     # ⚠ 传的是**生成的名字**（f%d），所以形状类别要**显式传进去** ——
@@ -505,6 +516,15 @@ def run_real(workdir):
 
 
 # ── 主流程 ────────────────────────────────────────────────────
+def _profile_of(b, c_batch):
+    """第 b 个起始批的 (scale, offset)——`--input-seed 0` 时恒为 (1,1)。"""
+    if INPUT_SEED[0] <= 0:
+        return 1.0, 1.0
+    profs = _input_profiles()
+    k = (INPUT_SEED[0] + b // c_batch) % len(profs)
+    return profs[k]
+
+
 def run(n, c_max, c_batch, workdir, progress=True):
     rng = random.Random(20261127)
     t_start = time.time()
@@ -574,6 +594,29 @@ def run(n, c_max, c_batch, workdir, progress=True):
               "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
     run_samples = []
+    # **并行预跑**（R1340）：gcc 是瓶颈，一批 4~5 秒、50 批就是 4 分钟。
+    # 先按 `--c-jobs` 并行把每批的 (build/compile/run) 跑完，再按原顺序消费结果 ——
+    # 统计与对拍仍是串行累加，只有子进程并行（`_c_batch` 不共享状态，workdir 每批独立）。
+    _pre = {}
+    if C_JOBS[0] > 1 and c_sources:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _job(b):
+            _ch = c_sources[b:b + c_batch]
+            _sc, _of = _profile_of(b, c_batch)
+            _e = dict(os.environ)
+            _e["M2C_INPUT_SCALE"] = repr(_sc)
+            _e["M2C_INPUT_OFFSET"] = repr(_of)
+            return ("b%05d" % (b // c_batch),
+                    _c_batch("b%05d" % (b // c_batch), _ch, workdir, env=_e))
+
+        _t0 = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=C_JOBS[0]) as _ex:
+            for _nm, _rec in _ex.map(_job, range(0, len(c_sources), c_batch)):
+                _pre[_nm] = _rec
+        print("C 并行：%d 批 × %d 进程 → %.1f s"
+              % (len(_pre), C_JOBS[0], time.perf_counter() - _t0))
+
     for b in range(0, len(c_sources), c_batch):
         chunk = c_sources[b:b + c_batch]
         # **输入分布**（R1335）：seed>0 时每个批换一组 (scale, offset)，
@@ -591,7 +634,8 @@ def run(n, c_max, c_batch, workdir, progress=True):
         _env = dict(os.environ)
         _env["M2C_INPUT_SCALE"] = repr(_scale)
         _env["M2C_INPUT_OFFSET"] = repr(_off)
-        rec = _c_batch("b%05d" % (b // c_batch), chunk, workdir, env=_env)
+        _bname = "b%05d" % (b // c_batch)
+        rec = _pre.get(_bname) or _c_batch(_bname, chunk, workdir, env=_env)
         c_stat["batches"] += 1
         c_stat["functions"] += len(chunk)
         c_stat["built"] += 1 if rec["built"] else 0
@@ -750,6 +794,10 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=1000000)
     ap.add_argument("--c-max", type=int, default=20000)
     ap.add_argument("--c-batch", type=int, default=400)
+    ap.add_argument("--tag", default="",
+                    help="这次跑的版本标记（写进趋势历史）")
+    ap.add_argument("--c-jobs", type=int, default=1,
+                    help="C 阶段并行进程数（gcc 是瓶颈，4 通常最快）")
     ap.add_argument("--input-seed", type=int, default=0,
                     help=">0 时每批换一组输入分布（scale/offset），C 与 VM 同参数")
     ap.add_argument("--only", default="")
@@ -762,6 +810,8 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
+    C_JOBS[0] = max(1, int(getattr(ns, "c_jobs", 1) or 1))
+    TAG[0] = (getattr(ns, "tag", "") or "").strip()
     if ns.selftest:
         return _selftest()
     # **工作目录放临时区，跑完自清**（R1306）：放在仓内 `_stress/` 时，
@@ -807,6 +857,8 @@ def main(argv=None):
             "cov": round(100.0 * _ck / max(1, _ck + int(_c.get("numeric_skipped") or 0)), 2),
             "shapes": _c.get("shape_breadth", 0),
             "patterns": _c.get("input_patterns", 0),
+            "jobs": C_JOBS[0],
+            "tag": TAG[0],
         }
         if ns.record:
             _hp = os.path.join(ROOT, "flow", "stress-history.jsonl")

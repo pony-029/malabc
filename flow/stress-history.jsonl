@@ -2,3 +2,4 @@
 {"ts": "2026-12-01 23:25:37", "n": 1000000, "rate": 7400.0, "full": 969232, "hir_same": 969232, "hir_mismatch": 0, "c_compiled": 50, "c_batches": 50, "vm_ok": 16828, "vm_checked": 16828, "cov": 100.0, "shapes": 53, "patterns": 1}
 {"ts": "2026-12-02 21:35:22", "n": 1000000, "rate": 7349.0, "full": 955884, "hir_same": 955884, "hir_mismatch": 0, "c_compiled": 50, "c_batches": 50, "vm_ok": 16927, "vm_checked": 16927, "cov": 100.0, "shapes": 55, "patterns": 1}
 {"ts": "2026-12-02 22:13:31", "n": 1000000, "rate": 7213.0, "full": 970590, "hir_same": 970590, "hir_mismatch": 0, "c_compiled": 50, "c_batches": 50, "vm_ok": 16970, "vm_checked": 16970, "cov": 100.0, "shapes": 56, "patterns": 1}
+{"ts": "2026-12-02 22:42:32", "n": 1000000, "rate": 7290.0, "full": 971016, "hir_same": 971016, "hir_mismatch": 0, "c_compiled": 250, "c_batches": 250, "vm_ok": 85077, "vm_checked": 85077, "cov": 100.0, "shapes": 57, "patterns": 1, "tag": "R1340：matmul_rect + 10% 抽样 + 4 进程并行"}
