@@ -230,6 +230,17 @@ def _render_trend(A, d, n, big, hir, c):
           % _line([(r.get("ts", "")[-8:], float(r.get("cov") or 0)) for r in rows],
                   width=520, height=200, unit="%"))
         A('</div>')
+    # **语料变更标注**（R1339）：读数掉了要能分清"退步"还是"题目变难了"。
+    marks = []
+    for i in range(1, len(rows)):
+        a_sh = int(rows[i - 1].get("shapes") or 0)
+        b_sh = int(rows[i].get("shapes") or 0)
+        if a_sh and b_sh and a_sh != b_sh:
+            marks.append("%s（形状 %d→%d）"
+                         % (_esc((rows[i].get("ts") or "")[5:16]), a_sh, b_sh))
+    if marks:
+        A('<p class="sub"><b>语料变更点：</b>%s —— 跨过这些点的读数下降'
+          '可能是"题目变难"，不是转换退步。</p>' % "；".join(marks))
     A('<p class="sub">历史文件 <code>flow/stress-history.jsonl</code>，每次'
       ' <code>--record</code> 追加一行；曲线只取同规模（%s 次）的记录。</p>'
       % "{:,}".format(n))

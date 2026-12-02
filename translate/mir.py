@@ -1329,6 +1329,40 @@ def _lower_reduce_elementwise(out, code, counter, unmapped_kinds, op_ids):
     return True
 
 
+#: `y = sum(x > k)` —— **比较结果当值用**（R1339，F105 的第一块）
+#:
+#: `x(x>0)` 走专用算子 OP-MASK；而 `sum(x>0)` 要的是"命中的个数"。
+#: 本仓没有布尔数组这一层，但**个数可以从 `find` 的下标数得到**：
+#:
+#:     sum(x > k)  ==  numel( find(x > k) )
+#:
+#: 所以这条不需要新算子，复用 OP-FIND3 + OP-NUMEL 即可。
+#: ⚠️ 只对 `sum` 成立（mean/max/min 不是计数），它们仍按 unmapped 处理 ——
+#: 与其瞎猜，不如留一个诚实的空白（见 docs/KNOWN_LIMITS.md）。
+_REDUCE_CMP = re.compile(
+    r"^([A-Za-z_]\w*)\s*=\s*sum\s*\(\s*"
+    r"([A-Za-z_]\w*)\s*(>=|<=|==|!=|>|<)\s*"
+    r"(-?\d+(?:\.\d+)?)\s*\)\s*;?\s*$")
+
+_CMP_CODE = {">": 0, ">=": 1, "<": 2, "<=": 3, "==": 4, "!=": 5}
+
+
+def _lower_reduce_compare(out, code, counter, known_ops):
+    """`sum(x > k)` -> `find` + `numel`；成功返回 True。"""
+    m = _REDUCE_CMP.match(code)
+    if not m:
+        return False
+    if "OP-FIND3" not in known_ops or "OP-NUMEL" not in known_ops:
+        return False
+    lhs, a, cop, k = m.group(1), m.group(2), m.group(3), m.group(4)
+    counter[0] += 1
+    tmp = "__hit%d" % counter[0]
+    # FIND3 的实参顺序是 (数组, 比较码, 阈值, 个数)，个数 0 = 不限
+    out.append("op:OP-FIND3:%s:%s:%d:%s:0" % (tmp, a, _CMP_CODE[cop], k))
+    out.append("op:OP-NUMEL:%s:%s" % (lhs, tmp))
+    return True
+
+
 #: `y = A(:, j)` —— 取第 j 列（j 为字面量或标量名）
 _COL_SLICE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\(\s*"
                         r":\s*,\s*([A-Za-z_]\w*|\d+)\s*\)\s*;?\s*$")
@@ -2628,6 +2662,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 continue
             if _lower_reduce_elementwise(out, code, idx_counter,
                                          unmapped_kinds, known_ops):
+                continue
+            if _lower_reduce_compare(out, code, idx_counter, known_ops):
                 continue
             if _lower_col_slice(out, code, f.get("shapes") or {}, idx_counter,
                                 known_ops):

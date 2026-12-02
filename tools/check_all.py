@@ -781,7 +781,7 @@ def stress_smoke_problem(root):
             js2 = os.path.join(d, "s_vary.json")
             try:
                 r2 = subprocess.run(
-                    [sys.executable, tool, "--n", "20000", "--c-max", "2000",
+                    [sys.executable, tool, "--n", "50000", "--c-max", "2000",
                      "--c-batch", "400", "--input-seed", "3",
                      "--json", js2, "--html", os.path.join(d, "v.html")],
                     cwd=root, stdin=subprocess.DEVNULL,
@@ -798,7 +798,7 @@ def stress_smoke_problem(root):
                         probs.append("变异输入下 VM⇄C 不一致 %d/%d" % (_chk - _ok, _chk))
                     if _pat < 2:
                         probs.append("变异输入那趟只有 %d 种输入分布（要求 ≥2）" % _pat)
-                    print("check_all: 变异输入 20000 次 → 一致 %d/%d ｜ %d 种输入分布"
+                    print("check_all: 变异输入 50000 次 → 一致 %d/%d ｜ %d 种输入分布"
                           % (_ok, _chk, _pat))
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 probs.append("变异输入那趟异常：%s" % exc)

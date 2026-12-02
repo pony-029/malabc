@@ -50,6 +50,30 @@ import project_status as PS        # noqa: E402
 
 M2C = os.path.join(ROOT, "rust", "m2c", "target", "release", "m2c.exe")
 
+#: 输入分布（`--input-seed > 0` 时轮换）。数据放文件里，代码只读。
+DEFAULT_PROFILES = [
+    [1.0, 1.0],        # a[i] = i+1      常规
+    [2.0, -3.0],       # 2i-3            含负数、含 0
+    [1e-12, 0.0],      # 极小
+    [1e12, 0.0],       # 极大
+    [-1.0, -0.5],      # 全负、半整数（round 的边界就在这）
+]
+
+
+def _input_profiles():
+    """读 `flow/input-profiles.json`；坏文件/缺文件回落默认档并**说出来**。"""
+    p = os.path.join(ROOT, "flow", "input-profiles.json")
+    if not os.path.isfile(p):
+        return [tuple(x) for x in DEFAULT_PROFILES]
+    try:
+        data = json.load(io.open(p, encoding="utf-8"))
+        rows = [(float(x[0]), float(x[1])) for x in data]
+        return rows or [tuple(x) for x in DEFAULT_PROFILES]
+    except (OSError, ValueError, TypeError, IndexError) as exc:
+        print("input-profiles.json 读不了（%s）→ 用默认五档" % type(exc).__name__)
+        return [tuple(x) for x in DEFAULT_PROFILES]
+
+
 #: 输入分布种子（`--input-seed`）：0 = 只跑默认 `a[i]=i+1`（1 种），
 #: >0 = 每批换一组 (scale, offset)，"输入模式"读数因此 >1。
 INPUT_SEED = [0]
@@ -557,14 +581,9 @@ def run(n, c_max, c_batch, workdir, progress=True):
         if INPUT_SEED[0] > 0:
             # **五档分布**（R1338）：常规 / 负偏移 / 极小 / 极大 / 负数密集。
             # 只有"常规"档是舒服的，其余四档专门去撞除零、下溢、上溢、符号。
-            _k = (INPUT_SEED[0] + b // c_batch) % 5
-            _profiles = (
-                (1.0, 1.0),          # a[i] = i+1      （常规）
-                (2.0, -3.0),         # a[i] = 2i-3     （含负数、含 0）
-                (1e-12, 0.0),        # 极小
-                (1e12, 0.0),         # 极大
-                (-1.0, -0.5),        # 全负、无零
-            )
+            # 档位从 `flow/input-profiles.json` 读（R1339）：加档只需改数据，不改代码。
+            _profiles = _input_profiles()
+            _k = (INPUT_SEED[0] + b // c_batch) % len(_profiles)
             _scale, _off = _profiles[_k]
         else:
             _scale, _off = 1.0, 1.0

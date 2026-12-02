@@ -1149,10 +1149,21 @@
       "title": "比较结果当值用（逻辑数组）未支持",
       "symptom": "新增形状 `y = sum(x > 0)` 全部 unmapped（reason=other）；而 `y = x(x > 0)` 是能转的 —— 差别在「比较结果是否参与后续运算」",
       "root_cause": "掩码只做成了专用算子（OP-MASK 直接取子集），没有把  建成一个**逻辑数组值**，所以一旦它作为实参传给 sum/all 就无处落地",
-      "rule": "先查清是「缺算子」还是「缺值类型」：这类缺口用补算子填不上，得有布尔/逻辑数组这一层",
+      "rule": "「比较结果当值」先看能不能用现成算子表达：计数=numel(find)，不是计数就别硬套；补不全的写进 KNOWN_LIMITS",
       "witness": "tools/stress_fullflow.py",
-      "status": "open",
-      "commit": "",
+      "status": "fixed",
+      "commit": "42f266b8",
+      "since": "2026-12-02"
+    },
+    {
+      "id": "F106",
+      "title": "先问「能不能用现成算子表达」，再问「要不要加算子」",
+      "symptom": "F105（sum(x>0) 当值用）一开始想加新算子 OP-CMPARR，要动 C/发射器/解释器/注册表/黄金用例五处，评估下来是半天的活",
+      "root_cause": "把「缺语义」直接当成「缺算子」；其实 sum(比较) 只要计数，而计数等于 find 的下标个数",
+      "rule": "能用现成算子组合表达的语义，先组合（numel(find(cond))），把真正需要新值类型的部分写进 KNOWN_LIMITS；别让一个形状拖出五处改动",
+      "witness": "translate/mir.py",
+      "status": "fixed",
+      "commit": "42f266b8",
       "since": "2026-12-02"
     }
   ]

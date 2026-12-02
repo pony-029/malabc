@@ -30,12 +30,12 @@ int main(void) {
     }
     printf("result   : %s\n", bad ? "FAIL" : "PASS");
     printf("-- repository readouts (embedded at build time) --\n");
-    printf("   gates  47/48\n");
+    printf("   gates  48/48\n");
     printf("   ANE  7/7\n");
     printf("   stress  1,000,000\n");
-    printf("   HIR  95.59%%\n");
+    printf("   HIR  97.06%%\n");
     printf("   C build  50/50\n");
-    printf("   VM=C  16927/16927\n");
+    printf("   VM=C  16970/16970\n");
     printf("   boundary  33/33\n");
     return bad ? 1 : 0;
 }
