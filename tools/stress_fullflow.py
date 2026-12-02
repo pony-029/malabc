@@ -818,8 +818,9 @@ def main(argv=None):
                                stdin=subprocess.DEVNULL,
                                stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL, timeout=180)
-            except (OSError, subprocess.SubprocessError):
-                pass
+            except (OSError, subprocess.SubprocessError) as _exc:
+                # **不许静默**（ANE 第七条）：刷新失败要说出来，否则看板停在旧数据没人知道。
+                print("  %s 没刷成（%s）" % (_tool, type(_exc).__name__))
         print("context/dashboard: 已刷新")
     return 0
 
