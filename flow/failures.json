@@ -1198,6 +1198,28 @@
       "status": "fixed",
       "commit": "58a21920",
       "since": "2026-12-02"
+    },
+    {
+      "id": "F110",
+      "title": "二维偏移：三个算子各写了一个版本，全都按列主序",
+      "symptom": "新增 2x3 形状后对拍出现 54 条不一致；查下去 A(:,1) 算出 [1,2]（应为 [1,4]）、A(2,1) 算出 2（应为 4）、A(2,1)=v 写到了别的位置",
+      "root_cause": "运行时存储是行主序（strides=[cols,1]），而 COL/IDX2/SETIDX2 三处各写了一遍列主序偏移，谁也不知道该以哪条为准",
+      "rule": "同一份布局规则只许有一个来源：布局成文（MIR_SEMANTICS）+ 一条把六个视图钉在同一张矩阵上的判据（C47），而不是每个算子各自推导",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "309803fb",
+      "since": "2026-12-03"
+    },
+    {
+      "id": "F111",
+      "title": "预设写在读取之后：深度跑的 seed 白改了",
+      "symptom": "--deep 打印「seed=1」，但 profile_count 只有 1x+1 —— 五档输入一档没生效，深度跑其实还是单一分布",
+      "root_cause": "INPUT_SEED[0] 在 --deep 处理**之前**就读了 ns.input_seed，预设改 ns 已经太晚",
+      "rule": "带预设的参数，要在预设之后再归一化成运行时状态；「打印了什么」不等于「运行时用了什么」",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "309803fb",
+      "since": "2026-12-03"
     }
   ]
 }

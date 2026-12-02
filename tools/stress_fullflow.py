@@ -233,6 +233,9 @@ SHAPES = (
     # **switch**（R1342）：与 if/elseif 是两条不同的降级路径
     ("switch_case", lambda r: ("y = x;\nswitch k\n  case 0\n    y = x + 1;\n"
                                "  otherwise\n    y = x - 1;\nend")),
+    # **按维度归约**（R1343）：2x3 沿第 1 维求和 -> 3 元
+    ("sum_dim1", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 3\n"
+                            "y = sum(A, 1);")),
     # **二维转置**（R1341）：2x3 -> 3x2，考的是列主序重排（1 维转置是"无定义"）
     ("transpose2d", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 3,2\n"
                                "y = A';")),
@@ -254,6 +257,7 @@ ARG_HEADS = {
     "col_range": "A",
     "row_slice": "A",
     "elemwise2d": "A",
+    "sum_dim1": "A",
 }
 
 
@@ -833,6 +837,8 @@ def main(argv=None):
     ap.add_argument("--n", type=int, default=1000000)
     ap.add_argument("--c-max", type=int, default=20000)
     ap.add_argument("--c-batch", type=int, default=400)
+    ap.add_argument("--deep", action="store_true",
+                    help="深度预设：n=100 万 / C 抽样 10 万 / 并行自动 / 五档输入")
     ap.add_argument("--tag", default="",
                     help="这次跑的版本标记（写进趋势历史）")
     ap.add_argument("--c-jobs", type=int, default=1,
@@ -848,9 +854,20 @@ def main(argv=None):
                     help="跑完把这一刻的状态写进 flow/status-history.jsonl")
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
-    INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
     # ⚠ 不能用 `or 1`：用户传 0 表示"自动"，而 `0 or 1` 会把 0 变成 1
     # （R1342 实测：`--c-jobs 0` 静默变成串行，整跑 884 s 而不是 174 s）。
+    # **深度预设**（R1343）：一个参数把"广度 + 难度 + 并行"都拉满，
+    # 免得每次手敲四个参数（也免得漏掉 --input-seed，那是难度的来源）。
+    if ns.deep:
+        # n 不动：默认已经是 100 万，显式给小 n 的人（想快点看一眼）要尊重他。
+        ns.c_max = max(int(ns.c_max), 100000)
+        ns.c_jobs = 0
+        ns.input_seed = max(int(ns.input_seed), 1)
+        print("深度预设：c-max=%d jobs=auto seed=%d（n 由 --n 决定）"
+              % (ns.c_max, ns.input_seed))
+    # ⚠ 必须在 `--deep` 之后读：预设会把 seed 从 0 改成 1，早读一步就白改
+    # （R1343 实测：深度跑本该五档输入，实际只跑了 1 档）。
+    INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
     _jobs = int(getattr(ns, "c_jobs", 1))
     if _jobs <= 0:                       # 0 = 自动：核数的 1/2，最多 8
         _jobs = min(8, max(1, (os.cpu_count() or 4) // 2))

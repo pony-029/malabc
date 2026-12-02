@@ -730,7 +730,9 @@ def case_special_ops_really_run():
     ok2 = E.exec_block([("op", ("OP-SETIDX2", "A", ["v", "i", "j"]), None)],
                        env2, {}, 0)
     assert ok2, "SETIDX2 就地写失败"
-    assert env2["A"].data == [0.0, 9.0, 0.0, 0.0], env2["A"].data
+    # **行主序**（R1343）：2x2 的 A(2,1)=9 → 矩阵 [[0,0],[9,0]] → flat [0,0,9,0]。
+    # 早先这里写 [0,9,0,0]，是按列主序推的 —— 与存储相反，正好把 C47 想抓的错反过来钉住。
+    assert env2["A"].data == [0.0, 0.0, 9.0, 0.0], env2["A"].data
 
     # 拷贝由语句层承担：`set:` 是深拷贝（改 dst 不许影响 src）
     env3 = {"x": E.Arr([1.0, 2.0], [2])}
@@ -785,6 +787,42 @@ def case_compare_as_value_boundaries():
             % (fn, bad[0]))
 
 
+def case_2d_layout_consistency():
+    """R1343：二维的**存储是行主序**，语义是 MATLAB（列主序线性下标）。
+
+    这条把六个算子钉在同一个 2x3 上：
+        A = [[1,2,3],
+             [4,5,6]]   （flat = [1,2,3,4,5,6]，行主序）
+    任何一处再按列主序写，就会在这里红 —— 本轮 COL / IDX2 / SETIDX2 三处都错过。
+    """
+    import translate.mir_eval as E
+
+    A = E.Arr([1.0, 2, 3, 4, 5, 6], [2, 3])
+    one1 = E.Arr([1.0], [1])
+
+    col1 = E.apply_op("OP-COL", [A, one1])
+    assert col1.data == [1.0, 4.0], "A(:,1) 应为 [1,4]，实际 %r" % (col1.data,)
+
+    row1 = E.apply_op("OP-ROW", [A, one1])
+    assert row1.data == [1.0, 2.0, 3.0], "A(1,:) 应为 [1,2,3]，实际 %r" % (row1.data,)
+
+    cr = E.apply_op("OP-COLRANGE", [A, E.Arr([2.0], [1]), E.Arr([3.0], [1])])
+    assert cr.data == [2.0, 3.0, 5.0, 6.0], "A(:,2:3) 应为 [2,3,5,6]，实际 %r" % (cr.data,)
+
+    idx2 = E.apply_op("OP-IDX2", [A, E.Arr([2.0], [1]), one1])
+    assert idx2.data == [4.0], "A(2,1) 应为 4，实际 %r" % (idx2.data,)
+
+    tp = E.apply_op("OP-TRANSPOSE", [A])
+    assert tp.shape == [3, 2] and tp.data == [1.0, 4.0, 2.0, 5.0, 3.0, 6.0], (
+        "A' 应为 [[1,4],[2,5],[3,6]]，实际 %r %r" % (tp.shape, tp.data))
+
+    env = {"A": E.Arr([1.0, 2, 3, 4, 5, 6], [2, 3]), "v": E.Arr([9.0], [1]),
+           "i": E.Arr([2.0], [1]), "j": E.Arr([1.0], [1])}
+    assert E.exec_block([("op", ("OP-SETIDX2", "A", ["v", "i", "j"]), None)],
+                        env, {}, 0)
+    assert env["A"].data == [1.0, 2.0, 3.0, 9.0, 5.0, 6.0], env["A"].data
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -832,6 +870,7 @@ CASES = (
     ("C44", "R1335 SPECIAL 算子经语句层真跑（SETIDX/SETIDX2/COPY）", case_special_ops_really_run),
     ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
     ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
+    ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -883,6 +922,7 @@ BEFORE = {
     "C44": "SETIDX/SETIDX2/COPY 只在 vm_gap 里标了 SPECIAL，从未真跑过一次",
     "C45": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
     "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
+    "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
 }
 
 

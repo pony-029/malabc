@@ -232,7 +232,10 @@ def _apply_op(oid, args):
         rows, cols = a.shape
         if i < 1 or i > rows or j < 1 or j > cols:
             return None
-        return Arr([a.data[(j - 1) * rows + (i - 1)]], [1])
+        # **行主序**（R1343）：MATLAB 的 (i,j) 是列主序语义，但内存是行主序，
+        # C 侧用 `(l % rows) * cols + l / rows` 换算；这里直接算 `i*cols + j`。
+        # 早先按列主序取，2x3 上 `A(2,1)` 会算成 2（应为 4）。
+        return Arr([a.data[(i - 1) * cols + (j - 1)]], [1])
     if oid == "OP-FILLA":
         # `y = zeros(rows, cols)`：args = (rows, cols, 值) —— 分配 + 填值（R1333）
         def _iv(x):
@@ -291,8 +294,10 @@ def _apply_op(oid, args):
         sh = a.shape or [len(a.data)]
         if len(sh) < 2 or j < 1 or j > sh[1]:
             raise ValueError("col 越界")
-        rows = sh[0]
-        return Arr([a.data[i + (j - 1) * rows] for i in range(rows)], [rows])
+        rows, cols = sh[0], sh[1]
+        # **行主序**（R1343）：strides 是 [cols,1]，第 j 列是 `a[i*cols + j-1]`。
+        # 早先按列主序取（`a[i + (j-1)*rows]`），2x3 上会把 [1,4] 算成 [1,2]。
+        return Arr([a.data[i * cols + (j - 1)] for i in range(rows)], [rows])
     if oid == "OP-ISEQUAL":
         a, b = args[0], args[1]
         same = (len(a.data) == len(b.data)
@@ -611,7 +616,9 @@ def exec_block(stmts, env, by_name, depth=0):
                 r0, c0 = int(i) - 1, int(j) - 1
                 if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
                     return False
-                dst.data[c0 * rows + r0] = float(v.data[0])
+                # **行主序**（R1343）：与 `mlc_op_setidx2` 同口径（它把列主序 (i,j)
+                # 换算成行主序偏移）。早先写成 `c0*rows + r0`，二维就地写会写错位置。
+                dst.data[r0 * cols + c0] = float(v.data[0])
                 continue
             vals = []
             for a in args:

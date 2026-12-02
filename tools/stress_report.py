@@ -362,6 +362,8 @@ def write_html(d, out_path):
                 for _k, v in bad_shapes], unit="%", color="#d29922"))
     else:
         A('<p class="sub">没有失败形状。</p>')
+    # **折叠**（R1343）：50+ 行的表会把报告撑到几百 KB，默认收起来，需要时展开。
+    A('<details><summary>展开：%d 个形状的逐项读数</summary>' % len(rows))
     A('<table><tr><th>shape</th><th class="n">次数</th><th class="n">full</th>'
       '<th class="n">partial</th><th class="n">unmapped</th>'
       '<th class="n">HIR 一致</th><th class="n">一致率</th></tr>')
@@ -371,7 +373,7 @@ def write_html(d, out_path):
           '<td class="n">%.1f%%</td></tr>'
           % (k, v["n"], v["full"], v["partial"], v["unmapped"], v["hir_same"],
              _pct(v["hir_same"], v["n"])))
-    A('</table>')
+    A('</table></details>')
 
     # 阶段账本
     A('<h2>二、阶段账本（9 个阶段 · 逐项实测）</h2>')

@@ -1347,6 +1347,23 @@ _REDUCE_CMP = re.compile(
 _CMP_CODE = {">": 0, ">=": 1, "<": 2, "<=": 3, "==": 4, "!=": 5}
 
 
+#: `y = sum(A, 1)` —— 沿第 1 维（行）求和（R1343）
+#:
+#: `sum(A)` 在 MATLAB 里**本来就沿第一个非单例维**归约；对 2-D 的 rows>1 来说，
+#: `sum(A,1)` 与 `sum(A)` 是**同一件事**，所以直接复用 OP-SUM，不需要新算子。
+#: `sum(A,2)`（按行求和）不是同一件事，仍按 unmapped 处理。
+_SUM_DIM1 = re.compile(r"^([A-Za-z_]\w*)\s*=\s*sum\s*\(\s*"
+                       r"([A-Za-z_]\w*)\s*,\s*1\s*\)\s*;?\s*$")
+
+
+def _lower_sum_dim1(out, code, known_ops):
+    m = _SUM_DIM1.match(code)
+    if not m or "OP-SUM" not in known_ops:
+        return False
+    out.append("op:OP-SUM:%s:%s" % (m.group(1), m.group(2)))
+    return True
+
+
 def _lower_reduce_compare(out, code, counter, known_ops):
     """`sum(x > k)` -> `find` + `numel`；成功返回 True。"""
     m = _REDUCE_CMP.match(code)
@@ -2664,6 +2681,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                                          unmapped_kinds, known_ops):
                 continue
             if _lower_reduce_compare(out, code, idx_counter, known_ops):
+                continue
+            if _lower_sum_dim1(out, code, known_ops):
                 continue
             if _lower_col_slice(out, code, f.get("shapes") or {}, idx_counter,
                                 known_ops):

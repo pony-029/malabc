@@ -650,7 +650,8 @@ STRESS_SMOKE_MIN_HIR = 0.90
 STRESS_SMOKE_MIN_COV = 0.99
 #: 形状广度棘轮（R1335）：实测 53 种。**只许加不许减** ——
 #: 覆盖率 100% 之后，"跑过多少种形状"才是题库宽度的读数。
-STRESS_SMOKE_MIN_SHAPES = 53
+#: 形状广度棘轮（R1342 起 63）：1M 深度跑实测 63 种（含二维/switch/嵌套 while）。
+STRESS_SMOKE_MIN_SHAPES = 63
 #: 变异输入那趟是否开跑（R1337）。关掉只影响时间，不影响判定强度 —— 别关。
 STRESS_SMOKE_VARY = True
 
