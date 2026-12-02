@@ -70,6 +70,8 @@ ELEMENTWISE = frozenset((
     "math_round", "math_tan",
     # 逐元素取模（R1330）：`mod(a,b)` 对两个 4 元向量逐元素算 ⇒ 形状同入参
     "math_mod", "math_mod_var",
+    # 条件链（R1338）：`y = x` 起手、按 k 加减 1 ⇒ 形状同 x
+    "if_chain",
 ))
 
 
@@ -81,7 +83,9 @@ SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
                         "loop_acc", "while_acc",
                         # 形状查询类：`size`/`numel`/`length`/`isempty` 都返回**标量**
                         "shape_size", "shape_numel", "shape_length",
-                        "shape_isempty"))
+                        "shape_isempty",
+                        # R1338 新增的三个形状：输出都是 1 元标量
+                        "sq_sum", "mask_sum"))
 
 
 #: **输出长度确定的形状** → 直接写进 `% @m2c shape y N`（x 4 元、k 4 元）。
@@ -159,6 +163,11 @@ SHAPES = (
     ("math_log10", lambda r: "y = log10(x);"),
     ("math_mod_var", lambda r: "y = mod(k, x);"),
     ("vec_div", lambda r: "y = x ./ k;"),
+    # **R1338 新增**：三档真实形状（点积归约 / 条件链 / 掩码求和）
+    ("sq_sum", lambda r: "y = sum(x .* x);"),
+    ("if_chain", lambda r: ("y = x;\nif k > %d\n  y = x + 1;\nelse\n"
+                            "  y = x - 1;\nend" % r.randint(0, 2))),
+    ("mask_sum", lambda r: "y = sum(x > %d);" % r.randint(0, 2)),
     ("range_vec", lambda r: "y = 1:k;"),
     ("find_count", lambda r: "y = find(x > 0, 1);"),
     ("index2d", lambda r: "y = x(1, 2);"),
@@ -546,9 +555,17 @@ def run(n, c_max, c_batch, workdir, progress=True):
         # **输入分布**（R1335）：seed>0 时每个批换一组 (scale, offset)，
         # C 侧经环境变量、VM 侧经 run_all 参数 —— 两边同一个公式，才能对拍。
         if INPUT_SEED[0] > 0:
+            # **五档分布**（R1338）：常规 / 负偏移 / 极小 / 极大 / 负数密集。
+            # 只有"常规"档是舒服的，其余四档专门去撞除零、下溢、上溢、符号。
             _k = (INPUT_SEED[0] + b // c_batch) % 5
-            _scale = 1.0 + _k
-            _off = float(_k) - 2.0
+            _profiles = (
+                (1.0, 1.0),          # a[i] = i+1      （常规）
+                (2.0, -3.0),         # a[i] = 2i-3     （含负数、含 0）
+                (1e-12, 0.0),        # 极小
+                (1e12, 0.0),         # 极大
+                (-1.0, -0.5),        # 全负、无零
+            )
+            _scale, _off = _profiles[_k]
         else:
             _scale, _off = 1.0, 1.0
         c_stat["input_patterns_seen"].add((_scale, _off))
@@ -790,6 +807,20 @@ def main(argv=None):
         except Exception as _exc:              # noqa: BLE001
             print("status-history 跳过（%s: %s）"
                   % (type(_exc).__name__, _exc))
+        # **顺手刷新上下文/控制台**（R1338）：记录完不刷新，看板就停在上一轮。
+        # 只刷这两样（毫秒级）；不跑门禁 —— 那是 check_all 的事。
+        for _tool in ("context_digest.py", "dashboard.py"):
+            _p = os.path.join(ROOT, "tools", _tool)
+            if not os.path.isfile(_p):
+                continue
+            try:
+                subprocess.run([sys.executable, _p], cwd=ROOT,
+                               stdin=subprocess.DEVNULL,
+                               stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=180)
+            except (OSError, subprocess.SubprocessError):
+                pass
+        print("context/dashboard: 已刷新")
     return 0
 
 

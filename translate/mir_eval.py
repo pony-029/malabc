@@ -261,7 +261,10 @@ def _apply_op(oid, args):
              "OP-EXP": _m.exp, "OP-LOG": _m.log,
              "OP-SIN": _m.sin, "OP-COS": _m.cos, "OP-TAN": _m.tan,
              "OP-FLOOR": _m.floor, "OP-CEIL": _m.ceil,
-             "OP-ROUND": lambda v: float(_m.floor(v + 0.5)),
+             # **`floor(v+0.5)` 对负数错**（R1338 实测）：`round(-0.5)` 在 MATLAB/C
+             # 是 -1（远离零），floor(0.0) 给 0。负半整数只有这一个分歧点。
+             "OP-ROUND": lambda v: float(_m.floor(v + 0.5)) if v >= 0
+             else float(_m.ceil(v - 0.5)),
              "OP-LOG2": _m.log2, "OP-LOG10": _m.log10}[oid]
         return Arr([f(v) for v in args[0].data], list(args[0].shape))
     if oid == "OP-COLRANGE":
@@ -436,6 +439,7 @@ class Func(object):
     def __init__(self, name):
         self.name = name
         self.args = []       # [(name, shape|None)]
+        self.arg_dtypes = {}  # name -> "f64" / "i64"（默认口径要用它，见 run_all）
         self.rets = []       # [(name, shape|None)]
         self.locals = []
         self.body = []
@@ -478,7 +482,10 @@ def parse(text):
         if cur is None:
             continue
         if ln.startswith("arg:"):
-            cur.args.append(_var(ln[4:]))
+            _a = _var(ln[4:])
+            _p = ln[4:].split(":")
+            cur.args.append(_a)
+            cur.arg_dtypes[_a[0]] = (_p[1] if len(_p) > 1 else "f64")
         elif ln.startswith("ret:"):
             cur.rets.append(_var(ln[4:]))
         elif ln.startswith("var:"):
@@ -793,6 +800,12 @@ def run_all(funcs, shapeless=None, scale=None, offset=None):
             continue
         args = []
         for _n, sh in f.args:
+            # **i64 形参一律给 2** —— 与 C 的 main.c 同口径（`int64_t k = ... : 2`）。
+            # 早先这里对所有无形状实参都用数组默认，于是 `k` 在两侧取到不同值，
+            # 变异输入一跑就出现 4 个"不一致"（R1338 实测）。
+            if f.arg_dtypes.get(_n) == "i64" and not sh:
+                args.append(2)
+                continue
             # 默认输入 `a[i] = i*scale + offset` —— 与 C 侧 `m2c_rt_default()`
             # **同一个公式**：压测换 scale/offset，两边一起换（R1335）。
             _sc = 1.0 if scale is None else scale

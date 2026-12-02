@@ -1143,6 +1143,17 @@
       "status": "fixed",
       "commit": "49563b15",
       "since": "2026-12-01"
+    },
+    {
+      "id": "F105",
+      "title": "比较结果当值用（逻辑数组）未支持",
+      "symptom": "新增形状 `y = sum(x > 0)` 全部 unmapped（reason=other）；而 `y = x(x > 0)` 是能转的 —— 差别在「比较结果是否参与后续运算」",
+      "root_cause": "掩码只做成了专用算子（OP-MASK 直接取子集），没有把  建成一个**逻辑数组值**，所以一旦它作为实参传给 sum/all 就无处落地",
+      "rule": "先查清是「缺算子」还是「缺值类型」：这类缺口用补算子填不上，得有布尔/逻辑数组这一层",
+      "witness": "tools/stress_fullflow.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-12-02"
     }
   ]
 }

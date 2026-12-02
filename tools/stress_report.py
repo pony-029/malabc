@@ -157,6 +157,24 @@ def _load_prev(n=0):
     return (same or rows)[-1]
 
 
+def _load_hist(n=0):
+    """同规模的压测历史（老到新）。"""
+    import json
+    if not os.path.isfile(HIST):
+        return []
+    rows = []
+    for ln in io.open(HIST, encoding="utf-8", errors="replace"):
+        if not ln.strip():
+            continue
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        if not n or int(r.get("n") or 0) == int(n):
+            rows.append(r)
+    return rows
+
+
 def _render_trend(A, d, n, big, hir, c):
     prev = _load_prev(n)
     if not prev:
@@ -201,8 +219,20 @@ def _render_trend(A, d, n, big, hir, c):
           % (lab, "{:,}".format(a) if isinstance(a, int) else a,
              "{:,}".format(b) if isinstance(b, int) else b, cls, delta))
     A('</table>')
+    # **曲线**（R1338）：表格给差值，曲线给形状 —— 一次回落和持续回落是两回事。
+    rows = _load_hist(n)
+    if len(rows) >= 2:
+        A('<div class="grid2">')
+        A('<div><h3>吞吐（次/秒）</h3>%s</div>'
+          % _line([(r.get("ts", "")[-8:], float(r.get("rate") or 0)) for r in rows],
+                  width=520, height=200, unit=""))
+        A('<div><h3>对拍覆盖率（百分点）</h3>%s</div>'
+          % _line([(r.get("ts", "")[-8:], float(r.get("cov") or 0)) for r in rows],
+                  width=520, height=200, unit="%"))
+        A('</div>')
     A('<p class="sub">历史文件 <code>flow/stress-history.jsonl</code>，每次'
-      ' <code>--record</code> 追加一行。</p>')
+      ' <code>--record</code> 追加一行；曲线只取同规模（%s 次）的记录。</p>'
+      % "{:,}".format(n))
 
 
 def write_html(d, out_path):

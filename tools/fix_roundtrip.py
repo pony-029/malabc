@@ -732,17 +732,19 @@ def case_hir_na_equals_unmapped():
 
     import stress_fullflow as S
 
-    n_na = n_un = 0
+    # **按形状对账**（R1338）：总数相等还可能是"两个形状互相抵消"。
+    per = {}
     for i in range(5000):
-        _nm, src = S.make_source(i, random.Random(i))
+        nm, src = S.make_source(i, random.Random(i))
         _r = S.convert(src)
         grade, hir_state = _r[0], _r[3]
+        d0 = per.setdefault(nm, [0, 0])
         if hir_state == "n/a":
-            n_na += 1
+            d0[0] += 1
         if grade == "unmapped":
-            n_un += 1
-    assert n_na == n_un, ("n/a %d ≠ unmapped %d —— 有 full 级函数没出算子"
-                          % (n_na, n_un))
+            d0[1] += 1
+    bad = [(k, v[0], v[1]) for k, v in per.items() if v[0] != v[1]]
+    assert not bad, "这些形状的 n/a 与 unmapped 对不上：%r" % bad[:4]
 
 
 CASES = (
