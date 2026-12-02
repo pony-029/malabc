@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-02 23:26:40",
+ "ts": "2026-12-02 23:54:10",
  "areas": [
   {
    "id": "analysis",
@@ -18,7 +18,7 @@
    "id": "translate",
    "title": "MATLAB → C 翻译",
    "status": "partial",
-   "metric": "full 97.2% · HIR 97.2%",
+   "metric": "full 97.3% · HIR 97.3%",
    "done": [
     "百万次压测（1000000 次）",
     "golden 21/21（check_translate_port）"
@@ -52,20 +52,20 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 108 条 · 复现 46/55",
+   "metric": "ANE 7/7 · 经验 109 条 · 复现 46/56",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 46/55 已修（84%）"
+    "复现覆盖 46/56 已修（82%）"
    ]
   },
   {
    "id": "observe",
    "title": "全链路可视与可观测",
    "status": "done",
-   "metric": "控制台 有 · 图 16 张 · 历史 195 点",
+   "metric": "控制台 有 · 图 16 张 · 历史 198 点",
    "done": [
     "一页现产（tools/dashboard.py）",
     "四条曲线（status-history）"
@@ -76,7 +76,7 @@
    "id": "runnable",
    "title": "转换后可运行（数值对拍）",
    "status": "done",
-   "metric": "VM⇄C 85510/85510（100.0%）",
+   "metric": "VM⇄C 86300/86300（100.0%）",
    "done": [
     "真编译 + 真运行（gcc）",
     "同一 MIR 两种执行方式对拍"
@@ -90,8 +90,8 @@
   "gap": 0
  },
  "gates": {
-  "passed": 48,
-  "total": 48,
+  "passed": 1,
+  "total": 1,
   "failed": [],
   "all_green": true
  },

@@ -1187,6 +1187,17 @@
       "status": "fixed",
       "commit": "2016de8c",
       "since": "2026-12-02"
+    },
+    {
+      "id": "F109",
+      "title": "0 被 `or 1` 吃掉：自动并行静默退化成串行",
+      "symptom": "`--c-jobs 0` 表示自动，结果整跑 884 秒（串行），而 8 路只要 174 秒；日志里 jobs=1 但没人会去看",
+      "root_cause": "`int(getattr(ns,'c_jobs',1) or 1)` —— `0 or 1` 先求值成 1，后面的 `if _jobs <= 0` 永远不成立",
+      "rule": "哨兵值（0/空串/None）不能被  提前吞掉；取值与判定要分开写",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "58a21920",
+      "since": "2026-12-02"
     }
   ]
 }

@@ -223,6 +223,16 @@ SHAPES = (
     # 非方阵才真正考 strides 与列主序下标。
     ("matmul_rect", lambda r: ("% @m2c shape A 2,3\n% @m2c shape B 3,2\n"
                                "% @m2c shape y 2,2\ny = A * B;")),
+    # **二维的四种真形态**（R1342，先探针后加）：转置 / 列区间 / 行切片 / 逐元素
+    ("col_range", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 2,2\n"
+                             "y = A(:, 2:3);")),
+    ("row_slice", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 3\n"
+                             "y = A(1, :);")),
+    ("elemwise2d", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 2,3\n"
+                              "y = A + 1;")),
+    # **switch**（R1342）：与 if/elseif 是两条不同的降级路径
+    ("switch_case", lambda r: ("y = x;\nswitch k\n  case 0\n    y = x + 1;\n"
+                               "  otherwise\n    y = x - 1;\nend")),
     # **二维转置**（R1341）：2x3 -> 3x2，考的是列主序重排（1 维转置是"无定义"）
     ("transpose2d", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 3,2\n"
                                "y = A';")),
@@ -236,14 +246,25 @@ SHAPES = (
 )
 SHAPE_BY_NAME = dict(SHAPES)
 
+#: 这些形状的函数头不是 `(x, k)`：值 = 形参列表（形状注解都写在函数体里）。
+ARG_HEADS = {
+    "matmul_annot": "A, B",
+    "matmul_rect": "A, B",
+    "transpose2d": "A",
+    "col_range": "A",
+    "row_slice": "A",
+    "elemwise2d": "A",
+}
+
 
 def make_source(idx, rng):
     """按 idx 确定性地造一个函数（常量/名字随 idx 变）→ 一百万个**不同**输入。"""
     name, fn = SHAPES[idx % len(SHAPES)]
     body = fn(random.Random(rng.randint(0, 1 << 30)))
-    if name in ("matmul_annot", "matmul_rect", "transpose2d"):
-        # 这条形状的参数是 A/B（不是 x/k），形状注解写在函数体里
-        return name, "function y = f%d(A, B)\n%s\nend\n" % (idx, body)
+    if name in ARG_HEADS:
+        # 这些形状用的是 A（或 A,B）而不是 x,k，形状注解写在函数体里
+        return name, "function y = f%d(%s)\n%s\nend\n" % (
+            idx, ARG_HEADS[name], body)
     # ⚠ 传的是**生成的名字**（f%d），所以形状类别要**显式传进去** ——
     # 早先在这里用 `name in SCALAR_RET` 判断，永远为假（名字早就不是形状名了）。
     return name, _f("f%d" % idx, body, name in ELEMENTWISE,
@@ -599,6 +620,8 @@ def run(n, c_max, c_batch, workdir, progress=True):
               #   shape_breadth：跑过多少种形状（题库宽不宽）
               #   input_patterns：输入有几种取值模式（题有多狠）
               "shape_breadth": 0, "input_patterns": 0,
+              # 并行口径：jobs = 并行度，wall_s = 墙钟（串行时就是累计）
+              "jobs": 1, "wall_s": 0.0, "profile_count": {},
               "input_patterns_seen": set(),
               "mismatch_samples": [],
               "gcc_s": 0.0, "m2c_s": 0.0}
@@ -623,8 +646,9 @@ def run(n, c_max, c_batch, workdir, progress=True):
         with ThreadPoolExecutor(max_workers=C_JOBS[0]) as _ex:
             for _nm, _rec in _ex.map(_job, range(0, len(c_sources), c_batch)):
                 _pre[_nm] = _rec
+        c_stat["wall_s"] = round(time.perf_counter() - _t0, 1)
         print("C 并行：%d 批 × %d 进程 → %.1f s"
-              % (len(_pre), C_JOBS[0], time.perf_counter() - _t0))
+              % (len(_pre), C_JOBS[0], c_stat["wall_s"]))
 
     for b in range(0, len(c_sources), c_batch):
         chunk = c_sources[b:b + c_batch]
@@ -640,6 +664,9 @@ def run(n, c_max, c_batch, workdir, progress=True):
         else:
             _scale, _off = 1.0, 1.0
         c_stat["input_patterns_seen"].add((_scale, _off))
+        _pk = "%gx%+g" % (_scale, _off)
+        c_stat.setdefault("profile_count", {})[_pk] = \
+            c_stat.setdefault("profile_count", {}).get(_pk, 0) + len(chunk)
         _env = dict(os.environ)
         _env["M2C_INPUT_SCALE"] = repr(_scale)
         _env["M2C_INPUT_OFFSET"] = repr(_off)
@@ -751,6 +778,9 @@ def run(n, c_max, c_batch, workdir, progress=True):
                         {"fn": fn, "vm": [round(x, 6) for x in data[:6]],
                          "c": [round(x, 6) for x in got[:6]]})
     # 广度/难度（R1334）：覆盖率 100% 之后，"多少种形状 × 几种输入"才是信息量。
+    c_stat["jobs"] = C_JOBS[0]
+    if not c_stat.get("wall_s"):
+        c_stat["wall_s"] = round(c_stat.get("gcc_s", 0.0), 1)
     c_stat["shape_breadth"] = len(c_stat.get("per_shape") or {})
     # 输入模式：main.c 的默认是 `a[i]=i+1`（1..4），harness 不喂夹具 ⇒ 只有 1 种。
     # 这不是"忘了"，是**当前的口径**；写出来才知道下一轮该往哪使劲。
@@ -819,11 +849,22 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
-    _jobs = int(getattr(ns, "c_jobs", 1) or 1)
+    # ⚠ 不能用 `or 1`：用户传 0 表示"自动"，而 `0 or 1` 会把 0 变成 1
+    # （R1342 实测：`--c-jobs 0` 静默变成串行，整跑 884 s 而不是 174 s）。
+    _jobs = int(getattr(ns, "c_jobs", 1))
     if _jobs <= 0:                       # 0 = 自动：核数的 1/2，最多 8
         _jobs = min(8, max(1, (os.cpu_count() or 4) // 2))
     C_JOBS[0] = _jobs
-    TAG[0] = (getattr(ns, "tag", "") or "").strip()
+    # **tag 默认带提交号**（R1342）：手写容易忘，忘了趋势里就没有标记。
+    _t = (getattr(ns, "tag", "") or "").strip()
+    try:
+        _head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, timeout=20
+                               ).stdout.decode().strip()
+    except (OSError, subprocess.SubprocessError):
+        _head = ""
+    TAG[0] = ("%s %s" % (_head, _t)).strip() if _head else _t
     if ns.selftest:
         return _selftest()
     # **工作目录放临时区，跑完自清**（R1306）：放在仓内 `_stress/` 时，

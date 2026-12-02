@@ -240,6 +240,15 @@ def _render_trend(A, d, n, big, hir, c):
           % _line([(r.get("ts", "")[-8:], float(r.get("cov") or 0)) for r in rows],
                   width=520, height=200, unit="%", marks=_marks))
         A('</div>')
+        # **跨规模**（R1342）：吞吐本身就是"次/秒"，不同 n 也可以放在一条线上比。
+        _all = _load_hist(0)
+        if len(_all) > len(rows):
+            _am = [i for i, r in enumerate(_all) if (r.get("tag") or "").strip()]
+            A('<h3>吞吐（全部记录，跨规模）</h3>%s'
+              % _line([("%s·%s" % ((r.get("ts") or "")[5:10],
+                                   "{:,}".format(int(r.get("n") or 0))),
+                        float(r.get("rate") or 0)) for r in _all],
+                      width=1080, height=200, unit="", marks=_am))
     # **语料变更标注**（R1339）：读数掉了要能分清"退步"还是"题目变难了"。
     marks = []
     for i in range(1, len(rows)):
@@ -432,6 +441,12 @@ def write_html(d, out_path):
         A('<tr><td>%s</td><td class="n">%s</td></tr>'
           % (lab, "{:,}".format(c.get(k, 0))))
     # **覆盖率封顶后看这两项**（R1334）：广度（多少种形状）× 难度（几种输入）。
+    # **数值难度分布**（R1342）：覆盖率 100% 之后，"这些数有多刁"才是信息量。
+    _pc = c.get("profile_count") or {}
+    if _pc:
+        A('<tr><td>　└ 输入分布（a[i]=i·scale+offset）</td><td class="n">%s</td></tr>'
+          % "；".join("<code>%s</code> %s 条" % (_esc(k), "{:,}".format(v))
+                      for k, v in sorted(_pc.items(), key=lambda kv: -kv[1])[:6]))
     if c.get("shape_breadth"):
         A('<tr><td>形状广度 / 输入模式（覆盖率之后的读数）</td>'
           '<td class="n">%d 种形状 ｜ %d 种输入</td></tr>'
@@ -464,6 +479,14 @@ def write_html(d, out_path):
           % (_esc(_m.get("fn")), _m.get("vm"), _m.get("c")))
     A('<tr><td>m2c 累计耗时</td><td class="n">%s s</td></tr>' % _num(c.get("m2c_s", 0)))
     A('<tr><td>gcc 累计耗时</td><td class="n">%s s</td></tr>' % _num(c.get("gcc_s", 0)))
+    # **并行口径**（R1342）：gcc 累计是"每批之和"，墙钟是并行后的真实耗时 ——
+    # 不说明的话，读者会以为两者矛盾（1016 s vs 174 s）。
+    if int(c.get("jobs") or 1) > 1:
+        A('<tr><td>　└ C 阶段 <b>%d 路并行</b>：%s 批的墙钟是 <b>%s s</b>'
+          '（gcc 累计 %s s 是"每批之和"，不是墙钟）</td><td class="n">%d 批</td></tr>'
+          % (int(c["jobs"]), "{:,}".format(int(c.get("batches") or 0)),
+             _num(c.get("wall_s", 0)), _num(c.get("gcc_s", 0)),
+             int(c.get("batches") or 0)))
     A('</table>')
     for s in (big.get("c_samples") or [])[:2]:
         A('<h3>批 #%d 的实际运行输出（前 8 行）</h3>' % s.get("batch", 0))

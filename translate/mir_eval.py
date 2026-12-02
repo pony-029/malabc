@@ -181,10 +181,13 @@ def _op_colrange(a, lo, hi):
     rows, cols = a.shape
     if lo < 1 or hi < lo or hi > cols:
         return None
+    # **行主序**（R1342 实测）：运行时的 strides 是 [cols, 1]（`mlc_array_init`
+    # 按行主序算），所以 `A(:,p:q)` 要按 `a[i*cols + j]` 取 —— 早先按列主序取，
+    # 结果整体错位（`A=[[1,2,3],[4,5,6]]` 的 `A(:,2:3)` 算成 [[3,4],[5,6]]）。
     out = []
-    for j in range(lo - 1, hi):
-        for i in range(rows):
-            out.append(a.data[j * rows + i])
+    for i in range(rows):
+        for j in range(lo - 1, hi):
+            out.append(a.data[i * cols + j])
     return Arr(out, [rows, hi - lo + 1])
 
 

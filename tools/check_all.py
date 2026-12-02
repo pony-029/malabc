@@ -1387,6 +1387,24 @@ def main(argv):
                   "--only " + ",".join(_only) if _only else "",
                   (" --skip " + ",".join(_skip)) if _skip else ""))
 
+    # **冒烟第一道**（R1342）：10 条关键复现，6 秒。先跑它，红了就别浪费 12 分钟。
+    # 只在跑本仓 tools/ 且非分批时施加（--tools-dir 指别处 = 嵌入式复用）。
+    if not _filtered and os.path.abspath(tools_dir) == os.path.dirname(
+            os.path.abspath(__file__)):
+        _fr = os.path.join(tools_dir, "fix_roundtrip.py")
+        if os.path.isfile(_fr):
+            _t0 = time.time()
+            _r = subprocess.run([sys.executable, _fr, "--smoke"], cwd=tools_dir,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, timeout=300)
+            _sec = time.time() - _t0
+            if _r.returncode != 0:
+                _tail = (_r.stdout or b"").decode("utf-8", "replace").strip()[-500:]
+                print("check_all: 冒烟档红（%.1fs）—— 先修这个再跑全套：\n%s"
+                      % (_sec, _tail))
+                return 1
+            print("check_all: 冒烟 10 条 → %.1f s 全绿（继续跑 48 道门）" % _sec)
+
     bad, guards = run_guards(tools_dir, only=_only, skip=_skip)
     if bad is None:
         return 2
