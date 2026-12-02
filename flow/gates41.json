@@ -1,9 +1,7 @@
 {
-  "ts": "2026-12-02 21:53:45",
+  "ts": "2026-12-02 22:05:52",
   "total": 48,
-  "failed": [
-    "check_ane.py"
-  ],
-  "passed": 47,
+  "failed": [],
+  "passed": 48,
   "skipped": []
 }
