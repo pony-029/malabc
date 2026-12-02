@@ -36,7 +36,14 @@ python tools/roundup.py                     # 完成度 → 上下文 → 控制
 
 ```bash
 python tools/fix_roundtrip.py --with-binary   # 第三档：cmake + 二进制，几十秒
+
+# 深度压测：C 抽样 10%（10 万函数）+ 4 进程并行，约 7 分钟
+python tools/stress_fullflow.py --n 1000000 --c-max 100000 \
+    --c-batch 400 --c-jobs 4 --record --tag "版本一句话"
 ```
+
+两条都要在发版前跑：`--with-binary` 验构建，深度压测验数值（10% 抽样 ≈ 8.5 万条对拍，
+2% 时只有 1.7 万条 —— 差 5 倍的证据量）。
 
 复现集分三档：`--fast`（毫秒）/ 默认（含 gcc，约 24 s）/ `--with-binary`（再加
 CMake 与二进制）。**日常只跑前两档，发版必须跑第三档** —— C40 那条（CMake 构建出的

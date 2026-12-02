@@ -539,6 +539,24 @@ SLOW_CASES = frozenset(("C22", "C28", "C29", "C30", "C31", "C32", "C34",
 #: 发版/`--with-binary` 时才跑 —— 三档 = fast（毫秒）/ 默认（含 gcc）/ binary（含 cmake）。
 BINARY_CASES = frozenset(("C40",))
 
+#: **冒烟档**（R1341）：十条覆盖不同面的判据，3 秒内回答"我刚改的这行有没有炸"。
+#: 选法：每条代表一个独立机制（递归/两参/形状/算子/热属性/构建/对账/边界）。
+SMOKE_CASES = frozenset((
+    "C1",   # 长链不打穿递归栈
+    "C37",  # 两参函数可驱动
+    "C41",  # 解释器算子覆盖棘轮
+    "C42",  # 1 维当行向量的语义
+    "C43",  # 数组当标量取首元素（已知边界）
+    "C44",  # SETIDX/SETIDX2/COPY 真跑
+    "C45",  # HIR n/a 与 unmapped 按形状对账
+    "C46",  # sum(比较) 放行 / mean 拒绝
+    "C36",  # 热函数进 .text.hot
+    "C38",  # 两侧「可驱动」一致
+))
+
+#: 由 `--smoke` 置位
+SMOKE_ONLY = [False]
+
 #: 由 `--fast` / `--with-binary` 置位（模块级开关，避免给每个用例改签名）。
 FAST_ONLY = [False]
 BINARY_ON = [False]
@@ -874,7 +892,8 @@ def run_cases():
         # **快/慢分档**（R1326）：慢档要调 gcc/objdump/建工程，一条几秒；
         # 日常只跑快档，发版前跑全量。分档表写死在下面，新增用例必须归位。
         _skip_here = (FAST_ONLY[0] and cid in SLOW_CASES) or \
-            (not BINARY_ON[0] and cid in BINARY_CASES)
+            (not BINARY_ON[0] and cid in BINARY_CASES) or \
+            (SMOKE_ONLY[0] and cid not in SMOKE_CASES)
         if _skip_here:
             out.append({"id": cid, "title": title, "ok": True,
                         "detail": "（慢档，--fast 跳过）", "ms": 0.0,
@@ -918,6 +937,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true",
                     help="只跑快档（跳过要 gcc/建工程的用例）")
+    ap.add_argument("--smoke", action="store_true",
+                    help="只跑十条关键判据（~3 秒），改一行时用")
     ap.add_argument("--with-binary", action="store_true",
                     help="连第三档一起跑（cmake + 二进制，几十秒）")
     ap.add_argument("--record", action="store_true")
@@ -928,6 +949,7 @@ def main(argv=None):
     FAST_ONLY[0] = bool(getattr(ns, "fast", False))
     # `--record` 必须是**全量**：记账时不许漏掉第三档。
     BINARY_ON[0] = bool(getattr(ns, "with_binary", False) or ns.record)
+    SMOKE_ONLY[0] = bool(getattr(ns, "smoke", False))
     if ns.selftest:
         return _selftest()
     if ns.draft:
@@ -963,7 +985,7 @@ def main(argv=None):
     print("fix_roundtrip: %s（通过 %d / 共 %d%s）"
           % ("OK" if not bad else "有 %d 条失败" % len(bad),
              len(rows) - len(bad), len(rows),
-             "，跳过 %d 条（慢档/二进制档）" % len(_skipped) if _skipped else ""))
+             "，跳过 %d 条（按档位）" % len(_skipped) if _skipped else ""))
     return 0 if not bad else 1
 
 

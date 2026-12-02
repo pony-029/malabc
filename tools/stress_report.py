@@ -85,7 +85,7 @@ def _bar(labels, values, width=760, height=None, unit="", color="#4dc3ff",
             % (width, height, height, "".join(rows)))
 
 
-def _line(points, width=760, height=220, unit="MB"):
+def _line(points, width=760, height=220, unit="MB", marks=None):
     """折线图：points = [(x_label, y)]。"""
     if not points:
         return ""
@@ -105,15 +105,24 @@ def _line(points, width=760, height=220, unit="MB"):
                    % (pad + w * (i / max(1, len(ys) - 1)),
                       height - pad + -1 * (y - ymin) / max(1e-9, (ymax - ymin)) * h)
                    for i, y in enumerate(ys))
+    # **标记点**（R1341）：有 tag 的那几次画一条竖虚线 —— 读数变化要能对上是哪次。
+    extra = ""
+    for mi in (marks or []):
+        if not isinstance(mi, int) or mi < 0 or mi >= len(ys):
+            continue
+        _mx = pad + w * (mi / max(1, len(ys) - 1))
+        extra += ('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#d29922" '
+                  'stroke-dasharray="3 3" opacity="0.7"/>'
+                  % (_mx, pad, _mx, height - pad))
     return ('<svg viewBox="0 0 %d %d" width="100%%" height="%d" '
             'xmlns="http://www.w3.org/2000/svg">'
             '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#232b36"/>'
             '<text x="4" y="%d" fill="#93a1b1" font-size="11">%.1f %s</text>'
             '<text x="4" y="%d" fill="#93a1b1" font-size="11">%.1f %s</text>'
-            '<path d="%s" fill="none" stroke="#4dc3ff" stroke-width="2"/>%s</svg>'
+            '%s<path d="%s" fill="none" stroke="#4dc3ff" stroke-width="2"/>%s</svg>'
             % (width, height, height, pad, height - pad, width - pad,
                height - pad, pad, ymax, unit, height - pad,
-               ymin, unit, " ".join(path), dots))
+               ymin, unit, extra, " ".join(path), dots))
 
 
 def _esc(s):
@@ -223,12 +232,13 @@ def _render_trend(A, d, n, big, hir, c):
     rows = _load_hist(n)
     if len(rows) >= 2:
         A('<div class="grid2">')
+        _marks = [i for i, r in enumerate(rows) if (r.get("tag") or "").strip()]
         A('<div><h3>吞吐（次/秒）</h3>%s</div>'
           % _line([(r.get("ts", "")[-8:], float(r.get("rate") or 0)) for r in rows],
-                  width=520, height=200, unit=""))
+                  width=520, height=200, unit="", marks=_marks))
         A('<div><h3>对拍覆盖率（百分点）</h3>%s</div>'
           % _line([(r.get("ts", "")[-8:], float(r.get("cov") or 0)) for r in rows],
-                  width=520, height=200, unit="%"))
+                  width=520, height=200, unit="%", marks=_marks))
         A('</div>')
     # **语料变更标注**（R1339）：读数掉了要能分清"退步"还是"题目变难了"。
     marks = []
@@ -310,6 +320,12 @@ def write_html(d, out_path):
                               and c.get("numeric_ok") == c.get("numeric_checked"))
                 else "有项目未通过，见下文红项")
     A('<p class="sub" style="font-size:16px">总判定：<b>%s</b></p>' % _verdict)
+
+    _unm = (big.get("unmapped_kinds") or {})
+    if _unm and set(_unm) <= {"cell", "strlit"}:
+        A('<p class="sub">剩下的 %.2f%% 未映射<b>全部</b>来自 %s —— 那是<b>设计边界</b>（cell / struct 字面量不在本架构范围内），不是待修的缺口。</p>'
+          % (100.0 * sum(_unm.values()) / max(1, n),
+             "、".join("<code>%s</code>" % _esc(k) for k in sorted(_unm))))
 
     A('<div class="note"><b>两条诚实边界。</b>'
       '① 「%s 次」指前 9 个阶段各跑 %s 次（合计 %s 次阶段执行）；'

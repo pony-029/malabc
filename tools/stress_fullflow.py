@@ -116,7 +116,9 @@ SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
                         "shape_size", "shape_numel", "shape_length",
                         "shape_isempty",
                         # R1338 新增的三个形状：输出都是 1 元标量
-                        "sq_sum", "mask_sum"))
+                        "sq_sum", "mask_sum",
+                        # R1341 嵌套 while 的累加器
+                        "while_nested"))
 
 
 #: **输出长度确定的形状** → 直接写进 `% @m2c shape y N`（x 4 元、k 4 元）。
@@ -221,6 +223,13 @@ SHAPES = (
     # 非方阵才真正考 strides 与列主序下标。
     ("matmul_rect", lambda r: ("% @m2c shape A 2,3\n% @m2c shape B 3,2\n"
                                "% @m2c shape y 2,2\ny = A * B;")),
+    # **二维转置**（R1341）：2x3 -> 3x2，考的是列主序重排（1 维转置是"无定义"）
+    ("transpose2d", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 3,2\n"
+                               "y = A';")),
+    # **嵌套 while**（R1341）：外层走 k 次、内层累加 —— 循环变量的作用域必须隔离
+    ("while_nested", lambda r: ("y = 0;\ni = 1;\nwhile i <= 3\n  j = 1;\n"
+                                "  while j <= 2\n    y = y + i * j;\n"
+                                "    j = j + 1;\n  end\n  i = i + 1;\nend")),
     # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
     ("cell_lit", lambda r: "y = {x, x};"),
     ("struct_lit", lambda r: "y = struct('a', x);"),
@@ -232,7 +241,7 @@ def make_source(idx, rng):
     """按 idx 确定性地造一个函数（常量/名字随 idx 变）→ 一百万个**不同**输入。"""
     name, fn = SHAPES[idx % len(SHAPES)]
     body = fn(random.Random(rng.randint(0, 1 << 30)))
-    if name in ("matmul_annot", "matmul_rect"):
+    if name in ("matmul_annot", "matmul_rect", "transpose2d"):
         # 这条形状的参数是 A/B（不是 x/k），形状注解写在函数体里
         return name, "function y = f%d(A, B)\n%s\nend\n" % (idx, body)
     # ⚠ 传的是**生成的名字**（f%d），所以形状类别要**显式传进去** ——
@@ -810,7 +819,10 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     ns = ap.parse_args(argv)
     INPUT_SEED[0] = int(getattr(ns, "input_seed", 0) or 0)
-    C_JOBS[0] = max(1, int(getattr(ns, "c_jobs", 1) or 1))
+    _jobs = int(getattr(ns, "c_jobs", 1) or 1)
+    if _jobs <= 0:                       # 0 = 自动：核数的 1/2，最多 8
+        _jobs = min(8, max(1, (os.cpu_count() or 4) // 2))
+    C_JOBS[0] = _jobs
     TAG[0] = (getattr(ns, "tag", "") or "").strip()
     if ns.selftest:
         return _selftest()
