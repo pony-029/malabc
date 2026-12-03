@@ -351,6 +351,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         last = sout.strip().splitlines()[-1][:110] if sout.strip() else ""
         print("[%s] %-24s %s" % ("OK  " if ok else "FAIL", g, last))
         if not ok:
+            # **失败要把证据留下来**（R1346）：只打最后一行时，pytest 类门只留下
+            # 「N 项不合规」，而**哪条用例**不行在更早的十几行里 —— 于是
+            # "单跑绿、进 runner 红"这类问题根本没法归因（本轮实测卡了三轮）。
+            for _ln in sout.strip().splitlines()[-12:]:
+                print("       | %s" % _ln[:160])
             bad.append(g if rc is not None else g + "(timeout)")
         # 每个护栏必须自带并能通过 --selftest，否则是一道可能永远绿的门。
         #

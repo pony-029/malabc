@@ -1253,6 +1253,28 @@
       "status": "fixed",
       "commit": "da4a8cca",
       "since": "2026-12-03"
+    },
+    {
+      "id": "F115",
+      "title": "红灯不留证据，等于没法归因",
+      "symptom": "check_generated_compiles 单跑绿、进 check_all 红，连红三轮；因为 runner 只打护栏输出的**最后一行**（N 项不合规），哪条用例不行被截掉了",
+      "root_cause": "汇总行把细节吃掉了，而汇总行正是人唯一会看的那行",
+      "rule": "任何「N 项不合规」的收尾都必须带上失败明细的尾部；红必须自带证据，否则等于没红",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "fe86115c",
+      "since": "2026-12-04"
+    },
+    {
+      "id": "F116",
+      "title": "GX1 在 runner 内失败：用例收集/启动失败",
+      "symptom": "同一命令单跑与 --only 都绿；进全量 runner 时 GX1（numeric/proj/demo_port 转出的 C）报「用例收集/启动失败」，连续三轮可复现",
+      "root_cause": "尚未确定；已知它发生在别的门跑过之后（顺序相关），怀疑某个门在仓库内留下 test_*.py 或临时目录，导致 pytest 收集阶段失败",
+      "rule": "先查顺序相关：在 GX1 之前插入 -p no:cacheprovider 与显式 rootdir，再逐门二分（--skip）定位污染源",
+      "witness": "tools/check_generated_compiles.py",
+      "status": "open",
+      "commit": "",
+      "since": "2026-12-04"
     }
   ]
 }
