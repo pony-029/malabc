@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-03 23:10:57",
+ "ts": "2026-12-03 23:37:52",
  "areas": [
   {
    "id": "analysis",
@@ -30,18 +30,17 @@
   {
    "id": "runtime",
    "title": "C 运行时 + Rust 发射器",
-   "status": "done",
-   "metric": "C 工程 250/250 编译",
-   "done": [
-    "cppcheck 0 警告（check_runtime_static）",
-    "生成 C 必编译（check_generated_compiles）"
-   ],
-   "missing": []
+   "status": "gap",
+   "metric": "门未全绿",
+   "done": [],
+   "missing": [
+    "门禁有红：['check_generated_compiles.py']"
+   ]
   },
   {
    "id": "editor",
    "title": "编辑器（LSP + VSIX）",
-   "status": "done",
+   "status": "partial",
    "metric": "VSIX 2.4.8",
    "done": [
     "LSP 能力表 ⇄ 实现（check_lsp_doc_parity）"
@@ -85,15 +84,17 @@
   }
  ],
  "totals": {
-  "done": 4,
-  "partial": 3,
-  "gap": 0
+  "done": 2,
+  "partial": 4,
+  "gap": 1
  },
  "gates": {
-  "passed": 48,
+  "passed": 47,
   "total": 48,
-  "failed": [],
-  "all_green": true
+  "failed": [
+   "check_generated_compiles.py"
+  ],
+  "all_green": false
  },
  "stress_n": 1000000
 }
