@@ -1043,6 +1043,20 @@ mlc_status mlc_op_row(const mlc_array *a, int64_t row, mlc_array *out)
     return MLC_OK;
 }
 
+/* **二维下标的唯一换算**（R1345）：MATLAB 的 (i,j) 是列主序语义，存储是行主序。
+ *
+ *   l   = (i-1) + (j-1)*rows            MATLAB 列主序线性下标
+ *   off = (l % rows) * cols + l / rows  行主序存储偏移
+ *
+ * 为什么要抽出来：`idx2` 与 `setidx2` 各写过一遍，`index` 里还有第三份
+ * 同样的换算 —— 三处只要有一处写错，就只有一个算子出问题，很难发现。
+ */
+static int64_t mlc_off2(int64_t rows, int64_t cols, int64_t i, int64_t j)
+{
+    int64_t l = (i - 1) + (j - 1) * rows;
+    return (l % rows) * cols + l / rows;
+}
+
 /* 二维下标取值：`A(i,j)`，**形状在运行期才知道**。
  *
  *   L   = (i-1) + (j-1)*rows              MATLAB 列主序线性下标
@@ -1057,7 +1071,7 @@ mlc_status mlc_op_row(const mlc_array *a, int64_t row, mlc_array *out)
 mlc_status mlc_op_setidx2(mlc_array *a, int64_t row, int64_t col,
                           const mlc_array *v)
 {
-    int64_t rows, cols, l;
+    int64_t rows, cols;
 
     if (a == NULL || v == NULL) {
         return MLC_ERR;
@@ -1079,8 +1093,7 @@ mlc_status mlc_op_setidx2(mlc_array *a, int64_t row, int64_t col,
     if (row < 1 || row > rows || col < 1 || col > cols) {
         return MLC_ERR;              /* 越界不扩容：自动增长会让形状静默改变 */
     }
-    l = (row - 1) + (col - 1) * rows;
-    ((double *)a->data)[(l % rows) * cols + l / rows] =
+    ((double *)a->data)[mlc_off2(rows, cols, row, col)] =
         ((const double *)v->data)[0];
     return MLC_OK;
 }
@@ -1088,7 +1101,7 @@ mlc_status mlc_op_setidx2(mlc_array *a, int64_t row, int64_t col,
 mlc_status mlc_op_idx2(const mlc_array *a, int64_t row, int64_t col,
                        mlc_array *out)
 {
-    int64_t rows, cols, l;
+    int64_t rows, cols;
 
     if (a == NULL || out == NULL) {
         return MLC_ERR;
@@ -1110,9 +1123,8 @@ mlc_status mlc_op_idx2(const mlc_array *a, int64_t row, int64_t col,
     if (row < 1 || row > rows || col < 1 || col > cols) {
         return MLC_ERR;              /* 越界不截断 */
     }
-    l = (row - 1) + (col - 1) * rows;
-    ((double *)out->data)[0] =
-        ((const double *)a->data)[(l % rows) * cols + l / rows];
+    ((double *)out->data)[0] = ((const double *)a->data)[
+        mlc_off2(rows, cols, row, col)];
     return MLC_OK;
 }
 

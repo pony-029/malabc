@@ -102,6 +102,19 @@ def _linear_offset(shape, idx0):
     return off
 
 
+import math as _m
+
+
+def _ieee_div(x, y):
+    """`x / y`，除数为 0 时按 IEEE 给 ±inf / nan（与 C 的裸除法同口径）。"""
+    if y == 0.0:
+        if x == 0.0 or x != x:
+            return float("nan")
+        neg = (x < 0) != (_m.copysign(1.0, y) < 0)
+        return float("-inf") if neg else float("inf")
+    return x / y
+
+
 def _off(shape, i, j):
     """(i, j) 1-based → **行主序** flat 偏移。二维偏移只许从这里来（R1344）。
 
@@ -224,12 +237,17 @@ def _apply_op(oid, args):
         # —— 与 C 的 **`fmod` 不是一回事**（负数时结果不同），必须按 floor 写。
         # **除零/模零要跟 C 一样"失败"，而不是给 inf**（R1335：变异输入一跑，
         # C 侧 `return MLC_ERR` 提前结束，VM 却算出 inf，于是对拍出现假差异）。
-        if oid in ("OP-DIV", "OP-MOD") and any(v == 0 for v in args[1].data):
+        # **除零只有 `mod` 会报错**（R1345 实测）：C 的 `mlc_op_div` 是裸 `va / vb`，
+        # 0 除数得到 IEEE 的 ±inf / NaN；而 `mlc_op_mod` 遇到 0 会 `return MLC_ERR`。
+        # 早先两者都拦成 None，于是 `x ./ k` 在 k 含 0 的档位（1e-12/2x-3）整片只能记跳过。
+        if oid == "OP-MOD" and any(v == 0 for v in args[1].data):
             return None
         fn = {"OP-ADD": lambda x, y: x + y,
               "OP-SUB": lambda x, y: x - y,
               "OP-MUL": lambda x, y: x * y,
-              "OP-DIV": lambda x, y: (x / y) if y else float("inf"),
+              # **IEEE 除法**（R1345）：0/0 = NaN、正数/0 = +Inf、负数/0 = -Inf。
+              # 早先 `if y else inf` 把 0/0 也当成 +inf，与 C 的 `va/vb` 不一致。
+              "OP-DIV": _ieee_div,
               "OP-MOD": lambda x, y: x - math.floor(x / y) * y if y else x}[oid]
         return _binop(args[0], args[1], fn)
     if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-PROD"):

@@ -1231,6 +1231,17 @@
       "status": "fixed",
       "commit": "23fd0f01",
       "since": "2026-12-03"
+    },
+    {
+      "id": "F113",
+      "title": "除零：C 不报错，我却按报错做了三处兜底",
+      "symptom": "五档输入下仍有 539 条只能记跳过，全是 x ./ k；以为是 C 报错提前结束，实际 C 的 mlc_op_div 是裸 va/vb，0 除给 IEEE 的 ±inf/NaN",
+      "root_cause": "R1335 时把 mod 的『除数为 0 就 MLC_ERR』推广到了 div，随后 VM 拦截、解析器丢 -nan(ind)、比较器 inf-inf=nan，三处一起把这类值挤成跳过",
+      "rule": "同一个卷积内核里的不同算子，错误约定要逐个查（mod 报错、div 不报）；假设要落到 C 源码上再动手",
+      "witness": "c_runtime/src/mlc_ops.c",
+      "status": "fixed",
+      "commit": "fc5b541f",
+      "since": "2026-12-03"
     }
   ]
 }

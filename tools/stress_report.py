@@ -496,6 +496,7 @@ def write_html(d, out_path):
 
     # 边界
     A('<h2>六、边界与病理样本</h2>')
+    A('<details><summary>展开：%d 条边界样本的逐条结果与耗时</summary>' % len(bnd))
     A('<p class="sub">%d 个手工构造的边界输入；判据是<b>不崩</b>，并记录判级。'
       '期望列写明该样本按设计应落入哪一档。</p>' % len(bnd))
     A('<table><tr><th>样本</th><th>期望</th><th>实测判级</th><th class="n">耗时(ms)</th>'
@@ -507,7 +508,7 @@ def write_html(d, out_path):
           % (_esc(x.get("case")), _esc(x.get("expect")), _esc(x.get("grade")),
              _num(x.get("ms", 0)), cls,
              "通过" if x.get("ok") else _esc(x.get("error") or "不符预期")))
-    A('</table>')
+    A('</table></details>')
 
     # 并发 & 内存
     A('<h2>七、并发与内存</h2>')

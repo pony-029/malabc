@@ -550,6 +550,7 @@ SMOKE_CASES = frozenset((
     "C44",  # SETIDX/SETIDX2/COPY 真跑
     "C45",  # HIR n/a 与 unmapped 按形状对账
     "C46",  # sum(比较) 放行 / mean 拒绝
+    "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
 ))
@@ -844,6 +845,35 @@ def case_reduce_dim_boundaries():
             % (body, bad[0]))
 
 
+def case_non_number_values():
+    """R1345：非数（NaN/±Inf）要按 IEEE 算出来，而不是"拒绝"。
+
+    这四种结果一旦退化成 None，整条函数就只能记"跳过" —— 跳过数看不出问题，
+    所以必须由判据钉住具体值（`docs/OP_IDENTITIES.md` §五 是同一张表）。
+    """
+    import math
+
+    import translate.mir_eval as E
+
+    def one(op, v):
+        return E.apply_op(op, [E.Arr([v], [1])]).data[0]
+
+    assert one("OP-LOG", 0.0) == float("-inf"), "log(0) 必须是 -inf"
+    assert math.isnan(one("OP-LOG", -1.0)), "log(-1) 必须是 nan"
+    assert math.isnan(one("OP-SQRT", -1.0)), "sqrt(-1) 必须是 nan"
+    assert one("OP-EXP", 1e9) == float("inf"), "exp(1e9) 必须是 +inf"
+    # 逐元素：一个越界不许把整段变成 nan
+    mix = E.apply_op("OP-SQRT", [E.Arr([4.0, -9.0], [2])]).data
+    assert mix[0] == 2.0 and math.isnan(mix[1]), "sqrt 的越界只影响那一个元素"
+
+    d = lambda a, b: E.apply_op("OP-DIV", [E.Arr([a], [1]), E.Arr([b], [1])]).data[0]
+    assert d(1.0, 0.0) == float("inf"), "1/0 必须是 +inf"
+    assert d(-1.0, 0.0) == float("-inf"), "-1/0 必须是 -inf"
+    assert math.isnan(d(0.0, 0.0)), "0/0 必须是 nan"
+    # 取模不同：除数为 0 是**报错**，不是 inf
+    assert E.apply_op("OP-MOD", [E.Arr([1.0], [1]), E.Arr([0.0], [1])]) is None
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -893,6 +923,7 @@ CASES = (
     ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
     ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
     ("C48", "R1344 sum(A,1) 放行、sum(A,2)/mean(A,dim) 必须拒绝", case_reduce_dim_boundaries),
+    ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -946,6 +977,7 @@ BEFORE = {
     "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
     "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
+    "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
 
