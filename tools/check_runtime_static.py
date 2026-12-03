@@ -85,8 +85,11 @@ def run_cppcheck(paths, inc):
 
 
 #: RS3 的阈值：实测 56.98 / 48.42，压一点做回归守卫
-MIN_LINE_PCT = 58.5
-MIN_BRANCH_PCT = 47.2
+#: 覆盖率棘轮（R1346）：实测 59.15% / 47.55%（gcc -fprofile-arcs）。
+#: 这是**真的低下限**：它比"对拍 100%"更接近真实短板 —— 那些没走到的分支
+#: 就是没验过的代码。只许升。
+MIN_LINE_PCT = 59.1
+MIN_BRANCH_PCT = 47.5
 
 
 def _excluded_lines(src_path):

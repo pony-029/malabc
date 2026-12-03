@@ -332,7 +332,7 @@ def write_html(d, out_path):
 
     _unm = (big.get("unmapped_kinds") or {})
     if _unm and set(_unm) <= {"cell", "strlit"}:
-        A('<p class="sub">剩下的 %.2f%% 未映射<b>全部</b>来自 %s —— 那是<b>设计边界</b>（cell / struct 字面量不在本架构范围内），不是待修的缺口。</p>'
+        A('<p class="sub">剩下的 %.2f%% 未映射<b>全部</b>来自 %s —— 那是<b>设计边界，也是非目标</b>：cell / struct 字面量不在本架构范围内，不做也不打算做；要抬高这个数只能改架构，不是补实现。</p>'
           % (100.0 * sum(_unm.values()) / max(1, n),
              "、".join("<code>%s</code>" % _esc(k) for k in sorted(_unm))))
 
@@ -538,10 +538,13 @@ def write_html(d, out_path):
              r.get("passthru"), _num(r.get("m2c_s", 0)), _num(r.get("gcc_s", 0)),
              "成功" if r.get("compiled") else "失败",
              "成功" if r.get("ran") else "失败"))
+        # **折**（R1346）：三个真实工程各贴源码+MIR+HIR+C，正文里只留源码。
         A('<div class="grid2"><div><h3>MATLAB 源码</h3><pre>%s</pre></div>'
-          '<div><h3>MIR（%d 条算子）</h3><pre>%s</pre></div></div>'
-          '<div class="grid2"><div><h3>HIR（%s）</h3><pre>%s</pre></div>'
-          '<div><h3>算子多重集回降校验</h3><pre>%s</pre></div></div>'
+          '<div><details><summary>MIR（%d 条算子）</summary><pre>%s</pre></details>'
+          '</div></div>'
+          '<details><summary>HIR（%s）与算子多重集回降校验</summary>'
+          '<div class="grid2"><div><pre>%s</pre></div><div><pre>%s</pre></div></div>'
+          '</details>'
           % (_esc(r.get("src", "")), r.get("ops") or 0, _esc(r.get("mir", "")),
              "逐项一致" if r.get("hir_ok") else "有失真",
              _esc(r.get("hir") or "（无）"),

@@ -756,6 +756,11 @@ def stress_smoke_problem(root):
             _ck = int(_c.get("numeric_checked") or 0)
             _sk = int(_c.get("numeric_skipped") or 0)
             if _ck + _sk:
+                # **跳过必须为 0**（R1346）：这条读数是"有多少函数我们**没能**
+                # 跟 C 对上"。它一旦 >0，覆盖率那 100% 就是选出来的。
+                if _sk:
+                    probs.append("VM⇄C 跳过 %d 条（要求 0：跳过数 >0 说明有函数没验）"
+                                 % _sk)
                 _cov = float(_ck) / float(_ck + _sk)
                 _br = int(_c.get("shape_breadth") or 0)
                 if _br and _br < STRESS_SMOKE_MIN_SHAPES:

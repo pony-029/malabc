@@ -1530,7 +1530,12 @@ mlc_status mlc_op_index(const mlc_array *a, int64_t matlab_index,
     if (a->ndim == 1) {
         po[0] = pa[idx0];
     } else if (a->ndim >= 2 && a->ndim <= MLC_MAX_DIMS) {
-        /* ORDER-1：MATLAB 线性下标是列主序；内存是行主序，必须换算。 */
+        /* ORDER-1：MATLAB 线性下标是列主序；内存是行主序，必须换算。
+         *
+         * 这是 `mlc_off2` 的 **n 维通用写法**：二维时 `off = i*strides[0] +
+         * j*strides[1]` 与 `mlc_off2(rows, cols, i, j)` 逐位相同（`C47` 用一张
+         * 2x3 把六个视图钉在一起）。两者**不是两份实现**，而是同一条规则在
+         * 两种维度下的形式 —— 改任何一处都要让 C47 继续绿。 */
         int64_t rem = idx0, off = 0;
         int32_t d;
         for (d = 0; d < a->ndim; ++d) {

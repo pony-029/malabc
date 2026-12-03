@@ -1242,6 +1242,17 @@
       "status": "fixed",
       "commit": "fc5b541f",
       "since": "2026-12-03"
+    },
+    {
+      "id": "F114",
+      "title": "批大小不是越大越快：800 比 400 慢 10%",
+      "symptom": "以为把 --c-batch 从 400 提到 800 能少一半批次、快一截；实测 8 路下 18.0s → 19.8s",
+      "root_cause": "批越大，单批 gcc 越长，8 路并行的尾巴（最后一个批次）越拖；吞吐由最慢批决定",
+      "rule": "并行粒度要实测：批数减少 ≠ 墙钟减少；拐点由'单批耗时 × 批数 / 并行度'的尾部决定",
+      "witness": "tools/stress_fullflow.py",
+      "status": "fixed",
+      "commit": "da4a8cca",
+      "since": "2026-12-03"
     }
   ]
 }
