@@ -1220,6 +1220,17 @@
       "status": "fixed",
       "commit": "309803fb",
       "since": "2026-12-03"
+    },
+    {
+      "id": "F112",
+      "title": "NaN 与 Inf 也是值：不算数就会被悄悄丢掉",
+      "symptom": "五档输入下 3,520 条只能记「跳过」；细看是定义域外：VM 抛异常返回 None，C 照常算出 NaN；改完后仍不一致，因为 MinGW 打的字面量是 -nan(ind)、比较时 inf-inf=nan",
+      "root_cause": "三处都把非数当异常处理：VM 拒绝、解析器丢弃、比较器用差值判等",
+      "rule": "非数要当一等值：算出 NaN/±inf、能解析 nan(ind)、比较时 NaN==NaN 且 inf==inf（-inf 与 +inf 仍不等）",
+      "witness": "translate/mir_eval.py",
+      "status": "fixed",
+      "commit": "23fd0f01",
+      "since": "2026-12-03"
     }
   ]
 }

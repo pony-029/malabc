@@ -442,7 +442,19 @@ def _c_batch(name, mirs, workdir, env=None):
 
 
 def _fnum(tok):
-    """把一个 token 转成 float；转不了返回 None（**不吞异常、也不猜**）。"""
+    """把一个 token 转成 float；转不了返回 None（**不吞异常、也不猜**）。
+
+    ⚠ MinGW/UCRT 的 printf 把 NaN 打成 `-nan(ind)`、把 inf 打成 `inf`，
+    `float()` 不认识前者 —— 整行会被当成"没有数值"，于是这条函数只能记跳过
+    （R1344 实测：34 条本该对上的 NaN 全被丢掉）。
+    """
+    t = tok.strip().lower()
+    if "nan" in t:                     # -nan(ind) / nan / 1.#qnan
+        return float("nan")
+    if t in ("inf", "+inf", "infinity"):
+        return float("inf")
+    if t in ("-inf", "-infinity"):
+        return float("-inf")
     try:
         return float(tok)
     except ValueError:
@@ -772,9 +784,20 @@ def run(n, c_max, c_batch, workdir, progress=True):
                     continue
                 c_stat["numeric_checked"] += 1
                 _bump(fn, "checked")
+                def _same(a, b):
+                    # **非数也要按"两边是不是同一个非数"比**（R1344）：
+                    #   NaN == NaN（定义域外两边都算不出数）
+                    #   -inf == -inf（log(0)）/ inf == inf（exp 溢出）
+                    # 早先只做 `abs(a-b) <= tol`：inf-inf = nan ⇒ 永远判不一致。
+                    if a != a or b != b:
+                        return (a != a) and (b != b)
+                    if a in (float("inf"), float("-inf")) or \
+                            b in (float("inf"), float("-inf")):
+                        return a == b
+                    return abs(a - b) <= 1e-9 * max(1.0, abs(a))
+
                 ok = (len(data) == len(got)
-                      and all(abs(a - b) <= 1e-9 * max(1.0, abs(a))
-                              for a, b in zip(data, got)))
+                      and all(_same(a, b) for a, b in zip(data, got)))
                 if ok:
                     c_stat["numeric_ok"] += 1
                 elif len(c_stat["mismatch_samples"]) < 3:

@@ -102,6 +102,16 @@ def _linear_offset(shape, idx0):
     return off
 
 
+def _off(shape, i, j):
+    """(i, j) 1-based → **行主序** flat 偏移。二维偏移只许从这里来（R1344）。
+
+    为什么会变成一条函数：`COL` / `IDX2` / `SETIDX2` / `COLRANGE` 曾各写一遍，
+    三处都按列主序写（存储却是行主序），直到新增 2×3 形状才被对拍抓到。
+    """
+    cols = shape[1]
+    return (i - 1) * cols + (j - 1)
+
+
 def _i(x):
     """取整数（标量数组或数字都接受）。"""
     return int(x.data[0]) if isinstance(x, Arr) else int(x)
@@ -185,9 +195,9 @@ def _op_colrange(a, lo, hi):
     # 按行主序算），所以 `A(:,p:q)` 要按 `a[i*cols + j]` 取 —— 早先按列主序取，
     # 结果整体错位（`A=[[1,2,3],[4,5,6]]` 的 `A(:,2:3)` 算成 [[3,4],[5,6]]）。
     out = []
-    for i in range(rows):
-        for j in range(lo - 1, hi):
-            out.append(a.data[i * cols + j])
+    for i in range(1, rows + 1):
+        for j in range(lo, hi + 1):
+            out.append(a.data[_off(a.shape, i, j)])
     return Arr(out, [rows, hi - lo + 1])
 
 
@@ -232,10 +242,7 @@ def _apply_op(oid, args):
         rows, cols = a.shape
         if i < 1 or i > rows or j < 1 or j > cols:
             return None
-        # **行主序**（R1343）：MATLAB 的 (i,j) 是列主序语义，但内存是行主序，
-        # C 侧用 `(l % rows) * cols + l / rows` 换算；这里直接算 `i*cols + j`。
-        # 早先按列主序取，2x3 上 `A(2,1)` 会算成 2（应为 4）。
-        return Arr([a.data[(i - 1) * cols + (j - 1)]], [1])
+        return Arr([a.data[_off(a.shape, i, j)]], [1])
     if oid == "OP-FILLA":
         # `y = zeros(rows, cols)`：args = (rows, cols, 值) —— 分配 + 填值（R1333）
         def _iv(x):
@@ -272,7 +279,22 @@ def _apply_op(oid, args):
              "OP-ROUND": lambda v: float(_m.floor(v + 0.5)) if v >= 0
              else float(_m.ceil(v - 0.5)),
              "OP-LOG2": _m.log2, "OP-LOG10": _m.log10}[oid]
-        return Arr([f(v) for v in args[0].data], list(args[0].shape))
+        _LOGS = ("OP-LOG", "OP-LOG2", "OP-LOG10")
+
+        def _safe(v):
+            # **逐元素**兜底（R1344）：定义域外只把那**一个**元素变成非数 ——
+            # C 侧 `sqrt(-9)` 是 NaN、`log(0)` 是 **-inf**（不是 NaN），
+            # `exp(1e9)` 是 **+inf**。三种边界要分别对上，不能一律 NaN。
+            if oid in _LOGS and v == 0:
+                return float("-inf")
+            try:
+                return f(v)
+            except ValueError:
+                return float("nan")
+            except OverflowError:
+                return float("inf")
+
+        return Arr([_safe(v) for v in args[0].data], list(args[0].shape))
     if oid == "OP-COLRANGE":
         a = args[0]
         lo = int(args[1]); hi = int(args[2])
@@ -294,10 +316,8 @@ def _apply_op(oid, args):
         sh = a.shape or [len(a.data)]
         if len(sh) < 2 or j < 1 or j > sh[1]:
             raise ValueError("col 越界")
-        rows, cols = sh[0], sh[1]
-        # **行主序**（R1343）：strides 是 [cols,1]，第 j 列是 `a[i*cols + j-1]`。
-        # 早先按列主序取（`a[i + (j-1)*rows]`），2x3 上会把 [1,4] 算成 [1,2]。
-        return Arr([a.data[i * cols + (j - 1)] for i in range(rows)], [rows])
+        rows = sh[0]
+        return Arr([a.data[_off(a.shape, i + 1, j)] for i in range(rows)], [rows])
     if oid == "OP-ISEQUAL":
         a, b = args[0], args[1]
         same = (len(a.data) == len(b.data)
@@ -616,9 +636,7 @@ def exec_block(stmts, env, by_name, depth=0):
                 r0, c0 = int(i) - 1, int(j) - 1
                 if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
                     return False
-                # **行主序**（R1343）：与 `mlc_op_setidx2` 同口径（它把列主序 (i,j)
-                # 换算成行主序偏移）。早先写成 `c0*rows + r0`，二维就地写会写错位置。
-                dst.data[r0 * cols + c0] = float(v.data[0])
+                dst.data[_off(dst.shape, int(i), int(j))] = float(v.data[0])
                 continue
             vals = []
             for a in args:

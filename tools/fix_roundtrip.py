@@ -823,6 +823,27 @@ def case_2d_layout_consistency():
     assert env["A"].data == [1.0, 2.0, 3.0, 9.0, 5.0, 6.0], env["A"].data
 
 
+def case_reduce_dim_boundaries():
+    """R1344：`sum(A,1)` 支持；`sum(A,2)` / `mean(A,dim)` **必须仍然拒绝**。
+
+    `sum(A,1)` 与 `sum(A)` 是同一件事（沿第一个非单例维），所以能复用 OP-SUM。
+    `sum(A,2)` 是**按行**求和 —— 复用 OP-SUM 会得到转置过的结果，静默算错。
+    """
+    import stress_fullflow as S
+
+    head = ("function y = f(A)\n% @m2c shape A 2,3\n"
+            "% @m2c shape y 3\n{}\nend\n")
+
+    ok = S.convert(head.format("y = sum(A, 1);"))
+    assert ok[0] == "full", "sum(A,1) 应为 full：%r" % (ok[0],)
+
+    for body in ("y = sum(A, 2);", "y = mean(A, 1);", "y = mean(A, 2);"):
+        bad = S.convert(head.format(body))
+        assert bad[0] == "unmapped", (
+            "%s 必须 unmapped（维度参数语义不同，硬套会算错），实际 %r"
+            % (body, bad[0]))
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -871,6 +892,7 @@ CASES = (
     ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
     ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
     ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
+    ("C48", "R1344 sum(A,1) 放行、sum(A,2)/mean(A,dim) 必须拒绝", case_reduce_dim_boundaries),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -923,6 +945,7 @@ BEFORE = {
     "C45": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
     "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
     "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
+    "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
 }
 
 

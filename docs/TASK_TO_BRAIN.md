@@ -37,10 +37,12 @@ python tools/roundup.py                     # 完成度 → 上下文 → 控制
 ```bash
 python tools/fix_roundtrip.py --with-binary   # 第三档：cmake + 二进制，几十秒
 
-# 深度压测：C 抽样 10%（10 万函数）+ 4 进程并行，约 7 分钟
-python tools/stress_fullflow.py --n 1000000 --c-max 100000 \
-    --c-batch 400 --c-jobs 4 --record --tag "版本一句话"
+# 深度压测：100 万转换 + C 抽样 10 万 + 并行自动 + 五档输入，约 6 分钟
+python tools/stress_fullflow.py --deep --record
 ```
+
+`--deep` 等于「`c-max=100000` + `jobs=auto` + `seed=1`」三件事一次设定；
+`--n` 仍由你自己决定（默认就是 100 万，想快点看一眼可以给小值）。
 
 两条都要在发版前跑：`--with-binary` 验构建，深度压测验数值（10% 抽样 ≈ 8.5 万条对拍，
 2% 时只有 1.7 万条 —— 差 5 倍的证据量）。

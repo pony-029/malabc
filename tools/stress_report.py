@@ -547,7 +547,9 @@ def write_html(d, out_path):
              _esc("hir_gate: %s\n%r" % ("OK" if r.get("hir_ok") else "FAIL",
                                          r.get("hir_bad") or []))))
         if r.get("c"):
-            A('<h3>生成的 C（m2c 产物，节选）</h3><pre>%s</pre>'
+            # **折叠**（R1344）：三个真实工程的 C 代码加起来上万字，默认收起来。
+            A('<details><summary>展开：生成的 C（m2c 产物，节选）</summary>'
+              '<pre>%s</pre></details>'
               % _esc("\n".join((r.get("c") or "").splitlines()[:28])))
         if r.get("lines"):
             A('<h3>运行输出</h3><pre>%s</pre>'

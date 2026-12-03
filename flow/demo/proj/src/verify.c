@@ -35,7 +35,7 @@ int main(void) {
     printf("   stress  1,000,000\n");
     printf("   HIR  97.37%%\n");
     printf("   C build  250/250\n");
-    printf("   VM=C  77003/77003\n");
+    printf("   VM=C  81070/81070\n");
     printf("   boundary  33/33\n");
     return bad ? 1 : 0;
 }
