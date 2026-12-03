@@ -1,6 +1,6 @@
 # 上下文快照 · malabc
 
-<!-- context.head: 6f686da6ec6f -->
+<!-- context.head: 7a28f3bd8ce3 -->
 <!-- 由 tools/context_digest.py 现产；数字全部来自 flow/*.json，勿手改 -->
 
 **一句话**：把「读代码」变成工作台 —— 四语言静态分析 + MATLAB→C 确定性翻译，每条结论都有判据、每个判据都有对手方。
