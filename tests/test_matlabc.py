@@ -95,9 +95,20 @@ def _emit_perf_margin(node, measured, limit, unit="s", kind="budget"):
         pass
 
 
-def _run(args, outdir):
+def _run(args, outdir, timeout=600):
+    """跑一次工具并取回 (rc, stdout, stderr)。
+
+    **必须带 timeout**（R1347）：P77 那个 800 文件的基准单跑就要 100 秒，
+    一旦解析变慢就会把整个 pytest 会话挂住 —— 实测挂到 15 分钟以上，
+    而外层只能看到「用例收集/启动失败」这种和真因无关的提示。
+    挂死要变成**一条带名字的失败**，不能变成一个静默的 15 分钟。
+    """
     cmd = [_PY, ANALYZER] + args
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise AssertionError("工具超过 %d 秒没退出（参数：%r）" % (timeout, args[:3]))
     return proc.returncode, proc.stdout.decode("utf-8", "replace"), \
         proc.stderr.decode("utf-8", "replace")
 

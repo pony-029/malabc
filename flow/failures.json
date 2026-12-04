@@ -1272,8 +1272,19 @@
       "root_cause": "尚未确定；已知它发生在别的门跑过之后（顺序相关），怀疑某个门在仓库内留下 test_*.py 或临时目录，导致 pytest 收集阶段失败",
       "rule": "先查顺序相关：在 GX1 之前插入 -p no:cacheprovider 与显式 rootdir，再逐门二分（--skip）定位污染源",
       "witness": "tools/check_generated_compiles.py",
+      "status": "fixed",
+      "commit": "8be1a63f",
+      "since": "2026-12-04"
+    },
+    {
+      "id": "F117",
+      "title": "增量缓存不再省时间：102s 对 98.8s",
+      "symptom": "P77 基准要求「二次运行比首次快 >10%」；实测 800 文件 102.2s（冷）→ 98.8s（热），3.3%，800 文件 × 多轮 = 8 分钟以上，把 pytest 会话挂死",
+      "root_cause": "未定；已知 --incremental 在 100 文件上也是 13.9s→13.6s。要么缓存没命中，要么解析已不是瓶颈（渲染/写盘占大头）",
+      "rule": "性能判据要能区分「缓存没命中」与「缓存命中但不省时间」：先量一次命中率（cache hits/total），再量墙钟",
+      "witness": "matlabc.py",
       "status": "open",
-      "commit": "",
+      "commit": "8be1a63f",
       "since": "2026-12-04"
     }
   ]
