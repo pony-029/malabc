@@ -1308,6 +1308,17 @@
       "status": "fixed",
       "commit": "4b1f9364",
       "since": "2026-12-04"
+    },
+    {
+      "id": "F120",
+      "title": "早退路径返回了 model=None，下游第一句就解引用",
+      "symptom": "6 条用例长期红：--init-header ×4、--used-builtins、--dim-coverage 全部 AttributeError: 'NoneType' object has no attribute 'callers_of'",
+      "root_cause": "run_pipeline 有三条「只打报告、不建模」的早退分支（把清单塞进 facts、early_exit=None），而 emit_outputs 第一句就是 model.callers_of，从没判过 None",
+      "rule": "早退分支的返回值形状要和主路径一起被检验：新增一条早退路径时，配套加一条「其它出口不会执行」的判据，否则 6 条用例会静默红很久",
+      "witness": "matlabc.py",
+      "status": "fixed",
+      "commit": "1123bccb",
+      "since": "2026-12-05"
     }
   ]
 }
