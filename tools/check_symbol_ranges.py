@@ -103,6 +103,7 @@ def main(argv=None):
         return 1
     print("check_symbol_ranges: OK（SR1–SR3 全绿；语料 %s）"
           % os.path.relpath(CORPUS, REPO))
+
     return 0
 
 

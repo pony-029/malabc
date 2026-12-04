@@ -197,6 +197,7 @@ def main(argv):
     if probs:
         return 1
     print("[OK] 清理清单与生成点两向一致（M1–M3）")
+
     return 0
 
 

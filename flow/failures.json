@@ -1341,6 +1341,17 @@
       "status": "fixed",
       "commit": "590ea719",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F123",
+      "title": "签名只写在 docstring 里 = NameError；缓存命中打简版 = 下游判据全红",
+      "symptom": "r62 连续红：check_failures/flag_coverage/lsp_doc_parity/tool_discoverability 的输出里没有自己的判据族名；figure_glyphs 命中缓存时只打一句『增量命中』",
+      "root_cause": "两件事：① 有的门把 ROW_SIGNATURE 写在 docstring 里（不是真变量）；② 六道门的缓存命中分支各打各的简版成功行",
+      "rule": "判据族名必须由真变量拼进成功行；缓存命中必须逐字重放上次成功行（缓存只省计算，不改可见输出）",
+      "witness": "tools/gate_cache.py",
+      "status": "fixed",
+      "commit": "ba4cf3b9",
+      "since": "2026-12-05"
     }
   ]
 }

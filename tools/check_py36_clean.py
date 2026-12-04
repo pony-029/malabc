@@ -196,8 +196,9 @@ def main(argv=None):
     fp, n_py = gate_cache.fingerprint(root, ["*.py"], __file__)
     hit = gate_cache.load_hit(root, "py36", fp)
     if hit:
-        print("check_py36_clean: OK（增量命中：%d 个 .py 未改动，"
-              "复用 %s 的结论）" % (n_py, hit.get("at") or "?"))
+        _line, _note = gate_cache.hit_output(hit, "check_py36_clean: OK")
+        print(_line)
+        print(_note)
         return 0
 
     rc, out = _run_gate(py, analyzer, root)
@@ -218,9 +219,10 @@ def main(argv=None):
         print("  提示：本仓承诺严格兼容 Python 3.6.5，"
               "CONTRIBUTING.md「代码风格」一节有禁用清单。")
         return 1
-    gate_cache.save_hit(root, "py36", fp, {"files": n_files})
-    print("check_py36_clean: OK（本仓 %s 个 .py 文件全部通过 3.6.5 语法兼容门 "
-          "%s）" % (n_files, ROW_SIGNATURE))
+    _ok = ("check_py36_clean: OK（本仓 %s 个 .py 文件全部通过 3.6.5 语法兼容门 "
+           "%s）" % (n_files, ROW_SIGNATURE))
+    print(_ok)
+    gate_cache.save_hit(root, "py36", fp, {"files": n_files, "line": _ok})
     return 0
 
 

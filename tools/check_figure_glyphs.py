@@ -182,8 +182,9 @@ def main(argv=None):
     _fp, _nf = gate_cache.fingerprint(REPO, ["*.py", "*.png", "*.html"], __file__)
     _hit = gate_cache.load_hit(REPO, "glyphs", _fp)
     if _hit:
-        print("check_figure_glyphs: OK（增量命中：%d 个文件未改动，复用 %s 的结论）"
-              % (_nf, _hit.get("at") or "?"))
+        _line, _note = gate_cache.hit_output(_hit, "check_figure_glyphs: OK")
+        print(_line)
+        print(_note)
         return 0
     chars, bad_mono = scan()
     missing = sorted(ch for ch in chars if _glyph_missing(UI_FONT, ch))
@@ -226,11 +227,14 @@ def main(argv=None):
     if bad:
         print("check_figure_glyphs: %d 项不合规" % bad)
         return 1
+    _ok = ("check_figure_glyphs: OK（FG1–FG4 全绿；示意图 %d 个、"
+           "导览页 %d 个非 ASCII 字符，手册 %d 个例外带理由）"
+           % (len(chars), len(tour_chars), len(MD_ALLOW)))
+    print(_ok)
     gate_cache.save_hit(REPO, "glyphs", _fp,
-                        {"chars": len(chars), "tour": len(tour_chars)})
-    print("check_figure_glyphs: OK（FG1–FG4 全绿；示意图 %d 个、"
-          "导览页 %d 个非 ASCII 字符，手册 %d 个例外带理由）"
-          % (len(chars), len(tour_chars), len(MD_ALLOW)))
+                        {"chars": len(chars), "tour": len(tour_chars),
+                         "line": _ok})
+
     return 0
 
 

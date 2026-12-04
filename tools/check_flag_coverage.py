@@ -107,8 +107,8 @@ def main(argv=None):
         bad += 1
 
     if bad == 0:
-        print("check_flag_coverage: OK（%d 个开关，全部有引用：%s）"
-              % (len(flags), ", ".join(flags)))
+        print("check_flag_coverage: OK（%s：%d 个开关，全部有引用：%s）"
+              % (ROW_SIGNATURE, len(flags), ", ".join(flags)))
         return 0
     print("check_flag_coverage: %d 项不一致" % bad)
     return 1

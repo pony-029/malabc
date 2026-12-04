@@ -285,6 +285,7 @@ def main(argv=None):
     print("check_release_gates: OK（RG1–RG5 全绿；%d 道门在发版清单里，"
           "%d 个豁免带理由，%d 个 check 脚本）"
           % (stats["gates"], stats["exempt"], stats["files"]))
+
     return 0
 
 

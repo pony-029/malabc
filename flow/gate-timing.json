@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-05 00:56:03",
- "total_s": 79.1,
+ "ts": "2026-12-05 01:39:34",
+ "total_s": 79.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.5,
+   "s": 12.4,
    "ok": true
   },
   {
@@ -14,36 +14,36 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.1,
+   "s": 11.2,
    "ok": true
   },
   {
    "gate": "check_ane.py",
-   "s": 8.3,
+   "s": 8.2,
    "ok": true
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 7.9,
+   "s": 8.0,
    "ok": true
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.2,
+   "s": 4.5,
    "ok": true
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.5,
-   "ok": true
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.6,
+   "s": 3.6,
    "ok": true
   },
   {
    "gate": "check_runtime_static.py",
+   "s": 2.6,
+   "ok": true
+  },
+  {
+   "gate": "check_boundary_reverse.py",
    "s": 2.5,
    "ok": true
   },
@@ -78,13 +78,13 @@
    "ok": true
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true
   },
   {
@@ -98,12 +98,12 @@
    "ok": true
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_translate_port.py",
    "s": 0.3,
    "ok": true
   },
@@ -128,7 +128,12 @@
    "ok": true
   },
   {
-   "gate": "check_failures.py",
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
+   "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true
   },
@@ -144,6 +149,11 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true
   },
@@ -213,27 +223,17 @@
    "ok": true
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.2,
-   "ok": true
-  },
-  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true
-  },
-  {
    "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
+   "gate": "check_failures.py",
    "s": 0.1,
    "ok": true
   }

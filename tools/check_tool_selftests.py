@@ -118,6 +118,7 @@ def main(argv=None):
                         {"at": time.strftime("%Y-%m-%d %H:%M:%S")})
     print("check_tool_selftests: OK（TS1–TS2 全绿；%d 个工具：%s）"
           % (len(names), ", ".join(names)))
+
     return 0
 
 

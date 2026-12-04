@@ -203,6 +203,7 @@ def main(argv=None):
         return 1
     print("check_mir_split: OK（MS1–MS5 全绿：无 end 切分 / 嵌套边界 / "
           "version 头 / 账本闭合 / 块收束）")
+
     return 0
 
 

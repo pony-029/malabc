@@ -434,8 +434,11 @@ def _selftest():
     _fp, _nf = gate_cache.fingerprint(root, ["*.py"], __file__)
     _hit = gate_cache.load_hit(root, "subprocess", _fp)
     if _hit:
-        print("check_subprocess_hygiene: OK（增量命中：%d 个 .py 未改动，"
-              "复用 %s 的结论）" % (_nf, _hit.get("at") or "?"))
+        # **命中也要逐字重放成功行**（R1352）：签名与计数都在那一行里。
+        _line, _note = gate_cache.hit_output(
+            _hit, "check_subprocess_hygiene: OK（S1–S5）")
+        print(_line)
+        print(_note)
         # **不要在这里 return**：`SELFTEST COUNTS` 是 runner 认自证的唯一凭据；
         # 增量命中只该省掉重扫，不该把凭证一起省掉。R432 实测：命中时
         # `check_all` 判「没输出 SELFTEST COUNTS」，自证等于静默失效。
@@ -484,8 +487,11 @@ def main(argv=None):
     _fp, _nf = gate_cache.fingerprint(root, ["*.py"], __file__)
     _hit = gate_cache.load_hit(root, "subprocess", _fp)
     if _hit:
-        print("check_subprocess_hygiene: OK（增量命中：%d 个 .py 未改动，"
-              "复用 %s 的结论）" % (_nf, _hit.get("at") or "?"))
+        # **命中也要逐字重放成功行**（R1352）：签名与计数都在那一行里。
+        _line, _note = gate_cache.hit_output(
+            _hit, "check_subprocess_hygiene: OK（S1–S5）")
+        print(_line)
+        print(_note)
         return 0
     problems, r_sites, t_sites, popen_keys, blind_keys = scan(root)
     check_registry(popen_keys, POPEN_STREAMING, "S3 Popen 未登记", problems.append)

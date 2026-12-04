@@ -186,3 +186,14 @@ if __name__ == "__main__":
         raise SystemExit(selftest())
     print(__doc__)
     raise SystemExit(0)
+
+def hit_output(hit, fallback):
+    """命中时**该打印什么**：优先逐字重放上次的成功行（R1352）。
+
+    为什么必须有它：下游有判据在解析门的输出（r62 找签名、13 条用例找
+    "49 个 check_*.py" 这类数字）。缓存只省**计算**，不能改**可见输出** ——
+    命中时打一句简版，等于让缓存把结论的形状也改了。
+    返回 (要打印的行, 增量说明行)。
+    """
+    line = (hit.get("info") or {}).get("line") or fallback
+    return line, "  [增量] 复用 %s 的结论（输入未变）" % (hit.get("at") or "?")

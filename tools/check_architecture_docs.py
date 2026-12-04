@@ -961,6 +961,7 @@ def main(argv=None):
     print("check_architecture_docs: OK（AD1–AD11 全绿；"
           "索引 %d 条对账 candidate/html/svg；根 README 已嵌图）"
           % len(_load_json(INDEX).get("items") or []))
+
     return 0
 
 

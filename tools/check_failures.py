@@ -181,8 +181,10 @@ def main(argv=None):
     d = json.load(io.open(REG, encoding="utf-8"))
     es = d["entries"]
     fixed = sum(1 for e in es if e["status"] == "fixed")
-    print("check_failures: OK（%d 条登记，其中已修 %d / 未闭 %d；"
-          "每条都有 witness）" % (len(es), fixed, len(es) - fixed))
+    print("check_failures: OK（%s：%d 条登记，其中已修 %d / 未闭 %d；"
+          "每条都有 witness）"
+          % (ROW_SIGNATURE, len(es), fixed, len(es) - fixed))
+
     return 0
 
 

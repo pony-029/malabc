@@ -195,8 +195,8 @@ def main(argv=None):
             bad += 1
 
     if bad == 0:
-        print("check_lsp_doc_parity: OK（代码 %d 个能力方法 ⇄ 文档 %d 个，双向一致）"
-              % (len(code), len(doc)))
+        print("check_lsp_doc_parity: OK（%s：代码 %d 个能力方法 ⇄ 文档 %d 个，双向一致）"
+              % (ROW_SIGNATURE, len(code), len(doc)))
         return 0
     print("check_lsp_doc_parity: %d 项不一致" % bad)
     return 1

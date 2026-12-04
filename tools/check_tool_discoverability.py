@@ -29,6 +29,10 @@ import io
 import os
 import sys
 
+#: 判据族名（**必须是真变量**，不能只写在 docstring 里 —— R1352 实测：
+#: 只写进 docstring 时 `ROW_SIGNATURE` 是 NameError，门在打印签名时当场崩）。
+ROW_SIGNATURE = "TD1–TD4"
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TOOLS = HERE
@@ -150,9 +154,9 @@ def main(argv=None):
         bad += 1
 
     if bad == 0:
-        print("check_tool_discoverability: OK（%d 个非护栏工具，两侧 README "
+        print("check_tool_discoverability: OK（%s：%d 个非护栏工具，两侧 README "
               "都提到：%s；用户手册可从扩展页点开）"
-              % (len(tools), ", ".join(tools)))
+              % (ROW_SIGNATURE, len(tools), ", ".join(tools)))
         return 0
     print("check_tool_discoverability: %d 项不一致" % bad)
     return 1
