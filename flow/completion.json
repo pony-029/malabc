@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04 21:59:03",
+ "ts": "2026-12-04 22:55:28",
  "areas": [
   {
    "id": "analysis",
@@ -34,7 +34,7 @@
    "metric": "门未全绿",
    "done": [],
    "missing": [
-    "门禁有红：['check_generated_compiles.py']"
+    "门禁有红：['check_ane.py']"
    ]
   },
   {
@@ -51,13 +51,13 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 118 条 · 复现 49/64",
+   "metric": "ANE 7/7 · 经验 119 条 · 复现 49/65",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 49/64 已修（77%）"
+    "复现覆盖 49/65 已修（75%）"
    ]
   },
   {
@@ -89,10 +89,10 @@
   "gap": 1
  },
  "gates": {
-  "passed": 47,
-  "total": 48,
+  "passed": 46,
+  "total": 47,
   "failed": [
-   "check_generated_compiles.py"
+   "check_ane.py"
   ],
   "all_green": false
  },

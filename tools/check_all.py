@@ -240,6 +240,9 @@ GUARD_TIMEOUT = 900.0
 # 门数只许升；自证 ⑦ 会核对"这个数 == 本目录真实护栏数"。
 MIN_GUARDS = 48
 
+#: 本轮的逐门耗时（`--timing` 落盘到 flow/gate-timing.json）
+TIMING = []
+
 
 def _write_help(text):
     """把帮助文本写到 stdout，强制 UTF-8（本仓文档里有中文与制表框字符）。
@@ -346,10 +349,15 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
     bad = []
     for g in guards:
         p = os.path.join(tools_dir, g)
+        _t0 = time.time()
         rc, sout = _run(py, [p], timeout=timeout)
+        _dt = time.time() - _t0
         ok = rc == 0
         last = sout.strip().splitlines()[-1][:110] if sout.strip() else ""
-        print("[%s] %-24s %s" % ("OK  " if ok else "FAIL", g, last))
+        # **耗时可见**（R1349 / ANE 18.3 成本可观测）：不知道谁慢，就只能在
+        # 「整体太慢」上打转。默认打印，`--timing` 时另存到 flow/gate-timing.json。
+        print("[%s] %-24s %6.1fs  %s" % ("OK  " if ok else "FAIL", g, _dt, last))
+        TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok})
         if not ok:
             # **失败要把证据留下来**（R1346）：只打最后一行时，pytest 类门只留下
             # 「N 项不合规」，而**哪条用例**不行在更早的十几行里 —— 于是
@@ -378,6 +386,20 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             print("[FAIL] %-24s （--selftest 没输出 `SELFTEST COUNTS {...}` "
                   "—— 这是 runner 认自证的唯一凭据）" % (g,))
             bad.append(g + "(selftest)")
+    if TIMING:
+        try:
+            import json as _json
+            _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            os.makedirs(os.path.join(_root, "flow"), exist_ok=True)
+            io.open(os.path.join(_root, "flow", "gate-timing.json"), "w",
+                    encoding="utf-8", newline="\n").write(
+                _json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                             "total_s": round(sum(t["s"] for t in TIMING), 1),
+                             "gates": sorted(TIMING, key=lambda t: -t["s"])},
+                            ensure_ascii=False, indent=1) + "\n")
+        except OSError as _exc:
+            # 不许静默（ANE 第七条）：耗时落盘失败要说出来
+            print("check_all: 耗时没写成（%s）" % type(_exc).__name__)
     return bad, guards
 
 

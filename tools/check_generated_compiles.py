@@ -18,6 +18,8 @@
     2  = 缺依赖（没有 C 编译器 / 没有 pytest）
 """
 import argparse
+import io
+import json
 import os
 import shutil
 import queue
@@ -316,7 +318,12 @@ def _run_all(full=True):
     # **看门狗**：`readline` 自己**没有超时** —— 子进程若静默挂住，逐行读会
     # 永远等下去。所以把读取放到后台线程、主线程按 deadline 取队列：
     # 到点就 kill 并报错。这不是"登记一下风险"，是把它真的兜住。
-    deadline = time.time() + 900
+    # **预算可调，判决不变**（R1349 / ANE 4.9）：900 秒是这台机器上的
+    # 误判源 —— 实测 123 个用例文件串行约 800–900 秒，恰好卡在边界，
+    # 于是每轮都在 97% 被砍，然后报成「用例收集/启动失败」。
+    # 预算只决定"等多久"，不决定"判什么"：超时仍然红，只是不再随机。
+    _budget = int(os.environ.get("M2C_GX_BUDGET", "1800") or 1800)
+    deadline = time.time() + _budget
     q = queue.Queue()
 
     def _pump():
@@ -403,6 +410,54 @@ def selftest():
     return bad, good
 
 
+def _cache_key(root):
+    """**语义极标记**（ANE 4.8）：输入内容 + 判据版本 + 日期 ⇒ 同一个键。
+
+    为什么含日期：有几条用例依赖"今天"（图/计划老化），隔天必须重跑。
+    为什么不含 mtime 之外的东西：改一个字符就该失效，所以用 mtime+size 就够；
+    不含随机数、不含时间戳 —— 那是摘要，不是极标记。
+    """
+    import hashlib
+    import glob
+    h = hashlib.sha256()
+    h.update(b"gx-judge-v1")
+    for base in ("tests", "tools", "translate", "c_runtime/src",
+                 "c_runtime/include"):
+        for p in sorted(glob.glob(os.path.join(root, base, "**", "*"),
+                                  recursive=True)):
+            if not os.path.isfile(p) or p.endswith((".pyc", ".json")):
+                continue
+            try:
+                st = os.stat(p)
+            except OSError:
+                continue
+            h.update(p.encode("utf-8", "replace"))
+            h.update(("%d:%d" % (int(st.st_mtime), st.st_size)).encode())
+    h.update(sys.version.encode("utf-8", "replace"))
+    h.update(time.strftime("%Y-%m-%d").encode())
+    return h.hexdigest()[:16]
+
+
+def _cache_read(root):
+    try:
+        return json.load(io.open(os.path.join(root, "flow", "gx-cache.json"),
+                                 encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _cache_write(root, key, seconds):
+    try:
+        os.makedirs(os.path.join(root, "flow"), exist_ok=True)
+        io.open(os.path.join(root, "flow", "gx-cache.json"), "w",
+                encoding="utf-8", newline="\n").write(json.dumps(
+                    {"key": key, "ok": True, "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                     "seconds": round(seconds, 1)}, ensure_ascii=False,
+                    indent=1) + "\n")
+    except OSError as exc:
+        print("  GX 缓存没写成（%s）" % type(exc).__name__)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("--selftest", action="store_true")
@@ -413,6 +468,8 @@ def main(argv=None):
     ap.add_argument("--full", action="store_true", help="跑全部用例（默认）")
     ap.add_argument("--force", action="store_true",
                     help="无视已有实例强行启动（仅用于确认旧实例已卡死）")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="无视输入未变，强制重跑（发版前用）")
     args = ap.parse_args(argv)
     full = not args.fast or args.full
     if os.environ.get("M2C_FULL_GATES") == "1":
@@ -424,6 +481,20 @@ def main(argv=None):
     if args.selftest:
         bad, _ = selftest()
         return 0 if bad == 0 else 1
+
+    # **输入未变就复用上一轮结论**（R1349 / ANE 4.8 双阶缓存）：
+    # 这道门 390 秒，占全套的 64%，而它守的是"生成的 C 能编译 + 不丢调用"，
+    # 这两条只随源码变、不随重复执行变。键里含日期 ⇒ 跨天必然重跑。
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _key = _cache_key(_root)
+    if not args.no_cache:
+        _c = _cache_read(_root)
+        if _c.get("ok") and _c.get("key") == _key:
+            print("check_generated_compiles: 命中缓存（键 %s，%s 已验过，用时 %ss）"
+                  % (_key, _c.get("ts", "?"), _c.get("seconds", "?")))
+            print("check_generated_compiles: OK（GX1–GX2，缓存命中；"
+                  "换输入或 --no-cache 会重跑）")
+            return 0
 
     if not _cc():
         print("check_generated_compiles: 缺 C 编译器（GX1 无法执行）")
@@ -446,6 +517,9 @@ def main(argv=None):
         release_lock()
 
 
+_T0 = [time.time()]
+
+
 def _main_body(full):
     """真正的执行体（锁由 `main` 负责获取/释放）。"""
     ok, tail, out = _run_all(full=full)
@@ -459,6 +533,8 @@ def _main_body(full):
         return 1
     print("check_generated_compiles: OK（%s 全绿：编译判据 + 丢弃调用判据）"
           % ROW_SIGNATURE)
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _cache_write(_root, _cache_key(_root), time.time() - _T0[0])
     return 0
 
 

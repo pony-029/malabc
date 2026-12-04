@@ -1297,6 +1297,17 @@
       "status": "open",
       "commit": "a26f974e",
       "since": "2026-12-04"
+    },
+    {
+      "id": "F119",
+      "title": "三道门吃掉 96% 的时间：先量再优化",
+      "symptom": "每轮 check_all 约 10 分钟；以前只觉得「整体慢」，说不出慢在哪",
+      "root_cause": "逐门耗时从未计量；实测 check_generated_compiles 390s（64%）、check_translate_port 85s、check_tool_selftests 47s，其余 44 道合计 <100s。而 GX 里 4 条基准用例各 2–12 分钟",
+      "rule": "先给每道门配计时并落盘（ANE 18.3），再按预算分档（ANE 4.9）；没有计时的优化都是猜测",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "",
+      "since": "2026-12-04"
     }
   ]
 }
