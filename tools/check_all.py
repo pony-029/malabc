@@ -387,6 +387,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                   "—— 这是 runner 认自证的唯一凭据）" % (g,))
             bad.append(g + "(selftest)")
     if TIMING:
+        _tot = sum(t["s"] for t in TIMING)
+        _top = sorted(TIMING, key=lambda t: -t["s"])[:3]
+        print("check_all: 总耗时 %.1fs ｜ 前三：%s"
+              % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
+                                for t in _top)))
         try:
             import json as _json
             _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

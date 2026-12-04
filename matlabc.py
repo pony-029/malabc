@@ -33186,6 +33186,22 @@ def emit_outputs(args, result, root, t_start, gate_cfg=None):
     if getattr(args, "orphan", False):
         return _print_orphan(args, result, root)
 
+    # **纯清单路径先返回**（R1350）：`--init-header` / `--used-builtins` 走的是
+    # `run_pipeline` 的早退分支，那里 `model` 是 None、清单放在 `facts` 里
+    # （放 `early_exit` 会被 main 当成退出码，所以放 facts）。
+    # 这段判断曾经不存在 ⇒ 下一行 `model.callers_of` 直接
+    # `AttributeError: 'NoneType' object has no attribute 'callers_of'`，
+    # 6 条用例因此长期红（init_header × 4、used_builtins、dim_coverage）。
+    if result.model is None:
+        # **纯清单路径**（R1350）：`run_pipeline` 里有三条"只打报告、不建模"的
+        # 早退分支 —— `--init-header`、`--used-builtins`、`--dim-coverage`，
+        # 它们的报告由 `_report_*` **在运行期自己 print**，model 是 None。
+        # 这里必须直接返回：下面第一句就是 `model.callers_of`（曾经没有这层判断
+        # ⇒ AttributeError，6 条用例长期红）。
+        # 判据用 `model is None` 而不是三个 flag 的或：将来再加同类早退分支时，
+        # 忘了改这里就会**静默不产出**，而"忘了加 flag"比"忘了改白名单"更难发现。
+        return 0
+
     files, index, edges, stats = (result.files, result.index,
                                    result.edges, result.stats)
     model, c_model = result.model, result.c_model

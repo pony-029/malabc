@@ -3548,7 +3548,7 @@ _P77_INC_BAND_REL = 0.10      # 相对带（R34 标定的 38% 是上限，这里
 # 不是"跑不跑"：`M2C_BENCH=1 python -m pytest tests` 仍是同一批判据。
 BENCH_ONLY = pytest.mark.skipif(
     os.environ.get("M2C_BENCH") != "1",
-    reason="基准用例：发版档 M2C_BENCH=1 才跑（单条 2–12 分钟）")
+    reason="发版档用例：M2C_BENCH=1 才跑（基准/全套嵌套，单条 2–15 分钟）")
 
 _P77_INC_BAND_ABS = 0.8       # R34 的绝对下限 —— 保留它，标定点因此**逐字不变**
 
@@ -16457,6 +16457,7 @@ def test_r30_doc_flags_guard_catches_lying_docs():
     assert int(m.group(2)) >= 5, "正例数退化（下界 5）：%s" % m.group(2)
 
 
+@BENCH_ONLY
 def test_r30_static_guards_all_clean():
     """登记制静态护栏必须全绿；且每个护栏都要有自己的 --selftest 且通过。
 

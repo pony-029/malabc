@@ -367,7 +367,7 @@ corpus.path | E:\matlabc\_kernel\corpus\linux-6.19.14
 crossdoc.unknown_sites_files | 340
 provenance.cwd_convention | cwd=corpus (target=.)
 provenance.git_head | 7aaa35eaffcbece7ff843b52eea5bcb901255f8d
-provenance.matlabc_bytes | 1710247
-provenance.matlabc_sha256 | 46cabe735c28fa80aaf31feb17514af71991e813b62972c2c44871d621cdd958
+provenance.matlabc_bytes | 1711465
+provenance.matlabc_sha256 | 0d575d38ef6264147c46cb041c5098fc096334fa2a5d857c19503447f3cebf65
 ```
 <!-- /KERNEL-RUN -->

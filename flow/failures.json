@@ -1306,7 +1306,7 @@
       "rule": "先给每道门配计时并落盘（ANE 18.3），再按预算分档（ANE 4.9）；没有计时的优化都是猜测",
       "witness": "tools/check_all.py",
       "status": "fixed",
-      "commit": "",
+      "commit": "4b1f9364",
       "since": "2026-12-04"
     }
   ]

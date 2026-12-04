@@ -1,20 +1,15 @@
 {
- "ts": "2026-12-04 22:05:50",
- "total_s": 221.8,
+ "ts": "2026-12-05 00:18:59",
+ "total_s": 175.4,
  "gates": [
   {
    "gate": "check_translate_port.py",
-   "s": 85.4,
-   "ok": true
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 47.3,
+   "s": 90.1,
    "ok": true
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 12.7,
+   "s": 12.8,
    "ok": true
   },
   {
@@ -24,27 +19,27 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.6,
+   "s": 11.4,
    "ok": true
   },
   {
    "gate": "check_ane.py",
-   "s": 8.4,
-   "ok": false
+   "s": 8.6,
+   "ok": true
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.1,
+   "s": 8.0,
    "ok": true
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 5.2,
+   "s": 5.1,
    "ok": true
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 5.0,
+   "s": 4.9,
    "ok": true
   },
   {
@@ -53,13 +48,8 @@
    "ok": true
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 3.1,
-   "ok": true
-  },
-  {
    "gate": "check_boundary_reverse.py",
-   "s": 2.7,
+   "s": 2.6,
    "ok": true
   },
   {
@@ -78,11 +68,6 @@
    "ok": true
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 1.5,
-   "ok": true
-  },
-  {
    "gate": "check_cerebellum.py",
    "s": 1.1,
    "ok": true
@@ -93,32 +78,47 @@
    "ok": true
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
+   "ok": true
+  },
+  {
    "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.7,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
-   "ok": true
-  },
-  {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "s": 0.4,
    "ok": true
   },
   {
    "gate": "check_eol_convention.py",
    "s": 0.3,
+   "ok": false
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.3,
    "ok": true
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
+   "s": 0.3,
+   "ok": true
+  },
+  {
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true
   },
@@ -145,7 +145,7 @@
   {
    "gate": "check_failures.py",
    "s": 0.2,
-   "ok": true
+   "ok": false
   },
   {
    "gate": "check_js_balance.py",
@@ -155,7 +155,7 @@
   {
    "gate": "check_kernel_snapshot.py",
    "s": 0.2,
-   "ok": true
+   "ok": false
   },
   {
    "gate": "check_known_red.py",
@@ -208,12 +208,12 @@
    "ok": true
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_tool_discoverability.py",
    "s": 0.2,
-   "ok": true
+   "ok": false
   },
   {
-   "gate": "check_tool_discoverability.py",
+   "gate": "check_tool_selftests.py",
    "s": 0.2,
    "ok": true
   },
@@ -228,12 +228,12 @@
    "ok": true
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true
   }

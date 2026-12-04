@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-04 22:55:28",
+ "ts": "2026-12-05 00:20:01",
  "areas": [
   {
    "id": "analysis",
@@ -34,7 +34,7 @@
    "metric": "门未全绿",
    "done": [],
    "missing": [
-    "门禁有红：['check_ane.py']"
+    "门禁有红：['check_eol_convention.py', 'check_failures.py', 'check_kernel_snapshot.py']"
    ]
   },
   {
@@ -89,10 +89,13 @@
   "gap": 1
  },
  "gates": {
-  "passed": 46,
+  "passed": 43,
   "total": 47,
   "failed": [
-   "check_ane.py"
+   "check_eol_convention.py",
+   "check_failures.py",
+   "check_kernel_snapshot.py",
+   "check_tool_discoverability.py"
   ],
   "all_green": false
  },

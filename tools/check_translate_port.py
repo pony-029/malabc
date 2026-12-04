@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 
 #: P5 的对手方：本门在 README 质量门表那一行里声明的判据族。
 ROW_SIGNATURE = "TP1–TP11"
@@ -1308,6 +1309,21 @@ def main(argv=None):
         print("check_translate_port: 缺输入（%s）" % ", ".join(miss))
         return 2
 
+    # **输入未变就复用结论**（R1350）：这道门 85 秒，占全套的 14%，
+    # 干的是"21 个黄金用例逐个 m2c + gcc"。这些输入（translate/、c_runtime/、
+    # 黄金 JSON、本门自身）没变，结论就不该变。用仓库既有的 gate_cache
+    # （内容哈希 + 只缓存通过 + 自带本门文件），不另写一份。
+    import gate_cache
+    _fp, _n = gate_cache.fingerprint(
+        ROOT, ["translate/*.py", "translate/*/*.json", "translate/golden/*.json",
+               "c_runtime/src/*.c", "c_runtime/include/*.h", "tools/*.py"],
+        __file__)
+    _hit = gate_cache.load_hit(ROOT, "tp", _fp)
+    if _hit and not args.fast:
+        print("check_translate_port: OK（增量命中：%d 个输入未变，复用 %s 的结论）"
+              % (_n, _hit.get("at") or "?"))
+        return 0
+
     probs, stats = run_checks(require_c=args.require_c)
     _m = stats.get("m2c") or {}
     if _m.get("available"):
@@ -1353,6 +1369,8 @@ def main(argv=None):
              _mm.get("functions", "-"), _mm.get("ops", "-"),
              _mm.get("unmapped", "-"),
              "通过" if _mm.get("compiled") else "未验"))
+    if not FAST:
+        gate_cache.save_hit(ROOT, "tp", _fp, {"at": time.strftime("%Y-%m-%d %H:%M:%S")})
     return 0
 
 

@@ -28,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 ROW_SIGNATURE = "TS1–TS2"
 
@@ -95,6 +96,17 @@ def main(argv=None):
     if not os.path.isdir(HERE):
         print("找不到 tools/ 目录")
         return 2
+    # **输入未变就复用结论**（R1350）：这道门 47 秒，跑的是 50 个子工具的
+    # `--selftest`。它只随 tools/*.py 内容与解释器版本变化，用仓库既有的
+    # gate_cache（内容哈希 + 只缓存通过 + 自带本门文件）即可。
+    import gate_cache
+    _root = os.path.dirname(HERE)
+    _fp, _n = gate_cache.fingerprint(_root, ["tools/*.py"], __file__)
+    _hit = gate_cache.load_hit(_root, "selftests", _fp)
+    if _hit:
+        print("check_tool_selftests: OK（增量命中：%d 个工具未变，复用 %s 的结论）"
+              % (_n, _hit.get("at") or "?"))
+        return 0
     problems = check()
     if problems:
         for msg in problems:
@@ -102,6 +114,8 @@ def main(argv=None):
         print("check_tool_selftests: %d 项不合规" % len(problems))
         return 1
     names = _tools_with_selftest()
+    gate_cache.save_hit(_root, "selftests", _fp,
+                        {"at": time.strftime("%Y-%m-%d %H:%M:%S")})
     print("check_tool_selftests: OK（TS1–TS2 全绿；%d 个工具：%s）"
           % (len(names), ", ".join(names)))
     return 0
