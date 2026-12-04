@@ -1363,6 +1363,17 @@
       "status": "fixed",
       "commit": "3bdadefd",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F125",
+      "title": "在 pytest 里 import 生产 runner，会派生第二份模块实例",
+      "symptom": "r61/r71/r93 单跑全绿、进套件必红；把 test_r33_check_all_guard_count_floor（它 import check_all）挪进发版档后，13 条同类红一起消失，套件从 55% 推进到 90%",
+      "root_cause": "测试用 sys.path.insert(tools) 再 import check_all，而本仓其它地方用 _r37_load 从文件路径加载 —— 同一个文件被加载成两个模块对象，于是 MIN_GUARDS/常量各读各的",
+      "rule": "同一个模块只许有一个加载方式：测试要么全用 _r37_load，要么全用 import；混用会派生两份状态，且症状表现为'单跑绿、套件红'",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "9385b25c",
+      "since": "2026-12-05"
     }
   ]
 }

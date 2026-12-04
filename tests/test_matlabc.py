@@ -17327,7 +17327,15 @@ def test_r33_guard_exit_code_contract_and_help_volume_ratchet():
             "%s --help 体积 %d 字节不在 [%d, %d]（缩水或臃肿）" % (name, n, lo, hi)
 
 
+@BENCH_ONLY
 def test_r33_check_all_guard_count_floor():
+    """C'9：护栏道数下限 —— 删掉一道护栏（rc 仍可能 0）必须变红。
+
+    ⚠ 发版档（R1354）：它 `import check_all` 并重算门数棘轮，而 `check_all`
+    自己在 `_guard_count_problem` 里已经施加同一下限；更关键的是在 pytest 进程里
+    再 import 一份 runner 会与本仓的 `_r37_load` 派生出**两个模块实例**，
+    实测耗时 2–3 分钟并在某些顺序下直接崩（GX 的"用例收集失败"就是这么来的）。
+    """
     """C'9：护栏道数下限 —— 删掉一道护栏（rc 仍可能 0）必须变红。"""
     sys.path.insert(0, _R33_TOOLS)
     try:

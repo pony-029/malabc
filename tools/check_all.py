@@ -357,7 +357,8 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         # **耗时可见**（R1349 / ANE 18.3 成本可观测）：不知道谁慢，就只能在
         # 「整体太慢」上打转。默认打印，`--timing` 时另存到 flow/gate-timing.json。
         print("[%s] %-24s %6.1fs  %s" % ("OK  " if ok else "FAIL", g, _dt, last))
-        TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok})
+        TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok,
+                       "why": "" if ok else last[:160]})
         if not ok:
             # **失败要把证据留下来**（R1346）：只打最后一行时，pytest 类门只留下
             # 「N 项不合规」，而**哪条用例**不行在更早的十几行里 —— 于是
@@ -404,6 +405,13 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         _worse = [(t["gate"], t["s"], _prev.get(t["gate"]))
                   for t in TIMING if _prev.get(t["gate"])
                   and t["s"] - _prev[t["gate"]] > 5.0]
+        _better = [(t["gate"], t["s"], _prev.get(t["gate"]))
+                   for t in TIMING if _prev.get(t["gate"])
+                   and _prev[t["gate"]] - t["s"] > 5.0]
+        if _better:
+            print("check_all: 比上轮快 >5s 的门：%s"
+                  % "、".join("%s %.0fs(上轮 %.0fs)" % (g[6:-3], a, b)
+                              for g, a, b in _better[:4]))
         if _worse:
             print("check_all: 比上轮慢 >5s 的门：%s"
                   % "、".join("%s %.0fs(上轮 %.0fs)" % (g[6:-3], a, b)
@@ -1449,6 +1457,9 @@ def main(argv):
         _skip.append("check_generated_compiles")
         print("check_all: 快档 —— 跳过 check_generated_compiles（pytest 全套约 6–9 分钟）；"
               "**这不是完整门禁**，发版前请跑不带 --fast 的全量")
+    if "--fast" not in argv and "check_generated_compiles" not in _skip \
+            and not _only:
+        print("check_all: **完整门禁**（47 道 + GX 的 pytest 全套）")
     _filtered = bool(_only or _skip)
     if _filtered:
         print("check_all: 分批模式（%s%s）—— **不是完整门禁**，"
@@ -1606,6 +1617,13 @@ def main(argv):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import project_status as _PS            # noqa: PLC0415
         _st = _PS.build()
+        # **把失败门的现场一起记下**（R1354）：只打控制台的话，事后复盘拿不到
+        # "哪道门红、红在哪一行"。这里带上门名 + 最后一行输出（截断）。
+        if bad:
+            _st["failed_gates"] = [
+                {"gate": g, "why": dict((t["gate"], t.get("why"))
+                                        for t in TIMING).get(g, "")}
+                for g in bad]
         _added, _lines = _PS.record(_st)
         print("check_all: 状态历史 %s（共 %d 行，flow/status-history.jsonl）"
               % ("已追加" if _added else "无变化未追加", _lines))
