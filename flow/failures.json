@@ -1352,6 +1352,17 @@
       "status": "fixed",
       "commit": "ba4cf3b9",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F124",
+      "title": "帮助正文搬家后，所有读帮助的判据都读到了 249 字符的搬家说明",
+      "symptom": "r40/r55/r56 同时红：「帮助正文里必须有…」「未实现项没写进帮助」——而正文其实在 matlabc_help.py 的 HELP_TEXT 里",
+      "root_cause": "正文为保住 matlabc.py 的 sha256 搬了家，判据仍按老路径读模块 docstring；一条搬家说明把三个判据全骗过",
+      "rule": "正文搬家必须同步所有读者：解析器要有统一回退（<stem>_help.py 的 HELP_TEXT），并且判据要读**解析后的正文**而不是文件原文",
+      "witness": "tools/check_operator_impl.py",
+      "status": "fixed",
+      "commit": "3bdadefd",
+      "since": "2026-12-05"
     }
   ]
 }
