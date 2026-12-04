@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pony-029/ane/schemas/baseline-1.0.schema.json",
+  "title": "ANE baseline bundle (the fourth layer)",
+  "description": "Machine-readable manifest of the fallback bundle specified by 21.3c: the layer that must not depend on the rule base, the memory store, or the Main Brain. It is issued at build time, signed, read-only, and declares what it will serve and what it will refuse. Values here carry real data only; the narrative lives in the specification.",
+  "type": "object",
+  "required": [
+    "baseline_version",
+    "bundle_id",
+    "issued_at",
+    "read_only",
+    "signature",
+    "core_transactions",
+    "refusal_surface",
+    "drill",
+    "owner",
+    "review_after"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "baseline_version": {
+      "const": "1.0"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^base-[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "issued_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Build-time issue date. A baseline computed at runtime inherits the very failure it exists to absorb (21.3c)."
+    },
+    "read_only": {
+      "const": true,
+      "description": "A writable baseline is a cache, not a floor. Promotion and self-healing writes are forbidden during fallback (21.3c)."
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "signer_id",
+        "role",
+        "algorithm",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "signer_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Accountable human or build authority. Never an agent identifier."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "algorithm": {
+          "enum": [
+            "ed25519",
+            "rsa-pss"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256Digest",
+          "description": "Digest over the canonicalised manifest with this field removed (ANS-1)."
+        }
+      },
+      "description": "An unsigned baseline is a suggestion. The gate rejects a manifest with no signature."
+    },
+    "baseline_digest": {
+      "allOf": [{ "$ref": "#/$defs/sha256Digest" }],
+      "description": "ANS-1 canonical digest of core_transactions. Cache entries keyed on this value are invalidated only when the CORE SET changes, not when the bundle is merely re-signed or re-issued (4.8 fourth invalidation condition + 21.3c)."
+    },
+    "core_transactions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "input_contract",
+          "expected_artifact"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "transaction_id": {
+            "type": "string",
+            "pattern": "^TX-[A-Z0-9][A-Z0-9-]{2,47}$"
+          },
+          "input_contract": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "expected_artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "description": "The transactions that MUST complete. Exclusion is total: nothing outside this set may be served in fallback mode (21.3c)."
+    },
+    "refusal_surface": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "required": [
+          "category",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "description": "Request categories that are always refused in fallback mode. A refusal that is not declared here and not served is an escape."
+    },
+    "receipt_channel": {
+      "type": "object",
+      "required": [
+        "queue_ref",
+        "digest_required",
+        "retention_days"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "queue_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "digest_required": {
+          "const": true
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        }
+      },
+      "description": "Mandatory whenever refusal_surface is non-empty. Without it, refusal is silent data loss under another name (21.3c)."
+    },
+    "drill": {
+      "type": "object",
+      "required": [
+        "network_blocked",
+        "memory_blocked",
+        "case_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "network_blocked": {
+          "type": "boolean"
+        },
+        "memory_blocked": {
+          "type": "boolean"
+        },
+        "passed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Date the drill passed with both the network and the memory store blocked. Absent means never drilled."
+        },
+        "case_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128,
+          "description": "Number of core transactions exercised by the drill. Must equal the length of core_transactions."
+        }
+      },
+      "description": "An undrilled baseline is a hypothesis. The drill is the only evidence that it runs when all three other layers are gone."
+    },
+    "selftest_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "review_after": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+  },
+  "$defs": {
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": "1.0",
+  "canonical_version": "v0.17.0",
+  "canonical_round": 19,
+  "note": "单一真源：全范围当前版本标识的唯一权威。任何轨的『当前版本』标记必须等于 canonical_version，否则 version 门禁失败。历史版本沿革（含归档 30 轮计划里的补丁号 v0.9.x）是历史记录，不参与一致性比对——本清单只锁『当前版本』与『版本线连续性』两个可验证命题。",
+  "scheme": {
+    "release_line": "每轮一版：第二轮 v0.0.1；第 (N) 轮 v0.N-2.0；当前第十九轮 v0.17.0；最终 v1.0.0",
+    "plan_patch": "归档 30 轮计划内的 v0.9.x 为该计划内部的里程碑补丁号，不是发布版本，不得与发布线混读",
+    "phase_arrows": "阶段表版本箭头每次递进不超过 1 个次版本（v0.2.0 → v0.3.0，禁止 v0.2.0 → v0.9.0）"
+  },
+  "current_version_markers": {
+    "ANE规范-AI原生软件生命体工程范式-DEBUG开发版.md": [
+      "版本：**v0.17.0**"
+    ],
+    "ANE规范-AI原生软件生命体工程范式-DEBUG开发版.html": [
+      "<title>ANE 规范 v0.17.0",
+      "<b>版本</b> v0.17.0"
+    ],
+    "ANE规范-AI原生软件生命体工程范式.md": [
+      "版本：**v0.17.0**"
+    ],
+    "ANE规范-AI原生软件生命体工程范式.html": [
+      "<title>ANE 规范 v0.17.0",
+      "<b>版本</b> v0.17.0"
+    ],
+    "ANE-Specification-AI-Native-Engineering-Paradigm.md": [
+      "v0.17.0 · Formal Release",
+      "Version: **v0.17.0**"
+    ],
+    "ANE-Specification-AI-Native-Engineering-Paradigm.html": [
+      "v0.17.0 · White Paper",
+      "<b>Version</b> v0.17.0"
+    ],
+    "README.md": [
+      "**v0.17.0**"
+    ],
+    "README_EN.md": [
+      "**v0.17.0**"
+    ]
+  },
+  "forbidden_jump_patterns": [
+    {
+      "pattern": "v0\\.[2-6]\\.[0-9x]+ *→ *v0\\.9",
+      "reason": "阶段表版本箭头跳到 v0.9.x：v0.5.x 之后不应直接出现 v0.9.x，应顺次递进一个次版本"
+    }
+  ],
+  "version_line_continuity": {
+    "statement_marker": "版本线说明",
+    "expected_sequence": [
+      "v0.0.1", "v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0",
+      "v0.7.0", "v0.8.0", "v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0",
+      "v0.14.0", "v0.15.0", "v0.16.0", "v0.17.0"
+    ]
+  }
+}

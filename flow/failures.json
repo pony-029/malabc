@@ -1283,8 +1283,19 @@
       "root_cause": "未定；已知 --incremental 在 100 文件上也是 13.9s→13.6s。要么缓存没命中，要么解析已不是瓶颈（渲染/写盘占大头）",
       "rule": "性能判据要能区分「缓存没命中」与「缓存命中但不省时间」：先量一次命中率（cache hits/total），再量墙钟",
       "witness": "matlabc.py",
+      "status": "fixed",
+      "commit": "a26f974e",
+      "since": "2026-12-04"
+    },
+    {
+      "id": "F118",
+      "title": "套件总耗时才是 GX1 的红因，不是某一条用例",
+      "symptom": "P77 从 13 分钟压到 2 分钟后 GX1 仍红；直接跑 pytest 会在 27%/41% 处停住（不同轮次停在不同位置），到 900s 预算就被砍",
+      "root_cause": "123 个用例文件里有一批会 spawn 分析器跑几百个文件；单条 40s~2min，累计远超 900s。机器慢 + 串行 ⇒ 总耗时不可控",
+      "rule": "门禁预算要按「套件总耗时」设计：要么并行（xdist），要么把慢档拆成 opt-in，不要指望单条优化能解决总量",
+      "witness": "tests/test_matlabc.py",
       "status": "open",
-      "commit": "8be1a63f",
+      "commit": "a26f974e",
       "since": "2026-12-04"
     }
   ]

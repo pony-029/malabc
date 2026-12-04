@@ -1,0 +1,182 @@
+{
+  "version": "1.0",
+  "note": "Controlled vocabulary for quantified concepts whose wording drifts across chapters. A concept carries one canonical definition plus forbidden narrowings. G8 already guarantees MD/HTML parity within a track; this register guarantees that the SAME concept means the same thing across DIFFERENT chapters and languages. A forbidden variant present anywhere fails the gate.",
+  "concepts": [
+    {
+      "id": "token_per_decision",
+      "term": "Token/决策比",
+      "term_en": "Token-per-decision ratio",
+      "canonical": "平均每次决策消耗 Token（分母为全部落地决策，含小脑本地裁决与缓存命中复用）",
+      "canonical_en": "average tokens consumed per decision (denominator = all landed decisions, including locally decided and cache-hit reuse)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "每[次个]大脑(调用|请求)[^。；]{0,12}(消耗|花费).{0,4}Token",
+          "reason": "分母被偷换为仅大脑调用；小脑与缓存命中的零成本决策被排除，比值虚高且与 80% 决策零 Token 矛盾"
+        },
+        {
+          "pattern": "未命中缓存[^。；]{0,12}(每次|每个)决策[^。；]{0,6}Token",
+          "reason": "分母被偷换为仅缓存未命中；命中复用的成本被排除，与 4.8 缓存语义冲突"
+        },
+        {
+          "pattern": "tokens? per (Main Brain|LLM) (call|request)",
+          "reason": "英文轨把分母窄化为仅大脑/大模型调用，与中文轨口径不一致"
+        }
+      ],
+      "canonical_key": "全部落地决策",
+      "canonical_key_en": "all landed decisions"
+    },
+    {
+      "id": "cerebellum_interception",
+      "term": "小脑拦截率",
+      "term_en": "Cerebellum interception rate",
+      "canonical": "本地裁决决策数 / 总决策数（总决策数含缓存命中复用）",
+      "canonical_en": "locally decided / all decisions (all decisions include cache-hit reuse)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "小脑拦截率[^。；]{0,20}(不含|排除)缓存",
+          "reason": "缓存命中被排除出分母，与 Token/决策比口径不对称，两个 KPI 无法对照"
+        }
+      ],
+      "canonical_key": "总决策数含缓存命中复用",
+      "canonical_key_en": "all decisions include cache-hit reuse"
+    },
+    {
+      "id": "memory_hit_rate",
+      "term": "记忆命中率",
+      "term_en": "Memory hit rate",
+      "canonical": "检索增强命中经验 / 大脑唤醒次数（分母是大脑被唤醒的次数，不是全部决策）",
+      "canonical_en": "retrieval-augmented experience hits / Main Brain awakenings (denominator is awakenings, not all decisions)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "记忆命中率[^。；]{0,20}(全部决策|所有决策|总决策)",
+          "reason": "分母被偷换为全部决策；记忆命中只在有大脑唤醒时才有意义，与分母口径定义冲突"
+        },
+        {
+          "pattern": "memory hit rate[^.]{0,40}(all decisions|total decisions)",
+          "reason": "英文轨把分母窄化/错置为全部决策，与中文轨口径不一致"
+        }
+      ],
+      "canonical_key": "检索增强命中经验 / 大脑唤醒次数",
+      "canonical_key_en": "retrieval-augmented experience hits / Main Brain awakenings"
+    },
+    {
+      "id": "promotion_quality_rate",
+      "term": "升格质量率",
+      "term_en": "Promotion quality rate",
+      "canonical": "通过五维判据进入小脑的经验 / 全部申请升格的经验（分母是申请升格者，不是全部经验）",
+      "canonical_en": "experiences passing the five criteria / all promotion requests (denominator is requests, not all experience)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "升格质量率[^。；]{0,24}(全部经验|所有经验|经验库总数)",
+          "reason": "分母被偷换为全部经验；质量率只评价申请升格的那部分，口径扩大会让指标失去判据意义"
+        }
+      ],
+      "canonical_key": "通过五维判据进入小脑的经验 / 全部申请升格的经验",
+      "canonical_key_en": "experiences entering the Cerebellum / all promotion requests"
+    },
+    {
+      "id": "process_memory_reuse_rate",
+      "term": "过程经验复用率",
+      "term_en": "Process-memory reuse rate",
+      "canonical": "被再次检索命中的过程型经验 / 过程型经验总数（分子分母都只算过程型经验）",
+      "canonical_en": "process experiences retrieved again / all process experiences (both terms count only process-type)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "过程经验复用率[^。；]{0,24}(?:全部经验|所有经验|(?<!过程型)经验总数|经验库总数)",
+          "reason": "分母被偷换为全部经验；过程经验复用率的分母只能是过程型经验，否则与结果型经验混淆（合法定义里的『过程型经验总数』有负向后顾豁免）"
+        }
+      ],
+      "canonical_key": "被再次检索命中的过程型经验 / 过程型经验总数",
+      "canonical_key_en": "process experiences retrieved again / all process experiences"
+    },
+    {
+      "id": "negative_knowledge_hit_rate",
+      "term": "否定知识命中率",
+      "term_en": "Negative-knowledge hit rate",
+      "canonical": "检索时被排除路径拦下的重复尝试 / 全部重复尝试（衡量 Token 浪费的减少）",
+      "canonical_en": "repeated attempts blocked by excluded paths / all repeated attempts (measures avoided token waste)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "否定知识命中率[^。；]{0,24}(全部决策|所有请求|总决策)",
+          "reason": "分母被偷换为全部决策或请求；否定知识只对重复尝试有意义，口径错置会让红线指标失真"
+        }
+      ],
+      "canonical_key": "检索时被排除路径拦下的重复尝试 / 全部重复尝试",
+      "canonical_key_en": "repeated attempts blocked by excluded paths / all repeated attempts"
+    },
+    {
+      "id": "zombie_rule_share",
+      "term": "僵尸规则占比",
+      "term_en": "Zombie-rule share",
+      "canonical": "超过复审期未复审或 owner 为空的规则 / 在用规则总数（目标恒为 0，是红线）",
+      "canonical_en": "rules past their review horizon or without an owner / rules in service (target is always zero — a red line)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "僵尸规则占比[^。；]{0,24}(全部规则|历史规则|所有规则)",
+          "reason": "分母被偷换为全部规则或历史规则；僵尸规则只在'在用规则'内有意义，扩大分母会稀释红线"
+        },
+        {
+          "pattern": "zombie-rule share[^.]{0,40}(all rules|historical rules)",
+          "reason": "英文轨分母错置，与中文轨'在用规则'口径不一致"
+        }
+      ],
+      "canonical_key": "超过复审期未复审或 owner 为空的规则 / 在用规则总数",
+      "canonical_key_en": "rules past their review horizon or without an owner / rules in service"
+    },
+    {
+      "id": "ranking_miss_count",
+      "term": "排序层漏召回数",
+      "term_en": "Ranking miss count",
+      "canonical": "黄金集上正确规则未落入 top_k 的用例数 / 黄金集用例数（目标恒为 0，是红线）",
+      "canonical_en": "golden-set cases whose winning rule fell outside top_k / all golden-set cases (target is always zero — a red line)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "排序层漏召回数[^。；]{0,24}(全部请求|所有决策|总命中)",
+          "reason": "分母被偷换为生产请求/决策；漏召回只在黄金集上可测，口径错置会让红线不可复现"
+        }
+      ],
+      "canonical_key": "黄金集上正确规则未落入 `top_k` 的用例数 / 黄金集用例数",
+      "canonical_key_en": "golden-set cases whose winning rule fell outside `top_k` / all golden-set cases"
+    },
+    {
+      "id": "collision_reuse_count",
+      "term": "缓存碰撞复用数",
+      "term_en": "Collision-reuse count",
+      "canonical": "极标记碰撞后复用旧结论的次数 / 总命中次数（目标恒为 0，是红线；见 4.8）",
+      "canonical_en": "verdicts reused across a tag collision / total hits (target is always zero — a red line; see 4.8)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "缓存碰撞复用数[^。；]{0,24}(全部决策|所有请求|总决策)",
+          "reason": "分母被偷换为全部决策；碰撞复用以命中次数为分母，口径错置会掩盖缓存污染"
+        }
+      ],
+      "canonical_key": "极标记碰撞后复用旧结论的次数 / 总命中次数",
+      "canonical_key_en": "verdicts reused across a tag collision / total hits"
+    },
+    {
+      "id": "verdict_drift_events",
+      "term": "判决漂移事件",
+      "term_en": "Verdict-drift events",
+      "canonical": "同一输入在不同负载下得到不同结论的次数 / 总决策数（目标恒为 0，是红线；见 4.9）",
+      "canonical_en": "same input receiving different verdicts under different load / total decisions (target is always zero — a red line; see 4.9)",
+      "definition_ref": "12.1",
+      "forbidden": [
+        {
+          "pattern": "判决漂移事件[^。；]{0,24}(黄金集|测试用例|全部经验)",
+          "reason": "分母被偷换为黄金集或测试用例；判决漂移以总决策数为分母，口径错置会让负载相关性消失"
+        }
+      ],
+      "canonical_key": "同一输入在不同负载下得到不同结论的次数 / 总决策数",
+      "canonical_key_en": "same input receiving different verdicts under different load / total decisions"
+    }
+  ]
+}

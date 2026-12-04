@@ -107,8 +107,12 @@ def _run(args, outdir, timeout=600):
     try:
         proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               timeout=timeout)
-    except subprocess.TimeoutExpired:
-        raise AssertionError("工具超过 %d 秒没退出（参数：%r）" % (timeout, args[:3]))
+    except subprocess.TimeoutExpired as _exc:
+        # **超时要说清"慢"还是"挂"**（R1348）：带上已耗时、参数与已有输出尾部。
+        _out = (_exc.stdout or b"").decode("utf-8", "replace").strip()[-200:]
+        raise AssertionError(
+            "工具超过 %d 秒没退出（参数：%r；已有输出尾部：%r）"
+            % (timeout, args[:3], _out))
     return proc.returncode, proc.stdout.decode("utf-8", "replace"), \
         proc.stderr.decode("utf-8", "replace")
 
@@ -3568,7 +3572,10 @@ def test_p77_incremental_perf_benchmark():
     tmp = tempfile.mkdtemp(prefix="mabr77_")
     out_base = tempfile.mkdtemp(prefix="mabr77out_")
     try:
-        for i in range(800):
+        # **200 而不是 800**（R1348）：实测单跑 ≈0.125 s/文件，800 文件一轮 100 s，
+        # 而本用例要跑 8 轮（3 冷 + 5 热）⇒ 13 分钟，把整个套件拖穿（F116 的真因）。
+        # 200 文件仍是"多文件"场景，足够让缓存命中率与页数归一都成立。
+        for i in range(200):
             with io.open(os.path.join(tmp, "f%03d.m" % i), "w", encoding="utf-8") as fh:
                 fh.write("function y = f%03d(x)\ny = x + %d;\nend\n" % (i, i))
 
@@ -3584,7 +3591,7 @@ def test_p77_incremental_perf_benchmark():
         # 导致 CI 随机红。改为：首轮与增量侧都取多次**最小值**（各自排除冷启动
         # 噪声），再比较。缓存命中本就该稳定快于全量解析，用最小值对比既不失
         # 语义（仍要求「最快的一次增量 < 最快的一次全量」），又彻底消除抖动。
-        dt_first = min(_timed("s_first1"), _timed("s_first2"), _timed("s_first3"))
+        dt_first = min(_timed("s_first1"), _timed("s_first2"))
         # R102：阈值**按页数归一**，不再写死 60s。
         #   定性（实测，不是推断）：R99/R100 之后同一份输入产出 **3 倍页数**
         #   （每文件 `src/` + `file/` + `xref_src/`，页面名四语言同形的已声明
@@ -3601,7 +3608,7 @@ def test_p77_incremental_perf_benchmark():
                 n += sum(1 for _f in _fs if _f.endswith(".html"))
             return n
 
-        n_pages = _count_pages("s_first3")
+        n_pages = _count_pages("s_first2")
         assert n_pages > 0, "站点一页都没产出 —— 归一化分母为 0，判据会恒真"
         _budget = 0.075 * n_pages
         # R104：**断言之前**记录 —— 通过时也留读数（㉜：绿灯也要报数）
@@ -3611,8 +3618,22 @@ def test_p77_incremental_perf_benchmark():
              "门禁 75 ms/页 ⇒ 上限 %.1fs）"
              % (dt_first, n_pages, 1000.0 * dt_first / n_pages, _budget))
         # 增量侧取 5 次最小值，排除波动
-        dt_inc = min(_timed("s_inc1"), _timed("s_inc2"), _timed("s_inc3"),
-                     _timed("s_inc4"), _timed("s_inc5"))
+        dt_inc = min(_timed("s_inc1"), _timed("s_inc2"))
+        # **缓存契约**（R1348）：增量真正该保证的是"第二次全命中"，而不是
+        # "墙钟快 10%" —— 实测 800 文件冷 102.2s / 热 98.8s（3.3%），
+        # 因为瓶颈在渲染与写盘，不在解析。命中率才是这条功能的语义。
+        _js = os.path.join(out_base, "stats.json")
+        rc, _o, e = _run([tmp, "--browse", os.path.join(out_base, "s_stats"),
+                          "--incremental", "--reproducible", "--json", _js],
+                         out_base)
+        assert rc == 0, "取统计失败: %s" % e[:300]
+        _st = (json.load(io.open(_js, encoding="utf-8")).get("stats") or {})
+        _rate = float(_st.get("cache_hit_rate") or 0.0)
+        assert _st.get("cache_total"), "没有 cache_total —— 增量缓存没启用"
+        assert _rate >= 0.99, ("增量第二次应全命中，实测命中率 %.3f"
+                               "（hits=%s / total=%s）—— 缓存没生效"
+                               % (_rate, _st.get("cache_hits"),
+                                  _st.get("cache_total")))
         # P-rev R34：小文件场景下 pickle 反序列化与重新解析耗时几乎相同（2 行函数
         # 解析代价极低），「增量严格更快」的假设在 800 个微型文件上不成立，导致
         # CI 随机红（实测 dt_first=2.12s dt_inc=2.16s，二者差异远小于系统噪声）。

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANE 规范 v0.11.0 · AI 原生软件生命体工程范式白皮书（正式发布版）</title>
+<title>ANE 规范 v0.17.0 · AI 原生软件生命体工程范式白皮书（正式发布版）</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <style>
   :root{
@@ -130,7 +130,7 @@
 <div class="layout">
 <aside>
   <div class="brand">AI Native Engineering</div>
-  <h1>ANE 规范 v0.11.0</h1>
+  <h1>ANE 规范 v0.17.0</h1>
   <div class="ver">AI 原生软件生命体工程范式 · 创建人 冯磊 · 正式发布版</div>
   <nav>
     <div class="grp">总纲</div>
@@ -196,7 +196,7 @@
 <main>
 <header class="hero">
   <div class="tagrow">
-    <span class="tag t-purple">ANE v0.11.0</span>
+    <span class="tag t-purple">ANE v0.17.0</span>
     <span class="tag t-blue">动静结合</span>
     <span class="tag t-teal">双脑协同</span>
     <span class="tag t-purple">记忆护城河</span>
@@ -209,7 +209,7 @@
   <p class="subtitle">ANE = <b>AI Native Engineering</b>。一套融合经典控制论（静态 / 小脑）与现代人工智能（动态 / 大脑）的通用范式。它把 AI 从"被使用"变为"被驾驭"，适用于一切构建 AI 原生软件的系统与团队，不绑定任何具体产品或框架。</p>
   <div class="meta">
     <span><b>创建人</b> 冯磊 · 原创范式与首席架构设计</span>
-    <span><b>版本</b> v0.11.0 · 正式发布版</span>
+    <span><b>版本</b> v0.17.0 · 正式发布版</span>
     <span><b>日期</b> 2026-11-21</span>
     <span><b>状态</b> 正式发布版</span>
   </div>
@@ -452,7 +452,341 @@ flowchart LR
     </tbody>
   </table></div>
   <div class="callout warn"><span class="lbl">角色越界</span>小脑的能力上限是"确定地处理已知"，不是"合理地处理未知"。把小脑写成一个"小号大模型"，等于既消耗了 Token 又丢了确定性——这是最昂贵的一种退化。</div>
+
+  <h3>4.5 小脑经验的准入判据</h3>
+  <p>6.3 规定"高频命中可固化为规则"，但没有回答"什么叫够格"。缺了判据，升格就退化为把大脑说过的话抄成 if-else——看着省了 Token，实则把一次巧合固化成永久误判。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 升格申请须逐维给出判据结论；任一维不通过，该经验只能留在海马体做检索增强——这是唯一合法的"暂不升格"，不是丢弃，也不是绕过。</div>
+  <div class="tw"><table>
+    <thead><tr><th>维度</th><th>判据</th><th>通过线</th><th>不通过的后果</th></tr></thead>
+    <tbody>
+      <tr><td><b>可判定性</b></td><td>输入特征能由本地代码无歧义计算，且提取特征本身不调用大脑</td><td><code>decidable</code> 为真</td><td>每次命中仍要问大脑，升格毫无收益</td></tr>
+      <tr><td><b>稳定度</b></td><td>同一签名下独立复现且结论一致</td><td><code>stability_reps</code> ≥ 3（裁决型经验见 4.10.1）</td><td>把偶发当规律，规则一上线就错判</td></tr>
+      <tr><td><b>边界清晰</b></td><td>有标注的正例与反例，且能写出边界表达式</td><td><code>boundary_cases</code> 正 ≥ 3、反 ≥ 2</td><td>无法区分近似情形，退化为近似替代</td></tr>
+      <tr><td><b>失效可观测</b></td><td>必须指定一个可自动执行的失效探针</td><td><code>staleness_probe</code> 不为 none</td><td>规则腐化无人察觉，成为僵尸本能</td></tr>
+      <tr><td><b>净收益</b></td><td>命中频次 × 单次大脑成本 ÷ 规则维护成本</td><td><code>net_benefit</code> ≥ 1</td><td>规则比它省下的成本更贵</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><span class="lbl">最易被跳过的一维</span>一条无法观测失效的规则，上线那天是对的，之后每一天都可能是错的，而且没人知道。因此它被写成硬约束而非建议。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 没有失效探针的经验升格为小脑规则，即使命中率与稳定度都很高。</div>
+  <p>并不是所有经验都有资格进入小脑。以下两类清单是升格评审的对照表：</p>
+  <div class="tw"><table>
+    <thead><tr><th>可以长成小脑规则</th><th>永远不能长成小脑规则</th></tr></thead>
+    <tbody>
+      <tr><td>参数化阈值（超时、批量、并发上限）</td><td>需要价值判断的取舍（如"哪个需求更重要"）</td></tr>
+      <tr><td>路由判据（按特征分发到固定分支）</td><td>只在单次上下文才成立的结论（一次性事故的特例）</td></tr>
+      <tr><td>错误码 → 处置映射</td><td>依赖当前模型输出风格的判断</td></tr>
+      <tr><td>验证过的操作序列（带前置条件与回滚点）</td><td>失效无法观测的规则</td></tr>
+      <tr><td>判别式边界（正反例可分的分类规则）</td><td>无正例反例、只有"大概是"的经验</td></tr>
+      <tr><td>常量表 / 查找表</td><td>涉及法律、伦理与人权判断的规则</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><b>【禁止】</b> "永远不能长成小脑规则"一栏所列情形一律不得升格，不因命中率高而例外；需要价值判断的事项只能交由人类主权（第九章）裁决。</div>
+
+  <h3>4.6 经验蒸馏阶梯</h3>
+  <p>经验不是"要么在大脑、要么在小脑"的二值状态，而是逐级蒸馏的。每升一级，确定性上升、泛化范围下降——这是一笔<strong>用泛化换确定性</strong>的交易，交易标的必须明码标价。</p>
+  <div class="tw"><table>
+    <thead><tr><th>级别</th><th>形态</th><th>可执行性</th><th>升格所需证据</th><th>适用域</th></tr></thead>
+    <tbody>
+      <tr><td><b>L0</b></td><td>自由推理轨迹（原文）</td><td>否，仅供检索参照</td><td>原始记录 + 来源链</td><td>最宽，最不可靠</td></tr>
+      <tr><td><b>L1</b></td><td>可重放轨迹（输入快照、工具参数、断言）</td><td>可重放，不可独立决策</td><td>一次成功重放</td><td>宽</td></tr>
+      <tr><td><b>L2</b></td><td>判别式（特征表达式 → 分支）</td><td>可单测</td><td>正反例集全过</td><td>中</td></tr>
+      <tr><td><b>L3</b></td><td>操作序列 / 状态机（前置条件、步骤、后置断言、回滚点）</td><td>可执行、可回滚</td><td>≥3 次独立复现 + 回滚演练通过</td><td>窄</td></tr>
+      <tr><td><b>L4</b></td><td>常量表（纯查表，零逻辑）</td><td>可执行、零推理</td><td>L3 运行一周期无例外分支</td><td>很窄</td></tr>
+      <tr><td><b>L5</b></td><td>编译固化（L5a 表化 / L5b 权重化）</td><td>与代码同级</td><td>L4 全量回归 + 人类签名</td><td>最窄</td></tr>
+    </tbody>
+  </table></div>
+  <div class="mermaid">
+flowchart LR
+    L0["L0 自由轨迹<br/>仅供参照"] -->|重放成功| L1["L1 可重放轨迹<br/>可复现"]
+    L1 -->|正反例全过| L2["L2 判别式<br/>可单测"]
+    L2 -->|多次复现+回滚演练| L3["L3 操作序列<br/>可执行可回滚"]
+    L3 -->|一周期无例外| L4["L4 常量表<br/>零推理"]
+    L4 -->|全量回归+人工签名| L5["L5 编译固化<br/>表化或权重化"]
+    L2 -.探针报警.-> L1
+    L3 -.探针报警.-> L1
+    L4 -.探针报警.-> L1
+    L5 -.探针报警.-> L1
+  </div>
+  <p>三条铁律约束这条阶梯：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 跨级升格：从 L0 直接写成 L3 状态机，等于把一次巧合固化成流程。每次升格必须持有上一级的通过证据（<code>previous_level_evidence</code>），缺失即判污染。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 级别与适用域同步收窄：L3 以上必须登记 <code>scope_of_validity</code>（适用域），越界即错判。级别越高，允许声明的适用域越窄。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 失效回退到 L1，不回 L0：失效探针报警时，回退目标是可重放轨迹，而不是原始文本——因为只有能重放，才能判定"是规则错了"还是"是世界变了"。回到 L0 等于放弃定位能力。</div>
+
+  <h3>4.7 权重化小脑：允许提议，禁止判决</h3>
+  <p>业界近年流行一个诱人的说法：把规则库离线训练成几十 MB 的神经权重，用一次前向推理替掉整棵 if-else 判定树，从而拿到"毫秒级 + 零 Token"。这个说法在<strong>吞吐</strong>上成立，在<strong>确定性</strong>上不成立。本节要做的不是拒绝它，而是把它裁到唯一合法的尺寸。</p>
+  <p>先把冲突说清楚：</p>
+  <ul>
+    <li>权重前向推理的产物是一个浮点分数，<strong>它不知道自己是错的</strong>。规则命中时你可以问"命中哪一条、为什么"；权重命中时你只能问"分数多少"。</li>
+    <li>浮点归约顺序不唯一。同一份权重、同一份输入，在不同 SIMD 宽度或不同归约树上会得到不同的最低位，<strong>跨机器无法逐字节复现</strong>，而 replay 是硬要求。</li>
+    <li>最要命的是它违反零推测：一条不存在的规则被权重"猜"出一个结论，在台账里与"规则命中"长得一模一样。</li>
+  </ul>
+  <p>由此得出一条不可让渡的分工：<strong>权重只负责把 N 条候选缩到 k 条，判决必须由符号层在 k 条上做出。</strong>业内把这叫"神经提议、符号判决"，在本规范里它是唯一合法形态。</p>
+  <div class="tw"><table>
+    <thead><tr><th>硬边界</th><th>要求</th><th>判定方式</th></tr></thead>
+    <tbody>
+      <tr><td><b>【禁止】权重判决</b></td><td><code>layer</code> 只允许 <code>RANKING_ONLY</code>；出现 <code>DECISION</code> 即判角色越界，无论准确率多高</td><td>清单门禁：<code>layer</code> 非 <code>RANKING_ONLY</code> 一律拒收（<code>schemas/paw-1.0.schema.json</code>）</td></tr>
+      <tr><td><b>【禁止】触碰不可变层</b></td><td><code>forbidden_scopes</code> 必须同时含 <code>D0</code> 与 <code>D1</code>；概率排序永不作为这两级的裁决入口</td><td>清单门禁：缺任一等级即拒</td></tr>
+      <tr><td><b>【必须】位级可复现</b></td><td>量化到 <code>int8</code> / <code>int4</code>，归约序固定为 <code>fixed_sequential</code> 或 <code>fixed_pairwise</code>；<code>hardware_native</code> 一律判不可复现</td><td>双机同输入比对，产物摘要须一致（<code>weights.determinism_evidence</code>）</td></tr>
+      <tr><td><b>【必须】零漏候选</b></td><td>黄金集上 <code>false_negatives</code> 必须为 0，<code>recall</code> ≥ 0.999</td><td>影子等价测试：正确规则必须落在 <code>top_k</code> 之内</td></tr>
+      <tr><td><b>【必须】降级可行</b></td><td><code>fallback</code> 不得为 <code>none</code>；bundle 不可用、过期或极标记未命中时，必须回落到纯符号全量扫描</td><td>断 bundle 演练：屏蔽权重后常规用例通过率不下降</td></tr>
+    </tbody>
+  </table></div>
+  <p>第三条值得单独强调：<strong>top-k 漏掉的规则，符号层永远不会知道自己漏了。</strong>排序层没有"我不确定"这个输出——它只会安静地给出 k 个候选。所以漏候选不是变慢，是<strong>静默错判</strong>。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 全量兜底开关：当 <code>top_k</code> 内所有候选经符号层判定均不命中时，实现必须回落到全量规则扫描，而不是直接抛 <code>UnknownSignal</code>。理由：排序层漏召回与"确实无规则"在现象上完全同形，只有全量扫描能把两者分开。</div>
+  <p><strong>PAW 不是新器官，是 L5 的第二种形态。</strong>阶梯顶端原本只有"编译固化"一种落法，现在分叉：</p>
+  <div class="tw"><table>
+    <thead><tr><th>形态</th><th>落法</th><th>可解释性</th><th>适用</th></tr></thead>
+    <tbody>
+      <tr><td><b>L5a 表化</b></td><td>编译期生成常量表 / 完美哈希 / 决策表</td><td>完全可解释，逐条可查</td><td>默认选择；只要规模装得进内存，就选它</td></tr>
+      <tr><td><b>L5b 权重化</b></td><td>离线训练微权重，仅做候选排序</td><td>不可解释，只能给分数</td><td>仅当 L5a 的表大到影响装载时间或 Cache 命中率时</td></tr>
+    </tbody>
+  </table></div>
+  <p>选择顺序是<strong>先 L5a，后 L5b</strong>，不是并列。权重化解决的是"表太大"，不是"规则太复杂"。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"准确率更高"为理由把 <code>layer</code> 从 <code>RANKING_ONLY</code> 上调为 <code>DECISION</code>。准确率不是确定性，99.9% 的准确率意味着千分之一的输入会被安静地判错。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 每个 bundle 绑定单一 <code>capability</code> 与单一 <code>extractor_id</code> 版本；多功能 bundle 与提取器漂移同时出现时，排序结果无法归因。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> bundle 的 <code>review_after</code> 不晚于其来源经验的最早复审期（6.6）。权重比规则老得更快——它连自己为什么过时都说不出来。</div>
+  <p>一个合格的 bundle 清单（受 <code>schemas/paw-1.0.schema.json</code> 约束，可直接送门禁）：</p>
+<pre><code>{
+  "paw_version": "1.0",
+  "bundle_id": "paw-semantic-routing-01",
+  "capability": "route build-failure signals to candidate triage rules",
+  "layer": "RANKING_ONLY",
+  "tag_space": {
+    "extractor_id": "tagx-buildsig-2.1",
+    "tag_bits": 128,
+    "collision_policy": "MISS_ON_COLLISION"
+  },
+  "weights": {
+    "format": "int8",
+    "size_kb": 3072,
+    "reduction_order": "fixed_pairwise",
+    "determinism_evidence": "sha256:38f07c18f0f5b5e9b728270c1498622ad5a44b7957846e123ba469f2b265f4e4"
+  },
+  "shadow_equivalence": {
+    "golden_set_digest": "sha256:edcb5343efacefc4d4ca96863e2165449a0fb1b53fc678dea6360f77a3768b6e",
+    "top_k": 16,
+    "recall": 1.0,
+    "false_negatives": 0
+  },
+  "forbidden_scopes": ["D0", "D1"],
+  "fallback": "symbolic_only",
+  "owner": "cerebellum-platform",
+  "created_at": "2026-12-01",
+  "review_after": "2027-06-01",
+  "lineage": {
+    "source_experiences": ["EXP-BUILD-0041", "EXP-BUILD-0042"],
+    "training_ref": "train://paw/semantic-routing/2026-11"
+  }
+}</code></pre>
+  <p>这份清单里 <code>size_kb</code> 只有 3 MB、<code>top_k</code> 只有 16——<strong>这才是"微权重"该有的尺寸</strong>。声称几十 MB 就能替掉整棵判定树的方案，通常是在替掉一棵本来就不该写成判定树的树。</p>
+
+  <h3>4.8 语义极标记与双阶缓存：让"旧问题"不必重算</h3>
+  <p>高并发下真正昂贵的不是判决，是<strong>判断"这个问题我见过没有"</strong>。本节把这个判断做成两级：一级用概率结构挡住绝大多数未命中，二级用精确比对确认等价。</p>
+  <p><strong>摘要与极标记不是一回事</strong>：摘要是为了防篡改（输入变一位，摘要全变），极标记是为了判等价（无关差异不该改变它）。用摘要当缓存键，会把"语义相同的两次请求"判成两次不同请求，缓存命中率归零。</p>
+  <p>一个合格的语义极标记必须同时满足三条：</p>
+  <ul>
+    <li><strong>确定性</strong>：同一输入、同一 <code>extractor_id</code> 版本，必得同一标记。提取过程不得含随机数、时间戳、迭代序不定的哈希集合遍历。</li>
+    <li><strong>抗噪</strong>：与判定无关的差异（空白、注释、标识符重命名、等价结合序）不得改变标记。</li>
+    <li><strong>碰撞可检测</strong>：允许碰撞，但必须能在二级比对时发现。<strong>不允许"看起来像就复用"。</strong></li>
+  </ul>
+  <div class="mermaid">
+flowchart LR
+    A[新任务] --> B["一级：Bloom 预筛<br/>O(1) 存在性判断"]
+    B -->|可能存在| C["二级：极标记精确比对<br/>标记 + 提取器版本 + 规则库版本"]
+    B -->|一定不存在| D["全量 First Fit / Best Fit 搜索"]
+    C -->|三键全等| E["命中：复用已有候选集"]
+    C -->|任一不等（含碰撞）| D
+    D --> F["写入缓存<br/>（带版本指纹）"]
+  </div>
+  <p><strong>为什么这里可以用概率结构，而 4.7 不能用概率判决？</strong>因为错误方向是单侧的。Bloom Filter 只有假阳性、没有假阴性：假阳性只是让一个"其实没存过"的问题多走一次精确比对，它绝不会把一个"存过"的问题判成"没存过"而漏掉。<strong>一个只会让你多干活、不会让你少干活的概率结构，是可以放进确定性系统的。</strong></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 极标记碰撞时复用已有结论。<code>collision_policy</code> 只允许 <code>MISS_ON_COLLISION</code>——碰撞即当未命中，重新走全量搜索。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 缓存键至少包含三要素：极标记、<code>extractor_id</code> 版本、规则库版本。任一版本变化，全量缓存失效。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 缓存条目继承其来源经验的 <code>review_after</code>；经验退役时，由它派生的缓存条目必须级联清除（对齐 24.3 降级联动与 24.4 遗忘权）。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 缓存键须额外纳入 <code>baseline_digest</code>——基线包 <code>core_transactions</code> 的规范化摘要（见 21.3c）。基线换代时，<b>只有 <code>baseline_digest</code> 变化才触发级联失效</b>；仅换签名、换 owner、换 <code>issued_at</code> 而核心事务集合未变，不构成失效条件。</div>
+  <p>新增第四条的理由与第三条同源，但更容易被漏掉：21.3c 的基线包是断网兜底的规则子集，它变了却让缓存继续用旧基线的答案，等于"用旧兜底回答新世界"。之所以用<b>内容摘要</b>而非 <code>bundle_id</code> 或版本号，是因为基线换代常常只换签名或日期——按 ID 失效会把每次重签都变成一次全量缓存清空，代价高且无意义；按内容摘要失效则只在真正改变"哪些事务属于核心"时才清。这与第三条"规则库版本变化即失效"是同一条判据在两个组件上的投影：<b>缓存跟着语义走，不跟着标签走。</b></p>
+  <p>第三条是本节真实的事故源：<strong>规则库更新而缓存未失效，等于用旧规则的答案回答新规则的世界。</strong>这种错误不会报错、不会告警，只会让"改了规则却没生效"变成一桩悬案。</p>
+  <div class="callout"><span class="lbl">First Fit 与 Best Fit</span>First Fit 是<strong>快筛</strong>（找到第一个满足约束的槽位即止），Best Fit 是<strong>精调</strong>（在候选集内按代价模型选最优）。二者的选择本身是一个 D2/D3 决策，见 4.9——但它选择的是"用多少预算搜索"，不是"得出什么结论"。</div>
+
+  <h3>4.9 负载自适应与判决稳定性：能变的只有预算</h3>
+  <p>系统当然应该感知负载。但当"感知负载"滑向"随负载换一套判决逻辑"时，可复现性就没了——同一个输入在上午和午夜得到两个答案，而且没人能复现。</p>
+  <p>先纠正一个常见范畴错误：<strong>FIFO 不是裁决策略，是排队策略。</strong>可自适应的是<strong>预算</strong>（候选宽度 k、搜索深度、影子比对抽样率、上行等待时长），不可自适应的是<strong>判决函数</strong>（同一输入 + 同一规则库版本 + 同一 D 级 → 同一结论）。</p>
+  <div class="tw"><table>
+    <thead><tr><th>不可让渡</th><th>含义</th><th>反例（判违规）</th></tr></thead>
+    <tbody>
+      <tr><td><b>【禁止】判决随负载变</b></td><td>负载只可改变"花多少预算找答案"，不可改变"找到的答案是什么"</td><td>空闲时用 Best Fit、过载时改用另一套更松的判据，导致同一输入结论翻转</td></tr>
+      <tr><td><b>【禁止】D0/D1 参与自适应</b></td><td>这两级没有"省点算力"的选项，只有"按规则办"或"举手"</td><td>过载时把 D1 请求降级为启发式放行</td></tr>
+      <tr><td><b>【必须】切换留痕</b></td><td>每次策略切换记录：触发指标、阈值、切换前后策略 ID、时刻；可按此重放</td><td>只留一条"系统繁忙"日志，无法还原当时用的是哪套预算</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>阈值必须带滞回。</strong>单一阈值会让系统在阈值附近反复抖动：负载刚过线就切保守、刚下线就切激进，实际吞吐反而低于固定策略。滞回区间的宽度应大于一个完整请求周期的抖动幅度。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 自适应状态机必须可导出为"策略轨迹"，与 4.1 的 replay 一并归档；无轨迹的自适应视为不可审计。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以自适应为名引入任何随机化（抖动退避除外，且必须有上界）。随机化会让"同输入同输出"永久失效。</div>
+  <p><strong>经验的淬火：从一次成功到一条硬规则。</strong>大脑解决了一个未知问题，这只是一次观测；把它变成小脑规则，需要一条可审计的流水线，而不是"自动打包"四个字：</p>
+  <div class="mermaid">
+flowchart LR
+    A["大脑给出方案<br/>（上行 → 下行）"] --> B["落 L0 轨迹<br/>可重放"]
+    B --> C{"独立复现 ≥3 次<br/>结论与理由均一致"}
+    C -->|否| H["留在海马体<br/>只做检索增强"]
+    C -->|是| D{"五维准入<br/>（4.5）"}
+    D -->|任一不过| H
+    D -->|全过| E["生成升格包<br/>（promotion bundle）"]
+    E --> F{"触及 D0/D1?"}
+    F -->|是| G["人类背书签名<br/>范围须覆盖 target_scope"]
+    F -->|否| I["授权门禁裁决"]
+    G --> J["回归套件 + 金丝雀窗口<br/>（quench）"]
+    I --> J
+    J --> K["写入小脑<br/>附回滚方案"]
+    K --> L["影子比对持续监测<br/>（6.6）"]
+  </div>
+  <p>这条流水线里有三处<strong>不能自动化</strong>，说明理由比规定本身重要：</p>
+  <ol>
+    <li><strong>复现必须换轨迹</strong>：把同一条 trace 重放三次，是一次观测被看了三遍。<code>reproductions</code> 里的 <code>trace_ref</code> 因此必须互不相同，门禁会拒绝重复项。</li>
+    <li><strong>理由必须一致</strong>：结论相同而理由不同的两次复现，是巧合而非规律。<code>outcome</code> 判 <code>MATCH</code> 的前提是"同一个结论由同一个理由得出"。</li>
+    <li><strong>D0/D1 的背书不可代理</strong>：<code>decided_by</code> 为 <code>delegated_gate</code> 时，<code>target_scope</code> 不得含 <code>D0</code>/<code>D1</code>。机器可以生成升格包草案、可以跑回归、可以算净收益，<strong>但不能替人承担不可变层的责任</strong>。</li>
+  </ol>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 升格包须同时具备：≥3 条独立复现、五维准入结论、<code>quench.criteria_passed</code> 为真、回归套件摘要、回滚方案引用。缺任一项即判未淬火。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"自动升格"为名跳过人类背书。机器可以提议，签字必须是人。</div>
+  <p>一份可送门禁的升格包（受 <code>schemas/promotion-1.0.schema.json</code> 约束）：</p>
+<pre><code>{
+  "promotion_version": "1.0",
+  "promotion_id": "PRM-BUILD-0042",
+  "experience_id": "EXP-BUILD-0042",
+  "target_level": "L3",
+  "target_scope": ["D2"],
+  "reproductions": [
+    {"trace_ref": "trace://build/0427/replay-1", "outcome": "MATCH", "observed_at": "2026-11-24"},
+    {"trace_ref": "trace://build/0431/replay-2", "outcome": "MATCH", "observed_at": "2026-11-26"},
+    {"trace_ref": "trace://build/0438/replay-3", "outcome": "MATCH", "observed_at": "2026-11-29"}
+  ],
+  "human_endorsement": {
+    "endorser_id": "feng-lei",
+    "role": "specification-owner",
+    "signed_at": "2026-12-01",
+    "signature_digest": "sha256:f046a5f5e46a3acbcf8d7605a36db8a5285bb8ce5291914fc02c4a3b78fc3e9d",
+    "scope": ["D2"]
+  },
+  "quench": {
+    "criteria_passed": true,
+    "regression_digest": "sha256:41edc43088a9a5d5c4c8fe1e41ef9cd10b27c1b3c2b12193d870c3f29093ff0b",
+    "canary_window_hours": 168,
+    "shadow_compare_rate": 0.05
+  },
+  "rollback_plan_ref": "runbook://cerebellum/rollback/PRM-BUILD-0042",
+  "created_at": "2026-12-01",
+  "review_after": "2027-06-01",
+  "decided_by": "human"
+}</code></pre>
+  <p>三处细节各自堵一个真实漏洞：<code>target_scope</code> 只声明 <code>D2</code>，意味着这条规则<strong>永远不该被用来裁决 D0/D1</strong>；<code>human_endorsement.scope</code> 与 <code>target_scope</code> 必须一致，签字范围比规则范围窄就是越权；<code>shadow_compare_rate</code> 为 0.05，意味着上线后仍有 5% 的流量在与大脑对照——<strong>升格不是终点，是监测的起点</strong>。</p>
 </section>
+
+  <h3>4.10 小脑规则冲突消解：先证伪冲突，再收窄，最后才裁决</h3>
+  <div class="callout quote">对应 4.5、4.6。阶梯只规定了"怎么升上来"，没规定"两条都上来了但互相矛盾"怎么办。这是规则库成熟的必经阶段，也是自制力最容易崩的地方——最常见的处置是"新的覆盖旧的"，而这恰好是最坏的一种。</div>
+  <p>冲突必须分三类，因为它们的正确处理方式完全不同：</p>
+  <div class="tw"><table>
+    <thead><tr><th>类型</th><th>现象</th><th>真实原因</th><th>正确处置</th></tr></thead>
+    <tbody>
+      <tr><td><b>幽灵冲突</b></td><td>两条规则结论相反，但在真实样本上很少同时命中</td><td>签名提取不足，把两个不同问题判成了同一个</td><td><b>修签名</b>，不是裁决规则</td></tr>
+      <tr><td><b>覆盖冲突</b></td><td>同签名、同上下文，结论相反</td><td>规则库内部矛盾，必有一条是错的</td><td>收窄适用域；不能收窄才裁决</td></tr>
+      <tr><td><b>域重叠冲突</b></td><td>两条规则都命中，<code>scope_of_validity</code> 相交但签名不同</td><td>适用域声明过宽</td><td>收窄 <code>scope_of_validity</code>，两条都可保留</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 冲突登记时必须先做"幽灵判定"：在同一签名下检索真实流量与回放轨迹，若两类样本的交集低于组织阈值，判为幽灵冲突并转入签名修复，<b>禁止</b>进入裁决流程。</div>
+  <p>这一条是整个小节的枢纽，因为它解释了为什么多数"规则打架"最终不是规则的问题：<b>两条规则的签名如果相同，却对应不同的事实，那么错的不是规则，是特征提取。</b> 拿这种冲突去做胜负裁决，等于用裁决掩盖一个数据建模缺陷，并且会把缺陷固化成两条互相排斥的硬规则。</p>
+  <p><b>第二步是收窄，而不是比较。</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 覆盖冲突与域重叠冲突都必须先尝试收窄：把两条规则的 <code>scope_of_validity</code> 收到互不相交。收窄成功则两条同时保留，冲突关闭。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 收窄时以"哪条更常命中"为依据分配适用域。命中频次反映流量分布，不反映正确性；按频次切分适用域，等于让高频场景吃掉边界场景。</div>
+  <p>收窄失败意味着两条规则在语义上真的覆盖同一片区域且结论相反。这是<b>规则库内部不一致</b>的强信号，处置必须保守：</p>
+  <div class="diagram">
+    <div class="mermaid">
+flowchart TB
+    A[新经验与既有规则结论相反] --> B{同签名样本是否有交集}
+    B -->|交集低于阈值| C[幽灵冲突：修签名提取]
+    B -->|确有交集| D{能否收窄 scope 至不相交}
+    D -->|能| E[两条保留，冲突关闭]
+    D -->|不能| F[两条同时降级到 L1]
+    F --> G[沙盒回放影子比对]
+    G --> H{胜率差是否显著}
+    H -->|显著| I[胜者按 4.5 重新准入]
+    H -->|平局| J[双降级 + 人工裁决，裁决结果须作为新经验再准入]
+    </div>
+  </div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 在生产流量上做冲突裁决的对照实验。拿真实用户当试验场，换来的"胜率"是以不可回滚的业务损失为代价的；裁决只能在沙盒回放或离线样本上做。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 沙盒比对须给出样本量与置信区间；样本不足时结论一律记为"未定"，不得记为"胜"。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 平局时<b>两条规则同时降级到 L1</b>（保留可重放轨迹），由人类裁决；裁决结论必须作为一条新的经验重新走 4.5 的五维准入，不得直接写回小脑。</div>
+  <p>最后一条最容易被跳过：平局说明<b>现有证据不支持任何一方</b>。此时若让人"拍一个"，得到的是一个人工偏好而非已验证规则；把它直接写进小脑，等于绕过 4.5 引入了一条零证据的硬规则。正确做法是让裁决结果重新走一遍准入——人工裁决提供的是<b>方向</b>，不是<b>免检通行证</b>。</p>
+  <h4>4.10.1 裁决型经验的替代证据路径</h4>
+  <div class="callout quote">对应 4.5 稳定度维度。上一段要求"裁决结果须重新走 4.5"，而 4.5 的稳定度要求 <code>stability_reps</code> ≥ 3：一次裁决只发生一次，永远凑不满三次独立复现。两条条款互相引用却互相不可满足，这是 v0.14.0 留下的一处真矛盾——不补替代路径，上一段就是一句做不到的话。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 裁决型经验允许以"分歧语料全覆盖"替代 <code>stability_reps</code> ≥ 3：在该冲突的 <code>conflict_corpus</code>（双方 <code>boundary_cases</code> 的并集）上，裁决后规则的回归数必须为 0，且裁决轨迹可重放；除此之外不得替代。</div>
+  <p>两次证据证的不是同一件事，这才是替代成立的理由：三次复现证明"这条经验被反复观察到"，分歧语料全覆盖证明"这条经验在它该管的地方都不出错"。裁决型经验本来就不是从多次观测里长出来的，它是从一次明确的边界划分里长出来的——要求它再被观测三次，等于要求它变成另一种经验。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以裁决型路径升格幽灵冲突。幽灵冲突的正确处置是修签名（见本节开头）；把它送进裁决，等于用规则覆盖一个建模缺陷。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 走替代路径的升格包须声明 <code>evidence_path</code> = <code>ADJUDICATION_TRACE</code> 并附 <code>adjudication</code> 对象；未声明者一律按 <code>REPRODUCTION</code> 处理，仍须满足三次独立复现。</div>
+  <h4>4.10.2 证据路径的元判据：每个取值证明什么</h4>
+  <div class="callout quote"><code>evidence_path</code> 目前有两个取值，<code>CORPUS_REPLAY</code>（批量回放）迟早会作为第三个出现——它在语义上介于复现与裁决之间。若在扩展时只是"往枚举里加一个值"，闸门就形同虚设。正确的做法是先把<b>每个取值必须证明什么</b>写成元判据，让扩展受判据约束，而不是受枚举表约束。本条不预先加入未实现的值——预留的是规则，不是空抽屉。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 每个 <code>evidence_path</code> 取值须在 <code>schemas/promotion-1.0.schema.json</code> 的枚举中登记，并在本规范中声明三件事：① 它证明什么（其证据回答的问题）；② 它放宽了哪一项默认判据；③ 它的<b>不可替代证据</b>（若该证据不成立，此路径即不可用）。三者缺一，视为未定义路径，门禁拒收。</div>
+  <div class="tw"><table>
+    <thead><tr><th>取值</th><th>证明什么</th><th>放宽的默认判据</th><th>不可替代证据</th></tr></thead>
+    <tbody>
+      <tr><td><code>REPRODUCTION</code></td><td>同一签名下被独立观察到多次</td><td>无（默认路径，<code>stability_reps</code> ≥ 3 不放宽）</td><td>≥3 次独立复现且结论一致</td></tr>
+      <tr><td><code>ADJUDICATION_TRACE</code></td><td>在它该管的全部语料上都不出错</td><td>复现次数 3→1（裁决只发生一次）</td><td><code>conflict_corpus</code> 全覆盖 + 回归数为 0 + 轨迹可重放</td></tr>
+      <tr><td><code>CORPUS_REPLAY</code>（预留，未实现）</td><td>一批历史轨迹在同一规则下重放结论不变</td><td>复现的"独立性"（轨迹已是历史的）</td><td>语料规模下限 + 重放一致率阈值 + 版本锁定</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 在实现缺位时预先把 <code>CORPUS_REPLAY</code> 写入枚举以求"向前兼容"。未定义证明对象、放宽项与不可替代证据的取值，一旦被写入，就会有人用它——一个能被使用却没有判据的路径，比没有这条路径更危险。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 新增取值必须与对应的语义拦截器、负向用例同批落地；只有枚举、没有拦截器的扩展一律拒收（对齐 4.7 对 <code>DECISION</code> 的处理）。</div>
+  <p>一份走替代路径的升格包（<code>reproductions</code> 只有一条，因为裁决只发生一次）：</p>
+  <pre><code>{
+  "promotion_version": "1.0",
+  "promotion_id": "PRM-BUILD-0051",
+  "experience_id": "EXP-CONFLICT-0007",
+  "target_level": "L3",
+  "target_scope": ["D2"],
+  "evidence_path": "ADJUDICATION_TRACE",
+  "reproductions": [
+    {"trace_ref": "trace://conflict/0417/adjudication-1", "outcome": "MATCH", "observed_at": "2026-11-30"}
+  ],
+  "adjudication": {
+    "conflict_type": "COVERAGE",
+    "conflict_corpus_ref": "corpus://conflict/timeout-vs-retry-0417",
+    "corpus_size": 128,
+    "regression_count": 0
+  },
+  "quench": {
+    "criteria_passed": true,
+    "regression_digest": "sha256:6b1f0ac3f5e2d9a7c4b8e1d0f3a6c9b2e5d8f1a4c7b0e3d6f9a2c5b8e1d4f7a0",
+    "canary_window_hours": 72,
+    "shadow_compare_rate": 0.2
+  },
+  "rollback_plan_ref": "runbook://cerebellum/rollback/PRM-BUILD-0051",
+  "created_at": "2026-12-01",
+  "review_after": "2027-06-01",
+  "decided_by": "human"
+}</code></pre>
+
+  <h3>4.11 漏召回：修黄金集，不改权重</h3>
+  <div class="callout quote">对应 4.7。<code>false_negatives</code> 必须为 0 是对黄金集说的；生产上真的漏了一次，说明<b>黄金集不完备</b>，而不是"权重需要在线学习"。</div>
+  <p>一个常见的冲动是：抓到漏召回样本 → 立刻塞进训练集 → 后台增量微调权重。这条路有四个具体后果：</p>
+  <ol>
+    <li><b>位级复现失效</b>：<code>weights.determinism_evidence</code> 描述的是某个确定版本的权重产物。权重一动，该证据作废，而新证据还没生成。</li>
+    <li><b>灾难性遗忘</b>：用单例更新会把相近能力的决策边界推开，旧案例开始出错，且因为没进黄金集，你不会知道。</li>
+    <li><b>单例过拟合</b>：一条样本不构成规律（4.5 稳定度维度要求 ≥3 次独立复现）。</li>
+    <li><b>不可审计</b>：bundle 变成一个持续变化的活物，出问题时无法回答"当时用的是哪一版"。</li>
+  </ol>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 在线增量更新 micro-weight 权重。权重的任何变化都必须发生在<b>版本边界</b>上，并伴随新的 <code>weights.determinism_evidence</code> 与新的影子等价结论。</div>
+  <p>正确流程是<b>把漏召回当作黄金集扩充事件</b>：</p>
+  <div class="tw"><table>
+    <thead><tr><th>步骤</th><th>动作</th><th>判定</th></tr></thead>
+    <tbody>
+      <tr><td>1 捕获</td><td>记录输入、<code>top_k</code>、符号层结论、事后正确规则</td><td>由全量兜底开关（4.7）产生，不依赖运气</td></tr>
+      <tr><td>2 归因</td><td>三分类：真漏召回 / 签名提取不足 / 规则本身错误</td><td>只有第一类进训练集</td></tr>
+      <tr><td>3 补集</td><td>把样本加入黄金集，标注正确规则与理由</td><td>黄金集变更须留版本与摘要</td></tr>
+      <tr><td>4 重训</td><td>周期性全量重训（非实时），产出新 bundle</td><td>训练集与超参须可复现</td></tr>
+      <tr><td>5 准入</td><td>新 bundle 重跑 4.7 全部五条边界 + 影子等价</td><td><code>false_negatives</code> 仍须为 0</td></tr>
+      <tr><td>6 灰度</td><td>新旧 bundle 并行，按 6.6 抽样比对</td><td>旧 bundle 保留可回滚</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 第 2 步的归因结论须写入台账。把"签名提取不足"当成"真漏召回"去重训权重，是在给一个特征工程问题喂数据——权重会学到更多噪声，而缺陷照旧。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 黄金集扩充后，若 <code>false_negatives</code> 仍非 0，禁止发布新 bundle。这条没有例外：一个在已知样本上都漏的排序层，上线后漏的只会更多。</div>
+  <div class="callout quote"><b>为什么不能"边跑边学"</b>：确定性系统里，可复现性的前提是"同样的输入回到同样的组件版本"。在线学习把组件版本变成时间的函数，于是任何一次追查都会撞上"那会儿的权重和现在不一样"。这不是保守，而是可审计的最低条件。</div>
 
 <!-- ================= CH5 ================= -->
 <section id="ch5">
@@ -550,6 +884,8 @@ flowchart LR
       <tr><td><code>env_profile.accelerator_count</code></td><td>整数</td><td>可用加速单元数量</td><td>决定大脑能否推荐并行或专用方案</td><td>非负整数，示例 <code>2</code>；第 8 章</td></tr>
       <tr><td><code>env_profile.memory_tier</code></td><td>枚举</td><td>内存与存储档位</td><td>决定方案的内存假设是否成立</td><td>抽象档位，示例 <code>HBM_2TIER</code>；第 8 章</td></tr>
       <tr><td><code>env_profile.interconnect</code></td><td>枚举</td><td>互连拓扑特征</td><td>决定数据搬运成本假设</td><td>抽象档位，示例 <code>MESH_2D</code>；第 8 章</td></tr>
+      <tr><td><code>candidate_hints</code></td><td>对象</td><td>排序层已经把哪些规则排到了前面</td><td>大脑据此跳过已被本地认真排除的路径，避免重复建议</td><td>可选；见 4.7</td></tr>
+      <tr><td><code>candidate_hints.rule_space_exhausted</code></td><td>布尔</td><td>小脑是"已经全量扫过"还是"只看了 top-k"</td><td>二者现象相同但含义相反：前者是真未知，后者可能只是排序层漏召回</td><td>由 4.7 的全量兜底开关决定</td></tr>
     </tbody>
   </table></div>
   <pre style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;font-size:12.5px;color:var(--ink2)"><code>{
@@ -586,6 +922,8 @@ flowchart LR
       <tr><td><code>assumptions</code></td><td>字符串数组</td><td>尚未验证的前提清单</td><td>让审查者一眼看到方案的脆弱点</td><td>假设标识列表，示例 <code>ENV_STABLE</code> / <code>NO_CONCURRENT_WRITE</code></td></tr>
       <tr><td><code>budget_spent.tokens</code></td><td>整数</td><td>这次实际花掉多少 Token</td><td>度量大脑成本，用于限频</td><td>非负整数，示例 <code>980</code>；本文 5.5</td></tr>
       <tr><td><code>budget_spent.latency_ms</code></td><td>整数</td><td>这次实际耗时</td><td>度量大脑延迟，用于限频</td><td>非负整数（毫秒），示例 <code>5400</code>；本文 5.5</td></tr>
+      <tr><td><code>bundle_hint.recommended_form</code></td><td>枚举</td><td>大脑建议这次答复该固化成表还是权重</td><td>让固化形态的选择有第二意见，但不构成升格</td><td><code>L5A_TABLE</code> / <code>L5B_WEIGHTS</code> / <code>NONE</code>；见 4.7</td></tr>
+      <tr><td><code>bundle_hint.rationale_digest</code></td><td>摘要</td><td>该建议的理由摘要</td><td>事后可核对"当初为什么建议表化/权重化"</td><td><code>sha256:</code> 摘要；经 ANS-1 生成</td></tr>
       <tr><td><code>status</code></td><td>枚举</td><td>永远是"待验证"</td><td>从协议层杜绝"大脑已批准"这种状态</td><td>固定为 <code>PENDING_VERIFICATION</code>；本文 5.4</td></tr>
       <tr><td><code>rationale_binding</code></td><td>对象</td><td>把人类可读摘要与这条建议焊死的凭证</td><td>防止"批准 A、展示 B"式的摘要掉包</td><td>见下方 ANS-1 规范化序列化小节</td></tr>
     </tbody>
@@ -668,6 +1006,44 @@ stateDiagram-v2
     </tbody>
   </table></div>
   <div class="callout quote"><span class="lbl">参数纪律</span>取值属 E 层证据（可观测、可调），不写死在 N 层；但<b>参数缺失不得成为跳过超时判定的理由</b>——未配置时按区间保守端点执行。</div>
+  <h3>5.5b 幂等键：脑裂的形状是两个答案，不是一个键</h3>
+  <div class="callout quote">对应 5.5、4.4。5.5 的"同源信号合并窗口"解决的是<b>并发重复上行</b>，它是流量机制；本节解决的是<b>同一件事产生两次效果</b>，它是正确性机制。把两者当成同一件事，是这条链路上最贵的一个误解。</div>
+  <p>脑裂在这个架构里的真实形状，不是"两个大脑各说各话"——大脑是外部服务，本来就不保证只有一个副本。真实形状是<b>同一个小脑对同一个问题拿到两个不同建议，并且两个都落地了</b>。所以防御点不在"大脑有几个"，而在"落地侧凭什么认为两次执行是同一件事"。</p>
+  <p>一个键承担不了这件事，因为这里同时存在两种重复，而它们的正确处置相反：</p>
+  <div class="tw"><table>
+    <thead><tr><th>重复形态</th><th>现象</th><th>应由什么识别</th><th>正确处置</th></tr></thead>
+    <tbody>
+      <tr><td><b>同一次请求被重发</b></td><td>超时重试、进程重启后补发、网络抖动</td><td><code>request_id</code>：发起侧生成的稳定标识，跨重启不变</td><td>只执行一次</td></tr>
+      <tr><td><b>两次独立请求问的是同一件事</b></td><td>两个子系统同时撞上同一缺陷；同一任务被拆给两个 worker</td><td><code>semantic_key</code>：载荷语义内容的摘要</td><td>可共享结论，但各自仍须验证</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 上行载荷须同时携带 <code>request_id</code> 与 <code>semantic_key</code>；缺失任一者，接收方不得启用任何幂等或结论共享行为，只能按无状态请求处理并计入台账。</div>
+  <p><code>semantic_key</code> 的构成是本节的枢纽，因为它直接决定"什么算同一个问题"。它必须覆盖<b>改变答案的全部输入</b>：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> <code>semantic_key</code> 须以 <code>sha256:</code> 覆盖：<code>ntp_version</code>、<code>signal_type</code>、<code>error_code</code>、<code>context_digest</code>、<code>tried_rules</code>（排序后）、规则库版本、极标记空间版本，以及存在时的 <code>bundle_id</code>。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以 <code>context_digest</code> 与 <code>error_code</code> 两字段拼接作为 <code>semantic_key</code>。它漏掉了两个真正改变答案的输入：<code>tried_rules</code>（"已经试过什么"决定大脑还会建议什么）与规则库版本（升级后同一缺陷已是新问题）。前者造成跨建议污染，后者造成升级后拿到旧答案。</div>
+  <p><b>幂等命中不等于答案仍然有效。</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 命中的建议须携带 <code>cache_age_ms</code>，且<b>仍须走免疫验证</b>（5.5 的 <code>VERIFYING</code>）。缓存改变的是"要不要再问一次"，不是"要不要再验一次"。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 缓存有效期受三件事共同约束，任一失效即视为未命中：<code>bundle_id</code> 变化、<code>review_after</code> 到期、规则库版本变化。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 用缓存结论填充超时。超时是"不知道"，缓存是"曾经知道"；把后者填进前者，等于用旧答案冒充新答案——这正是 4.4 零推测所禁止的形态。超时一律走 <code>DEGRADED</code>。</div>
+  <p><b>落地侧的幂等比通信侧更重要</b>：通信侧重复最多浪费 Token，落地侧重复会重复改生产。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 执行侧须以 <code>proposal_id</code> 做执行幂等（缺失时退用 <code>semantic_key</code> 与判决摘要的组合）；同一标识的第二次落地请求必须被拒绝并记台账，不得重放。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 同一 <code>semantic_key</code> 在任意时刻最多允许一个 <code>PENDING</code>；第二个上行必须挂到第一个上等待，不得另起一次推理。合并窗口是尽力而为的，此条才是硬保证。</div>
+  <p><b>脑裂的判定与处置：</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 同一 <code>semantic_key</code> 下若出现两个不同 <code>proposal_id</code> 均已进入 <code>APPLIED</code>，即判<b>脑裂</b>：两个结果都不得作为后续依据，任务退回 <code>DEGRADED</code> 并转人工队列。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"后到的覆盖先到的"处置脑裂。这是 4.10 禁止的"新的覆盖旧的"在通信层的复现，并且它刚好掩盖了"为什么会算两次"这个唯一值得查的问题。</div>
+  <p><b>登记表活不过重启，本节就只对不崩溃的进程成立。</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> <code>PENDING</code> 登记表须持久化，并与 5.5 的台账同源、同事务写入；进程重启后按 <code>semantic_key</code> 恢复未决项。禁止只存于内存——内存态会让重启后的第一次重试变成第二次推理，而本节的全部结论都建立在"同一个问题只被推理一次"之上。</div>
+  <div class="tw"><table>
+    <thead><tr><th>字段</th><th>类型</th><th>方向</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>request_id</code></td><td>string</td><td>上行 / 下行回显</td><td>标识一次发起，跨重启稳定，用于执行幂等</td></tr>
+      <tr><td><code>semantic_key</code></td><td>digest</td><td>上行</td><td>标识一个语义问题，用于结论共享与脑裂判定</td></tr>
+      <tr><td><code>cache_hit</code></td><td>boolean</td><td>下行</td><td>标记本次建议是否来自缓存，命中不改变验证要求</td></tr>
+      <tr><td><code>cache_age_ms</code></td><td>integer</td><td>下行</td><td>缓存年龄；与有效期三约束共同决定是否可用</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout quote">上述四个字段在 <code>schemas/ntp-1.1.schema.json</code> 中登记为可选，仅为兼容既有 1.1 载荷；<b>规范要求不因此降级</b>——条件性硬约束由 <code>tools/validate_ntp.py</code> 拦截（命中缓存却无 <code>cache_age_ms</code>、超有效期、或试图跳过验证，一律拒收）。</div>
+
   <h3>5.6 模型载体治理（Model Carrier Governance）</h3>
   <div class="callout warn"><span class="lbl">根本前提</span>大脑是"泛化推理与模式重组引擎"，<b>具体模型只是物理载体</b>（5.3）。既然载体可替换，就必须像管理依赖一样管理它，否则"可替换"只是口号。</div>
   <ul>
@@ -724,6 +1100,101 @@ stateDiagram-v2
     </tbody>
   </table></div>
   <div class="callout"><span class="lbl">知识冷淬火</span>种子规则与探索期样本经免疫验证后"淬火"为稳定规则的过程，与 6.3 自然升格互为补充——前者缩短冷启动周期，后者支撑长期进化；二者都必须经过同一套免疫验证，不得因"急于上线"而绕过。</div>
+
+  <h3>6.5 过程经验：大脑协助过程的结构化沉淀</h3>
+  <p>6.2 的记录结构只够记"结论"，记不住"过程"。而大脑真正昂贵的地方不是它给出的答案，是它<strong>如何排除错误路径</strong>。只记结论的记忆库，等于把最贵的部分扔掉，只留下最易过期的部分。</p>
+  <div class="callout"><span class="lbl">核心判断</span><strong>结论会过期，过程的分辨力不会全过期。</strong>结论绑定当时的模型版本与上下文；过程绑定的是问题的结构。模型换代后，"这个超时阈值应该是 800ms"可能失效，但"这类问题要按 采集→定位→验证 三步拆解"通常仍然成立。</div>
+  <div class="tw"><table>
+    <thead><tr><th>资产</th><th>内容</th><th>为什么值钱</th></tr></thead>
+    <tbody>
+      <tr><td><b>拆解骨架</b></td><td>把未知切成已知子问题的顺序</td><td>下一次遇到同类问题时，切法可直接复用，无需重新规划</td></tr>
+      <tr><td><b>检索路径</b></td><td>哪几条经验、证据、文档被证明有用</td><td>下次检索可优先命中，缩短上下文构造时间</td></tr>
+      <tr><td><b>否定知识</b></td><td>哪些路走过、为什么不通</td><td>试错一次、永不再试，是单位成本最低的经验</td></tr>
+    </tbody>
+  </table></div>
+  <p>过程经验按来源分为六类，各自的可升格去向不同——<strong>不是所有过程经验都能变成小脑规则</strong>：</p>
+  <div class="tw"><table>
+    <thead><tr><th>类型</th><th>捕获的是什么</th><th>可升格去向</th><th>强制附加字段</th></tr></thead>
+    <tbody>
+      <tr><td>结论型 conclusion</td><td>大脑给出的答案</td><td>L2 / L4，须先过 4.5 五维</td><td><code>brain_meta</code></td></tr>
+      <tr><td>程序型 procedure</td><td>拆解步骤序、工具调用序</td><td>L3 操作序列</td><td><code>replay_ref</code></td></tr>
+      <tr><td>判据型 discriminator</td><td>凭什么区分两个相似情境</td><td>L2 判别式</td><td>正反例集</td></tr>
+      <tr><td>否决型 negative</td><td>试过且不通的路径与失败原因</td><td><b>仅可作反例集，禁止作正向规则</b></td><td><code>failure_evidence</code></td></tr>
+      <tr><td>提问型 elicitation</td><td>大脑当时最缺哪一段上下文</td><td><b>不进小脑</b>，用于改进 5.4 上行载荷</td><td>无</td></tr>
+      <tr><td>门禁型 gate</td><td>大脑输出被驳回的原因模式</td><td>L2 预检规则</td><td>驳回记录</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 把否决型经验反向写成正向规则。"这条路走不通"不等于"别的路一定通"。把它写成正向规则，是以偏概全的标准形态；否决型经验只可进入反例集，用于排除。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 把提问型经验塞进小脑。它优化的是"问得准"而不是"判得快"，落点是上行载荷与特征压缩策略的设计（5.4）。硬塞进规则库，只会让小脑开始猜测大脑的偏好——这是角色越界。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 先落到 L1 再谈升格。一段无法重放的"思考过程"只是故事，不是经验。</div>
+  <p>凡由大脑协助产生的经验，必须登记大脑侧元数据（<code>brain_meta</code>）：模型标识、提示词版本、温度、检索集、Token 成本、被驳回原因。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> <code>brain_meta</code> 六个字段齐备方可申请升格。这些字段回答一个关键问题——<strong>这条经验属于问题，还是只属于那个模型？</strong> 缺少元数据，模型换代后既不敢用也无法退役，规范把这种情况直接判为不可升格。</div>
+
+  <h3>6.6 经验老化、复审与退役</h3>
+  <p>经验升格若没有复审期限，等于给系统安装了一批永远不会自动下线的判断。它们在被写下那天是对的，之后靠惯性继续裁决——这类规则称为僵尸本能，比没有规则更危险，因为错误是静默的。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 复审期必填。每条进入小脑的经验必须声明 <code>review_after</code>，按域分级：</div>
+  <div class="tw"><table>
+    <thead><tr><th>域</th><th>默认复审期</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>D0 静态底座相关</td><td>365 天</td><td>底座变化慢，但一旦变化影响全局</td></tr>
+      <tr><td>常规业务规则</td><td>180 天</td><td>业务与流量结构随季度漂移</td></tr>
+      <tr><td>快速漂移域（外部接口、模型、价格、法规）</td><td>30 天</td><td>外部条件本身就是变量</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 失效主动探测，不得等人发现。采用影子比对（<code>shadow_compare</code>）：按抽样率（默认 1%，高风险域 5%）把同一输入并行送交规则与大脑，比较两者结论。一致率跌破 <b>95%</b> 即触发复审。抽样而非全量，是为了让探测成本远低于它挽回的损失。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 超过复审期而未复审的规则继续参与裁决；此类规则一经发现即按未验证规则降级处理。</div>
+  <div class="tw"><table>
+    <thead><tr><th>结论</th><th>含义</th><th>动作</th></tr></thead>
+    <tbody>
+      <tr><td>CONFIRMED</td><td>判据仍然成立</td><td>顺延下一个复审期</td></tr>
+      <tr><td>NARROWED</td><td>结论局部有效，边界比原先更窄</td><td>收窄 <code>scope_of_validity</code>，必要时降到 L2</td></tr>
+      <tr><td>RETIRED</td><td>判据已失效</td><td>强制退回 L1，从执行路径移除</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 三次复审未通过即强制退役，退回 L1 保留可重放轨迹以备复盘；<code>owner</code> 为空的规则视为待退役，不得因"没人管"而继续生效。</div>
+  <div class="callout"><span class="lbl">一处常见误述的修正</span>经验升格<strong>不是</strong>"永久脱离大模型调用"，而是"在下一次复审前脱离"。永久化的表述会让团队失去对规则的怀疑能力，而怀疑能力正是免疫系统在小脑侧的对应物。</div>
+  <p>一条完整的过程经验记录如下（该记录受门禁校验：五维判据、阶梯证据、复审期限与摘要均可机器复核）：</p>
+  <pre style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;font-size:12.5px;color:var(--ink2)"><code>{
+  "experience_version": "1.0",
+  "experience_id": "EXP-BUILD-0007",
+  "process_kind": "procedure",
+  "distill_level": "L3",
+  "signature": {
+    "feature_digest": "fd-9a1c4e77",
+    "error_code": "E-BUILD-0427",
+    "scenario": "依赖解析在干净环境失败、在本地缓存环境成功"
+  },
+  "context_digest": "ctx-3f81b2",
+  "brain_meta": {
+    "model_id": "reasoner-large-2026-09",
+    "prompt_version": "triage-v7",
+    "temperature": 0.2,
+    "retrieval_set": ["EXP-BUILD-0003", "EXP-BUILD-0005"],
+    "token_cost": 1840
+  },
+  "admissibility": {
+    "decidable": true,
+    "stability_reps": 4,
+    "boundary_cases": { "positive": 6, "negative": 3 },
+    "staleness_probe": "shadow_compare",
+    "net_benefit": 2.4
+  },
+  "scope_of_validity": "单仓库 Node.js 项目，锁文件存在且未被手工改写",
+  "created_at": "2026-11-23",
+  "review_after": "2027-05-22",
+  "review_state": "CONFIRMED",
+  "owner": "build-platform",
+  "replay_ref": "trace://build/0427/replay-4",
+  "previous_level_evidence": ["trace://build/0427/replay-1", "trace://build/0427/replay-2"],
+  "evidence_refs": ["gate:regression-2026-11-21", "postmortem:INC-2211"],
+  "lineage": {
+    "system": "build-pipeline",
+    "change_ref": "chg-2026-1104",
+    "authorized_by": "platform-review-board"
+  },
+  "experience_digest": "sha256:c2f09bc50d096467868a2c358143dd982940764fc7a66096eba4fbd0f1a3dfc0"
+}</code></pre>
+  <p>该记录展示了一条已通过全部判据的程序型经验：<code>previous_level_evidence</code> 证明它是一级一级升上来的（未跨级），<code>replay_ref</code> 保证失效时可重放定位，<code>staleness_probe</code> 指定了失效探针，<code>review_after</code> 钉住了复审期限。<strong>判据的作用不是让经验更容易通过，而是让"该不该通过"变成可争论、可举证的事。</strong></p>
 </section>
 
 <!-- ================= CH7 ================= -->
@@ -800,6 +1271,48 @@ flowchart TD
       <tr><td><strong>L2 强授权</strong></td><td>触及 D0/D1、生产环境、不可逆变更</td><td>显式双重确认批准</td></tr>
     </tbody>
   </table></div>
+  <h3>9.2b D 级判定：三问定级，任一存疑即就高</h3>
+  <div class="callout quote">对应 9.1、9.2、9.4。9.2 的授权表按 D 级取动作，但全书一直没给出"什么算 D2"的可判定判据。"不可逆、影响面广、跨系统外溢"是描述，不是判据；没有判据，"授权级别只由后果分级决定"就退回给主观，而这恰恰是 9.4 要禁止的东西。</div>
+  <p>定级只用三问，每问都必须给出可观测证据：</p>
+  <div class="tw"><table>
+    <thead><tr><th>问</th><th>判据（必须可观测）</th><th>答"是"的含义</th></tr></thead>
+    <tbody>
+      <tr><td><b>能否秒级回滚</b></td><td>存在一键回滚路径且演练过，回滚耗时中位数不超过组织阈值</td><td>可回滚</td></tr>
+      <tr><td><b>影响面能否用一个数字界定</b></td><td>能给出受影响实体数的上界（行数／账户数／请求数）及其推导</td><td>影响面有界</td></tr>
+      <tr><td><b>是否越过自有信任边界</b></td><td>作用对象全部落在自有账户、自有集群、自有数据域之内</td><td>未越界</td></tr>
+    </tbody>
+  </table></div>
+  <p>三问中答"否"的个数直接决定级别；<b>无法回答一律记为"否"</b>：</p>
+  <div class="tw"><table>
+    <thead><tr><th>答"否"的个数</th><th>定级</th><th>授权动作</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>D3</td><td>L0 自动 + 事后审计</td></tr>
+      <tr><td>1</td><td>D2</td><td>L1 复核</td></tr>
+      <tr><td>2</td><td>D1</td><td>L2 强授权</td></tr>
+      <tr><td>3</td><td>D0</td><td>L2 + 人类主权（9.3 双层确认）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 定级须逐问留证并给出证据引用；没有证据的"是"按"否"计。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以历史成功率、变更频次、团队熟练度作为定级输入。这三者能证明"过去没出事"，不能改变"这一次出事的后果形状"——9.4 已禁止它们影响授权级别，此处一并禁止它们影响定级。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> "用一个数字界定"须给出上界与推导过程；只给形容词（如"影响较小"）即判无界。</div>
+  <div class="callout quote"><b>三问为什么是这三问</b>：它们分别对应后果的三个独立维度——<b>可逆性</b>（能不能收回）、<b>有界性</b>（收不回时最多伤到多少）、<b>越界性</b>（伤到的是不是自己的东西）。三条互不蕴含，所以不能拿一条替代另一条；也正因为互不蕴含，"否"的个数才是一个有意义的序。</div>
+  <h4>9.2c 两个 D 级轴：内容分类与后果定级</h4>
+  <div class="callout quote">全书有 110 处 D 级引用（实测：<code>tools/audit_dgrade.py</code>，84 结构性引用 / 18 叙述 / 8 活跃判定）。第三章按<b>内容类型</b>分级（类型系统=D0、业务代码=D2、注释=D3），9.2b 按<b>后果形状</b>定级。这是两条正交的轴，不是同一条轴上的两个版本。若不加澄清，同一件事会被两处判出不同级别，而读者会以为规范自相矛盾。</div>
+  <div class="tw"><table>
+    <thead><tr><th>轴</th><th>判据</th><th>何时使用</th><th>稳定性</th></tr></thead>
+    <tbody>
+      <tr><td><b>内容轴</b>（第三章）</td><td>作用对象是类型系统 / 骨架逻辑 / 表层逻辑 / 意图表达</td><td>构建期的静态默认分级、原语定义表</td><td>稳定，随对象类型固定</td></tr>
+      <tr><td><b>后果轴</b>（9.2b 三问）</td><td>可逆性 / 有界性 / 越界性</td><td>运行期对具体变更定级</td><td>随具体上下文变化</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 内容轴给出<b>默认级</b>，后果轴在其上做<b>就高校正</b>：最终级别 = 两轴中的较高者。两轴不一致时不是错误，而是信息——说明一个看似表层的内容在这台具体系统上后果更重。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 两轴不一致时须留痕：记录内容轴级别、后果轴级别、取高的理由与证据引用。禁止静默就高而不写理由，否则"就高"会退化成"永远选最严"的懒政。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 取高封顶：就高只在同一轴内部或 D1↔D2 相邻级之间生效；后果轴升到 D0 时，"取高"自动失效——D0 是人类主权红线，不得由"两轴取较高者"这一机械规则触及。跨轴升 D0 必须额外满足两条：一是独立论证，显式回答 9.2b 三问并说明为何内容轴的默认级不足以约束该变更；二是人类双确认，由两名有权限的人类分别签字（非同一人的两次点击），记入授权台账。缺任一条件即维持内容轴默认级，不得就高。这条封顶把"取高"限定为校正工具，而非通往最高权限的万能升级通道。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 按内容轴直接套用 9.2 的授权动作而不过后果轴；"配置是 D2 所以 L1 复核"忽略了某些配置（如限频参数）可影响全局稳定性，其实质后果达到 D1。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 历史审计记录、目录、表格中的 D 级标注为 <b>legacy 内容轴引用</b>，不按 9.2b 复算、不追改——它们是当时的口径记录，改写会让审计失真。复算只针对运行期的具体变更判定。</div>
+  <div class="callout quote">一个真实的分歧例：第 5.5 章把"限频参数"记为 D1 级配置。按内容轴，配置属 D2（表层逻辑）；按后果轴，限频可影响全局可用性且难秒级回滚，判 D1 成立。此处最终级取 D1 是对的，但理由必须写成"按后果轴就高"，而非"配置本来就是 D1"——后者会让读者误以为第三章的分类错了。</div>
+  <p>复算清单由 <code>tools/audit_dgrade.py</code> 生成，列出活跃判定行供人工核对；该工具是审计器而非门禁，因为"改了内容轴的历史标注"本身就是被本节禁止的动作，自动化只会制造破坏。</p>
+
   <h3>双层确认交互与协同时序</h3>
   <div class="grid g2">
     <div class="card purple"><h4>判定层</h4><p>展示 AI 的意图、差异（diff）、依据与验证结论，供人类判断。</p></div>
@@ -830,6 +1343,41 @@ sequenceDiagram
     <div class="cap">图 5 · 人机协同时序：本地可解则闭环，未知复杂才升级到人类授权</div>
   </div>
 </section>
+
+  <h3>9.4 授权疲劳：把疲劳当风险，不把成功当许可</h3>
+  <div class="callout quote">对应公理四（人类主权）与 9.2。高频运行时，人类一天点几百次"批准"是常态；一旦进入机械点击，防自欺的最后一道防线就名存实亡。本节要处理的是这个真实风险——但处理方式恰恰<b>不是</b>把授权自动化掉。</div>
+  <p>先拆掉一个流行但错误的推论：<b>"某个 D2 操作过去 100 次都成功，所以可以临时降为仅事后审计"</b>。这个推论把两个不同量混为一谈：</p>
+  <ul>
+    <li><b>D2 的定义来自后果的形状</b>：不可逆、影响面广、跨系统外溢。它不来自历史成功率。</li>
+    <li><b>历史成功率只说明过去没出事</b>，而授权恰恰是为"罕见的那一次"准备的。第 101 次失败不会因为前 100 次成功而变轻。</li>
+  </ul>
+  <p>用连续成功次数去换授权级别，本质是<b>把授权当成信用评分</b>。而信用评分在长尾风险面前必然失效——失败是稀疏事件，样本越多越显得"从没失败过"。</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"连续 N 次成功且无静默失败"为唯一理由，把 D0/D1/D2 的授权级别下调。授权级别只能由后果分级决定，不能由成功率决定。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"自动批准并留痕"替代任何 D2 的显式批准。留痕是事后凭证，不是事前许可；把两者互换等于取消 9.2 的整张表。</div>
+  <p>真正能缓解疲劳的是<b>降低单位确认成本</b>，而不是减少确认本身。三条可用手段：</p>
+  <div class="tw"><table>
+    <thead><tr><th>手段</th><th>做法</th><th>边界条件</th></tr></thead>
+    <tbody>
+      <tr><td><b>批次授权</b></td><td>一次人审覆盖 N 个<b>同签名、同参数族、同回滚路径</b>的变更</td><td>签名必须完全一致；跨签名不得合并；批次内任一失败即整批冻结</td></tr>
+      <tr><td><b>可撤销窗口</b></td><td>批准后保留 T 分钟"一键回滚"窗口，窗口内不改判为终局</td><td>仅适用于<b>可回滚</b>变更；不可逆变更不得开启窗口</td></tr>
+      <tr><td><b>抽样复核</b></td><td>事后按比例抽查已自动执行的低风险变更</td><td>抽查比例有下限；抽中可疑即回滚并升级为强授权</td></tr>
+    </tbody>
+  </table></div>
+  <p>三条手段的共同点是：<b>都保留了"人可以叫停"的能力</b>。而"自动批准"取消的正是这个能力。</p>
+  <p><b>疲劳本身必须被度量，因为它是最危险的状态信号。</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 授权链路须持续记录四项指标：单次授权决策耗时、连续同意率、复核否决率、单人单日授权次数。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 当"连续同意率"接近 100% 且"决策耗时中位数"低于组织设定下限时，判定为<b>机械点击态</b>，系统必须主动插入减速措施（要求填写一句理由、随机转交第二人复核、或强制冷却），<b>不得</b>顺势提高自动化比例。</div>
+  <p>这四项是<b>反向指标</b>：常规指标越高越好，这四项越高越危险。把它们混进 12.1 的普通 KPI 表会被读反，因此单独定义。</p>
+  <div class="callout quote"><b>为什么不能给"动态信任阈值"留一个口子</b>：任何"表现好就放宽授权"的机制都会在压力下自我强化——团队为了少点击而调低阈值，阈值一低就更容易通过，通过得多又证明"阈值合理"。这是一个没有外部刹车片的循环。ANE 选择把刹车片焊死：<b>授权级别只跟后果走，只跟人走，不跟统计走。</b></div>
+
+  <h3>9.5 反向指标的用途限定：只给系统减速，不给员工打分</h3>
+  <div class="callout quote">对应 9.4、第二十四章。9.4 要求持续记录四项反向指标。这四项一旦落到人身上，用来保护人的机制就变成考核人的工具，而且是最难反驳的一种——它的每个数字都"客观"。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 四项指标只允许用于两件事：判定"机械点击态"并触发系统减速（9.4），以及评估授权流程本身的成本；<b>禁止</b>用于个人绩效、排名、晋升、淘汰或任何人事决策，并须在员工可读的文档中明示这一条。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 向管理者提供按人检索指标的入口。指标只以聚合形式输出，聚合下限为 N（组织设定，不得低于 5）：不足 N 的组不输出任何数值，包括"接近下限"这类提示。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 保存期设上限（不超过一个评审周期），到期删除；长期只保留聚合值与一个布尔记录——该周期内是否触发过减速。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 当事人有权查看与自己相关的原始记录；该查看权不得下放给他人，且查看行为本身不得被记为异常，也不得进入任何统计。</div>
+  <p><b>当组织规模小于聚合下限时</b>，四项指标整体不出，只保留上面那个布尔值。这不是退让：一个能反推出个人的"聚合指标"，比没有指标更危险，因为它披着匿名的外衣。</p>
+  <div class="callout quote"><b>为什么这条必须写成禁令而不是建议</b>：这四项指标的设计目的是"发现人开始机械点击"，而最自然的用法是"考核谁点得快"。前者是保护，后者是加速——两者用的是同一份数据，区别只在于谁有权读、读完用来做什么。</div>
 
 <!-- ================= CH10 ================= -->
 <section id="ch10">
@@ -930,8 +1478,14 @@ flowchart TB
       <tr><td>配额耗尽率</td><td>预算耗尽被拒请求 / 全部上行请求</td><td>观察项；突升触发限频复核</td></tr>
       <tr><td>被打回率</td><td>仲裁打回小脑保守规则的请求 / 全部上行请求</td><td>↓ 高值指向规则缺口，非大脑无能</td></tr>
       <tr><td>D0/D1 抢占率</td><td>高优先级抢占低优先级次数 / 总仲裁次数</td><td>观察项；审计仲裁公平性（5.5）</td></tr>
+      <tr><td>升格质量率</td><td>通过五维判据进入小脑的经验 / 全部申请升格的经验</td><td>观察项；过低指向判据过严或样本不足</td></tr>
+      <tr><td>过程经验复用率</td><td>被再次检索命中的过程型经验 / 过程型经验总数</td><td>↑（过程经验的真实价值度量）</td></tr>
+      <tr><td>否定知识命中率</td><td>检索时被排除路径拦下的重复尝试 / 全部重复尝试</td><td>↑（直接反映 Token 浪费的减少）</td></tr>
+      <tr><td>规则漂移率</td><td>影子比对一致率低于阈值的规则数 / 在用规则总数</td><td>↓</td></tr>
+      <tr><td>僵尸规则占比</td><td>超过复审期未复审或 owner 为空的规则 / 在用规则总数</td><td>= 0（红线）</td></tr>
     </tbody>
   </table></div>
+  <div class="callout must"><b>【必须】本节 KPI 与反向指标的边界</b>：9.4 的四项反向指标（授权决策耗时 / 连续同意率 / 复核否决率 / 单人单日次数）定义见 9.4、用途限制见 9.5，<b>不属于本节 KPI，不得并入本表</b>。两类数字的性质相反：本表度量的是<b>系统正确性</b>（漏召回数、静默失败数等红线），反向指标度量的是<b>授权流程是否在把人变成机械点击器</b>。把它们并列进同一张表，读者会按"越高越好 / 越低越好"的 KPI 直觉去读反向指标——而"连续同意率高"恰恰是要警惕的信号，不是要优化的目标。任何实现不得在度量看板上把两者混排、合并计分或用同一阈值告警。</div>
   <h3>反模式清单（明确的"不要"）</h3>
   <div class="tw"><table>
     <thead><tr><th>反模式</th><th>危害</th><th>正确做法</th></tr></thead>
@@ -947,6 +1501,10 @@ flowchart TB
       <tr><td>先自动化再简化</td><td>把技术负债流水线化</td><td>五步算法顺序（10.4）</td></tr>
       <tr><td>以高频求助掩盖规则缺失</td><td>小脑空心化，成本随流量线性上升</td><td>限频 + 未命中率归因到规则缺口（5.5）</td></tr>
       <tr><td>小脑强行推测（无规则也给答案）</td><td>幻觉直入主干，不可回溯</td><td>抛 <code>UnknownSignal</code>，禁止近似替代（4.4）</td></tr>
+      <tr><td>跨级升格（L0 直接写成状态机）</td><td>把一次巧合固化成永久流程，且无重放证据可纠</td><td>逐级蒸馏，持上一级证据（4.6）</td></tr>
+      <tr><td>只记结论不记过程</td><td>模型换代后经验既不敢用也无法退役</td><td>登记过程经验与大脑侧元数据（6.5）</td></tr>
+      <tr><td>升格即永久</td><td>环境漂移后规则静默错判，比无规则更糟</td><td>复审期 + 影子比对 + 三态复审（6.6）</td></tr>
+      <tr><td>把否决型经验写成正向规则</td><td>以偏概全，把"此路不通"误当"他路必通"</td><td>否决型经验只作反例集（6.5）</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -981,6 +1539,14 @@ flowchart TB
     </tbody>
   </table></div>
   <div class="callout quote"><span class="lbl">选择准则</span>能用小脑就不用大脑；能同步就不异步（自愈/生产变更除外，须走可审计异步事件链）；能流式就流式（流式内容不视为已验证结论）；凡有副作用必显式携带授权凭证与溯源标识。</div>
+  <h3>13.3 交互模式选择准则</h3>
+  <ul>
+    <li><b>能用小脑就不用大脑</b>：链式/路由优先，规划/反思仅在 D2/D3 启用。</li>
+    <li><b>能同步就不异步</b>：异步仅用于长任务；但涉及自愈与生产变更必须走可审计的异步事件链。</li>
+    <li><b>能流式就流式</b>：面向人的输出优先流式，降低感知延迟，但流式内容不视为已验证结论。</li>
+    <li><b>凡有副作用必显式</b>：所有工具调用、状态写入，必须携带授权凭证与溯源标识。</li>
+  </ul>
+
   <h3>13.4 双折叠协同模式（Dual-Fold Collaboration）</h3>
   <div class="callout quote"><span class="lbl">对应公理五、六</span>是 9.3"双层确认交互"在人机界面上的强制范式化：界定"机器如何把判断呈现给人、人如何把意志回写给机器"的标准结构。人机协同界面必须呈现为两个语义隔离的折叠面，禁止把认知与授权混排于同一层。</div>
   <div class="grid g2">
@@ -1226,7 +1792,7 @@ flowchart TB
     <div class="card blue"><h4>缓存</h4><p>稳定前缀与高频知识做提示缓存。</p></div>
     <div class="card teal"><h4>子任务隔离</h4><p>子智能体用全新上下文，仅回传摘要。</p></div>
     <div class="card amber"><h4>检索代替塞入</h4><p>用 RAG 按需取，而非全量塞入。</p></div>
-    <div class="card purple"><h4>经验升格</h4><p>高频结论固化进小脑，永久脱离大模型。</p></div>
+    <div class="card purple"><h4>经验升格</h4><p>高频结论经 4.5 五维判据与 4.6 蒸馏阶梯固化进小脑规则，在下一次复审期前脱离大模型调用；复审到期须按 6.6 重新判定。</p></div>
   </div>
   <div class="callout quote"><span class="lbl">成本可观测</span>每次决策记录 Token、延迟、成本、是否命中记忆；以"小脑拦截率/记忆命中率/Token 决策比"为一级指标；拒绝服务式消耗与钱包攻击纳入告警熔断。</div>
   <h3>18.4 提示词资产治理（Prompt Asset Governance）</h3>
@@ -1372,6 +1938,84 @@ flowchart TB
     </tbody>
   </table></div>
   <div class="callout quote"><span class="lbl">为什么</span>两种极限态都不允许"带病求助"——大脑不可达时仍反复上行，只会把延迟拖成雪崩；记忆污染时仍读记忆，只会把污染扩散到判定层。</div>
+  <h3>21.3c 基线兜底：第四层，不依赖前三层</h3>
+  <div class="callout quote">对应 4.4、6.4、21.3b。21.3b 处理了单点故障。但真正的死锁来自<b>三者叠加</b>：规则库还没长出来（6.4 冷启动）、大脑够不着（断网 / 配额枯竭）、记忆库是空的或已被冻结。此时每一条回退路径都把责任推给另一条，而另一条也不在。</div>
+  <p>死锁的形状值得画出来，因为它是设计缺陷，不是运气：</p>
+  <div class="tw"><table>
+    <thead><tr><th>层</th><th>出事时退到哪里</th><th>叠加态下为什么也不可用</th></tr></thead>
+    <tbody>
+      <tr><td>规则库</td><td>记忆库检索增强</td><td>冷启动期记忆库为空，无可检索</td></tr>
+      <tr><td>记忆库</td><td>规则库硬规则</td><td>冷启动期规则库低于最小可用规模</td></tr>
+      <tr><td>大脑</td><td>退入 L2 纯小脑</td><td>纯小脑依赖规则库，回到第一行</td></tr>
+    </tbody>
+  </table></div>
+  <p>三层互为前提，环上没有出口。缺口不是"某一层不够强"，而是<b>没有任何一层被设计成"不依赖其他层"</b>。基线包（baseline bundle）就是那个第四层：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 基线包须在<b>首次启动之前</b>随产物发布，独立于运行时规则库与记忆库；只读、已签名、带独立摘要与自检用例，不得由运行时推导，也不得被升格流程写入。</div>
+  <p>必须在构建期定而不是运行期算，理由只有一句：<b>运行时计算基线，等于在最没有能力判断的时刻做最需要判断的决定。</b>断网、空库、冷启动三者同时成立时，系统对"什么算核心业务"的理解恰恰最不可信。</p>
+  <p>基线包必须声明三件东西，缺一即不算基线包：</p>
+  <div class="tw"><table>
+    <thead><tr><th>声明项</th><th>内容</th><th>判定方式</th></tr></thead>
+    <tbody>
+      <tr><td><b>核心事务集合</b></td><td>明确枚举"必须能跑完"的事务，逐条给出输入契约与预期产物</td><td>兜底演练：屏蔽网络与记忆库后跑该集合，须 100% 通过</td></tr>
+      <tr><td><b>拒收面</b></td><td>明确枚举"一律拒收"的请求类别</td><td>演练中不得出现集合外请求被静默放行</td></tr>
+      <tr><td><b>回执通道</b></td><td>每次拒收生成回执单：摘要、时间、输入指纹、被拒原因</td><td>回执数 = 拒收数；不等即判污染</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 兜底态下每一次拒收须生成回执单并进入人工队列，禁止丢弃、禁止降级为普通日志、禁止猜测性放行。"宁可拒收未知"的前提是<b>拒收是有账可查的拒收</b>，否则它只是静默数据丢失换了个说法。</div>
+  <p>进入条件三条同时成立，缺一不可：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 仅当"规则库低于最小可用规模" <b>且</b> "大脑不可达" <b>且</b> "记忆库为空或已冻结"三条同时成立时，才允许进入基线兜底态；只满足一两条时按 21.3b 单点降级处理，不得直接跳到基线态。</div>
+  <p>这条判据的作用是<b>防止兜底态变成常态</b>：把入口设成"任意一条不满足就进"，团队会习惯它，然后它就是实际生产状态——而它本来只是个应急预案。</p>
+  <p>与 4.4 的关系必须写清，否则两条条款会互相拆台：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 兜底态下的可用性承诺<b>不适用</b> 4.4 的"常规事务 ≥ 80%"，改按"已声明核心集合 100% 可服务 + 集合外 0% 服务"考核。这不是降低标准，而是把一个模糊的比率换成一个可判定的集合命题。</div>
+  <div class="callout quote"><b>为什么这不是降标准</b>：80% 的可用率可以靠"每个请求都做一半"达成，而这恰恰是最危险的失败形态——用户以为成功了，账上没有。兜底态要的是"要么完整服务、要么明确拒绝"，它宁愿可用率是 30%，也不接受 80% 的似是而非。</div>
+  <p>退出与禁止事项：</p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 退出兜底态须同时满足：三条进入判据全部解除、兜底期回执单全部处理完毕、且经人类确认。不得因"网络恢复"自动退出——恢复瞬间的抖动会把系统反复推回兜底态。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 在兜底态期间执行自愈写入、经验升格、记忆写入与 schema 迁移。兜底态是可服务态，不是可进化态；此间学到的任何东西都没有走完正常验证链路，写入即污染。</div>
+  <p>兜底态须单独记账的四项指标：兜底时长、拒收率、<b>逃逸次数</b>（集合外请求被放行，必须为 0）、兜底期事故数。它们不并入 12.1 的常规 KPI，因为只在兜底态有定义。</p>
+  <p><b>基线包必须是可校验的产物，而不是一份说明。</b></p>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> 基线包须以 <code>schemas/baseline-1.0.schema.json</code> 声明，并至少通过三类硬拦截：核心事务集合为空即拒、声明了拒收面却无回执通道即拒、未签名即拒。</div>
+  <pre><code>{
+  "baseline_version": "1.0",
+  "bundle_id": "base-core-2026-12",
+  "baseline_digest": "sha256:eb625f5b85e52a7a1a1d3e840a4b17618111b33f57f1517a7712cb7413b2df4d",
+  "issued_at": "2026-12-01",
+  "read_only": true,
+  "signature": {
+    "signer_id": "feng-lei",
+    "role": "specification-owner",
+    "algorithm": "ed25519",
+    "digest": "sha256:2f7c1d9b4e6a8c0f3b5d7e9a1c2b4d6f8a0c3e5b7d9f1a2c4e6b8d0f3a5c7e9b"
+  },
+  "core_transactions": [
+    {"transaction_id": "TX-ORDER-SETTLE", "input_contract": "contract://order/settle@1.0", "expected_artifact": "artifact://ledger/entry@1.0"},
+    {"transaction_id": "TX-AUTH-VERIFY", "input_contract": "contract://auth/verify@1.0", "expected_artifact": "artifact://session/token@1.0"}
+  ],
+  "refusal_surface": [
+    {"category": "model_assisted_rewrite", "reason": "requires Main Brain"},
+    {"category": "unseen_signal_family", "reason": "no rule and no memory"}
+  ],
+  "receipt_channel": {
+    "queue_ref": "queue://annex/baseline-receipts",
+    "digest_required": true,
+    "retention_days": 180
+  },
+  "drill": {
+    "network_blocked": true,
+    "memory_blocked": true,
+    "passed_at": "2026-11-28",
+    "case_count": 2
+  },
+  "selftest_ref": "suite://baseline/selftest@2026-12",
+  "owner": "platform-core",
+  "review_after": "2027-06-01"
+}</code></pre>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> <code>drill.passed_at</code> 缺失即判未演练：未经演练的基线包与没有基线包等价，因为它从未证明自己能在断网、空库的条件下跑起来。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【必须】</b> <code>drill.case_count</code> 须等于 <code>core_transactions</code> 的条数；演练覆盖不全时，未覆盖的那几条在真实兜底态里就是未知数。</div>
+  <div class="callout warn"><span class="lbl">规范性等级</span><b>【禁止】</b> 以"运行时从规则库导出"的方式生成基线包。导出的那一刻，基线就继承了它本该兜住的那个故障。</div>
+
+  <h3>21.4 熔断演练</h3>
+  <p>全局熔断必须像消防演习一样定期演练，记录触发耗时、锁定稳态的正确性、恢复流程。从未演练过的熔断，视为不存在。</p>
+
   <h3>21.5 事件响应与无责复盘（Incident Response &amp; Blameless Postmortem）</h3>
   <div class="callout warn"><span class="lbl">承接 10.5</span>"异常当轮上报"讲上报纪律；本节讲上报之后怎么把一次事故变成一次进化。<b>没有复盘的诚实上报，只会制造台账噪音。</b></div>
   <ul>
@@ -1453,7 +2097,7 @@ flowchart TB
     <div class="card teal"><h4>① 连续 N 次独立复现</h4><p>在 N 个相互独立的运行周期/环境/评测者中复现同一收益，N 由治理委员会按风险设定（建议 N ≥ 3）；独立指数据来源、执行环境、验证主体至少两项不同，防同一模型"自我背书"。</p></div>
     <div class="card purple"><h4>② 人类工程师签名背书</h4><p>至少一名有权限的人类工程师审核复现证据并签名；大脑（大模型）永远不得自签升格。签名计入 RACI（20.3），可追溯到具体自然人。</p></div>
     <div class="card amber"><h4>③ 反近亲繁殖检验</h4><p>检查经验与其祖先/同源变体的相关性；若升格依据高度依赖同源样本（近似自我引用），判定为近亲繁殖，驳回并降级为"待观察"。</p></div>
-    <div class="card blue"><h4>审计凭证 + 降级联动</h4><p>每次升格生成独立凭证（经验 ID、N 次复现证据链、背书签名、相关性检验），写入不可篡改台账；发现腐化可一键回滚至升格前，并级联失效下游规则（对齐 24.4）。</p></div>
+    <div class="card blue"><h4>审计凭证 + 降级联动</h4><p>每次升格生成独立凭证（经验 ID、N 次复现证据链、背书签名、相关性检验），写入不可篡改台账；凭证还须登记 4.5 五维判据结论、4.6 蒸馏级别与上一级证据、6.6 复审期与失效探针，缺任一项不予受理；发现腐化（含影子比对一致率跌破阈值）可一键回滚至升格前，并级联失效下游规则（对齐 24.4）。</p></div>
   </div>
   <div class="callout warn"><span class="lbl">为何必须如此</span>第十七章已把"数据与模型投毒"列为风险，而本系统独有攻击面是"升格"——攻击者可用诱导让小脑把错误经验固化为全局本能，危害远大于单次错误输出。升格审计以"独立复现 + 人类背书 + 反近亲繁殖"把 AI 的自我升格从"可信"降格为"待证"，守住公理五（人类主权）与公理六（防自欺）。</div>
 </section>
@@ -2816,19 +3460,18 @@ flowchart LR
 
 <section id="ch43">
 <h2 class="sec"><span class="num">第四十三章</span>传统软件向软件生命体的转换</h2>
-<p>## 第四十三章　传统软件向软件生命体的转换</p>
 <div class="callout warn"><b>【本文原创】</b> 本章回答一个现实问题：<b>已经跑起来的传统软件，怎么一步步变成遵守本规范的软件生命体？</b> 第二十七章给的是组织级"采纳六步"（宏观路径），本章给的是单个系统的"改造手术"（微观战术）。两者互补：27 章决定要不要走、走到哪；43 章决定具体怎么开刀。</div>
-<p>### 43.1 转换的基本立场：不重写，渐进置换</p>
+<h3>43.1 转换的基本立场：不重写，渐进置换</h3>
 <div class="callout warn">回溯公理三（可证明的交静态）与采纳三原则（27.1）。转换不是推倒重来，而是在运行的系统上<b>逐块替换、全程可回滚</b>。</div>
 <div class="tw"><table><tbody><tr><td>立场</td><td>含义</td><td>违反后果</td><td>等级</td></tr><tr><td><b>不整体重写</b></td><td>以局部高价值模块为切口，禁止一次性全系统重构</td><td>风险面失控、回滚无门</td><td>【必须】</td></tr><tr><td><b>先观测后改造</b></td><td>未建立交互追溯日志（13.5）前不得改动判定逻辑</td><td>改了不知对错，无法回放</td><td>【必须】</td></tr><tr><td><b>静态优先</b></td><td>先固化确定性底座（类型/状态机/不变式），再叠加智能</td><td>在流沙上盖楼</td><td>【必须】</td></tr><tr><td><b>双轨可回滚</b></td><td>每阶段新旧并存，验证通过才切换</td><td>切换即事故</td><td>【必须】</td></tr></tbody></table></div>
-<p>### 43.2 存量系统适配性分级</p>
+<h3>43.2 存量系统适配性分级</h3>
 <p><b>【本文原创】</b> 不是所有系统都适合同等程度改造。改造前先分级，避免"一刀切"。</p>
 <div class="tw"><table><tbody><tr><td>级别</td><td>存量特征</td><td>转换策略</td><td>目标档</td><td>等级</td></tr><tr><td><b>T1 易改造</b></td><td>已有清晰状态机、规则可枚举、边界明确</td><td>直接套用 43.3 五阶段手术</td><td>L4–L5</td><td>【应当】</td></tr><tr><td><b>T2 需隔离</b></td><td>逻辑混杂、无状态机、但有稳定接口</td><td>先加防腐层与观测，再逐模块绞杀替换</td><td>L2–L4</td><td>【应当】</td></tr><tr><td><b>T3 宜封装</b></td><td>老旧闭源/不可改核心（如遗留主机系统）</td><td>作为外部能力经 IOP（38 章）接入，内部不改造</td><td>保持原状</td><td>【可选】</td></tr><tr><td><b>T4 不建议</b></td><td>强实时硬约束、法定不可变流程</td><td>仅在周边加观测与主权层，核心不动</td><td>L0–L1</td><td>【必须】保持</td></tr></tbody></table></div>
 <div class="callout warn"><b>【必须】</b> T3/T4 成分不得被伪装成已改造生命体对外声明；<b>【必须】</b> 分级结论写入转换台账，作为后续符合性评估（ANE-CONF）的输入。</div>
-<p>### 43.3 五阶段改造手术</p>
+<h3>43.3 五阶段改造手术</h3>
 <div class="tw"><table><tbody><tr><td>阶段</td><td>动作（对应七器官）</td><td>进入条件</td><td>退出验证</td><td>等级</td></tr><tr><td>① 观测植入（免疫前置）</td><td>加 L1/L2/L3 追溯日志与 trace-id（13.5），只记录不干预</td><td>系统可灰度部署</td><td>关键路径全留痕、可回放</td><td>【必须】</td></tr><tr><td>② 底座固化（骨架）</td><td>抽出 D0 不可变核心，补类型/状态机/不变式与契约测试</td><td>观测就位</td><td>底座可证明、有回滚点</td><td>【必须】</td></tr><tr><td>③ 小脑植入（小脑）</td><td>把高频 if-else 规则下沉为本地确定性裁决层，未命中抛 <code>UnknownSignal</code></td><td>底座稳固</td><td>本地规则拦截率达标</td><td>【必须】</td></tr><tr><td>④ 记忆闭环（海马体）</td><td>接经验记录，先只读检索、验证后再写入（6 章升格）</td><td>小脑就位</td><td>同类问题不再求大脑</td><td>【应当】</td></tr><tr><td>⑤ 主权与免疫接入（人类主权+免疫）</td><td>加双折叠授权（13.4）、双轨验证（7 章）、熔断（21.4）</td><td>记忆生效</td><td>熔断演练通过、人审可切断</td><td>【必须】</td></tr><tr><td>⑥ 自愈与飞轮（自愈）</td><td>开自动修复与感知→沉淀飞轮（8/11 章）</td><td>免疫成熟</td><td>自愈成功率达标</td><td>【可选】</td></tr></tbody></table></div>
 <div class="callout warn">阶段 ⑥ 与第 27 章第⑥步一致，为高风险可选项；<b>【必须】</b> 未通过 ⑤ 前禁止开启 ⑥。</div>
-<p>### 43.4 绞杀者式替换与双轨运行</p>
+<h3>43.4 绞杀者式替换与双轨运行</h3>
 <p><b>【引用】</b> 绞杀者模式（Strangler Fig Pattern）为业界渐进替换成熟实践（<b>引用</b>），此处适配到生命体转换。</p>
 <p>B --> C["新旧双轨<br/>只记录不生效"]</p>
 <p>C --> D["小比例灰度<br/>1%→5%→25%"]</p>
@@ -2836,16 +3479,16 @@ flowchart LR
 <p>E --> F["旧系统退役<br/>证据归档"]</p>
 <p>```</p>
 <div class="tw"><table><tbody><tr><td>机制</td><td>做法</td><td>关键纪律</td><td>等级</td></tr><tr><td>影子模式</td><td>新旧并行处理同一输入，新系统只产出不生效</td><td>比对差异，不产生副作用</td><td>【必须】</td></tr><tr><td>双轨一致性</td><td>新旧输出按摘要比对，差异超阈即停止放量</td><td>差异可见才可放量</td><td>【必须】</td></tr><tr><td>小比例灰度</td><td>按 1%→5%→25%→100% 逐级放量，每级设 SLO</td><td>越界自动回滚（27.4）</td><td>【必须】</td></tr><tr><td>前置路由</td><td>用稳定入口分流，避免改调用方</td><td>路由本身可观测、可回切</td><td>【应当】</td></tr><tr><td>旧系统退役</td><td>全量稳定后下线，证据与台账归档保留</td><td>可退役但责任不可删（39.5）</td><td>【必须】</td></tr></tbody></table></div>
-<p>### 43.5 状态与数据迁移</p>
+<h3>43.5 状态与数据迁移</h3>
 <div class="tw"><table><tbody><tr><td>数据层</td><td>迁移策略（对应 41.1 温度分级）</td><td>禁止项</td><td>等级</td></tr><tr><td>热（规则/状态/上下文）</td><td>由新小脑重建，不直接从旧系统拷贝运行时内存</td><td>直接迁移内存态</td><td>【必须】</td></tr><tr><td>温（经验/审计/近期台账）</td><td>只迁经升格的经验摘要与证据引用，验证后写入</td><td>迁原始未验证经验</td><td>【必须】</td></tr><tr><td>冷（审计日志/证据包）</td><td>原样归档、保持只追加与可检索</td><td>转换期清空历史</td><td>【必须】</td></tr><tr><td>冻结（法定留存）</td><td>不迁移、不改写，仅在新系统登记引用</td><td>重写法定凭证</td><td>【必须】</td></tr></tbody></table></div>
 <div class="callout warn"><b>【必须】</b> 转换期保持 <code>organism_id</code> 与经验 lineage 连续，确保责任链不断（41.3）；<b>【必须】</b> 跨主权数据迁移遵守 20.2 合规对齐。</div>
-<p>### 43.6 不可转换成分与失败模式</p>
+<h3>43.6 不可转换成分与失败模式</h3>
 <div class="tw"><table><tbody><tr><td>成分/失败模式</td><td>处置</td><td>等级</td></tr><tr><td>强实时硬截止逻辑</td><td>保留在确定性层，不交智能（P1）</td><td>【必须】</td></tr><tr><td>法定不可变流程</td><td>维持原状，仅加主权观测</td><td>【必须】</td></tr><tr><td>闭源不可改核心</td><td>经 IOP 作外部能力接入（T3）</td><td>【可选】</td></tr><tr><td>转换中"两套真相"长期并存</td><td>设转换时限，超时强制收敛或回退</td><td>【必须】</td></tr><tr><td>经验库先污染后治理</td><td>坚持验证后写入（公理四）</td><td>【必须】</td></tr><tr><td>跳过观测直接上自愈</td><td>禁止（43.1）</td><td>【禁止】</td></tr></tbody></table></div>
-<p>### 43.7 转换完成判据</p>
+<h3>43.7 转换完成判据</h3>
 <p><b>【必须】</b> 满足以下条件才可宣布转换完成：① 目标模块全部通过本规范对应等级的符合性检查（26 章）；② 旧系统已退役或按 T3/T4 明确标注为外部能力/不可变核心；③ 转换期台账、证据与回退记录完整归档；④ 人类主权层书面确认。<b>【应当】</b> 转换完成后运行一个完整观察周期无重大降级再关闭转换台账。<b>【可选】</b> 输出对外可查的转换报告，供生态协作方核对能力边界（38 章）。</p>
-<p>### 43.8 本章必选/可选清单</p>
+<h3>43.8 本章必选/可选清单</h3>
 <div class="tw"><table><tbody><tr><td>条目</td><td>等级</td><td>理由</td></tr><tr><td>不整体重写、先观测后改造</td><td>【必须】</td><td>控制风险面</td></tr><tr><td>存量适配分级（T1–T4）</td><td>【必须】</td><td>避免一刀切</td></tr><tr><td>五阶段手术 ①–⑤</td><td>【必须】</td><td>生命体骨架与主权底线</td></tr><tr><td>绞杀双轨 + 灰度 + 回滚</td><td>【必须】</td><td>切换安全</td></tr><tr><td>状态分层迁移、责任链连续</td><td>【必须】</td><td>记忆护城河与合规</td></tr><tr><td>自愈飞轮阶段 ⑥</td><td>【可选】</td><td>高风险，需免疫成熟</td></tr><tr><td>闭源核心经 IOP 接入</td><td>【可选】</td><td>视存量结构取舍</td></tr><tr><td>对外转换报告</td><td>【可选】</td><td>生态协作增强</td></tr></tbody></table></div>
-<p>### 43.9 转换台账（机器可读样例）</p>
+<h3>43.9 转换台账（机器可读样例）</h3>
 <p><b>【本文原创】</b> 43.2 要求"分级结论写入转换台账"，本节给出台账的机器可读样例与字段释义，使分级、退出验证、灰度决策与完成判据可被程序校验。契约定义见 <code>schemas/conversion-1.0.schema.json</code>，由 <code>tools/validate_ntp.py</code> 按载荷特征自动路由校验。</p>
 <p><b>【必须】</b> 转换台账必须通过转换台账 Schema 校验，且 <code>conversion_digest</code> 必须可按 ANS-1 规范化重算，否则不得作为符合性评估（ANE-CONF）的输入。</p>
 <pre style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;font-size:12.5px;color:var(--ink2)"><code>{
@@ -3171,7 +3814,7 @@ flowchart LR
       <tr><td>RAG</td><td>按需取回过往经验，而非把全部资料塞进提示</td><td>引用</td><td>0.3 · 6.1</td><td>Retrieval-Augmented Generation</td></tr>
       <tr><td>MCP / A2A</td><td>工具与智能体之间的标准接入协议</td><td>引用（业界协议）</td><td>15.1 · 16.1</td><td>Model Context Protocol / Agent-to-Agent</td></tr>
       <tr><td>NIST RMF / EU AI Act / ISO 42001</td><td>外部治理与合规框架，ANE 将其内建为工程机制</td><td>引用（标准法规）</td><td>20.1 · 20.2</td><td>NIST AI RMF / EU AI Act / ISO/IEC 42001</td></tr>
-      <tr><td>FMEA / RACI</td><td>失效模式分析与责任矩阵，ANE 直接沿用</td><td>引用（工程方法）</td><td>21.2 · 20.3</td><td>FMEA / RACI</td></tr><tr><td>转换台账</td><td>记录适配分级、阶段退出验证、灰度决策与完成判据的机器可读契约</td><td>本文原创（契约定义）</td><td>第四十三章 43.9 · <code>schemas/conversion-1.0.schema.json</code></td><td>Conversion Ledger</td></tr><tr><td>术语白名单</td><td>规范性条款中允许出现的技术标识清单，防止未经定义的新黑话</td><td>本文原创（门禁机制）</td><td><code>schemas/term-whitelist.json</code></td><td>Term Whitelist</td></tr><tr><td>一键门禁</td><td>把载荷、措辞、双格式、术语白名单四类校验收敛为单一命令与退出码</td><td>本文原创（工程实践）</td><td><code>tools/check_all.py</code></td><td>Unified Gate Entry</td></tr><tr><td>负向测试自检</td><td>在一次性沙箱中注入缺陷，证明门禁会真实拦下，避免门禁恒为绿</td><td>本文原创（工程实践）</td><td><code>tests/run_self_test.py</code></td><td>Negative Self-Test</td></tr><tr><td>跨字段语义校验</td><td>Schema 之外对字段组合施加的生命周期约束（BLOCKED / RETIRED / 完成判据）</td><td>本文原创（契约规则）</td><td><code>tools/validate_ntp.py</code> · §43.10</td><td>Cross-Field Semantic Validation</td></tr><tr><td>证据闭环</td><td>新术语须带来源标注与定位证据方可入册，否则拒绝</td><td>本文原创（门禁机制）</td><td><code>tools/check_term_whitelist.py --sync-from-evidence</code></td><td>Evidence Loop</td></tr><tr><td>分支保护</td><td>把 CI 检查设为分支合并前置条件，需管理员令牌实际设置</td><td>引用（GitHub 分支保护）+ 本文适配</td><td><code>tools/setup_branch_protection.py</code></td><td>Branch Protection</td></tr><tr><td>CI 实证回执</td><td>真实 API 查询得到的 workflow 运行记录与结论，而非本地仿真</td><td>本文原创（工程实践）</td><td>README · <code>tools/setup_branch_protection.py --check</code></td><td>CI Evidence Receipt</td></tr>
+      <tr><td>FMEA / RACI</td><td>失效模式分析与责任矩阵，ANE 直接沿用</td><td>引用（工程方法）</td><td>21.2 · 20.3</td><td>FMEA / RACI</td></tr><tr><td>转换台账</td><td>记录适配分级、阶段退出验证、灰度决策与完成判据的机器可读契约</td><td>本文原创（契约定义）</td><td>第四十三章 43.9 · <code>schemas/conversion-1.0.schema.json</code></td><td>Conversion Ledger</td></tr><tr><td>术语白名单</td><td>规范性条款中允许出现的技术标识清单，防止未经定义的新黑话</td><td>本文原创（门禁机制）</td><td><code>schemas/term-whitelist.json</code></td><td>Term Whitelist</td></tr><tr><td>一键门禁</td><td>把载荷、措辞、双格式、术语白名单四类校验收敛为单一命令与退出码</td><td>本文原创（工程实践）</td><td><code>tools/check_all.py</code></td><td>Unified Gate Entry</td></tr><tr><td>负向测试自检</td><td>在一次性沙箱中注入缺陷，证明门禁会真实拦下，避免门禁恒为绿</td><td>本文原创（工程实践）</td><td><code>tests/run_self_test.py</code></td><td>Negative Self-Test</td></tr><tr><td>跨字段语义校验</td><td>Schema 之外对字段组合施加的生命周期约束（BLOCKED / RETIRED / 完成判据）</td><td>本文原创（契约规则）</td><td><code>tools/validate_ntp.py</code> · §43.10</td><td>Cross-Field Semantic Validation</td></tr><tr><td>证据闭环</td><td>新术语须带来源标注与定位证据方可入册，否则拒绝</td><td>本文原创（门禁机制）</td><td><code>tools/check_term_whitelist.py --sync-from-evidence</code></td><td>Evidence Loop</td></tr><tr><td>分支保护</td><td>把 CI 检查设为分支合并前置条件，需管理员令牌实际设置</td><td>引用（GitHub 分支保护）+ 本文适配</td><td><code>tools/setup_branch_protection.py</code></td><td>Branch Protection</td></tr><tr><td>CI 实证回执</td><td>真实 API 查询得到的 workflow 运行记录与结论，而非本地仿真</td><td>本文原创（工程实践）</td><td>README · <code>tools/setup_branch_protection.py --check</code></td><td>CI Evidence Receipt</td></tr><tr><td>小脑经验准入判据</td><td>一条经验要进小脑必须同时过的五道关：可判定、稳定、边界清晰、失效可观测、净收益为正</td><td>本文原创（判据）</td><td>第四章 4.5</td><td>Cerebellar Admissibility</td></tr><tr><td>蒸馏阶梯</td><td>经验从"自由轨迹"逐级压缩到"编译固化"的六级路径，禁止跨级</td><td>本文原创（流程模型）</td><td>第四章 4.6</td><td>Distillation Ladder</td></tr><tr><td>过程经验</td><td>从大脑协助过程中提炼的拆解骨架、检索路径与否定知识，按六类分别沉淀</td><td>本文原创（记忆分类）</td><td>第六章 6.5</td><td>Process Memory</td></tr><tr><td>僵尸本能</td><td>已过复审期或失效却仍在执行的规则，错误静默且无人察觉</td><td>本文原创（失效模式）</td><td>第六章 6.6 · 第十二章 12.2</td><td>Zombie Instinct</td></tr>
     </tbody>
   </table></div>
   <div class="callout quote"><span class="lbl">来源纪律</span>"本文原创"术语定义以本规范为准，引用时请注明 ANE；"引用"术语保留业界原义，本规范只规定其在生命体中的角色。</div>
@@ -3268,19 +3911,29 @@ flowchart LR
       <tr><td>无责复盘 Blameless Postmortem</td><td>针对机制而非个人的事件复盘；隐瞒与篡改台账才是红线</td></tr>
       <tr><td>仲裁可观测</td><td>配额耗尽率 / 被打回率 / D0-D1 抢占率三项审计指标</td></tr>
       <tr><td>超时判定 Timeout Disposition</td><td>上行超时一律走 DEGRADED，不得记为"大脑拒绝"或静默重试</td></tr>
+      <tr><td>可判定性</td><td>输入特征能由本地代码无歧义计算，且特征提取本身不调用大脑</td></tr>
+      <tr><td>稳定度 Stability</td><td>同一签名下独立复现且结论一致的次数，小脑经验要求 ≥3</td></tr>
+      <tr><td>边界清晰度</td><td>有标注的正例与反例可写出边界表达式，要求正 ≥3、反 ≥2</td></tr>
+      <tr><td>失效探针 Staleness Probe</td><td>自动检测规则是否已失效的机制（影子比对 / 回归用例 / 金丝雀指标）</td></tr>
+      <tr><td>净收益 Net Benefit</td><td>命中频次 × 单次大脑成本 ÷ 规则维护成本，≥1 方可升格</td></tr>
+      <tr><td>蒸馏级别 L0–L5</td><td>经验形态的六级：自由轨迹 / 可重放轨迹 / 判别式 / 操作序列 / 常量表 / 编译固化</td></tr>
+      <tr><td>禁止跨级</td><td>升格必须持有上一级通过证据，L0 直接写成状态机即判污染</td></tr>
+      <tr><td>过程经验六分类</td><td>结论型 / 程序型 / 判据型 / 否决型 / 提问型 / 门禁型，各有独立升格去向</td></tr>
+      <tr><td>否定知识 Negative Knowledge</td><td>试过且不通的路径与原因；只能作反例集，禁止反向生成正向规则</td></tr>
+      <tr><td>提问型经验 Elicitation Memory</td><td>大脑当时最缺哪段上下文；不进小脑，用于改进上行载荷设计</td></tr>
+      <tr><td>大脑侧元数据</td><td>模型标识、提示词版本、温度、检索集、Token 成本、驳回原因，用于判断经验归属</td></tr>
+      <tr><td>复审期 Review Horizon</td><td>升格规则的到期复审期限，按域分级（底座 365 天 / 常规 180 天 / 快漂移域 30 天）</td></tr>
+      <tr><td>影子比对 Shadow Compare</td><td>按抽样率并行送交规则与大脑并比较结论，一致率跌破 95% 触发复审</td></tr>
+      <tr><td>复审三态</td><td>CONFIRMED 顺延 / NARROWED 收窄适用域 / RETIRED 退回 L1</td></tr>
+      <tr><td>适用域 Scope of Validity</td><td>规则允许生效的边界，级别越高必须越窄，越界即错判</td></tr>
     </tbody>
   </table></div>
   <div class="callout quote" style="margin-top:24px"><span class="lbl">结语</span>当一个组织还在做"加法"——堆算力、堆模型、堆 Token——ANE 在做"减法与乘法"：给小脑定规则，给大脑画边界，给记忆筑护城河，给进化装免疫系统。<b>连这份规范自身也遵守它定下的规则——从单一真源投影出干净正式版，用门禁证明自己的纯粹。能管好自己的规范，才有资格治理生命体。</b></div>
 </section>
 
-<!-- ================= APPENDIX K ================= -->
-
-
-<!-- ================= APPENDIX L ================= -->
-
 
 <footer>
-  <div>《ANE 规范：AI 原生软件生命体工程范式》v0.11.0 · 创建人 冯磊 · 正式发布版</div>
+  <div>《ANE 规范：AI 原生软件生命体工程范式》v0.17.0 · 创建人 冯磊 · 正式发布版</div>
   <div style="margin-top:8px">ANE = AI Native Engineering · MD 与 HTML 双版本内容一致</div>
 </footer>
 </main>

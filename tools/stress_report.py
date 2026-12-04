@@ -352,6 +352,12 @@ def write_html(d, out_path):
       '按设计就转不了的形状不进分母。）</p>'
       % (len(shapes), c.get("shape_breadth") or "—"))
     rows = sorted(shapes.items(), key=lambda kv: -kv[1]["n"])
+    # **只列非满分的**（R1348）：64 个形状里绝大多数是 100%，全列只是噪音。
+    _partial = [(k, v) for k, v in rows
+                if v["n"] and v["full"] != v["n"]]
+    if _partial:
+        A('<p class="sub">其中 %d 个形状未达 100%%（其余 %d 个都是满分，不再逐行列出）：</p>'
+          % (len(_partial), len(rows) - len(_partial)))
     bad_shapes = [(k, v) for k, v in rows if v["n"] and v["full"] < v["n"]]
     ok_shapes = len(rows) - len(bad_shapes)
     A('<p class="sub">失败率非零的形状 %d 个（其余 %d 个形状 100%% 落在 full）：</p>'
@@ -363,7 +369,7 @@ def write_html(d, out_path):
     else:
         A('<p class="sub">没有失败形状。</p>')
     # **折叠**（R1343）：50+ 行的表会把报告撑到几百 KB，默认收起来，需要时展开。
-    A('<details><summary>展开：%d 个形状的逐项读数</summary>' % len(rows))
+    A('<details><summary>展开：%d 个形状的逐项读数（含满分形状）</summary>' % len(rows))
     A('<table><tr><th>shape</th><th class="n">次数</th><th class="n">full</th>'
       '<th class="n">partial</th><th class="n">unmapped</th>'
       '<th class="n">HIR 一致</th><th class="n">一致率</th></tr>')

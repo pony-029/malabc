@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pony-029/ane/schemas/promotion-1.0.schema.json",
+  "title": "ANE promotion bundle (experience hardening into Cerebellum)",
+  "description": "Machine-readable record of one promotion attempt: N reproductions, a human endorsement when the target scope touches D0/D1, a quench verdict, and a rollback plan. It is the durable half of 24.3's audit credential. Values here carry real data only; the narrative lives in the specification.",
+  "type": "object",
+  "required": [
+    "promotion_version",
+    "promotion_id",
+    "experience_id",
+    "target_level",
+    "target_scope",
+    "reproductions",
+    "quench",
+    "rollback_plan_ref",
+    "created_at",
+    "review_after"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "promotion_version": {
+      "const": "1.0"
+    },
+    "promotion_id": {
+      "type": "string",
+      "pattern": "^PRM-[A-Z0-9][A-Z0-9-]{2,47}$"
+    },
+    "experience_id": {
+      "type": "string",
+      "pattern": "^EXP-[A-Z0-9][A-Z0-9-]{2,47}$"
+    },
+    "target_level": {
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "description": "Distillation level the experience claims after this promotion. L1 is a recorded demotion, not a promotion, and is kept here so the ledger is append-only."
+    },
+    "target_scope": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "D0",
+          "D1",
+          "D2",
+          "D3"
+        ]
+      },
+      "description": "Determinacy grades the resulting rule may decide. Empty is legal only below L3 (4.6 iron rule 2)."
+    },
+    "reproductions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "trace_ref",
+          "outcome",
+          "observed_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "trace_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "outcome": {
+            "enum": [
+              "MATCH",
+              "MISMATCH"
+            ],
+            "description": "MATCH means the replay reproduced the same verdict for the same reason. A verdict that matches while the reason differs is a MISMATCH — coincidental agreement is not evidence (7.2 anti-self-deception)."
+          },
+          "observed_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      },
+      "description": "Independent reproductions backing the promotion. Fewer than three is inadmissible on the REPRODUCTION path (4.5 stability dimension); the ADJUDICATION_TRACE path substitutes corpus coverage, so the count may be one (4.10.1). The conditional rule lives in tools/validate_ntp.py, because JSON Schema cannot express it without duplicating the whole object."
+    },
+    "evidence_path": {
+      "enum": [
+        "REPRODUCTION",
+        "ADJUDICATION_TRACE"
+      ],
+      "description": "Which kind of evidence admits this promotion. REPRODUCTION (the default when absent) requires three or more independent reproductions. ADJUDICATION_TRACE is the substitute path of 4.10.1: a single adjudication, backed by zero regressions over the conflict corpus. Only conflicts that were actually adjudicated may use it; ghost conflicts may not."
+    },
+    "adjudication": {
+      "type": "object",
+      "required": [
+        "conflict_type",
+        "conflict_corpus_ref",
+        "corpus_size",
+        "regression_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "conflict_type": {
+          "enum": [
+            "GHOST",
+            "COVERAGE",
+            "DOMAIN_OVERLAP"
+          ],
+          "description": "GHOST is a legal enum member only so the gate can reject it precisely: a ghost conflict is a signature-extraction defect and must never be adjudicated (4.10)."
+        },
+        "conflict_corpus_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "corpus_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000,
+          "description": "Number of samples in the union of both sides' boundary cases. An empty corpus is not evidence."
+        },
+        "regression_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Samples where the adjudicated rule contradicts a case the losing rule got right. Must be zero (4.10.1)."
+        }
+      },
+      "description": "Present only on the ADJUDICATION_TRACE path. Declaring it without evidence_path describes nothing, and the gate rejects that."
+    },
+    "human_endorsement": {
+      "type": "object",
+      "required": [
+        "endorser_id",
+        "role",
+        "signed_at",
+        "signature_digest",
+        "scope"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "endorser_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Accountable human. Never an agent identifier, never a shared team account (9.x sovereignty)."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "signed_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "signature_digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "D0",
+              "D1",
+              "D2",
+              "D3"
+            ]
+          },
+          "description": "Grades the endorser personally accepts responsibility for. Must cover target_scope (4.9 / 24.3)."
+        }
+      },
+      "description": "Mandatory whenever target_scope intersects D0 or D1. Optional but recorded otherwise."
+    },
+    "quench": {
+      "type": "object",
+      "required": [
+        "criteria_passed",
+        "regression_digest",
+        "canary_window_hours"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "criteria_passed": {
+          "type": "boolean"
+        },
+        "regression_digest": {
+          "$ref": "#/$defs/sha256Digest",
+          "description": "Digest of the regression suite run against the candidate rule. A promotion without a regression artefact is folklore."
+        },
+        "canary_window_hours": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2160
+        },
+        "shadow_compare_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of live traffic cross-checked against the Main Brain during the canary window (6.6). Zero is admissible only for D3."
+        }
+      }
+    },
+    "rollback_plan_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "How to unwind this promotion and cascade-invalidate downstream rules (24.3 degradation linkage). Required even for L1 records, so the ledger never contains an unwound promise."
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "review_after": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "decided_by": {
+      "enum": [
+        "human",
+        "delegated_gate"
+      ],
+      "description": "Who closed the promotion. delegated_gate is legal only when no D0/D1 scope is involved."
+    }
+  },
+  "$defs": {
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "version": "1.0",
+  "policy": {
+    "current_round": "v0.17.0",
+    "warn_after_idle_rounds": 2,
+    "note": "清偿纪律可观测指标：cleared 台账 round 分布若连续 warn_after_idle_rounds 轮无清偿，G8 门禁打印 [CLEARING-IDLE-WARN] 但不失败（warning 非 error）。让'没清'变成需要解释的事，但不阻断流水线。current_round 由每一轮发布时显式抬升，避免靠猜测当前轮次。"
+  },
+  "note": "Registered structural debt for the G8 structure ratchet. Each entry is a Markdown `###` section whose heading does not reach the HTML body of that track. The gate fails when a NEW absence appears; it also fails when a registered absence is fixed and not removed, so the register can only shrink. Regenerate deliberately with `python tools/check_dual_format.py --write-baseline` and review the diff. Cleared entries are auditable settlements: a gap leaves `pairs` only by entering `cleared` with method/restored|equivalent, a non-trivial reason and the settling round. An undocumented or empty settlement fails the gate.",
+  "pairs": {
+    "ANE-Specification-AI-Native-Engineering-Paradigm.md": [
+      "10.1 Six stages of the flywheel",
+      "13.6 Visualization Stage List: What Must Be Visible",
+      "14.1 Primitive layering",
+      "15.1 Why a standard protocol rather than private glue is mandatory",
+      "15.3 Capability negotiation and four primitive groups",
+      "16.1 Two complementary protocols",
+      "16.2 Agent card and task lifecycle",
+      "2.1 Architecture overview",
+      "24.3 Memory isolation verification and Promotion Audit",
+      "24.4 Redaction and the right to be forgotten",
+      "26.3 Assessment methods (four evidence types)",
+      "26.4 Self-assessment questionnaire (minimal set)",
+      "27.1 Three adoption principles",
+      "27.3 Anti-migration patterns (pitfalls)",
+      "27.4 Gradual adoption (learning from progressive delivery)",
+      "28.3 SLOs and error budgets",
+      "28.4 The observation-to-action loop",
+      "29.1 Core shift: from \"asserting exact values\" to \"asserting invariants and relations\"",
+      "29.2 Testing for side effects and deployment",
+      "29.4 Continuous verification (testing never ends)",
+      "30.1 Applicability boundaries (where to use with caution or not at all)",
+      "30.2 Clarification of common misreadings (what ANE is not)",
+      "31.1 Cost structure",
+      "31.2 Benefit sources (ROI model)",
+      "31.3 Adoption decision tree",
+      "31.4 Value realization cadence",
+      "37.1 Problem: keyword purity and structural integrity are two different things",
+      "4.2 Cerebellum capability boundaries",
+      "4.3 Engineering anchors",
+      "8.2 Why the semantic layer can \"repair at any time\"",
+      "8.3 Safety preconditions for self-repair (a direct response to a key risk)",
+      "A.0 Core glossary in plain language",
+      "A.1 Numbers and thresholds explained (every figure has provenance and rationale)",
+      "Term definitions (complete index)"
+    ],
+    "ANE规范-AI原生软件生命体工程范式-DEBUG开发版.md": [
+      "13.2 十种标准交互模式（Interaction Patterns）",
+      "14.1 原语分层",
+      "15.1 为什么必须是标准协议而非私有胶水",
+      "15.3 能力协商与四组原语",
+      "16.1 两种互补协议",
+      "16.2 智能体名片与任务生命周期",
+      "2.1 架构总览",
+      "24.2 检索的访问控制",
+      "24.4 脱敏与遗忘权",
+      "26.3 评估方法（四类证据）",
+      "26.4 自评问卷（最小集）",
+      "27.3 反迁移模式（避坑）",
+      "27.4 灰度采纳（借鉴渐进交付）",
+      "28.2 可观测性即证据",
+      "28.3 SLO 与错误预算",
+      "28.4 观测到行动的闭环",
+      "29.4 持续验证（测试永不结束）",
+      "30.1 适用性边界（何处慎用或不用）",
+      "30.2 常见误读澄清（ANE 不是什么）",
+      "31.1 成本结构",
+      "31.4 价值兑现节奏",
+      "34.2 单一真源（Single Source of Truth）",
+      "4.2 小脑能力边界",
+      "4.3 工程锚点",
+      "6.2 经验记录结构（Experience Record）",
+      "8.2 为什么统一语义层能做到\"随时修复\"",
+      "8.3 自愈的安全前置（黑帽风险的正面回应）"
+    ],
+    "ANE规范-AI原生软件生命体工程范式.md": [
+      "13.2 十种标准交互模式（Interaction Patterns）",
+      "14.1 原语分层",
+      "15.1 为什么必须是标准协议而非私有胶水",
+      "15.3 能力协商与四组原语",
+      "16.1 两种互补协议",
+      "16.2 智能体名片与任务生命周期",
+      "2.1 架构总览",
+      "24.2 检索的访问控制",
+      "24.4 脱敏与遗忘权",
+      "26.3 评估方法（四类证据）",
+      "26.4 自评问卷（最小集）",
+      "27.3 反迁移模式（避坑）",
+      "27.4 灰度采纳（借鉴渐进交付）",
+      "28.2 可观测性即证据",
+      "28.3 SLO 与错误预算",
+      "28.4 观测到行动的闭环",
+      "29.1 核心转变：从\"断言精确值\"到\"断言不变量与关系\"",
+      "29.4 持续验证（测试永不结束）",
+      "30.1 适用性边界（何处慎用或不用）",
+      "30.2 常见误读澄清（ANE 不是什么）",
+      "31.1 成本结构",
+      "31.4 价值兑现节奏",
+      "34.2 单一真源（Single Source of Truth）",
+      "4.2 小脑能力边界",
+      "4.3 工程锚点",
+      "6.2 经验记录结构（Experience Record）",
+      "8.2 为什么统一语义层能做到\"随时修复\"",
+      "8.3 自愈的安全前置（关键风险的正面回应）"
+    ]
+  },
+  "cleared": {
+    "ANE-Specification-AI-Native-Engineering-Paradigm.md": [
+      {
+        "title": "13.3 Interaction pattern selection criteria",
+        "method": "restored",
+        "reason": "section restored into HTML from the markdown source",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "19.1 Virtues that must be inherited (not to be discarded)",
+        "method": "equivalent",
+        "reason": "equivalent render: virtues listed in the card, heading demoted to h4",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "26.1 Why a conformance framework is mandatory",
+        "method": "equivalent",
+        "reason": "equivalent render: empty heading, its prose already folded into the chapter preamble",
+        "round": "v0.16.0"
+      }
+    ],
+    "ANE规范-AI原生软件生命体工程范式-DEBUG开发版.md": [
+      {
+        "title": "13.3 交互模式选择准则",
+        "method": "restored",
+        "reason": "小节已从 markdown 源真实补回 HTML",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "19.1 必须继承的优点（不可丢弃）",
+        "method": "equivalent",
+        "reason": "等价渲染：七项优点在卡片中逐条列举，标题降为 h4",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "26.1 为什么必须有符合性框架",
+        "method": "equivalent",
+        "reason": "等价渲染：空标题，正文已融入章首导语",
+        "round": "v0.16.0"
+      }
+    ],
+    "ANE规范-AI原生软件生命体工程范式.md": [
+      {
+        "title": "13.3 交互模式选择准则",
+        "method": "restored",
+        "reason": "小节已从 markdown 源真实补回 HTML",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "19.1 必须继承的优点（不可丢弃）",
+        "method": "equivalent",
+        "reason": "等价渲染：七项优点在卡片中逐条列举，标题降为 h4",
+        "round": "v0.16.0"
+      },
+      {
+        "title": "26.1 为什么必须有符合性框架",
+        "method": "equivalent",
+        "reason": "等价渲染：空标题，正文已融入章首导语",
+        "round": "v0.16.0"
+      }
+    ]
+  }
+}

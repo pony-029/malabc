@@ -1,0 +1,101 @@
+{
+  "version": "1.0",
+  "note": "Stable review ledger for the ACTIVE D-grade verdict lines emitted by tools/audit_dgrade.py. The audit tool is a REVIEWER, not a gate: it classifies every D0-D3 mention in the DEBUG track and lists the small set of active-verdict lines for human checking against 9.2b (reversibility / boundedness / no-boundary-crossing). Structural references are legacy by 9.2c and are intentionally NOT recomputed. Counts are deliberately NOT frozen here — they drift on every clause edit; this ledger records the per-line review DECISIONS, which are what matter. Re-run `python tools/audit_dgrade.py --json` for the current buckets and active list.",
+  "axes": {
+    "content_axis": "Chapter 3: content type (type system = D0, skeleton = D1, business logic = D2, intent/comments = D3) — stable, static default",
+    "consequence_axis": "9.2b three questions: reversible in seconds? impact bounded by a number? stays within trust boundary? — context-dependent, runtime",
+    "resolution": "9.2c: final grade = higher of the two, EXCEPT promotion to D0 which requires independent justification + dual human confirmation (the higher-of cap)"
+  },
+  "review_status_values": ["confirmed", "legacy_narrative", "meta_rule"],
+  "reviews": [
+    {
+      "ref": "v0.16.0-audit-L30",
+      "kind": "legacy_narrative",
+      "topic": "第十轮新增：IOP / 套件 / A0–A4 阶梯的历史叙述",
+      "decision": "无需按 9.2b 复算",
+      "rationale": "历史'新增'说明中的 D0 标注（第39章 D0 不可委托）是当时的内容轴记录；9.2c 明确历史审计叙述为 legacy，追改会让审计失真。",
+      "content_axis": null,
+      "consequence_axis": null
+    },
+    {
+      "ref": "v0.16.0-audit-L244",
+      "kind": "meta_rule",
+      "topic": "递归有界：自我改进不得越过 D0、不改门禁与公理",
+      "decision": "确认，维持",
+      "rationale": "这是守卫 D0 红线的元规则（P1/P6），本身就是后果轴 D0 的最严约束；取高封顶条款不作用于守卫规则本身。",
+      "content_axis": "D0",
+      "consequence_axis": "D0"
+    },
+    {
+      "ref": "v0.16.0-audit-L1033",
+      "kind": "confirmed",
+      "topic": "限频参数属于 D1 级配置",
+      "decision": "确认 D1（按后果轴就高）",
+      "rationale": "9.2c 已引用的真实分歧例：内容轴配置=D2，但限频影响全局可用性且难秒级回滚，后果轴=D1，最终取 D1。理由须写成'按后果轴就高'而非'配置本来就是 D1'。",
+      "content_axis": "D2",
+      "consequence_axis": "D1",
+      "final": "D1"
+    },
+    {
+      "ref": "v0.16.0-audit-L1384",
+      "kind": "legacy_narrative",
+      "topic": "9.2 授权表缺 D2 可判定判据的历史问题描述",
+      "decision": "无需按 9.2b 复算",
+      "rationale": "该行是'为什么需要 9.2b 三问'的历史论证，D2 是被引用的概念而非对具体变更的判定；9.2c 对历史叙述标 legacy。",
+      "content_axis": null,
+      "consequence_axis": null
+    },
+    {
+      "ref": "v0.17.0-audit-L1420",
+      "kind": "meta_rule",
+      "topic": "9.2c 取高封顶条款（本轮新增）",
+      "decision": "确认，维持",
+      "rationale": "本轮新增的封顶规则含 D0 字样，被审计器识别为活跃判定，但它是'如何定级'的元规则，不是被定级的对象；封顶自动失效机制不适用于封顶规则自身。该行让活跃判定计数 +1，属预期。",
+      "content_axis": null,
+      "consequence_axis": null
+    },
+    {
+      "ref": "v0.16.0-audit-L1466",
+      "kind": "meta_rule",
+      "topic": "禁止以连续成功为由下调 D0/D1/D2 授权级别",
+      "decision": "确认，维持",
+      "rationale": "授权级别只能由后果分级决定、不能由成功率决定的元规则；与 9.2b 三问和 9.4 反向指标隔离一致。",
+      "content_axis": null,
+      "consequence_axis": null
+    },
+    {
+      "ref": "v0.16.0-audit-L1945",
+      "kind": "meta_rule",
+      "topic": "跨智能体委派不得绕过分级授权，D0/D1 或生产须回人类裁决",
+      "decision": "确认，维持",
+      "rationale": "人类主权穿透规则，与公理五、25.5 一致；涉及 D0/D1 的委派回到人类是后果轴最高级约束，取高封顶不影响。",
+      "content_axis": "D0",
+      "consequence_axis": "D0"
+    },
+    {
+      "ref": "v0.16.0-audit-L2280",
+      "kind": "confirmed",
+      "topic": "事件分级与时钟：按 D0–D3 定级，超时自动升级通知人类",
+      "decision": "确认，维持",
+      "rationale": "运行期事件分级 + 超时升级是可判定判据（每级有时限），符合 9.2b 有界性要求；D0 事件超时升级人类是后果轴就高的正确应用。",
+      "content_axis": null,
+      "consequence_axis": "D0"
+    },
+    {
+      "ref": "v0.16.0-audit-L3984",
+      "kind": "legacy_narrative",
+      "topic": "引入确定性分级 D0–D3 等能力的历史总结",
+      "decision": "无需按 9.2b 复算",
+      "rationale": "能力清单的历史回顾，D0–D3 是被引用的分级体系名称而非具体判定；9.2c 对历史叙述标 legacy。",
+      "content_axis": null,
+      "consequence_axis": null
+    }
+  ],
+  "summary": {
+    "total_active_reviewed": 9,
+    "confirmed": 3,
+    "meta_rule": 4,
+    "legacy_narrative": 3,
+    "conclusion": "9 条活跃判定逐条对照 9.2b 复核完毕：无一条需要改写历史标注；1 条真实分歧例（限频参数）已由 9.2c 以'后果轴就高'正确消解；新增封顶规则本身被识别为活跃判定属预期；其余为守卫 D0 的元规则或历史叙述。"
+  }
+}

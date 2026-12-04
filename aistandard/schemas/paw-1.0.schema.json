@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pony-029/ane/schemas/paw-1.0.schema.json",
+  "title": "ANE PAW (Program-as-Weights) micro-weight bundle manifest",
+  "description": "Machine-readable manifest for a micro-weight bundle used in the Cerebellum. The manifest is the contract, the weights are the payload. Per ANE 4.7 a bundle may only rank candidates; it may never render the decision, and it may never be reachable from D0 or D1. Enum catalogues and the rationale live in the specification; values here carry real data only.",
+  "type": "object",
+  "required": [
+    "paw_version",
+    "bundle_id",
+    "layer",
+    "tag_space",
+    "weights",
+    "shadow_equivalence",
+    "forbidden_scopes",
+    "fallback",
+    "owner",
+    "created_at",
+    "review_after"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "paw_version": {
+      "const": "1.0"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^paw-[a-z0-9][a-z0-9-]{2,63}$"
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "The single narrow capability this bundle serves. One bundle, one job; multi-purpose bundles are rejected by 4.7."
+    },
+    "layer": {
+      "enum": [
+        "RANKING_ONLY",
+        "DECISION"
+      ],
+      "description": "Only RANKING_ONLY is admissible. DECISION is a legal enum value solely so that the gate can reject it with a precise message instead of a schema type error (4.7)."
+    },
+    "tag_space": {
+      "type": "object",
+      "required": [
+        "extractor_id",
+        "tag_bits",
+        "collision_policy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "extractor_id": {
+          "type": "string",
+          "pattern": "^tagx-[a-z0-9][a-z0-9.-]{2,47}$",
+          "description": "Identifier of the deterministic semantic-tag extractor (4.8). The extractor must be versioned; a bundle is bound to exactly one extractor version."
+        },
+        "tag_bits": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 1024
+        },
+        "collision_policy": {
+          "enum": [
+            "MISS_ON_COLLISION",
+            "REUSE_ON_COLLISION"
+          ],
+          "description": "Only MISS_ON_COLLISION is admissible: a tag collision degrades to a cache miss and re-enters full evaluation. Reusing a verdict across a collision is a silent misjudgement (4.8)."
+        }
+      }
+    },
+    "weights": {
+      "type": "object",
+      "required": [
+        "format",
+        "size_kb",
+        "reduction_order",
+        "determinism_evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "int8",
+            "int4",
+            "fp16"
+          ],
+          "description": "Quantised integer formats are preferred; fp16 is allowed only when the shadow-equivalence margin exceeds the quantisation-induced drift."
+        },
+        "size_kb": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536,
+          "description": "Hard ceiling of 64 MiB. Anything larger is no longer a micro-weight bundle and belongs in the Main Brain."
+        },
+        "reduction_order": {
+          "enum": [
+            "fixed_sequential",
+            "fixed_pairwise",
+            "hardware_native"
+          ],
+          "description": "Only the fixed orders are admissible. hardware_native lets the FPU/SIMD tree decide the summation order, so the same input can produce different bits on different machines — a replayability failure (4.7)."
+        },
+        "determinism_evidence": {
+          "$ref": "#/$defs/sha256Digest",
+          "description": "Digest of the bit-exact repeatability run: same bundle, same inputs, two different hosts, identical output bits."
+        }
+      }
+    },
+    "shadow_equivalence": {
+      "type": "object",
+      "required": [
+        "golden_set_digest",
+        "top_k",
+        "recall",
+        "false_negatives"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "golden_set_digest": {
+          "$ref": "#/$defs/sha256Digest"
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "How many candidates the bundle hands to the symbolic layer. Larger k buys recall at the cost of evaluation time."
+        },
+        "recall": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of golden-set cases whose winning rule appears inside the bundle's top-k. The admissibility floor is 0.999 (4.7)."
+        },
+        "false_negatives": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Cases where the winning rule was absent from top-k. Must be zero across the golden set; a single miss is a silent wrong answer downstream."
+        }
+      }
+    },
+    "forbidden_scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "D0",
+          "D1",
+          "D2",
+          "D3"
+        ]
+      },
+      "description": "Determinacy grades this bundle must never be reachable from. D0 and D1 are mandatory members (4.7)."
+    },
+    "fallback": {
+      "enum": [
+        "symbolic_only",
+        "symbolic_then_human",
+        "none"
+      ],
+      "description": "What happens when the bundle is unavailable, stale, or its tag misses. 'none' is inadmissible — a missing fallback turns a bundle outage into an outage of the organ (4.7)."
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "review_after": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Same review discipline as 6.6. A weight bundle ages faster than a rule because it cannot explain itself."
+    },
+    "lineage": {
+      "type": "object",
+      "required": [
+        "source_experiences",
+        "training_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_experiences": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^EXP-[A-Z0-9-]{3,48}$"
+          },
+          "description": "Every promoted experience the bundle was distilled from. A bundle with no traceable experience source is unaccountable and inadmissible."
+        },
+        "training_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
