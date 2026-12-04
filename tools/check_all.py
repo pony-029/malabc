@@ -1418,6 +1418,14 @@ def main(argv):
         return [x for x in raw.split() if x]
 
     _only, _skip = _multi("--only"), _multi("--skip")
+    # **快档**（R1351 / ANE 4.9「能变的只有预算」）：`--fast` 只跳过最慢的
+    # `check_generated_compiles`（它跑整套 pytest，实测 6–9 分钟，占全套 64%），
+    # 其余 47 道门**一道不少**。判据面缩小这件事必须说出来：
+    # 打横幅 + 进状态历史，让人一眼看出"这次不是完整门禁"。
+    if "--fast" in argv and "check_generated_compiles" not in _skip:
+        _skip.append("check_generated_compiles")
+        print("check_all: 快档 —— 跳过 check_generated_compiles（pytest 全套约 6–9 分钟）；"
+              "**这不是完整门禁**，发版前请跑不带 --fast 的全量")
     _filtered = bool(_only or _skip)
     if _filtered:
         print("check_all: 分批模式（%s%s）—— **不是完整门禁**，"

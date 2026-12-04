@@ -311,6 +311,11 @@ def main(argv=None):
         print("  [%s] %-10s %s" % (mark, x["op"], x.get("why", "")))
         if not x["ok"] and "py" in x:
             print("        py=%r c=%r" % (x["py"], x["c"]))
+    # **末行必须是自己的签名行**（R1351）：r62 的两向判据要求"表里的签名 ⇄
+    # 门的输出"，而本门早先只打 DT1 / DT2 两行、从不打合起来的 `DT1–DT2`，
+    # 于是它在套件里长期红。判据族名要落在**人看的那一行**上。
+    print("check_dual_track: %s（%s）"
+          % ("OK" if r["ok"] else "失败", ROW_SIGNATURE))
     return 0 if r["ok"] else 1
 
 

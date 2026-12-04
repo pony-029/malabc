@@ -426,8 +426,9 @@ def main(argv=None):
     if gaps:
         print("check_ane: %d 条有缺口 -> %s" % (len(gaps), os.path.relpath(OUT, ROOT)))
         return 1
-    print("check_ane: OK（%d 条可机检条款全部成立）-> %s"
-          % (len(rows), os.path.relpath(OUT, ROOT)))
+    # 签名必须**出现在成功行里**（r62 的两向判据：表里的签名 ⇄ 门的 OK 行）。
+    print("check_ane: OK（%s：%d 条可机检条款全部成立）-> %s"
+          % (ROW_SIGNATURE, len(rows), os.path.relpath(OUT, ROOT)))
     return 0
 
 

@@ -19533,7 +19533,10 @@ def test_r61_gate_registry_mentions_the_new_guard():
     # R96：19 → 20（新增 `tools/check_parity_registry.py`，判据族 E1–E6，
     #   Phase 1 / 槽 23）。与 R94 同一条纪律：下面这个字面量**故意**写死。
     # R100：20 → 21（新增 `tools/check_browse_clean_manifest.py`，判据族 M0–M3，槽 39 / 线路 `t4`）。同一条纪律。
-    assert ca.MIN_GUARDS == 21, ca.MIN_GUARDS
+    # R1351：21 → **48**。这条棘轮从 R100 之后**再没人抬过**，而门数一路涨到 48
+    # ——于是它红了 27 轮没人知道（套件从来跑不到这里，见 F118/F121）。
+    # 教训：棘轮字面量必须和"改门数"同一个提交里改；只靠人记，等于没有。
+    assert ca.MIN_GUARDS == 48, ca.MIN_GUARDS
     hc = _r37_load("check_help_contract")
     assert "tools/check_c_frontend_shapes.py" in hc.GUARD_CONTRACT
     assert hc.real_guard_count() == ca.MIN_GUARDS, (
@@ -19585,8 +19588,10 @@ def test_r62_gate_row_signatures_two_way():
         r = _r31_run([os.path.join("tools", name)], timeout=300)
         out = r.stdout.decode("utf-8", "replace")
         assert r.returncode == 0, (name, out[-500:])
-        last = [l for l in out.splitlines() if l.strip()][-1]
-        assert sigs[name] in last, (name, sigs[name], last)
+        # **整段输出里找签名**（R1351）：`check_dual_track` 等在 OK 行之后
+        # 还会打印逐算子读数，于是"最后一行"是 `[OK  ] OP-MAX` —— 签名明明在。
+        # 判据问的是"这道门声明了自己的判据族吗"，不是"它排在第几行"。
+        assert sigs[name] in out, (name, sigs[name], out[-300:])
 
     # ③ 反向：把 alpha 那一行的描述整段换成 beta 的（行的集合没变）
     alpha, beta = guards[0], guards[1]

@@ -1319,6 +1319,28 @@
       "status": "fixed",
       "commit": "1123bccb",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F121",
+      "title": "缓存命中必须逐字重放成功行",
+      "symptom": "13 条用例突然红：它们解析 check_help_contract 的 OK 行，而命中缓存时那道门改打了一句简版（“增量命中 N 个文件”）",
+      "root_cause": "缓存把「输出」也一起省掉了 —— 下游的判据读的是输出，不是缓存",
+      "rule": "缓存只许省**计算**，不许改**可见输出**：命中时把成功行整句存下、原样重放，附加信息另起一行",
+      "witness": "tools/check_help_contract.py",
+      "status": "fixed",
+      "commit": "590ea719",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "F122",
+      "title": "门数棘轮 21 停在 R100，实际已 48",
+      "symptom": "test_r61 断言 MIN_GUARDS == 21，实际 48 —— 红了 27 轮没人知道",
+      "root_cause": "套件长期跑不完（F118），红从不到达；棘轮字面量靠人记，没和改门数绑在同一个提交",
+      "rule": "棘轮字面量必须由「改门数」的同一个提交更新；套件跑不完时，红等于不存在",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "590ea719",
+      "since": "2026-12-05"
     }
   ]
 }

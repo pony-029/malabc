@@ -3265,11 +3265,17 @@ def main(argv=None):
         root, ["*.py", "*.md", "*.json"], __file__)
     _hit = gate_cache.load_hit(root, "help_contract", _fp)
     if _hit:
-        print("check_help_contract: OK（增量命中：%d 个文件未改动，复用 %s 的结论；"
-              "%d 个入口脚本 + %d 道门在此前已核对）"
-              % (_nfiles, _hit.get("at") or "?",
-                 (_hit.get("info") or {}).get("entries", 0),
-                 (_hit.get("info") or {}).get("guards", 0)))
+        # **命中要逐字重放那一行**（R1351）：下游有 13 条用例在解析它
+        # （"49 个 check_*.py"、"5 份文档"…）。早先命中时改打一句简版，
+        # 于是"单跑绿、进套件红"——缓存不该改变**可见结论**的形状。
+        _line = (_hit.get("info") or {}).get("line")
+        if _line:
+            print(_line)
+        else:
+            print("check_help_contract: OK（%d 个入口脚本 / %d 道门；旧缓存无原句）"
+                  % ((_hit.get("info") or {}).get("entries", 0),
+                     (_hit.get("info") or {}).get("guards", 0)))
+        print("  [增量] %d 个文件未改动，复用 %s 的结论" % (_nfiles, _hit.get("at") or "?"))
         return 0
 
     probs = []
@@ -3291,7 +3297,7 @@ def main(argv=None):
         for p in probs:
             print("  - " + p)
         return 1
-    print("check_help_contract: OK（%d 个入口脚本 + %d 个 check_*.py（含本脚本） + %d 个 CI 模板/示例"
+    _ok = ("check_help_contract: OK（%d 个入口脚本 + %d 个 check_*.py（含本脚本） + %d 个 CI 模板/示例"
           "的退出码在代码与帮助之间双向一致；%d 份文档里的「N 道护栏」数字与事实"
           "一致（其中 %d 处为带理由的显式历史引用豁免，理由过短或陈旧的标记也会"
           "被反向抓出）；入口帮助骨架齐备；%d 条示例命令已真跑且 rc=0；"
@@ -3301,9 +3307,10 @@ def main(argv=None):
           % (n, ng, nc, nd, n_ex, len(RUNNABLE), nb, nbd,
              HELP_DRIFT_BYTES, HELP_MEASURE_COLUMNS, HELP_CANON_COLUMNS,
              ROW_SIGNATURE))
-    # 只记**通过**：失败必须每次重算。
+    print(_ok)
+    # 只记**通过**：失败必须每次重算。**整行一并存**，命中时逐字重放。
     gate_cache.save_hit(root, "help_contract", _fp,
-                        {"entries": n, "guards": ng})
+                        {"entries": n, "guards": ng, "line": _ok})
     return 0
 
 

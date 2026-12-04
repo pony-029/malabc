@@ -1,15 +1,10 @@
 {
- "ts": "2026-12-05 00:18:59",
- "total_s": 175.4,
+ "ts": "2026-12-05 00:56:03",
+ "total_s": 79.1,
  "gates": [
   {
-   "gate": "check_translate_port.py",
-   "s": 90.1,
-   "ok": true
-  },
-  {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 12.5,
    "ok": true
   },
   {
@@ -19,32 +14,27 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.4,
+   "s": 11.1,
    "ok": true
   },
   {
    "gate": "check_ane.py",
-   "s": 8.6,
+   "s": 8.3,
    "ok": true
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.0,
+   "s": 7.9,
    "ok": true
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 5.1,
-   "ok": true
-  },
-  {
-   "gate": "check_py36_clean.py",
-   "s": 4.9,
+   "s": 4.2,
    "ok": true
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.7,
+   "s": 3.5,
    "ok": true
   },
   {
@@ -54,17 +44,22 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true
   },
   {
    "gate": "check_import_graph.py",
-   "s": 1.8,
+   "s": 1.7,
    "ok": true
   },
   {
    "gate": "check_doc_flags.py",
    "s": 1.5,
+   "ok": true
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 1.4,
    "ok": true
   },
   {
@@ -79,16 +74,16 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true
   },
   {
    "gate": "check_facts_replay.py",
+   "s": 0.6,
+   "ok": true
+  },
+  {
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true
   },
@@ -100,20 +95,10 @@
   {
    "gate": "check_eol_convention.py",
    "s": 0.3,
-   "ok": false
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.3,
    "ok": true
   },
   {
    "gate": "check_flow_diagrams.py",
-   "s": 0.3,
-   "ok": true
-  },
-  {
-   "gate": "check_subprocess_hygiene.py",
    "s": 0.3,
    "ok": true
   },
@@ -145,7 +130,7 @@
   {
    "gate": "check_failures.py",
    "s": 0.2,
-   "ok": false
+   "ok": true
   },
   {
    "gate": "check_js_balance.py",
@@ -155,15 +140,10 @@
   {
    "gate": "check_kernel_snapshot.py",
    "s": 0.2,
-   "ok": false
-  },
-  {
-   "gate": "check_known_red.py",
-   "s": 0.2,
    "ok": true
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_known_red.py",
    "s": 0.2,
    "ok": true
   },
@@ -198,6 +178,11 @@
    "ok": true
   },
   {
+   "gate": "check_py36_clean.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true
@@ -208,9 +193,14 @@
    "ok": true
   },
   {
+   "gate": "check_subprocess_hygiene.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
    "gate": "check_tool_discoverability.py",
    "s": 0.2,
-   "ok": false
+   "ok": true
   },
   {
    "gate": "check_tool_selftests.py",
@@ -223,17 +213,27 @@
    "ok": true
   },
   {
+   "gate": "check_translate_port.py",
+   "s": 0.2,
+   "ok": true
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true
   }
