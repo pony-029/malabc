@@ -103,7 +103,7 @@ def main(argv=None):
     _root = os.path.dirname(HERE)
     _fp, _n = gate_cache.fingerprint(_root, ["tools/*.py"], __file__)
     _hit = gate_cache.load_hit(_root, "selftests", _fp)
-    if _hit:
+    if _hit and gate_cache.has_line(_hit):
         print("check_tool_selftests: OK（增量命中：%d 个工具未变，复用 %s 的结论）"
               % (_n, _hit.get("at") or "?"))
         return 0

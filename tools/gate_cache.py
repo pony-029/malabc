@@ -197,3 +197,11 @@ def hit_output(hit, fallback):
     """
     line = (hit.get("info") or {}).get("line") or fallback
     return line, "  [增量] 复用 %s 的结论（输入未变）" % (hit.get("at") or "?")
+
+def has_line(hit):
+    """这条命中里有没有存下**上次的成功行**。
+
+    没有就别用 —— 老缓存（本功能之前存的）只存了计数，命中时只能打一句简版，
+    而下游判据读的正是那一行（r55 实测因此红）。缺行 = 当作未命中，重算一次。
+    """
+    return bool((hit.get("info") or {}).get("line"))

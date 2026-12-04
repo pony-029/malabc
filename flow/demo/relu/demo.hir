@@ -1,0 +1,12 @@
+raw # src:7
+raw for:i:1:6
+__t1 = idx.get(x, i)@L8
+raw if:__t1:lt:0
+raw # src:9
+raw const:m2c_k2:0
+y = mem.setidx(m2c_k2, i)
+raw # src:10
+raw end
+raw # src:11
+raw end
+raw end

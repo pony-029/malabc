@@ -387,8 +387,27 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                   "—— 这是 runner 认自证的唯一凭据）" % (g,))
             bad.append(g + "(selftest)")
     if TIMING:
+        # **与上轮对照**（R1353）：只看单次读数分不出"这道门一直慢"与"这道门变慢了"。
+        _prev = {}
+        try:
+            import json as _json
+            _pp = os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "flow", "gate-timing.json")
+            if os.path.isfile(_pp):
+                _prev = dict((g["gate"], g.get("s"))
+                             for g in (_json.load(io.open(_pp, encoding="utf-8"))
+                                       .get("gates") or []))
+        except (OSError, ValueError):
+            _prev = {}
         _tot = sum(t["s"] for t in TIMING)
         _top = sorted(TIMING, key=lambda t: -t["s"])[:3]
+        _worse = [(t["gate"], t["s"], _prev.get(t["gate"]))
+                  for t in TIMING if _prev.get(t["gate"])
+                  and t["s"] - _prev[t["gate"]] > 5.0]
+        if _worse:
+            print("check_all: 比上轮慢 >5s 的门：%s"
+                  % "、".join("%s %.0fs(上轮 %.0fs)" % (g[6:-3], a, b)
+                              for g, a, b in _worse[:4]))
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))
@@ -1422,6 +1441,10 @@ def main(argv):
     # `check_generated_compiles`（它跑整套 pytest，实测 6–9 分钟，占全套 64%），
     # 其余 47 道门**一道不少**。判据面缩小这件事必须说出来：
     # 打横幅 + 进状态历史，让人一眼看出"这次不是完整门禁"。
+    # `--with-tests`：`--fast` 的反向开关 —— 即便快档也要跑 GX（pytest 全套）。
+    if "--with-tests" in argv and "check_generated_compiles" in _skip:
+        _skip.remove("check_generated_compiles")
+        print("check_all: --with-tests —— 快档也要跑 check_generated_compiles（判据面完整）")
     if "--fast" in argv and "check_generated_compiles" not in _skip:
         _skip.append("check_generated_compiles")
         print("check_all: 快档 —— 跳过 check_generated_compiles（pytest 全套约 6–9 分钟）；"

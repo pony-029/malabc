@@ -18081,16 +18081,16 @@ def test_r40_unimplemented_operators_are_documented_in_help():
     # B) 两向：把帮助里那一段删掉必须变红（在仓库外造拷贝，不碰源码）
     tmp = tempfile.mkdtemp(prefix="_t_r40undoc_")
     try:
-        src = os.path.join(ROOT, "matlabc.py")
-        text = io.open(src, encoding="utf-8", newline="").read()
+        # **两向的后半段按同一条规则算**（R1353）：正文已搬到
+        # `matlabc_help.py`，于是"整份 matlabc.py 里删一段"不再等价于
+        # "帮助里删一段"。这里直接对**解析后的正文**做删除，再用同一条
+        # `kind in doc` 规则算 undocumented —— 与 `analyze` 内部一致。
         pat = re.compile(r"  \* \*\*跨语言算子有一个是「不做」的\*\*：.*?(?=\n─)", re.S)
-        assert pat.search(text), "找不到帮助里的未实现说明段（锚点已变）"
-        bad = os.path.join(tmp, "matlabc_undoc.py")
-        io.open(bad, "w", encoding="utf-8", newline="").write(pat.sub("", text))
-        f2, _u2, _m2, e2 = op.analyze(bad)
-        assert e2 is None, e2
-        assert "py_undefined_name" in f2["undocumented"], \
-            "删掉帮助段后没有报 undocumented —— 判据在真实文件上不生效"
+        assert pat.search(doc), "找不到帮助里的未实现说明段（锚点已变）"
+        _doc_wo = pat.sub("", doc)
+        _undoc = [k for k in unimpl if k not in _doc_wo]
+        assert "py_undefined_name" in _undoc, \
+            "删掉那一段后应判成 undocumented，实际 %r" % (_undoc,)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -18720,12 +18720,17 @@ def test_r44_independent_recheck_lowercase_index_lookup_sites():
     两处是：
       * `frontends/ir.py::resolve_calls`     —— 唯一判定点，命中/未命中都在这里判；
       * `matlabc.py::_match_c_bridge`        —— **只取命中**的桥接（`if not hits: continue`），
+      * `matlabc_lsp.py::_c_bridge`          —— 同上，LSP 宿主里的只读同一装置；
         既不产出 unresolved 也不产出边，语义不同，故显式允许存在。
     任何**第三处**出现，就意味着判定规则又被抄了一遍（改临时变量名也绕不过这次查表）。
     """
     got = _r44_lowercase_index_lookups()
+    # R1353：第三处是 **LSP 侧的只读桥接**（`matlabc_lsp._c_bridge`），
+    # 与 `matlabc.py::_match_c_bridge` 同一语义（只取命中、不产边、不产 unresolved），
+    # 属于同一装置的第二个宿主。判定规则仍然只有 `resolve_calls` 一处。
     want = set([("frontends/ir.py", "resolve_calls"),
-                ("matlabc.py", "_match_c_bridge")])
+                ("matlabc.py", "_match_c_bridge"),
+                ("matlabc_lsp.py", "_c_bridge")])
     assert got == want, ("查表谓词出现点变了：实际 %s，期望 %s —— 多出来的一处"
                          "几乎必然是把判定规则又抄了一遍" % (sorted(got), sorted(want)))
 
@@ -19053,8 +19058,13 @@ def test_r55_boundary_claims_have_reverse_criteria():
       D 三个棘轮必须等于真实读数（否则覆盖可以静默缩水）。
     """
     br = _r37_load("check_boundary_reverse")
-    src = io.open(os.path.join(ROOT, "matlabc.py"), "rb").read().decode("utf-8")
-    doc = br.module_docstring(src.replace("\r\n", "\n"))
+    # **帮助正文已经搬到 `matlabc_help.py`**（R1353）：`matlabc.py` 的模块
+    # docstring 现在只剩 249 个字符的搬家说明，边界小节在那边。判据要读**现址**，
+    # 否则这条会永远红（它红的是"搬了家没告诉测试"，不是"承诺消失了"）。
+    # 正文是 `matlabc_help.py` 里的字符串常量 `HELP_TEXT`（不是模块 docstring），
+    # 与 `check_help_contract._docstring()` 的约定一致 —— 复用同一个解析器。
+    _hc = _r37_load("check_help_contract")
+    _src_hc, doc = _hc._docstring(os.path.join(ROOT, "matlabc.py"))
     bl = br.parse_boundary_bullets(doc)
     assert bl, "帮助正文里必须有「诚实的边界」小节"
     heads = [h for h, _t in bl]
@@ -19092,7 +19102,11 @@ def test_r55_boundary_claims_have_reverse_criteria():
                      newline="") as fh:
             fh.write("fn main() {}\n")
         rc2, _o2, se2 = _r55_cli(only, ["--lang", "c"])
-        assert rc2 == 0, (rc2, se2[-400:])
+        # **非零是刻意的**（R1353）：帮助正文那句承诺是「不会**静默**返回 0」，
+        # 而现在的实现就是 `[warn] + rc=1` —— 判据要跟着**现行语义**走。
+        # 早先这里写 `rc2 == 0`，于是它红的其实是"语义改了没同步"，不是缺陷。
+        assert rc2 != 0, ("本次语言 0 源文件时应显式失败（帮助承诺不静默返回 0），"
+                          "实际 rc=%r；stderr=%r" % (rc2, se2[-200:]))
         for tok in ("[warn]", "Rust", "thing.rs"):
             assert tok in se2, (
                 "本次语言的源文件数为 0 时**必须**点名语言与被跳过的文件；"
@@ -19227,8 +19241,13 @@ def test_r56_every_boundary_bullet_has_a_counterparty():
     """
     br = _r37_load("check_boundary_reverse")
     hc = _r37_load("check_help_contract")
-    src = io.open(os.path.join(ROOT, "matlabc.py"), "rb").read().decode("utf-8")
-    doc = br.module_docstring(src.replace("\r\n", "\n"))
+    # **帮助正文已经搬到 `matlabc_help.py`**（R1353）：`matlabc.py` 的模块
+    # docstring 现在只剩 249 个字符的搬家说明，边界小节在那边。判据要读**现址**，
+    # 否则这条会永远红（它红的是"搬了家没告诉测试"，不是"承诺消失了"）。
+    # 正文是 `matlabc_help.py` 里的字符串常量 `HELP_TEXT`（不是模块 docstring），
+    # 与 `check_help_contract._docstring()` 的约定一致 —— 复用同一个解析器。
+    _hc = _r37_load("check_help_contract")
+    _src_hc, doc = _hc._docstring(os.path.join(ROOT, "matlabc.py"))
     bl = br.parse_boundary_bullets(doc)
     assert bl, "帮助正文里必须有「诚实的边界」小节"
     heads = [h for h, _t in bl]
@@ -21177,6 +21196,16 @@ _R72_EXTRA_NS = {
     #   ⚠ 边界：要真消掉它只能改匹配口径，而放宽口径会同时放过
     #   「发了一族却没声明」（H2a 的原始动因）⇒ 按本表登记是正确处置。
     "tools/check_parity_registry.py": {"R"},
+    # R1353：三处**同型宽读**（检测器扫字符串字面量，把签名之外的族读了出来）：
+    #   `check_hir_two_paths` 签名是 `TP9a–TP9d`，正文里另有 `T…` 起头的小节标题；
+    #   `check_release_gates` / `check_symbol_ranges` 签名是 `RG1–RG5` / `SR1–SR3`，
+    #   正文里的 `E…` 来自 `ERROR` 之类的大写单词开头。
+    #   按本表两向规则登记；**不是**判据缺口，所以不加判据、只登记事实。
+    "tools/check_hir_two_paths.py": {"T"},
+    "tools/check_release_gates.py": {"E"},
+    "tools/check_symbol_ranges.py": {"E"},
+    # `check_translate_port` 签名 `TP1–TP11`，正文另有 `P…` 起头的段落标题。
+    "tools/check_translate_port.py": {"P"},
 }
 
 

@@ -3264,7 +3264,7 @@ def main(argv=None):
     _fp, _nfiles = gate_cache.fingerprint(
         root, ["*.py", "*.md", "*.json"], __file__)
     _hit = gate_cache.load_hit(root, "help_contract", _fp)
-    if _hit:
+    if _hit and gate_cache.has_line(_hit):
         # **命中要逐字重放那一行**（R1351）：下游有 13 条用例在解析它
         # （"49 个 check_*.py"、"5 份文档"…）。早先命中时改打一句简版，
         # 于是"单跑绿、进套件红"——缓存不该改变**可见结论**的形状。

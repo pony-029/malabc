@@ -142,7 +142,23 @@ def _module_docstring(path):
     文件里有大量非 docstring 的三引号字符串，正则很容易抓错那一段。
     """
     import ast
+    import os
+    # **帮助正文搬家约定**（R1353）：`matlabc.py` 的正文已移到同目录
+    # `matlabc_help.py` 的 `HELP_TEXT` 常量（搬走是为了不让改一句文案
+    # 就改掉 `matlabc.py` 的 sha256）。这里按同一约定回退，否则本门读到的是
+    # 249 个字符的"搬家说明"，于是所有「不做」项都被判成没写进帮助。
     try:
+        stem = os.path.splitext(path)[0]
+        help_py = stem + "_help.py"
+        if os.path.isfile(help_py):
+            tree = ast.parse(io.open(help_py, "r", encoding="utf-8",
+                                     errors="replace").read())
+            for node in getattr(tree, "body", []):
+                if isinstance(node, ast.Assign) and any(
+                        getattr(t, "id", "") == "HELP_TEXT" for t in node.targets):
+                    val = getattr(node.value, "value", None)
+                    if isinstance(val, str):
+                        return val
         with io.open(path, "r", encoding="utf-8", errors="replace") as fh:
             return ast.get_docstring(ast.parse(fh.read()), clean=False)
     except (SyntaxError, OSError):

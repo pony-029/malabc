@@ -433,7 +433,7 @@ def _selftest():
     # 增量：这道门 2.6s，扫描的是源码文本 —— 指纹没变就没有理由重扫。
     _fp, _nf = gate_cache.fingerprint(root, ["*.py"], __file__)
     _hit = gate_cache.load_hit(root, "subprocess", _fp)
-    if _hit:
+    if _hit and gate_cache.has_line(_hit):
         # **命中也要逐字重放成功行**（R1352）：签名与计数都在那一行里。
         _line, _note = gate_cache.hit_output(
             _hit, "check_subprocess_hygiene: OK（S1–S5）")
