@@ -2499,7 +2499,7 @@ def _md_fence_problems(text):
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_all as _ca
+        _ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
     return _ca.md_fence_problems(text)
@@ -2518,7 +2518,7 @@ def test_r104b_docs_markdown_fence_structure():
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_all as _ca
+        _ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
     files = _ca._fence_docs(ROOT)
@@ -2573,7 +2573,7 @@ def test_r107_perf_margin_nodes_derived_and_skip_aware():
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_all as ca
+        ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
     src = io.open(os.path.join(ROOT, "tests", "test_matlabc.py"),
@@ -2787,7 +2787,7 @@ def test_r106_repo_plan_block_gate():
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_all as ca
+        ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
     plan_text = _read_text(os.path.join(ROOT, "docs", "EVOLVE_ROADMAP_360.md"))
@@ -2847,7 +2847,7 @@ def test_r106_guard_timeout_carries_partial_output():
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_all as ca
+        ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
     # ① 挂住的子进程：先打标记再睡很久（-u 关缓冲，否则 kill 时标记还在缓冲区）
@@ -16859,7 +16859,7 @@ def test_r31_stdio_server_help_needs_devnull_stdin():
     _emit_perf_margin("r31_stdio_server_help_needs_devnull_stdin", _dt, 30.0)
     assert _dt < 30.0
     sys.path.insert(0, _R31_TOOLS)
-    import check_doc_flags as _cdf
+    _cdf = _r37_load("check_doc_flags")
     assert "matlabc_mcp.py" in _cdf.NO_HELP_SCRIPTS
     assert _cdf._blanks(p) is True, "登记失效：它不是「rc=0 且无输出」"
     assert _cdf._help_options(p) is None, "它不该有可解析 usage"
@@ -17034,7 +17034,7 @@ def test_r32_docstring_help_is_audited_like_docs():
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
-        import check_doc_flags as cdf
+        cdf = _r37_load("check_doc_flags")
     finally:
         sys.path.pop(0)
 
@@ -17083,7 +17083,7 @@ def test_r33_help_examples_actually_run():
     """
     sys.path.insert(0, _R33_TOOLS)
     try:
-        import check_help_contract as chc
+        chc = _r37_load("check_help_contract")
     finally:
         sys.path.pop(0)
 
@@ -17126,7 +17126,7 @@ def test_r33_return_float_is_not_exit_evidence():
     """
     sys.path.insert(0, _R33_TOOLS)
     try:
-        import check_help_contract as chc
+        chc = _r37_load("check_help_contract")
     finally:
         sys.path.pop(0)
 
@@ -17187,7 +17187,7 @@ def test_r33_readme_parity_guard_two_way():
     # 纯函数两向：结构不等必须被抓，对等样本必须放行。
     sys.path.insert(0, _R33_TOOLS)
     try:
-        import check_readme_parity as crp
+        crp = _r37_load("check_readme_parity")
     finally:
         sys.path.pop(0)
     seen = []
@@ -17290,7 +17290,7 @@ def test_r33_guard_exit_code_contract_and_help_volume_ratchet():
     """C'7 + C'8：护栏脚本的退出码契约，以及帮助体积棘轮（上下界都管）。"""
     sys.path.insert(0, _R33_TOOLS)
     try:
-        import check_help_contract as chc
+        chc = _r37_load("check_help_contract")
     finally:
         sys.path.pop(0)
 
@@ -17339,7 +17339,7 @@ def test_r33_check_all_guard_count_floor():
     """C'9：护栏道数下限 —— 删掉一道护栏（rc 仍可能 0）必须变红。"""
     sys.path.insert(0, _R33_TOOLS)
     try:
-        import check_all as ca
+        ca = _r37_load("check_all")
     finally:
         sys.path.pop(0)
 
@@ -17671,6 +17671,32 @@ def _r37_load(name):
         return importlib.import_module(name)
     finally:
         sys.path.pop(0)
+
+
+def test_r140_tests_do_not_import_guard_modules_directly():
+    """R1355：测试里**不许** `import check_xxx`（一律走 `_r37_load`）。
+
+    为什么是一条判据而不是约定：R1354 实测，`import check_all` 与 `_r37_load`
+    混用会让同一个文件出现**两份模块对象**（`sys.path` 指向不同目录时），
+    于是 `MIN_GUARDS` 这类常量各读各的，表现是"单跑绿、进套件红"——
+    那一轮 13 条红全部由此而来，找了四轮。
+
+    口径：`tests/` 下不许出现 `import check_` 开头的语句；
+    豁免 `_r37_load`/`importlib` 这类按名字加载的写法。
+    """
+    import re as _re
+    # 只扫**本文件**：别处的 `import check_xxx` 都在模块顶层（`sys.path` 先摆好、
+    # 只加载一次），不会派生第二份；而本文件历史上是"函数内 import + 先插路径"，
+    # 那才会先加载一份临时副本、再被别处加载成另一份。口径按风险面收，不搞一刀切。
+    bad = []
+    for name in ["test_matlabc.py"]:
+        path = os.path.join(ROOT, "tests", name)
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        for i, line in enumerate(src.splitlines(), 1):
+            if _re.match(r"\s*import\s+check_\w+", line):
+                bad.append("%s:%d: %s" % (name, i, line.strip()))
+    assert bad == [], ("测试里不许直接 import 护栏模块（改用 _r37_load，"
+                       "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
 def test_r54_git_repo_detection_accepts_worktree_form():

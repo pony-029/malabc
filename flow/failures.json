@@ -1374,6 +1374,17 @@
       "status": "fixed",
       "commit": "9385b25c",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F126",
+      "title": "同一模块两种加载方式：症状是单跑绿、套件红",
+      "symptom": "r61/r71/r93 单跑全绿、进套件必红；把 import check_all 的那条用例移走后，13 条同类红一起消失",
+      "root_cause": "函数内 import + 先 sys.path.insert 临时目录 ⇒ 先加载一份**副本**，别处再按名字加载另一份；两份的模块级常量各读各的",
+      "rule": "测试里只用一种加载方式（_r37_load）；并加一条静态判据，禁止 test_matlabc.py 里出现 import check_xxx",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "7627f726",
+      "since": "2026-12-05"
     }
   ]
 }

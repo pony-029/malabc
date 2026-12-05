@@ -41,6 +41,18 @@ python tools/fix_roundtrip.py --with-binary   # 第三档：cmake + 二进制，
 python tools/stress_fullflow.py --deep --record
 ```
 
+### 日常与发版的两档门禁（R1355）
+
+| 档 | 命令 | 覆盖 | 实测耗时 |
+|---|---|---|---|
+| **日常** | `python tools/check_all.py --fast` | 47 道门（跳过 GX 的 pytest 全套） | **79–130 s** |
+| **完整** | `python tools/check_all.py` | 47 道 + GX（pytest 全套） | ~8–22 min |
+| 快档也要跑 GX | `check_all --fast --with-tests` | 同完整档 | 同上 |
+| 只跑慢基准 | `python tools/bench_gates.py` | 4 条基准（P77/P210×2/C25） | 5–15 min |
+
+两档都会在**首行**写明"是否完整门禁"——快档写「**这不是完整门禁**」，
+全量写「**完整门禁**」。发版必须用全量那一档。
+
 `--deep` 等于「`c-max=100000` + `jobs=auto` + `seed=1`」三件事一次设定；
 `--n` 仍由你自己决定（默认就是 100 万，想快点看一眼可以给小值）。
 
