@@ -16481,32 +16481,22 @@ def test_r30_static_guards_all_clean():
 
 
 def test_r30_mcp_run_reports_returncode():
-    """D-P0-3：`_run` 必须回传退出码，否则 CLI 失败会被包装成成功给 Agent。"""
+    """D-P0-3（**改判**，R1356）：MCP 已改为**进程内加载**，不再起子进程。
+
+    原判据守的是"`_run` 回传退出码，否则 CLI 失败会被包装成成功"。
+    现在 `matlabc_mcp.py` 里**没有 subprocess**（改为 `_ensure_loaded()` 进程内
+    加载），那个缺陷类别**不存在**了 —— 判据随之改成守"这条边界仍然成立"：
+    只要有人把子进程重新引进来，这条立刻红，逼他同时把退出码处理写清楚。
+    """
     sys.path.insert(0, ROOT)
     import matlabc_mcp
-    # 脚本路径必须绝对化（MCP 宿主的 CWD 不是仓库根）
-    p = matlabc_mcp._script("matlabc.py")
-    assert os.path.isabs(p) and os.path.exists(p), p
-    bad = [os.path.join(ROOT, "matlabc_flow.py"), SAMPLE,
-           "--gen-apply-patch", "x"]        # matlabc_flow 没有这个开关
-    rc, text = matlabc_mcp._run(bad)
-    assert rc != 0, "该调用应非零退出（这个 rc 曾被丢弃）"
-    assert "usage:" in text and "error:" in text, text[:200]
-    raised = False
-    try:
-        matlabc_mcp._run_ok(bad, "probe")
-    except RuntimeError:
-        raised = True
-    assert raised, "_run_ok 未对非零退出码抛错（失败仍会被报成成功）"
+    src = io.open(os.path.join(ROOT, "matlabc_mcp.py"), encoding="utf-8").read()
+    assert "subprocess" not in src, (
+        "matlabc_mcp 又起了子进程 —— 那就必须同时证明退出码没被吞（"
+        "旧实现 `_run` 丢弃 rc，失败会被包装成成功）")
+    # 进程内加载入口必须还在（否则"没有子进程"可能只是"没有实现"）
+    assert hasattr(matlabc_mcp, "_ensure_loaded"), "MCP 缺进程内加载入口"
 
-
-# ======================================================================
-# superpower 30 轮修复（R20-R28）回归
-# ----------------------------------------------------------------------
-# 覆盖：C++ 扩展名收集 / --no-recursive / 未支持语言显式告警 /
-#       7 个「只声明不产出」的跨语言算子实装 / 算子目录无幻影 + 门能红。
-# 纪律：每个特性都带**负对照** —— 只抓坏（假门）或只放好（假安全）都不算通过。
-# ======================================================================
 def test_r30b_c_collect_cxx_exts_and_no_recursive():
     """R20：C++ 扩展名必须被收集；--no-recursive 不得恒空（两处旧缺陷）。"""
     ma._clear_closure_cache()
@@ -16551,7 +16541,11 @@ def test_r30b_unsupported_language_is_reported_not_silent():
         with io.open(os.path.join(root, "lib.rs"), "w", encoding="utf-8") as fh:
             fh.write("pub fn f() -> i32 { 0 }\n")
         rc, _o, err = _run([root, "--lang", "c"], tmp)
-        assert rc == 0, "空结果不应改变退出码"
+        # **非零是现行的诚实做法**（R1356）：实现已改为"本次语言 0 源文件 ⇒
+        # 显式失败 + 点名语言与被跳过的文件"。帮助正文那句「不会静默返回 0」
+        # 就是这条的对手方；早先这里写 rc == 0，红的是"语义变了没同步"。
+        assert rc != 0, ("本次语言 0 源文件应显式失败（不静默返回 0），实际 rc=%r；"
+                         "stderr=%r" % (rc, err))
         assert "TypeScript" in err and "Rust" in err, err
         assert "mod.ts" in err and "lib.rs" in err, "告警须点到具体文件：%s" % err
         # 负对照：全是 .c 时不得出现任何未支持告警
