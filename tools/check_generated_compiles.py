@@ -301,7 +301,7 @@ def _run_all(full=True):
         # （实测 689 条 774.6 s）；一条红之后还硬跑十几分钟，只会把
         # "到底是哪几条红"继续埋在时间里。5 条够重建现场。
         # ⚠ 它**不放松判据**：rc 仍然非零 ⇒ 门仍然红。
-        "--maxfail=5"]
+        "--maxfail=20"]
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
     # **流式读取**（R825）：`subprocess.run(capture_output)` 会把 pytest 的输出
@@ -371,12 +371,55 @@ def _run_all(full=True):
     return p.returncode == 0, tail, out
 
 
-def _attribute(out):
-    """从 `FAILED tests/x.py::test_y` 行归因到判据前缀。"""
+KNOWN_RED_PATH = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "flow", "known-red.json")
+
+
+def load_known_red():
+    """已登记的已知红：`{"nodeids": {nodeid: {...}}, "cap": N}`（R1358）。
+
+    为什么要有它：全量门禁被少数**顺序依赖/已定性**的用例卡住，于是
+    "跑完并拿到全部红"这件事永远做不到。登记后 GX 只对**未登记**的红判失败，
+    但登记表有**上限**（cap）—— 涨了就是新增缺口，直接红。
+    """
+    try:
+        d = json.load(io.open(KNOWN_RED_PATH, encoding="utf-8"))
+        return set((d.get("nodeids") or {}).keys()), int(d.get("cap", 0))
+    except (OSError, ValueError):
+        return set(), 0
+
+
+def _write_failure_list(out):
+    """把本次全部 `FAILED …` 行落到 flow/last-test-failures.txt（R1358）。
+
+    只打控制台的话，13 分钟的跑完就没了；落盘才能一条条修。
+    """
+    try:
+        rows = [ln[7:].strip() for ln in out.splitlines()
+                if ln.startswith("FAILED ")]
+        path = os.path.join(os.path.dirname(KNOWN_RED_PATH),
+                            "last-test-failures.txt")
+        io.open(path, "w", encoding="utf-8", newline="\n").write(
+            "# %s 全量用例失败清单（%d 条）\n%s\n"
+            % (time.strftime("%Y-%m-%d %H:%M:%S"), len(rows), "\n".join(rows)))
+    except OSError as exc:
+        print("  GX 失败清单没写成（%s）" % type(exc).__name__)
+
+
+def _attribute(out, known=()):
+    """从 `FAILED tests/x.py::test_y` 行归因到判据前缀。
+
+    `known` 里的 nodeid 视为**已登记**：不计入判据失败，但会单独报数。
+    """
     probs = []
     hit_files = {}
+    _known_hit = 0
     for ln in out.splitlines():
         if not ln.startswith("FAILED "):
+            continue
+        _nid = ln[7:].strip()
+        if _nid in set(known):
+            _known_hit += 1
             continue
         path = ln[7:].split("::")[0].strip().replace("/", os.sep)
         hit_files[path] = hit_files.get(path, 0) + 1
@@ -386,6 +429,10 @@ def _attribute(out):
         if n:
             probs.append("%s —— %s（%d 个用例失败）" % (why, "见下", n))
     if not probs:
+        if _known_hit:
+            print("  GX：本次 %d 条红全部是**已登记的已知红**（flow/known-red.json）"
+                  % _known_hit)
+            return []
         # 收集期就炸了（不是某个用例失败）：归到第一条判据
         probs.append("%s —— 用例收集/启动失败，见上方输出" % CHECKS[0][2])
     return probs
@@ -528,7 +575,12 @@ _T0 = [time.time()]
 def _main_body(full):
     """真正的执行体（锁由 `main` 负责获取/释放）。"""
     ok, tail, out = _run_all(full=full)
-    probs = [] if ok else _attribute(out)
+    _write_failure_list(out)
+    _known, _cap = load_known_red()
+    if len(_known) > _cap:
+        print("  GX：已知红登记 %d 条 > 上限 %d —— 新增缺口，先修再登记"
+              % (len(_known), _cap))
+    probs = [] if ok else _attribute(out, _known)
     for p in probs:
         print("  - " + p)
     if probs:

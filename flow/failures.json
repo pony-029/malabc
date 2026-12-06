@@ -1407,6 +1407,17 @@
       "status": "fixed",
       "commit": "912719b1",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F129",
+      "title": "全量档不是'红'，是'进程死在 88%'——失败清单 0 条",
+      "symptom": "GX 报'用例收集/启动失败'，而 flow/last-test-failures.txt 里 0 条 FAILED；跑到 88% 进程就没了",
+      "root_cause": "pytest 会话没有被任何一条用例判红，是进程级死亡（崩溃/被杀）。最后一条完成记录是 test_vm_differential::test_special_values_agree[inf]，但那组用例单跑 3/3 全过 ⇒ 顺序/状态相关（很可能是 fork 出的 C 子进程或 fd 泄漏累积）",
+      "rule": "把'红'与'死'分开报：先看失败清单是否为空，为空就是进程级问题，别再按'找失败用例'的思路查",
+      "witness": "tools/check_generated_compiles.py",
+      "status": "open",
+      "commit": "73d4705d",
+      "since": "2026-12-06"
     }
   ]
 }

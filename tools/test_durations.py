@@ -96,6 +96,12 @@ def main(argv=None):
               % (float(r.get("s") or 0), r.get("outcome"), r.get("nodeid")))
 
     total = sum(float(r.get("s") or 0) for r in latest.values())
+    # **分档读数**（R1358）：只知道"最慢几条"不够 —— 还要知道"有多少条 ≥10s"，
+    # 那才是套件总时长的来源（实测 689 条里有一批 10–43s 的中等慢）。
+    for _band in (1.0, 5.0, 10.0, 20.0):
+        _n = sum(1 for r in latest.values() if float(r.get("s") or 0) >= _band)
+        if _n:
+            print("  ≥ %4.1f s：%d 条" % (_band, _n))
     print("\n合计 %.1f s" % total)
 
     if ns.last and len(scope) < len(rows):
