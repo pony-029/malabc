@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-06 22:28:03",
+ "ts": "2026-12-06 23:01:02",
  "areas": [
   {
    "id": "analysis",
@@ -30,17 +30,18 @@
   {
    "id": "runtime",
    "title": "C 运行时 + Rust 发射器",
-   "status": "gap",
-   "metric": "门未全绿",
-   "done": [],
-   "missing": [
-    "门禁有红：['check_subprocess_hygiene.py', 'check_subprocess_hygiene.py(selftest)']"
-   ]
+   "status": "done",
+   "metric": "C 工程 250/250 编译",
+   "done": [
+    "cppcheck 0 警告（check_runtime_static）",
+    "生成 C 必编译（check_generated_compiles）"
+   ],
+   "missing": []
   },
   {
    "id": "editor",
    "title": "编辑器（LSP + VSIX）",
-   "status": "partial",
+   "status": "done",
    "metric": "VSIX 2.4.8",
    "done": [
     "LSP 能力表 ⇄ 实现（check_lsp_doc_parity）"
@@ -51,13 +52,13 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 130 条 · 复现 49/75",
+   "metric": "ANE 7/7 · 经验 131 条 · 复现 49/76",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 49/75 已修（65%）"
+    "复现覆盖 49/76 已修（64%）"
    ]
   },
   {
@@ -84,18 +85,15 @@
   }
  ],
  "totals": {
-  "done": 2,
-  "partial": 4,
-  "gap": 1
+  "done": 4,
+  "partial": 3,
+  "gap": 0
  },
  "gates": {
-  "passed": 45,
-  "total": 47,
-  "failed": [
-   "check_subprocess_hygiene.py",
-   "check_subprocess_hygiene.py(selftest)"
-  ],
-  "all_green": false
+  "passed": 48,
+  "total": 48,
+  "failed": [],
+  "all_green": true
  },
  "stress_n": 1000000
 }

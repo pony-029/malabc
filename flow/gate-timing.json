@@ -1,76 +1,64 @@
 {
- "ts": "2026-12-06 22:29:56",
- "total_s": 236.3,
+ "ts": "2026-12-06 22:59:59",
+ "total_s": 129.7,
  "gates": [
   {
-   "gate": "check_translate_port.py",
-   "s": 102.7,
-   "ok": true,
-   "why": ""
-  },
-  {
    "gate": "check_tool_selftests.py",
-   "s": 47.8,
+   "s": 47.3,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 13.0,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_dual_track.py",
-   "s": 12.1,
+   "s": 11.9,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.4,
+   "s": 11.5,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 8.3,
+   "s": 8.5,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.0,
-   "ok": true,
-   "why": ""
-  },
-  {
-   "gate": "check_py36_clean.py",
-   "s": 4.9,
+   "s": 8.1,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.5,
+   "s": 4.4,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.8,
+   "s": 4.1,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 2.6,
    "ok": true,
    "why": ""
   },
   {
    "gate": "check_runtime_static.py",
    "s": 2.6,
-   "ok": true,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.5,
    "ok": true,
    "why": ""
   },
@@ -82,7 +70,7 @@
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.5,
+   "s": 1.6,
    "ok": true,
    "why": ""
   },
@@ -111,13 +99,13 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
    "why": ""
@@ -136,6 +124,18 @@
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "gate": "check_generated_compiles.py",
+   "s": 0.3,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "gate": "check_py36_clean.py",
    "s": 0.3,
    "ok": true,
    "why": ""
@@ -273,6 +273,12 @@
    "why": ""
   },
   {
+   "gate": "check_translate_port.py",
+   "s": 0.2,
+   "ok": true,
+   "why": ""
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -280,7 +286,7 @@
   },
   {
    "gate": "check_version_scheme.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "why": ""
   }

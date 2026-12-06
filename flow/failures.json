@@ -1429,6 +1429,17 @@
       "status": "fixed",
       "commit": "e9c5490a",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F131",
+      "title": "真因是'一个进程跑太多'：分 16 段即全绿",
+      "symptom": "全量档每次都在 88–97% 静默死亡（0 条 FAILED）；4 段仍死在最后一段",
+      "root_cause": "累计资源耗尽（句柄等），按累计用例数发生；不是某条用例判红，也不是逻辑缺陷",
+      "rule": "长会话切短会话：段数可配（默认 16）后，同一批判据全绿，且单进程失败不再拖垮整趟",
+      "witness": "tools/check_generated_compiles.py",
+      "status": "fixed",
+      "commit": "e994795a",
+      "since": "2026-12-06"
     }
   ]
 }
