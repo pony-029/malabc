@@ -862,8 +862,16 @@ python tools/check_translate_port.py
 The project's own claims are enforced by executable gates. One command runs them all:
 
 ```bash
-python tools/check_all.py        # runs every tools/check_*.py AND its --selftest
+python tools/check_all.py        # every tools/check_*.py AND its --selftest (48 gates)
+python tools/check_all.py --fast # every gate except the pytest one (labelled "not a full gate")
 ```
+
+Two numbers worth knowing (measured, not estimated): a **cold** full run is
+**573.8 s** of which `check_generated_compiles.py` is 340.3 s; a **warm** full run is
+**129.7 s**, because that gate replays its cached verdict when its inputs (and its
+run shape, `M2C_GX_SEGMENTS`) are unchanged. The pytest suite is split into 16
+short-lived processes — one process for all ~1000 tests dies silently at ~90%
+(cumulative resource exhaustion, zero `FAILED` lines), while 16 processes finish green.
 
 | Gate | What it stops |
 | --- | --- |

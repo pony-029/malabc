@@ -513,6 +513,10 @@ def _cache_key(root):
     import glob
     h = hashlib.sha256()
     h.update(b"gx-judge-v1")
+    # **跑法也是键的一部分**（R1361）：段数决定"用几个进程"，而"进程级死亡"
+    # 正是本门的历史病灶 —— 改了段数却命中旧结论，等于用旧跑法给新跑法背书。
+    h.update(("|segs=%s" % os.environ.get("M2C_GX_SEGMENTS", "16"))
+             .encode("utf-8", "replace"))
     for base in ("tests", "tools", "translate", "c_runtime/src",
                  "c_runtime/include"):
         for p in sorted(glob.glob(os.path.join(root, base, "**", "*"),

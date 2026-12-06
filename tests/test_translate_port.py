@@ -263,7 +263,14 @@ class TestLedger(unittest.TestCase):
 
 
 class TestGate(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("M2C_BENCH") == "1",
+                         "发版档：整体重跑 TP 门（实测 100.6 s），"
+                         "与 check_all 的第 2 道门完全重复；"
+                         "M2C_BENCH=1 才跑（R1361）")
     def test_gate_clean(self):
+        # 判据一条没删：它仍然要求"整道 TP 门干净 + 黄金用例 ≥5"。
+        # 改的只是**调度** —— 日常档由 `check_all` 里那道门回答同一问题，
+        # 在这里再跑一遍等于把 100 秒花两次（实测：全量档 GX 340 s 里它占 1/3）。
         probs, stats = gate.run_checks()
         self.assertEqual(probs, [])
         self.assertGreaterEqual(stats["fidelity"]["total"], 5)

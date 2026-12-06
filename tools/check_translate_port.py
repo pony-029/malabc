@@ -1314,9 +1314,12 @@ def main(argv=None):
     # 黄金 JSON、本门自身）没变，结论就不该变。用仓库既有的 gate_cache
     # （内容哈希 + 只缓存通过 + 自带本门文件），不另写一份。
     import gate_cache
+    # **指纹只覆盖它真正读的东西**（R1361）：早先写成 `tools/*.py`，
+    # 于是"改任何一道门"都会让 TP 重算 97.9 秒 —— 而 TP 根本不读别的门。
+    # 现口径：翻译器、C 运行时、黄金用例、产品主脚本 + 本门自身。
     _fp, _n = gate_cache.fingerprint(
-        ROOT, ["translate/*.py", "translate/*/*.json", "translate/golden/*.json",
-               "c_runtime/src/*.c", "c_runtime/include/*.h", "tools/*.py"],
+        ROOT, ["translate/**/*.py", "translate/**/*.json",
+               "c_runtime/src/*", "c_runtime/include/*", "matlabc.py"],
         __file__)
     _hit = gate_cache.load_hit(ROOT, "tp", _fp)
     if _hit and not args.fast:

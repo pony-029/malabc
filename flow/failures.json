@@ -1440,6 +1440,17 @@
       "status": "fixed",
       "commit": "e994795a",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F132",
+      "title": "指纹写成 tools/*.py = 改任何一道门都要重算 98 秒",
+      "symptom": "每轮 TP 门都跑满 97.9 秒，哪怕只改了别的门",
+      "root_cause": "gate_cache 指纹用了 tools/*.py 全目录，而 TP 只读 translate/ 与 c_runtime/",
+      "rule": "指纹要覆盖**它真正读的**东西：过宽会让缓存形同虚设，过窄会假绿；判据是'删了这个文件，结论会变吗'",
+      "witness": "tools/check_translate_port.py",
+      "status": "fixed",
+      "commit": "a7cfbc50",
+      "since": "2026-12-06"
     }
   ]
 }
