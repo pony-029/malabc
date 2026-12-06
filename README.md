@@ -867,9 +867,12 @@ python tools/check_all.py --fast # every gate except the pytest one (labelled "n
 ```
 
 Two numbers worth knowing (measured, not estimated): a **cold** full run is
-**573.8 s** of which `check_generated_compiles.py` is 340.3 s; a **warm** full run is
-**129.7 s**, because that gate replays its cached verdict when its inputs (and its
-run shape, `M2C_GX_SEGMENTS`) are unchanged. The pytest suite is split into 16
+**369–574 s** of which `check_generated_compiles.py` is 244–340 s; a **warm** full run is
+**129–131 s**, because that gate replays its cached verdict when its inputs (and its
+run shape, `M2C_GX_SEGMENTS`) are unchanged. The daily fast tier is **79–240 s**
+depending on how many caches are still valid. Every run ends with three readouts:
+the slowest five tests, how many gates were cache hits, and which gates got slower
+than last round. The pytest suite is split into 16
 short-lived processes — one process for all ~1000 tests dies silently at ~90%
 (cumulative resource exhaustion, zero `FAILED` lines), while 16 processes finish green.
 

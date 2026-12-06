@@ -1451,6 +1451,17 @@
       "status": "fixed",
       "commit": "a7cfbc50",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F133",
+      "title": "并行的边界：自证里会调其它工具的工具必须串行",
+      "symptom": "8 路并行跑子工具自证后，roundup 报 demo_chain rc=1；串行跑则全绿",
+      "root_cause": "roundup --selftest 会再去跑 completion_audit / demo_chain，与并行的同批自证撞车",
+      "rule": "并行前先分类：纯计算的并行，会调其它工具的（元工具）串行；否则拿到的是干扰而不是缺陷",
+      "witness": "tools/check_tool_selftests.py",
+      "status": "fixed",
+      "commit": "6b2e000a",
+      "since": "2026-12-06"
     }
   ]
 }

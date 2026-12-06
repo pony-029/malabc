@@ -357,7 +357,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         # **耗时可见**（R1349 / ANE 18.3 成本可观测）：不知道谁慢，就只能在
         # 「整体太慢」上打转。默认打印，`--timing` 时另存到 flow/gate-timing.json。
         print("[%s] %-24s %6.1fs  %s" % ("OK  " if ok else "FAIL", g, _dt, last))
+        # **缓存命中也要报数**（R1362）：命中与否直接决定这一道门花 0.3 秒
+        # 还是 90 秒；不报的话"这套为什么快"就只剩猜测。
+        _cached = ("增量命中" in (sout or "")) or ("命中缓存" in (sout or ""))
         TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok,
+                       "cached": _cached,
                        "why": "" if ok else last[:160]})
         if not ok:
             # **失败要把证据留下来**（R1346）：只打最后一行时，pytest 类门只留下
@@ -436,6 +440,12 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         except (OSError, ValueError, KeyError) as exc:
             # 不许静默（ANE 第七条）：用例耗时读不到要说，否则"没有最慢"= "没跑过"
             print("check_all: 读不到用例耗时（%s），本轮不报最慢" % type(exc).__name__)
+        _n_c = sum(1 for t in TIMING if t.get("cached"))
+        if _n_c:
+            print("check_all: 缓存命中 %d/%d 道门（省下 %.1fs）"
+                  % (_n_c, len(TIMING),
+                     sum(_prev.get(t["gate"], 0) - t["s"] for t in TIMING
+                         if t.get("cached") and _prev.get(t["gate"], 0) > t["s"])))
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))

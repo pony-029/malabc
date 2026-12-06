@@ -65,27 +65,54 @@ def check(names=None):
     names = _tools_with_selftest() if names is None else names
     if not names:
         return [u"TS2 没有任何工具声明 --selftest（这道门在空转）"]
-    problems = []
-    for n in names:
+    # **并行跑**（R1362）：50 个子工具各自的 `--selftest` 互不依赖，
+    # 串行实测 47.1 秒；8 路并行后降到个位数。判据不变：各自 rc=0 才算过。
+    # 线程即可 —— 真正耗时在子进程里，`subprocess.run` 会释放 GIL。
+    _w = int(os.environ.get("M2C_TS_WORKERS", "8") or 8)
+    _w = max(1, min(_w, len(names) or 1))
+
+    def _one(n):
         path = os.path.join(HERE, n)
         if not os.path.isfile(path):
-            problems.append(u"TS1 %s 不存在" % n)
-            continue
+            return u"TS1 %s 不存在" % n
         try:
             p = subprocess.run([sys.executable, path, "--selftest"],
                                stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, timeout=180)
         except subprocess.TimeoutExpired:
-            problems.append(u"TS1 %s --selftest 超时（180s）" % n)
-            continue
+            return u"TS1 %s --selftest 超时（180s）" % n
         except OSError as exc:
-            problems.append(u"TS1 %s 跑不起来：%s" % (n, exc))
-            continue
+            return u"TS1 %s 跑不起来：%s" % (n, exc)
         if p.returncode != 0:
             tail = p.stdout.decode("utf-8", "replace").strip().splitlines()[-3:]
-            problems.append(u"TS1 %s --selftest rc=%d：%s"
-                            % (n, p.returncode, u" / ".join(tail)))
+            return u"TS1 %s --selftest rc=%d：%s" % (n, p.returncode,
+                                                     u" / ".join(tail))
+        return None
+
+    # **元工具串行**（R1362 实测）：`roundup.py --selftest` 会**再去跑别的工具**
+    # （`completion_audit` / `demo_chain`），并行时与那些工具的 selftest 撞车，
+    # 于是报"demo_chain rc=1"——那是**自证的干扰**，不是真缺陷。
+    # 口径：凡是自证里会调其它工具的都串行跑，其余并行。
+    _META = ("roundup.py",)
+    problems = []
+    for n in names:
+        if n in _META:
+            r = _one(n)
+            if r:
+                problems.append(r)
+    _rest = [n for n in names if n not in _META]
+    if _w == 1:
+        for n in _rest:
+            r = _one(n)
+            if r:
+                problems.append(r)
+    else:
+        import concurrent.futures as _cf
+        with _cf.ThreadPoolExecutor(max_workers=_w) as _ex:
+            for r in _ex.map(_one, _rest):
+                if r:
+                    problems.append(r)
     return problems
 
 
