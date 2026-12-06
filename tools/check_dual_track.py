@@ -220,40 +220,59 @@ def run_all():
                 "rows": []}
     d = tempfile.mkdtemp(prefix="dt_")
     rows = []
+    # **每例一个子目录 + 并行**（R1368）：C 轨每次都要 gcc 编译三个源文件，
+    # 20+ 例串行实测 12 s。每例落自己的子目录 ⇒ 无文件名碰撞 ⇒ 可以并行。
+    def _one_case(case):
+        _d = tempfile.mkdtemp(prefix="dt_%s_" % str(case[0]).replace("-", "_"),
+                              dir=d)
+        try:
+            return _case_row(gcc, case, _d)
+        finally:
+            shutil.rmtree(_d, ignore_errors=True)
+
     try:
-        for case in CASES:
-            op_id, args = case[0], case[1]
-            # Python 轨
-            try:
-                # **apply_op 吃的是 Arr 对象**（有 .data/.shape），不是裸 list。
-                # 传 list 会 TypeError，而 apply_op 内部把异常吞成 None
-                # —— 于是表现为"Python 轨失败"，看不出是参数格式问题。
-                arrs = [E.Arr([float(v) for v in a], [len(a)]) for a in args]
-                py = E.apply_op(op_id, arrs)
-                if py is None:
-                    raise ValueError("apply_op 返回 None")
-                if isinstance(py, (int, float)):
-                    py = [float(py)]
-                elif hasattr(py, "data"):
-                    py = [float(x) for x in py.data]
-                else:
-                    py = [float(x) for x in py]
-            except Exception as e:             # noqa: BLE001
-                rows.append({"op": op_id, "ok": False,
-                             "why": "Python 轨失败：%s" % type(e).__name__})
-                continue
-            cc, err = run_c_track(gcc, case, d)
-            if cc is None:
-                rows.append({"op": op_id, "ok": False, "why": err})
-                continue
-            n = min(len(py), len(cc))
-            ok = n > 0 and all(_close(py[i], cc[i]) for i in range(n))
-            rows.append({"op": op_id, "ok": ok, "py": py[:4], "c": cc[:4],
-                         "why": "" if ok else "两轨结果不一致"})
+        _jobs = int(os.environ.get("M2C_DT_JOBS", "4") or 4)
+        if _jobs > 1 and len(CASES) > 4:
+            import concurrent.futures as _cf
+            with _cf.ThreadPoolExecutor(max_workers=max(1, _jobs)) as _ex:
+                rows = list(_ex.map(_one_case, CASES))
+        else:
+            rows = [_one_case(c) for c in CASES]
     finally:
         shutil.rmtree(d, ignore_errors=True)
     return {"skipped": False, "rows": rows,
             "ok": all(r["ok"] for r in rows) if rows else False}
+
+
+def _case_row(gcc, case, d):
+    """跑**一个**算子：Python 轨 + C 轨 + 一致判定（R1368 抽出来供并行）。
+
+    `d` 是**这一例自己的**临时子目录 —— C 轨会在这里写 `.c/.exe`，
+    串行时共用一个目录没事，并行时会撞文件名。
+    """
+    import mir_eval as E
+    op_id, args = case[0], case[1]
+    try:
+        arrs = [E.Arr([float(v) for v in a], [len(a)]) for a in args]
+        py = E.apply_op(op_id, arrs)
+        if py is None:
+            raise ValueError("apply_op 返回 None")
+        if isinstance(py, (int, float)):
+            py = [float(py)]
+        elif hasattr(py, "data"):
+            py = [float(x) for x in py.data]
+        else:
+            py = [float(x) for x in py]
+    except Exception as e:             # noqa: BLE001
+        return {"op": op_id, "ok": False,
+                "why": "Python 轨失败：%s" % type(e).__name__}
+    cc, err = run_c_track(gcc, case, d)
+    if cc is None:
+        return {"op": op_id, "ok": False, "why": err}
+    n = min(len(py), len(cc))
+    ok = n > 0 and all(_close(py[i], cc[i]) for i in range(n))
+    return {"op": op_id, "ok": ok, "py": py[:4], "c": cc[:4],
+            "why": "" if ok else "两轨结果不一致"}
 
 
 def _selftest():

@@ -19,6 +19,10 @@ name: matlabc CI
 env:
   PYTHONIOENCODING: utf-8
   PYTHONUTF8: "1"
+  # GX 的分段并行度（R1368）：段内 pytest 各自持有临时目录，段间并行是安全的。
+  # 4 核实测全量 167 s；GitHub 托管的 Windows runner 通常 2–4 核 ⇒ 用 2 保守。
+  # 单核机器必须设 1（退回串行，约 385 s），否则并行只会互相抢核。
+  M2C_GX_JOBS: "2"
 
 on:
   push:

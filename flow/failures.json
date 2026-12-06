@@ -1517,6 +1517,17 @@
       "status": "fixed",
       "commit": "b2244328",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F139",
+      "title": "并行前的唯一前提是'每例自己的目录'",
+      "symptom": "dual_track 12s：20+ 算子逐个 gcc 编译三份源文件",
+      "root_cause": "串行时所有算子共用同一个临时目录，所以没人敢并行；而 C 轨的文件名本来是按算子命名的",
+      "rule": "先把共享临时目录拆成每例一个子目录，再并行；一步改动同时解决'能不能并行'和'会不会撞文件名'",
+      "witness": "tools/check_dual_track.py",
+      "status": "fixed",
+      "commit": "a4aa5fb5",
+      "since": "2026-12-07"
     }
   ]
 }
