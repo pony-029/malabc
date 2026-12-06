@@ -281,6 +281,50 @@ def release_lock(path=None):
 
 
 
+
+def _pack_by_cost(files, segs):
+    """按**历史耗时**把文件装进 segs 个段（LPT 贪心，R1363）。
+
+    为什么：均分时每段时长差到 46 倍（实测 3 s ~ 138 s），而段是**串行**跑的
+    —— 最慢那一段决定了整趟的下限。按耗时装箱后总时长趋近"总和 / 段数"。
+
+    数据来自 `flow/test-durations.jsonl`（`tests/conftest.py` 边跑边写）。
+    没有数据就退回均分 —— **不假装知道**。
+    """
+    import glob
+    cost = {}
+    try:
+        for line in io.open(os.path.join(os.path.dirname(KNOWN_RED_PATH),
+                                         "test-durations.jsonl"),
+                            encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            f = (r.get("nodeid") or "").split("::")[0].replace("/", os.sep)
+            if f:
+                cost[f] = cost.get(f, 0.0) + float(r.get("s") or 0)
+    except OSError:
+        cost = {}
+    if not cost:
+        _sz = (len(files) + segs - 1) // segs
+        return [files[i:i + _sz] for i in range(0, len(files), _sz)]
+    # 每文件的估计成本：有记录用记录，没记录用中位数（避免 0 成本的文件被堆一起）
+    vals = sorted(cost.values())
+    mid = vals[len(vals) // 2] if vals else 1.0
+    order = sorted(files, key=lambda f: -cost.get(f, mid))
+    bins = [([], 0.0) for _ in range(segs)]
+    for f in order:
+        i = min(range(len(bins)), key=lambda k: bins[k][1])
+        bins[i][0].append(f)
+        bins[i] = (bins[i][0], bins[i][1] + cost.get(f, mid))
+    parts = [sorted(b[0]) for b in bins if b[0]]
+    return parts
+
+
 def _run_segment(files, env, cmd_tail=None):
     """跑**一个干净进程**里的一段用例；返回 (ok, tail, out)。
 
@@ -384,9 +428,7 @@ def _run_all(full=True):
     if len(files) > 12 and _segs > 1:
         # 段数可配（默认 4）：实测两段时第 2 段仍在 57% 处死亡，说明资源
         # 耗尽按"累计用例数"发生，不是按"这趟跑了多久"。
-        _n = max(1, _segs)
-        _sz = (len(files) + _n - 1) // _n
-        parts = [files[i:i + _sz] for i in range(0, len(files), _sz)]
+        parts = _pack_by_cost(files, max(1, _segs))
         print("  [pytest] %d 个用例文件，分 %d 段跑（每段一个干净进程）…"
               % (len(files), len(parts)), flush=True)
         outs = []

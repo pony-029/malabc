@@ -442,10 +442,13 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             print("check_all: 读不到用例耗时（%s），本轮不报最慢" % type(exc).__name__)
         _n_c = sum(1 for t in TIMING if t.get("cached"))
         if _n_c:
-            print("check_all: 缓存命中 %d/%d 道门（省下 %.1fs）"
-                  % (_n_c, len(TIMING),
-                     sum(_prev.get(t["gate"], 0) - t["s"] for t in TIMING
-                         if t.get("cached") and _prev.get(t["gate"], 0) > t["s"])))
+            # **只说算得出来的那部分**（R1363）：没有"上轮耗时"就没法说省了多少，
+            # 早先那种写法会给出 0.0s，看起来像"缓存没用"。这里把分母也说出来。
+            _cmp = [t for t in TIMING if t.get("cached")
+                    and _prev.get(t["gate"], 0) > t["s"]]
+            print("check_all: 缓存命中 %d/%d 道门（其中 %d 道有上轮对照，省下 %.1fs）"
+                  % (_n_c, len(TIMING), len(_cmp),
+                     sum(_prev[t["gate"]] - t["s"] for t in _cmp)))
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))

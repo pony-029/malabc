@@ -1462,6 +1462,17 @@
       "status": "fixed",
       "commit": "6b2e000a",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F134",
+      "title": "段间差 46 倍时，均分就是错的分法",
+      "symptom": "16 段均分：每段 3–138 秒，整趟被最慢那段拖住；段是串行的",
+      "root_cause": "按文件数均分，而文件的耗时差两个数量级",
+      "rule": "并行批处理要按**历史耗时**装箱（LPT），不是按个数；装箱后 12–19 秒/段，总时长 5m37→4m37",
+      "witness": "tools/check_generated_compiles.py",
+      "status": "fixed",
+      "commit": "14926a2a",
+      "since": "2026-12-06"
     }
   ]
 }
