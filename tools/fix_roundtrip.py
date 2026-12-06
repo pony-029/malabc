@@ -1087,7 +1087,17 @@ def main(argv=None):
 def _selftest():
     """两向：好实现必须绿；**故意坏的实现必须红**（否则这工具只是恒真）。"""
     bad = good = 0
-    rows = run_cases()
+    # **自证跑冒烟档**（R1367）：`--selftest` 要证明的是"这个工具不是恒真"，
+    # 不是"把 49 条全跑一遍"。全量档实测 25.2 秒，而自证门的时长**由最长那条
+    # 决定**（16 个工具 8 路并行仍要 34.7 s，就是它撑着的）。
+    # 用仓库**自己的**冒烟集合（`SMOKE_CASES`），不另造一套采样规则。
+    _saved_smoke = SMOKE_ONLY[0]
+    rows = []
+    try:
+        SMOKE_ONLY[0] = True
+        rows = run_cases()
+    finally:
+        SMOKE_ONLY[0] = _saved_smoke
     if all(r["ok"] for r in rows) and len(rows) >= 3:
         good += 1
     else:

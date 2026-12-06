@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-07 00:18:26",
- "total_s": 183.7,
+ "ts": "2026-12-07 00:29:15",
+ "total_s": 167.3,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 71.7,
+   "s": 73.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 34.7,
+   "s": 17.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,7 +25,7 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.5,
+   "s": 11.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,22 +45,22 @@
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
-   "s": 5.0,
+   "gate": "check_parity_registry.py",
+   "s": 4.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_parity_registry.py",
-   "s": 4.8,
+   "gate": "check_py36_clean.py",
+   "s": 4.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.7,
+   "s": 3.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -74,14 +74,14 @@
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.7,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -102,7 +102,7 @@
   },
   {
    "gate": "check_figure_glyphs.py",
-   "s": 1.4,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -150,20 +150,6 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_eol_convention.py",
    "s": 0.3,
    "ok": true,
@@ -178,7 +164,21 @@
    "why": ""
   },
   {
+   "gate": "check_symbol_ranges.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -333,7 +333,7 @@
   },
   {
    "gate": "check_version_scheme.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""

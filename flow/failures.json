@@ -1506,6 +1506,17 @@
       "status": "open",
       "commit": "8d8ba8bb",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F138",
+      "title": "自证跑冒烟档：用仓库自己的档位，不另造采样规则",
+      "symptom": "fix_roundtrip --selftest 25.2s 撑高整个自测门（16 工具并行仍 34.7s）",
+      "root_cause": "自证里跑的是全部 49 条复现；而自证要证的是'工具不恒真'，不是'全量都过'",
+      "rule": "自证用**产品已有的**冒烟档（SMOKE_CASES），别自造采样；顺带：并行只能压到最长那条",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "b2244328",
+      "since": "2026-12-07"
     }
   ]
 }
