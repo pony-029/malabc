@@ -591,6 +591,18 @@ def main(argv=None):
         return 0 if bad == 0 else 1
 
     root = args.root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # **输入未变就复用结论**（R1365）：本门是纯文件扫描，但要读 17 MB 的
+    # 20 份 figure 与索引，实测 13 s，在快档里排第二。指纹 = 它真正读的东西。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(
+        root, ["flow/figures/**/*", "flow/INDEX*.md", "flow/figures.json"], __file__)
+    _hit = gate_cache.load_hit(root, "flowfig", _fp)
+    if _hit and gate_cache.has_line(_hit):
+        _line, _note = gate_cache.hit_output(_hit, "check_flow_figures: OK")
+        print(_line)
+        print(_note)
+        return 0
     probs = []
     n_html, n_refs, n_cand = audit(root, probs.append, head=git_head(root))
     if n_html == 0:
@@ -601,8 +613,10 @@ def main(argv=None):
     if probs:
         print("check_flow_figures: %d 项不对齐" % len(probs))
         return 1
-    print("check_flow_figures: OK（产物 %d 个 / 索引引用 %d 条 / 候选 %d 个，%s 全绿）"
-          % (n_html, n_refs, n_cand, ROW_SIGNATURE))
+    _ok = ("check_flow_figures: OK（产物 %d 个 / 索引引用 %d 条 / 候选 %d 个，%s 全绿）"
+           % (n_html, n_refs, n_cand, ROW_SIGNATURE))
+    print(_ok)
+    gate_cache.save_hit(root, "flowfig", _fp, {"files": _nf, "line": _ok})
     return 0
 
 

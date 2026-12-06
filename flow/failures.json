@@ -1484,6 +1484,17 @@
       "status": "fixed",
       "commit": "baf6a297",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F136",
+      "title": "读 17MB 的纯扫描门也该有缓存",
+      "symptom": "flow_figures 13s（在全量档里被念成 22s），而它只读 flow/figures 与索引",
+      "root_cause": "纯文件扫描不等于免费：20 份 figure 共 17 MB，每次全读全解析",
+      "rule": "耗时门的判据是'读了多少字节'，不是'有没有起子进程'；纯扫描门同样该按内容指纹缓存",
+      "witness": "tools/check_flow_figures.py",
+      "status": "fixed",
+      "commit": "f129dd2b",
+      "since": "2026-12-07"
     }
   ]
 }

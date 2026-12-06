@@ -456,6 +456,17 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             import json as _json
             _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
             os.makedirs(os.path.join(_root, "flow"), exist_ok=True)
+            # **历史也要留**（R1365）：单份快照看不出趋势，也做不了"典型耗时表"。
+            # 追加一行 JSONL（每轮一行、按门聚合），保留最近 200 轮。
+            try:
+                _h = os.path.join(_root, "flow", "gate-timing-history.jsonl")
+                io.open(_h, "a", encoding="utf-8", newline="\n").write(
+                    _json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                 "total_s": round(_tot, 1),
+                                 "gates": dict((t["gate"], t["s"]) for t in TIMING)},
+                                ensure_ascii=False) + "\n")
+            except OSError as _e2:
+                print("check_all: 耗时历史没写成（%s）" % type(_e2).__name__)
             io.open(os.path.join(_root, "flow", "gate-timing.json"), "w",
                     encoding="utf-8", newline="\n").write(
                 _json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
