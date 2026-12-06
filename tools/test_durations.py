@@ -35,9 +35,13 @@ def load(path):
             try:
                 rows.append(json.loads(line))
             except ValueError:
+                # 坏行不静默：报出来但继续（一条坏行不该让整份报告消失）
+                sys.stderr.write("test_durations: 忽略无法解析的行\n")
                 continue
-    except OSError:
-        pass
+    except OSError as exc:
+        # 不许静默（ANE 第七条）：读不到就明说，否则"没有数据"会被误当成"没有慢用例"
+        sys.stderr.write("test_durations: 读不了 %s（%s）\n"
+                         % (path, type(exc).__name__))
     return rows
 
 

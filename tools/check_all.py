@@ -398,7 +398,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                 _prev = dict((g["gate"], g.get("s"))
                              for g in (_json.load(io.open(_pp, encoding="utf-8"))
                                        .get("gates") or []))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as exc:
+            # 不许静默（ANE 第七条）：没有"上轮"就明说，否则"没变慢"与"没数据"分不清
+            print("check_all: 读不到上轮耗时（%s），本轮不做对照" % type(exc).__name__)
             _prev = {}
         _tot = sum(t["s"] for t in TIMING)
         _top = sorted(TIMING, key=lambda t: -t["s"])[:3]
@@ -416,6 +418,24 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             print("check_all: 比上轮慢 >5s 的门：%s"
                   % "、".join("%s %.0fs(上轮 %.0fs)" % (g[6:-3], a, b)
                               for g, a, b in _worse[:4]))
+        # **顺带报最慢的 5 条用例**（R1357）：数据来自 tests/conftest.py 边跑边
+        # 落盘的 flow/test-durations.jsonl；不跑 pytest 时读到的就是上一次的。
+        try:
+            import json as _json
+            _dp = os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "flow", "test-durations.jsonl")
+            _rows = [_json.loads(x) for x in io.open(_dp, encoding="utf-8")]
+            _latest = {}
+            for _r in _rows:
+                _latest[_r.get("nodeid")] = _r
+            _top5 = sorted(_latest.values(), key=lambda r: -(r.get("s") or 0))[:5]
+            if _top5:
+                print("check_all: 最慢用例（上一次 pytest）：%s"
+                      % "、".join("%s %.1fs" % (t["nodeid"].split("::")[-1][:34],
+                                                t.get("s") or 0) for t in _top5))
+        except (OSError, ValueError, KeyError) as exc:
+            # 不许静默（ANE 第七条）：用例耗时读不到要说，否则"没有最慢"= "没跑过"
+            print("check_all: 读不到用例耗时（%s），本轮不报最慢" % type(exc).__name__)
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))

@@ -296,7 +296,12 @@ def _run_all(full=True):
     # 而日志里没有行号，只能整批重跑才能换回现场。失败只发生一次，
     # 缩短输出应删重复的成功行，不该删失败细节。
     cmd = [sys.executable, "-m", "pytest"] + list(files) + [
-        "-q", "--tb=short", "-rf", "-p", "no:cacheprovider"]
+        "-q", "--tb=short", "-rf", "-p", "no:cacheprovider",
+        # **失败早停**（R1357）：这套用例是"很多条各自起子进程"的累加
+        # （实测 689 条 774.6 s）；一条红之后还硬跑十几分钟，只会把
+        # "到底是哪几条红"继续埋在时间里。5 条够重建现场。
+        # ⚠ 它**不放松判据**：rc 仍然非零 ⇒ 门仍然红。
+        "--maxfail=5"]
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
     # **流式读取**（R825）：`subprocess.run(capture_output)` 会把 pytest 的输出

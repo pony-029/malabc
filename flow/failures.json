@@ -1396,6 +1396,17 @@
       "status": "fixed",
       "commit": "6cd4530a",
       "since": "2026-12-05"
+    },
+    {
+      "id": "F128",
+      "title": "慢要按条采集，并且钩子不能只记 setup",
+      "symptom": "首版 conftest 钩子在 setup 阶段就 pop 计时，928 条只记出 8.7 秒，而套件实际 13 分钟",
+      "root_cause": "pytest 的 logreport 分 setup/call/teardown 三个阶段；在 setup 结束就结算，等于只测了 fixture 建立",
+      "rule": "计时钩子只在 call 阶段结算（setup 失败才提前结算）；否则会得到'一切都很慢但每条都很快'的假数据",
+      "witness": "tests/conftest.py",
+      "status": "fixed",
+      "commit": "912719b1",
+      "since": "2026-12-06"
     }
   ]
 }

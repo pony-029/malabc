@@ -54,5 +54,6 @@ def pytest_runtest_logreport(report):
                                  "outcome": report.outcome},
                                 ensure_ascii=False) + "\n")
             fh.flush()
-    except OSError:
-        pass
+    except OSError as exc:
+        # 不许静默（ANE 第七条）：写不进去也要说出来，否则"计时突然没了"查无实据
+        print("conftest: 耗时没写成（%s）" % type(exc).__name__, flush=True)
