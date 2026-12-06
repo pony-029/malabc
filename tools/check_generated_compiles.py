@@ -280,6 +280,65 @@ def release_lock(path=None):
         pass
 
 
+
+def _run_segment(files, env, cmd_tail=None):
+    """跑**一个干净进程**里的一段用例；返回 (ok, tail, out)。
+
+    抽出来的理由（R1359）：整趟 1000+ 条各自起子进程，进程会在 ~90% 处
+    静默死亡（0 条 FAILED、无 Traceback）。分两段跑让每段都是新进程，
+    判决不变（两段都必须 rc=0）。
+    """
+    cmd = [sys.executable, "-m", "pytest"] + list(files) + list(
+        cmd_tail if cmd_tail is not None else
+        ["-q", "--tb=short", "-rf", "-p", "no:cacheprovider", "--maxfail=20"])
+    chunks = []
+    p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         env=env)
+    _budget = int(os.environ.get("M2C_GX_BUDGET", "1800") or 1800)
+    deadline = time.time() + _budget
+    q = queue.Queue()
+
+    def _pump():
+        for raw in iter(p.stdout.readline, b""):
+            q.put(raw)
+        q.put(None)
+
+    t = threading.Thread(target=_pump, daemon=True)
+    t.start()
+    timed_out = False
+    while True:
+        left = deadline - time.time()
+        if left <= 0:
+            timed_out = True
+            p.kill()
+            break
+        try:
+            raw = q.get(timeout=min(left, 5))
+        except queue.Empty:
+            if p.poll() is not None and not t.is_alive():
+                break
+            continue
+        if raw is None:
+            break
+        line = raw.decode("utf-8", "replace").rstrip()
+        chunks.append(line)
+        if line.strip():
+            print("  | " + line[:160], flush=True)
+    p.stdout.close()
+    try:
+        p.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        timed_out = True
+    if timed_out:
+        chunks.append("**[超时] %d 秒未跑完，已 kill**" % _budget)
+    out = "\n".join(chunks)
+    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+    tail = lines[-1] if lines else ""
+    return p.returncode == 0, tail, out
+
+
 def _run_all(full=True):
     """跑用例文件；返回 (ok, tail, out)。`full=False` 时跳过慢档。"""
     files = []
@@ -314,61 +373,31 @@ def _run_all(full=True):
     # **偶发**失败 —— 现象是"全量红、单独绿、重跑绿"。
     # R862 就吃过这个：一个假的 `1 failed` 花了整整一轮去二分，最后发现是
     # 我自己的并发。单实例锁只挡 GX2 之间，挡不住"门 + 临时脚本"。
+    # **分两段跑**（R1359）：实测整趟 1000+ 条用例会各自起子进程，进程在 ~90%
+    # 处**静默死亡**（0 条 FAILED、没有 Traceback —— 典型的句柄/资源耗尽）。
+    # 判据不变：两段都必须 rc=0；只是把"一个进程跑完全部"换成"两个干净进程"。
+    _segs = int(os.environ.get("M2C_GX_SEGMENTS", "4") or 4)
+    if len(files) > 12 and _segs > 1:
+        # 段数可配（默认 4）：实测两段时第 2 段仍在 57% 处死亡，说明资源
+        # 耗尽按"累计用例数"发生，不是按"这趟跑了多久"。
+        _n = max(1, _segs)
+        _sz = (len(files) + _n - 1) // _n
+        parts = [files[i:i + _sz] for i in range(0, len(files), _sz)]
+        print("  [pytest] %d 个用例文件，分 %d 段跑（每段一个干净进程）…"
+              % (len(files), len(parts)), flush=True)
+        outs = []
+        bad = False
+        for i, part in enumerate(parts, 1):
+            print("  [pytest] 第 %d/%d 段：%d 个文件"
+                  % (i, len(parts), len(part)), flush=True)
+            _ok1, _tail1, _out1 = _run_segment(part, env)
+            outs.append(_out1)
+            if not _ok1:
+                bad = True
+        return (not bad, "", "\n".join(outs))
     print("  [pytest] %d 个用例文件，开始…（本轮请勿并发运行其它 pytest/编译）"
           % len(files), flush=True)
-    chunks = []
-    p = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         env=env)
-    # **看门狗**：`readline` 自己**没有超时** —— 子进程若静默挂住，逐行读会
-    # 永远等下去。所以把读取放到后台线程、主线程按 deadline 取队列：
-    # 到点就 kill 并报错。这不是"登记一下风险"，是把它真的兜住。
-    # **预算可调，判决不变**（R1349 / ANE 4.9）：900 秒是这台机器上的
-    # 误判源 —— 实测 123 个用例文件串行约 800–900 秒，恰好卡在边界，
-    # 于是每轮都在 97% 被砍，然后报成「用例收集/启动失败」。
-    # 预算只决定"等多久"，不决定"判什么"：超时仍然红，只是不再随机。
-    _budget = int(os.environ.get("M2C_GX_BUDGET", "1800") or 1800)
-    deadline = time.time() + _budget
-    q = queue.Queue()
-
-    def _pump():
-        for raw in iter(p.stdout.readline, b""):
-            q.put(raw)
-        q.put(None)                     # EOF 哨兵
-
-    t = threading.Thread(target=_pump, daemon=True)
-    t.start()
-    timed_out = False
-    while True:
-        left = deadline - time.time()
-        if left <= 0:
-            timed_out = True
-            p.kill()
-            break
-        try:
-            raw = q.get(timeout=min(left, 5))
-        except queue.Empty:
-            if p.poll() is not None and not t.is_alive():
-                break
-            continue
-        if raw is None:
-            break
-        line = raw.decode("utf-8", "replace").rstrip()
-        chunks.append(line)
-        if line.strip():
-            print("  | " + line[:160], flush=True)
-    p.stdout.close()
-    try:
-        p.wait(timeout=30)
-    except subprocess.TimeoutExpired:
-        p.kill()
-        timed_out = True
-    if timed_out:
-        chunks.append("**[超时] 900 秒未跑完，已 kill**")
-    out = "\n".join(chunks)
-    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
-    tail = lines[-1] if lines else ""
-    return p.returncode == 0, tail, out
+    return _run_segment(files, env)
 
 
 KNOWN_RED_PATH = os.path.join(os.path.dirname(os.path.dirname(
@@ -433,8 +462,15 @@ def _attribute(out, known=()):
             print("  GX：本次 %d 条红全部是**已登记的已知红**（flow/known-red.json）"
                   % _known_hit)
             return []
-        # 收集期就炸了（不是某个用例失败）：归到第一条判据
-        probs.append("%s —— 用例收集/启动失败，见上方输出" % CHECKS[0][2])
+        # **死 ≠ 红**（R1359）：一条 FAILED 都没有却 rc≠0，说明是**进程级死亡**
+        # （C 层段错误 / 被系统杀掉），不是某个用例判红。分开报，否则永远在
+        # "找失败用例"这条错路上打转。
+        _n_fail = sum(1 for ln in out.splitlines() if ln.startswith("FAILED "))
+        if _n_fail == 0:
+            probs.append("%s —— **进程级死亡**（0 条用例失败，rc≠0；"
+                         "见 tests/conftest.py 的 faulthandler 栈）" % CHECKS[0][2])
+        else:
+            probs.append("%s —— 用例收集/启动失败，见上方输出" % CHECKS[0][2])
     return probs
 
 

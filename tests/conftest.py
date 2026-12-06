@@ -12,10 +12,16 @@
 
 它**不改任何判据**：只观察，不干预；写盘失败也不影响测试结果。
 """
+import faulthandler
 import io
 import json
 import os
 import time
+
+# **崩溃要留栈**（R1359）：pytest 在 ~88% 处"整条进程消失"、失败清单 0 条 ——
+# 那是进程级死亡（C 层段错误 / 解释器被杀），不是用例判红。faulthandler 会在
+# 进程死时把 Python 栈打到 stderr，把"死在哪"从不可知变成可查。
+faulthandler.enable()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "flow", "test-durations.jsonl")

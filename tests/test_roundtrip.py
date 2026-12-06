@@ -63,6 +63,57 @@ def _values(cli, funcs, addpath, workdir):
     return got[f].split(": ", 1)[1].strip() if f in got else "missing"
 
 
+CHUNK = 6                     # 一批多少个函数（实测：一轮 Octave 启动 ≈1s）
+
+
+def _values_batch(cli, funcs_list, addpath, workdir):
+    """一批函数用**一个** Octave 进程算完（R1359）。
+
+    为什么要有它：旧实现**每个函数起一个进程**（60 个函数 × 2 侧 = 120 次启动），
+    实测 119.6 秒 —— 其中绝大部分是解释器启动开销，不是计算。
+    整批失败/超时返回 None，调用方**退回逐函数**，保住"哪个函数坏"的归因。
+    """
+    drv = os.path.join(workdir, "drv_batch.m")
+    io.open(drv, "w", encoding="utf-8", newline="\n").write(PR._driver(funcs_list))
+    try:
+        rc, out = PR._run([cli, "--no-gui", "--quiet", "--eval",
+                           "addpath('%s'); run('%s')"
+                           % (addpath.replace("\\", "/"), drv.replace("\\", "/"))],
+                          cwd=workdir,
+                          timeout=PER_FN_TIMEOUT * max(1, len(funcs_list)))
+    except subprocess.TimeoutExpired:
+        return None
+    if rc != 0:
+        return None
+    got = PR._c_lines(out)
+    res = {}
+    for f in funcs_list:
+        v = got.get(f.name)
+        if not v:
+            # **解析不全就整批作废**（R1359）：宁可退回逐函数拿到确切归因，
+            # 也不要拿一个"missing"去冒充"这个函数跑不出来"。
+            return None
+        res[f.name] = v.split(": ", 1)[1].strip()
+    return res
+
+
+def _batch_or_one(cli, items, addpath, workdir):
+    """按 CHUNK 分批；某批失败就**只把该批**退回逐函数（归因不丢）。"""
+    out = {}
+    for i in range(0, len(items), CHUNK):
+        part = items[i:i + CHUNK]
+        # `_driver` 要的是**函数对象**列表，不是 (文件名, 函数) 元组
+        # `mir_eval.parse` 每项返回**函数列表**，`_driver` 要的是扁平的函数对象列表
+        got = _values_batch(cli, [f for _fn, fs in part for f in fs],
+                            addpath, workdir)
+        if got is not None:
+            out.update(got)
+            continue
+        for fn, funcs in part:
+            out[fn] = _values(cli, funcs, addpath, workdir)
+    return out
+
+
 def _norm(s):
     return " ".join((s or "").split())
 
@@ -80,6 +131,9 @@ def test_roundtrip_values_match():
 
     same, diff, skip, hang = [], [], [], []
     try:
+        # **先建链、再批量求值**（R1359）：批量要求把"所有能跑的函数"先攒齐，
+        # 于是把原来的"边建边跑"拆成两段 —— 建链顺序不变、判据不变。
+        items = []
         for fn in sorted(os.listdir(CORPUS)):
             if not fn.endswith(".m"):
                 continue
@@ -98,12 +152,16 @@ def test_roundtrip_values_match():
             if len(funcs) != 1 or funcs[0].unmapped:
                 skip.append(fn)
                 continue
+            items.append((fn, funcs))
 
-            va = _values(cli, funcs, CORPUS, work)
+        _va = _batch_or_one(cli, items, CORPUS, work)
+        _vb = _batch_or_one(cli, items, back_dir, work)
+        for fn, funcs in items:
+            va = _va.get(fn, "missing")
             if va in ("hang", "error", "missing"):
                 skip.append(fn)              # 原函数就跑不出来：不是回译的锅
                 continue
-            vb = _values(cli, funcs, back_dir, work)
+            vb = _vb.get(fn, "missing")
             if vb == "hang":
                 hang.append(fn)
             elif vb == "error" or vb == "missing":
