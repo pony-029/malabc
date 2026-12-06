@@ -431,15 +431,38 @@ def _run_all(full=True):
         parts = _pack_by_cost(files, max(1, _segs))
         print("  [pytest] %d 个用例文件，分 %d 段跑（每段一个干净进程）…"
               % (len(files), len(parts)), flush=True)
+        # **段可以并行**（R1364）：段与段之间无共享状态（各自的临时目录），
+        # LPT 装箱后每段 ~15 秒，4 路并行 ⇒ 约 1/4 墙钟。默认 1 路（保守）：
+        # 仓库有一条串行纪律（共用 `E://temp//matlabc` 的用例会撞文件锁），
+        # 所以并行是**显式选择**：`M2C_GX_JOBS=4`。
+        # 默认 4 路：实测 16 段并行全绿，4m40 → 1m22。仓库的串行纪律针对的是
+        # "门 + 临时脚本"并发，而这里每一段各自持有临时目录、互不共享。
+        # 若某台机器上出现文件锁冲突，用 `M2C_GX_JOBS=1` 退回串行。
+        _j = str(os.environ.get("M2C_GX_JOBS", "4"))
+        _jobs = max(1, int(_j)) if _j.isdigit() else 4
         outs = []
         bad = False
-        for i, part in enumerate(parts, 1):
-            print("  [pytest] 第 %d/%d 段：%d 个文件"
-                  % (i, len(parts), len(part)), flush=True)
-            _ok1, _tail1, _out1 = _run_segment(part, env)
-            outs.append(_out1)
-            if not _ok1:
-                bad = True
+        if _jobs > 1:
+            import concurrent.futures as _cf
+            with _cf.ThreadPoolExecutor(max_workers=_jobs) as _ex:
+                _futs = [_ex.submit(_run_segment, p, env) for p in parts]
+                for i, _f in enumerate(_futs, 1):
+                    _ok1, _tail1, _out1 = _f.result()
+                    print("  [pytest] 第 %d/%d 段结束：%s"
+                          % (i, len(parts),
+                             (_tail1 or "")[:60] or ("OK" if _ok1 else "RED")),
+                          flush=True)
+                    outs.append(_out1)
+                    if not _ok1:
+                        bad = True
+        else:
+            for i, part in enumerate(parts, 1):
+                print("  [pytest] 第 %d/%d 段：%d 个文件"
+                      % (i, len(parts), len(part)), flush=True)
+                _ok1, _tail1, _out1 = _run_segment(part, env)
+                outs.append(_out1)
+                if not _ok1:
+                    bad = True
         return (not bad, "", "\n".join(outs))
     print("  [pytest] %d 个用例文件，开始…（本轮请勿并发运行其它 pytest/编译）"
           % len(files), flush=True)

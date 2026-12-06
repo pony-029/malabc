@@ -1,59 +1,59 @@
 {
- "ts": "2026-12-06 23:48:56",
- "total_s": 385.2,
+ "ts": "2026-12-07 00:02:48",
+ "total_s": 221.3,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 250.5,
+   "s": 83.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 34.6,
+   "s": 35.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 21.2,
+   "s": 22.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 12.5,
+   "s": 12.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_dual_track.py",
-   "s": 12.4,
+   "s": 12.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 9.5,
+   "s": 9.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 7.9,
+   "s": 8.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 5.0,
+   "s": 4.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -67,14 +67,14 @@
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.6,
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_subprocess_hygiene.py",
-   "s": 3.1,
+   "s": 3.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -102,7 +102,7 @@
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.6,
+   "s": 1.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -136,6 +136,13 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
@@ -143,15 +150,8 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -333,7 +333,7 @@
   },
   {
    "gate": "check_version_scheme.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""

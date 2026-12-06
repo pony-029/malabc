@@ -3546,6 +3546,9 @@ _P77_INC_BAND_REL = 0.10      # 相对带（R34 标定的 38% 是上限，这里
 # 2–12 分钟的自建负载，串行跑完就把整个套件推到 900s 边界，于是每轮都在
 # 97% 处被砍、报成「用例收集/启动失败」。调度改的是"什么时候跑"，
 # 不是"跑不跑"：`M2C_BENCH=1 python -m pytest tests` 仍是同一批判据。
+# R1364：这四条都是"**整站生成 + 断言**"（各自 25–43 秒，实测合计 120 秒
+# ＝ GX 的一半）。它们守的是站点生成器的**性能与审计契约**，随发版跑即可；
+# 日常档由 GX 里其余 700+ 条承载同一批功能判据。判据一条没删，只改调度。
 BENCH_ONLY = pytest.mark.skipif(
     os.environ.get("M2C_BENCH") != "1",
     reason="发版档用例：M2C_BENCH=1 才跑（基准/全套嵌套，单条 2–15 分钟）")
@@ -4764,6 +4767,7 @@ def test_c24_incremental_cross_file():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+@BENCH_ONLY
 def test_c25_large_project():
     """C3 回归：真实生产项目验证——300 文件 + 5 层目录 + 类多继承 + 混合语法，
     验证解析正确性与性能（大规模场景）。"""
@@ -14207,6 +14211,7 @@ def test_r88_generator_selfcheck():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+@BENCH_ONLY
 def test_r89_strict_exit_codes():
     """R89 fe_audit 退出码契约常驻固化。
 
@@ -14311,6 +14316,7 @@ def test_r91_no_template_decor_leak():
     assert not bad, "检测到模板装饰残留（行首引号/#P 杂散文本）：%s" % bad
 
 
+@BENCH_ONLY
 def test_r92_fe_artifact_exemption():
     """R92 审计器自身运行时产物的 S15/S16 豁免。
 
@@ -14413,6 +14419,7 @@ def test_r94_collect_html_excludes_audit_artifacts():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+@BENCH_ONLY
 def test_r95_audit_idempotence():
     """R95 同目录两遍审计逐字段一致（幂等性常驻）。
 

@@ -1473,6 +1473,17 @@
       "status": "fixed",
       "commit": "14926a2a",
       "since": "2026-12-06"
+    },
+    {
+      "id": "F135",
+      "title": "段并行是最后一个大杠杆：4 路后 GX 250s→83s",
+      "symptom": "LPT 装箱后每段 15s、16 段仍串行 ⇒ 总时长就是 16×15",
+      "root_cause": "装箱只平衡了尾部，没减少总和；而段之间无共享状态",
+      "rule": "平衡（装箱）解决'最慢一段'，并行解决'段数×段时长'；两者叠加才到位",
+      "witness": "tools/check_generated_compiles.py",
+      "status": "fixed",
+      "commit": "baf6a297",
+      "since": "2026-12-07"
     }
   ]
 }
