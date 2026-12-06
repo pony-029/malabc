@@ -1495,6 +1495,17 @@
       "status": "fixed",
       "commit": "f129dd2b",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F137",
+      "title": "自证门的时长由最慢那个工具决定，不是工具数量",
+      "symptom": "16 个工具 8 路并行仍要 34.7 秒",
+      "root_cause": "fix_roundtrip --selftest 单独 25.2 秒（它要跑真实复现），其余 15 个合计 22 秒且可并行",
+      "rule": "并行只能压到'最长那条'；要再快就必须让最长那条变短（或把它按预算分档）",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "open",
+      "commit": "8d8ba8bb",
+      "since": "2026-12-07"
     }
   ]
 }

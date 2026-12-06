@@ -1239,6 +1239,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/completion_audit.py` —— **按能力域的完成度**（七域 × done/partial/gap），每条状态都指向证据（PARITY 机器块 / 压测读数 / 门禁 / 大脑），产物 `flow/completion.json`；缺口逐条列出，不用一个平均数盖掉。
 - `tools/dashboard.py` —— **一页式控制台**：从 `flow/*.json` 现产整条链的读数 —— 48 道门、ANE 六条可机检条款、大脑（条数 / 未闭 / 见证 / 咨询 / 快照）、计划进度、以及全流程压测（百万次转换、HIR 契约、C 工程、VM⇄C 对拍）。页面不手写任何数字：重跑一次，数字跟着文件走。产物：`flow/dashboard.html`（零 JS、零外链）
 - `tools/fix_roundtrip.py` —— **修复闭环的机器可检版**：每个修过的缺陷都留一条**此刻会重跑**的复现（不是「曾经通过」），台账 `flow/fix-roundtrip.jsonl` 记着它当初红的样子；ANE 第八条（`AN7`）读它，于是「修好了」=「重跑仍绿」。
+- `tools/gate_timing_report.py` — **门耗时趋势**：读 `flow/gate-timing-history.jsonl`（`check_all` 每轮追加一行），打印每道门的中位数与本轮读数——"哪道门在悄悄变慢"从此可答
 - `tools/test_durations.py` — **逐用例耗时报告**：读 `flow/test-durations.jsonl`（由 `tests/conftest.py` 在每条用例结束时追加），打印最慢的 N 条与合计——"套件为什么慢"用数据回答，不靠猜
 - `tools/bench_gates.py` — **发版档基准**：把四条慢基准（增量缓存 / 大仓库 ×2 / 大工程）一次跑完并出对比表；默认跳过（`M2C_BENCH=1` 才跑），日常门禁因此不被拖慢
 - `tools/stress_fullflow.py` —— **全流程压测**：按真实链路（MATLAB → MIR → HIR → MIR → C 工程）跑规模，每次转换判级（`full` / `partial` / `unmapped`），并对 HIR 契约做 `hir_gate` 校验；抽样的部分交给真发射器 + `gcc` 编译并运行；`--selftest` 两向自证
