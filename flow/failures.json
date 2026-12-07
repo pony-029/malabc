@@ -1649,6 +1649,17 @@
       "status": "fixed",
       "commit": "aa8c89df",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F151",
+      "title": "判别器的三种失败必须先收成一种形状，才能反哺一条规则",
+      "symptom": "编译档给一行错误、差分档给一段 diff、审计档给一条站点条目 —— 生成器拿到的是三种东西",
+      "root_cause": "没有统一的 Loss 结构，'改哪一条规则'只能靠猜",
+      "rule": "Loss = {criterion, hinge(第一个分叉), expect, actual, kind}；hinge 必须 1 基且取'第一个'，error/length 也要同形状",
+      "witness": "translate/diff_loss.py",
+      "status": "fixed",
+      "commit": "0038143f",
+      "since": "2026-12-07"
     }
   ]
 }

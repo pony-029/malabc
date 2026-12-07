@@ -19,7 +19,7 @@
 |---|---|---|
 | 42 | `fusion_meta_fields` | ✅ 已完成（2026-12-07）：`translate/mir_meta.py` + `C51`；变异体当场红 |
 | 43 | `fusion_column_major` | ✅ 已完成（2026-12-07）：`fix_roundtrip` 的 `C50` 三向 + 变异体当场红 |
-| 44 | `fusion_loss_struct` | 注入已知缺陷一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
+| 44 | `fusion_loss_struct` | ✅ 已完成（2026-12-07）：`translate/diff_loss.py` + `C52`；差分测试的失败读数已改成 Loss 形状 |
 | 45 | `fusion_noise_idem` | 语义保持噪声不改变产物，且中间态确实变了（N-1/N-2） |
 | 46 | `fusion_residual_patch` | 补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
 | 47 | `fusion_arch_refresh` | 三张设计图迁进主登记表：先做 v2 schema 迁移，再补 SVG / `MANIFEST` / 双语 / ADR / 术语；未迁前进 `FLOW_INDEX` 必然 AD2 红 |

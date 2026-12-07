@@ -13441,3 +13441,15 @@
 {"ts": "2026-12-07 23:20:55", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
 {"ts": "2026-12-07 23:20:55", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
 {"ts": "2026-12-07 23:20:57", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.43, "outcome": "passed"}
+{"ts": "2026-12-07 23:26:59", "nodeid": "tests/test_vm_differential.py::test_random_differential_vm_vs_c", "s": 9.62, "outcome": "passed"}
+{"ts": "2026-12-07 23:26:59", "nodeid": "tests/test_vm_differential.py::test_special_values_agree[inf]", "s": 0.8, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:00", "nodeid": "tests/test_vm_differential.py::test_special_values_agree[nan]", "s": 0.82, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:01", "nodeid": "tests/test_vm_differential.py::test_special_values_agree[ninf]", "s": 0.81, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:03", "nodeid": "tests/test_vm_differential.py::test_output_is_deterministic", "s": 1.62, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:11", "nodeid": "tests/test_plan_tracker.py::test_doc_exists_and_has_sections", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:11", "nodeid": "tests/test_plan_tracker.py::test_corpus_count_matches_reality", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:12", "nodeid": "tests/test_plan_tracker.py::test_coverage_numbers_match_reality", "s": 1.28, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:12", "nodeid": "tests/test_plan_tracker.py::test_thresholds_in_doc_match_gate_source", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:12", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:12", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-07 23:27:14", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.51, "outcome": "passed"}

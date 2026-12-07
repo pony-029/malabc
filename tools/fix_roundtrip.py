@@ -552,6 +552,7 @@ SMOKE_CASES = frozenset((
     "C46",  # sum(比较) 放行 / mean 拒绝
     "C50",  # 列主序边界三向（位置 / 线性 / 转置幂等）
     "C51",  # MIR 元数据三字段 + 旧读法不变
+    "C52",  # Loss 形状三向（D-1/D-2/D-3）
     "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
@@ -943,6 +944,64 @@ def case_mir_metadata_three_fields():
     # E：注记只加注释行，不加别的行
     assert len(ann.split("\n")) - len(src.split("\n")) == 3, "只该多出 3 行注释"
 
+    # F：**真实 MIR 也要往返**（不只合成夹具）—— 换行风格、`# src:` 位置都不许动
+    import os
+    import subprocess
+    import sys
+    ref = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "translate", "examples", "numeric",
+        "colsum_loop.m")
+    mir_py = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "translate", "mir.py")
+    r = subprocess.run([sys.executable, mir_py, ref],
+                       stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                       timeout=120)
+    if r.returncode == 0 and r.stdout.strip():
+        real = r.stdout.decode("utf-8", "replace")
+        assert M.strip_meta(M.annotate(real)) == real, \
+            "真实 MIR 上 annotate→strip 必须逐字节回到原文"
+        _f = M.fields_of(M.annotate(real))
+        assert _f and all(x[0] >= 1 for x in _f), "真实 MIR 上 slot 必须从 1 开始"
+
+
+def case_diff_loss_structure():
+    """R1380（Phase F 第 44 轮）：三档判别器的失败收成**同一个 Loss 形状**。
+
+    D-1：注入一个差异 ⇒ 一轮内产出带 `hinge` 的 Loss（不是一段 diff）。
+    D-2：同输入两次 ⇒ 逐字段相同（反哺可复现）。
+    D-3：值相同、只是顺序变了 ⇒ **不得**产出 Loss（否则把噪声当缺陷）。
+    """
+    import translate.diff_loss as L
+
+    # D-1：hinge 必须是第一个分叉（第 3 个元素），且带 expect / actual
+    loss = L.first_fork([1.0, 2.0, 3.0], [1.0, 2.0, 9.0], "DT")
+    assert loss is not None, "有一个差异却没有 Loss"
+    assert loss["hinge"] == 3, "第一个分叉应在第 3 个元素，实际 %r" % (loss,)
+    assert loss["expect"] == 3.0 and loss["actual"] == 9.0, \
+        "Loss 必须带参考轨/生成轨的读数：%r" % (loss,)
+    assert loss["criterion"] == "DT" and loss["kind"] == "value", \
+        "Loss 必须带判据族与种类：%r" % (loss,)
+
+    # D-2：同输入两次逐字段相同
+    again = L.first_fork([1.0, 2.0, 3.0], [1.0, 2.0, 9.0], "DT")
+    assert again == loss, "同一缺陷注入两次，Loss 必须逐字段相同"
+
+    # D-3：只改顺序 / 值不变 ⇒ 不产出 Loss
+    assert L.first_fork([3.0, 2.0, 1.0], [3.0, 2.0, 1.0], "DT") is None, \
+        "值一致却报了 Loss —— 把噪声当缺陷"
+
+    # 长度不符也要同一形状（否则那一类失败进不了台账）
+    l2 = L.first_fork([1.0], [1.0, 2.0], "DT")
+    assert l2 is not None and l2["kind"] == "length" and l2["hinge"] == 2, \
+        "长度不符必须也给出 hinge：%r" % (l2,)
+
+    # 判别器"跑不起来"也要同一形状
+    l3 = L.from_error("compile", "gcc rc=1")
+    assert set(l3) == set(loss), "error 档的键必须与 value 档一致：%r" % (l3,)
+
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -995,6 +1054,7 @@ CASES = (
     ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
     ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
     ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),
+    ("C52", "R1380 判别器失败收成同一 Loss 形状（hinge = 第一个分叉）", case_diff_loss_structure),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1049,6 +1109,7 @@ BEFORE = {
     "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
     "C50": "A(:) 直出 flat 就是行主序（R1378 用变异体当场验证：改 FLATTEN ⇒ 本条立刻红）",
     "C51": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
+    "C52": "差分失败只吐一段 diff，没有 hinge —— 生成器只能靠猜改哪条规则",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }

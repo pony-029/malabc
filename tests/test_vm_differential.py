@@ -158,7 +158,14 @@ def test_random_differential_vm_vs_c():
         n += 1
         v1, v2 = _nums(out1), _nums(out2)
         if rc1 != 0 or rc2 != 0 or not _same(v1, v2):
-            bad.append((name, op, n_el, out1[:40], out2[:40]))
+            # R1380：失败要收成**同一个 Loss 形状**（hinge = 第一个分叉），
+            # 而不是一段 diff —— 生成器才能"只改一条规则"地重试。
+            import translate.diff_loss as _dl
+            if rc1 != 0 or rc2 != 0:
+                _loss = _dl.from_error("DT", "rc=%r/%r" % (rc1, rc2))
+            else:
+                _loss = _dl.first_fork(v1, v2, "DT")
+            bad.append((name, op, n_el, out1[:40], out2[:40], _loss))
         elif _bits(v1) != _bits(v2):        # 数值相等时位模式也必须相同（排除 -0/+0 混淆）
             bad.append((name, op, n_el, "位模式不同", _bits(v1) + "/" + _bits(v2)))
     assert not bad, "VM 与 C 分岔 %d 例：%r" % (len(bad), bad[:3])

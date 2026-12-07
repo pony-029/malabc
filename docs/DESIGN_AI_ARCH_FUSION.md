@@ -327,7 +327,7 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 |---|---|---|---|
 | 42 | `t6` | `fusion_meta_fields` | ✅ **已完成**：`translate/mir_meta.py`（`annotate` / `strip_meta` / `fields_of`）+ `C51` 三向；变异体（关掉 depth 跟踪）⇒ 当场红 |
 | 43 | `t6` | `fusion_column_major` | ✅ **已完成**：`fix_roundtrip` 的 `C50` 三向（位置索引 / `A(:)` 列优先 / 转置幂等）；变异体（FLATTEN 改行主序直出）⇒ 当场红 |
-| 44 | `t6` | `fusion_loss_struct` | D-1/D-2 成立：注入已知缺陷 ⇒ 一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
+| 44 | `t6` | `fusion_loss_struct` | ✅ **已完成**：`translate/diff_loss.py`（`first_fork` / `from_error`）+ `C52`（D-1/D-2/D-3）；差分测试的失败读数已改成 Loss 形状；变异体（hinge 改 0 基）⇒ 当场红 |
 | 45 | `t6` | `fusion_noise_idem` | N-1/N-2 成立：噪声不改变产物，且中间态确实变了 |
 | 46 | `t6` | `fusion_residual_patch` | R-1/R-2 成立：补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
 | 47 | `t6` | `fusion_arch_refresh` | F06/F10 两张图重渲染并登记（`MANIFEST` sha256 一致、`docs/architecture/README` 引用） |
