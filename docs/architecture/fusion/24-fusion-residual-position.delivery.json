@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cfc33777-f5ad-4f53-bfa2-c6b117143e7e",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\specs\\24-fusion-residual-position.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\24-fusion-residual-position.html",
+  "specification": {
+    "sha256": "498989b8dfa6483f66f88e6cfa4615758b047ce7248c3fc8c8e060dcedee1490",
+    "bytes": 3072
+  },
+  "artifact": {
+    "sha256": "313b5c6de2317414b96015dddfbc873bd54529a9c3468e30e946a5b5e8ceb716",
+    "bytes": 839396
+  }
+}

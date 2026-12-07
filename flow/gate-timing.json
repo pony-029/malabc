@@ -1,52 +1,52 @@
 {
- "ts": "2026-12-07 22:32:48",
- "total_s": 79.4,
+ "ts": "2026-12-07 22:37:41",
+ "total_s": 77.6,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 17.4,
+   "s": 17.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.8,
+   "s": 11.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 8.6,
+   "s": 8.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.2,
+   "s": 7.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 5.2,
+   "s": 4.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.9,
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_dual_track.py",
-   "s": 3.7,
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -60,7 +60,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -129,13 +129,6 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
@@ -143,7 +136,7 @@
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -276,7 +269,21 @@
    "why": ""
   },
   {
+   "gate": "check_py36_clean.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_readme_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -320,13 +327,6 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_release_gates.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

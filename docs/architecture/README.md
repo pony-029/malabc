@@ -311,6 +311,9 @@ python tools/release_arch_check.py --check
 |---|---|---|
 | F20 接入点总览 | [`fusion/20-fusion-overview.html`](fusion/20-fusion-overview.html) | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss |
 | F21 一轮对抗闭环 | [`fusion/21-fusion-adversarial.html`](fusion/21-fusion-adversarial.html) | 从 MIR 到带 `hinge` 的 Loss，再回到「只改一条规则」 |
-| F22 加噪幂等与残差 | [`fusion/22-fusion-noise-residual.html`](fusion/22-fusion-noise-residual.html) | 加噪须改中间态但不改产物；补丁不改 Base，undo 逐文件回原值 |
+| F22 加噪幂等 | [`fusion/22-fusion-noise-residual.html`](fusion/22-fusion-noise-residual.html) | 加噪须改中间态但不改产物（N-1/N-2 串联） |
+| F23 计算模型地基 | [`fusion/23-fusion-foundation.html`](fusion/23-fusion-foundation.html) | 列主序在哪一行断掉；dtype / NaN·Inf / 元数据挂在哪层 |
+| F24 残差与位置编码 | [`fusion/24-fusion-residual-position.html`](fusion/24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
+| F25 Phase F 六轮路线 | [`fusion/25-fusion-roadmap.html`](fusion/25-fusion-roadmap.html) | 42–47 的出口判据；判据轮排在 schema 迁移前 |
 
 设计账（四条机制的采纳/不采纳与判据）见 [`../DESIGN_AI_ARCH_FUSION.md`](../DESIGN_AI_ARCH_FUSION.md)。

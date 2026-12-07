@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "655ae282-0cea-4a29-8fea-2fc63f3f8205",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\specs\\25-fusion-roadmap.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\25-fusion-roadmap.html",
+  "specification": {
+    "sha256": "67eb85bcbd9dca53998a1195d2e9ccd4c8eac6e5a37bd4b5453a2fbd38eda3b3",
+    "bytes": 2414
+  },
+  "artifact": {
+    "sha256": "2e593a92991b786de26c9152d443ec348cd2b9a76b04e27cf62234debff6018f",
+    "bytes": 833797
+  }
+}

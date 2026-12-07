@@ -186,7 +186,10 @@ Loss := {
 |---|---|---|
 | **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) |
 | **F21 一轮对抗闭环** | 从 MIR 到带 `hinge` 的 Loss，再回到"只改一条规则"；三档判别器各自能说"不"的分工 | [`21-fusion-adversarial.html`](architecture/fusion/21-fusion-adversarial.html) |
-| **F22 加噪幂等与残差** | 加噪必须改变中间态但不能改变产物；补丁不改 `Base`，undo 逐文件回原值 | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) |
+| **F22 加噪幂等** | 加噪必须改变中间态但不能改变产物（N-1 / N-2 串联） | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) |
+| **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) |
+| **F24 残差与位置编码** | `Base + Delta` 补丁链与 R-1/R-2；`depth`/`dist`/`slot` 三档只做派生 | [`24-fusion-residual-position.html`](architecture/fusion/24-fusion-residual-position.html) |
+| **F25 Phase F 六轮路线** | 42–47 各轮的出口判据；为什么判据轮排在 schema 迁移前 | [`25-fusion-roadmap.html`](architecture/fusion/25-fusion-roadmap.html) |
 
 > 读法：三张图是**设计图**，不是"现有实现"的拓扑图 —— 它们画的是**要接进来的四根线接到哪个口**。
 > 现有实现的拓扑仍看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图（`00-overall` … `13-sequence`）。
@@ -277,7 +280,25 @@ flowchart TB
 这是这张图最重要的一件事：**三个不同的失败来源，产出同一种可反哺的读数**。
 最后一个 decision 的"全绿"直接结束本轮，不产生 Loss。
 
-**F22 加噪幂等与残差**（workflow，三条泳道）：
+**F23 计算模型地基**（architecture，三条支路汇入 HIR）：
+左上「MATLAB 计算模型」分两路 —— 「动态类型结构」与「NaN / Inf 语义」—— 汇入 HIR，
+再进「MIR 图结构」；MIR 下方挂「元数据结构」（`depth/dist/slot`），
+右侧是**唯一换算点**「列主序 ⇄ 行主序边界」→「C 运行时输出」，
+最右一列三条**判据**（A1 非方阵索引 / A2 线性索引 / A3 转置幂等）由虚线从换算点指过去。
+读法：三条判据全部挂在**同一个换算点**上 —— 那是本页唯一的风险集中处；
+方阵夹具抓不住它（2×2 的两种序长得一样），所以 A1 必须用 2×3。
+
+**F24 残差与位置编码**（workflow，三条泳道）：
+残差道 `Base 结构 → 生成 Delta → 应用 Delta → undo`，判据道两条（R-1 `Base` sha256 不变、
+R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `dist` 数据流距离 / `slot` 硬件映射）。
+读法：位置道只有**派生**用途（诊断与排序），不得反过来改变任何分析结论；
+残差道的价值是**可回退**，不是梯度流。
+
+**F25 Phase F 六轮路线**（workflow，单泳道六节点）：
+42 元数据 → 43 列主序三夹具 → 44 Loss 带 hinge → 45 加噪两向 → 46 残差补丁 → 47 迁进登记表。
+读法：前五轮**不改产物形状**，只让判据能说"不"；第六轮才动不可逆的那一步（schema 迁移 + `MANIFEST`）。
+
+**F22 加噪幂等**（workflow，三条泳道）：
 加噪侧画两条并行路径（干净源 → 产物 A；加噪 → 同一流水线 → 产物 B），
 判据侧两个 decision 依次问「A 与 B 逐字节相等吗」（N-1）与「中间态确实变了吗」（N-2），
 残差侧画「Base 记 sha256 → 应用 Delta → undo」。

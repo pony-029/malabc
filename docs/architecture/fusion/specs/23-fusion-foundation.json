@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "机制一：计算模型的地基 —— 列主序在哪一行断掉，元数据挂在哪一层",
+    "output": "docs/architecture/fusion/23-fusion-foundation.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1170,
+      690
+    ]
+  },
+  "components": [
+    {
+      "id": "m",
+      "type": "external",
+      "label": "MATLAB 计算模型",
+      "sublabel": "列主序 / double 主导 / NaN·Inf 一等公民",
+      "pos": [
+        20,
+        210
+      ],
+      "size": [
+        186,
+        86
+      ]
+    },
+    {
+      "id": "dtype",
+      "type": "backend",
+      "label": "动态类型结构",
+      "sublabel": "double / char / cell / struct",
+      "pos": [
+        214,
+        120
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "nan",
+      "type": "backend",
+      "label": "NaN / Inf 语义",
+      "sublabel": "不报错、参与比较、不可当 0",
+      "pos": [
+        214,
+        300
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "hir",
+      "type": "backend",
+      "label": "HIR 结构",
+      "sublabel": "嵌套深度在此已知",
+      "pos": [
+        404,
+        210
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "mir",
+      "type": "database",
+      "label": "MIR 图结构",
+      "sublabel": "行文本 + meta 行",
+      "pos": [
+        610,
+        210
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "meta",
+      "type": "database",
+      "label": "元数据 结构",
+      "sublabel": "depth / dist / slot（只读派生）",
+      "pos": [
+        610,
+        330
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "cm",
+      "type": "security",
+      "label": "列主序 ⇄ 行主序 边界",
+      "sublabel": "唯一换算点：索引重排",
+      "pos": [
+        610,
+        452
+      ],
+      "size": [
+        186,
+        86
+      ]
+    },
+    {
+      "id": "crt",
+      "type": "backend",
+      "label": "C 运行时 输出",
+      "sublabel": "strides[ndim-1] == 1（行主序）",
+      "pos": [
+        836,
+        452
+      ],
+      "size": [
+        186,
+        86
+      ]
+    },
+    {
+      "id": "a1",
+      "type": "security",
+      "label": "判据 A1 非方阵索引",
+      "sublabel": "2×3 上取 A(2,1) 与 A(1,3)",
+      "pos": [
+        836,
+        190
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "a2",
+      "type": "security",
+      "label": "判据 A2 线性索引",
+      "sublabel": "A(:) 必须是列优先序列",
+      "pos": [
+        836,
+        272
+      ],
+      "size": [
+        180,
+        74
+      ]
+    },
+    {
+      "id": "a3",
+      "type": "security",
+      "label": "判据 A3 转置幂等",
+      "sublabel": "A'' 必须回到原值",
+      "pos": [
+        836,
+        354
+      ],
+      "size": [
+        180,
+        74
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "m-dtype",
+      "from": "m",
+      "to": "dtype"
+    },
+    {
+      "id": "m-nan",
+      "from": "m",
+      "to": "nan"
+    },
+    {
+      "id": "dtype-hir",
+      "from": "dtype",
+      "to": "hir"
+    },
+    {
+      "id": "nan-hir",
+      "from": "nan",
+      "to": "hir"
+    },
+    {
+      "id": "hir-mir",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "mir-meta",
+      "from": "mir",
+      "to": "meta",
+      "label": "派生三档"
+    },
+    {
+      "id": "mir-cm",
+      "from": "mir",
+      "to": "cm",
+      "label": "降级时换算"
+    },
+    {
+      "id": "cm-crt",
+      "from": "cm",
+      "to": "crt"
+    },
+    {
+      "id": "cm-a1",
+      "from": "cm",
+      "to": "a1",
+      "label": "由它证明",
+      "variant": "dashed"
+    },
+    {
+      "id": "cm-a2",
+      "from": "cm",
+      "to": "a2",
+      "variant": "dashed"
+    },
+    {
+      "id": "cm-a3",
+      "from": "cm",
+      "to": "a3",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "方阵夹具永远抓不住序写错",
+      "items": [
+        "2×2 的列主序与行主序长得一样",
+        "只有非方阵（2×3）才让两种序分叉",
+        "A1 是本页最便宜的一条判据"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "元数据三条红线",
+      "items": [
+        "只读派生：不得反向改变任何分析结论",
+        "不进产物：字段只进台账与诊断",
+        "旧读法不变：不带字段的 MIR 必须逐字节同旧"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "为什么三条判据挂已有门",
+      "items": [
+        "黄金用例通道已在 check_translate_port",
+        "新开门的成本是再配一套自证",
+        "判据族扩半边，不涨门数下限"
+      ]
+    }
+  ]
+}

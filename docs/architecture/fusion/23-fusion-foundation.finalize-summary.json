@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\specs\\23-fusion-foundation.json",
+    "sha256": "a2fe4f7afd81b6421816b1021f77ce250b1745aeaa9e0d7e39a72d6b8909b462",
+    "bytes": 4916
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\23-fusion-foundation.html",
+    "sha256": "d951cdd682ae5acc4e8da2bd826b9c41acc72da24321affd90ebad28d5612259",
+    "bytes": 847825
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\23-fusion-foundation.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\23-fusion-foundation.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\23-fusion-foundation.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9779,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 3,
+      "routesOverSuggestedBends": 3,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "cm-crt",
+            "from": "cm",
+            "to": "crt",
+            "label": "",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "cm-a2",
+            "from": "cm",
+            "to": "a2",
+            "label": "",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "point": [
+            812,
+            509
+          ],
+          "sharedNode": "cm"
+        },
+        {
+          "left": {
+            "id": "cm-a1",
+            "from": "cm",
+            "to": "a1",
+            "label": "由它证明",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "cm-a3",
+            "from": "cm",
+            "to": "a3",
+            "label": "",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            816,
+            480.27272727272725
+          ],
+          "sharedNode": "cm"
+        },
+        {
+          "left": {
+            "id": "cm-a2",
+            "from": "cm",
+            "to": "a2",
+            "label": "",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "cm-a3",
+            "from": "cm",
+            "to": "a3",
+            "label": "",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            812,
+            494.27272727272725
+          ],
+          "sharedNode": "cm"
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "mir-cm",
+            "from": "mir",
+            "to": "cm",
+            "label": "降级时换算",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1.961
+        },
+        {
+          "relationship": {
+            "id": "cm-a1",
+            "from": "cm",
+            "to": "a1",
+            "label": "由它证明",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 3,
+          "stretch": 1.114
+        },
+        {
+          "relationship": {
+            "id": "cm-a2",
+            "from": "cm",
+            "to": "a2",
+            "label": "",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 3,
+          "stretch": 1.133
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "cm → crt and cm → a2 cross next to cm: move node crt or a2 so the two reach cm from different sides (for example one level with it, one directly above or below it).",
+      "cm → a1 and cm → a3 cross next to cm: move node a1 or a3 so the two reach cm from different sides (for example one level with it, one directly above or below it).",
+      "cm → a2 and cm → a3 cross next to cm: move node a2 or a3 so the two reach cm from different sides (for example one level with it, one directly above or below it).",
+      "mir → cm needs 4 bends: move node mir or cm so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "cm → a1 needs 3 bends: move node cm or a1 so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "cm → a2 needs 3 bends: move node cm or a2 so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}
