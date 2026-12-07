@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1082 528" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui=""><style type="text/css"><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 528" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui=""><style type="text/css"><![CDATA[
 :root,
     [data-theme="dark"]{
       --bg: #020617;
@@ -124,8 +124,8 @@ svg[data-node-ui] g[data-edge-from] > rect.c-mask{ rx: 7px; stroke: var(--lane-s
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 3px; }
 ]]></style>
-        <title id="archify-diagram-title">一轮对抗闭环：从产物到带 hinge 的 Loss，再回到一条规则</title>
-        <desc id="archify-diagram-description">判别器三档各自能说「不」；Loss 只取第一个分叉，反哺只改一条规则</desc>
+        <title id="archify-diagram-title">One adversarial round: from artifact to a hinged loss</title>
+        <desc id="archify-diagram-description">Three discriminators each can say no; a loss takes only the first fork</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -170,14 +170,14 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1026" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 生成侧</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1104" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / generation side</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="1026" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / 判别侧（三档）</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="1104" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / discrimination side</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="1026" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / 记账与反哺</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="1104" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / ledger and feedback</text>
 
         <!-- Phase headers -->
 
@@ -186,140 +186,119 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 
 
         <!-- Edge paths -->
-        <path data-edge-from="s1" data-edge-to="s2" data-edge-key="0" data-edge-id="e1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="198,119;230,119" d="M 198 119 L 230 119" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s7" data-edge-to="s8" data-edge-key="1" data-edge-id="e10" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="983,341;983,145" d="M 983 341 L 983 145" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s8" data-edge-to="s2" data-edge-label="改一条规则后重降级" data-edge-key="2" data-edge-id="e11" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="908,119;380,119" d="M 908 119 L 380 119" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s2" data-edge-to="s3" data-edge-key="3" data-edge-id="e2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="305,145;305,243;350,243" d="M 305 145 L 305 235 Q 305 243 313 243 L 350 243" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s3" data-edge-to="s4" data-edge-label="通过" data-edge-key="4" data-edge-id="e3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="500,243;538,243" d="M 500 243 L 538 243" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s3" data-edge-to="s6" data-edge-label="否：首个错误行" data-edge-key="5" data-edge-id="e4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="425,269;425,360;726,360" d="M 425 269 L 425 352 Q 425 360 433 360 L 726 360" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s4" data-edge-to="s5" data-edge-label="一致" data-edge-key="6" data-edge-id="e5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="688,243;726,243" d="M 688 243 L 726 243" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s4" data-edge-to="s6" data-edge-label="否：第一个分叉" data-edge-key="7" data-edge-id="e6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="613,269;613,285;683,285;683,325;777,325;777,341" d="M 613 269 L 613 277 Q 613 285 621 285 L 675 285 Q 683 285 683 293 L 683 317 Q 683 325 691 325 L 769 325 Q 777 325 777 333 L 777 341" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s5" data-edge-to="s8" data-edge-label="全绿：本轮结束" data-edge-key="8" data-edge-id="e7" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="876,243;959,243;959,145" d="M 876 243 L 951 243 Q 959 243 959 235 L 959 145" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s5" data-edge-to="s6" data-edge-label="否：站点条目" data-edge-key="9" data-edge-id="e8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="801,269;801,341" d="M 801 269 L 801 341" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="s6" data-edge-to="s7" data-edge-key="10" data-edge-id="e9" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="876,367;908,367" d="M 876 367 L 908 367" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s1" data-edge-to="s2" data-edge-key="0" data-edge-id="e1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="234,119;266,119" d="M 234 119 L 266 119" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s7" data-edge-to="s8" data-edge-key="1" data-edge-id="e10" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1061,341;1061,145" d="M 1061 341 L 1061 145" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s8" data-edge-to="s2" data-edge-key="2" data-edge-id="e11" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="986,119;416,119" d="M 986 119 L 416 119" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s2" data-edge-to="s3" data-edge-key="3" data-edge-id="e2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="341,145;341,243;386,243" d="M 341 145 L 341 235 Q 341 243 349 243 L 386 243" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s3" data-edge-to="s4" data-edge-key="4" data-edge-id="e3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="536,243;568,243" d="M 536 243 L 568 243" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s3" data-edge-to="s6" data-edge-key="5" data-edge-id="e4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="461,269;461,360;768,360" d="M 461 269 L 461 352 Q 461 360 469 360 L 768 360" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s4" data-edge-to="s5" data-edge-key="6" data-edge-id="e5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="754,243;786,243" d="M 754 243 L 786 243" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s4" data-edge-to="s6" data-edge-key="7" data-edge-id="e6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="661,269;661,290;837,290;837,341" d="M 661 269 L 661 282 Q 661 290 669 290 L 829 290 Q 837 290 837 298 L 837 341" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s5" data-edge-to="s8" data-edge-key="8" data-edge-id="e7" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="936,243;1037,243;1037,145" d="M 936 243 L 1029 243 Q 1037 243 1037 235 L 1037 145" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s5" data-edge-to="s6" data-edge-key="9" data-edge-id="e8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="861,269;861,341" d="M 861 269 L 861 341" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="s6" data-edge-to="s7" data-edge-key="10" data-edge-id="e9" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="954,367;986,367" d="M 954 367 L 986 367" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
-        <g id="node-s1" data-node-id="s1" data-node-label="MIR graph input" tabindex="0" role="button" aria-label="Focus MIR graph input, metadata depth/dist/slot, 生成侧" aria-pressed="false" data-node-kind="external" data-node-sublabel="metadata depth/dist/slot" data-node-context="生成侧">
-          <title>MIR graph input · metadata depth/dist/slot · 生成侧</title>
-          <rect x="48" y="93" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="48" y="93" width="150" height="52" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+        <g id="node-s1" data-node-id="s1" data-node-label="input MIR graph structure" tabindex="0" role="button" aria-label="Focus input MIR graph structure, depth/dist/slot, generation side" aria-pressed="false" data-node-kind="external" data-node-sublabel="depth/dist/slot" data-node-context="generation side">
+          <title>input MIR graph structure · depth/dist/slot · generation side</title>
+          <rect x="48" y="93" width="186" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="93" width="186" height="52" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(54 99) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="123" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MIR graph input</text>
-          <text data-detail="context" x="123" y="131" class="t-muted" font-size="8" text-anchor="middle">metadata depth/dist/slot</text>
+          <text data-node-label="" data-detail-anchor="" x="141" y="125.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">input MIR graph structure</text>
+          <text data-detail="context" x="141" y="140.1" class="t-muted" font-size="8" text-anchor="middle">depth/dist/slot</text>
         </g>
 
-        <g id="node-s2" data-node-id="s2" data-node-label="codegen emits C" tabindex="0" role="button" aria-label="Focus codegen emits C, one rule per op, 生成侧" aria-pressed="false" data-node-kind="backend" data-node-sublabel="one rule per op" data-node-context="生成侧">
-          <title>codegen emits C · one rule per op · 生成侧</title>
-          <rect x="230" y="93" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="230" y="93" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(236 99) scale(0.6875)">
+        <g id="node-s2" data-node-id="s2" data-node-label="output codegen" tabindex="0" role="button" aria-label="Focus output codegen, one rule per op, generation side" aria-pressed="false" data-node-kind="backend" data-node-sublabel="one rule per op" data-node-context="generation side">
+          <title>output codegen · one rule per op · generation side</title>
+          <rect x="266" y="93" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="266" y="93" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(272 99) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="305" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">codegen emits C</text>
-          <text data-detail="context" x="305" y="131" class="t-muted" font-size="8" text-anchor="middle">one rule per op</text>
+          <text data-node-label="" data-detail-anchor="" x="341" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">output codegen</text>
+          <text data-detail="context" x="341" y="131" class="t-muted" font-size="8" text-anchor="middle">one rule per op</text>
         </g>
 
-        <g id="node-s8" data-node-id="s8" data-node-label="next feedback target" tabindex="0" role="button" aria-label="Focus next feedback target, one rule only, 生成侧" aria-pressed="false" data-node-kind="backend" data-node-sublabel="one rule only" data-node-context="生成侧">
-          <title>next feedback target · one rule only · 生成侧</title>
-          <rect x="908" y="93" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="908" y="93" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(914 99) scale(0.6875)">
+        <g id="node-s8" data-node-id="s8" data-node-label="next feedback" tabindex="0" role="button" aria-label="Focus next feedback, one rule, generation side" aria-pressed="false" data-node-kind="backend" data-node-sublabel="one rule" data-node-context="generation side">
+          <title>next feedback · one rule · generation side</title>
+          <rect x="986" y="93" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="986" y="93" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(992 99) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="983" y="125.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">next feedback target</text>
-          <text data-detail="context" x="983" y="140.1" class="t-muted" font-size="8" text-anchor="middle">one rule only</text>
+          <text data-node-label="" data-detail-anchor="" x="1061" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">next feedback</text>
+          <text data-detail="context" x="1061" y="131" class="t-muted" font-size="8" text-anchor="middle">one rule</text>
         </g>
 
-        <g id="node-s3" data-node-id="s3" data-node-label="compile gate?" tabindex="0" role="button" aria-label="Focus compile gate?, gcc first error line, 判别侧（三档）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="gcc first error line" data-node-context="判别侧（三档）">
-          <title>compile gate? · gcc first error line · 判别侧（三档）</title>
-          <rect x="350" y="217" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="350" y="217" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(356 223) scale(0.6875)">
+        <g id="node-s3" data-node-id="s3" data-node-label="compile gate?" tabindex="0" role="button" aria-label="Focus compile gate?, first error line, discrimination side" aria-pressed="false" data-node-kind="backend" data-node-sublabel="first error line" data-node-context="discrimination side">
+          <title>compile gate? · first error line · discrimination side</title>
+          <rect x="386" y="217" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="386" y="217" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(392 223) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="425" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">compile gate?</text>
-          <text data-detail="context" x="425" y="255" class="t-muted" font-size="8" text-anchor="middle">gcc first error line</text>
+          <text data-node-label="" data-detail-anchor="" x="461" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">compile gate?</text>
+          <text data-detail="context" x="461" y="255" class="t-muted" font-size="8" text-anchor="middle">first error line</text>
         </g>
 
-        <g id="node-s4" data-node-id="s4" data-node-label="differential agrees?" tabindex="0" role="button" aria-label="Focus differential agrees?, VM vs C elementwise, 判别侧（三档）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="VM vs C elementwise" data-node-context="判别侧（三档）">
-          <title>differential agrees? · VM vs C elementwise · 判别侧（三档）</title>
-          <rect x="538" y="217" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="538" y="217" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(544 223) scale(0.6875)">
+        <g id="node-s4" data-node-id="s4" data-node-label="verify differential?" tabindex="0" role="button" aria-label="Focus verify differential?, VM vs C, discrimination side" aria-pressed="false" data-node-kind="backend" data-node-sublabel="VM vs C" data-node-context="discrimination side">
+          <title>verify differential? · VM vs C · discrimination side</title>
+          <rect x="568" y="217" width="186" height="52" rx="8" class="c-mask"/>
+          <rect x="568" y="217" width="186" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(574 223) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="613" y="249.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">differential agrees?</text>
-          <text data-detail="context" x="613" y="264.1" class="t-muted" font-size="8" text-anchor="middle">VM vs C elementwise</text>
+          <text data-node-label="" data-detail-anchor="" x="661" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">verify differential?</text>
+          <text data-detail="context" x="661" y="255" class="t-muted" font-size="8" text-anchor="middle">VM vs C</text>
         </g>
 
-        <g id="node-s5" data-node-id="s5" data-node-label="audit gate?" tabindex="0" role="button" aria-label="Focus audit gate?, fe_audit site audit, 判别侧（三档）" aria-pressed="false" data-node-kind="backend" data-node-sublabel="fe_audit site audit" data-node-context="判别侧（三档）">
-          <title>audit gate? · fe_audit site audit · 判别侧（三档）</title>
-          <rect x="726" y="217" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="726" y="217" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(732 223) scale(0.6875)">
+        <g id="node-s5" data-node-id="s5" data-node-label="audit tool?" tabindex="0" role="button" aria-label="Focus audit tool?, fe_audit, discrimination side" aria-pressed="false" data-node-kind="backend" data-node-sublabel="fe_audit" data-node-context="discrimination side">
+          <title>audit tool? · fe_audit · discrimination side</title>
+          <rect x="786" y="217" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="786" y="217" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(792 223) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="801" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">audit gate?</text>
-          <text data-detail="context" x="801" y="255" class="t-muted" font-size="8" text-anchor="middle">fe_audit site audit</text>
+          <text data-node-label="" data-detail-anchor="" x="861" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">audit tool?</text>
+          <text data-detail="context" x="861" y="255" class="t-muted" font-size="8" text-anchor="middle">fe_audit</text>
         </g>
 
-        <g id="node-s6" data-node-id="s6" data-node-label="loss structure" tabindex="0" role="button" aria-label="Focus loss structure, hinge / expect / actual, 记账与反哺" aria-pressed="false" data-node-kind="backend" data-node-sublabel="hinge / expect / actual" data-node-context="记账与反哺">
-          <title>loss structure · hinge / expect / actual · 记账与反哺</title>
-          <rect x="726" y="341" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="726" y="341" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(732 347) scale(0.6875)">
+        <g id="node-s6" data-node-id="s6" data-node-label="loss structure" tabindex="0" role="button" aria-label="Focus loss structure, hinge/expect/actual, ledger and feedback" aria-pressed="false" data-node-kind="backend" data-node-sublabel="hinge/expect/actual" data-node-context="ledger and feedback">
+          <title>loss structure · hinge/expect/actual · ledger and feedback</title>
+          <rect x="768" y="341" width="186" height="52" rx="8" class="c-mask"/>
+          <rect x="768" y="341" width="186" height="52" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(774 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="801" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">loss structure</text>
-          <text data-detail="context" x="801" y="379" class="t-muted" font-size="8" text-anchor="middle">hinge / expect / actual</text>
+          <text data-node-label="" data-detail-anchor="" x="861" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">loss structure</text>
+          <text data-detail="context" x="861" y="379" class="t-muted" font-size="8" text-anchor="middle">hinge/expect/actual</text>
         </g>
 
-        <g id="node-s7" data-node-id="s7" data-node-label="ledger entry" tabindex="0" role="button" aria-label="Focus ledger entry, flow/failures.json, 记账与反哺" aria-pressed="false" data-node-kind="backend" data-node-sublabel="flow/failures.json" data-node-context="记账与反哺">
-          <title>ledger entry · flow/failures.json · 记账与反哺</title>
-          <rect x="908" y="341" width="150" height="52" rx="8" class="c-mask"/>
-          <rect x="908" y="341" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(914 347) scale(0.6875)">
+        <g id="node-s7" data-node-id="s7" data-node-label="ledger entry" tabindex="0" role="button" aria-label="Focus ledger entry, failures.json, ledger and feedback" aria-pressed="false" data-node-kind="backend" data-node-sublabel="failures.json" data-node-context="ledger and feedback">
+          <title>ledger entry · failures.json · ledger and feedback</title>
+          <rect x="986" y="341" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="986" y="341" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(992 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="983" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ledger entry</text>
-          <text data-detail="context" x="983" y="379" class="t-muted" font-size="8" text-anchor="middle">flow/failures.json</text>
+          <text data-node-label="" data-detail-anchor="" x="1061" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ledger entry</text>
+          <text data-detail="context" x="1061" y="379" class="t-muted" font-size="8" text-anchor="middle">failures.json</text>
         </g>
 
         <!-- Edge labels -->
 
 
-        <g data-detail="context" data-edge-from="s8" data-edge-to="s2" data-edge-label="改一条规则后重降级" data-edge-key="2" data-edge-id="e11">
-          <rect x="595.8" y="99" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="644" y="109" class="t-muted" font-size="8" text-anchor="middle">改一条规则后重降级</text>
-        </g>
 
-        <g data-detail="context" data-edge-from="s3" data-edge-to="s4" data-edge-label="通过" data-edge-key="4" data-edge-id="e3">
-          <rect x="504" y="223" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="519" y="233" class="t-muted" font-size="8" text-anchor="middle">通过</text>
-        </g>
-        <g data-detail="context" data-edge-from="s3" data-edge-to="s6" data-edge-label="否：首个错误行" data-edge-key="5" data-edge-id="e4">
-          <rect x="536.9" y="340" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="575.5" y="350" class="t-muted" font-size="8" text-anchor="middle">否：首个错误行</text>
-        </g>
-        <g data-detail="context" data-edge-from="s4" data-edge-to="s5" data-edge-label="一致" data-edge-key="6" data-edge-id="e5">
-          <rect x="692" y="223" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="707" y="233" class="t-muted" font-size="8" text-anchor="middle">一致</text>
-        </g>
-        <g data-detail="context" data-edge-from="s4" data-edge-to="s6" data-edge-label="否：第一个分叉" data-edge-key="7" data-edge-id="e6">
-          <rect x="691.4" y="305" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="730" y="315" class="t-muted" font-size="8" text-anchor="middle">否：第一个分叉</text>
-        </g>
-        <g data-detail="context" data-edge-from="s5" data-edge-to="s8" data-edge-label="全绿：本轮结束" data-edge-key="8" data-edge-id="e7">
-          <rect x="878.9" y="223" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="917.5" y="233" class="t-muted" font-size="8" text-anchor="middle">全绿：本轮结束</text>
-        </g>
-        <g data-detail="context" data-edge-from="s5" data-edge-to="s6" data-edge-label="否：站点条目" data-edge-key="9" data-edge-id="e8">
-          <rect x="767.2" y="295" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="801" y="305" class="t-muted" font-size="8" text-anchor="middle">否：站点条目</text>
-        </g>
+
+
+
+
+
+
+
 
 
         <!-- Legend -->

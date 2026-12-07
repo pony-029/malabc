@@ -33,6 +33,15 @@
 | F25 Phase F 六轮路线 | [`25-fusion-roadmap.html`](25-fusion-roadmap.html) | 42–47 的出口判据；判据轮排在 schema 迁移前 |
 | F26 判据地图 | [`26-fusion-criteria-map.html`](26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道门、反例怎么造（设计图，未登记） |
 
+## `08-fix-loop` 的迁移（2026-12-08）
+
+主表里的 `08-fix-loop` 已从 **v2 `lifecycle`**（`lanes`/`states[].col·width`）迁到 **v3**
+（`mainPath` + `states[].type·step` + `transitions[].id`）。所以：
+
+* **改它请改 `docs/architecture/candidates/08-fix-loop.json`**（登记面），不要再改这里；
+* `fusion/specs/` 下没有 `08` 的设计版（它本来就在登记面里）；
+* 迁移后英文侧去掉了 `meta.repository`（`states` 已无 `sources`，两者必须同时存在或同时缺席）。
+
 ## 目录约定
 
 - `specs/<id>.json` —— **只读存档**：第一批七张图用旧 schema 写在这里，登记面已迁到
@@ -51,6 +60,7 @@ node <archify>/bin/archify.mjs finalize architecture specs/23-fusion-foundation.
 node <archify>/bin/archify.mjs finalize workflow     specs/24-fusion-residual-position.json 24-fusion-residual-position.html --quality showcase --json
 node <archify>/bin/archify.mjs finalize workflow     specs/25-fusion-roadmap.json 25-fusion-roadmap.html --quality showcase --json
 node <archify>/bin/archify.mjs finalize architecture specs/26-fusion-criteria-map.json 26-fusion-criteria-map.html --quality showcase --json
+node <archify>/bin/archify.mjs finalize lifecycle    ../candidates/08-fix-loop.json ../html/08-fix-loop.html --repo-root . --quality showcase --json
 ```
 
 改了 `specs/` 的图必须重渲染：回执里的 sha256 是**那一次**的产物，旧 HTML 会与新规格对不上。

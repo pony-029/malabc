@@ -1,0 +1,111 @@
+{
+  "items": {
+    "00-overall": {
+      "candidate_sha256": "aa2a52015810cb7051c45c38552ec6a9b0943b8adbe0302e5e2f429bcff12c62",
+      "svg_bytes": 47539,
+      "svg_sha256": "5a1fc647c1f944c45f0629e5efbd33d0c62f57b9dd0c362938b5a977e4c4a346"
+    },
+    "01-entry": {
+      "candidate_sha256": "e50c313d65922beb1892ab2fd3cb1806a063a81fe6a881714f2d1022f562f9f7",
+      "svg_bytes": 26102,
+      "svg_sha256": "01717b5090d3db7e06db672d1cd4dea8e7d85e41a13f674fe9884a286542085a"
+    },
+    "02-matlab-frontend": {
+      "candidate_sha256": "1cdb9210a27a7d3b4c0b04a9a39f2a81b1bc9c8a9b2036a2376a06748d484d23",
+      "svg_bytes": 22819,
+      "svg_sha256": "26799d9fe4b18dcdfcfea69bf30a945d7070f5e4065501d056532cc7148abffc"
+    },
+    "03-multilang-ir": {
+      "candidate_sha256": "95187585977ffeb29917a9a8c2e4e0675dd49b3757d9f9e2db12c13fccb9057d",
+      "svg_bytes": 24655,
+      "svg_sha256": "a6ff46e223eccce4ab31d279a08f6ff37efbd62866049eaa9a8d385eec7887fa"
+    },
+    "04-analysis": {
+      "candidate_sha256": "3d713612d3a3d1e1dbc6aa525dabafd08fa99deaf1f522d0c1cc72ed543ab167",
+      "svg_bytes": 30168,
+      "svg_sha256": "913ca973f5652f5f220901cf2e61e287cf95aa7b15c8a9141ef2cea20f07a4eb"
+    },
+    "05-render": {
+      "candidate_sha256": "25f2bb8ae02e8ab63f31320e2b7764b020ba64def9538ed7d426f02214f4869f",
+      "svg_bytes": 25685,
+      "svg_sha256": "d2ac90000e924dacd2378d94b25c820fdc44d0a5102afba66b408d3d7389090d"
+    },
+    "06-lsp": {
+      "candidate_sha256": "7b7ef9c7101ca9df9b0b96eddef6cbe071ddc07bd620cf2ef872f866e62b633f",
+      "svg_bytes": 27096,
+      "svg_sha256": "3497d234440a9049a1e80c7dbc93bd0dc7d780039d13e2e466f1405072f76684"
+    },
+    "07-ai-mcp": {
+      "candidate_sha256": "ca0dc37480e8ab056206715e707c0e43555b991825e5c361b2917188c3cf8a5e",
+      "svg_bytes": 27609,
+      "svg_sha256": "a8ebdf7fa16889fac39e6ff9a74653a67e050b70792317b6fcb36671c7171c34"
+    },
+    "08-fix-loop": {
+      "candidate_sha256": "54bfad5fb05e0f6caf18c297e3036c0043c428c26ce271572babef870c38e031",
+      "svg_bytes": 37631,
+      "svg_sha256": "b537d041019ac611eba0bf646dc7263aaf2e2f0073ce844109d3a0d3e33a53c3"
+    },
+    "09-gates": {
+      "candidate_sha256": "bbc4a2c453bd13fdcd4c123743d29120f75de89870727ce8e9344d131107c4fe",
+      "svg_bytes": 24766,
+      "svg_sha256": "b67b18d7b9a02ed5cadfe6a35393fd48049ac7da40d7686b2bae4a7b3449f064"
+    },
+    "10-porting": {
+      "candidate_sha256": "1ef296e745f78db5748b2e44bb710c5679aa427a0a7c6c57eb3a307880433b6e",
+      "svg_bytes": 31544,
+      "svg_sha256": "acfd3c0c53fd091be3025b6addbea5fd1712217b3320e50e353e4cf16e7a5cbc"
+    },
+    "11-binary": {
+      "candidate_sha256": "0901f0a36428d923d20924ba2d464b37e1cf89f1d3a322eff6d12e7515a18fdb",
+      "svg_bytes": 30278,
+      "svg_sha256": "71fd5e9246eeeb3b39bfe5b277ea9bd327081c50718e3a4d4a9c16c6721b336e"
+    },
+    "12-dataflow": {
+      "candidate_sha256": "f506ffe25af7f86f73adc22c6862f8b5563d02cc186e12d106289028bc6f9a31",
+      "svg_bytes": 31182,
+      "svg_sha256": "e6dc5089c58ea06f955ab6fa536fac1cfff0b4713ae7b7a4fe722ec5eb9c48c4"
+    },
+    "13-sequence": {
+      "candidate_sha256": "81365353d16eb369606bac914b698174de52fc5787349a657245fa0c083da137",
+      "svg_bytes": 28968,
+      "svg_sha256": "77a93e1ef2f083eae6f4fc68e466e47f3015eb16e97e686426c3b33164bec73c"
+    },
+    "20-fusion-overview": {
+      "candidate_sha256": "faf1e4afd4a3cbdae2ab8e98efc03e42befc66572ba266fe331885573af5c95e",
+      "svg_bytes": 31173,
+      "svg_sha256": "e83ceb7062f8a98ffe075793991021470ce7cd5d1bb0db365a6bbe12d3cd26bb"
+    },
+    "21-fusion-adversarial": {
+      "candidate_sha256": "a035cbdaf4561264dfdbf83685812f5fe6838235a87130e462224ede49e0c290",
+      "svg_bytes": 27480,
+      "svg_sha256": "975e35febbf4c319b65712e0a037dffae1e1cd2b6f6f76dfb59cf891e446ec88"
+    },
+    "22-fusion-noise-residual": {
+      "candidate_sha256": "f2e525c698fb341d85aaf16ca4cd0986277b36781112c88e50a8341753f11cfc",
+      "svg_bytes": 30467,
+      "svg_sha256": "9f359fa5258036312541b6aadcb596137a8d4555a08c1bc0db991639d28ae57d"
+    },
+    "23-fusion-foundation": {
+      "candidate_sha256": "9456a6ba2dc96839a02bfaedd42a31c0e673fc4c778a2f28b848105a906ba879",
+      "svg_bytes": 33722,
+      "svg_sha256": "d4cffd4d9424a76d5126f9b63b51fa0d32e2b2919ebefba9e4650d628382321b"
+    },
+    "24-fusion-residual-position": {
+      "candidate_sha256": "2542aa0679fe3aae1451ecdc36d016bf4b18642d4e0800569b90d28ee9a3a4d5",
+      "svg_bytes": 28588,
+      "svg_sha256": "8798d4a90d411e13eb7e6fe1f8364b3bb034be8cd04ba0629eb4bc42207923c1"
+    },
+    "25-fusion-roadmap": {
+      "candidate_sha256": "8945c1020cd5e5a975f4cf28b497072707d7c6361526f96aa5c438657501ea8e",
+      "svg_bytes": 23571,
+      "svg_sha256": "ae147fe65cef82e9e8b2be17dba899c4f13e204c0e6bcc2947081cbad59564c0"
+    },
+    "26-fusion-criteria-map": {
+      "candidate_sha256": "30b1fb4b62a7d7e6efa530b12e1eff0b4e79ad2f8fec3ccd76a5cc26bfc2d17a",
+      "svg_bytes": 38849,
+      "svg_sha256": "31d5a3985e2185aa5acce849bc8900a9315351e44c8e6efda9493204528d5bd8"
+    }
+  },
+  "tool": "tools/build_arch_svg_en.py",
+  "version": 1
+}

@@ -86,15 +86,15 @@
       "col": 0,
       "type": "external",
       "label": "input MIR graph structure",
-      "sublabel": "metadata depth/dist/slot",
-      "width": 150
+      "sublabel": "depth/dist/slot",
+      "width": 186
     },
     {
       "id": "s2",
       "lane": "gen",
       "col": 1,
       "type": "backend",
-      "label": "output codegen emits C",
+      "label": "output codegen",
       "sublabel": "one rule per op",
       "width": 150
     },
@@ -104,7 +104,7 @@
       "col": 2,
       "type": "backend",
       "label": "compile gate?",
-      "sublabel": "gcc first error line",
+      "sublabel": "first error line",
       "width": 150
     },
     {
@@ -112,17 +112,17 @@
       "lane": "judge",
       "col": 3,
       "type": "backend",
-      "label": "verify differential agrees?",
-      "sublabel": "VM vs C elementwise",
-      "width": 150
+      "label": "verify differential?",
+      "sublabel": "VM vs C",
+      "width": 186
     },
     {
       "id": "s5",
       "lane": "judge",
       "col": 4,
       "type": "backend",
-      "label": "audit tool gate?",
-      "sublabel": "fe_audit site audit",
+      "label": "audit tool?",
+      "sublabel": "fe_audit",
       "width": 150
     },
     {
@@ -131,8 +131,8 @@
       "col": 4,
       "type": "backend",
       "label": "loss structure",
-      "sublabel": "hinge / expect / actual",
-      "width": 150
+      "sublabel": "hinge/expect/actual",
+      "width": 186
     },
     {
       "id": "s7",
@@ -140,7 +140,7 @@
       "col": 5,
       "type": "backend",
       "label": "ledger entry",
-      "sublabel": "flow/failures.json",
+      "sublabel": "failures.json",
       "width": 150
     },
     {
@@ -148,8 +148,8 @@
       "lane": "gen",
       "col": 5,
       "type": "backend",
-      "label": "next feedback target",
-      "sublabel": "one rule only",
+      "label": "next feedback",
+      "sublabel": "one rule",
       "width": 150
     }
   ],

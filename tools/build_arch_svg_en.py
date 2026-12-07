@@ -13,6 +13,7 @@
     python tools/build_arch_svg_en.py --check
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -55,6 +56,7 @@ def build(only=None):
         if not ids:
             print("unknown id: %s" % only)
             return 2
+    _manifest = {}
     for iid in ids:
         cand = os.path.join(CAND, iid + ".json")
         if not os.path.isfile(cand):
@@ -90,15 +92,64 @@ def build(only=None):
         out = os.path.join(SVG, iid + ".svg")
         with io.open(out, "w", encoding="utf-8", newline="\n") as fh:
             fh.write('<?xml version="1.0" encoding="UTF-8"?>\n' + svg + "\n")
+        _manifest[iid] = {
+            "candidate_sha256": _sha256(cand),
+            "svg_sha256": _sha256(out),
+            "svg_bytes": os.path.getsize(out),
+        }
         print("%-22s svg=%7d css=%5d" % (iid, os.path.getsize(out), css_len))
+    if not only:
+        _write_manifest(_manifest)
+    else:
+        _merge_manifest(_manifest)
     return 0
 
 
+MANIFEST = os.path.join(SVG, "MANIFEST.json")
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _write_manifest(items):
+    io.open(MANIFEST, "w", encoding="utf-8", newline="\n").write(
+        json.dumps({"version": 1, "tool": "tools/build_arch_svg_en.py",
+                    "items": items}, ensure_ascii=False, indent=2, sort_keys=True)
+        + "\n")
+
+
+def _merge_manifest(items):
+    """单张重建时与既有清单合并，不丢其他条目。"""
+    old = {}
+    try:
+        old = dict(json.load(io.open(MANIFEST, encoding="utf-8")).get("items") or {})
+    except (OSError, ValueError):
+        old = {}
+    old.update(items)
+    _write_manifest(old)
+
+
 def check():
+    """**比哈希**，不只验存在性（R1388）。
+
+    为什么必须比哈希：R1387 实测 —— `08-fix-loop` 迁到 v3 后中文 SVG 重导了，
+    英文 SVG 却还是 v2 那张，而旧的 `--check` 只验"存在且是合法 XML"，报 OK。
+    与 `export_arch_svg.py --check` 同口径：**candidate 与 svg 的 sha256 都要对上**。
+    """
     types = _types()
     bad = []
+    try:
+        man = dict(json.load(io.open(MANIFEST, encoding="utf-8")).get("items") or {})
+    except (OSError, ValueError):
+        return _fail(["缺英文 SVG 哈希清单：%s（先跑一次 build）" % MANIFEST])
     for iid in sorted(types):
         path = os.path.join(SVG, iid + ".svg")
+        cand = os.path.join(CAND, iid + ".json")
         if not os.path.isfile(path):
             bad.append("%s 缺 SVG" % iid)
             continue
@@ -106,13 +157,26 @@ def check():
             ET.fromstring(io.open(path, "rb").read())
         except ET.ParseError as e:
             bad.append("%s SVG 不是合法 XML：%s" % (iid, e))
+            continue
+        item = man.get(iid)
+        if not item:
+            bad.append("%s 未登记进英文清单" % iid)
+            continue
+        if os.path.isfile(cand) and _sha256(cand) != item.get("candidate_sha256"):
+            bad.append("%s 的候选已变，英文 SVG 陈旧" % iid)
+        if _sha256(path) != item.get("svg_sha256"):
+            bad.append("%s 的 SVG 与清单哈希不符" % iid)
     if bad:
-        for b in bad:
-            print("  - %s" % b)
-        return 1
-    print("build_arch_svg_en: OK（%d 张英文 SVG 存在且 XML 合法）"
+        return _fail(bad)
+    print("build_arch_svg_en: OK（%d 张英文 SVG 存在、合法且哈希与清单一致）"
           % len(types))
     return 0
+
+
+def _fail(bad):
+    for b in bad:
+        print("  - %s" % b)
+    return 1
 
 
 def main(argv=None):

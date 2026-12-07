@@ -1,45 +1,38 @@
 {
- "ts": "2026-12-08 00:07:59",
- "total_s": 91.7,
+ "ts": "2026-12-08 00:17:21",
+ "total_s": 83.5,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 17.5,
+   "s": 17.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 13.8,
+   "s": 13.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.7,
+   "s": 11.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_py36_clean.py",
-   "s": 5.0,
+   "s": 8.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.7,
+   "s": 4.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,13 +52,6 @@
    "why": ""
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 3.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_boundary_reverse.py",
    "s": 2.6,
    "ok": true,
@@ -74,7 +60,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.5,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -102,27 +88,20 @@
   },
   {
    "gate": "check_cerebellum.py",
-   "s": 1.4,
+   "s": 1.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py_js_frontend_shapes.py",
-   "s": 0.9,
+   "s": 1.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -136,6 +115,13 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_binfmt_fixtures.py",
    "s": 0.4,
    "ok": true,
@@ -143,14 +129,14 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -283,6 +269,13 @@
    "why": ""
   },
   {
+   "gate": "check_py36_clean.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true,
@@ -291,6 +284,13 @@
   },
   {
    "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
    "s": 0.2,
    "ok": true,
    "cached": false,

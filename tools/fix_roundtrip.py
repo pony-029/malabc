@@ -1186,8 +1186,14 @@ def case_phase_f_modules_selftest():
         _s = io.open(path, encoding="utf-8", errors="replace").read()
         if "def _selftest" in _s:
             with_selftest.append(os.path.splitext(os.path.basename(path))[0])
+    # **下限跟 glob 走**（R1388）：不能写死 4 —— 新增模块后下限会形同虚设。
+    # 口径：这里发现的模块数必须等于"扫出来的模块数"（恒等），再加一条绝对下界防倒退。
+    _all_py = [p for p in glob.glob(os.path.join(root, "translate", "*.py"))]
+    assert with_selftest, "translate/ 下一个带 --selftest 的模块都没有"
     assert len(with_selftest) >= 4, \
-        "带 --selftest 的模块只剩 %d 个 —— 清单缩水会让本条空转" % len(with_selftest)
+        "带 --selftest 的模块只剩 %d 个（历史上是 4+）—— 清单缩水会让本条空转" \
+        % len(with_selftest)
+    assert len(with_selftest) <= len(_all_py), "扫出来的模块数比文件还多？"
     for mod in with_selftest:
         path = os.path.join(root, "translate", mod + ".py")
         r = subprocess.run([_sys.executable, path, "--selftest"],

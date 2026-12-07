@@ -1737,6 +1737,28 @@
       "status": "fixed",
       "commit": "9f748a9a",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F159",
+      "title": "英文图的 --check 只验存在性 ⇒ 旧图静默留下",
+      "symptom": "08 迁 v3 后中文 SVG 重导了，英文还是旧的那张；build_arch_svg_en --check 报 OK",
+      "root_cause": "--check 只验'文件存在且是合法 XML'，不比候选与 SVG 的 sha256",
+      "rule": "同一类产物要有同一口径的检查：中文侧 export_arch_svg --check 比哈希，英文侧也必须比；并写 en/svg/MANIFEST.json",
+      "witness": "tools/build_arch_svg_en.py",
+      "status": "fixed",
+      "commit": "6b80c47e",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F160",
+      "title": "标签同时受两套约束时，先用宽度换措辞",
+      "symptom": "en 21 的 s1 想命中术语（需含 structure）又被 archify 限宽 150px，来回改了四轮",
+      "root_cause": "AD9 要英文含术语词、archify 要标签不超宽；两者都只看 en 候选",
+      "rule": "先加宽节点（width 不参与 AD8/AD9 比对），别改语义措辞；改措辞会把术语命中率拖下水",
+      "witness": "docs/architecture/en/candidates/21-fusion-adversarial.json",
+      "status": "fixed",
+      "commit": "6b80c47e",
+      "since": "2026-12-08"
     }
   ]
 }
