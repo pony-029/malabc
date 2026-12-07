@@ -1,3 +1,0 @@
-__f1 = shape.flatten(A)@L5
-y = red.sum(idx.slice(__f1, 4, 6))
-raw end

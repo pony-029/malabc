@@ -271,7 +271,15 @@ def _case_row(gcc, case, d):
         return {"op": op_id, "ok": False, "why": err}
     n = min(len(py), len(cc))
     ok = n > 0 and all(_close(py[i], cc[i]) for i in range(n))
-    return {"op": op_id, "ok": ok, "py": py[:4], "c": cc[:4],
+    # R1382：不一致时给出**同一个 Loss 形状**（与 `translate/diff_loss.py` 同口径），
+    # 于是这一档的失败与差分档、审计档进的是同一个台账字段。
+    _loss = None
+    if not ok:
+        import translate.diff_loss as _dl
+        _loss = _dl.first_fork(py, cc, "DT")
+        if _loss is None:
+            _loss = _dl.from_error("DT", "形状不一致：py=%d c=%d" % (len(py), len(cc)))
+    return {"op": op_id, "ok": ok, "py": py[:4], "c": cc[:4], "loss": _loss,
             "why": "" if ok else "两轨结果不一致"}
 
 

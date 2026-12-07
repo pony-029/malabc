@@ -553,6 +553,7 @@ SMOKE_CASES = frozenset((
     "C50",  # 列主序边界三向（位置 / 线性 / 转置幂等）
     "C51",  # MIR 元数据三字段 + 旧读法不变
     "C52",  # Loss 形状三向（D-1/D-2/D-3）
+    "C53",  # 加噪/去噪两向 + 只动注释行
     "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
@@ -1002,6 +1003,50 @@ def case_diff_loss_structure():
 
 
 
+
+def case_noise_idempotent():
+    """R1381（Phase F 第 45 轮）：加噪—去噪两向，且噪声**无害是构造性的**。
+
+    N-1：`denoise(noise(x)) == x` 逐字节（连 CRLF 都不许动）。
+    N-2：`noise(x) != x` 且噪声行数恰好 k —— 否则 N-1 恒真。
+    N-3：噪声**只动注释行**，实体行逐行相同 ⇒ C 输出与 `--reproducible` 构造性地不变。
+    """
+    import os
+    import subprocess
+    import sys as _sys
+
+    import translate.mir_noise as N
+
+    src = "version 3\nfunc:f\narg:x:f64\nret:y:f64\nop:OP-CONST:y:x\nend\n"
+
+    # N-1：去噪回到原文（逐字节）
+    assert N.denoise(N.noise(src, 3)) == src, "N-1 不成立：去噪没有回到原文"
+    # N-2：噪声确实生效
+    n = N.noise(src, 3)
+    assert n != src and N.noise_count(n) == 3, "N-2 不成立：噪声没生效"
+    # N-3：实体行一行没动（这是"无害"的证明：m2c 整行跳过 # 行）
+    assert N.non_comment_lines(n) == N.non_comment_lines(src), \
+        "噪声动了非注释行 —— 那就不再是'构造性无害'"
+    # 幂等：噪—去—噪—去 仍回到原文
+    assert N.denoise(N.noise(N.denoise(N.noise(src, 2)), 2)) == src, "组合不幂等"
+
+    # 真实 MIR 上同样成立（不只合成夹具）
+    ref = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "translate", "examples", "numeric",
+        "colsum_loop.m")
+    mir_py = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "translate", "mir.py")
+    r = subprocess.run([_sys.executable, mir_py, ref], stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                       timeout=120)
+    if r.returncode == 0 and r.stdout.strip():
+        real = r.stdout.decode("utf-8", "replace")
+        assert N.denoise(N.noise(real, 4)) == real, "真实 MIR 上去噪没有回到原文"
+        assert N.non_comment_lines(N.noise(real, 4)) == N.non_comment_lines(real), \
+            "真实 MIR 上噪声动了实体行"
+
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -1055,6 +1100,7 @@ CASES = (
     ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
     ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),
     ("C52", "R1380 判别器失败收成同一 Loss 形状（hinge = 第一个分叉）", case_diff_loss_structure),
+    ("C53", "R1381 加噪—去噪两向（含真实 MIR），噪声只动注释行", case_noise_idempotent),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1110,6 +1156,7 @@ BEFORE = {
     "C50": "A(:) 直出 flat 就是行主序（R1378 用变异体当场验证：改 FLATTEN ⇒ 本条立刻红）",
     "C51": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
     "C52": "差分失败只吐一段 diff，没有 hinge —— 生成器只能靠猜改哪条规则",
+    "C53": "没有'加噪—去噪'两向：噪声要么没注入（N-1 恒真），要么动了实体行（不再无害）",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }

@@ -44,6 +44,12 @@ def first_fork(expect, actual, criterion):
     """返回 Loss 字典；两轨一致时返回 None。
 
     `expect` / `actual` 是按位置对齐的数值序列（VM 轨与 C 轨）。
+
+    ⚠ **NaN 不比**：本函数用相对容差 `_close`，而 `float('nan') != float('nan')`，
+    所以两个 NaN 会被判成"分叉"。调用方若把"NaN 与 NaN 视为一致"当口径
+    （`tests/test_vm_differential.py` 的 `_same` 就是这样），必须**先用自己那套
+    判等把关**，只在已判定不一致时才调本函数。R1380 实测：两条轨都吐 NaN 时
+    本函数会误报，那是调用方口径问题，不是本函数的 bug。
     """
     n = min(len(expect), len(actual))
     for i in range(n):
