@@ -22,7 +22,7 @@
 | 44 | `fusion_loss_struct` | 注入已知缺陷一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
 | 45 | `fusion_noise_idem` | 语义保持噪声不改变产物，且中间态确实变了（N-1/N-2） |
 | 46 | `fusion_residual_patch` | 补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
-| 47 | `fusion_arch_refresh` | `08-fix-loop` / `09-gates` 重渲染并登记（`MANIFEST` 一致 + README 引用） |
+| 47 | `fusion_arch_refresh` | 三张设计图迁进主登记表：先做 v2 schema 迁移，再补 SVG / `MANIFEST` / 双语 / ADR / 术语；未迁前进 `FLOW_INDEX` 必然 AD2 红 |
 
 **为什么先只做判据**：这四条想法里，三条都带着"改分析结果"的诱惑
 （对抗重写、扩散优化、残差替换）。本仓的教训是**口径类改动会一次改掉所有读数**

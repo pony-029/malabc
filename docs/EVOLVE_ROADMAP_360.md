@@ -347,7 +347,7 @@
 44 | F  | t6   | fusion_loss_struct      | Loss 结构化（hinge/expect/actual）；注入已知缺陷一轮内产出带 hinge 的 Loss，重复注入 hinge 相同 | -
 45 | F  | t6   | fusion_noise_idem       | 语义保持噪声不改变产物（逐字节），且中间态确实变了（N-1/N-2 两向） | -
 46 | F  | t6   | fusion_residual_patch   | 补丁不改 Base 的 sha256，undo 后逐文件回到原 sha256（R-1/R-2） | -
-47 | F  | t6   | fusion_arch_refresh     | F06/F10 两张图重渲染并登记：MANIFEST sha256 一致、docs/architecture/README 引用齐全 | -
+47 | F  | t6   | fusion_arch_refresh     | 把 fusion 三图迁进主登记表：先做 v2 schema 迁移，再补 SVG/MANIFEST/en 双语/ADR/术语；未迁前它们**不进 FLOW_INDEX**（AD2 会红） | -
 ```
 
 ## 1.0 五段的**裁决**（R1288）—— 计划可以停，但不许无声地停

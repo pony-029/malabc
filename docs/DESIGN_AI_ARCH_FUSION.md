@@ -311,7 +311,23 @@ flowchart TB
 
 ---
 
-## 8 不采纳清单（写清楚，免得下一轮重提）
+## 8 合并前提（第 47 轮的正题）
+
+三张设计图现在**不进** `FLOW_INDEX.json`，原因不是懒，而是两套 schema 不同源：
+
+| 维度 | 登记的 14 张 | 本页三张 |
+|---|---|---|
+| 规格结构 | 旧渲染器 v2：`nodes`/`edges`/`lanes` | 新渲染器：`components`（架构）或 `nodes`+`mainPath`（流程） |
+| 静态图 | `svg/<id>.svg` + `svg/MANIFEST.json`（sha256 三方对账） | 只有 HTML（SVG 未导） |
+| 双语 | `en/candidates/<id>.json` + `en/svg/<id>.svg`（AD8 逐 id/边/计数核对） | 未做 |
+| 决策记录 | `decisions/ADR-*.md`（AD11 要求 Context/Decision/Consequences） | 未挂 |
+| 术语 | `GLOSSARY.md` 机器块（AD10 要求中文 label 100% 命中） | 未核对 |
+
+**迁移的动作**（第 47 轮）：先把 `specs/*.json` 转成 v2 结构（`nodes`/`edges`），
+再走一遍 `docs/architecture/REVIEW_CHECKLIST.md` 的七步；否则 AD2（未登记）或
+AD6/AD10（读不懂/术语未命中）必红其一。
+
+## 9 不采纳清单（写清楚，免得下一轮重提）
 
 | 不采纳 | 理由 |
 |---|---|
@@ -323,7 +339,7 @@ flowchart TB
 
 ---
 
-## 9 一句话结论
+## 10 一句话结论
 
 四条想法在这条流水线上都**有位置**，但位置分别是：
 **元数据（一）、Loss 结构（二）、幂等判据（三）、补丁与位置（四）**。
