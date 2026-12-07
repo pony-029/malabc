@@ -1715,6 +1715,28 @@
       "status": "fixed",
       "commit": "a1beab81",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F157",
+      "title": "旧 schema 的图不是'改不动'，是'缺几个必填字段'",
+      "symptom": "08-fix-loop 上周渲染失败只能回退；这周照着新 schema 的必填项补齐（mainPath / type·step / transition id），一次就渲通了",
+      "root_cause": "当时把 VALIDATE_FAIL 当成了'不支持 lifecycle'；实际是缺 mainPath 与 states[].type 等必填字段，以及多出的 lanes/col/width",
+      "rule": "渲染器报错要逐条读字段名：兼容性问题多半是'形状补齐'，不是'能力缺失'",
+      "witness": "docs/architecture/candidates/08-fix-loop.json",
+      "status": "fixed",
+      "commit": "9f748a9a",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F158",
+      "title": "en 的 SVG 检查只验存在性 ⇒ 旧图会静默留下",
+      "symptom": "08 迁到 v3 后中文 SVG 重导了，英文 SVG 却还是 v2 那张；build_arch_svg_en --check 仍报 OK",
+      "root_cause": "--check 只验'文件存在且是合法 XML'，不比候选哈希",
+      "rule": "重建入口要能跑通（给 archify 传 --repo-root）；--check 的弱口径先记成已知边界，别当它证明了新鲜度",
+      "witness": "tools/build_arch_svg_en.py",
+      "status": "fixed",
+      "commit": "9f748a9a",
+      "since": "2026-12-08"
     }
   ]
 }

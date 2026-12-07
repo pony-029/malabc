@@ -330,7 +330,7 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 | 44 | `t6` | `fusion_loss_struct` | ✅ **已完成**：`translate/diff_loss.py`（`first_fork` / `from_error`）+ `C52`（D-1/D-2/D-3）；差分测试的失败读数已改成 Loss 形状；变异体（hinge 改 0 基）⇒ 当场红 |
 | 45 | `t6` | `fusion_noise_idem` | ✅ **已完成**：`translate/mir_noise.py`（`noise`/`denoise`）+ `C53`（N-1 逐字节、N-2 确实注入、N-3 只动注释行、含真实 MIR）；变异体（denoise 保留噪声行）⇒ 当场红 |
 | 46 | `t6` | `fusion_residual_patch` | ✅ **已完成**：`C54` 用**真实 unified diff**（`git apply` / `-R`）—— R-1 只增不改（difflib opcodes 不许有 delete/replace）、R-2 undo 后 sha256 回原值；变异体（改成"替换一行"）⇒ 当场红 |
-| 47 | `t6` | `fusion_arch_refresh` | ⚠️ **完成一半**：`09-gates` 加了「Phase F 判据族扩半边（不新增门）」卡片并重渲染（中英 + SVG + `MANIFEST` 绿）；`08-fix-loop` 的「Loss 入边」**推迟** —— 它是 v2 `lifecycle` schema，本机渲染器不接受，需一次独立迁移 |
+| 47 | `t6` | `fusion_arch_refresh` | ✅ **已完成**：`09-gates` 加判据族卡片；`08-fix-loop` **已迁到 v3 lifecycle**（补 `mainPath` / `states[].type·step` / `transitions[].id`，删 `lanes·col·width`），本机渲得动了 —— `test_r1386` 的例外表因此**清空、cap=0** |
 
 **第 42 轮的前提已量（2026-12-07）**：`rust/m2c/src/mir.rs` 有一行
 `if line.is_empty() || line.starts_with('#') { continue; }` —— **所有 `#` 开头的行整行跳过**。

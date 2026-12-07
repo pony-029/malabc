@@ -1,206 +1,243 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
-    "title": "Fix loop: accept only when verified, always revert on failure",
-    "locale": "en",
+    "title": "Fix loop: accept only what verification passes",
+    "locale": "zh-CN",
     "quality_profile": "showcase",
-    "output": "docs/architecture/en/html/08-fix-loop.html"
+    "subtitle": "agent_loop.py controlled self-check loop; human review and memory are the two safe exits",
+    "output": "08-fix-loop.en.html"
   },
-  "lanes": [
-    {
-      "id": "main",
-      "label": "main loop"
-    },
-    {
-      "id": "apply",
-      "label": "apply gate"
-    },
-    {
-      "id": "recovery",
-      "label": "revert + feedback"
-    },
-    {
-      "id": "exits",
-      "label": "outputs"
-    }
-  ],
   "states": [
     {
       "id": "s",
       "type": "start",
       "label": "baseline analysis",
-      "sublabel": "analyze()",
-      "lane": "main",
-      "col": 0,
-      "step": "01"
+      "sublabel": "",
+      "step": "01",
+      "tag": "warnings"
     },
     {
       "id": "q",
       "type": "decision",
       "label": "total == 0 ?",
-      "lane": "main",
-      "col": 1,
-      "step": "02"
+      "sublabel": "",
+      "step": "02",
+      "tag": "gate"
     },
     {
       "id": "l",
       "type": "active",
       "label": "attempt loop",
-      "sublabel": "for attempt in range(max_turns)",
-      "lane": "main",
-      "col": 2,
-      "step": "03"
+      "sublabel": "",
+      "step": "03",
+      "tag": "bounded"
     },
     {
       "id": "fx",
       "type": "active",
       "label": "fix_source()",
-      "lane": "main",
-      "col": 3,
-      "step": "04"
+      "sublabel": "",
+      "step": "04",
+      "tag": "deterministic/LLM"
     },
     {
       "id": "v",
-      "type": "decision",
-      "label": "re-scan verify",
-      "sublabel": "no_new_alerts && progress",
-      "lane": "main",
-      "col": 4,
-      "step": "05"
+      "type": "active",
+      "label": "rescan verify",
+      "sublabel": "",
+      "step": "05",
+      "tag": "self-check"
     },
     {
       "id": "ap",
-      "type": "decision",
+      "type": "active",
       "label": "git apply --check",
-      "lane": "apply",
-      "col": 3,
-      "tag": "dry run"
+      "sublabel": "",
+      "tag": "",
+      "step": "06"
     },
     {
       "id": "fb",
-      "type": "waiting",
+      "type": "active",
       "label": "structured feedback",
-      "lane": "recovery",
-      "col": 2,
-      "width": 190
+      "sublabel": "",
+      "tag": "next input",
+      "step": "07"
     },
     {
       "id": "rv",
       "type": "active",
       "label": "revert",
-      "lane": "recovery",
-      "col": 3
+      "sublabel": "",
+      "tag": "no half state",
+      "step": "08"
     },
     {
       "id": "clean",
       "type": "success",
       "label": "already_clean",
-      "sublabel": "tier 0",
-      "lane": "exits",
-      "col": 0
+      "sublabel": "",
+      "tag": "nothing to do",
+      "step": "09"
     },
     {
       "id": "t2",
       "type": "failure",
-      "label": "turns exhausted",
-      "lane": "exits",
-      "col": 1
+      "label": "rounds exhausted (turns)",
+      "sublabel": "",
+      "tag": "bounded",
+      "step": "10"
     },
     {
       "id": "ok",
       "type": "success",
       "label": "accept",
-      "lane": "exits",
-      "col": 2
+      "sublabel": "",
+      "tag": "verified",
+      "step": "11"
     },
     {
       "id": "rg",
-      "type": "failure",
+      "type": "waiting",
       "label": "review_gate",
-      "lane": "exits",
-      "col": 3,
-      "width": 170
+      "sublabel": "",
+      "tag": "human",
+      "step": "12"
     }
   ],
   "transitions": [
     {
       "from": "s",
-      "to": "q"
+      "to": "q",
+      "id": "t1"
     },
     {
       "from": "q",
       "to": "clean",
-      "label": "no findings",
+      "label": "no warnings",
       "variant": "emphasis",
-      "labelDy": -31
+      "id": "t2"
     },
     {
       "from": "q",
       "to": "l",
-      "label": "findings",
-      "labelDy": -31
+      "label": "warnings",
+      "id": "t3"
     },
     {
       "from": "l",
-      "to": "fx"
+      "to": "fx",
+      "id": "t4"
     },
     {
       "from": "l",
       "to": "t2",
-      "label": "turns exhausted",
-      "variant": "security"
+      "label": "rounds exhausted",
+      "variant": "security",
+      "id": "t5"
     },
     {
       "from": "fx",
       "to": "t2",
       "label": "no patch",
-      "variant": "security"
+      "variant": "security",
+      "id": "t6"
     },
     {
       "from": "fx",
       "to": "ap",
-      "label": "patch"
+      "label": "patch",
+      "id": "t7"
     },
     {
       "from": "ap",
       "to": "fb",
-      "label": "verify fail",
-      "variant": "security"
+      "label": "check failed",
+      "variant": "security",
+      "id": "t8"
     },
     {
       "from": "ap",
       "to": "v",
-      "label": "verify pass"
+      "label": "check ok",
+      "id": "t9"
     },
     {
       "from": "v",
       "to": "ok",
-      "label": "verified",
-      "variant": "emphasis"
+      "label": "ok",
+      "variant": "emphasis",
+      "id": "t10"
     },
     {
       "from": "v",
       "to": "rv",
       "label": "regression",
-      "variant": "security"
+      "variant": "security",
+      "id": "t11"
     },
     {
       "from": "fb",
       "to": "l",
-      "label": "retry"
+      "label": "retry",
+      "id": "t12"
     },
     {
       "from": "rv",
       "to": "l",
-      "label": "retry"
+      "label": "retry",
+      "id": "t13"
     },
     {
       "from": "ok",
       "to": "rg",
       "label": "review_gate",
       "variant": "security",
-      "labelDy": 57
+      "id": "t14"
     }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Verification is the only exit",
+      "items": [
+        "a patch that passes verification is accepted",
+        "a patch that fails goes back to the loop"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Bounded and explainable",
+      "items": [
+        "the loop has a hard round cap",
+        "every stop names why it stopped"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Never leave half a patch",
+      "items": [
+        "git apply --check before touching disk",
+        "revert restores byte-identical files"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Loss shape (one ledger)",
+      "items": [
+        "criterion: which gate said no",
+        "hinge: first fork, 1-based",
+        "expect / actual: readings at that position"
+      ]
+    }
+  ],
+  "mainPath": [
+    "s",
+    "q",
+    "l",
+    "fx",
+    "ap",
+    "v"
   ]
 }

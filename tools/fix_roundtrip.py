@@ -26,6 +26,7 @@ import argparse
 import io
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -1089,11 +1090,14 @@ def case_patch_roundtrip():
                                   stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, timeout=120)
 
+        # 跳过分支的**自证**（R1386）：空 PATH 时判定必须为 False
+        # 跳过分支的**自证**（R1386）：一个不存在的可执行名必须判 False。
+        # ⚠ Windows 上 `PATH=""` 仍可能被系统目录兜住（实测就是），所以不用 PATH，
+        # 直接用一个必然找不到的名字 —— 那走的是 OSError 分支，正是"缺工具"的形状。
+        assert _git_available(exe="no_such_git_9f3a") is False, \
+            "不存在的可执行名仍判 True —— 跳过分支形同虚设"
         # 缺 git ⇒ **如实跳过**（照 DT2 对 gcc 的做法：不假装通过，也不误判成红）
-        _g = subprocess.run(["git", "--version"], stdin=subprocess.DEVNULL,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
-                            timeout=60)
-        if _g.returncode != 0:
+        if not _git_available():
             print("  [C54] 缺 git —— 未做补丁往返（不假装通过）")
             return
         if _run("init", "-q").returncode != 0:
@@ -1174,7 +1178,17 @@ def case_phase_f_modules_selftest():
     import sys as _sys
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    for mod in ("mir_meta", "mir_noise", "diff_loss"):
+    # **清单必须自己长出来**（R1387）：凡 `translate/*.py` 里有 `_selftest` 的模块都要跑。
+    # 写死三个名字的话，以后新增模块会被静默漏掉 —— 这正是"清单靠记性"的老毛病。
+    import glob
+    with_selftest = []
+    for path in sorted(glob.glob(os.path.join(root, "translate", "*.py"))):
+        _s = io.open(path, encoding="utf-8", errors="replace").read()
+        if "def _selftest" in _s:
+            with_selftest.append(os.path.splitext(os.path.basename(path))[0])
+    assert len(with_selftest) >= 4, \
+        "带 --selftest 的模块只剩 %d 个 —— 清单缩水会让本条空转" % len(with_selftest)
+    for mod in with_selftest:
         path = os.path.join(root, "translate", mod + ".py")
         r = subprocess.run([_sys.executable, path, "--selftest"],
                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -1185,6 +1199,20 @@ def case_phase_f_modules_selftest():
         assert '"bad": 0' in out.replace('\\"', '"'), \
             "%s --selftest 有失败项：%s" % (mod, out[-200:])
 
+
+
+
+def _git_available(env=None, exe="git"):
+    """git 在不在（R1386）。抽成函数是为了**自证跳过分支**：
+    传一个空 PATH 的 env 时必须返回 False —— 否则"缺 git 就跳过"这条永远没人走过。
+    """
+    try:
+        r = subprocess.run([exe, "--version"], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+                           timeout=60, env=env)
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 CASES = (

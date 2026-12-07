@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-07 23:58:14",
- "total_s": 91.3,
+ "ts": "2026-12-08 00:07:59",
+ "total_s": 91.7,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 17.4,
+   "s": 17.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 13.5,
+   "s": 13.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,14 +25,14 @@
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.0,
+   "s": 8.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 4.9,
+   "s": 5.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -46,7 +46,7 @@
   },
   {
    "gate": "check_dual_track.py",
-   "s": 3.8,
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -88,7 +88,7 @@
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.6,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""

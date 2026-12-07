@@ -22,7 +22,7 @@
 | 44 | `fusion_loss_struct` | ✅ 已完成（2026-12-07）：`translate/diff_loss.py` + `C52`；差分测试的失败读数已改成 Loss 形状 |
 | 45 | `fusion_noise_idem` | ✅ 已完成（2026-12-07）：`translate/mir_noise.py` + `C53`；噪声只动注释行（无害是构造性的） |
 | 46 | `fusion_residual_patch` | ✅ 已完成（2026-12-07）：`C54`（真实 diff + `git apply -R`）钉住 R-1/R-2 |
-| 47 | `fusion_arch_refresh` | ⚠️ 完成一半（2026-12-07）：`09-gates` 已加"判据族扩半边"卡片并重渲染（中英 + SVG + MANIFEST 绿）；`08-fix-loop` 的 Loss 入边因 v2 `lifecycle` schema 不兼容本机渲染器而**推迟** |
+| 47 | `fusion_arch_refresh` | ✅ 已完成（2026-12-07）：`09-gates` 加判据族卡片；`08-fix-loop` 迁到 v3 lifecycle 后可渲 —— 例外表清空、cap=0 |
 
 **为什么先只做判据**：这四条想法里，三条都带着"改分析结果"的诱惑
 （对抗重写、扩散优化、残差替换）。本仓的教训是**口径类改动会一次改掉所有读数**

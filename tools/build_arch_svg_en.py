@@ -62,7 +62,11 @@ def build(only=None):
             continue
         typ, q = types[iid], _quality(iid)
         v = subprocess.run(
-            ["node", ARCHIFY, "validate", typ, cand, "--quality", q],
+            # R1387：候选里声明了 `sources`（源码取证）时，archify 要求 `--repo-root`
+            # 才能验证证据 —— 不传的话这一张会 VALIDATE_FAIL，而 `--check` 只验存在性，
+            # 于是旧 SVG 会**静默留下**。这里统一传仓库根。
+            ["node", ARCHIFY, "validate", typ, cand, "--quality", q,
+             "--repo-root", ROOT],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             universal_newlines=True, timeout=180)
@@ -71,7 +75,8 @@ def build(only=None):
             continue
         html = os.path.join(tempfile.gettempdir(), iid + ".en.html")
         r = subprocess.run(
-            ["node", ARCHIFY, "render", typ, cand, html, "--quality", q],
+            ["node", ARCHIFY, "render", typ, cand, html, "--quality", q,
+             "--repo-root", ROOT],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             universal_newlines=True, timeout=300)

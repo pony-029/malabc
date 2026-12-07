@@ -13468,3 +13468,12 @@
 {"ts": "2026-12-07 23:50:10", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
 {"ts": "2026-12-07 23:50:11", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.43, "outcome": "passed"}
 {"ts": "2026-12-07 23:54:49", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-07 23:59:07", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-08 00:05:26", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:12", "nodeid": "tests/test_plan_tracker.py::test_doc_exists_and_has_sections", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:12", "nodeid": "tests/test_plan_tracker.py::test_corpus_count_matches_reality", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:13", "nodeid": "tests/test_plan_tracker.py::test_coverage_numbers_match_reality", "s": 1.27, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:13", "nodeid": "tests/test_plan_tracker.py::test_thresholds_in_doc_match_gate_source", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:13", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:13", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-08 00:08:14", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.42, "outcome": "passed"}

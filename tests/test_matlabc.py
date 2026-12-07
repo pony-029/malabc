@@ -17702,10 +17702,9 @@ def test_r140_tests_do_not_import_guard_modules_directly():
 
 #: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。
 #: 为什么要有上限：例外表是"已知不兼容"的登记，不是"以后都能这么写"的通行证。
-_R1386_KNOWN_LEGACY = {
-    "08-fix-loop": ("v2 lifecycle", "旧渲染器渲 lifecycle；本机 CLI 只认新 schema"),
-}
-_R1386_KNOWN_CAP = 1
+#: R1387 起 **空表**：`08-fix-loop` 已迁到 v3 lifecycle，本机渲得动了。
+_R1386_KNOWN_LEGACY = {}
+_R1386_KNOWN_CAP = 0
 
 
 def test_r1386_registered_figures_use_a_renderable_schema():
@@ -17720,13 +17719,15 @@ def test_r1386_registered_figures_use_a_renderable_schema():
       · (1, dataflow,   nodes)
       · (1, sequence,  …)
       · (2, workflow,  nodes)
+      · (3, lifecycle, states)
     其余必须登记在 `_R1386_KNOWN_LEGACY`（带理由），且**不得超过上限**。
     """
     import json as _json
     arch = os.path.join(ROOT, "docs", "architecture")
     idx = _json.load(io.open(os.path.join(arch, "FLOW_INDEX.json"), encoding="utf-8"))
     ok_shapes = {("1", "architecture", "components"), ("1", "dataflow", "nodes"),
-                 ("1", "sequence", "seq"), ("2", "workflow", "nodes")}
+                 ("1", "sequence", "seq"), ("2", "workflow", "nodes"),
+                 ("3", "lifecycle", "states")}
     bad = []
     for it in idx.get("items") or []:
         iid = it.get("id")
