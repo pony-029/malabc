@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""check_eol_convention.py —— 行尾约定护栏（EO1–EO3）。
+"""check_eol_convention.py —— 行尾约定护栏（EO1–EO4）。
 
 为什么需要它（R110 实测事故）
 ============================
@@ -17,7 +17,7 @@ R110 用 Python 脚本改 `matlabc.py` 一行文案，脚本写了 `newline="\\n
 **这道门就是那一类事故的对手方**：行尾不是风格问题，它决定 diff 是否可读、
 决定 `--from-json` 的「重跑 == 仓库里那份文件」这个等式是否成立。
 
-判据（EO1–EO3）
+判据（EO1–EO4）
 ===============
     EO1 手写物必须是 CRLF：`.py` / `.md` / `.mmd` 与 `candidate*.json`
         不得出现**裸 LF**（前面不是 CR 的 LF）。
@@ -40,7 +40,7 @@ R110 用 Python 脚本改 `matlabc.py` 一行文案，脚本写了 `newline="\\n
     python tools/check_eol_convention.py --help
 
 退出码：
-    0 = EO1–EO3 全部通过
+    0 = EO1–EO4 全部通过
     1 = 发现违规（裸 LF / CRLF / 扫描面缩水）
     2 = 缺输入（扫不到任何文本文件）
 """
@@ -52,7 +52,7 @@ import shutil
 import sys
 import tempfile
 
-ROW_SIGNATURE = "EO1–EO3"
+ROW_SIGNATURE = "EO1–EO4"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -138,9 +138,9 @@ def scan(root, on_problem, min_scanned=None):
                          st.st_size)
         hit = cache.get(rel)
         n += 1
-        if hit and hit[0] == key:
-            crlf, bare_lf = hit[1], hit[2]
-            fresh[rel] = (key, crlf, bare_lf)
+        if hit and hit[0] == key and len(hit) >= 4:
+            crlf, bare_lf, cr2 = hit[1], hit[2], hit[3]
+            fresh[rel] = (key, crlf, bare_lf, cr2)
         else:
             try:
                 with open(path, "rb") as fh:
@@ -150,13 +150,19 @@ def scan(root, on_problem, min_scanned=None):
                 continue
             crlf = data.count(b"\r\n")
             bare_lf = data.count(b"\n") - crlf
-            fresh[rel] = (key, crlf, bare_lf)
+            # **CRCRLF**（R1390）：`\r\r\n` 会被上面的 CRLF 计数吞掉，
+            # 但它让"精确替换"的锚点全部失效（本仓实测踩过两次）。
+            cr2 = data.count(b"\r\r\n")
+            fresh[rel] = (key, crlf, bare_lf, cr2)
         rel = os.path.relpath(path, root).replace(os.sep, "/")
         if kind == "crlf" and bare_lf:
             on_problem("EO1 %s 有 %d 个裸 LF（手写物必须 CRLF）" % (rel, bare_lf))
         if kind == "lf" and crlf:
             on_problem("EO2 %s 有 %d 个 CRLF（生成物必须保留渲染器原始字节）"
                        % (rel, crlf))
+        if cr2:
+            on_problem("EO4 %s 有 %d 个「\\r\\r\\n」（双 CR）—— "
+                       "精确替换的锚点会全部失效，先归一" % (rel, cr2))
     # **只给真实仓库写缓存**（R1370）：自证跑的是临时目录，写进去会把
     # 796 条真实记录覆盖成几条 —— 那会让下一轮白白重读一遍。
     if root == ROOT and len(fresh) != len(cache):

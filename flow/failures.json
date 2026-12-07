@@ -1781,6 +1781,28 @@
       "status": "fixed",
       "commit": "d4ed09af",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F163",
+      "title": "ANE 门 21 秒里有 19 秒是它在重跑另一道门的全套复现",
+      "symptom": "check_ane 21.1s，user 仅 0.077s；cProfile 指向 subprocess.run(fix_roundtrip --fast)",
+      "root_cause": "AN7 条款要'此刻还好使吗'，实现方式是每次真跑 56 条复现",
+      "rule": "嵌套重跑也要缓存：按 translate/ 与工具本体的指纹复用结论；缓存存的是'这一次重跑'的布尔，不是门的 OK 行",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "9d1999da",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F164",
+      "title": "签名一改，旧缓存里存的'没有签名的那一行'就会把下游判据骗红",
+      "symptom": "EO4 上线后 r62 红：check_translate_port 命中缓存并重放了一行没有 TP1–TP11 的旧文本",
+      "root_cause": "缓存命中重放的行是历史产物；签名变更后它不再满足下游'行里要有签名'的断言",
+      "rule": "has_line(hit, must=ROW_SIGNATURE)：重放行必须含当前签名，否则当作未命中重算",
+      "witness": "tools/gate_cache.py",
+      "status": "fixed",
+      "commit": "9d1999da",
+      "since": "2026-12-08"
     }
   ]
 }

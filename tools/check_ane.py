@@ -124,14 +124,31 @@ def _fix_roundtrip():
     _age_days = None
     if os.path.isfile(ledger):
         _age_days = (time.time() - os.path.getmtime(ledger)) / 86400.0
-    try:
-        r = subprocess.run([sys.executable, tool, "--fast"], cwd=ROOT,
-                           stdin=subprocess.DEVNULL,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=180)
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        return False, "重跑失败：%s" % exc
-    ok = r.returncode == 0
+    # **输入未变就不重跑**（R1390）：真跑一次要 19 秒（56 条复现），而这道门
+    # 里它占 90%+。指纹 = 复现真正读的东西（translate/ 全部 + 工具本体 + 语料）。
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import gate_cache
+    _fp, _n = gate_cache.fingerprint(
+        ROOT, ["translate/**/*.py", "translate/examples/**/*.m",
+               "tools/fix_roundtrip.py"], tool)
+    _hit = gate_cache.load_hit(ROOT, "ane_roundtrip", _fp)
+    # 这里缓存的是"复现重跑"这**一件事**的结论，不是本门的 OK 行；
+    # 所以不传 `must=ROW_SIGNATURE`（那一行里本来就没有 ANE 签名）。
+    if _hit and gate_cache.has_line(_hit):
+        ok = bool((_hit.get("info") or {}).get("ok"))
+        _cached = "（缓存：%s 个输入未变）" % _n
+    else:
+        try:
+            r = subprocess.run([sys.executable, tool, "--fast"], cwd=ROOT,
+                               stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=180)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            return False, "重跑失败：%s" % exc
+        ok = r.returncode == 0
+        _cached = ""
+        gate_cache.save_hit(ROOT, "ane_roundtrip", _fp,
+                            {"ok": ok, "line": "roundtrip ok=%r" % ok})
     if _age_days is not None and _age_days > 7:
         ok = False
         return ok, ("复现台账已 %.0f 天没跑全量（上限 7）—— 跑一次 "
@@ -152,8 +169,8 @@ def _fix_roundtrip():
                                   100.0 * n_cases / n_fixed) if n_fixed else "—")
     if n_fixed and n_cases * 100 < 30 * n_fixed:
         cover += " ← 偏低（<30%），需要逐轮补"
-    return ok, "AN7 台账 %d 条，重跑%s；复现覆盖 %s 已修条目" % (
-        n_cases, "通过" if ok else "失败（有复现此刻是红的）", cover)
+    return ok, "AN7 台账 %d 条，重跑%s%s；复现覆盖 %s 已修条目" % (
+        n_cases, "通过" if ok else "失败（有复现此刻是红的）", _cached, cover)
 
 
 def audit():

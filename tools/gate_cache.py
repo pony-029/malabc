@@ -198,10 +198,18 @@ def hit_output(hit, fallback):
     line = (hit.get("info") or {}).get("line") or fallback
     return line, "  [增量] 复用 %s 的结论（输入未变）" % (hit.get("at") or "?")
 
-def has_line(hit):
+def has_line(hit, must=None):
     """这条命中里有没有存下**上次的成功行**。
 
     没有就别用 —— 老缓存（本功能之前存的）只存了计数，命中时只能打一句简版，
     而下游判据读的正是那一行（r55 实测因此红）。缺行 = 当作未命中，重算一次。
     """
-    return bool((hit.get("info") or {}).get("line"))
+    line = (hit.get("info") or {}).get("line") or ""
+    if not line:
+        return False
+    # `must`（R1390）：命中的那一行还必须包含指定字样。典型用法是传门的
+    # `ROW_SIGNATURE` —— 签名改动后，旧缓存里存的是**没有签名的那一行**，
+    # 用它重放会让下游（r62 两向判据）当场红。缺字样 = 当作未命中，重算一次。
+    if must and must not in line:
+        return False
+    return True

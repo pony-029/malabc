@@ -1461,10 +1461,19 @@ def main(argv=None):
     if ns.json:
         # **产物形状**（R1389）：每条判据都在这里有一条 id/ok/detail，
         # 于是 A/D/N/R 四族的"产物里能看到吗"不再靠散文。
-        print(json.dumps({"cases": rows,
-                          "failed": [r["id"] for r in rows if not r["ok"]],
-                          "skipped": [r["id"] for r in rows if r.get("skipped")]},
-                         ensure_ascii=False, indent=1))
+        payload = {"cases": rows,
+                   "failed": [r["id"] for r in rows if not r["ok"]],
+                   "skipped": [r["id"] for r in rows if r.get("skipped")]}
+        print(json.dumps(payload, ensure_ascii=False, indent=1))
+        # **产物落盘**（R1390）：与 `flow/last-test-failures.txt` 同款 ——
+        # 只打 stdout 的话，一次失败跑完就没了，事后复盘拿不到现场。
+        try:
+            _out = os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "flow", "last-roundtrip.json")
+            io.open(_out, "w", encoding="utf-8", newline="\n").write(
+                json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
+        except OSError as _e:
+            print("  产物没落盘（%s）" % type(_e).__name__)
         return 0 if all(r["ok"] for r in rows) else 1
     bad = [r for r in rows if not r["ok"]]
     for r in rows:

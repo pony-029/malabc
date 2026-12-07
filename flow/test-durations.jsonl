@@ -13478,3 +13478,8 @@
 {"ts": "2026-12-08 00:08:13", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
 {"ts": "2026-12-08 00:08:14", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.42, "outcome": "passed"}
 {"ts": "2026-12-08 00:11:57", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.09, "outcome": "passed"}
+{"ts": "2026-12-08 00:37:59", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 77.9, "outcome": "failed"}
+{"ts": "2026-12-08 00:37:59", "nodeid": "tests/test_matlabc.py::test_r62_parity_gate_p5_end_to_end", "s": 0.46, "outcome": "passed"}
+{"ts": "2026-12-08 00:39:15", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 68.18, "outcome": "failed"}
+{"ts": "2026-12-08 00:44:13", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 90.89, "outcome": "passed"}
+{"ts": "2026-12-08 00:44:13", "nodeid": "tests/test_matlabc.py::test_r62_parity_gate_p5_end_to_end", "s": 0.45, "outcome": "passed"}

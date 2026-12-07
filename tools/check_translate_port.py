@@ -1322,9 +1322,13 @@ def main(argv=None):
                "c_runtime/src/*", "c_runtime/include/*", "matlabc.py"],
         __file__)
     _hit = gate_cache.load_hit(ROOT, "tp", _fp)
-    if _hit and not args.fast:
-        print("check_translate_port: OK（增量命中：%d 个输入未变，复用 %s 的结论）"
-              % (_n, _hit.get("at") or "?"))
+    # **命中也必须逐字重放成功行**（R1352）：下游（r62）在这行里找 `ROW_SIGNATURE`，
+    # 打一句简版会让它当场红。`has_line(must=ROW_SIGNATURE)` 同时挡掉"签名改了、
+    # 旧缓存里存的是没签名的行"这一类陈旧（R1390 实测踩过）。
+    if _hit and not args.fast and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_translate_port: OK")
+        print(_line)
+        print(_note)
         return 0
 
     probs, stats = run_checks(require_c=args.require_c)
@@ -1373,7 +1377,13 @@ def main(argv=None):
              _mm.get("unmapped", "-"),
              "通过" if _mm.get("compiled") else "未验"))
     if not FAST:
-        gate_cache.save_hit(ROOT, "tp", _fp, {"at": time.strftime("%Y-%m-%d %H:%M:%S")})
+        # 存下**这一行本身**，命中时逐字重放（否则下游找不到签名）
+        _okline = ("check_translate_port: OK（%s：golden %d/%d；C %s/%d）"
+                   % (ROW_SIGNATURE, stats["fidelity"]["passed"],
+                      stats["fidelity"]["total"], stats["c_ok"], stats["c_total"]))
+        gate_cache.save_hit(ROOT, "tp", _fp,
+                            {"at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                             "line": _okline})
 
     return 0
 

@@ -93,7 +93,14 @@ def check(names=None):
                 _p = os.path.join(os.path.dirname(os.path.dirname(
                     os.path.abspath(__file__))), "flow",
                     "selftest-failures.txt")
-                with io.open(_p, "a", encoding="utf-8", newline="\n") as fh:
+                # **只保留最近 20 段**（R1390）：不裁剪的话一年后又是一份没人读的大文件。
+                _prev = ""
+                if os.path.isfile(_p):
+                    _prev = io.open(_p, encoding="utf-8", errors="replace").read()
+                _segs = [x for x in _prev.split("=== ") if x.strip()][-19:]
+                with io.open(_p, "w", encoding="utf-8", newline="\n") as fh:
+                    for _s in _segs:
+                        fh.write("=== " + _s.rstrip() + "\n")
                     fh.write(u"=== %s  rc=%d  %s\n%s\n"
                              % (n, p.returncode, time.strftime("%Y-%m-%d %H:%M:%S"),
                                 out[-4000:]))
@@ -143,7 +150,7 @@ def main(argv=None):
     _root = os.path.dirname(HERE)
     _fp, _n = gate_cache.fingerprint(_root, ["tools/*.py"], __file__)
     _hit = gate_cache.load_hit(_root, "selftests", _fp)
-    if _hit and gate_cache.has_line(_hit):
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         print("check_tool_selftests: OK（增量命中：%d 个工具未变，复用 %s 的结论）"
               % (_n, _hit.get("at") or "?"))
         return 0

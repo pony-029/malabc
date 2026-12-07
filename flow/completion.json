@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-08 00:26:22",
+ "ts": "2026-12-08 00:45:53",
  "areas": [
   {
    "id": "analysis",
@@ -30,18 +30,17 @@
   {
    "id": "runtime",
    "title": "C 运行时 + Rust 发射器",
-   "status": "done",
-   "metric": "C 工程 250/250 编译",
-   "done": [
-    "cppcheck 0 警告（check_runtime_static）",
-    "生成 C 必编译（check_generated_compiles）"
-   ],
-   "missing": []
+   "status": "gap",
+   "metric": "门未全绿",
+   "done": [],
+   "missing": [
+    "门禁有红：['check_help_contract.py', 'check_help_contract.py(selftest)']"
+   ]
   },
   {
    "id": "editor",
    "title": "编辑器（LSP + VSIX）",
-   "status": "done",
+   "status": "partial",
    "metric": "VSIX 2.4.8",
    "done": [
     "LSP 能力表 ⇄ 实现（check_lsp_doc_parity）"
@@ -52,13 +51,13 @@
    "id": "brain",
    "title": "大脑与规范",
    "status": "partial",
-   "metric": "ANE 7/7 · 经验 160 条 · 复现 49/103",
+   "metric": "ANE 7/7 · 经验 162 条 · 复现 49/105",
    "done": [
     "经验带见证（BG5）",
     "复现此刻可重跑（AN7）"
    ],
    "missing": [
-    "复现覆盖 49/103 已修（48%）"
+    "复现覆盖 49/105 已修（47%）"
    ]
   },
   {
@@ -85,15 +84,18 @@
   }
  ],
  "totals": {
-  "done": 4,
-  "partial": 3,
-  "gap": 0
+  "done": 2,
+  "partial": 4,
+  "gap": 1
  },
  "gates": {
-  "passed": 47,
+  "passed": 45,
   "total": 47,
-  "failed": [],
-  "all_green": true
+  "failed": [
+   "check_help_contract.py",
+   "check_help_contract.py(selftest)"
+  ],
+  "all_green": false
  },
  "stress_n": 1000000
 }

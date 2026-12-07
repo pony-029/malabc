@@ -598,7 +598,7 @@ def main(argv=None):
     _fp, _nf = gate_cache.fingerprint(
         root, ["flow/figures/**/*", "flow/INDEX*.md", "flow/figures.json"], __file__)
     _hit = gate_cache.load_hit(root, "flowfig", _fp)
-    if _hit and gate_cache.has_line(_hit):
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_flow_figures: OK")
         print(_line)
         print(_note)

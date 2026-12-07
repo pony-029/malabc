@@ -6,14 +6,14 @@
 int main(void) {
     mlc_status st;
     double in[6] = {-2, 3, -4, 5, -6, 7};
-    double want[1] = {15};
+    double want[6] = {0, 3, 0, 5, 0, 7};
     mlc_array x = {0};
     mlc_array y = {0};
     int i, bad = 0;
     if (mlc_array_init(&x, MLC_F64, 1, (int64_t[]){6}) != MLC_OK) return 2;
     for (i = 0; i < 6; ++i) ((double *)x.data)[i] = in[i];
-    st = m2c_col2sum(x, &y);
-    printf("== col2sum verification ==\n");
+    st = m2c_relu(x, &y);
+    printf("== relu verification ==\n");
     printf("input    :");
     for (i = 0; i < 6; ++i) printf(" %g", in[i]);
     printf("\n");
@@ -30,7 +30,7 @@ int main(void) {
     }
     printf("result   : %s\n", bad ? "FAIL" : "PASS");
     printf("-- repository readouts (embedded at build time) --\n");
-    printf("   gates  47/47\n");
+    printf("   gates  45/47\n");
     printf("   ANE  7/7\n");
     printf("   stress  1,000,000\n");
     printf("   HIR  97.37%%\n");

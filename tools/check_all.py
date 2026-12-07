@@ -52,7 +52,7 @@
         ├─▶ check_architecture_docs.py    架构文档：三向 + 哈希 + 版式 + CODEOWNERS + 图片 + 中英/术语 + ADR（契约 AD1..AD11）
         ├─▶ check_tool_selftests.py        带自证的工具每次发版都真跑一遍（契约 TS1..TS2）
         ├─▶ check_version_scheme.py       版本号规则：每位 0–9，满 10 进位（契约 VS1..VS2）
-        └─▶ check_eol_convention.py       行尾约定（EO1–EO3；手写物 CRLF / 生成物 LF / 扫描面下界）
+        └─▶ check_eol_convention.py       行尾约定（EO1–EO4；手写物 CRLF / 生成物 LF / 扫描面下界）
         │
         ├─ 仓级闸门 [R106]：计划块 `action` 必须 ∈ 在册动作 ∪ `-`（在册动作由摘要文件**现算**，
         │                   `-` 必须写 `blocked_reason`，在册动作不许带理由 —— 环路的归因错与
@@ -233,7 +233,7 @@ GUARD_TIMEOUT = 900.0
 # 全部 25 个 `check_*.py` = 48 道门 + 本 runner。
 # R-图1：新增 check_flow_figures.py（FF1–FF7，单语交互图 ⇄ index.html），故 21 → 22。
 # R-事实1：新增 check_facts_replay.py（FT1–FT3，事实重放 == 报表），故 22 → 23。
-# R-行尾1：新增 check_eol_convention.py（EO1–EO3，CRLF/LF 约定），故 23 → 24。
+# R-行尾1：新增 check_eol_convention.py（EO1–EO4，CRLF/LF 约定），故 23 → 24。
 # R432：新增 check_translate_port.py（TP1–TP4，ABI/适配器/算子/保真/台账），
 #       故 33 → 34。门数只许升（删门/漏登记都会红）。
 # R951：新增 check_failures / check_mir_split / check_brain_growth 三道，42 -> 45。
