@@ -35,7 +35,8 @@
 
 ## 目录约定
 
-- `specs/<id>.json` —— 图规格（渲染输入，**不是**登记候选）
+- `specs/<id>.json` —— **只读存档**：第一批七张图用旧 schema 写在这里，登记面已迁到
+  `docs/architecture/candidates/`。改图**只改 candidates 那份**，改这里不会生效（白改一轮）。
 - `<id>.html` —— 自足可交互产物（带 Live/Still）
 - `<id>.finalize.json` / `.finalize-summary.json` / `.browser-check.json` / `.delivery.json`
   —— 四道闸的回执（validate / deliver / check / browser-check）

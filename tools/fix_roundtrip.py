@@ -551,6 +551,7 @@ SMOKE_CASES = frozenset((
     "C45",  # HIR n/a 与 unmapped 按形状对账
     "C46",  # sum(比较) 放行 / mean 拒绝
     "C50",  # 列主序边界三向（位置 / 线性 / 转置幂等）
+    "C51",  # MIR 元数据三字段 + 旧读法不变
     "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
@@ -912,6 +913,36 @@ def case_column_major_boundary():
     assert back.shape == [2, 3] and back.data == A.data, \
         "A'' 必须回到原值，实际 %r" % (back.data,)
 
+
+def case_mir_metadata_three_fields():
+    """R1379（Phase F 第 42 轮）：MIR 的三档元数据**可解析**，且旧读法逐字节不变。
+
+    为什么是**注释行**：`rust/m2c/src/mir.rs` 有一行
+    `if line.is_empty() || line.starts_with('#') { continue; }` —— 所有 `#` 行整行跳过。
+    所以注记不改 C 输出、不改 `--reproducible`、不改旧 MIR 的读法。
+    """
+    import translate.mir_meta as M
+
+    src = ("version 3\nfunc:f\narg:x:f64\nret:y:f64\n"
+           "op:OP-CONST:y:x\n"
+           "for:i:1:3\n"
+           "op:OP-MUL:z:y:i\n"
+           "end\n"
+           "op:OP-ADD:w:z:y\nend\n")
+    ann = M.annotate(src)
+    f = M.fields_of(ann)
+
+    # A：字段可解析，slot 连续 1..N
+    assert [x[0] for x in f] == [1, 2, 3], "slot 应为 1..3，实际 %r" % (f,)
+    # B：depth 只在循环体内为 1，进出对称
+    assert [x[1] for x in f] == [0, 1, 0], "depth 应为 0/1/0，实际 %r" % (f,)
+    # C：dist 是"最晚那次写"的距离（z 读 y@1 ⇒ 1；w 读 z@2/y@1 ⇒ 1）
+    assert [x[2] for x in f] == [0, 1, 1], "dist 应为 0/1/1，实际 %r" % (f,)
+    # D：**旧读法不变** —— 去掉注记之后逐字节回到原文
+    assert M.strip_meta(ann) == src, "去掉注记后必须逐字节等于原文"
+    # E：注记只加注释行，不加别的行
+    assert len(ann.split("\n")) - len(src.split("\n")) == 3, "只该多出 3 行注释"
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -963,6 +994,7 @@ CASES = (
     ("C48", "R1344 sum(A,1) 放行、sum(A,2)/mean(A,dim) 必须拒绝", case_reduce_dim_boundaries),
     ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
     ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
+    ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1016,6 +1048,7 @@ BEFORE = {
     "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
     "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
     "C50": "A(:) 直出 flat 就是行主序（R1378 用变异体当场验证：改 FLATTEN ⇒ 本条立刻红）",
+    "C51": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }

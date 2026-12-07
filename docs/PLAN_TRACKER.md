@@ -17,7 +17,7 @@
 
 | 轮 | 动作 | 出口判据（写死） |
 |---|---|---|
-| 42 | `fusion_meta_fields` | MIR 元数据三字段可解析，且不带字段的旧 MIR 读法逐字节不变（前提已量：Rust 解析器整行跳过 `#` 行） |
+| 42 | `fusion_meta_fields` | ✅ 已完成（2026-12-07）：`translate/mir_meta.py` + `C51`；变异体当场红 |
 | 43 | `fusion_column_major` | ✅ 已完成（2026-12-07）：`fix_roundtrip` 的 `C50` 三向 + 变异体当场红 |
 | 44 | `fusion_loss_struct` | 注入已知缺陷一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
 | 45 | `fusion_noise_idem` | 语义保持噪声不改变产物，且中间态确实变了（N-1/N-2） |

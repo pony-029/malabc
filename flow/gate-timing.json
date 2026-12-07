@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-07 23:11:44",
- "total_s": 85.6,
+ "ts": "2026-12-07 23:20:41",
+ "total_s": 84.8,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
@@ -11,14 +11,14 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.4,
+   "s": 11.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 8.7,
+   "s": 8.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -32,7 +32,7 @@
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 5.0,
+   "s": 4.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -46,7 +46,7 @@
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.9,
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -74,7 +74,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -95,7 +95,7 @@
   },
   {
    "gate": "check_figure_glyphs.py",
-   "s": 1.5,
+   "s": 1.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -109,20 +109,13 @@
   },
   {
    "gate": "check_py_js_frontend_shapes.py",
-   "s": 1.0,
+   "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -136,15 +129,15 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
-   "s": 0.3,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -171,6 +164,13 @@
    "why": ""
   },
   {
+   "gate": "check_baseline.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_brain_growth.py",
    "s": 0.2,
    "ok": true,
@@ -186,13 +186,6 @@
   },
   {
    "gate": "check_eol_convention.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -304,6 +297,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -318,7 +318,7 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_failures.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

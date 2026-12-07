@@ -1638,6 +1638,17 @@
       "status": "fixed",
       "commit": "f8a1a1f2",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F150",
+      "title": "元数据走注释行 = 零副作用；但换行风格也算产物的一部分",
+      "symptom": "annotate 先把 CRLF 归一成 LF，于是 strip 之后与原文不等 —— '逐字节不变'当场不成立",
+      "root_cause": "只加注释行却被'顺手统一换行'破坏了逐字节承诺",
+      "rule": "凡是承诺'逐字节不变'的注记/改写，必须先读原换行风格并原样写回；判据要写 strip(x)==x 而不是'看起来一样'",
+      "witness": "translate/mir_meta.py",
+      "status": "fixed",
+      "commit": "aa8c89df",
+      "since": "2026-12-07"
     }
   ]
 }
