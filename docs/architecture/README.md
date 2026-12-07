@@ -29,6 +29,9 @@
 | 21 | 一轮对抗闭环 | workflow | [html/21-fusion-adversarial.html](html/21-fusion-adversarial.html) | 从 MIR 到带 hinge 的 Loss，再回到「只改一条规则」 |
 | 22 | 加噪幂等与残差 | workflow | [html/22-fusion-noise-residual.html](html/22-fusion-noise-residual.html) | 噪声须改中间态但不改产物；补丁不改 Base |
 | 24 | 残差与位置编码 | workflow | [html/24-fusion-residual-position.html](html/24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
+| 26 | 判据地图 | workflow | [html/26-fusion-criteria-map.html](html/26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 |
+| 20 | 四条机制接入点 | workflow | [html/20-fusion-overview.html](html/20-fusion-overview.html) | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss |
+| 23 | 计算模型地基 | workflow | [html/23-fusion-foundation.html](html/23-fusion-foundation.html) | 列主序在哪一行断掉；元数据挂在哪一层 |
 | 12 | **数据流** | dataflow | [html/12-dataflow.html](html/12-dataflow.html) | 三类输入如何汇成一份模型，再被多种出口消费？ |
 | 13 | **一次 LSP 请求** | sequence | [html/13-sequence.html](html/13-sequence.html) | 打开文件到大纲/诊断，800ms 超时后怎么兜底？ |
 

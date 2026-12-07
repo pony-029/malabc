@@ -184,13 +184,13 @@ Loss := {
 
 | 图 | 它回答什么 | 文件 | 状态 |
 |---|---|---|---|
-| **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) | 设计图（architecture schema，未登记） |
+| **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) | **已登记**（v2 workflow，中文 SVG + 英文 SVG + ADR） |
 | **F21 一轮对抗闭环** | 从 MIR 到带 `hinge` 的 Loss，再回到"只改一条规则"；三档判别器各自能说"不"的分工 | [`21-fusion-adversarial.html`](architecture/fusion/21-fusion-adversarial.html) | **已登记**（`FLOW_INDEX` 第 21 条，含中文 SVG / 英文 SVG / ADR） |
 | **F22 加噪幂等** | 加噪必须改变中间态但不能改变产物（N-1 / N-2 串联） | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) | **已登记**（第 22 条） |
-| **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) | 设计图（architecture schema，未登记） |
+| **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) | **已登记**（v2 workflow，中文 SVG + 英文 SVG + ADR） |
 | **F24 残差与位置编码** | `Base + Delta` 补丁链与 R-1/R-2；`depth`/`dist`/`slot` 三档只做派生 | [`24-fusion-residual-position.html`](architecture/fusion/24-fusion-residual-position.html) | **已登记**（第 24 条） |
 | **F25 Phase F 六轮路线** | 42–47 各轮的出口判据；为什么判据轮排在 schema 迁移前 | [`25-fusion-roadmap.html`](architecture/fusion/25-fusion-roadmap.html) | **已登记**（第 25 条） |
-| **F26 判据地图** | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 | [`26-fusion-criteria-map.html`](architecture/fusion/26-fusion-criteria-map.html) | 设计图（architecture schema，未登记） |
+| **F26 判据地图** | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 | [`26-fusion-criteria-map.html`](architecture/fusion/26-fusion-criteria-map.html) | **已登记**（v2 workflow，中文 SVG + 英文 SVG + ADR） |
 
 > 读法：三张图是**设计图**，不是"现有实现"的拓扑图 —— 它们画的是**要接进来的四根线接到哪个口**。
 > 现有实现的拓扑仍看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图（`00-overall` … `13-sequence`）。
@@ -358,9 +358,17 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 | 46 | 补丁改了 `Base` 却"看起来对" | R-1 比 sha256，不比"看起来" |
 | 47 | `MANIFEST` 与 `AD5`/`AD8` 同时动 | 单独一轮，不与判据混 |
 
-## 8 合并前提（第 47 轮的正题）
+## 8 合并结果（已完成，2026-12-07）
 
-三张设计图现在**不进** `FLOW_INDEX.json`，原因不是懒，而是两套 schema 不同源：
+七张图**全部进 `FLOW_INDEX.json`**（索引 21 条 = 原 14 条 + 这七条），AD1–AD11 全绿。
+做法不是"硬塞"，而是**把图形重写成登记面能读的 v2 workflow 结构**：四带/四行这类
+"分区"改写成"泳道"，节点落 `lane + col` 网格。语义没有丢：分区带 → 泳道行，读法一致。
+
+> 唯一的代价：`architecture` 类型里"任意落点"的示意（例如 F20 原来把三个判别器并排
+> 放在右侧一列）在 workflow 里只能取整到网格列。所以 F20 的"三档判别器"**合并成一个节点**
+> （子标签列出三档），细节由 F21 承担 —— 那本来就是分工。
+
+历史记录（为什么当初卡住）：
 
 | 维度 | 登记的 14 张 | 本页三张 |
 |---|---|---|

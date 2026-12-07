@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "164e0e2a-6a9d-4739-8192-87d971345e3c",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\23-fusion-foundation.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\html\\23-fusion-foundation.html",
+  "specification": {
+    "sha256": "6c6334624745ca4e492497ba6d70895858204ae7b65c80fff16cff7e094ce140",
+    "bytes": 4550
+  },
+  "artifact": {
+    "sha256": "adb552a4cce45d5a361cb0f6b1ddefbebb66a079530a95baa261e3801cb55f76",
+    "bytes": 843286
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\20-fusion-overview.json",
+    "sha256": "7ecd97eef9f79a50c8bb85f3fc41162a66522aac47e159e71978b849bc03e68b",
+    "bytes": 4196
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\html\\20-fusion-overview.html",
+    "sha256": "f5e9c4db1322ce536bfa34e141c2754f95d5f9f13a7657dcc5dc60332513f926",
+    "bytes": 841103
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\20-fusion-overview.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\20-fusion-overview.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\20-fusion-overview.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 11041,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

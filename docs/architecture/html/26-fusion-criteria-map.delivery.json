@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c1d4775a-a4aa-45a4-8e54-0923be657c96",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\26-fusion-criteria-map.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\html\\26-fusion-criteria-map.html",
+  "specification": {
+    "sha256": "654fbec807c22fe0169bc50809f58f9298a8b7f5db496d40056c4aaa801c8da8",
+    "bytes": 5344
+  },
+  "artifact": {
+    "sha256": "f07be94e232959a7130c6a0652deeb2198340f9720e7c78f69e0bbd13401eb9d",
+    "bytes": 848755
+  }
+}

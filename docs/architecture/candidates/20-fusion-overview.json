@@ -1,0 +1,205 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "四条演进机制的接入点：元数据、对抗闭环、加噪幂等、残差与位置",
+    "output": "docs/architecture/html/20-fusion-overview.html",
+    "quality_profile": "showcase",
+    "subtitle": "每条机制都接在一处既有站点上，并由一道已有门的判据族证明；不新增门"
+  },
+  "lanes": [
+    {
+      "id": "f",
+      "label": "前端与结构"
+    },
+    {
+      "id": "m",
+      "label": "中间表示与输出"
+    },
+    {
+      "id": "j",
+      "label": "判别（三档）"
+    },
+    {
+      "id": "l",
+      "label": "反馈与台账"
+    }
+  ],
+  "mainPath": [
+    "src",
+    "hir",
+    "mir",
+    "gen",
+    "c",
+    "judge",
+    "loss",
+    "ledger"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "lane": "f",
+      "col": 0,
+      "type": "external",
+      "label": "MATLAB 前端",
+      "sublabel": "源码 → 函数 / 调用边",
+      "width": 150
+    },
+    {
+      "id": "hir",
+      "lane": "f",
+      "col": 1,
+      "type": "backend",
+      "label": "HIR 结构",
+      "sublabel": "嵌套深度在此已知",
+      "width": 150
+    },
+    {
+      "id": "mir",
+      "lane": "m",
+      "col": 2,
+      "type": "database",
+      "label": "MIR 图结构",
+      "sublabel": "行文本 + depth/dist/slot",
+      "width": 170
+    },
+    {
+      "id": "noise",
+      "lane": "m",
+      "col": 1,
+      "type": "backend",
+      "label": "变异 工具",
+      "sublabel": "冗余声明 / 死代码 / 换序",
+      "width": 170
+    },
+    {
+      "id": "gen",
+      "lane": "m",
+      "col": 3,
+      "type": "backend",
+      "label": "输出 降级器（生成器）",
+      "sublabel": "MIR → C；一条规则一类 op",
+      "width": 180
+    },
+    {
+      "id": "c",
+      "lane": "m",
+      "col": 4,
+      "type": "database",
+      "label": "C 源 + 运行时 输出",
+      "sublabel": "mlc_ops.c / mlc_runtime.c",
+      "width": 170
+    },
+    {
+      "id": "judge",
+      "lane": "j",
+      "col": 4,
+      "type": "security",
+      "label": "三档 判别器",
+      "sublabel": "编译门 / 验证 差分 / 审计 工具",
+      "width": 170
+    },
+    {
+      "id": "loss",
+      "lane": "l",
+      "col": 4,
+      "type": "database",
+      "label": "Loss 结构",
+      "sublabel": "hinge / expect / actual",
+      "width": 160
+    },
+    {
+      "id": "ledger",
+      "lane": "l",
+      "col": 5,
+      "type": "database",
+      "label": "台账 与轮次",
+      "sublabel": "failures.json + 轮次记录",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "a1",
+      "from": "src",
+      "to": "hir"
+    },
+    {
+      "id": "a2",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "a3",
+      "from": "mir",
+      "to": "gen"
+    },
+    {
+      "id": "a4",
+      "from": "gen",
+      "to": "c"
+    },
+    {
+      "id": "a5",
+      "from": "c",
+      "to": "judge"
+    },
+    {
+      "id": "a6",
+      "from": "judge",
+      "to": "loss"
+    },
+    {
+      "id": "a7",
+      "from": "loss",
+      "to": "ledger"
+    },
+    {
+      "id": "a10",
+      "from": "noise",
+      "to": "mir",
+      "variant": "dashed"
+    },
+    {
+      "id": "a8",
+      "from": "loss",
+      "to": "ledger"
+    },
+    {
+      "id": "a9",
+      "from": "ledger",
+      "to": "mir",
+      "variant": "dashed",
+      "label": "下一轮只改一条规则"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "机制一｜元数据三字段",
+      "items": [
+        "depth：循环 / 条件嵌套深度",
+        "dist：读写依赖之间隔了几条 op",
+        "slot：落在 C 侧第几条语句"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "机制二｜Loss 必须带 hinge",
+      "items": [
+        "整段 diff 不可反哺",
+        "只要第一个分叉，责任唯一落到一条规则",
+        "同一缺陷两次注入，hinge 相同"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "机制三｜加噪是两向判据",
+      "items": [
+        "N-1：噪声不改变产物（逐字节）",
+        "N-2：中间态确实变了",
+        "缺 N-2，N-1 恒真"
+      ]
+    }
+  ]
+}

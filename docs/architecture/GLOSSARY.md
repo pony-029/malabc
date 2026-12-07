@@ -59,82 +59,280 @@
 
 <!-- GLOSSARY v1
 {
-  "入口": ["entry", "entries"],
-  "前端": ["frontend"],
-  "渲染": ["render"],
-  "输出": ["output", "outputs"],
-  "门禁": ["gates"],
-  "闭环": ["fix loop"],
-  "移植": ["port"],
-  "二进制": ["binary", "binaries"],
-  "缓存": ["cache"],
-  "配置": ["config"],
-  "模型": ["model"],
-  "统一图": ["unified graph"],
-  "实体": ["entity", "entities"],
-  "事实": ["facts"],
-  "调用": ["call"],
-  "影响面": ["impact"],
-  "依赖": ["dependencies"],
-  "污点": ["taint"],
-  "维度": ["dimension"],
-  "检查": ["checks", "check"],
-  "源码": ["source"],
-  "输入": ["input"],
-  "回退": ["revert"],
-  "基线": ["baseline"],
-  "补丁": ["patch"],
-  "退出码": ["exit code"],
-  "扩展": ["extension"],
-  "客户端": ["client"],
-  "服务端": ["server"],
-  "算子": ["operator"],
-  "适配器": ["adapters", "adapter"],
-  "契约": ["contract"],
-  "保真": ["fidelity"],
-  "约束": ["constraints", "constraint"],
-  "参考": ["reference"],
-  "供应商": ["provider"],
-  "报告": ["report"],
-  "站点": ["site"],
-  "分析": ["analysis", "core"],
-  "读取": ["read"],
-  "复杂度": ["complexity"],
-  "热点": ["hotspots", "hotspot"],
-  "重复": ["duplicate"],
-  "指纹": ["fingerprint"],
-  "测试": ["test"],
-  "骨架": ["skeleton"],
-  "请求": ["request"],
-  "处理": ["handling"],
-  "编辑器": ["editor"],
-  "工具": ["tool", "tools"],
-  "尝试": ["attempt"],
-  "循环": ["loop"],
-  "验证": ["verify", "verified", "verification"],
-  "反馈": ["feedback", "feed back"],
-  "结构": ["structured", "structure", "structures"],
-  "轮次": ["turns", "turn"],
-  "用尽": ["exhausted"],
-  "门": ["gates", "gate"],
-  "未来": ["future"],
-  "容器": ["container"],
-  "导出": ["exports", "export"],
-  "归属": ["attribution"],
-  "多语言": ["multi-language", "multi-lang"],
-  "图": ["graph", "graphs"],
-  "本地": ["local"],
-  "兜底": ["fallback"],
-  "内核": ["core"],
-  "引擎": ["engine"],
-  "判据": ["criterion", "criteria"],
-  "元数据": ["metadata", "meta"],
-  "残差": ["residual"],
-  "幂等": ["idempotent", "idempotence"],
-  "差分": ["differential", "diff"],
-  "台账": ["ledger"],
-  "变异": ["mutation", "mutator"],
-  "加噪": ["noise", "noising"],
-  "位置编码": ["positional encoding", "position encoding"]
+  "入口": [
+    "entry",
+    "entries"
+  ],
+  "前端": [
+    "frontend"
+  ],
+  "渲染": [
+    "render"
+  ],
+  "输出": [
+    "output",
+    "outputs"
+  ],
+  "门禁": [
+    "gates"
+  ],
+  "闭环": [
+    "fix loop"
+  ],
+  "移植": [
+    "port"
+  ],
+  "二进制": [
+    "binary",
+    "binaries"
+  ],
+  "缓存": [
+    "cache"
+  ],
+  "配置": [
+    "config"
+  ],
+  "模型": [
+    "model",
+    "models"
+  ],
+  "统一图": [
+    "unified graph"
+  ],
+  "实体": [
+    "entity",
+    "entities"
+  ],
+  "事实": [
+    "facts"
+  ],
+  "调用": [
+    "call"
+  ],
+  "影响面": [
+    "impact"
+  ],
+  "依赖": [
+    "dependencies"
+  ],
+  "污点": [
+    "taint"
+  ],
+  "维度": [
+    "dimension"
+  ],
+  "检查": [
+    "checks",
+    "check"
+  ],
+  "源码": [
+    "source"
+  ],
+  "输入": [
+    "input"
+  ],
+  "回退": [
+    "revert"
+  ],
+  "基线": [
+    "baseline"
+  ],
+  "补丁": [
+    "patch"
+  ],
+  "退出码": [
+    "exit code"
+  ],
+  "扩展": [
+    "extension"
+  ],
+  "客户端": [
+    "client"
+  ],
+  "服务端": [
+    "server"
+  ],
+  "算子": [
+    "operator"
+  ],
+  "适配器": [
+    "adapters",
+    "adapter"
+  ],
+  "契约": [
+    "contract"
+  ],
+  "保真": [
+    "fidelity"
+  ],
+  "约束": [
+    "constraints",
+    "constraint"
+  ],
+  "参考": [
+    "reference"
+  ],
+  "供应商": [
+    "provider"
+  ],
+  "报告": [
+    "report"
+  ],
+  "站点": [
+    "site"
+  ],
+  "分析": [
+    "analysis",
+    "core"
+  ],
+  "读取": [
+    "read"
+  ],
+  "复杂度": [
+    "complexity"
+  ],
+  "热点": [
+    "hotspots",
+    "hotspot"
+  ],
+  "重复": [
+    "duplicate"
+  ],
+  "指纹": [
+    "fingerprint"
+  ],
+  "测试": [
+    "test"
+  ],
+  "骨架": [
+    "skeleton"
+  ],
+  "请求": [
+    "request"
+  ],
+  "处理": [
+    "handling"
+  ],
+  "编辑器": [
+    "editor"
+  ],
+  "工具": [
+    "tool",
+    "tools"
+  ],
+  "尝试": [
+    "attempt"
+  ],
+  "循环": [
+    "loop"
+  ],
+  "验证": [
+    "verify",
+    "verified",
+    "verification"
+  ],
+  "反馈": [
+    "feedback",
+    "feed back"
+  ],
+  "结构": [
+    "structured",
+    "structure",
+    "structures"
+  ],
+  "轮次": [
+    "turns",
+    "turn"
+  ],
+  "用尽": [
+    "exhausted"
+  ],
+  "门": [
+    "gates",
+    "gate"
+  ],
+  "未来": [
+    "future"
+  ],
+  "容器": [
+    "container"
+  ],
+  "导出": [
+    "exports",
+    "export"
+  ],
+  "归属": [
+    "attribution"
+  ],
+  "多语言": [
+    "multi-language",
+    "multi-lang"
+  ],
+  "图": [
+    "graph",
+    "graphs"
+  ],
+  "本地": [
+    "local"
+  ],
+  "兜底": [
+    "fallback"
+  ],
+  "内核": [
+    "core"
+  ],
+  "引擎": [
+    "engine"
+  ],
+  "判据": [
+    "criterion",
+    "criteria"
+  ],
+  "元数据": [
+    "metadata",
+    "meta"
+  ],
+  "残差": [
+    "residual"
+  ],
+  "幂等": [
+    "idempotent",
+    "idempotence"
+  ],
+  "差分": [
+    "differential",
+    "diff"
+  ],
+  "台账": [
+    "ledger"
+  ],
+  "变异": [
+    "mutation",
+    "mutator"
+  ],
+  "加噪": [
+    "noise",
+    "noising"
+  ],
+  "位置编码": [
+    "positional encoding",
+    "position encoding"
+  ],
+  "反例": [
+    "counterexample",
+    "counter-example"
+  ],
+  "语义": [
+    "semantics",
+    "semantic"
+  ],
+  "边界": [
+    "boundary",
+    "boundaries"
+  ],
+  "判别器": [
+    "detector",
+    "detectors"
+  ]
 }
 -->

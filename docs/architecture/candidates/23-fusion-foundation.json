@@ -1,0 +1,226 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "计算模型的地基：列主序在哪一行断掉，元数据挂在哪一层",
+    "output": "docs/architecture/html/23-fusion-foundation.html",
+    "quality_profile": "showcase",
+    "subtitle": "唯一换算点是风险集中处；三条判据全挂在那一点上"
+  },
+  "lanes": [
+    {
+      "id": "a",
+      "label": "计算模型"
+    },
+    {
+      "id": "b",
+      "label": "中间表示"
+    },
+    {
+      "id": "c",
+      "label": "换算与输出"
+    },
+    {
+      "id": "d",
+      "label": "判据"
+    }
+  ],
+  "mainPath": [
+    "m",
+    "dtype",
+    "hir",
+    "mir",
+    "cm",
+    "crt"
+  ],
+  "nodes": [
+    {
+      "id": "m",
+      "lane": "a",
+      "col": 0,
+      "type": "external",
+      "label": "MATLAB 计算模型",
+      "sublabel": "列主序 / NaN·Inf 一等公民",
+      "width": 160
+    },
+    {
+      "id": "dtype",
+      "lane": "a",
+      "col": 1,
+      "type": "backend",
+      "label": "动态类型 结构",
+      "sublabel": "double / char / cell / struct",
+      "width": 160
+    },
+    {
+      "id": "nan",
+      "lane": "a",
+      "col": 2,
+      "type": "backend",
+      "label": "NaN / Inf 语义",
+      "sublabel": "不报错、参与比较、不当 0",
+      "width": 160
+    },
+    {
+      "id": "hir",
+      "lane": "b",
+      "col": 2,
+      "type": "backend",
+      "label": "HIR 结构",
+      "sublabel": "嵌套深度在此已知",
+      "width": 150
+    },
+    {
+      "id": "mir",
+      "lane": "b",
+      "col": 3,
+      "type": "database",
+      "label": "MIR 图结构",
+      "sublabel": "行文本 + meta 行",
+      "width": 150
+    },
+    {
+      "id": "meta",
+      "lane": "b",
+      "col": 4,
+      "type": "database",
+      "label": "元数据 结构",
+      "sublabel": "depth / dist / slot（只读派生）",
+      "width": 160
+    },
+    {
+      "id": "cm",
+      "lane": "c",
+      "col": 4,
+      "type": "security",
+      "label": "列主序 ⇄ 行主序 边界",
+      "sublabel": "唯一换算点：索引重排",
+      "width": 170
+    },
+    {
+      "id": "crt",
+      "lane": "c",
+      "col": 5,
+      "type": "backend",
+      "label": "C 运行时 输出",
+      "sublabel": "strides[ndim-1] == 1",
+      "width": 160
+    },
+    {
+      "id": "a1",
+      "lane": "d",
+      "col": 2,
+      "type": "security",
+      "label": "判据 A1 非方阵",
+      "sublabel": "2×3 上取 A(2,1) 与 A(1,3)",
+      "width": 160
+    },
+    {
+      "id": "a2",
+      "lane": "d",
+      "col": 3,
+      "type": "security",
+      "label": "判据 A2 线性索引",
+      "sublabel": "A(:) 必须列优先",
+      "width": 160
+    },
+    {
+      "id": "a3",
+      "lane": "d",
+      "col": 4,
+      "type": "security",
+      "label": "判据 A3 转置幂等",
+      "sublabel": "A'' 必须回到原值",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "m",
+      "to": "dtype"
+    },
+    {
+      "id": "e2",
+      "from": "m",
+      "to": "nan"
+    },
+    {
+      "id": "e3",
+      "from": "dtype",
+      "to": "hir"
+    },
+    {
+      "id": "e4",
+      "from": "nan",
+      "to": "hir"
+    },
+    {
+      "id": "e5",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "e6",
+      "from": "mir",
+      "to": "meta"
+    },
+    {
+      "id": "e7",
+      "from": "mir",
+      "to": "cm"
+    },
+    {
+      "id": "e8",
+      "from": "cm",
+      "to": "crt"
+    },
+    {
+      "id": "e9",
+      "from": "cm",
+      "to": "a1",
+      "variant": "dashed"
+    },
+    {
+      "id": "e10",
+      "from": "cm",
+      "to": "a2",
+      "variant": "dashed"
+    },
+    {
+      "id": "e11",
+      "from": "cm",
+      "to": "a3",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "方阵夹具抓不住序写错",
+      "items": [
+        "2×2 的列主序与行主序长得一样",
+        "只有非方阵（2×3）才让两种序分叉",
+        "A1 是最便宜的一条判据"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "元数据三条红线",
+      "items": [
+        "只读派生：不得反向改变分析结论",
+        "不进产物：字段只进台账与诊断",
+        "旧读法不变：不带字段的 MIR 逐字节同旧"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "为什么不新开门",
+      "items": [
+        "黄金用例通道已在 移植 门里",
+        "新开门要再配一套自证",
+        "判据族扩半边，不涨门数下限"
+      ]
+    }
+  ]
+}

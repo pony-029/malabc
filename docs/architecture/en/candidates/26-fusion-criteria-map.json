@@ -1,0 +1,272 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Criteria map: who proves each mechanism, and how to build a counterexample",
+    "output": "26-fusion-criteria-map.en.html",
+    "quality_profile": "showcase",
+    "subtitle": "An empty counterexample column means the step should not exist"
+  },
+  "lanes": [
+    {
+      "id": "r1",
+      "label": "metadata structure"
+    },
+    {
+      "id": "r2",
+      "label": "fix loop"
+    },
+    {
+      "id": "r3",
+      "label": "noise verify"
+    },
+    {
+      "id": "r4",
+      "label": "residual structure"
+    }
+  ],
+  "mainPath": [
+    "m1",
+    "c1",
+    "g1",
+    "x1"
+  ],
+  "nodes": [
+    {
+      "id": "m1",
+      "lane": "r1",
+      "col": 0,
+      "type": "backend",
+      "label": "metadata",
+      "sublabel": "depth/dist/slot",
+      "width": 150
+    },
+    {
+      "id": "c1",
+      "lane": "r1",
+      "col": 1,
+      "type": "security",
+      "label": "criteria A1-A3",
+      "sublabel": "nonsquare/linear/transpose",
+      "width": 150
+    },
+    {
+      "id": "g1",
+      "lane": "r1",
+      "col": 2,
+      "type": "external",
+      "label": "port gate",
+      "sublabel": "golden channel",
+      "width": 150
+    },
+    {
+      "id": "x1",
+      "lane": "r1",
+      "col": 3,
+      "type": "cloud",
+      "label": "counterexample: order",
+      "sublabel": "readings swap",
+      "width": 150
+    },
+    {
+      "id": "m2",
+      "lane": "r2",
+      "col": 0,
+      "type": "backend",
+      "label": "fix loop",
+      "sublabel": "three gates + loss",
+      "width": 150
+    },
+    {
+      "id": "c2",
+      "lane": "r2",
+      "col": 1,
+      "type": "security",
+      "label": "criteria D-1-D-3",
+      "sublabel": "hinge/repeat/reorder",
+      "width": 150
+    },
+    {
+      "id": "g2",
+      "lane": "r2",
+      "col": 2,
+      "type": "external",
+      "label": "differential verify",
+      "sublabel": "first fork",
+      "width": 150
+    },
+    {
+      "id": "x2",
+      "lane": "r2",
+      "col": 3,
+      "type": "cloud",
+      "label": "counterexample: defect",
+      "sublabel": "strides 1 to 0",
+      "width": 150
+    },
+    {
+      "id": "m3",
+      "lane": "r3",
+      "col": 0,
+      "type": "backend",
+      "label": "noise verify",
+      "sublabel": "noise/denoise",
+      "width": 150
+    },
+    {
+      "id": "c3",
+      "lane": "r3",
+      "col": 1,
+      "type": "security",
+      "label": "criteria N-1 N-2",
+      "sublabel": "output/state",
+      "width": 150
+    },
+    {
+      "id": "g3",
+      "lane": "r3",
+      "col": 2,
+      "type": "external",
+      "label": "idempotent gate",
+      "sublabel": "reproducible",
+      "width": 150
+    },
+    {
+      "id": "x3",
+      "lane": "r3",
+      "col": 3,
+      "type": "cloud",
+      "label": "counterexample: inert",
+      "sublabel": "state unchanged",
+      "width": 150
+    },
+    {
+      "id": "m4",
+      "lane": "r4",
+      "col": 0,
+      "type": "backend",
+      "label": "residual structure",
+      "sublabel": "base + delta",
+      "width": 150
+    },
+    {
+      "id": "c4",
+      "lane": "r4",
+      "col": 1,
+      "type": "security",
+      "label": "criteria R-1 R-2",
+      "sublabel": "base/undo",
+      "width": 150
+    },
+    {
+      "id": "g4",
+      "lane": "r4",
+      "col": 2,
+      "type": "external",
+      "label": "patch tool",
+      "sublabel": "apply patch",
+      "width": 150
+    },
+    {
+      "id": "x4",
+      "lane": "r4",
+      "col": 3,
+      "type": "cloud",
+      "label": "counterexample: patch",
+      "sublabel": "base sha changes",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "m1",
+      "to": "c1"
+    },
+    {
+      "id": "f1",
+      "from": "c1",
+      "to": "g1"
+    },
+    {
+      "id": "h1",
+      "from": "g1",
+      "to": "x1"
+    },
+    {
+      "id": "e2",
+      "from": "m2",
+      "to": "c2"
+    },
+    {
+      "id": "f2",
+      "from": "c2",
+      "to": "g2"
+    },
+    {
+      "id": "h2",
+      "from": "g2",
+      "to": "x2"
+    },
+    {
+      "id": "e3",
+      "from": "m3",
+      "to": "c3"
+    },
+    {
+      "id": "f3",
+      "from": "c3",
+      "to": "g3"
+    },
+    {
+      "id": "h3",
+      "from": "g3",
+      "to": "x3"
+    },
+    {
+      "id": "e4",
+      "from": "m4",
+      "to": "c4"
+    },
+    {
+      "id": "f4",
+      "from": "c4",
+      "to": "g4"
+    },
+    {
+      "id": "h4",
+      "from": "g4",
+      "to": "x4"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How to read the four columns",
+      "items": [
+        "mechanism",
+        "criteria ids",
+        "existing gate",
+        "how to build the counterexample"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No new gate",
+      "items": [
+        "a new gate costs a new selftest",
+        "the gate floor is a ratchet",
+        "all four extend an existing criteria family"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Self-binding rule",
+      "items": [
+        "empty column means the step should not exist",
+        "a counterexample must take under a minute",
+        "red in the wrong criterion counts as failure"
+      ]
+    }
+  ]
+}

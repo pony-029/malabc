@@ -1,0 +1,204 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Where the four mechanisms plug in: metadata, adversarial loop, noise, residual",
+    "output": "20-fusion-overview.en.html",
+    "quality_profile": "showcase",
+    "subtitle": "Each mechanism attaches to an existing station and is proven by an existing criteria family"
+  },
+  "lanes": [
+    {
+      "id": "f",
+      "label": "frontend and structure"
+    },
+    {
+      "id": "m",
+      "label": "IR and output"
+    },
+    {
+      "id": "j",
+      "label": "detection (three tiers)"
+    },
+    {
+      "id": "l",
+      "label": "feedback and ledger"
+    }
+  ],
+  "mainPath": [
+    "src",
+    "hir",
+    "mir",
+    "gen",
+    "c",
+    "judge",
+    "loss",
+    "ledger"
+  ],
+  "nodes": [
+    {
+      "id": "src",
+      "lane": "f",
+      "col": 0,
+      "type": "external",
+      "label": "MATLAB frontend",
+      "sublabel": "source to functions",
+      "width": 150
+    },
+    {
+      "id": "hir",
+      "lane": "f",
+      "col": 1,
+      "type": "backend",
+      "label": "HIR structure",
+      "sublabel": "nesting depth known here",
+      "width": 150
+    },
+    {
+      "id": "mir",
+      "lane": "m",
+      "col": 2,
+      "type": "database",
+      "label": "MIR graph structure",
+      "sublabel": "row text + depth/dist/slot",
+      "width": 170
+    },
+    {
+      "id": "noise",
+      "lane": "m",
+      "col": 1,
+      "type": "backend",
+      "label": "mutation tool",
+      "sublabel": "redundant / dead / reorder",
+      "width": 170
+    },
+    {
+      "id": "gen",
+      "lane": "m",
+      "col": 3,
+      "type": "backend",
+      "label": "output codegen (generator)",
+      "sublabel": "MIR to C; one rule per op",
+      "width": 180
+    },
+    {
+      "id": "c",
+      "lane": "m",
+      "col": 4,
+      "type": "database",
+      "label": "C source + runtime output",
+      "sublabel": "mlc_ops.c / mlc_runtime.c",
+      "width": 170
+    },
+    {
+      "id": "judge",
+      "lane": "j",
+      "col": 4,
+      "type": "security",
+      "label": "three-tier detectors",
+      "sublabel": "compile / verify / audit",
+      "width": 170
+    },
+    {
+      "id": "loss",
+      "lane": "l",
+      "col": 4,
+      "type": "database",
+      "label": "loss structure",
+      "sublabel": "hinge / expect / actual",
+      "width": 160
+    },
+    {
+      "id": "ledger",
+      "lane": "l",
+      "col": 5,
+      "type": "database",
+      "label": "ledger and turns",
+      "sublabel": "failures.json + round records",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "a1",
+      "from": "src",
+      "to": "hir"
+    },
+    {
+      "id": "a2",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "a3",
+      "from": "mir",
+      "to": "gen"
+    },
+    {
+      "id": "a4",
+      "from": "gen",
+      "to": "c"
+    },
+    {
+      "id": "a5",
+      "from": "c",
+      "to": "judge"
+    },
+    {
+      "id": "a6",
+      "from": "judge",
+      "to": "loss"
+    },
+    {
+      "id": "a7",
+      "from": "loss",
+      "to": "ledger"
+    },
+    {
+      "id": "a10",
+      "from": "noise",
+      "to": "mir",
+      "variant": "dashed"
+    },
+    {
+      "id": "a8",
+      "from": "loss",
+      "to": "ledger"
+    },
+    {
+      "id": "a9",
+      "from": "ledger",
+      "to": "mir",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Mechanism one: metadata",
+      "items": [
+        "depth: loop/condition nesting",
+        "dist: ops between def and use",
+        "slot: statement index in C"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Mechanism two: loss needs a hinge",
+      "items": [
+        "a whole diff cannot feed back",
+        "only the first fork pins one rule",
+        "same defect twice, same hinge"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Mechanism three: two-way noise",
+      "items": [
+        "N-1: noise keeps output byte-equal",
+        "N-2: intermediate state must change",
+        "without N-2, N-1 is vacuous"
+      ]
+    }
+  ]
+}

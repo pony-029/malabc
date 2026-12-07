@@ -1,0 +1,226 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Foundation: where column-major breaks, and where metadata hangs",
+    "output": "23-fusion-foundation.en.html",
+    "quality_profile": "showcase",
+    "subtitle": "One conversion point carries all the risk; three criteria point at it"
+  },
+  "lanes": [
+    {
+      "id": "a",
+      "label": "compute model"
+    },
+    {
+      "id": "b",
+      "label": "IR"
+    },
+    {
+      "id": "c",
+      "label": "conversion and output"
+    },
+    {
+      "id": "d",
+      "label": "criteria"
+    }
+  ],
+  "mainPath": [
+    "m",
+    "dtype",
+    "hir",
+    "mir",
+    "cm",
+    "crt"
+  ],
+  "nodes": [
+    {
+      "id": "m",
+      "lane": "a",
+      "col": 0,
+      "type": "external",
+      "label": "MATLAB compute model",
+      "sublabel": "column-major",
+      "width": 160
+    },
+    {
+      "id": "dtype",
+      "lane": "a",
+      "col": 1,
+      "type": "backend",
+      "label": "dynamic type structure",
+      "sublabel": "double/char/cell",
+      "width": 160
+    },
+    {
+      "id": "nan",
+      "lane": "a",
+      "col": 2,
+      "type": "backend",
+      "label": "NaN and Inf semantics",
+      "sublabel": "no error, compare, never zero",
+      "width": 160
+    },
+    {
+      "id": "hir",
+      "lane": "b",
+      "col": 2,
+      "type": "backend",
+      "label": "HIR structure",
+      "sublabel": "nesting depth known here",
+      "width": 150
+    },
+    {
+      "id": "mir",
+      "lane": "b",
+      "col": 3,
+      "type": "database",
+      "label": "MIR graph structure",
+      "sublabel": "row text + meta lines",
+      "width": 150
+    },
+    {
+      "id": "meta",
+      "lane": "b",
+      "col": 4,
+      "type": "database",
+      "label": "metadata structure",
+      "sublabel": "depth/dist/slot",
+      "width": 160
+    },
+    {
+      "id": "cm",
+      "lane": "c",
+      "col": 4,
+      "type": "security",
+      "label": "column-major boundary",
+      "sublabel": "the only conversion point",
+      "width": 190
+    },
+    {
+      "id": "crt",
+      "lane": "c",
+      "col": 5,
+      "type": "backend",
+      "label": "C runtime output",
+      "sublabel": "strides[ndim-1] == 1",
+      "width": 160
+    },
+    {
+      "id": "a1",
+      "lane": "d",
+      "col": 2,
+      "type": "security",
+      "label": "criterion A1 nonsquare",
+      "sublabel": "A(2,1) vs A(1,3) on 2x3",
+      "width": 160
+    },
+    {
+      "id": "a2",
+      "lane": "d",
+      "col": 3,
+      "type": "security",
+      "label": "criterion A2 linear",
+      "sublabel": "A(:) must be column first",
+      "width": 160
+    },
+    {
+      "id": "a3",
+      "lane": "d",
+      "col": 4,
+      "type": "security",
+      "label": "criterion A3 idempotent",
+      "sublabel": "A double prime returns A",
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "m",
+      "to": "dtype"
+    },
+    {
+      "id": "e2",
+      "from": "m",
+      "to": "nan"
+    },
+    {
+      "id": "e3",
+      "from": "dtype",
+      "to": "hir"
+    },
+    {
+      "id": "e4",
+      "from": "nan",
+      "to": "hir"
+    },
+    {
+      "id": "e5",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "e6",
+      "from": "mir",
+      "to": "meta"
+    },
+    {
+      "id": "e7",
+      "from": "mir",
+      "to": "cm"
+    },
+    {
+      "id": "e8",
+      "from": "cm",
+      "to": "crt"
+    },
+    {
+      "id": "e9",
+      "from": "cm",
+      "to": "a1",
+      "variant": "dashed"
+    },
+    {
+      "id": "e10",
+      "from": "cm",
+      "to": "a2",
+      "variant": "dashed"
+    },
+    {
+      "id": "e11",
+      "from": "cm",
+      "to": "a3",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "A square fixture cannot catch a wrong order",
+      "items": [
+        "2x2 looks identical in both orders",
+        "only 2x3 separates them",
+        "A1 is the cheapest criterion"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Three red lines for metadata",
+      "items": [
+        "derived only, never changes a conclusion",
+        "never enters the artifact",
+        "old MIR reading stays byte-identical"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Why no new gate",
+      "items": [
+        "the golden-case channel already exists",
+        "a new gate costs a new selftest",
+        "extend a criteria family instead"
+      ]
+    }
+  ]
+}

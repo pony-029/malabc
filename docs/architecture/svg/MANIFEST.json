@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T14:54:54Z",
+  "generated": "2026-12-07T15:02:50Z",
   "items": {
     "00-overall": {
       "candidate_sha256": "8b0c142d8623500cbd7b25fe768c5788380940487a534531f10c58daf611c4df",
@@ -85,6 +85,12 @@
       "svg_bytes": 29257,
       "svg_sha256": "2048f4cff4c651de331896ecf8f10e535840191bcd56b2a3e0ee005d7aed1a98"
     },
+    "20-fusion-overview": {
+      "candidate_sha256": "7ecd97eef9f79a50c8bb85f3fc41162a66522aac47e159e71978b849bc03e68b",
+      "html_sha256": "f5e9c4db1322ce536bfa34e141c2754f95d5f9f13a7657dcc5dc60332513f926",
+      "svg_bytes": 31789,
+      "svg_sha256": "dcbbf6995fe9b245dca43224701377b34bf52d56592187de9196d5444c0a0ad8"
+    },
     "21-fusion-adversarial": {
       "candidate_sha256": "e50b34721e2e9b01edcc9187884fd18bf75e02a9528cb3cddf465baab726b5ec",
       "html_sha256": "35348f262237ab1bb06d740bbec5428de8f63811e5cfe5a6590d8e6838c863f6",
@@ -97,6 +103,12 @@
       "svg_bytes": 32271,
       "svg_sha256": "1327e2a7b72f248839ee3e029450b2cb3d11500c1f82d1a91c47af35ea2bb8da"
     },
+    "23-fusion-foundation": {
+      "candidate_sha256": "6c6334624745ca4e492497ba6d70895858204ae7b65c80fff16cff7e094ce140",
+      "html_sha256": "adb552a4cce45d5a361cb0f6b1ddefbebb66a079530a95baa261e3801cb55f76",
+      "svg_bytes": 33953,
+      "svg_sha256": "5901308910c9fd3f8e3802127cf7709a7d7179613b4cd1dad0dd14b1f0cce5f3"
+    },
     "24-fusion-residual-position": {
       "candidate_sha256": "141b3524438fb6dddad5cf9f532a1b441b34839adbca7a7c43ba17f2821a9fb6",
       "html_sha256": "00fb3afe1537c270e81056086cc39d677fe5957c22f20e80c8dc92913178ad2d",
@@ -108,6 +120,12 @@
       "html_sha256": "49f2b1f3c3e69621db42ab2ea6b23e16f9718d5d076055ded72fb2eda7f0aac1",
       "svg_bytes": 24065,
       "svg_sha256": "096a405576528d072b080bca16206e0a32ac4bf52f3f3baed9604eebc00e2059"
+    },
+    "26-fusion-criteria-map": {
+      "candidate_sha256": "654fbec807c22fe0169bc50809f58f9298a8b7f5db496d40056c4aaa801c8da8",
+      "html_sha256": "f07be94e232959a7130c6a0652deeb2198340f9720e7c78f69e0bbd13401eb9d",
+      "svg_bytes": 39379,
+      "svg_sha256": "ebaea5fa94393cf622153b46999659555a98005a77e58a954c943782a27d36e9"
     }
   },
   "tool": "tools/export_arch_svg.py",

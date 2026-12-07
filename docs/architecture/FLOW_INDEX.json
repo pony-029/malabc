@@ -247,6 +247,51 @@
         "decisions/ADR-006-gates-as-registry.md"
       ],
       "design": "Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生"
+    },
+    {
+      "id": "26-fusion-criteria-map",
+      "type": "workflow",
+      "candidate": "candidates/26-fusion-criteria-map.json",
+      "html": "html/26-fusion-criteria-map.html",
+      "svg": "svg/26-fusion-criteria-map.svg",
+      "title": "判据地图",
+      "since": "R1377 2026-12-07",
+      "changed_in": "R1377 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-006-gates-as-registry.md"
+      ],
+      "design": "四条机制各由哪条判据证明、挂哪道门、反例怎么造"
+    },
+    {
+      "id": "20-fusion-overview",
+      "type": "workflow",
+      "candidate": "candidates/20-fusion-overview.json",
+      "html": "html/20-fusion-overview.html",
+      "svg": "svg/20-fusion-overview.svg",
+      "title": "四条机制接入点",
+      "since": "R1377 2026-12-07",
+      "changed_in": "R1377 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-005-deterministic-porting.md"
+      ],
+      "design": "四条机制各插在哪一站；三档判别器如何汇进同一个 Loss"
+    },
+    {
+      "id": "23-fusion-foundation",
+      "type": "workflow",
+      "candidate": "candidates/23-fusion-foundation.json",
+      "html": "html/23-fusion-foundation.html",
+      "svg": "svg/23-fusion-foundation.svg",
+      "title": "计算模型地基",
+      "since": "R1377 2026-12-07",
+      "changed_in": "R1377 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-005-deterministic-porting.md"
+      ],
+      "design": "列主序在哪一行断掉；元数据挂在哪一层"
     }
   ]
 }

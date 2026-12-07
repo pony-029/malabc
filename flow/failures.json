@@ -1605,6 +1605,17 @@
       "status": "fixed",
       "commit": "0b5a6f61",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F147",
+      "title": "'architecture 画不了'其实是'落点不能任意'：改成泳道网格就能登记",
+      "symptom": "20/23/26 三张是 architecture 类型（components + 任意 pos），新渲染器不接受 v2 写法，一直卡在登记面外",
+      "root_cause": "不是类型不支持，而是这七张图的内容本来就是'分区/矩阵'，能无损表达成 lane+col 网格",
+      "rule": "登记面只认一种结构时，先问'内容能不能无损映射到那种结构'，而不是'要不要放弃登记'",
+      "witness": "docs/architecture/FLOW_INDEX.json",
+      "status": "fixed",
+      "commit": "4db3a1d4",
+      "since": "2026-12-07"
     }
   ]
 }

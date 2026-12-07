@@ -1,0 +1,272 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "判据地图：四条机制各由谁证明，反例怎么造",
+    "output": "docs/architecture/html/26-fusion-criteria-map.html",
+    "quality_profile": "showcase",
+    "subtitle": "第 4 列空着 = 这一轮不该做；造不出反例的判据 = 恒真判据"
+  },
+  "lanes": [
+    {
+      "id": "r1",
+      "label": "元数据 结构"
+    },
+    {
+      "id": "r2",
+      "label": "对抗闭环"
+    },
+    {
+      "id": "r3",
+      "label": "加噪 验证"
+    },
+    {
+      "id": "r4",
+      "label": "残差 结构"
+    }
+  ],
+  "mainPath": [
+    "m1",
+    "c1",
+    "g1",
+    "x1"
+  ],
+  "nodes": [
+    {
+      "id": "m1",
+      "lane": "r1",
+      "col": 0,
+      "type": "backend",
+      "label": "机制一 元数据",
+      "sublabel": "depth / dist / slot",
+      "width": 150
+    },
+    {
+      "id": "c1",
+      "lane": "r1",
+      "col": 1,
+      "type": "security",
+      "label": "判据 A1·A2·A3",
+      "sublabel": "非方阵 / 线性 / 转置",
+      "width": 150
+    },
+    {
+      "id": "g1",
+      "lane": "r1",
+      "col": 2,
+      "type": "external",
+      "label": "挂 移植 门",
+      "sublabel": "黄金用例通道",
+      "width": 150
+    },
+    {
+      "id": "x1",
+      "lane": "r1",
+      "col": 3,
+      "type": "cloud",
+      "label": "反例：序写错",
+      "sublabel": "2×3 上两读数互换",
+      "width": 150
+    },
+    {
+      "id": "m2",
+      "lane": "r2",
+      "col": 0,
+      "type": "backend",
+      "label": "机制二 对抗闭环",
+      "sublabel": "三档判别 + Loss",
+      "width": 150
+    },
+    {
+      "id": "c2",
+      "lane": "r2",
+      "col": 1,
+      "type": "security",
+      "label": "判据 D-1·D-2·D-3",
+      "sublabel": "hinge / 重复 / 换序",
+      "width": 150
+    },
+    {
+      "id": "g2",
+      "lane": "r2",
+      "col": 2,
+      "type": "external",
+      "label": "挂 差分 验证",
+      "sublabel": "已有第一个分叉",
+      "width": 150
+    },
+    {
+      "id": "x2",
+      "lane": "r2",
+      "col": 3,
+      "type": "cloud",
+      "label": "反例：注入缺陷",
+      "sublabel": "strides 1 → 0",
+      "width": 150
+    },
+    {
+      "id": "m3",
+      "lane": "r3",
+      "col": 0,
+      "type": "backend",
+      "label": "机制三 加噪 验证",
+      "sublabel": "噪声 / 去噪",
+      "width": 150
+    },
+    {
+      "id": "c3",
+      "lane": "r3",
+      "col": 1,
+      "type": "security",
+      "label": "判据 N-1·N-2",
+      "sublabel": "产物不变 / 中间态变",
+      "width": 150
+    },
+    {
+      "id": "g3",
+      "lane": "r3",
+      "col": 2,
+      "type": "external",
+      "label": "挂 幂等 门",
+      "sublabel": "reproducible / r95",
+      "width": 150
+    },
+    {
+      "id": "x3",
+      "lane": "r3",
+      "col": 3,
+      "type": "cloud",
+      "label": "反例：噪声没生效",
+      "sublabel": "中间态未变 ⇒ 红",
+      "width": 150
+    },
+    {
+      "id": "m4",
+      "lane": "r4",
+      "col": 0,
+      "type": "backend",
+      "label": "机制四 残差 结构",
+      "sublabel": "Base + Delta",
+      "width": 150
+    },
+    {
+      "id": "c4",
+      "lane": "r4",
+      "col": 1,
+      "type": "security",
+      "label": "判据 R-1·R-2",
+      "sublabel": "Base 不变 / undo 还原",
+      "width": 150
+    },
+    {
+      "id": "g4",
+      "lane": "r4",
+      "col": 2,
+      "type": "external",
+      "label": "挂 补丁 工具",
+      "sublabel": "gen-apply-patch",
+      "width": 150
+    },
+    {
+      "id": "x4",
+      "lane": "r4",
+      "col": 3,
+      "type": "cloud",
+      "label": "反例：补丁覆盖",
+      "sublabel": "Base sha 变 ⇒ 红",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "m1",
+      "to": "c1"
+    },
+    {
+      "id": "f1",
+      "from": "c1",
+      "to": "g1"
+    },
+    {
+      "id": "h1",
+      "from": "g1",
+      "to": "x1"
+    },
+    {
+      "id": "e2",
+      "from": "m2",
+      "to": "c2"
+    },
+    {
+      "id": "f2",
+      "from": "c2",
+      "to": "g2"
+    },
+    {
+      "id": "h2",
+      "from": "g2",
+      "to": "x2"
+    },
+    {
+      "id": "e3",
+      "from": "m3",
+      "to": "c3"
+    },
+    {
+      "id": "f3",
+      "from": "c3",
+      "to": "g3"
+    },
+    {
+      "id": "h3",
+      "from": "g3",
+      "to": "x3"
+    },
+    {
+      "id": "e4",
+      "from": "m4",
+      "to": "c4"
+    },
+    {
+      "id": "f4",
+      "from": "c4",
+      "to": "g4"
+    },
+    {
+      "id": "h4",
+      "from": "g4",
+      "to": "x4"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "四列怎么读",
+      "items": [
+        "第 1 列：机制",
+        "第 2 列：判据编号",
+        "第 3 列：挂已有门（不新开）",
+        "第 4 列：反例怎么造"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "为什么一律不新开门",
+      "items": [
+        "新开门的成本是再配一套自证",
+        "门数下限是棘轮",
+        "四条机制都在既有判据族上扩半边"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "本图的自我约束",
+      "items": [
+        "第 4 列空着 = 这一轮不该做",
+        "反例必须一分钟内造出来",
+        "反例造错（红了别的判据）也算失败"
+      ]
+    }
+  ]
+}

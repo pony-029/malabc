@@ -4,7 +4,12 @@
 > 现有实现看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图；两者的分工与不可混用，
 > 见 `docs/DESIGN_AI_ARCH_FUSION.md` §6。
 >
-> **现在的状态（2026-12-07）**：21 / 22 / 24 / 25 四张**已经迁进主登记表**
+> **现在的状态（2026-12-07，全部完成）**：20 / 21 / 22 / 23 / 24 / 25 / 26 **七张全部迁进主登记表**
+> （`FLOW_INDEX.json` 21 条 = 原 14 条 + 这七条），中文 SVG、英文 SVG、`MANIFEST` 哈希、ADR 挂接齐备，
+> AD1–AD11 全绿。**本目录只保留"设计过程"证据**（旧 schema 的 `specs/` 与四道闸回执），
+> 登记面以 `docs/architecture/candidates|html|svg` 为准。
+>
+> 以下为迁移过程中的历史记录：21 / 22 / 24 / 25 四张**已经迁进主登记表**
 > （`FLOW_INDEX.json` 对应条目，含中文 SVG、英文 SVG、`MANIFEST` 哈希、ADR 挂接），
 > 两份 README 里各有一行入口，AD1–AD11 全绿。
 >

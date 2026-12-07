@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-07 22:57:49",
- "total_s": 77.8,
+ "ts": "2026-12-07 23:05:23",
+ "total_s": 78.0,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 17.1,
+   "s": 17.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,7 +25,7 @@
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 8.1,
+   "s": 8.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,7 +39,7 @@
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.9,
+   "s": 3.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -60,7 +60,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.5,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -81,21 +81,21 @@
   },
   {
    "gate": "check_figure_glyphs.py",
-   "s": 1.4,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_cerebellum.py",
-   "s": 1.2,
+   "s": 1.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py_js_frontend_shapes.py",
-   "s": 0.9,
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -129,14 +129,14 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -178,13 +178,6 @@
    "why": ""
   },
   {
-   "gate": "check_failures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
@@ -214,6 +207,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -297,13 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -318,14 +311,21 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_failures.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_tour.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
