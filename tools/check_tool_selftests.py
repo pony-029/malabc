@@ -85,7 +85,20 @@ def check(names=None):
         except OSError as exc:
             return u"TS1 %s 跑不起来：%s" % (n, exc)
         if p.returncode != 0:
-            tail = p.stdout.decode("utf-8", "replace").strip().splitlines()[-3:]
+            out = p.stdout.decode("utf-8", "replace")
+            tail = out.strip().splitlines()[-3:]
+            # **落盘现场**（R1389）：这道门有过一次"单跑绿、进 runner 红"的偶发，
+            # 当时只有最后三行，归因不了。失败时把整段输出写进 flow/。
+            try:
+                _p = os.path.join(os.path.dirname(os.path.dirname(
+                    os.path.abspath(__file__))), "flow",
+                    "selftest-failures.txt")
+                with io.open(_p, "a", encoding="utf-8", newline="\n") as fh:
+                    fh.write(u"=== %s  rc=%d  %s\n%s\n"
+                             % (n, p.returncode, time.strftime("%Y-%m-%d %H:%M:%S"),
+                                out[-4000:]))
+            except OSError as exc:
+                print(u"  [TS1] 现场没落盘（%s）" % type(exc).__name__)
             return u"TS1 %s --selftest rc=%d：%s" % (n, p.returncode,
                                                      u" / ".join(tail))
         return None

@@ -1221,6 +1221,37 @@ def _git_available(env=None, exe="git"):
         return False
 
 
+
+def case_criteria_visible_in_product():
+    """R1389：A/D/N/R 四族的判据必须**在产物里能看到**，不是只在散文里。
+
+    做法：真跑 `fix_roundtrip --json`，断言 payload 里每条判据都有
+    `id / ok / detail`，且 A（C50）、D（C52/C55）、N（C53）、R（C54）四族各有条目。
+    没有这一条，`DESIGN §8ter` 的"产物里能看到吗"那一列随时会烂成愿望。
+    """
+    import json as _json
+    import os
+    import subprocess
+    import sys as _sys
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tool = os.path.join(root, "tools", "fix_roundtrip.py")
+    r = subprocess.run([_sys.executable, tool, "--json", "--smoke"],
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL, timeout=300)
+    payload = _json.loads(r.stdout.decode("utf-8", "replace"))
+    rows = payload.get("cases") or []
+    assert rows, "fix_roundtrip --json 没有 cases"
+    for row in rows:
+        assert set(("id", "ok", "detail")) <= set(row), \
+            "每条判据的产物都必须有 id/ok/detail：%r" % (row,)
+    ids = set(x["id"] for x in rows)
+    for fam, cid in (("A 列主序", "C50"), ("D Loss", "C52"), ("D 产物", "C55"),
+                     ("N 加噪", "C53"), ("R 补丁", "C54")):
+        assert cid in ids, "%s 的判据 %s 不在产物里" % (fam, cid)
+
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -1278,6 +1309,7 @@ CASES = (
     ("C54", "R1383 残差补丁 R-1/R-2：只增不改、undo 逐字节回原值", case_patch_roundtrip),
     ("C55", "R1384 dual_track 的 loss 字段可用（criterion + 1 基 hinge）", case_dual_track_loss_fields),
     ("C56", "R1386 Phase F 三模块的 --selftest 自己也要绿", case_phase_f_modules_selftest),
+    ("C57", "R1389 A/D/N/R 四族判据在 --json 产物里可见", case_criteria_visible_in_product),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1337,6 +1369,7 @@ BEFORE = {
     "C54": "补丁会改动原有行（不是纯增量），或 undo 之后 sha256 回不到原值",
     "C55": "dual_track 的 loss 字段没人读 —— 它退化成 None 也全绿",
     "C56": "三模块的 --selftest 坏了没人知道（外部用例只看输出）",
+    "C57": "§8ter 的'产物里能看到吗'只是散文，没人核 —— 某条判据掉了也全绿",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
@@ -1401,6 +1434,8 @@ def main(argv=None):
     ap.add_argument("--draft", default="", metavar="ID",
                     help="打印一条复现案例的骨架（不写盘）")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--json", action="store_true",
+                    help="把逐条结果打成 JSON（判据的'产物可见'靠它）")
     ns = ap.parse_args(argv)
     FAST_ONLY[0] = bool(getattr(ns, "fast", False))
     # `--record` 必须是**全量**：记账时不许漏掉第三档。
@@ -1423,6 +1458,14 @@ def main(argv=None):
         print("并把当初红的报错写进 BEFORE['C%d']。" % (len(CASES) + 1))
         return 0
     rows = run_cases()
+    if ns.json:
+        # **产物形状**（R1389）：每条判据都在这里有一条 id/ok/detail，
+        # 于是 A/D/N/R 四族的"产物里能看到吗"不再靠散文。
+        print(json.dumps({"cases": rows,
+                          "failed": [r["id"] for r in rows if not r["ok"]],
+                          "skipped": [r["id"] for r in rows if r.get("skipped")]},
+                         ensure_ascii=False, indent=1))
+        return 0 if all(r["ok"] for r in rows) else 1
     bad = [r for r in rows if not r["ok"]]
     for r in rows:
         print("  %-3s %-40s %s%s"

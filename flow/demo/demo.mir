@@ -1,21 +1,44 @@
 version 3
-# source_sha256:5a8865a7229581bae7aab9dfe029320d97680448c9be4ce01a097dae5476b100
-func:relu
+# source_sha256:06bd03ff56fef8ae48bffdba9f2495f16ead3fb1bf83f1f9c716c9dbc8f75f3a
+func:moving_avg
 arg:x:f64:6
+arg:w:i64
 ret:y:f64:6
-# src:6
-# @m2c hotspot: true, heat_score: 20, kind: for, hot_threshold: 30
-set:y:x
 # src:7
-for:i:1:6
+# @m2c hotspot: true, heat_score: 39, kind: while_nest, hot_threshold: 30
+op:OP-LENGTH:n:x
 # src:8
-op:OP-INDEX:__t1:x:i
-if:__t1:lt:0
+set:y:x
 # src:9
-const:m2c_k2:0
-op:OP-SETIDX:y:m2c_k2:i
+for:i:1:n
 # src:10
-end
+op:OP-SUB:lo:i:w
 # src:11
+if:lo:lt:1
+# src:12
+mov:lo:1
+# src:13
+end
+# src:14
+mov:s:0
+# src:15
+set:k:lo
+# src:16
+while:k:le:i
+# src:17
+op:OP-INDEX:__t1:x:k
+# src:17
+op:OP-ADD:s:s:__t1
+# src:18
+setb:k:add:k:1
+# src:19
+end
+# src:20
+op:OP-SUB:__e4:i:lo
+const:m2c_k5:1
+op:OP-ADD:__e3:__e4:m2c_k5
+op:OP-DIV:__v2:s:__e3
+op:OP-SETIDX:y:__v2:i
+# src:21
 end
 end

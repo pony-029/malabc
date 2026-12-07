@@ -44,8 +44,10 @@
 
 ## 目录约定
 
-- `specs/<id>.json` —— **只读存档**：第一批七张图用旧 schema 写在这里，登记面已迁到
-  `docs/architecture/candidates/`。改图**只改 candidates 那份**，改这里不会生效（白改一轮）。
+- `specs/<id>.json` —— **只读存档**：设计阶段用旧 schema 写在这里，登记面已迁到
+  `docs/architecture/candidates/`。现在这里留 **7 张**（20–26），
+  而 `08-fix-loop` 本来就在登记面、没有设计版。改图**只改 candidates 那份**，
+  改这里不会生效（白改一轮）。
 - `<id>.html` —— 自足可交互产物（带 Live/Still）
 - `<id>.finalize.json` / `.finalize-summary.json` / `.browser-check.json` / `.delivery.json`
   —— 四道闸的回执（validate / deliver / check / browser-check）

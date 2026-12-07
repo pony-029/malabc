@@ -17,7 +17,8 @@
 | **N-1–N-2**（噪声不改产物、中间态确实变了） | `--reproducible` / `test_r95_audit_idempotence` | `C53` | MIR 文本逐字节 |
 | **R-1–R-2**（补丁只增不改、undo 逐字节回原值） | `--gen-apply-patch` 的补丁链路 | `C54` | 文件 sha256 |
 
-配套：`C56` 让 `translate/*.py` 里凡带 `--selftest` 的模块逐个自证；
+配套：`C57` 让四族判据在 `fix_roundtrip --json` 的产物里逐条可见；
+`C56` 让 `translate/*.py` 里凡带 `--selftest` 的模块逐个自证；
 `test_r1386` 保证登记图的候选形状本机渲得动（例外表 cap=1）。
 
 ## 七处

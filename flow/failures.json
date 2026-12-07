@@ -1759,6 +1759,28 @@
       "status": "fixed",
       "commit": "6b80c47e",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F161",
+      "title": "判据的'产物可见'必须由判据自己核对，否则那一列是散文",
+      "symptom": "DESIGN §8ter 有一列'产物里能看到吗'，但没有任何东西读它；某条判据从 --json 掉了也全绿",
+      "root_cause": "表格是手写的，产物是工具打的，两者之间没有对手方",
+      "rule": "让产物可机读（fix_roundtrip --json），再用一条用例断言'四族都在 + 每行有 id/ok/detail'",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "d4ed09af",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F162",
+      "title": "反复写 CRLF 会叠成 CRCRLF，锚点全失效",
+      "symptom": "对同一份 .md 连续几次'读→替换→写 CRLF'之后，文件里出现 \\r\\r\\n，之后所有精确替换都 AssertionError",
+      "root_cause": "replace('\\n','\\r\\n') 对已是 CRLF 的内容再加一次 \\r",
+      "rule": "写 CRLF 前先 normalize 到 LF；批量改文档后扫一次 \\r\\r\\n（本轮实测命中 2 份）",
+      "witness": "docs/DESIGN_AI_ARCH_FUSION.md",
+      "status": "fixed",
+      "commit": "d4ed09af",
+      "since": "2026-12-08"
     }
   ]
 }
