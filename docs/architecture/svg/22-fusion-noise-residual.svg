@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1223 528" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui=""><style type="text/css"><![CDATA[
+:root,
+    [data-theme="dark"]{
+      --bg: #020617;
+      --grid: #1e293b;
+      --canvas-dot: rgba(148, 163, 184, 0.16);
+      --text: #ffffff;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+      
+      --text-faint: #7d8da1;
+
+      --panel: rgba(15, 23, 42, 0.5);
+      --panel-border: #1e293b;
+      --lane-fill: rgba(15, 23, 42, 0.22);
+      --lane-stroke: #334155;
+
+      --arrow: #94a3b8;
+      --arrow-emphasis: #34d399;
+
+      
+      --mask: #0f172a;
+
+      --frontend-fill:    rgba(8, 51, 68, 0.4);
+      --frontend-stroke:  #22d3ee;
+      --backend-fill:     rgba(6, 78, 59, 0.4);
+      --backend-stroke:   #34d399;
+      --database-fill:    rgba(76, 29, 149, 0.4);
+      --database-stroke:  #a78bfa;
+      --cloud-fill:       rgba(120, 53, 15, 0.3);
+      --cloud-stroke:     #fbbf24;
+      --security-fill:    rgba(136, 19, 55, 0.4);
+      --security-stroke:  #fb7185;
+      --messagebus-fill:  rgba(251, 146, 60, 0.3);
+      --messagebus-stroke:#fb923c;
+      --external-fill:    rgba(30, 41, 59, 0.5);
+      --external-stroke:  #94a3b8;
+
+      --toolbar-bg:       rgba(15, 23, 42, 0.8);
+      --toolbar-border:   #334155;
+      --toolbar-text:     #e2e8f0;
+      --toolbar-hover:    rgba(15, 23, 42, 0.95);
+      --toolbar-menu-bg:  #0f172a;
+    }
+body{
+      --archify-page-top: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: var(--bg);
+      min-height: 100vh;
+      padding: var(--archify-page-top) 2rem 2rem;
+      color: var(--text);
+      
+    }
+svg{
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace;
+      width: 100%;
+      min-width: min(900px, 100%);
+      display: block;
+      transform-origin: 0 0;
+      transition: transform 0.18s ease;
+    }
+.c-grid{ stroke: var(--grid); fill: none; }
+.c-mask{ fill: var(--mask); stroke: none; }
+.c-lane-rule{ stroke: var(--lane-stroke); fill: none; opacity: 0.7; }
+.c-lane-wash{ fill: var(--lane-fill); stroke: none; }
+.c-backend{ fill: var(--backend-fill);    stroke: var(--backend-stroke); }
+.c-database{ fill: var(--database-fill);   stroke: var(--database-stroke); }
+.c-external{ fill: var(--external-fill);   stroke: var(--external-stroke); }
+.t-primary{ fill: var(--text); }
+.t-muted{ fill: var(--text-muted); }
+.t-edge-dashed{ fill: var(--database-stroke); }
+html[data-preset="classic"] .diagram-container > svg .c-grid{ stroke: transparent; }
+html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
+      --ambient-node-base-filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      filter: var(--ambient-node-base-filter);
+    }
+html[data-preset="classic"][data-theme="dark"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
+      --ambient-node-base-filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      filter: var(--ambient-node-base-filter);
+    }
+html[data-preset="classic"] .diagram-container > svg .c-lane-wash{ fill: color-mix(in srgb, var(--text) 2.6%, transparent); }
+html[data-preset="classic"] .diagram-container > svg .c-lane-rule{ stroke: var(--panel-border); opacity: 1; }
+html[data-preset="classic"][data-theme="dark"] .diagram-container > svg .c-lane-rule{ stroke: rgba(148, 163, 184, 0.16); }
+svg .semantic-sigil{
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.76;
+      pointer-events: none;
+    }
+svg .semantic-sigil > *{ vector-effect: non-scaling-stroke; }
+svg .semantic-sigil .sigil-fill{ fill: currentColor; stroke: none; }
+svg .s-backend{ color: var(--backend-stroke); }
+svg .s-database{ color: var(--database-stroke); }
+svg .s-external{ color: var(--external-stroke); }
+.a-default{ stroke: var(--arrow); fill: none; }
+.a-dashed{ stroke: var(--database-stroke); fill: none; stroke-dasharray: 4,4; }
+.m-default{ fill: var(--arrow); }
+.m-emphasis{ fill: var(--arrow-emphasis); }
+.m-security{ fill: var(--security-stroke); }
+.m-dashed{ fill: var(--database-stroke); }
+svg [data-node-id] > .c-mask{ fill-opacity: 1; }
+svg[data-preset="editorial"] .c-grid{
+      stroke-dasharray: 1 4;
+      opacity: 0.48;
+    }
+svg[data-preset="blueprint"] .c-grid{
+      stroke-dasharray: 1 3;
+      opacity: 0.78;
+    }
+svg[data-preset="blueprint"] .c-security-group,
+    svg[data-preset="blueprint"] .c-lane{ stroke-dasharray: 7 3; }
+.c-lane{ fill: var(--lane-fill); stroke: var(--lane-stroke); stroke-dasharray: 6,6; }
+svg[data-node-ui] [data-node-id] > rect:not(.c-mask){ stroke-width: 1.25px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend{ fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend{ fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database{ fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud{ fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security{ fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus{ fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external{ fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane{ stroke: var(--lane-stroke); stroke-dasharray: none; }
+svg[data-node-ui] g[data-edge-from] > rect.c-mask{ rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 2px; }
+svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 3px; }
+]]></style>
+        <title id="archify-diagram-title">机制三与机制四：加噪幂等、残差补丁与位置编码</title>
+        <desc id="archify-diagram-description">加噪必须改变中间态但不能改变产物；补丁不得改写 Base，undo 必须逐文件回到原值</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1167" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 加噪与去噪</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="1167" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / 两向判据</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="1167" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / 残差与位置</text>
+
+        <!-- Phase headers -->
+
+
+        <!-- Workflow groups -->
+
+
+        <!-- Edge paths -->
+        <path data-edge-from="n1" data-edge-to="n3" data-edge-key="0" data-edge-id="x1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="123,145;123,161;508,161;508,145" d="M 123 145 L 123 153 Q 123 161 131 161 L 500 161 Q 508 161 508 153 L 508 145" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n9" data-edge-to="n10" data-edge-label="undo" data-edge-key="1" data-edge-id="x10" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1010.6,367;1048.6,367" d="M 1010.6 367 L 1048.6 367" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n1" data-edge-to="n2" data-edge-label="加噪" data-edge-key="2" data-edge-id="x2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="198,119;236,119" d="M 198 119 L 236 119" class="a-dashed" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="n2" data-edge-to="n3" data-edge-key="3" data-edge-id="x3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="396,119;428,119" d="M 396 119 L 428 119" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n4" data-edge-key="4" data-edge-id="x4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="588,119;620,119" d="M 588 119 L 620 119" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n3" data-edge-to="n5" data-edge-key="5" data-edge-id="x5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="508,93;508,77;935.6,77;935.6,93" d="M 508 93 L 508 85 Q 508 77 516 77 L 927.6 77 Q 935.6 77 935.6 85 L 935.6 93" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n4" data-edge-to="n6" data-edge-key="6" data-edge-id="x6" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="690,145;690,217" d="M 690 145 L 690 217" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n5" data-edge-to="n6" data-edge-key="7" data-edge-id="x7" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="935.6,145;935.6,166;714,166;714,217" d="M 935.6 145 L 935.6 158 Q 935.6 166 927.6 166 L 722 166 Q 714 166 714 174 L 714 217" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n6" data-edge-to="n7" data-edge-label="相等才看 N-2" data-edge-key="8" data-edge-id="x8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="775,243;850.6,243" d="M 775 243 L 850.6 243" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="n8" data-edge-to="n9" data-edge-label="记下 sha256" data-edge-key="9" data-edge-id="x9" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="765,367;860.6,367" d="M 765 367 L 860.6 367" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-n1" data-node-id="n1" data-node-label="干净源码" tabindex="0" role="button" aria-label="Focus 干净源码, MATLAB .m, 加噪与去噪" aria-pressed="false" data-node-kind="external" data-node-sublabel="MATLAB .m" data-node-context="加噪与去噪">
+          <title>干净源码 · MATLAB .m · 加噪与去噪</title>
+          <rect x="48" y="93" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="93" width="150" height="52" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(54 99) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="123" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">干净源码</text>
+          <text data-detail="context" x="123" y="131" class="t-muted" font-size="8" text-anchor="middle">MATLAB .m</text>
+        </g>
+
+        <g id="node-n2" data-node-id="n2" data-node-label="变异 工具" tabindex="0" role="button" aria-label="Focus 变异 工具, 冗余声明 / 死代码 / 换序, 加噪与去噪" aria-pressed="false" data-node-kind="backend" data-node-sublabel="冗余声明 / 死代码 / 换序" data-node-context="加噪与去噪">
+          <title>变异 工具 · 冗余声明 / 死代码 / 换序 · 加噪与去噪</title>
+          <rect x="236" y="93" width="160" height="52" rx="8" class="c-mask"/>
+          <rect x="236" y="93" width="160" height="52" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(242 99) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="316" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">变异 工具</text>
+          <text data-detail="context" x="316" y="131" class="t-muted" font-size="8" text-anchor="middle">冗余声明 / 死代码 / 换序</text>
+        </g>
+
+        <g id="node-n3" data-node-id="n3" data-node-label="同一条 输出 流水线" tabindex="0" role="button" aria-label="Focus 同一条 输出 流水线, 前端 → HIR → MIR → C, 加噪与去噪" aria-pressed="false" data-node-kind="backend" data-node-sublabel="前端 → HIR → MIR → C" data-node-context="加噪与去噪">
+          <title>同一条 输出 流水线 · 前端 → HIR → MIR → C · 加噪与去噪</title>
+          <rect x="428" y="93" width="160" height="52" rx="8" class="c-mask"/>
+          <rect x="428" y="93" width="160" height="52" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(434 99) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="508" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">同一条 输出 流水线</text>
+          <text data-detail="context" x="508" y="131" class="t-muted" font-size="8" text-anchor="middle">前端 → HIR → MIR → C</text>
+        </g>
+
+        <g id="node-n4" data-node-id="n4" data-node-label="输出 A" tabindex="0" role="button" aria-label="Focus 输出 A, 干净源的输出, 加噪与去噪" aria-pressed="false" data-node-kind="database" data-node-sublabel="干净源的输出" data-node-context="加噪与去噪">
+          <title>输出 A · 干净源的输出 · 加噪与去噪</title>
+          <rect x="620" y="93" width="140" height="52" rx="8" class="c-mask"/>
+          <rect x="620" y="93" width="140" height="52" rx="8" class="c-database" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(626 99) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="690" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">输出 A</text>
+          <text data-detail="context" x="690" y="131" class="t-muted" font-size="8" text-anchor="middle">干净源的输出</text>
+        </g>
+
+        <g id="node-n5" data-node-id="n5" data-node-label="输出 B" tabindex="0" role="button" aria-label="Focus 输出 B, 加噪后的输出, 加噪与去噪" aria-pressed="false" data-node-kind="database" data-node-sublabel="加噪后的输出" data-node-context="加噪与去噪">
+          <title>输出 B · 加噪后的输出 · 加噪与去噪</title>
+          <rect x="865.6" y="93" width="140" height="52" rx="8" class="c-mask"/>
+          <rect x="865.6" y="93" width="140" height="52" rx="8" class="c-database" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(871.6 99) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="935.6" y="114" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">输出 B</text>
+          <text data-detail="context" x="935.6" y="131" class="t-muted" font-size="8" text-anchor="middle">加噪后的输出</text>
+        </g>
+
+        <g id="node-n6" data-node-id="n6" data-node-label="判据：A 与 B 逐字节相等？" tabindex="0" role="button" aria-label="Focus 判据：A 与 B 逐字节相等？, N-1：不等即红, 两向判据" aria-pressed="false" data-node-kind="backend" data-node-sublabel="N-1：不等即红" data-node-context="两向判据">
+          <title>判据：A 与 B 逐字节相等？ · N-1：不等即红 · 两向判据</title>
+          <rect x="605" y="217" width="170" height="52" rx="8" class="c-mask"/>
+          <rect x="605" y="217" width="170" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(611 223) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="690" y="249" class="t-primary" font-size="10.8" font-weight="600" text-anchor="middle">判据：A 与 B 逐字节相等？</text>
+          <text data-detail="context" x="690" y="263.9" class="t-muted" font-size="8" text-anchor="middle">N-1：不等即红</text>
+        </g>
+
+        <g id="node-n7" data-node-id="n7" data-node-label="判据：中间态确实变了？" tabindex="0" role="button" aria-label="Focus 判据：中间态确实变了？, N-2：没变即判据空转, 两向判据" aria-pressed="false" data-node-kind="backend" data-node-sublabel="N-2：没变即判据空转" data-node-context="两向判据">
+          <title>判据：中间态确实变了？ · N-2：没变即判据空转 · 两向判据</title>
+          <rect x="850.6" y="217" width="170" height="52" rx="8" class="c-mask"/>
+          <rect x="850.6" y="217" width="170" height="52" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(856.6 223) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="942.2" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">判据：中间态确实变了？</text>
+          <text data-detail="context" x="935.6" y="255" class="t-muted" font-size="8" text-anchor="middle">N-2：没变即判据空转</text>
+        </g>
+
+        <g id="node-n8" data-node-id="n8" data-node-label="Base 结构" tabindex="0" role="button" aria-label="Focus Base 结构, 打补丁前记 sha256, 残差与位置" aria-pressed="false" data-node-kind="database" data-node-sublabel="打补丁前记 sha256" data-node-context="残差与位置">
+          <title>Base 结构 · 打补丁前记 sha256 · 残差与位置</title>
+          <rect x="615" y="341" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="615" y="341" width="150" height="52" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(621 347) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="690" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Base 结构</text>
+          <text data-detail="context" x="690" y="379" class="t-muted" font-size="8" text-anchor="middle">打补丁前记 sha256</text>
+        </g>
+
+        <g id="node-n9" data-node-id="n9" data-node-label="应用 Delta 补丁" tabindex="0" role="button" aria-label="Focus 应用 Delta 补丁, 只增不改 Base, 残差与位置" aria-pressed="false" data-node-kind="backend" data-node-sublabel="只增不改 Base" data-node-context="残差与位置">
+          <title>应用 Delta 补丁 · 只增不改 Base · 残差与位置</title>
+          <rect x="860.6" y="341" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="860.6" y="341" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(866.6 347) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="935.6" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">应用 Delta 补丁</text>
+          <text data-detail="context" x="935.6" y="379" class="t-muted" font-size="8" text-anchor="middle">只增不改 Base</text>
+        </g>
+
+        <g id="node-n10" data-node-id="n10" data-node-label="undo 回退" tabindex="0" role="button" aria-label="Focus undo 回退, 逐文件回到原 sha256, 残差与位置" aria-pressed="false" data-node-kind="backend" data-node-sublabel="逐文件回到原 sha256" data-node-context="残差与位置">
+          <title>undo 回退 · 逐文件回到原 sha256 · 残差与位置</title>
+          <rect x="1048.6" y="341" width="150" height="52" rx="8" class="c-mask"/>
+          <rect x="1048.6" y="341" width="150" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1054.6 347) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1123.6" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">undo 回退</text>
+          <text data-detail="context" x="1123.6" y="379" class="t-muted" font-size="8" text-anchor="middle">逐文件回到原 sha256</text>
+        </g>
+
+        <!-- Edge labels -->
+
+        <g data-detail="context" data-edge-from="n9" data-edge-to="n10" data-edge-label="undo" data-edge-key="1" data-edge-id="x10">
+          <rect x="1014.5999999999999" y="347" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="1029.6" y="357" class="t-muted" font-size="8" text-anchor="middle">undo</text>
+        </g>
+        <g data-detail="context" data-edge-from="n1" data-edge-to="n2" data-edge-label="加噪" data-edge-key="2" data-edge-id="x2">
+          <rect x="202" y="99" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="217" y="109" class="t-edge-dashed" font-size="8" text-anchor="middle">加噪</text>
+        </g>
+
+
+
+
+
+        <g data-detail="context" data-edge-from="n6" data-edge-to="n7" data-edge-label="相等才看 N-2" data-edge-key="8" data-edge-id="x8">
+          <rect x="779" y="223" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="812.8" y="233" class="t-muted" font-size="8" text-anchor="middle">相等才看 N-2</text>
+        </g>
+        <g data-detail="context" data-edge-from="n8" data-edge-to="n9" data-edge-label="记下 sha256" data-edge-key="9" data-edge-id="x9">
+          <rect x="781.4" y="347" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="812.8" y="357" class="t-muted" font-size="8" text-anchor="middle">记下 sha256</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="" data-legend-bridge="">
+          <text x="20" y="428" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Agent logic" data-legend-x="20" data-legend-baseline="448" data-legend-width="95">
+            <rect x="20" y="440" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="42" y="448" class="t-muted" font-size="7.5" font-weight="500">Agent logic</text>
+          </g>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Context / trace" data-legend-x="122" data-legend-baseline="448" data-legend-width="113">
+            <rect x="122" y="440" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="144" y="448" class="t-muted" font-size="7.5" font-weight="500">Context / trace</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="External system" data-legend-x="242" data-legend-baseline="448" data-legend-width="113">
+            <rect x="242" y="440" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
+            <text x="264" y="448" class="t-muted" font-size="7.5" font-weight="500">External system</text>
+          </g>
+        </g>
+      </svg>

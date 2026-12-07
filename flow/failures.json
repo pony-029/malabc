@@ -1594,6 +1594,17 @@
       "status": "fixed",
       "commit": "5ce13e31",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F146",
+      "title": "迁移配方要先在一张最简图上跑通，再批量搬",
+      "symptom": "六张设计图都画好了，却一直卡在'进不了 FLOW_INDEX'；硬塞时 AD2/AD6/AD9/AD10 轮流红",
+      "root_cause": "登记面要求候选=渲染输入=中英双语+SVG+MANIFEST+ADR+术语，六项缺一不可；先批量搬会把六个未知同时打开",
+      "rule": "先把最简一张（6 节点、纯 workflow）跑到 AD 全绿，配方记成七步；再按同一配方搬其余，剩余不能搬的写清类型原因",
+      "witness": "docs/architecture/FLOW_INDEX.json",
+      "status": "fixed",
+      "commit": "0b5a6f61",
+      "since": "2026-12-07"
     }
   ]
 }

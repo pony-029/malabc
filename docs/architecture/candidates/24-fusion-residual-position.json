@@ -1,0 +1,184 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "机制四：残差补丁与三维位置编码",
+    "subtitle": "补丁只增不改 Base；undo 必须逐文件回到原 sha256；位置编码只做派生",
+    "output": "docs/architecture/html/24-fusion-residual-position.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "patch",
+      "label": "残差与回退"
+    },
+    {
+      "id": "check",
+      "label": "两向判据"
+    },
+    {
+      "id": "pos",
+      "label": "位置编码三档"
+    }
+  ],
+  "mainPath": [
+    "p1",
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "nodes": [
+    {
+      "id": "p1",
+      "lane": "patch",
+      "col": 0,
+      "type": "database",
+      "label": "Base 结构",
+      "sublabel": "打补丁前记 sha256",
+      "width": 150
+    },
+    {
+      "id": "p2",
+      "lane": "patch",
+      "col": 1,
+      "type": "backend",
+      "label": "生成 Delta 补丁",
+      "sublabel": "只增不改 Base",
+      "width": 150
+    },
+    {
+      "id": "p3",
+      "lane": "patch",
+      "col": 2,
+      "type": "backend",
+      "label": "应用 Delta 补丁",
+      "sublabel": "Base + Delta",
+      "width": 150
+    },
+    {
+      "id": "p4",
+      "lane": "patch",
+      "col": 3,
+      "type": "backend",
+      "label": "undo 回退",
+      "sublabel": "逐文件回原值",
+      "width": 150
+    },
+    {
+      "id": "c1",
+      "lane": "check",
+      "col": 2,
+      "type": "security",
+      "label": "判据 R-1",
+      "sublabel": "Base sha256 不变",
+      "width": 150
+    },
+    {
+      "id": "c2",
+      "lane": "check",
+      "col": 3,
+      "type": "security",
+      "label": "判据 R-2",
+      "sublabel": "undo 后逐文件相等",
+      "width": 150
+    },
+    {
+      "id": "d1",
+      "lane": "pos",
+      "col": 0,
+      "type": "backend",
+      "label": "depth 控制流 位置编码",
+      "sublabel": "循环 / 条件嵌套深度",
+      "width": 150
+    },
+    {
+      "id": "d2",
+      "lane": "pos",
+      "col": 1,
+      "type": "backend",
+      "label": "dist 数据流 位置编码",
+      "sublabel": "读写依赖隔了几条 op",
+      "width": 150
+    },
+    {
+      "id": "d3",
+      "lane": "pos",
+      "col": 2,
+      "type": "backend",
+      "label": "slot 硬件 位置编码",
+      "sublabel": "落在 C 侧第几条语句",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "r1",
+      "from": "p1",
+      "to": "p2",
+      "label": "记 sha256"
+    },
+    {
+      "id": "r2",
+      "from": "p2",
+      "to": "p3",
+      "label": "应用"
+    },
+    {
+      "id": "r3",
+      "from": "p3",
+      "to": "p4",
+      "label": "失败即回退"
+    },
+    {
+      "id": "r4",
+      "from": "p3",
+      "to": "c1",
+      "variant": "dashed"
+    },
+    {
+      "id": "r5",
+      "from": "p4",
+      "to": "c2",
+      "variant": "dashed"
+    },
+    {
+      "id": "r6",
+      "from": "d1",
+      "to": "d2"
+    },
+    {
+      "id": "r7",
+      "from": "d2",
+      "to": "d3"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "为什么是 Base + Delta",
+      "items": [
+        "本仓已有同形物：--gen-apply-patch 与 fix_roundtrip --undo",
+        "残差的价值是**可回退**，不是梯度流",
+        "R-1 抓“补丁偷偷覆盖”，R-2 抓“回退不干净”"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "三档位置只做派生",
+      "items": [
+        "depth 来自 HIR 降级时的嵌套层数",
+        "dist 来自 def-use 距离",
+        "slot 来自降级顺序；换序后它变、语义判据不变"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "不采纳的部分",
+      "items": [
+        "不做残差反向传播（改动要可回退、可审计）",
+        "不做注意力机制（没有可判的中间量）",
+        "不用 128 维稠密向量（读者是人与逐字节判据）"
+      ]
+    }
+  ]
+}

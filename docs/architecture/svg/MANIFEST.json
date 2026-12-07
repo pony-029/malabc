@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21T08:53:32Z",
+  "generated": "2026-12-07T14:54:54Z",
   "items": {
     "00-overall": {
       "candidate_sha256": "8b0c142d8623500cbd7b25fe768c5788380940487a534531f10c58daf611c4df",
@@ -84,6 +84,30 @@
       "html_sha256": "0f6abcff610b090b9612d93b6032429c09f758be90d61446c8ee03ebdb3f376b",
       "svg_bytes": 29257,
       "svg_sha256": "2048f4cff4c651de331896ecf8f10e535840191bcd56b2a3e0ee005d7aed1a98"
+    },
+    "21-fusion-adversarial": {
+      "candidate_sha256": "e50b34721e2e9b01edcc9187884fd18bf75e02a9528cb3cddf465baab726b5ec",
+      "html_sha256": "35348f262237ab1bb06d740bbec5428de8f63811e5cfe5a6590d8e6838c863f6",
+      "svg_bytes": 30705,
+      "svg_sha256": "8c97908680b6ef57979a188dc30d7ab4c59f98119b10423c2e3abefa75074a07"
+    },
+    "22-fusion-noise-residual": {
+      "candidate_sha256": "f04056ce2eed3a717785d85aa160ee2c9d337c244ea9f22ea3b99ce644cad60b",
+      "html_sha256": "71c223092342913e9d0ff40f4c38234b76ded43d60be81a13c309ab5751a0f3a",
+      "svg_bytes": 32271,
+      "svg_sha256": "1327e2a7b72f248839ee3e029450b2cb3d11500c1f82d1a91c47af35ea2bb8da"
+    },
+    "24-fusion-residual-position": {
+      "candidate_sha256": "141b3524438fb6dddad5cf9f532a1b441b34839adbca7a7c43ba17f2821a9fb6",
+      "html_sha256": "00fb3afe1537c270e81056086cc39d677fe5957c22f20e80c8dc92913178ad2d",
+      "svg_bytes": 29992,
+      "svg_sha256": "c45df24e8ae19aaf3e4c130e3a4cda86afa917b8680b17309319a103454d9435"
+    },
+    "25-fusion-roadmap": {
+      "candidate_sha256": "f661c798633af7feae770ee730e7b3e42389da7519a97c636d132340f1330c80",
+      "html_sha256": "49f2b1f3c3e69621db42ab2ea6b23e16f9718d5d076055ded72fb2eda7f0aac1",
+      "svg_bytes": 24065,
+      "svg_sha256": "096a405576528d072b080bca16206e0a32ac4bf52f3f3baed9604eebc00e2059"
     }
   },
   "tool": "tools/export_arch_svg.py",

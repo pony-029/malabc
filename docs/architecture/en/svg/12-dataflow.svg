@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard"><style type="text/css"><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-motion-choreography="stream"><style type="text/css"><![CDATA[
 :root,
     [data-theme="dark"]{
       --bg: #020617;
@@ -16,7 +16,7 @@
       --lane-fill: rgba(15, 23, 42, 0.22);
       --lane-stroke: #334155;
 
-      --arrow: #64748b;
+      --arrow: #94a3b8;
       --arrow-emphasis: #34d399;
 
       
@@ -80,10 +80,12 @@ svg{
 .t-edge-emphasis{ fill: var(--arrow-emphasis); }
 html[data-preset="classic"] .diagram-container > svg .c-grid{ stroke: transparent; }
 html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      --ambient-node-base-filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"][data-theme="dark"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      --ambient-node-base-filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"] .diagram-container > svg .c-lane-wash{ fill: color-mix(in srgb, var(--text) 2.6%, transparent); }
 html[data-preset="classic"] .diagram-container > svg .c-lane-rule{ stroke: var(--panel-border); opacity: 1; }
@@ -322,65 +324,65 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <!-- Flow labels -->
         <g data-detail="context" data-edge-from="cfg" data-edge-to="matlab" data-edge-label="config" data-edge-key="0" data-edge-id="cfg-matlab">
-          <rect x="181.9" y="136" width="51.2" height="27" rx="4" class="c-mask"/>
-          <text x="207.5" y="147" class="t-edge-default" font-size="8" text-anchor="middle">config</text>
-        <text data-detail="fine" x="207.5" y="158" class="t-dim" font-size="7" text-anchor="middle">settings</text>
+          <rect x="181.9" y="125" width="51.2" height="27" rx="4" class="c-mask"/>
+          <text x="207.5" y="136" class="t-edge-default" font-size="8" text-anchor="middle">config</text>
+        <text data-detail="fine" x="207.5" y="147" class="t-dim" font-size="7" text-anchor="middle">settings</text>
         </g>
         <g data-detail="context" data-edge-from="src" data-edge-to="multi" data-edge-label="source" data-edge-key="1" data-edge-id="src-multi">
-          <rect x="186.8" y="250" width="41.4" height="27" rx="4" class="c-mask"/>
-          <text x="207.5" y="261" class="t-edge-emphasis" font-size="8" text-anchor="middle">source</text>
-        <text data-detail="fine" x="207.5" y="272" class="t-dim" font-size="7" text-anchor="middle">text</text>
+          <rect x="186.8" y="239" width="41.4" height="27" rx="4" class="c-mask"/>
+          <text x="207.5" y="250" class="t-edge-emphasis" font-size="8" text-anchor="middle">source</text>
+        <text data-detail="fine" x="207.5" y="261" class="t-dim" font-size="7" text-anchor="middle">text</text>
         </g>
         <g data-detail="context" data-edge-from="bin" data-edge-to="binfmt" data-edge-label="metadata" data-edge-key="2" data-edge-id="bin-binfmt">
-          <rect x="177" y="364" width="61" height="27" rx="4" class="c-mask"/>
-          <text x="207.5" y="375" class="t-edge-default" font-size="8" text-anchor="middle">metadata</text>
-        <text data-detail="fine" x="207.5" y="386" class="t-dim" font-size="7" text-anchor="middle">no execute</text>
+          <rect x="177" y="353" width="61" height="27" rx="4" class="c-mask"/>
+          <text x="207.5" y="364" class="t-edge-default" font-size="8" text-anchor="middle">metadata</text>
+        <text data-detail="fine" x="207.5" y="375" class="t-dim" font-size="7" text-anchor="middle">no execute</text>
         </g>
         <g data-detail="context" data-edge-from="matlab" data-edge-to="model" data-edge-label="functions/edges" data-edge-key="3" data-edge-id="matlab-model">
-          <rect x="379.75" y="136" width="85.5" height="27" rx="4" class="c-mask"/>
-          <text x="422.5" y="147" class="t-edge-emphasis" font-size="8" text-anchor="middle">functions/edges</text>
-        <text data-detail="fine" x="422.5" y="158" class="t-dim" font-size="7" text-anchor="middle">AST</text>
+          <rect x="379.75" y="125" width="85.5" height="27" rx="4" class="c-mask"/>
+          <text x="422.5" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">functions/edges</text>
+        <text data-detail="fine" x="422.5" y="147" class="t-dim" font-size="7" text-anchor="middle">AST</text>
         </g>
         <g data-detail="context" data-edge-from="multi" data-edge-to="graph" data-edge-label="IR" data-edge-key="4" data-edge-id="multi-graph">
-          <rect x="405.5" y="250" width="34" height="27" rx="4" class="c-mask"/>
-          <text x="422.5" y="261" class="t-edge-emphasis" font-size="8" text-anchor="middle">IR</text>
-        <text data-detail="fine" x="422.5" y="272" class="t-dim" font-size="7" text-anchor="middle">IR</text>
+          <rect x="405.5" y="239" width="34" height="27" rx="4" class="c-mask"/>
+          <text x="422.5" y="250" class="t-edge-emphasis" font-size="8" text-anchor="middle">IR</text>
+        <text data-detail="fine" x="422.5" y="261" class="t-dim" font-size="7" text-anchor="middle">IR</text>
         </g>
         <g data-detail="context" data-edge-from="binfmt" data-edge-to="facts" data-edge-label="dependencies" data-edge-key="5" data-edge-id="binfmt-facts">
-          <rect x="387.1" y="364" width="70.8" height="27" rx="4" class="c-mask"/>
-          <text x="422.5" y="375" class="t-edge-default" font-size="8" text-anchor="middle">dependencies</text>
-        <text data-detail="fine" x="422.5" y="386" class="t-dim" font-size="7" text-anchor="middle">binfmt</text>
+          <rect x="387.1" y="353" width="70.8" height="27" rx="4" class="c-mask"/>
+          <text x="422.5" y="364" class="t-edge-default" font-size="8" text-anchor="middle">dependencies</text>
+        <text data-detail="fine" x="422.5" y="375" class="t-dim" font-size="7" text-anchor="middle">binfmt</text>
         </g>
         <g data-detail="context" data-edge-from="model" data-edge-to="report" data-edge-label="entities" data-edge-key="6" data-edge-id="model-report">
-          <rect x="611.9" y="136" width="51.2" height="27" rx="4" class="c-mask"/>
-          <text x="637.5" y="147" class="t-edge-default" font-size="8" text-anchor="middle">entities</text>
-        <text data-detail="fine" x="637.5" y="158" class="t-dim" font-size="7" text-anchor="middle">HTML</text>
+          <rect x="611.9" y="125" width="51.2" height="27" rx="4" class="c-mask"/>
+          <text x="637.5" y="136" class="t-edge-default" font-size="8" text-anchor="middle">entities</text>
+        <text data-detail="fine" x="637.5" y="147" class="t-dim" font-size="7" text-anchor="middle">HTML</text>
         </g>
         <g data-detail="context" data-edge-from="graph" data-edge-to="json" data-edge-label="graph" data-edge-key="7" data-edge-id="graph-json">
-          <rect x="619.25" y="250" width="36.5" height="27" rx="4" class="c-mask"/>
-          <text x="637.5" y="261" class="t-edge-emphasis" font-size="8" text-anchor="middle">graph</text>
-        <text data-detail="fine" x="637.5" y="272" class="t-dim" font-size="7" text-anchor="middle">JSON</text>
+          <rect x="619.25" y="239" width="36.5" height="27" rx="4" class="c-mask"/>
+          <text x="637.5" y="250" class="t-edge-emphasis" font-size="8" text-anchor="middle">graph</text>
+        <text data-detail="fine" x="637.5" y="261" class="t-dim" font-size="7" text-anchor="middle">JSON</text>
         </g>
         <g data-detail="context" data-edge-from="facts" data-edge-to="lsp" data-edge-label="facts" data-edge-key="8" data-edge-id="facts-lsp">
-          <rect x="604.55" y="364" width="65.9" height="27" rx="4" class="c-mask"/>
-          <text x="637.5" y="375" class="t-edge-default" font-size="8" text-anchor="middle">facts</text>
-        <text data-detail="fine" x="637.5" y="386" class="t-dim" font-size="7" text-anchor="middle">interactive</text>
+          <rect x="604.55" y="353" width="65.9" height="27" rx="4" class="c-mask"/>
+          <text x="637.5" y="364" class="t-edge-default" font-size="8" text-anchor="middle">facts</text>
+        <text data-detail="fine" x="637.5" y="375" class="t-dim" font-size="7" text-anchor="middle">interactive</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
           <text x="40" y="464" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="484" data-legend-width="103">
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="484" data-legend-width="118">
             <path d="M 40 481 L 74 481" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
             <text x="83" y="484" class="t-muted" font-size="10" font-weight="500">primary data</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="data store" data-legend-x="165" data-legend-baseline="484" data-legend-width="93">
-            <rect x="165" y="476" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
-            <text x="187" y="484" class="t-muted" font-size="10" font-weight="500">data store</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="data store" data-legend-x="180" data-legend-baseline="484" data-legend-width="105">
+            <rect x="180" y="476" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="202" y="484" class="t-muted" font-size="10" font-weight="500">data store</text>
           </g>
-          <g data-legend-semantic-kind="default" data-legend-x="280" data-legend-baseline="484" data-legend-width="88">
-            <path d="M 280 481 L 314 481" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-            <text x="323" y="484" class="t-muted" font-size="10" font-weight="500">data flow</text>
+          <g data-legend-semantic-kind="default" data-legend-x="307" data-legend-baseline="484" data-legend-width="99">
+            <path d="M 307 481 L 341 481" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="350" y="484" class="t-muted" font-size="10" font-weight="500">data flow</text>
           </g>
         </g>
       </svg>

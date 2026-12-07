@@ -1,0 +1,137 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phase F roadmap: make the criteria able to say no first",
+    "output": "25-fusion-roadmap.en.html",
+    "quality_profile": "showcase",
+    "subtitle": "Six steps, none of them changes a product behaviour"
+  },
+  "lanes": [
+    {
+      "id": "r",
+      "label": "Phase F (line t6)"
+    }
+  ],
+  "mainPath": [
+    "r42",
+    "r43",
+    "r44",
+    "r45",
+    "r46",
+    "r47"
+  ],
+  "nodes": [
+    {
+      "id": "r42",
+      "lane": "r",
+      "col": 0,
+      "type": "backend",
+      "label": "42 metadata",
+      "sublabel": "old MIR same",
+      "width": 156
+    },
+    {
+      "id": "r43",
+      "lane": "r",
+      "col": 1,
+      "type": "security",
+      "label": "43 order criteria",
+      "sublabel": "wrong order reds",
+      "width": 156
+    },
+    {
+      "id": "r44",
+      "lane": "r",
+      "col": 2,
+      "type": "security",
+      "label": "44 loss criteria",
+      "sublabel": "same hinge",
+      "width": 156
+    },
+    {
+      "id": "r45",
+      "lane": "r",
+      "col": 3,
+      "type": "security",
+      "label": "45 noise",
+      "sublabel": "state differs",
+      "width": 156
+    },
+    {
+      "id": "r46",
+      "lane": "r",
+      "col": 4,
+      "type": "security",
+      "label": "46 residual patch",
+      "sublabel": "base sha same",
+      "width": 156
+    },
+    {
+      "id": "r47",
+      "lane": "r",
+      "col": 5,
+      "type": "backend",
+      "label": "47 graph migrate",
+      "sublabel": "schema first",
+      "width": 156
+    }
+  ],
+  "edges": [
+    {
+      "id": "q1",
+      "from": "r42",
+      "to": "r43"
+    },
+    {
+      "id": "q2",
+      "from": "r43",
+      "to": "r44"
+    },
+    {
+      "id": "q3",
+      "from": "r44",
+      "to": "r45"
+    },
+    {
+      "id": "q4",
+      "from": "r45",
+      "to": "r46"
+    },
+    {
+      "id": "q5",
+      "from": "r46",
+      "to": "r47",
+      "label": "criteria first, then migrate the figures"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Why 42-46 come before 47",
+      "items": [
+        "42-46 only add metadata and criteria, never output shape",
+        "47 moves MANIFEST / AD5 / AD8 at once",
+        "reds stay attributable before the irreversible step"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Shared shape of every step",
+      "items": [
+        "each exit criterion demands: build a counterexample, it must red",
+        "a criterion without a counterexample is vacuous",
+        "no counterexample means the step should not exist"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One product behaviour stays untouched",
+      "items": [
+        "no operator semantics, no output shape changes",
+        "reason: caliber changes rewrite every reading at once",
+        "precedent: rel root-relative turn moved same_file 381k to 348k"
+      ]
+    }
+  ]
+}

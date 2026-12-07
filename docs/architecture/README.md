@@ -25,6 +25,10 @@
 | 09 | 门禁与 CI | workflow | [html/09-gates.html](html/09-gates.html) | 39 道门如何被组织、增量、发版与进 CI？ |
 | 10 | MATLAB→C 移植 | architecture | [html/10-porting.html](html/10-porting.html) | 契约/算子/保真/台账如何把 MATLAB 落到 C？ |
 | 11 | 二进制分析 | architecture | [html/11-binary.html](html/11-binary.html) | PE/ELF/Mach-O/GPU 如何回答“这个名字归谁”？ |
+| 25 | Phase F 路线 | workflow | [html/25-fusion-roadmap.html](html/25-fusion-roadmap.html) | 四条演进机制的落地顺序：先让判据能说「不」，再动 schema |
+| 21 | 一轮对抗闭环 | workflow | [html/21-fusion-adversarial.html](html/21-fusion-adversarial.html) | 从 MIR 到带 hinge 的 Loss，再回到「只改一条规则」 |
+| 22 | 加噪幂等与残差 | workflow | [html/22-fusion-noise-residual.html](html/22-fusion-noise-residual.html) | 噪声须改中间态但不改产物；补丁不改 Base |
+| 24 | 残差与位置编码 | workflow | [html/24-fusion-residual-position.html](html/24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
 | 12 | **数据流** | dataflow | [html/12-dataflow.html](html/12-dataflow.html) | 三类输入如何汇成一份模型，再被多种出口消费？ |
 | 13 | **一次 LSP 请求** | sequence | [html/13-sequence.html](html/13-sequence.html) | 打开文件到大纲/诊断，800ms 超时后怎么兜底？ |
 

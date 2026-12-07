@@ -4,23 +4,29 @@
 > 现有实现看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图；两者的分工与不可混用，
 > 见 `docs/DESIGN_AI_ARCH_FUSION.md` §6。
 >
-> 为什么它们不在 `FLOW_INDEX.json` 里：本站 14 张登记图用旧渲染器 v2 schema
-> （`nodes`/`edges` + SVG + `MANIFEST` + 中英双语 + ADR + 术语表），而这三张用新渲染器
-> schema（`components` 或 `nodes` 的现代形态）。**两套 schema 不同源**，硬塞进登记表
-> 会让 `AD2`（未登记）或 `AD6`/`AD10`（读不懂结构）同时红。合并前必须先做一次
-> schema 迁移 —— 那是 `ROUNDS:PLAN v1` 第 47 行的正题。
+> **现在的状态（2026-12-07）**：21 / 22 / 24 / 25 四张**已经迁进主登记表**
+> （`FLOW_INDEX.json` 对应条目，含中文 SVG、英文 SVG、`MANIFEST` 哈希、ADR 挂接），
+> 两份 README 里各有一行入口，AD1–AD11 全绿。
+>
+> 20 / 23 / 26 三张仍是**设计图**：它们是 `architecture` 类型（`components` 结构），
+> 新渲染器不接受 v2 写法的 architecture 图，改成 workflow 会把"分区带"压成"泳道行"、
+> 丢掉分组语义。要么等 v2 渲染器回来，要么接受一次语义降级 —— 第 47 轮再决定。
+>
+> 迁移配方（已跑通四次）：`specs/<id>.json` → `candidates/<id>.json`（加 `meta.output`）
+> → `finalize workflow` → `export_arch_svg.py --all` → `en/candidates/<id>.json`
+> → `build_arch_svg_en.py` → `FLOW_INDEX` 加条目 → 架构 README 加一行。
 
 ## 三张图
 
 | 图 | 文件 | 它回答什么 |
 |---|---|---|
-| F20 接入点总览 | [`20-fusion-overview.html`](20-fusion-overview.html) | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss |
+| F20 接入点总览 | [`20-fusion-overview.html`](20-fusion-overview.html) | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss（设计图，未登记） |
 | F21 一轮对抗闭环 | [`21-fusion-adversarial.html`](21-fusion-adversarial.html) | 从 MIR 到带 `hinge` 的 Loss，再回到「只改一条规则」 |
 | F22 加噪幂等 | [`22-fusion-noise-residual.html`](22-fusion-noise-residual.html) | 加噪须改中间态但不改产物（N-1/N-2 串联） |
-| F23 计算模型地基 | [`23-fusion-foundation.html`](23-fusion-foundation.html) | 列主序在哪一行断掉；dtype / NaN·Inf / 元数据挂在哪层 |
+| F23 计算模型地基 | [`23-fusion-foundation.html`](23-fusion-foundation.html) | 列主序在哪一行断掉；dtype / NaN·Inf / 元数据挂在哪层（设计图，未登记） |
 | F24 残差与位置编码 | [`24-fusion-residual-position.html`](24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
 | F25 Phase F 六轮路线 | [`25-fusion-roadmap.html`](25-fusion-roadmap.html) | 42–47 的出口判据；判据轮排在 schema 迁移前 |
-| F26 判据地图 | [`26-fusion-criteria-map.html`](26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道门、反例怎么造 |
+| F26 判据地图 | [`26-fusion-criteria-map.html`](26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道门、反例怎么造（设计图，未登记） |
 
 ## 目录约定
 

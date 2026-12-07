@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 532" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14"><style type="text/css"><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 532" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14"><style type="text/css"><![CDATA[
 :root,
     [data-theme="dark"]{
       --bg: #020617;
@@ -16,7 +16,7 @@
       --lane-fill: rgba(15, 23, 42, 0.22);
       --lane-stroke: #334155;
 
-      --arrow: #64748b;
+      --arrow: #94a3b8;
       --arrow-emphasis: #34d399;
 
       
@@ -70,10 +70,12 @@ svg{
 .t-muted{ fill: var(--text-muted); }
 html[data-preset="classic"] .diagram-container > svg .c-grid{ stroke: transparent; }
 html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      --ambient-node-base-filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"][data-theme="dark"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      --ambient-node-base-filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      filter: var(--ambient-node-base-filter);
     }
 svg .semantic-sigil{
       fill: none;
@@ -106,6 +108,19 @@ svg[data-preset="blueprint"] .c-grid{
 svg[data-preset="blueprint"] .c-security-group,
     svg[data-preset="blueprint"] .c-lane{ stroke-dasharray: 7 3; }
 .c-security-group{ fill: transparent; stroke: var(--security-stroke); stroke-dasharray: 4,4; }
+svg[data-node-ui] [data-node-id] > rect:not(.c-mask){ stroke-width: 1.25px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend{ fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend{ fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database{ fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud{ fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security{ fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus{ fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external{ fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+svg[data-node-ui] .c-security-group{ stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group{ stroke-dasharray: 4 3; }
+svg[data-node-ui] g[data-edge-from] > rect.c-mask{ rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 2px; }
+svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 3px; }
 ]]></style>
         <title id="archify-diagram-title">MATLAB→C porting: contract, operators, fidelity, ledger</title>
         <desc id="archify-diagram-description">An architecture diagram generated by Archify.</desc>
@@ -127,6 +142,27 @@ svg[data-preset="blueprint"] .c-security-group,
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
           </pattern>
         </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
 
         <!-- Background Grid -->
         <rect width="100%" height="100%" fill="url(#grid)" />
@@ -137,50 +173,50 @@ svg[data-preset="blueprint"] .c-security-group,
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
           <path data-graph-role="automatic-crossover-underlay" d="M 360 72 L 400 72" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="matlab" data-edge-to="ops" data-edge-key="0" data-edge-id="m-o" data-composition-points="360,72;400,72" data-composition-crossover="halo" data-composition-independent="true" d="M 360 72 L 400 72" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="matlab" data-edge-to="ops" data-edge-key="0" data-edge-id="m-o" data-composition-points="360,72;400,72" data-composition-crossover="halo" data-composition-independent="true" d="M 360 72 L 400 72" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
           <path data-graph-role="automatic-crossover-underlay" d="M 720 65 L 760 65" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ops" data-edge-to="adp" data-edge-key="1" data-edge-id="o-a" data-composition-points="720,65;760,65" data-composition-crossover="halo" data-composition-independent="true" d="M 720 65 L 760 65" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="ops" data-edge-to="adp" data-edge-key="1" data-edge-id="o-a" data-composition-points="720,65;760,65" data-composition-crossover="halo" data-composition-independent="true" d="M 720 65 L 760 65" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
           <path data-graph-role="automatic-crossover-underlay" d="M 760 79 L 748 79 Q 740 79 740 87 L 740 177 Q 740 185 732 185 L 720 185" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="adp" data-edge-to="cops" data-edge-key="2" data-edge-id="a-c" data-composition-points="760,79;740,79;740,185;720,185" data-composition-crossover="halo" data-composition-independent="true" d="M 760 79 L 748 79 Q 740 79 740 87 L 740 177 Q 740 185 732 185 L 720 185" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="adp" data-edge-to="cops" data-edge-key="2" data-edge-id="a-c" data-composition-points="760,79;740,79;740,185;720,185" data-composition-crossover="halo" data-composition-independent="true" d="M 760 79 L 748 79 Q 740 79 740 87 L 740 177 Q 740 185 732 185 L 720 185" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
           <path data-graph-role="automatic-crossover-underlay" d="M 360 192 L 400 192" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="abi" data-edge-to="cops" data-edge-key="3" data-edge-id="abi-c" data-composition-points="360,192;400,192" data-composition-crossover="halo" data-composition-independent="true" d="M 360 192 L 400 192" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="abi" data-edge-to="cops" data-edge-key="3" data-edge-id="abi-c" data-composition-points="360,192;400,192" data-composition-crossover="halo" data-composition-independent="true" d="M 360 192 L 400 192" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 720 199 L 760 199" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="cops" data-edge-to="fid" data-edge-key="4" data-edge-id="c-f" data-composition-points="720,199;760,199" data-composition-crossover="halo" data-composition-independent="true" d="M 720 199 L 760 199" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="cops" data-edge-to="fid" data-edge-key="4" data-edge-id="c-f" data-composition-points="720,199;760,199" data-composition-crossover="halo" data-composition-independent="true" d="M 720 199 L 760 199" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
           <path data-graph-role="automatic-crossover-underlay" d="M 903 224 L 903 244 Q 903 252 895 252 L 208 252 Q 200 252 200 260 L 200 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="fid" data-edge-to="ledger" data-edge-key="5" data-edge-id="f-l" data-composition-points="903,224;903,252;200,252;200,280" data-composition-crossover="halo" data-composition-independent="true" d="M 903 224 L 903 244 Q 903 252 895 252 L 208 252 Q 200 252 200 260 L 200 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="fid" data-edge-to="ledger" data-edge-key="5" data-edge-id="f-l" data-composition-points="903,224;903,252;200,252;200,280" data-composition-crossover="halo" data-composition-independent="true" d="M 903 224 L 903 244 Q 903 252 895 252 L 208 252 Q 200 252 200 260 L 200 280" class="a-default" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
           <path data-graph-role="automatic-crossover-underlay" d="M 720 305 L 760 305" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="con" data-edge-to="gate" data-edge-key="6" data-edge-id="con-g" data-composition-points="720,305;760,305" data-composition-crossover="halo" data-composition-independent="true" d="M 720 305 L 760 305" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="con" data-edge-to="gate" data-edge-key="6" data-edge-id="con-g" data-composition-points="720,305;760,305" data-composition-crossover="halo" data-composition-independent="true" d="M 720 305 L 760 305" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
           <path data-graph-role="automatic-crossover-underlay" d="M 917 224 L 917 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="fid" data-edge-to="gate" data-edge-key="7" data-edge-id="f-g" data-composition-points="917,224;917,280" data-composition-crossover="halo" data-composition-independent="true" d="M 917 224 L 917 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="fid" data-edge-to="gate" data-edge-key="7" data-edge-id="f-g" data-composition-points="917,224;917,280" data-composition-crossover="halo" data-composition-independent="true" d="M 917 224 L 917 280" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
           <path data-graph-role="automatic-crossover-underlay" d="M 360 312 L 376 312 Q 384 312 384 304 L 384 264 Q 384 256 392 256 L 895 256 Q 903 256 903 264 L 903 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ledger" data-edge-to="gate" data-edge-key="8" data-edge-id="l-g" data-composition-points="360,312;384,312;384,256;903,256;903,280" data-composition-crossover="halo" data-composition-independent="true" d="M 360 312 L 376 312 Q 384 312 384 304 L 384 264 Q 384 256 392 256 L 895 256 Q 903 256 903 264 L 903 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="ledger" data-edge-to="gate" data-edge-key="8" data-edge-id="l-g" data-composition-points="360,312;384,312;384,256;903,256;903,280" data-composition-crossover="halo" data-composition-independent="true" d="M 360 312 L 376 312 Q 384 312 384 304 L 384 264 Q 384 256 392 256 L 895 256 Q 903 256 903 264 L 903 280" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 550 400 L 550 355 Q 550 347 542 347 L 405 347 Q 397 347 397 339 L 397 256 Q 397 248 405 248 L 552 248 Q 560 248 560 240 L 560 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rt" data-edge-to="cops" data-edge-key="9" data-edge-id="rt-c" data-composition-points="550,400;550,347;397,347;397,248;560,248;560,224" data-composition-crossover="halo" data-composition-independent="true" d="M 550 400 L 550 355 Q 550 347 542 347 L 405 347 Q 397 347 397 339 L 397 256 Q 397 248 405 248 L 552 248 Q 560 248 560 240 L 560 224" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 400 L 550 384 Q 550 376 542 376 L 384 376 Q 376 376 376 368 L 376 214 Q 376 206 384 206 L 400 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rt" data-edge-to="cops" data-edge-key="9" data-edge-id="rt-c" data-composition-points="550,400;550,376;376,376;376,206;400,206" data-composition-crossover="halo" data-composition-independent="true" d="M 550 400 L 550 384 Q 550 376 542 376 L 384 376 Q 376 376 376 368 L 376 214 Q 376 206 384 206 L 400 206" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
         <g id="node-matlab" data-node-id="matlab" data-node-label="MATLAB reference" tabindex="0" role="button" aria-label="Focus MATLAB reference, Architecture component" aria-pressed="false" data-node-kind="database" data-node-context="Architecture component">
           <title>MATLAB reference · Architecture component</title>
-          <rect x="40" y="40" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="40" width="320" height="64" rx="6" class="c-database" stroke-width="1.5"/>
+          <rect x="40" y="40" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="40" y="40" width="320" height="64" rx="8" class="c-database" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(46 46) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -190,8 +226,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-ops" data-node-id="ops" data-node-label="operator catalog" tabindex="0" role="button" aria-label="Focus operator catalog, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
           <title>operator catalog · Architecture component</title>
-          <rect x="400" y="40" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="400" y="40" width="320" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="400" y="40" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="400" y="40" width="320" height="64" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -200,8 +236,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-adp" data-node-id="adp" data-node-label="two-sided adapters" tabindex="0" role="button" aria-label="Focus two-sided adapters, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
           <title>two-sided adapters · Architecture component</title>
-          <rect x="760" y="40" width="300" height="64" rx="6" class="c-mask"/>
-          <rect x="760" y="40" width="300" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="760" y="40" width="300" height="64" rx="8" class="c-mask"/>
+          <rect x="760" y="40" width="300" height="64" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(766 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -210,8 +246,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-abi" data-node-id="abi" data-node-label="C ABI contract" tabindex="0" role="button" aria-label="Focus C ABI contract, mlc.h（mlc_array/status/ownership）, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="mlc.h（mlc_array/status/ownership）" data-node-context="Architecture component">
           <title>C ABI contract · mlc.h（mlc_array/status/ownership） · Architecture component</title>
-          <rect x="40" y="160" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="160" width="320" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="40" y="160" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="40" y="160" width="320" height="64" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 166) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -221,8 +257,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-cops" data-node-id="cops" data-node-label="C operator impl" tabindex="0" role="button" aria-label="Focus C operator impl, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
           <title>C operator impl · Architecture component</title>
-          <rect x="400" y="160" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="400" y="160" width="320" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="400" y="160" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="400" y="160" width="320" height="64" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 166) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -231,8 +267,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-fid" data-node-id="fid" data-node-label="fidelity runner" tabindex="0" role="button" aria-label="Focus fidelity runner, fidelity.py + golden 11, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="fidelity.py + golden 11" data-node-context="Architecture component">
           <title>fidelity runner · fidelity.py + golden 11 · Architecture component</title>
-          <rect x="760" y="160" width="300" height="64" rx="6" class="c-mask"/>
-          <rect x="760" y="160" width="300" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="760" y="160" width="300" height="64" rx="8" class="c-mask"/>
+          <rect x="760" y="160" width="300" height="64" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(766 166) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -242,8 +278,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-ledger" data-node-id="ledger" data-node-label="port ledger" tabindex="0" role="button" aria-label="Focus port ledger, port_ledger.json（verified/not_started）, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="port_ledger.json（verified/not_started）" data-node-context="Architecture component">
           <title>port ledger · port_ledger.json（verified/not_started） · Architecture component</title>
-          <rect x="40" y="280" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="280" width="320" height="64" rx="6" class="c-database" stroke-width="1.5"/>
+          <rect x="40" y="280" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="40" y="280" width="320" height="64" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(46 286) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -254,8 +290,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-con" data-node-id="con" data-node-label="two-sided constraints" tabindex="0" role="button" aria-label="Focus two-sided constraints, matlab_c_constraints.json, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="matlab_c_constraints.json" data-node-context="Architecture component">
           <title>two-sided constraints · matlab_c_constraints.json · Architecture component</title>
-          <rect x="400" y="280" width="320" height="64" rx="6" class="c-mask"/>
-          <rect x="400" y="280" width="320" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="400" y="280" width="320" height="64" rx="8" class="c-mask"/>
+          <rect x="400" y="280" width="320" height="64" rx="8" class="c-backend" data-animate="node" style="--step:6" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(406 286) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -265,8 +301,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-gate" data-node-id="gate" data-node-label="TP1–TP4 gates" tabindex="0" role="button" aria-label="Focus TP1–TP4 gates, Architecture component" aria-pressed="false" data-node-kind="security" data-node-context="Architecture component">
           <title>TP1–TP4 gates · Architecture component</title>
-          <rect x="760" y="280" width="300" height="64" rx="6" class="c-mask"/>
-          <rect x="760" y="280" width="300" height="64" rx="6" class="c-security" stroke-width="1.5"/>
+          <rect x="760" y="280" width="300" height="64" rx="8" class="c-mask"/>
+          <rect x="760" y="280" width="300" height="64" rx="8" class="c-security" data-animate="node" style="--step:7" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(766 286) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -276,8 +312,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-rt" data-node-id="rt" data-node-label="malabc-rt (future)" tabindex="0" role="button" aria-label="Focus malabc-rt (future), Architecture component" aria-pressed="false" data-node-kind="backend" data-node-context="Architecture component">
           <title>malabc-rt (future) · Architecture component</title>
-          <rect x="40" y="400" width="1020" height="64" rx="6" class="c-mask"/>
-          <rect x="40" y="400" width="1020" height="64" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="40" y="400" width="1020" height="64" rx="8" class="c-mask"/>
+          <rect x="40" y="400" width="1020" height="64" rx="8" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 406) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -302,17 +338,17 @@ svg[data-preset="blueprint"] .c-security-group,
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
           <text x="40" y="496" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="516" data-legend-width="78">
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="40" data-legend-baseline="516" data-legend-width="87">
             <rect x="40" y="507" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
             <text x="62" y="516" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="140" data-legend-baseline="516" data-legend-width="83">
-            <rect x="140" y="507" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="162" y="516" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Database" data-legend-x="149" data-legend-baseline="516" data-legend-width="93">
+            <rect x="149" y="507" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="171" y="516" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="245" data-legend-baseline="516" data-legend-width="83">
-            <rect x="245" y="507" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="267" y="516" class="t-muted" font-size="10" font-weight="500">Security</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Security" data-legend-x="264" data-legend-baseline="516" data-legend-width="93">
+            <rect x="264" y="507" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="286" y="516" class="t-muted" font-size="10" font-weight="500">Security</text>
           </g>
         </g>
       </svg>

@@ -182,15 +182,15 @@ Loss := {
 三张图都用 archify 渲染并过了 validate / deliver / check / browser-check 四道闸，
 产物在 `docs/architecture/fusion/`（规格在同目录 `specs/`）：
 
-| 图 | 它回答什么 | 文件 |
-|---|---|---|
-| **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) |
-| **F21 一轮对抗闭环** | 从 MIR 到带 `hinge` 的 Loss，再回到"只改一条规则"；三档判别器各自能说"不"的分工 | [`21-fusion-adversarial.html`](architecture/fusion/21-fusion-adversarial.html) |
-| **F22 加噪幂等** | 加噪必须改变中间态但不能改变产物（N-1 / N-2 串联） | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) |
-| **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) |
-| **F24 残差与位置编码** | `Base + Delta` 补丁链与 R-1/R-2；`depth`/`dist`/`slot` 三档只做派生 | [`24-fusion-residual-position.html`](architecture/fusion/24-fusion-residual-position.html) |
-| **F25 Phase F 六轮路线** | 42–47 各轮的出口判据；为什么判据轮排在 schema 迁移前 | [`25-fusion-roadmap.html`](architecture/fusion/25-fusion-roadmap.html) |
-| **F26 判据地图** | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 | [`26-fusion-criteria-map.html`](architecture/fusion/26-fusion-criteria-map.html) |
+| 图 | 它回答什么 | 文件 | 状态 |
+|---|---|---|---|
+| **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) | 设计图（architecture schema，未登记） |
+| **F21 一轮对抗闭环** | 从 MIR 到带 `hinge` 的 Loss，再回到"只改一条规则"；三档判别器各自能说"不"的分工 | [`21-fusion-adversarial.html`](architecture/fusion/21-fusion-adversarial.html) | **已登记**（`FLOW_INDEX` 第 21 条，含中文 SVG / 英文 SVG / ADR） |
+| **F22 加噪幂等** | 加噪必须改变中间态但不能改变产物（N-1 / N-2 串联） | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) | **已登记**（第 22 条） |
+| **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) | 设计图（architecture schema，未登记） |
+| **F24 残差与位置编码** | `Base + Delta` 补丁链与 R-1/R-2；`depth`/`dist`/`slot` 三档只做派生 | [`24-fusion-residual-position.html`](architecture/fusion/24-fusion-residual-position.html) | **已登记**（第 24 条） |
+| **F25 Phase F 六轮路线** | 42–47 各轮的出口判据；为什么判据轮排在 schema 迁移前 | [`25-fusion-roadmap.html`](architecture/fusion/25-fusion-roadmap.html) | **已登记**（第 25 条） |
+| **F26 判据地图** | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 | [`26-fusion-criteria-map.html`](architecture/fusion/26-fusion-criteria-map.html) | 设计图（architecture schema，未登记） |
 
 > 读法：三张图是**设计图**，不是"现有实现"的拓扑图 —— 它们画的是**要接进来的四根线接到哪个口**。
 > 现有实现的拓扑仍看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图（`00-overall` … `13-sequence`）。
@@ -373,6 +373,23 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 **迁移的动作**（第 47 轮）：先把 `specs/*.json` 转成 v2 结构（`nodes`/`edges`），
 再走一遍 `docs/architecture/REVIEW_CHECKLIST.md` 的七步；否则 AD2（未登记）或
 AD6/AD10（读不懂/术语未命中）必红其一。
+
+**配方已在 21 / 22 / 24 / 25 四张上跑通**（2026-12-07），按序是：
+`specs/<id>.json` → 加 `meta.output` 后落到 `candidates/<id>.json` → 用新渲染器
+`finalize workflow` 出 `html/<id>.html` → `export_arch_svg.py --all`（出中文 SVG +
+`MANIFEST`）→ `en/candidates/<id>.json`（英文标签、**边标签去掉**）→
+`build_arch_svg_en.py`（出英文 SVG）→ `FLOW_INDEX.json` 加条目（`adr` 复用既有 ADR）→
+`docs/architecture/README.md` 加一行 → 跑 AD1–AD11。
+
+四个坑（都已踩过并写进配方）：① 英文 `meta.output` 必须是 `.html`；
+② 英文 `subtitle` / `lanes` / **边标签**也要英文（AD8 只看"有没有中文字符"）；
+③ 中文 label 必须命中 `GLOSSARY.md` 的术语（AD10 要求 100%），英文 label 必须含该术语的英文写法（AD9）；
+④ 同一个输出路径二次 `finalize` 会因回执绑定旧字节而失败，要换 `--out-dir`。
+
+**剩下三张（20 / 23 / 26）是 architecture 类型**（`components` 结构）：新渲染器
+不接受 v2 的 `nodes/edges` 写法的 architecture 图，而把它们改成 workflow 会把
+"分区带"压成"泳道行"、丢掉分组语义。所以它们**仍是设计图** —— 要么等 v2 渲染器回来，
+要么接受一次语义降级（第 47 轮再决定）。
 
 ## 9 不采纳清单（写清楚，免得下一轮重提）
 

@@ -1,0 +1,137 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Phase F 六轮路线：先让判据能说「不」，再谈改产物",
+    "subtitle": "42–47 轮一条产品行为都不改；每轮的出口判据都要求「造一个反例必须红」",
+    "output": "docs/architecture/html/25-fusion-roadmap.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "r",
+      "label": "Phase F（线路 t6）"
+    }
+  ],
+  "mainPath": [
+    "r42",
+    "r43",
+    "r44",
+    "r45",
+    "r46",
+    "r47"
+  ],
+  "nodes": [
+    {
+      "id": "r42",
+      "lane": "r",
+      "col": 0,
+      "type": "backend",
+      "label": "42 元数据三字段",
+      "sublabel": "旧 MIR 读法逐字节不变",
+      "width": 150
+    },
+    {
+      "id": "r43",
+      "lane": "r",
+      "col": 1,
+      "type": "security",
+      "label": "43 列主序 判据",
+      "sublabel": "序写错 ⇒ 指定判据红",
+      "width": 150
+    },
+    {
+      "id": "r44",
+      "lane": "r",
+      "col": 2,
+      "type": "security",
+      "label": "44 Loss 判据 带 hinge",
+      "sublabel": "重复注入 hinge 相同",
+      "width": 150
+    },
+    {
+      "id": "r45",
+      "lane": "r",
+      "col": 3,
+      "type": "security",
+      "label": "45 加噪两向",
+      "sublabel": "产物不变且中间态变",
+      "width": 150
+    },
+    {
+      "id": "r46",
+      "lane": "r",
+      "col": 4,
+      "type": "security",
+      "label": "46 残差补丁",
+      "sublabel": "Base sha 不变、undo 回原值",
+      "width": 150
+    },
+    {
+      "id": "r47",
+      "lane": "r",
+      "col": 5,
+      "type": "backend",
+      "label": "47 图 迁移",
+      "sublabel": "先做 schema 迁移",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "q1",
+      "from": "r42",
+      "to": "r43"
+    },
+    {
+      "id": "q2",
+      "from": "r43",
+      "to": "r44"
+    },
+    {
+      "id": "q3",
+      "from": "r44",
+      "to": "r45"
+    },
+    {
+      "id": "q4",
+      "from": "r45",
+      "to": "r46"
+    },
+    {
+      "id": "q5",
+      "from": "r46",
+      "to": "r47",
+      "label": "判据齐了再迁图"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "为什么把 42–46 排在 47 前",
+      "items": [
+        "42–46 只加元数据与判据，不改产物形状",
+        "47 会同时动 MANIFEST / AD5 / AD8",
+        "先红能归因，再动不可逆的那一步"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "每轮的共同形状",
+      "items": [
+        "出口判据都要求「造一个反例必须红」",
+        "没有反例的判据 = 恒真判据",
+        "造不出反例就说明这一轮不该做"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "一条产品行为都不改",
+      "items": [
+        "不改算子语义、不改产物形状",
+        "理由：口径类改动会一次改掉所有读数",
+        "先例：_rel_of 根相对化那轮 same_file 381k→348k"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\25-fusion-roadmap.json",
+    "sha256": "f661c798633af7feae770ee730e7b3e42389da7519a97c636d132340f1330c80",
+    "bytes": 3010
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.html",
+    "sha256": "49f2b1f3c3e69621db42ab2ea6b23e16f9718d5d076055ded72fb2eda7f0aac1",
+    "bytes": 833801
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-3\\25-fusion-roadmap.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-3\\25-fusion-roadmap.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-3\\25-fusion-roadmap.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9737,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

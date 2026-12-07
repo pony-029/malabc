@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\25-fusion-roadmap.json",
+    "sha256": "17a2dca86bacca5ccbb38223c494fe2f08e672523ab88d604ddac30174573e3f",
+    "bytes": 3010
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.html",
+    "sha256": "039048aabbd5ad64e4deed043453f265c6346edd8f5bd372ea21862f3f5532d2",
+    "bytes": 833801
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.browser-check.json\".",
+      "subject": {
+        "artifact": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.html",
+        "evidencePath": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\html\\25-fusion-roadmap.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7768,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-07 22:45:15",
- "total_s": 77.3,
+ "ts": "2026-12-07 22:57:49",
+ "total_s": 77.8,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
@@ -11,7 +11,7 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.4,
+   "s": 11.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,21 +25,21 @@
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 7.9,
+   "s": 8.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.5,
+   "s": 4.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.7,
+   "s": 3.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -60,7 +60,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -81,7 +81,7 @@
   },
   {
    "gate": "check_figure_glyphs.py",
-   "s": 1.5,
+   "s": 1.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -123,7 +123,7 @@
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -214,13 +214,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -327,6 +320,13 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

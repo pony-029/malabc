@@ -18,6 +18,15 @@
 | 移植 | port | MATLAB→C port、port ledger |
 | 二进制 | binary / binaries | 二进制分析 |
 | 缓存 | cache | 解析缓存 |
+| 判据 | criterion / criteria | 判据族与半边（A1 / D-2 / N-1 / R-1） |
+| 元数据 | metadata / meta | MIR 的 depth/dist/slot 三字段 |
+| 残差 | residual | Base + Delta 补丁结构 |
+| 幂等 | idempotent / idempotence | 同一输入两次运行产物逐字节相等 |
+| 差分 | differential / diff | VM 轨 ⇄ C 轨对拍 |
+| 台账 | ledger | flow/failures.json 与轮次记录 |
+| 变异 | mutation / mutator | 语义保持的加噪工具 |
+| 加噪 | noise / noising | 注入冗余声明、死代码、无关换序 |
+| 位置编码 | positional encoding / position encoding | depth / dist / slot 三档 |
 | 配置 | config | 参数 + 配置 |
 | 模型 | model | 实体模型 |
 | 统一图 | unified graph | 模型 / 统一图 |
@@ -53,7 +62,7 @@
   "入口": ["entry", "entries"],
   "前端": ["frontend"],
   "渲染": ["render"],
-  "输出": ["output"],
+  "输出": ["output", "outputs"],
   "门禁": ["gates"],
   "闭环": ["fix loop"],
   "移植": ["port"],
@@ -99,12 +108,12 @@
   "请求": ["request"],
   "处理": ["handling"],
   "编辑器": ["editor"],
-  "工具": ["tool"],
+  "工具": ["tool", "tools"],
   "尝试": ["attempt"],
   "循环": ["loop"],
-  "验证": ["verify", "verified"],
-  "反馈": ["feedback"],
-  "结构": ["structured"],
+  "验证": ["verify", "verified", "verification"],
+  "反馈": ["feedback", "feed back"],
+  "结构": ["structured", "structure", "structures"],
   "轮次": ["turns", "turn"],
   "用尽": ["exhausted"],
   "门": ["gates", "gate"],
@@ -113,10 +122,19 @@
   "导出": ["exports", "export"],
   "归属": ["attribution"],
   "多语言": ["multi-language", "multi-lang"],
-  "图": ["graph"],
+  "图": ["graph", "graphs"],
   "本地": ["local"],
   "兜底": ["fallback"],
   "内核": ["core"],
-  "引擎": ["engine"]
+  "引擎": ["engine"],
+  "判据": ["criterion", "criteria"],
+  "元数据": ["metadata", "meta"],
+  "残差": ["residual"],
+  "幂等": ["idempotent", "idempotence"],
+  "差分": ["differential", "diff"],
+  "台账": ["ledger"],
+  "变异": ["mutation", "mutator"],
+  "加噪": ["noise", "noising"],
+  "位置编码": ["positional encoding", "position encoding"]
 }
 -->

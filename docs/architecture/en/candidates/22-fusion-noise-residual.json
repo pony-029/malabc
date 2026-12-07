@@ -1,0 +1,177 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Noise idempotence, residual patch and positional encoding",
+    "subtitle": "Noise must change the intermediate state, never the output; a patch never rewrites the base",
+    "output": "22-fusion-noise-residual.en.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "noise",
+      "label": "noise and denoise"
+    },
+    {
+      "id": "check",
+      "label": "two-way criteria"
+    },
+    {
+      "id": "patch",
+      "label": "residual and position"
+    }
+  ],
+  "mainPath": [
+    "n1",
+    "n3",
+    "n4",
+    "n6",
+    "n7"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "lane": "noise",
+      "col": 0,
+      "type": "external",
+      "label": "clean source",
+      "sublabel": "MATLAB .m",
+      "width": 150
+    },
+    {
+      "id": "n2",
+      "lane": "noise",
+      "col": 1,
+      "type": "backend",
+      "label": "mutation tool",
+      "sublabel": "redundant / dead / reorder",
+      "width": 160
+    },
+    {
+      "id": "n3",
+      "lane": "noise",
+      "col": 2,
+      "type": "backend",
+      "label": "same output pipeline",
+      "sublabel": "front/HIR/MIR/C",
+      "width": 160
+    },
+    {
+      "id": "n4",
+      "lane": "noise",
+      "col": 3,
+      "type": "database",
+      "label": "output A",
+      "sublabel": "from clean source",
+      "width": 140
+    },
+    {
+      "id": "n5",
+      "lane": "noise",
+      "col": 4,
+      "type": "database",
+      "label": "output B",
+      "sublabel": "from noised source",
+      "width": 140
+    },
+    {
+      "id": "n6",
+      "lane": "check",
+      "col": 3,
+      "type": "backend",
+      "label": "criterion A == B?",
+      "sublabel": "byte-equal, else red",
+      "width": 170
+    },
+    {
+      "id": "n7",
+      "lane": "check",
+      "col": 4,
+      "type": "backend",
+      "label": "criterion state changed?",
+      "sublabel": "else vacuous",
+      "width": 170
+    },
+    {
+      "id": "n8",
+      "lane": "patch",
+      "col": 3,
+      "type": "database",
+      "label": "base structure",
+      "sublabel": "sha256 before patch",
+      "width": 150
+    },
+    {
+      "id": "n9",
+      "lane": "patch",
+      "col": 4,
+      "type": "backend",
+      "label": "apply Delta patch",
+      "sublabel": "never rewrite base",
+      "width": 150
+    },
+    {
+      "id": "n10",
+      "lane": "patch",
+      "col": 5,
+      "type": "backend",
+      "label": "undo revert",
+      "sublabel": "restore sha256",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "x1",
+      "from": "n1",
+      "to": "n3"
+    },
+    {
+      "id": "x2",
+      "from": "n1",
+      "to": "n2",
+      "variant": "dashed"
+    },
+    {
+      "id": "x3",
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "id": "x4",
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "id": "x5",
+      "from": "n3",
+      "to": "n5"
+    },
+    {
+      "id": "x6",
+      "from": "n4",
+      "to": "n6"
+    },
+    {
+      "id": "x7",
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "id": "x8",
+      "from": "n6",
+      "to": "n7"
+    },
+    {
+      "id": "x9",
+      "from": "n8",
+      "to": "n9"
+    },
+    {
+      "id": "x10",
+      "from": "n9",
+      "to": "n10"
+    }
+  ],
+  "cards": []
+}

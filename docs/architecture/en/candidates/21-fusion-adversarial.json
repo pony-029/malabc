@@ -1,0 +1,166 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "One adversarial round: from artifact to a hinged loss",
+    "subtitle": "Three discriminators each can say no; a loss takes only the first fork",
+    "output": "21-fusion-adversarial.en.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "gen",
+      "label": "generation side"
+    },
+    {
+      "id": "judge",
+      "label": "discrimination side"
+    },
+    {
+      "id": "ledger",
+      "label": "ledger and feedback"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "id": "e2",
+      "from": "s2",
+      "to": "s3"
+    },
+    {
+      "id": "e3",
+      "from": "s3",
+      "to": "s4"
+    },
+    {
+      "id": "e4",
+      "from": "s3",
+      "to": "s6"
+    },
+    {
+      "id": "e5",
+      "from": "s4",
+      "to": "s5"
+    },
+    {
+      "id": "e6",
+      "from": "s4",
+      "to": "s6"
+    },
+    {
+      "id": "e7",
+      "from": "s5",
+      "to": "s8"
+    },
+    {
+      "id": "e8",
+      "from": "s5",
+      "to": "s6"
+    },
+    {
+      "id": "e9",
+      "from": "s6",
+      "to": "s7"
+    },
+    {
+      "id": "e10",
+      "from": "s7",
+      "to": "s8"
+    },
+    {
+      "id": "e11",
+      "from": "s8",
+      "to": "s2"
+    }
+  ],
+  "cards": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "lane": "gen",
+      "col": 0,
+      "type": "external",
+      "label": "input MIR graph structure",
+      "sublabel": "metadata depth/dist/slot",
+      "width": 150
+    },
+    {
+      "id": "s2",
+      "lane": "gen",
+      "col": 1,
+      "type": "backend",
+      "label": "output codegen emits C",
+      "sublabel": "one rule per op",
+      "width": 150
+    },
+    {
+      "id": "s3",
+      "lane": "judge",
+      "col": 2,
+      "type": "backend",
+      "label": "compile gate?",
+      "sublabel": "gcc first error line",
+      "width": 150
+    },
+    {
+      "id": "s4",
+      "lane": "judge",
+      "col": 3,
+      "type": "backend",
+      "label": "verify differential agrees?",
+      "sublabel": "VM vs C elementwise",
+      "width": 150
+    },
+    {
+      "id": "s5",
+      "lane": "judge",
+      "col": 4,
+      "type": "backend",
+      "label": "audit tool gate?",
+      "sublabel": "fe_audit site audit",
+      "width": 150
+    },
+    {
+      "id": "s6",
+      "lane": "ledger",
+      "col": 4,
+      "type": "backend",
+      "label": "loss structure",
+      "sublabel": "hinge / expect / actual",
+      "width": 150
+    },
+    {
+      "id": "s7",
+      "lane": "ledger",
+      "col": 5,
+      "type": "backend",
+      "label": "ledger entry",
+      "sublabel": "flow/failures.json",
+      "width": 150
+    },
+    {
+      "id": "s8",
+      "lane": "gen",
+      "col": 5,
+      "type": "backend",
+      "label": "next feedback target",
+      "sublabel": "one rule only",
+      "width": 150
+    }
+  ],
+  "mainPath": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8"
+  ]
+}

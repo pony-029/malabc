@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Residual patch and three-tier positional encoding",
+    "subtitle": "Patches add, never rewrite; undo restores per-file sha256; positional tiers are derived only",
+    "output": "24-fusion-residual-position.en.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "patch",
+      "label": "residual and revert"
+    },
+    {
+      "id": "check",
+      "label": "two-way criteria"
+    },
+    {
+      "id": "pos",
+      "label": "positional tiers"
+    }
+  ],
+  "mainPath": [
+    "p1",
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "nodes": [
+    {
+      "id": "p1",
+      "lane": "patch",
+      "col": 0,
+      "type": "database",
+      "label": "base structure",
+      "sublabel": "sha256 recorded first",
+      "width": 150
+    },
+    {
+      "id": "p2",
+      "lane": "patch",
+      "col": 1,
+      "type": "backend",
+      "label": "generate Delta patch",
+      "sublabel": "adds, never rewrites",
+      "width": 150
+    },
+    {
+      "id": "p3",
+      "lane": "patch",
+      "col": 2,
+      "type": "backend",
+      "label": "apply Delta patch",
+      "sublabel": "base + delta",
+      "width": 150
+    },
+    {
+      "id": "p4",
+      "lane": "patch",
+      "col": 3,
+      "type": "backend",
+      "label": "undo revert",
+      "sublabel": "restore per file",
+      "width": 150
+    },
+    {
+      "id": "c1",
+      "lane": "check",
+      "col": 2,
+      "type": "security",
+      "label": "criterion R-1",
+      "sublabel": "base sha256 unchanged",
+      "width": 150
+    },
+    {
+      "id": "c2",
+      "lane": "check",
+      "col": 3,
+      "type": "security",
+      "label": "criterion R-2",
+      "sublabel": "undo restores all",
+      "width": 150
+    },
+    {
+      "id": "d1",
+      "lane": "pos",
+      "col": 0,
+      "type": "backend",
+      "label": "depth positional encoding",
+      "sublabel": "loop/condition nesting",
+      "width": 176
+    },
+    {
+      "id": "d2",
+      "lane": "pos",
+      "col": 1,
+      "type": "backend",
+      "label": "dist positional encoding",
+      "sublabel": "ops between def and use",
+      "width": 176
+    },
+    {
+      "id": "d3",
+      "lane": "pos",
+      "col": 2,
+      "type": "backend",
+      "label": "slot positional encoding",
+      "sublabel": "statement index in C",
+      "width": 176
+    }
+  ],
+  "edges": [
+    {
+      "id": "r1",
+      "from": "p1",
+      "to": "p2"
+    },
+    {
+      "id": "r2",
+      "from": "p2",
+      "to": "p3"
+    },
+    {
+      "id": "r3",
+      "from": "p3",
+      "to": "p4"
+    },
+    {
+      "id": "r4",
+      "from": "p3",
+      "to": "c1",
+      "variant": "dashed"
+    },
+    {
+      "id": "r5",
+      "from": "p4",
+      "to": "c2",
+      "variant": "dashed"
+    },
+    {
+      "id": "r6",
+      "from": "d1",
+      "to": "d2"
+    },
+    {
+      "id": "r7",
+      "from": "d2",
+      "to": "d3"
+    }
+  ],
+  "cards": []
+}

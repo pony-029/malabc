@@ -187,6 +187,66 @@
       "adr": [
         "decisions/ADR-004-thin-editor-client.md"
       ]
+    },
+    {
+      "id": "25-fusion-roadmap",
+      "type": "workflow",
+      "candidate": "candidates/25-fusion-roadmap.json",
+      "html": "html/25-fusion-roadmap.html",
+      "svg": "svg/25-fusion-roadmap.svg",
+      "title": "Phase F 六轮路线",
+      "since": "R1376 2026-12-07",
+      "changed_in": "R1376 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-006-gates-as-registry.md"
+      ],
+      "design": "四条演进机制的落地顺序：先判据、后迁移"
+    },
+    {
+      "id": "21-fusion-adversarial",
+      "type": "workflow",
+      "candidate": "candidates/21-fusion-adversarial.json",
+      "html": "html/21-fusion-adversarial.html",
+      "svg": "svg/21-fusion-adversarial.svg",
+      "title": "一轮对抗闭环",
+      "since": "R1376 2026-12-07",
+      "changed_in": "R1376 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-006-gates-as-registry.md"
+      ],
+      "design": "从 MIR 到带 hinge 的 Loss，再回到只改一条规则"
+    },
+    {
+      "id": "22-fusion-noise-residual",
+      "type": "workflow",
+      "candidate": "candidates/22-fusion-noise-residual.json",
+      "html": "html/22-fusion-noise-residual.html",
+      "svg": "svg/22-fusion-noise-residual.svg",
+      "title": "加噪幂等与残差",
+      "since": "R1376 2026-12-07",
+      "changed_in": "R1376 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-006-gates-as-registry.md"
+      ],
+      "design": "噪声须改中间态但不改产物；补丁不改 Base"
+    },
+    {
+      "id": "24-fusion-residual-position",
+      "type": "workflow",
+      "candidate": "candidates/24-fusion-residual-position.json",
+      "html": "html/24-fusion-residual-position.html",
+      "svg": "svg/24-fusion-residual-position.svg",
+      "title": "残差与位置编码",
+      "since": "R1376 2026-12-07",
+      "changed_in": "R1376 2026-12-07",
+      "adr": [
+        "decisions/ADR-002-unified-ir.md",
+        "decisions/ADR-006-gates-as-registry.md"
+      ],
+      "design": "Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生"
     }
   ]
 }

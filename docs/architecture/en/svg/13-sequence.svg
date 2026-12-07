@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 700" data-sequence-column-fit="spread" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard"><style type="text/css"><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 700" data-sequence-column-fit="spread" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="standard" data-motion-choreography="sequence"><style type="text/css"><![CDATA[
 :root,
     [data-theme="dark"]{
       --bg: #020617;
@@ -16,7 +16,7 @@
       --lane-fill: rgba(15, 23, 42, 0.22);
       --lane-stroke: #334155;
 
-      --arrow: #64748b;
+      --arrow: #94a3b8;
       --arrow-emphasis: #34d399;
 
       
@@ -72,15 +72,16 @@ svg{
 .c-external{ fill: var(--external-fill);   stroke: var(--external-stroke); }
 .t-primary{ fill: var(--text); }
 .t-muted{ fill: var(--text-muted); }
-.t-dim{ fill: var(--text-dim); }
 .t-edge-emphasis{ fill: var(--arrow-emphasis); }
 .t-edge-dashed{ fill: var(--database-stroke); }
 html[data-preset="classic"] .diagram-container > svg .c-grid{ stroke: transparent; }
 html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      --ambient-node-base-filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"][data-theme="dark"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      --ambient-node-base-filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"] .diagram-container > svg .c-lane-wash{ fill: color-mix(in srgb, var(--text) 2.6%, transparent); }
 html[data-preset="classic"] .diagram-container > svg .c-lane-rule{ stroke: var(--panel-border); opacity: 1; }
@@ -292,20 +293,20 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <!-- Segment Labels -->
         <g data-graph-role="segment-label" data-segment-id="0">
-          <rect x="56" y="128" width="42" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="141" class="t-dim" font-size="9" font-weight="600">init</text>
+          <rect x="56" y="134" width="42" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="147" class="t-muted" font-size="9" font-weight="600">init</text>
         </g>
         <g data-graph-role="segment-label" data-segment-id="1">
           <rect x="56" y="318" width="50.4" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="331" class="t-dim" font-size="9" font-weight="600">outline</text>
+          <text x="62" y="331" class="t-muted" font-size="9" font-weight="600">outline</text>
         </g>
         <g data-graph-role="segment-label" data-segment-id="2">
           <rect x="56" y="443" width="71.2" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="456" class="t-dim" font-size="9" font-weight="600">diagnostics</text>
+          <text x="62" y="456" class="t-muted" font-size="9" font-weight="600">diagnostics</text>
         </g>
         <g data-graph-role="segment-label" data-segment-id="3">
-          <rect x="56" y="464" width="97.2" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="477" class="t-dim" font-size="9" font-weight="600">timeout fallback</text>
+          <rect x="56" y="534" width="97.2" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="547" class="t-muted" font-size="9" font-weight="600">timeout fallback</text>
         </g>
 
         <!-- Participants -->
@@ -382,21 +383,21 @@ svg[data-preset="blueprint"] .c-security-group,
         <!-- Legend -->
         <g data-legend="">
           <text x="40" y="626" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="646" data-legend-width="103">
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="646" data-legend-width="118">
             <path d="M 40 643 L 74 643" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
             <text x="83" y="646" class="t-muted" font-size="10" font-weight="500">main request</text>
           </g>
-          <g data-legend-semantic-kind="return" data-legend-x="165" data-legend-baseline="646" data-legend-width="73">
-            <path d="M 165 643 L 199 643" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
-            <text x="208" y="646" class="t-muted" font-size="10" font-weight="500">return</text>
+          <g data-legend-semantic-kind="return" data-legend-x="180" data-legend-baseline="646" data-legend-width="81">
+            <path d="M 180 643 L 214 643" class="a-default" stroke-width="1.4" stroke-dasharray="3,5" marker-end="url(#arrowhead)"/>
+            <text x="223" y="646" class="t-muted" font-size="10" font-weight="500">return</text>
           </g>
-          <g data-legend-semantic-kind="dashed" data-legend-x="260" data-legend-baseline="646" data-legend-width="98">
-            <path d="M 260 643 L 294 643" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-            <text x="303" y="646" class="t-muted" font-size="10" font-weight="500">async trace</text>
+          <g data-legend-semantic-kind="dashed" data-legend-x="283" data-legend-baseline="646" data-legend-width="112">
+            <path d="M 283 643 L 317 643" class="a-dashed" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+            <text x="326" y="646" class="t-muted" font-size="10" font-weight="500">async trace</text>
           </g>
-          <g data-legend-semantic-kind="default" data-legend-x="380" data-legend-baseline="646" data-legend-width="78">
-            <path d="M 380 643 L 414 643" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-            <text x="423" y="646" class="t-muted" font-size="10" font-weight="500">message</text>
+          <g data-legend-semantic-kind="default" data-legend-x="417" data-legend-baseline="646" data-legend-width="87">
+            <path d="M 417 643 L 451 643" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="460" y="646" class="t-muted" font-size="10" font-weight="500">message</text>
           </g>
         </g>
       </svg>
