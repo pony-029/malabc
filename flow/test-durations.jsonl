@@ -13427,3 +13427,10 @@
 {"ts": "2026-12-07 22:35:30", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.09, "outcome": "passed"}
 {"ts": "2026-12-07 22:43:05", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.09, "outcome": "passed"}
 {"ts": "2026-12-07 23:03:09", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.09, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:15", "nodeid": "tests/test_plan_tracker.py::test_doc_exists_and_has_sections", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:15", "nodeid": "tests/test_plan_tracker.py::test_corpus_count_matches_reality", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:16", "nodeid": "tests/test_plan_tracker.py::test_coverage_numbers_match_reality", "s": 1.27, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:16", "nodeid": "tests/test_plan_tracker.py::test_thresholds_in_doc_match_gate_source", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:16", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:16", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-07 23:13:18", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.46, "outcome": "passed"}

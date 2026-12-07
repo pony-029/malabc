@@ -1616,6 +1616,28 @@
       "status": "fixed",
       "commit": "4db3a1d4",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F148",
+      "title": "列主序判据要能说不：非方阵夹具 + 变异体当场验证",
+      "symptom": "C47 已覆盖 COL/IDX2/TRANSPOSE，但缺 A(:) 线性下标与转置幂等，且从没验证过它能不能红",
+      "root_cause": "没有反例的判据只是条文；方阵夹具也抓不住序写错",
+      "rule": "每条列主序判据必须配一个能红的变异体；夹具必须非方阵；反向半段要断言'行优先与列优先在本夹具上确实分叉'",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "f8a1a1f2",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "F149",
+      "title": "MIR 解析器整行跳过 # 行 —— 元数据进 MIR 不会改任何产物",
+      "symptom": "第 42 轮担心元数据进产物会与 --reproducible 的逐字节判据冲突",
+      "root_cause": "rust/m2c/src/mir.rs 有一行 if line.is_empty() || line.starts_with('#') { continue; }",
+      "rule": "担心'改产物'之前先去读解析器：注释行天然不进产物，这条约束不需要额外写",
+      "witness": "rust/m2c/src/mir.rs",
+      "status": "fixed",
+      "commit": "f8a1a1f2",
+      "since": "2026-12-07"
     }
   ]
 }

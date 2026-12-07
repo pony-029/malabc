@@ -17,8 +17,8 @@
 
 | 轮 | 动作 | 出口判据（写死） |
 |---|---|---|
-| 42 | `fusion_meta_fields` | MIR 元数据三字段可解析，且不带字段的旧 MIR 读法逐字节不变 |
-| 43 | `fusion_column_major` | 列主序夹具 A1/A2/A3 两向成立（造一个序写错的实现 ⇒ 指定判据红） |
+| 42 | `fusion_meta_fields` | MIR 元数据三字段可解析，且不带字段的旧 MIR 读法逐字节不变（前提已量：Rust 解析器整行跳过 `#` 行） |
+| 43 | `fusion_column_major` | ✅ 已完成（2026-12-07）：`fix_roundtrip` 的 `C50` 三向 + 变异体当场红 |
 | 44 | `fusion_loss_struct` | 注入已知缺陷一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
 | 45 | `fusion_noise_idem` | 语义保持噪声不改变产物，且中间态确实变了（N-1/N-2） |
 | 46 | `fusion_residual_patch` | 补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |

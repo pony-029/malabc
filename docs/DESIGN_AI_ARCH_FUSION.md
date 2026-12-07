@@ -325,12 +325,17 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 
 | 轮 | 线路 | 动作 | 出口判据 |
 |---|---|---|---|
-| 42 | `t6` | `fusion_meta_fields` | MIR 能解析出 `depth/dist/slot`，且**不带这三个字段的旧 MIR 读法与之前逐字节相同** |
-| 43 | `t6` | `fusion_column_major` | A1/A2/A3 三条夹具两向成立（造一个序写错的实现 ⇒ 指定判据红） |
+| 42 | `t6` | `fusion_meta_fields` | MIR 能解析出 `depth/dist/slot`，且**不带这三个字段的旧 MIR 读法与之前逐字节相同**（前提已量，见下） |
+| 43 | `t6` | `fusion_column_major` | ✅ **已完成**：`fix_roundtrip` 的 `C50` 三向（位置索引 / `A(:)` 列优先 / 转置幂等）；变异体（FLATTEN 改行主序直出）⇒ 当场红 |
 | 44 | `t6` | `fusion_loss_struct` | D-1/D-2 成立：注入已知缺陷 ⇒ 一轮内产出带 `hinge` 的 Loss，重复注入 `hinge` 相同 |
 | 45 | `t6` | `fusion_noise_idem` | N-1/N-2 成立：噪声不改变产物，且中间态确实变了 |
 | 46 | `t6` | `fusion_residual_patch` | R-1/R-2 成立：补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
 | 47 | `t6` | `fusion_arch_refresh` | F06/F10 两张图重渲染并登记（`MANIFEST` sha256 一致、`docs/architecture/README` 引用） |
+
+**第 42 轮的前提已量（2026-12-07）**：`rust/m2c/src/mir.rs` 有一行
+`if line.is_empty() || line.starts_with('#') { continue; }` —— **所有 `#` 开头的行整行跳过**。
+所以 `# @m2c meta depth=…` 这类注释行：① 不改 C 输出；② 不改 `--reproducible` 的逐字节相等；
+③ 不改旧 MIR 的读法。结论：第 42 轮**不需要**额外的"元数据不进产物"约束。
 
 **这六轮一条产品行为都不改**：42–47 全部只加**元数据**与**判据**，
 不改算子语义、不改产物形状。理由：四条机制的共同风险是"把判据当语义"，

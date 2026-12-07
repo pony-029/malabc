@@ -550,6 +550,7 @@ SMOKE_CASES = frozenset((
     "C44",  # SETIDX/SETIDX2/COPY 真跑
     "C45",  # HIR n/a 与 unmapped 按形状对账
     "C46",  # sum(比较) 放行 / mean 拒绝
+    "C50",  # 列主序边界三向（位置 / 线性 / 转置幂等）
     "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
@@ -874,6 +875,43 @@ def case_non_number_values():
     assert E.apply_op("OP-MOD", [E.Arr([1.0], [1]), E.Arr([0.0], [1])]) is None
 
 
+
+def case_column_major_boundary():
+    """R1378（Phase F 第 43 轮）：列主序 ⇄ 行主序的**唯一换算点**，三条半边。
+
+    夹具刻意用 **2×3**（非方阵）：2×2 的列主序与行主序长得一样，方阵夹具
+    永远抓不住序写错 —— 这正是本仓历史上 `mlc_op_col` 用
+    `i + (j-1)*strides[1]` 在 2×3 上算出 `2 3`（应为 `2 5`）的原因。
+
+    A = [[1,2,3],
+         [4,5,6]]   存储是行主序 flat=[1..6]，而 MATLAB 语义是列主序。
+    """
+    import translate.mir_eval as E
+
+    A = E.Arr([1.0, 2, 3, 4, 5, 6], [2, 3])
+    one = E.Arr([1.0], [1])
+
+    # A1：位置索引必须按 (row, col) 语义取，不是按 flat 偏移取
+    assert E.apply_op("OP-IDX2", [A, E.Arr([2.0], [1]), one]).data == [4.0], \
+        "A(2,1) 必须是 4（第二行第一列）"
+    assert E.apply_op("OP-IDX2", [A, one, E.Arr([3.0], [1])]).data == [3.0], \
+        "A(1,3) 必须是 3（第一行第三列）"
+
+    # A2：线性下标 `A(:)` 必须是**列优先**（MATLAB 语义）
+    flat = E.apply_op("OP-FLATTEN", [A])
+    assert flat.shape == [6] and flat.data == [1.0, 4.0, 2.0, 5.0, 3.0, 6.0], \
+        "A(:) 应为列优先 [1,4,2,5,3,6]，实际 %r" % (flat.data,)
+    # **反向半段**：行优先会给出另一串 —— 两者必须不同，否则这条判据是恒真的
+    row_major = [A.data[3 * i + j] for i in range(2) for j in range(3)]
+    assert row_major != flat.data, "行优先与列优先在本夹具上必须分叉（否则夹具选错了）"
+
+    # A3：转置两次必须回到原值（只换 shape 不换 data 的实现会在这里露头）
+    tp = E.apply_op("OP-TRANSPOSE", [A])
+    assert tp.shape == [3, 2], "A' 形状应为 3×2，实际 %r" % (tp.shape,)
+    back = E.apply_op("OP-TRANSPOSE", [tp])
+    assert back.shape == [2, 3] and back.data == A.data, \
+        "A'' 必须回到原值，实际 %r" % (back.data,)
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -924,6 +962,7 @@ CASES = (
     ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
     ("C48", "R1344 sum(A,1) 放行、sum(A,2)/mean(A,dim) 必须拒绝", case_reduce_dim_boundaries),
     ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
+    ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -976,6 +1015,7 @@ BEFORE = {
     "C45": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
     "C46": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
     "C47": "二维存储是行主序，而 COL/IDX2/SETIDX2 曾按列主序写（三处同类错误）",
+    "C50": "A(:) 直出 flat 就是行主序（R1378 用变异体当场验证：改 FLATTEN ⇒ 本条立刻红）",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
