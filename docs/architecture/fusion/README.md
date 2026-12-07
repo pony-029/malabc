@@ -20,6 +20,7 @@
 | F23 计算模型地基 | [`23-fusion-foundation.html`](23-fusion-foundation.html) | 列主序在哪一行断掉；dtype / NaN·Inf / 元数据挂在哪层 |
 | F24 残差与位置编码 | [`24-fusion-residual-position.html`](24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
 | F25 Phase F 六轮路线 | [`25-fusion-roadmap.html`](25-fusion-roadmap.html) | 42–47 的出口判据；判据轮排在 schema 迁移前 |
+| F26 判据地图 | [`26-fusion-criteria-map.html`](26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道门、反例怎么造 |
 
 ## 目录约定
 
@@ -37,6 +38,7 @@ node <archify>/bin/archify.mjs finalize workflow     specs/22-fusion-noise-resid
 node <archify>/bin/archify.mjs finalize architecture specs/23-fusion-foundation.json 23-fusion-foundation.html --quality showcase --json
 node <archify>/bin/archify.mjs finalize workflow     specs/24-fusion-residual-position.json 24-fusion-residual-position.html --quality showcase --json
 node <archify>/bin/archify.mjs finalize workflow     specs/25-fusion-roadmap.json 25-fusion-roadmap.html --quality showcase --json
+node <archify>/bin/archify.mjs finalize architecture specs/26-fusion-criteria-map.json 26-fusion-criteria-map.html --quality showcase --json
 ```
 
 改了 `specs/` 的图必须重渲染：回执里的 sha256 是**那一次**的产物，旧 HTML 会与新规格对不上。

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "判据地图：四条机制各由谁证明，反例怎么造",
+    "output": "docs/architecture/fusion/26-fusion-criteria-map.html",
+    "quality_profile": "showcase",
+    "viewBox": [1170, 660]
+  },
+  "components": [
+    { "id": "m1", "type": "backend", "label": "机制一 元数据", "sublabel": "depth / dist / slot", "pos": [24, 150], "size": [180, 70] },
+    { "id": "m2", "type": "backend", "label": "机制二 对抗闭环", "sublabel": "三档判别 + Loss", "pos": [24, 262], "size": [180, 70] },
+    { "id": "m3", "type": "backend", "label": "机制三 加噪幂等", "sublabel": "噪声 / 去噪", "pos": [24, 374], "size": [180, 70] },
+    { "id": "m4", "type": "backend", "label": "机制四 残差与位置", "sublabel": "Base+Delta / 三档", "pos": [24, 486], "size": [180, 70] },
+    { "id": "c1", "type": "security", "label": "判据 A1·A2·A3", "sublabel": "非方阵 / 线性索引 / 转置幂等", "pos": [248, 150], "size": [200, 70] },
+    { "id": "c2", "type": "security", "label": "判据 D-1·D-2·D-3", "sublabel": "一轮出 hinge / 重复相同 / 换序不出", "pos": [248, 262], "size": [200, 70] },
+    { "id": "c3", "type": "security", "label": "判据 N-1·N-2", "sublabel": "产物不变 / 中间态变", "pos": [248, 374], "size": [200, 70] },
+    { "id": "c4", "type": "security", "label": "判据 R-1·R-2", "sublabel": "Base 不变 / undo 逐文件回原值", "pos": [248, 486], "size": [200, 70] },
+    { "id": "g1", "type": "external", "label": "挂 check_translate_port", "sublabel": "黄金用例通道（不新开门）", "pos": [502, 150], "size": [200, 70] },
+    { "id": "g2", "type": "external", "label": "挂 test_vm_differential", "sublabel": "差分已有第一个分叉的读数", "pos": [502, 262], "size": [200, 70] },
+    { "id": "g3", "type": "external", "label": "挂 --reproducible / r95", "sublabel": "幂等已是现成判据", "pos": [502, 374], "size": [200, 70] },
+    { "id": "g4", "type": "external", "label": "挂 --gen-apply-patch", "sublabel": "补丁与 undo 已存在", "pos": [502, 486], "size": [200, 70] },
+    { "id": "x1", "type": "cloud", "label": "反例：序写错的实现", "sublabel": "2×3 上 A(2,1) 与 A(1,3) 互换", "pos": [756, 150], "size": [200, 70] },
+    { "id": "x2", "type": "cloud", "label": "反例：注入已知缺陷", "sublabel": "strides[1] → strides[0]", "pos": [756, 262], "size": [200, 70] },
+    { "id": "x3", "type": "cloud", "label": "反例：噪声没生效", "sublabel": "中间态未变 ⇒ N-2 红", "pos": [756, 374], "size": [200, 70] },
+    { "id": "x4", "type": "cloud", "label": "反例：补丁覆盖 Base", "sublabel": "Base sha256 变了 ⇒ R-1 红", "pos": [756, 486], "size": [200, 70] },
+    { "id": "note", "type": "messagebus", "label": "共同形状：造一个反例必须红", "sublabel": "造不出反例的判据 = 恒真判据", "pos": [756, 600], "size": [206, 56] }
+  ],
+  "connections": [
+    { "id": "a1", "from": "m1", "to": "c1" },
+    { "id": "a2", "from": "m2", "to": "c2" },
+    { "id": "a3", "from": "m3", "to": "c3" },
+    { "id": "a4", "from": "m4", "to": "c4" },
+    { "id": "b1", "from": "c1", "to": "g1" },
+    { "id": "b2", "from": "c2", "to": "g2" },
+    { "id": "b3", "from": "c3", "to": "g3" },
+    { "id": "b4", "from": "c4", "to": "g4" },
+    { "id": "d1", "from": "g1", "to": "x1", "label": "造反例", "variant": "dashed" },
+    { "id": "d2", "from": "g2", "to": "x2", "variant": "dashed" },
+    { "id": "d3", "from": "g3", "to": "x3", "variant": "dashed" },
+    { "id": "d4", "from": "g4", "to": "x4", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "四列怎么读", "items": ["第 1 列：机制", "第 2 列：它的判据编号", "第 3 列：挂在已有门上（不新开门）", "第 4 列：反例怎么造"] },
+    { "dot": "amber", "title": "为什么一律不新开门", "items": ["新开门的成本是再配一套自证", "门数下限是棘轮，加门要改 6 处级联", "四条机制都能在既有判据族上扩半边"] },
+    { "dot": "emerald", "title": "本图的自我约束", "items": ["第 4 列空着 = 这一轮不该做", "反例必须能在 1 分钟内造出来", "反例造错（红了别的判据）也算失败"] }
+  ]
+}

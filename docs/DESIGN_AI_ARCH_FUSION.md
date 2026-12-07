@@ -190,6 +190,7 @@ Loss := {
 | **F23 计算模型地基** | 列主序在哪一行断掉；`dtype` / NaN·Inf / 元数据三字段各挂在哪一层 | [`23-fusion-foundation.html`](architecture/fusion/23-fusion-foundation.html) |
 | **F24 残差与位置编码** | `Base + Delta` 补丁链与 R-1/R-2；`depth`/`dist`/`slot` 三档只做派生 | [`24-fusion-residual-position.html`](architecture/fusion/24-fusion-residual-position.html) |
 | **F25 Phase F 六轮路线** | 42–47 各轮的出口判据；为什么判据轮排在 schema 迁移前 | [`25-fusion-roadmap.html`](architecture/fusion/25-fusion-roadmap.html) |
+| **F26 判据地图** | 四条机制各由哪条判据证明、挂哪道已有门、反例怎么造 | [`26-fusion-criteria-map.html`](architecture/fusion/26-fusion-criteria-map.html) |
 
 > 读法：三张图是**设计图**，不是"现有实现"的拓扑图 —— 它们画的是**要接进来的四根线接到哪个口**。
 > 现有实现的拓扑仍看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图（`00-overall` … `13-sequence`）。
@@ -305,6 +306,11 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 读法：N-1 与 N-2 是**串联**的两问 —— 只过 N-1 说明"噪声根本没生效"，只过 N-2 说明"噪声改变了产物"，
 两边都过才叫"去噪收敛"。
 
+**F26 判据地图**（architecture，四行四列）：
+每一行是一条机制，四列依次是「机制 → 判据编号 → 挂在哪道已有门 → 反例怎么造」。
+四行的共同形状写在右下角：**造一个反例必须红**；本图的自我约束是
+「第 4 列空着 = 这一轮不该做」「反例必须能在一分钟内造出来」。
+
 ### 6.6 与既有架构图（F01–F21）的关系
 
 `flow/INDEX.md` 里那 13 张交互图回答的是**既有流水线**的形状（能力、归因、层、修复闭环、CI 退出码）。
@@ -331,6 +337,26 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 所以第一阶段只允许"让判据能说'不'"，不允许"改分析结果"。
 
 ---
+
+## 7bis 现状 ⇄ 目标（每条机制"现在有什么 / 还缺什么"）
+
+| 机制 | 现在已存在 | 本计划要补的 | 补齐后的判据 |
+|---|---|---|---|
+| 一 元数据 | MIR 行文本 + `# src:N`；`docs/MIR_SEMANTICS.md` 三条不变量 | `depth`/`dist`/`slot` 三字段 + 列主序三条夹具 | A1/A2/A3 |
+| 二 对抗闭环 | 三档判别器各自能跑（gcc / 差分 / fe_audit） | **Loss 结构**（`hinge` 取第一个分叉）+ 反哺链路命名 | D-1/D-2/D-3 |
+| 三 加噪幂等 | `--reproducible`、`test_r95_audit_idempotence` | 语义保持噪声清单 + N-2（中间态必须变） | N-1/N-2 |
+| 四 残差与位置 | `--gen-apply-patch`、`fix_roundtrip --undo`、HIR 已知嵌套深度 | 两处合并成一套 + 三档位置元数据 | R-1/R-2 + 三档 |
+
+**风险与回退**（每轮都能单独回退，因为都不改产物形状）：
+
+| 轮 | 主要风险 | 回退方式 |
+|---|---|---|
+| 42 | 元数据进了产物 ⇒ 与 `--reproducible` 冲突 | 元数据只进台账/诊断，不进产物（写死这条） |
+| 43 | 夹具造错（红了别的判据） | 每条夹具只允许红在**指定**判据上（D-9 式纪律） |
+| 44 | `hinge` 不稳定（同一缺陷两次分叉点不同） | D-2 直接把它判红，不允许"偶发也算过" |
+| 45 | 噪声无意中改变了语义 | N-1 逐字节相等是硬门槛 |
+| 46 | 补丁改了 `Base` 却"看起来对" | R-1 比 sha256，不比"看起来" |
+| 47 | `MANIFEST` 与 `AD5`/`AD8` 同时动 | 单独一轮，不与判据混 |
 
 ## 8 合并前提（第 47 轮的正题）
 

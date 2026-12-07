@@ -315,5 +315,6 @@ python tools/release_arch_check.py --check
 | F23 计算模型地基 | [`fusion/23-fusion-foundation.html`](fusion/23-fusion-foundation.html) | 列主序在哪一行断掉；dtype / NaN·Inf / 元数据挂在哪层 |
 | F24 残差与位置编码 | [`fusion/24-fusion-residual-position.html`](fusion/24-fusion-residual-position.html) | Base+Delta 与 R-1/R-2；depth/dist/slot 只做派生 |
 | F25 Phase F 六轮路线 | [`fusion/25-fusion-roadmap.html`](fusion/25-fusion-roadmap.html) | 42–47 的出口判据；判据轮排在 schema 迁移前 |
+| F26 判据地图 | [`fusion/26-fusion-criteria-map.html`](fusion/26-fusion-criteria-map.html) | 四条机制各由哪条判据证明、挂哪道门、反例怎么造 |
 
 设计账（四条机制的采纳/不采纳与判据）见 [`../DESIGN_AI_ARCH_FUSION.md`](../DESIGN_AI_ARCH_FUSION.md)。

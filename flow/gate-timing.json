@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-07 22:37:41",
- "total_s": 77.6,
+ "ts": "2026-12-07 22:45:15",
+ "total_s": 77.3,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
@@ -11,7 +11,7 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.5,
+   "s": 11.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -32,7 +32,7 @@
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.7,
+   "s": 4.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -60,7 +60,7 @@
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 2.5,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -81,7 +81,7 @@
   },
   {
    "gate": "check_figure_glyphs.py",
-   "s": 1.4,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -108,13 +108,6 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
@@ -122,8 +115,15 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
