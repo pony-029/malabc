@@ -419,6 +419,20 @@ AD6/AD10（读不懂/术语未命中）必红其一。
 
 三个模块都带 `--selftest`，也都在 `docs/DESIGN_ENGINEERING_PLATFORM.md` 的 L3b 一栏登记。
 
+## 8ter 判据接线现状（2026-12-07）
+
+| 判据 | 落在哪 | 产物里能看到吗 |
+|---|---|---|
+| A1–A3 列主序 | `C50` | 值层面（VM 的 `A(:)` 列优先） |
+| D-1–D-3 Loss | `C52` + `check_dual_track --json` 的 `loss` 键 | **是**（每行都带，一致为 null） |
+| N-1–N-2 加噪 | `C53` | MIR 文本层面（逐字节） |
+| R-1–R-2 补丁 | `C54`（真实 diff + `git apply -R`；缺 git 时如实跳过） | 文件 sha256 |
+| 三模块自证 | `C56`（逐模块跑 `--selftest`） | 各模块自己的 `SELFTEST COUNTS` |
+| 登记图可渲性 | `test_r1386`（形状集合 + 例外表上限 1） | `FLOW_INDEX` × 候选 |
+
+**例外表**：`_R1386_KNOWN_LEGACY` 只登记 `08-fix-loop`（v2 `lifecycle`，旧渲染器渲）；
+它涨到 2 条就红 —— 那是"以后都能这么写"的通行证，不是登记表。
+
 ## 9 不采纳清单（写清楚，免得下一轮重提）
 
 | 不采纳 | 理由 |

@@ -1693,6 +1693,28 @@
       "status": "open",
       "commit": "73b401cd",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F155",
+      "title": "跑了三条判据却没人读产物 ⇒ 字段会悄悄退化成 None",
+      "symptom": "loss 字段只在内存里；JSON 产物里有没有、是不是 null，没有任何判据看",
+      "root_cause": "判据只测纯函数，不测产物；字段与产物之间没有对手方",
+      "rule": "判据要一直管到产物：C55 现在真跑 gate --json，断言每行都有 loss 键、一致行为 null",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "a1beab81",
+      "since": "2026-12-07"
+    },
+    {
+      "id": "F156",
+      "title": "例外表必须有上限，否则它是通行证",
+      "symptom": "'08-fix-loop 渲不动'只在脑子和 README 里；下一轮再有人加一张渲不动的图，没人会红",
+      "root_cause": "没有判据，例外就是口口相传",
+      "rule": "登记不可渲的形状必须写进例外表并配 cap；涨一个就红（test_r1386，cap=1）",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "a1beab81",
+      "since": "2026-12-07"
     }
   ]
 }

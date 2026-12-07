@@ -13467,3 +13467,4 @@
 {"ts": "2026-12-07 23:50:10", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
 {"ts": "2026-12-07 23:50:10", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.03, "outcome": "passed"}
 {"ts": "2026-12-07 23:50:11", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 1.43, "outcome": "passed"}
+{"ts": "2026-12-07 23:54:49", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.01, "outcome": "passed"}

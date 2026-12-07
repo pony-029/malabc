@@ -17700,6 +17700,52 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+#: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。
+#: 为什么要有上限：例外表是"已知不兼容"的登记，不是"以后都能这么写"的通行证。
+_R1386_KNOWN_LEGACY = {
+    "08-fix-loop": ("v2 lifecycle", "旧渲染器渲 lifecycle；本机 CLI 只认新 schema"),
+}
+_R1386_KNOWN_CAP = 1
+
+
+def test_r1386_registered_figures_use_a_renderable_schema():
+    """R1386：`FLOW_INDEX` 里每张图的候选必须是**本机渲染器渲得动**的形状。
+
+    为什么：R1385 想给 `08-fix-loop` 加一条 Loss 入边，改完才发现它是 v2 `lifecycle`
+    （`states`/`transitions`），本机 CLI 报 `must have required property 'mainPath'`。
+    那一次只能 `git checkout` 回退 —— 因为"图 = 候选"这条可重渲链断了。
+
+    口径：形状 ∈ 已验过的集合；
+      · (1, architecture, components)
+      · (1, dataflow,   nodes)
+      · (1, sequence,  …)
+      · (2, workflow,  nodes)
+    其余必须登记在 `_R1386_KNOWN_LEGACY`（带理由），且**不得超过上限**。
+    """
+    import json as _json
+    arch = os.path.join(ROOT, "docs", "architecture")
+    idx = _json.load(io.open(os.path.join(arch, "FLOW_INDEX.json"), encoding="utf-8"))
+    ok_shapes = {("1", "architecture", "components"), ("1", "dataflow", "nodes"),
+                 ("1", "sequence", "seq"), ("2", "workflow", "nodes")}
+    bad = []
+    for it in idx.get("items") or []:
+        iid = it.get("id")
+        c = _json.load(io.open(os.path.join(arch, it.get("candidate")), encoding="utf-8"))
+        shape = "components" if "components" in c else (
+            "states" if "states" in c else (
+                "seq" if "messages" in c or "participants" in c else "nodes"))
+        key = (str(c.get("schema_version")), c.get("diagram_type"), shape)
+        if key in ok_shapes:
+            continue
+        if iid in _R1386_KNOWN_LEGACY:
+            continue
+        bad.append((iid, key))
+    assert bad == [], "这些图的候选形状本机渲不动，且没登记为例外：%r" % (bad,)
+    assert len(_R1386_KNOWN_LEGACY) <= _R1386_KNOWN_CAP, \
+        "例外表涨了（%d > %d）—— 新增不可渲图必须先改渲染器或先迁移" % (
+            len(_R1386_KNOWN_LEGACY), _R1386_KNOWN_CAP)
+
+
 def test_r54_git_repo_detection_accepts_worktree_form():
     """R54 / C1：判「是不是 git 仓库」必须接受 `git worktree` 形态。
 

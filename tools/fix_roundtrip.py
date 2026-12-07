@@ -1089,6 +1089,13 @@ def case_patch_roundtrip():
                                   stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, timeout=120)
 
+        # 缺 git ⇒ **如实跳过**（照 DT2 对 gcc 的做法：不假装通过，也不误判成红）
+        _g = subprocess.run(["git", "--version"], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+                            timeout=60)
+        if _g.returncode != 0:
+            print("  [C54] 缺 git —— 未做补丁往返（不假装通过）")
+            return
         if _run("init", "-q").returncode != 0:
             raise AssertionError("git init 失败 —— 本条需要 git")
         h0 = hashlib.sha256(io.open(src, "rb").read()).hexdigest()
@@ -1128,6 +1135,55 @@ def case_dual_track_loss_fields():
     l2 = L.first_fork([1.0], [1.0, 2.0], "DT")
     assert l2 and l2["kind"] == "length" and l2["hinge"] == 2, \
         "长度不符时 hinge 必须指出位置：%r" % (l2,)
+
+    # **产物里也要有它**（R1386）：`check_dual_track --json` 的每一行都必须带 `loss` 键，
+    # 一致行是 null —— 否则那个字段只活在内存里，台账里看不到。
+    import json as _json
+    import os
+    import subprocess
+    import sys as _sys
+    gate = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "tools", "check_dual_track.py")
+    r = subprocess.run([_sys.executable, gate, "--json"], stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=300)
+    if r.returncode == 0 and r.stdout.strip():
+        payload = _json.loads(r.stdout.decode("utf-8", "replace"))
+        if not payload.get("skipped"):
+            rows = payload.get("rows") or []
+            assert rows, "DT 产物没有 rows"
+            assert all("loss" in row for row in rows), \
+                "DT 的 json 行必须都带 loss 键：%r" % (rows[:1],)
+            ok_rows = [x for x in rows if x.get("ok")]
+            assert all(x["loss"] is None for x in ok_rows), \
+                "一致的行 loss 必须是 null"
+
+
+
+
+def case_phase_f_modules_selftest():
+    """R1386：Phase F 的三个模块必须**自己也能证明自己**（不是只被外部用例调用）。
+
+    `mir_meta` / `mir_noise` / `diff_loss` 各带 `--selftest`；本条真跑它们，
+    要求 rc=0 且输出里有 `SELFTEST COUNTS` 且 `"bad": 0`。
+
+    为什么要这一条：三个模块目前只由 C51–C55 覆盖，而 C51–C55 测的是**它们的输出**；
+    若模块内部的 `_selftest` 悄悄坏掉（比如断言被删），外部用例可能仍然全绿。
+    """
+    import os
+    import subprocess
+    import sys as _sys
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for mod in ("mir_meta", "mir_noise", "diff_loss"):
+        path = os.path.join(root, "translate", mod + ".py")
+        r = subprocess.run([_sys.executable, path, "--selftest"],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=120)
+        out = r.stdout.decode("utf-8", "replace")
+        assert r.returncode == 0, "%s --selftest rc=%d：%s" % (mod, r.returncode, out[-200:])
+        assert "SELFTEST COUNTS" in out, "%s --selftest 没打印计数：%s" % (mod, out[-200:])
+        assert '"bad": 0' in out.replace('\\"', '"'), \
+            "%s --selftest 有失败项：%s" % (mod, out[-200:])
 
 
 
@@ -1187,6 +1243,7 @@ CASES = (
     ("C53", "R1381 加噪—去噪两向（含真实 MIR），噪声只动注释行", case_noise_idempotent),
     ("C54", "R1383 残差补丁 R-1/R-2：只增不改、undo 逐字节回原值", case_patch_roundtrip),
     ("C55", "R1384 dual_track 的 loss 字段可用（criterion + 1 基 hinge）", case_dual_track_loss_fields),
+    ("C56", "R1386 Phase F 三模块的 --selftest 自己也要绿", case_phase_f_modules_selftest),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1245,6 +1302,7 @@ BEFORE = {
     "C53": "没有'加噪—去噪'两向：噪声要么没注入（N-1 恒真），要么动了实体行（不再无害）",
     "C54": "补丁会改动原有行（不是纯增量），或 undo 之后 sha256 回不到原值",
     "C55": "dual_track 的 loss 字段没人读 —— 它退化成 None 也全绿",
+    "C56": "三模块的 --selftest 坏了没人知道（外部用例只看输出）",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
