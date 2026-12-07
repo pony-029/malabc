@@ -13410,3 +13410,12 @@
 {"ts": "2026-12-07 22:01:45", "nodeid": "tests/test_vsix_sourceless.py::test_vsix_pyc_actually_runs", "s": 1.06, "outcome": "passed"}
 {"ts": "2026-12-07 22:01:45", "nodeid": "tests/test_op_arity.py::test_parse_rejects_wrong_arity", "s": 0.05, "outcome": "passed"}
 {"ts": "2026-12-07 22:01:45", "nodeid": "tests/test_op_arity.py::test_arity_checker_has_teeth", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:07", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.08, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:42", "nodeid": "tests/test_matlabc.py::test_r104b_docs_markdown_fence_structure", "s": 0.21, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:42", "nodeid": "tests/test_plan_tracker.py::test_doc_exists_and_has_sections", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:42", "nodeid": "tests/test_plan_tracker.py::test_corpus_count_matches_reality", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:43", "nodeid": "tests/test_plan_tracker.py::test_coverage_numbers_match_reality", "s": 1.49, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:43", "nodeid": "tests/test_plan_tracker.py::test_thresholds_in_doc_match_gate_source", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:43", "nodeid": "tests/test_plan_tracker.py::test_gate_count_matches_tools_dir", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:43", "nodeid": "tests/test_plan_tracker.py::test_no_silent_xfail", "s": 0.07, "outcome": "passed"}
+{"ts": "2026-12-07 22:08:46", "nodeid": "tests/test_plan_tracker.py::test_every_test_file_is_referenced", "s": 2.56, "outcome": "passed"}

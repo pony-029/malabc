@@ -342,6 +342,12 @@
 #   ⚠ 本槽 action 记 `-`：本轮**手工完成**，无环路自动动作；「`action` 必须在册
 #   ∪ `-`」的判据是槽 42 的事，本槽先如实记 `-` 并把理由写在末列。
 41 | 9  | t4   | -                      | **台账事实入仓**：`docs/PLAN_LEDGER_DIGEST.json` 只存 `{round: sha256(objective)}` + 仓内两向用例（摘要 ⊆ 计划、指纹逐条相符、摘要非空），把「R101 环路砖死」的盲区从仓外探针搬进仓内；同轮给那 2 条非确定用例定性（11 条候选逐条重复跑，阈值余量现算） | **无环路动作**：本轮手工完成（生成器在仓外 `_r103/gen_plan_ledger_digest.py`）；「`action` 必须在册 ∪ `-`」的判据是槽 42 的事，本槽先如实记 `-`
+42 | F  | t6   | fusion_meta_fields      | MIR 元数据三字段（depth/dist/slot）可解析；**不带字段的旧 MIR 读法逐字节不变** | -
+43 | F  | t6   | fusion_column_major     | 列主序 ⇄ 行主序的三条夹具（A1/A2/A3）两向成立：造一个序写错的实现 ⇒ 指定判据红 | -
+44 | F  | t6   | fusion_loss_struct      | Loss 结构化（hinge/expect/actual）；注入已知缺陷一轮内产出带 hinge 的 Loss，重复注入 hinge 相同 | -
+45 | F  | t6   | fusion_noise_idem       | 语义保持噪声不改变产物（逐字节），且中间态确实变了（N-1/N-2 两向） | -
+46 | F  | t6   | fusion_residual_patch   | 补丁不改 Base 的 sha256，undo 后逐文件回到原 sha256（R-1/R-2） | -
+47 | F  | t6   | fusion_arch_refresh     | F06/F10 两张图重渲染并登记：MANIFEST sha256 一致、docs/architecture/README 引用齐全 | -
 ```
 
 ## 1.0 五段的**裁决**（R1288）—— 计划可以停，但不许无声地停
