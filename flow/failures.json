@@ -1528,6 +1528,17 @@
       "status": "fixed",
       "commit": "a4aa5fb5",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F140",
+      "title": "装箱之后，最慢的那条用例就是整趟的下限",
+      "symptom": "GX 16 段 4 路并行仍要 70s，加并行度（8 路）反而 79s",
+      "root_cause": "LPT 已把段装平，于是墙钟 = 最长单条用例（roundtrip 42s）而非总和",
+      "rule": "并行到某一点后，要压的是**最长那条用例**本身（它内部再并行），不是继续加并行度",
+      "witness": "tests/test_roundtrip.py",
+      "status": "fixed",
+      "commit": "cd30c39b",
+      "since": "2026-12-07"
     }
   ]
 }

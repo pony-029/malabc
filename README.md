@@ -867,7 +867,7 @@ python tools/check_all.py --fast # every gate except the pytest one (labelled "n
 ```
 
 Three numbers worth knowing (measured, not estimated). A **cold** full run is
-**221 s** — `check_generated_compiles.py` is 83 s of that, because its test files are
+**158–176 s** — `check_generated_compiles.py` is 66–72 s of that, because its test files are
 packed by historical cost into 16 segments (`M2C_GX_SEGMENTS`) and those segments run
 4 at a time (`M2C_GX_JOBS`); one process for all ~1000 tests dies silently at ~90%
 and 16 sequential segments cost 4m40. A **warm** full run is **~130 s**, because that

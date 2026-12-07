@@ -97,20 +97,37 @@ def _values_batch(cli, funcs_list, addpath, workdir):
     return res
 
 
-def _batch_or_one(cli, items, addpath, workdir):
-    """按 CHUNK 分批；某批失败就**只把该批**退回逐函数（归因不丢）。"""
+def _batch_or_one(cli, items, addpath, workdir, jobs=4):
+    """按 CHUNK 分批；某批失败就**只把该批**退回逐函数（归因不丢）。
+
+    **批之间并行**（R1369）：60 个函数 × 2 侧 = 20 次 Octave 启动（每次约 2 秒），
+    串行实测 42 秒 —— 而装箱之后，**最慢的那条用例就是整趟的下限**，
+    所以它必须自己变快。每批落**自己的**子目录，批间无共享文件名。
+    """
     out = {}
-    for i in range(0, len(items), CHUNK):
-        part = items[i:i + CHUNK]
-        # `_driver` 要的是**函数对象**列表，不是 (文件名, 函数) 元组
-        # `mir_eval.parse` 每项返回**函数列表**，`_driver` 要的是扁平的函数对象列表
+    parts = [items[i:i + CHUNK] for i in range(0, len(items), CHUNK)]
+
+    def _run(idx, part):
+        _d = os.path.join(workdir, "b%d" % idx)
+        os.makedirs(_d, exist_ok=True)
+        # `mir_eval.parse` 每项返回**函数列表**，`_driver` 要的是扁平列表
         got = _values_batch(cli, [f for _fn, fs in part for f in fs],
-                            addpath, workdir)
+                            addpath, _d)
         if got is not None:
-            out.update(got)
-            continue
+            return got
+        r = {}
         for fn, funcs in part:
-            out[fn] = _values(cli, funcs, addpath, workdir)
+            r[fn] = _values(cli, funcs, addpath, _d)
+        return r
+
+    if jobs > 1 and len(parts) > 1:
+        import concurrent.futures as _cf
+        with _cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as _ex:
+            for got in _ex.map(lambda t: _run(*t), list(enumerate(parts))):
+                out.update(got)
+    else:
+        for i, part in enumerate(parts):
+            out.update(_run(i, part))
     return out
 
 
