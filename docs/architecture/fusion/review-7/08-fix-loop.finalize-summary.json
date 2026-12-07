@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+    "sha256": "2c48ba6f05fb9f6b5034c00d8281250f70fb756f5d1a8c6a68941038b77daa4f",
+    "bytes": 7188
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\html\\08-fix-loop.html",
+    "sha256": "644b679b4be8b4a1105ba3225c56ee410073fb45978e040beca7a92ad270081e",
+    "bytes": 774738
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "schema/required",
+      "severity": "error",
+      "message": "/ must have required property 'mainPath'",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/"
+      },
+      "evidence": {
+        "keyword": "required",
+        "missingProperty": "mainPath"
+      },
+      "supportedFixes": [
+        "add required property \"mainPath\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/ must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lanes"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lanes\""
+      ]
+    },
+    {
+      "code": "schema/const",
+      "severity": "error",
+      "message": "/schema_version must be equal to constant",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/schema_version"
+      },
+      "evidence": {
+        "keyword": "const",
+        "allowedValue": 3
+      }
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/0 (id/label: \"s\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/0",
+        "identity": "s"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/1 (id/label: \"q\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/1",
+        "identity": "q"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/2 (id/label: \"l\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/2",
+        "identity": "l"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/3 (id/label: \"fx\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/3",
+        "identity": "fx"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/4 (id/label: \"v\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/4",
+        "identity": "v"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 18,
+    "shown": 8,
+    "truncated": true,
+    "omittedByCode": {
+      "schema/additionalProperties": 10
+    }
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-7\\08-fix-loop.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-7\\08-fix-loop.finalize-summary.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2274,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

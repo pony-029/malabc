@@ -1682,6 +1682,17 @@
       "status": "fixed",
       "commit": "983c905b",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F154",
+      "title": "旧 schema 的图改不动时，先问'这张图必须改吗'",
+      "symptom": "想在 08-fix-loop 上加一条 Loss 入边，发现它是 v2 lifecycle schema，本机渲染器不接受 —— 改完渲染不出来",
+      "root_cause": "登记面里 14 张旧图有 3 种 schema 世代；能渲染的是 workflow，lifecycle 的 v2 还在旧渲染器里",
+      "rule": "改不动就先不做：把'必须改'的理由写清楚，把改动推迟成一次独立迁移；别为了'两张图都改了'而换 schema 硬凑",
+      "witness": "docs/architecture/candidates/08-fix-loop.json",
+      "status": "open",
+      "commit": "73b401cd",
+      "since": "2026-12-07"
     }
   ]
 }

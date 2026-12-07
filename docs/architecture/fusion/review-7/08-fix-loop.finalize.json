@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "startedAt": "2026-12-07T15:48:51.863Z",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+    "sha256": "2c48ba6f05fb9f6b5034c00d8281250f70fb756f5d1a8c6a68941038b77daa4f",
+    "bytes": 7188
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\html\\08-fix-loop.html",
+    "sha256": "644b679b4be8b4a1105ba3225c56ee410073fb45978e040beca7a92ad270081e",
+    "bytes": 774738
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\ponyp\\.codebuddy\\skills\\archify.bak-3.2.0\\bin\\archify.mjs",
+        "deliver",
+        "lifecycle",
+        "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+        "E:\\matlabc\\malabc\\docs\\architecture\\html\\08-fix-loop.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "52f65355-cf0f-4ef8-a2bb-b18a2446c003",
+        "stage": "render",
+        "type": "lifecycle",
+        "input": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+        "output": "E:\\matlabc\\malabc\\docs\\architecture\\html\\08-fix-loop.html",
+        "error": "lifecycle schema validation failed:\n  / must have required property 'mainPath' {\"missingProperty\":\"mainPath\"}\n  / must NOT have additional properties {\"additionalProperty\":\"lanes\"}\n  /schema_version must be equal to constant {\"allowedValue\":3}\n  /states/0 (id/label: \"s\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/0 (id/label: \"s\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/1 (id/label: \"q\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/1 (id/label: \"q\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/2 (id/label: \"l\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/2 (id/label: \"l\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/3 (id/label: \"fx\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/3 (id/label: \"fx\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/4 (id/label: \"v\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/4 (id/label: \"v\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/5 (id/label: \"ap\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/5 (id/label: \"ap\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/6 (id/label: \"fb\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/6 (id/label: \"fb\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/6 (id/label: \"fb\") must NOT have additional properties {\"additionalProperty\":\"width\"}\n  /states/7 (id/label: \"rv\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/7 (id/label: \"rv\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/8 (id/label: \"clean\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/8 (id/label: \"clean\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/9 (id/label: \"t2\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/9 (id/label: \"t2\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/10 (id/label: \"ok\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/10 (id/label: \"ok\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/11 (id/label: \"rg\") must NOT have additional properties {\"additionalProperty\":\"lane\"}\n  /states/11 (id/label: \"rg\") must NOT have additional properties {\"additionalProperty\":\"col\"}\n  /states/11 (id/label: \"rg\") must NOT have additional properties {\"additionalProperty\":\"width\"}\n  /transitions/1 (id/label: \"无告警\") must NOT have additional properties {\"additionalProperty\":\"labelDy\"}\n  /transitions/2 (id/label: \"有告警\") must NOT have additional properties {\"additionalProperty\":\"labelDy\"}\n  /transitions/13 (id/label: \"review_gate\") must NOT have additional properties {\"additionalProperty\":\"labelDy\"}",
+        "diagnostics": [
+          {
+            "code": "schema/required",
+            "severity": "error",
+            "message": "/ must have required property 'mainPath'",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/"
+            },
+            "evidence": {
+              "keyword": "required",
+              "missingProperty": "mainPath"
+            },
+            "supportedFixes": [
+              "add required property \"mainPath\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/ must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lanes"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lanes\""
+            ]
+          },
+          {
+            "code": "schema/const",
+            "severity": "error",
+            "message": "/schema_version must be equal to constant",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/schema_version"
+            },
+            "evidence": {
+              "keyword": "const",
+              "allowedValue": 3
+            },
+            "supportedFixes": []
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/0 (id/label: \"s\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/0",
+              "identity": "s"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/1 (id/label: \"q\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/1",
+              "identity": "q"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/2 (id/label: \"l\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/2",
+              "identity": "l"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/3 (id/label: \"fx\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/3",
+              "identity": "fx"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/4 (id/label: \"v\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/4",
+              "identity": "v"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/5 (id/label: \"ap\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/5",
+              "identity": "ap"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/6 (id/label: \"fb\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/6",
+              "identity": "fb"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/7 (id/label: \"rv\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/7",
+              "identity": "rv"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/8 (id/label: \"clean\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/8",
+              "identity": "clean"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/9 (id/label: \"t2\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/9",
+              "identity": "t2"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/10 (id/label: \"ok\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/10",
+              "identity": "ok"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/states/11 (id/label: \"rg\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/states/11",
+              "identity": "rg"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "lane"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"lane\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/transitions/1 (id/label: \"无告警\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/transitions/1",
+              "identity": "无告警"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "labelDy"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"labelDy\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/transitions/2 (id/label: \"有告警\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/transitions/2",
+              "identity": "有告警"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "labelDy"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"labelDy\""
+            ]
+          },
+          {
+            "code": "schema/additionalProperties",
+            "severity": "error",
+            "message": "/transitions/13 (id/label: \"review_gate\") must NOT have additional properties",
+            "subject": {
+              "diagramType": "lifecycle",
+              "path": "/transitions/13",
+              "identity": "review_gate"
+            },
+            "evidence": {
+              "keyword": "additionalProperties",
+              "additionalProperty": "labelDy"
+            },
+            "supportedFixes": [
+              "remove unsupported property \"labelDy\""
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "schema/required",
+      "severity": "error",
+      "message": "/ must have required property 'mainPath'",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/"
+      },
+      "evidence": {
+        "keyword": "required",
+        "missingProperty": "mainPath"
+      },
+      "supportedFixes": [
+        "add required property \"mainPath\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/ must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lanes"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lanes\""
+      ]
+    },
+    {
+      "code": "schema/const",
+      "severity": "error",
+      "message": "/schema_version must be equal to constant",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/schema_version"
+      },
+      "evidence": {
+        "keyword": "const",
+        "allowedValue": 3
+      },
+      "supportedFixes": []
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/0 (id/label: \"s\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/0",
+        "identity": "s"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/1 (id/label: \"q\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/1",
+        "identity": "q"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/2 (id/label: \"l\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/2",
+        "identity": "l"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/3 (id/label: \"fx\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/3",
+        "identity": "fx"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/4 (id/label: \"v\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/4",
+        "identity": "v"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/5 (id/label: \"ap\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/5",
+        "identity": "ap"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/6 (id/label: \"fb\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/6",
+        "identity": "fb"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/7 (id/label: \"rv\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/7",
+        "identity": "rv"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/8 (id/label: \"clean\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/8",
+        "identity": "clean"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/9 (id/label: \"t2\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/9",
+        "identity": "t2"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/10 (id/label: \"ok\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/10",
+        "identity": "ok"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/states/11 (id/label: \"rg\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/states/11",
+        "identity": "rg"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "lane"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"lane\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/transitions/1 (id/label: \"无告警\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/transitions/1",
+        "identity": "无告警"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "labelDy"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"labelDy\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/transitions/2 (id/label: \"有告警\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/transitions/2",
+        "identity": "有告警"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "labelDy"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"labelDy\""
+      ]
+    },
+    {
+      "code": "schema/additionalProperties",
+      "severity": "error",
+      "message": "/transitions/13 (id/label: \"review_gate\") must NOT have additional properties",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/transitions/13",
+        "identity": "review_gate"
+      },
+      "evidence": {
+        "keyword": "additionalProperties",
+        "additionalProperty": "labelDy"
+      },
+      "supportedFixes": [
+        "remove unsupported property \"labelDy\""
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-7\\08-fix-loop.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\review-7\\08-fix-loop.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-07T15:48:54.138Z",
+  "durationMs": 2274,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A previous check at 2026-12-07T14:24:12.929Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  }
+}

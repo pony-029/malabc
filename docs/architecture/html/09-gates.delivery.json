@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "22691720-b403-4106-a0d2-3e1330b198ba",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\09-gates.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\html\\09-gates.html",
+  "specification": {
+    "sha256": "c39d706ab1596767570350532cea5e23488b01fd988c4fac2cfb2a7cacded722",
+    "bytes": 4726
+  },
+  "artifact": {
+    "sha256": "3d92155af2171a4565fe608c64bddf8bfc54a6943fd1cb5fcb167ecd93c837cf",
+    "bytes": 837650
+  }
+}

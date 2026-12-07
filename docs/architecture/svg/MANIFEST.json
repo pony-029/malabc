@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T15:02:50Z",
+  "generated": "2026-12-07T15:49:38Z",
   "items": {
     "00-overall": {
       "candidate_sha256": "8b0c142d8623500cbd7b25fe768c5788380940487a534531f10c58daf611c4df",
@@ -56,10 +56,10 @@
       "svg_sha256": "151c3e8267261e59ba7c183615edd6a4cf585b24a10636460606f71803953817"
     },
     "09-gates": {
-      "candidate_sha256": "8241b5392ef2a98ba99f0ff31a9c9bc69b163b133b49f55924e1b6158a7011c2",
-      "html_sha256": "1da23c99dde700f7454174f69a18d07bdb7d40d9f089ab02bcb1c4e1ffa42417",
-      "svg_bytes": 18958,
-      "svg_sha256": "621a1bedba9eb649dfa3f53b16fec20745e2f8681fae359949df5979757cfe43"
+      "candidate_sha256": "c39d706ab1596767570350532cea5e23488b01fd988c4fac2cfb2a7cacded722",
+      "html_sha256": "3d92155af2171a4565fe608c64bddf8bfc54a6943fd1cb5fcb167ecd93c837cf",
+      "svg_bytes": 26439,
+      "svg_sha256": "00b952572732fc39ef95a6666882560f654957b29587de4ea5e8678170dd639d"
     },
     "10-porting": {
       "candidate_sha256": "91f0ac3fe9558d92a2635fa50c056f5743bdfe2052a06fcb2a9a55a48b4ccba7",

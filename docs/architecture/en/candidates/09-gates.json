@@ -123,5 +123,41 @@
       "from": "manual",
       "to": "exitn"
     }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Verification is the only exit",
+      "items": [
+        "a patch that passes verification is accepted",
+        "a patch that fails goes back to the loop"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Bounded and explainable",
+      "items": [
+        "the loop has a hard round cap",
+        "every stop names why it stopped"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Never leave half a patch",
+      "items": [
+        "git apply --check before touching disk",
+        "revert restores byte-identical files"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Phase F: criteria families extend, no new gate",
+      "items": [
+        "A1-A3 ride the port gate (column-major)",
+        "D-1-D-3 ride the differential gate (loss carries hinge)",
+        "N-1-N-2 ride the idempotent gate (noise harmless, state differs)",
+        "R-1-R-2 ride the patch tool (adds only, undo restores bytes)"
+      ]
+    }
   ]
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1121 528" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase"><style type="text/css"><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1153 528" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui=""><style type="text/css"><![CDATA[
 :root,
     [data-theme="dark"]{
       --bg: #020617;
@@ -16,7 +16,7 @@
       --lane-fill: rgba(15, 23, 42, 0.22);
       --lane-stroke: #334155;
 
-      --arrow: #64748b;
+      --arrow: #94a3b8;
       --arrow-emphasis: #34d399;
 
       
@@ -70,13 +70,14 @@ svg{
 .c-security{ fill: var(--security-fill);   stroke: var(--security-stroke); }
 .t-primary{ fill: var(--text); }
 .t-muted{ fill: var(--text-muted); }
-.t-dim{ fill: var(--text-dim); }
 html[data-preset="classic"] .diagram-container > svg .c-grid{ stroke: transparent; }
 html[data-preset="classic"][data-theme="light"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      --ambient-node-base-filter: drop-shadow(0 1px 1px rgba(17, 24, 39, 0.05)) drop-shadow(0 6px 12px rgba(17, 24, 39, 0.06));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"][data-theme="dark"] .diagram-container > svg [data-node-id] > rect:not(.c-mask){
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      --ambient-node-base-filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      filter: var(--ambient-node-base-filter);
     }
 html[data-preset="classic"] .diagram-container > svg .c-lane-wash{ fill: color-mix(in srgb, var(--text) 2.6%, transparent); }
 html[data-preset="classic"] .diagram-container > svg .c-lane-rule{ stroke: var(--panel-border); opacity: 1; }
@@ -113,6 +114,20 @@ svg[data-preset="blueprint"] .c-security-group,
     svg[data-preset="blueprint"] .c-lane{ stroke-dasharray: 7 3; }
 .c-security-group{ fill: transparent; stroke: var(--security-stroke); stroke-dasharray: 4,4; }
 .c-lane{ fill: var(--lane-fill); stroke: var(--lane-stroke); stroke-dasharray: 6,6; }
+svg[data-node-ui] [data-node-id] > rect:not(.c-mask){ stroke-width: 1.25px; }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend{ fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend{ fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database{ fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud{ fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security{ fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus{ fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+:is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external{ fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+svg[data-node-ui] .c-security-group{ stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group{ stroke-dasharray: 4 3; }
+svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane{ stroke: var(--lane-stroke); stroke-dasharray: none; }
+svg[data-node-ui] g[data-edge-from] > rect.c-mask{ rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 2px; }
+svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip){ rx: 3px; }
 ]]></style>
         <title id="archify-diagram-title">门禁与 CI：39 道门如何被组织、增量与发版</title>
         <desc id="archify-diagram-description">check_all.py 发现并运行所有 check_*.py；每道门必须能自证；发版清单独立核对</desc>
@@ -134,19 +149,40 @@ svg[data-preset="blueprint"] .c-security-group,
             <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
           </pattern>
         </defs>
+        <style>
+          svg[data-node-ui] [data-node-id] > rect:not(.c-mask) { stroke-width: 1.25px; }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-backend { fill: color-mix(in srgb, var(--backend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--backend-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-database { fill: color-mix(in srgb, var(--database-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--database-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-cloud { fill: color-mix(in srgb, var(--cloud-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-security { fill: color-mix(in srgb, var(--security-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-messagebus { fill: color-mix(in srgb, var(--messagebus-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--messagebus-stroke) 72%, var(--mask)); }
+          :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] > rect:not(.c-mask).c-external { fill: color-mix(in srgb, var(--external-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--external-stroke) 72%, var(--mask)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-region { fill: color-mix(in srgb, var(--cloud-stroke) 3%, transparent); stroke: color-mix(in srgb, var(--cloud-stroke) 42%, var(--lane-stroke)); stroke-dasharray: none; }
+          svg[data-node-ui] .c-security-group { stroke: color-mix(in srgb, var(--security-stroke) 58%, var(--lane-stroke)); }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-security-group { stroke-dasharray: 4 3; }
+          svg[data-node-ui]:is([data-preset="classic"], [data-preset="signal-flow"], [data-preset="editorial"]) .c-lane { stroke: var(--lane-stroke); stroke-dasharray: none; }
+          svg[data-node-ui] [data-graph-role="structural-frame-label-mask"] { rx: 5px; fill: color-mix(in srgb, var(--cloud-stroke) 10%, var(--mask)); stroke: color-mix(in srgb, var(--cloud-stroke) 38%, var(--mask)); stroke-width: .8px; }
+          svg[data-node-ui] [data-composition-frame-kind="security-group"] > [data-graph-role="structural-frame-label-mask"] { fill: color-mix(in srgb, var(--security-stroke) 9%, var(--mask)); stroke: color-mix(in srgb, var(--security-stroke) 36%, var(--mask)); }
+          svg[data-node-ui] .phase-rule { opacity: .5; stroke-dasharray: none; }
+          svg[data-node-ui] .phase-chip { stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui] g[data-edge-from] > rect.c-mask { rx: 7px; stroke: var(--lane-stroke); stroke-width: .75px; }
+          svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 2px; }
+          svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] > rect.c-mask, .phase-chip) { rx: 3px; }
+        </style>
 
         <!-- Background Grid -->
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1065" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="74" class="t-dim" font-size="10" font-weight="600">01 / 总入口</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1097" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 总入口</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="1065" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="198" class="t-dim" font-size="10" font-weight="600">02 / 门</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="176" width="1097" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="198" class="t-muted" font-size="10" font-weight="600">02 / 门</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="1065" height="104" rx="10" class="c-lane" stroke-width="1"/>
-        <text x="54" y="322" class="t-dim" font-size="10" font-weight="600">03 / CI / 手工</text>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="300" width="1097" height="104" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="322" class="t-muted" font-size="10" font-weight="600">03 / CI / 手工</text>
 
         <!-- Phase headers -->
 
@@ -155,19 +191,19 @@ svg[data-preset="blueprint"] .c-security-group,
 
 
         <!-- Edge paths -->
-        <path data-edge-from="all" data-edge-to="gate" data-edge-key="0" data-edge-id="a-g" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="143,145;143,243;168,243" d="M 143 145 L 143 243 L 168 243" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="ciy" data-edge-to="exitn" data-edge-key="1" data-edge-id="ci-e" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="799,367;827,367" d="M 799 367 L 827 367" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="gate" data-edge-to="cache" data-edge-key="2" data-edge-id="g-c" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="358,243;386,243" d="M 358 243 L 386 243" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="gate" data-edge-to="manual" data-edge-key="3" data-edge-id="g-m" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="263,269;263,367;381,367" d="M 263 269 L 263 367 L 381 367" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="gate" data-edge-to="release" data-edge-key="4" data-edge-id="g-r" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="263,217;263,201;689,201;689,217" d="M 263 217 L 263 201 L 689 201 L 689 217" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="manual" data-edge-to="exitn" data-edge-key="5" data-edge-id="m-e" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="476,393;476,409;927,409;927,393" d="M 476 393 L 476 409 L 927 409 L 927 393" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="release" data-edge-to="ciy" data-edge-key="6" data-edge-id="r-ci" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="689,269;689,341" d="M 689 269 L 689 341" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="all" data-edge-to="gate" data-edge-key="0" data-edge-id="a-g" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="143,145;143,243;168,243" d="M 143 145 L 143 235 Q 143 243 151 243 L 168 243" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="ciy" data-edge-to="exitn" data-edge-key="1" data-edge-id="ci-e" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="827,367;859,367" d="M 827 367 L 859 367" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="gate" data-edge-to="cache" data-edge-key="2" data-edge-id="g-c" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="358,243;390,243" d="M 358 243 L 390 243" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="gate" data-edge-to="manual" data-edge-key="3" data-edge-id="g-m" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="263,269;263,367;385,367" d="M 263 269 L 263 359 Q 263 367 271 367 L 385 367" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="gate" data-edge-to="release" data-edge-key="4" data-edge-id="g-r" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="263,217;263,201;717,201;717,217" d="M 263 217 L 263 209 Q 263 201 271 201 L 709 201 Q 717 201 717 209 L 717 217" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="manual" data-edge-to="exitn" data-edge-key="5" data-edge-id="m-e" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="480,393;480,409;959,409;959,393" d="M 480 393 L 480 401 Q 480 409 488 409 L 951 409 Q 959 409 959 401 L 959 393" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="release" data-edge-to="ciy" data-edge-key="6" data-edge-id="r-ci" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="717,269;717,341" d="M 717 269 L 717 341" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 
         <!-- Nodes -->
         <g id="node-all" data-node-id="all" data-node-label="check_all.py" tabindex="0" role="button" aria-label="聚焦check_all.py，发现 tools/check_*.py, 总入口" aria-pressed="false" data-node-kind="backend" data-node-sublabel="发现 tools/check_*.py" data-node-context="总入口">
           <title>check_all.py · 发现 tools/check_*.py · 总入口</title>
-          <rect x="48" y="93" width="190" height="52" rx="6" class="c-mask"/>
-          <rect x="48" y="93" width="190" height="52" rx="6" class="c-backend" stroke-width="1.5"/>
+          <rect x="48" y="93" width="190" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="93" width="190" height="52" rx="8" class="c-backend" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(54 99) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
@@ -177,8 +213,8 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-gate" data-node-id="gate" data-node-label="39 道门" tabindex="0" role="button" aria-label="聚焦39 道门，各自 --selftest（两向）, 门" aria-pressed="false" data-node-kind="security" data-node-sublabel="各自 --selftest（两向）" data-node-context="门">
           <title>39 道门 · 各自 --selftest（两向） · 门</title>
-          <rect x="168" y="217" width="190" height="52" rx="6" class="c-mask"/>
-          <rect x="168" y="217" width="190" height="52" rx="6" class="c-security" stroke-width="1.5"/>
+          <rect x="168" y="217" width="190" height="52" rx="8" class="c-mask"/>
+          <rect x="168" y="217" width="190" height="52" rx="8" class="c-security" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(174 223) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
@@ -189,60 +225,60 @@ svg[data-preset="blueprint"] .c-security-group,
 
         <g id="node-cache" data-node-id="cache" data-node-label="gate_cache" tabindex="0" role="button" aria-label="聚焦gate_cache，指纹命中则复用结论, 门" aria-pressed="false" data-node-kind="database" data-node-sublabel="指纹命中则复用结论" data-node-context="门">
           <title>gate_cache · 指纹命中则复用结论 · 门</title>
-          <rect x="386" y="217" width="180" height="52" rx="6" class="c-mask"/>
-          <rect x="386" y="217" width="180" height="52" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(392 223) scale(0.6875)">
+          <rect x="390" y="217" width="180" height="52" rx="8" class="c-mask"/>
+          <rect x="390" y="217" width="180" height="52" rx="8" class="c-database" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(396 223) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="476" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">gate_cache</text>
-          <text data-detail="context" x="476" y="255" class="t-muted" font-size="8" text-anchor="middle">指纹命中则复用结论</text>
+          <text data-node-label="" data-detail-anchor="" x="480" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">gate_cache</text>
+          <text data-detail="context" x="480" y="255" class="t-muted" font-size="8" text-anchor="middle">指纹命中则复用结论</text>
         </g>
 
         <g id="node-release" data-node-id="release" data-node-label="release.py GATES" tabindex="0" role="button" aria-label="聚焦release.py GATES，发版清单 + 最慢门, 门" aria-pressed="false" data-node-kind="security" data-node-sublabel="发版清单 + 最慢门" data-node-context="门">
           <title>release.py GATES · 发版清单 + 最慢门 · 门</title>
-          <rect x="594" y="217" width="190" height="52" rx="6" class="c-mask"/>
-          <rect x="594" y="217" width="190" height="52" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(600 223) scale(0.6875)">
+          <rect x="622" y="217" width="190" height="52" rx="8" class="c-mask"/>
+          <rect x="622" y="217" width="190" height="52" rx="8" class="c-security" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(628 223) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="689" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">release.py GATES</text>
-          <text data-detail="context" x="689" y="255" class="t-muted" font-size="8" text-anchor="middle">发版清单 + 最慢门</text>
+          <text data-node-label="" data-detail-anchor="" x="717" y="238" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">release.py GATES</text>
+          <text data-detail="context" x="717" y="255" class="t-muted" font-size="8" text-anchor="middle">发版清单 + 最慢门</text>
         </g>
 
         <g id="node-manual" data-node-id="manual" data-node-label="手工门" tabindex="0" role="button" aria-label="聚焦手工门，lsp_selftest / sweep_cli, CI / 手工" aria-pressed="false" data-node-kind="backend" data-node-sublabel="lsp_selftest / sweep_cli" data-node-context="CI / 手工">
           <title>手工门 · lsp_selftest / sweep_cli · CI / 手工</title>
-          <rect x="381" y="341" width="190" height="52" rx="6" class="c-mask"/>
-          <rect x="381" y="341" width="190" height="52" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(387 347) scale(0.6875)">
+          <rect x="385" y="341" width="190" height="52" rx="8" class="c-mask"/>
+          <rect x="385" y="341" width="190" height="52" rx="8" class="c-backend" data-animate="node" style="--step:9" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(391 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="476" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">手工门</text>
-          <text data-detail="context" x="476" y="379" class="t-muted" font-size="8" text-anchor="middle">lsp_selftest / sweep_cli</text>
+          <text data-node-label="" data-detail-anchor="" x="480" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">手工门</text>
+          <text data-detail="context" x="480" y="379" class="t-muted" font-size="8" text-anchor="middle">lsp_selftest / sweep_cli</text>
         </g>
 
         <g id="node-ciy" data-node-id="ciy" data-node-label="ci.yml / port-ci.yml" tabindex="0" role="button" aria-label="聚焦ci.yml / port-ci.yml，Windows + 移植编译矩阵, CI / 手工" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Windows + 移植编译矩阵" data-node-context="CI / 手工">
           <title>ci.yml / port-ci.yml · Windows + 移植编译矩阵 · CI / 手工</title>
-          <rect x="579" y="341" width="220" height="52" rx="6" class="c-mask"/>
-          <rect x="579" y="341" width="220" height="52" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(585 347) scale(0.6875)">
+          <rect x="607" y="341" width="220" height="52" rx="8" class="c-mask"/>
+          <rect x="607" y="341" width="220" height="52" rx="8" class="c-backend" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(613 347) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="689" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ci.yml / port-ci.yml</text>
-          <text data-detail="context" x="689" y="379" class="t-muted" font-size="8" text-anchor="middle">Windows + 移植编译矩阵</text>
+          <text data-node-label="" data-detail-anchor="" x="717" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ci.yml / port-ci.yml</text>
+          <text data-detail="context" x="717" y="379" class="t-muted" font-size="8" text-anchor="middle">Windows + 移植编译矩阵</text>
         </g>
 
         <g id="node-exitn" data-node-id="exitn" data-node-label="退出码" tabindex="0" role="button" aria-label="聚焦退出码，0=全绿 / 1=有红 / 2=缺输入, CI / 手工" aria-pressed="false" data-node-kind="security" data-node-sublabel="0=全绿 / 1=有红 / 2=缺输入" data-node-context="CI / 手工">
           <title>退出码 · 0=全绿 / 1=有红 / 2=缺输入 · CI / 手工</title>
-          <rect x="827" y="341" width="200" height="52" rx="6" class="c-mask"/>
-          <rect x="827" y="341" width="200" height="52" rx="6" class="c-security" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(833 347) scale(0.6875)">
+          <rect x="859" y="341" width="200" height="52" rx="8" class="c-mask"/>
+          <rect x="859" y="341" width="200" height="52" rx="8" class="c-security" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(865 347) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="927" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">退出码</text>
-          <text data-detail="context" x="927" y="379" class="t-muted" font-size="8" text-anchor="middle">0=全绿 / 1=有红 / 2=缺输入</text>
+          <text data-node-label="" data-detail-anchor="" x="959" y="362" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">退出码</text>
+          <text data-detail="context" x="959" y="379" class="t-muted" font-size="8" text-anchor="middle">0=全绿 / 1=有红 / 2=缺输入</text>
         </g>
 
         <!-- Edge labels -->
@@ -257,17 +293,17 @@ svg[data-preset="blueprint"] .c-security-group,
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
           <text x="20" y="428" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Agent 逻辑" data-legend-x="20" data-legend-baseline="448" data-legend-width="87">
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Agent 逻辑" data-legend-x="20" data-legend-baseline="448" data-legend-width="90">
             <rect x="20" y="440" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
             <text x="42" y="448" class="t-muted" font-size="7.5" font-weight="500">Agent 逻辑</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="策略" data-legend-x="114" data-legend-baseline="448" data-legend-width="61">
-            <rect x="114" y="440" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
-            <text x="136" y="448" class="t-muted" font-size="7.5" font-weight="500">策略</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="策略" data-legend-x="117" data-legend-baseline="448" data-legend-width="62">
+            <rect x="117" y="440" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
+            <text x="139" y="448" class="t-muted" font-size="7.5" font-weight="500">策略</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="上下文 / 追踪" data-legend-x="182" data-legend-baseline="448" data-legend-width="100">
-            <rect x="182" y="440" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
-            <text x="204" y="448" class="t-muted" font-size="7.5" font-weight="500">上下文 / 追踪</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="上下文 / 追踪" data-legend-x="186" data-legend-baseline="448" data-legend-width="104">
+            <rect x="186" y="440" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="208" y="448" class="t-muted" font-size="7.5" font-weight="500">上下文 / 追踪</text>
           </g>
         </g>
       </svg>

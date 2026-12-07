@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "52f65355-cf0f-4ef8-a2bb-b18a2446c003",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\candidates\\08-fix-loop.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\html\\08-fix-loop.html"
+}
