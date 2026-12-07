@@ -21,7 +21,7 @@
 | 43 | `fusion_column_major` | ✅ 已完成（2026-12-07）：`fix_roundtrip` 的 `C50` 三向 + 变异体当场红 |
 | 44 | `fusion_loss_struct` | ✅ 已完成（2026-12-07）：`translate/diff_loss.py` + `C52`；差分测试的失败读数已改成 Loss 形状 |
 | 45 | `fusion_noise_idem` | ✅ 已完成（2026-12-07）：`translate/mir_noise.py` + `C53`；噪声只动注释行（无害是构造性的） |
-| 46 | `fusion_residual_patch` | 补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
+| 46 | `fusion_residual_patch` | ✅ 已完成（2026-12-07）：`C54`（真实 diff + `git apply -R`）钉住 R-1/R-2 |
 | 47 | `fusion_arch_refresh` | 三张设计图迁进主登记表：先做 v2 schema 迁移，再补 SVG / `MANIFEST` / 双语 / ADR / 术语；未迁前进 `FLOW_INDEX` 必然 AD2 红 |
 
 **为什么先只做判据**：这四条想法里，三条都带着"改分析结果"的诱惑

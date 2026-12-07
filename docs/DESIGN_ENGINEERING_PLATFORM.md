@@ -17,6 +17,7 @@
 | L3 MIR 降维 | `mir.py`（前端）、`hir.py`（HIR 解析+降级）、`vm.rs`（解释器） | **强**（语料 58/58、HIR 往返 56/56） |
 | L4 C 脚手架 | `rust/m2c/src/project.rs`：CMakeLists / include/`proj.h` / src/gen.c / 每函数 .c / main.c / selftest.c | **强**（实测 gcc rc=0） |
 | L5 运行时托管 | `c_runtime`（静态池）、q15 定点、Rust VM | **有** |
+| L3b 演进机制（Phase F） | `translate/mir_meta.py`（元数据三字段）、`translate/diff_loss.py`（Loss 结构）、`translate/mir_noise.py`（加噪/去噪） | **有**（各带 `--selftest`，由 `fix_roundtrip` 的 C51–C55 钉住） |
 
 **结论：五层里约 60% 的零件已经存在，缺的不是层，是"层与层之间的接线"。**
 

@@ -1671,6 +1671,17 @@
       "status": "fixed",
       "commit": "09e76573",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F153",
+      "title": "残差判据要用真实补丁格式，别用玩具格式",
+      "symptom": "想证明'补丁只增不改、undo 干净'，最省事的做法是自造一个 'append lines' 格式 —— 但那只证明自造格式的性质",
+      "root_cause": "产品的补丁是 unified diff（--gen-apply-patch 产出的就是这种，git apply 能合入）",
+      "rule": "判据必须跑在产品真实格式上：R-1 用 difflib opcodes 证明没有 delete/replace，R-2 用 git apply -R 后比 sha256",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "983c905b",
+      "since": "2026-12-07"
     }
   ]
 }

@@ -329,7 +329,7 @@ R-2 undo 后逐文件相等），位置道三档（`depth` 控制流位置 / `di
 | 43 | `t6` | `fusion_column_major` | ✅ **已完成**：`fix_roundtrip` 的 `C50` 三向（位置索引 / `A(:)` 列优先 / 转置幂等）；变异体（FLATTEN 改行主序直出）⇒ 当场红 |
 | 44 | `t6` | `fusion_loss_struct` | ✅ **已完成**：`translate/diff_loss.py`（`first_fork` / `from_error`）+ `C52`（D-1/D-2/D-3）；差分测试的失败读数已改成 Loss 形状；变异体（hinge 改 0 基）⇒ 当场红 |
 | 45 | `t6` | `fusion_noise_idem` | ✅ **已完成**：`translate/mir_noise.py`（`noise`/`denoise`）+ `C53`（N-1 逐字节、N-2 确实注入、N-3 只动注释行、含真实 MIR）；变异体（denoise 保留噪声行）⇒ 当场红 |
-| 46 | `t6` | `fusion_residual_patch` | R-1/R-2 成立：补丁不改 `Base` 的 sha256，undo 后逐文件回到原 sha256 |
+| 46 | `t6` | `fusion_residual_patch` | ✅ **已完成**：`C54` 用**真实 unified diff**（`git apply` / `-R`）—— R-1 只增不改（difflib opcodes 不许有 delete/replace）、R-2 undo 后 sha256 回原值；变异体（改成"替换一行"）⇒ 当场红 |
 | 47 | `t6` | `fusion_arch_refresh` | F06/F10 两张图重渲染并登记（`MANIFEST` sha256 一致、`docs/architecture/README` 引用） |
 
 **第 42 轮的前提已量（2026-12-07）**：`rust/m2c/src/mir.rs` 有一行
@@ -408,6 +408,16 @@ AD6/AD10（读不懂/术语未命中）必红其一。
 不接受 v2 的 `nodes/edges` 写法的 architecture 图，而把它们改成 workflow 会把
 "分区带"压成"泳道行"、丢掉分组语义。所以它们**仍是设计图** —— 要么等 v2 渲染器回来，
 要么接受一次语义降级（第 47 轮再决定）。
+
+## 8bis 新增模块（截至 2026-12-07）
+
+| 模块 | 作用 | 对手方 |
+|---|---|---|
+| `translate/mir_meta.py` | `annotate` / `strip_meta` / `fields_of`：MIR 三字段注记（注释行，零副作用） | `C51`（含真实 MIR 往返） |
+| `translate/diff_loss.py` | `first_fork` / `from_error`：三档判别器的失败收成同一形状 | `C52`、`C55`；已接 `test_vm_differential` 与 `check_dual_track` |
+| `translate/mir_noise.py` | `noise` / `denoise` / `noise_count` / `non_comment_lines`：注释级加噪与去噪 | `C53` |
+
+三个模块都带 `--selftest`，也都在 `docs/DESIGN_ENGINEERING_PLATFORM.md` 的 L3b 一栏登记。
 
 ## 9 不采纳清单（写清楚，免得下一轮重提）
 

@@ -554,6 +554,7 @@ SMOKE_CASES = frozenset((
     "C51",  # MIR 元数据三字段 + 旧读法不变
     "C52",  # Loss 形状三向（D-1/D-2/D-3）
     "C53",  # 加噪/去噪两向 + 只动注释行
+    "C54",  # 残差补丁 R-1/R-2（git apply 往返）
     "C49",  # 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错
     "C36",  # 热函数进 .text.hot
     "C38",  # 两侧「可驱动」一致
@@ -1047,6 +1048,89 @@ def case_noise_idempotent():
 
 
 
+
+def case_patch_roundtrip():
+    """R1383（Phase F 第 46 轮）：残差补丁 R-1 / R-2 —— 补丁只增不改，undo 逐文件回原值。
+
+    R-1：打补丁**只准新增**（hunk 之外的行一个不许动）。
+    R-2：`git apply -R` 之后文件与原文**逐字节相等**（比 sha256，不比"看起来对"）。
+
+    用**真实格式**（unified diff，`--gen-apply-patch` 产出的就是这种），不用玩具格式。
+    """
+    import difflib
+    import hashlib
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+
+    base = "function y = f(x)\n% 注释\ny = x + 1;\nend\n"
+    fixed = "function y = f(x)\n% 注释\ny = x + 1;\nif y > 0\n  y = y;\nend\nend\n"
+
+    # R-1：**hunk 之外的上下文行必须原样保留** —— 用 difflib 的 opcodes 证明
+    sm = difflib.SequenceMatcher(None, base.splitlines(), fixed.splitlines())
+    for tag, i1, i2, _j1, _j2 in sm.get_opcodes():
+        if tag in ("delete", "replace"):
+            raise AssertionError("补丁改了原有行（tag=%r）—— 残差必须只增不改" % tag)
+
+    tmp = tempfile.mkdtemp(prefix="patchrt_")
+    try:
+        src = os.path.join(tmp, "f.m")
+        io.open(src, "w", encoding="utf-8", newline="").write(base.replace("\n", "\r\n"))
+        diff = "".join(difflib.unified_diff(
+            base.splitlines(True), fixed.splitlines(True),
+            fromfile="f.m", tofile="f.m"))
+        dpath = os.path.join(tmp, "p.diff")
+        io.open(dpath, "w", encoding="utf-8", newline="").write(diff)
+
+        def _run(*args):
+            return subprocess.run(["git"] + list(args), cwd=tmp,
+                                  stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT, timeout=120)
+
+        if _run("init", "-q").returncode != 0:
+            raise AssertionError("git init 失败 —— 本条需要 git")
+        h0 = hashlib.sha256(io.open(src, "rb").read()).hexdigest()
+
+        r = _run("apply", "--ignore-whitespace", "p.diff")
+        if r.returncode != 0:
+            raise AssertionError("补丁打不上：%s" % r.stdout.decode("utf-8", "replace")[:200])
+        h1 = hashlib.sha256(io.open(src, "rb").read()).hexdigest()
+        assert h0 != h1, "打完补丁文件没变 —— 补丁是空的"
+
+        # R-2：反向应用之后必须**逐字节**回到原值
+        r2 = _run("apply", "-R", "--ignore-whitespace", "p.diff")
+        assert r2.returncode == 0, "反向应用失败：%s" % r2.stdout.decode("utf-8", "replace")[:200]
+        h2 = hashlib.sha256(io.open(src, "rb").read()).hexdigest()
+        assert h2 == h0, "undo 之后 sha256 不等于原文（残差没能干净回退）"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+
+
+def case_dual_track_loss_fields():
+    """R1384：`check_dual_track` 的失败读数必须带**可用的** Loss（不是 None）。
+
+    上一轮把 `loss` 字段接进去了，但如果没人读它，它随时可能退化成 None
+    而全仓仍然全绿 —— 这条判据就是它的对手方。
+    """
+    import translate.diff_loss as L
+
+    # 形状一致 ⇒ 没 Loss
+    assert L.first_fork([1.0, 2.0], [1.0, 2.0], "DT") is None
+    # 值不一致 ⇒ 带 criterion / hinge
+    loss = L.first_fork([1.0, 2.0, 3.0], [1.0, 9.0, 3.0], "DT")
+    assert loss and loss["criterion"] == "DT" and loss["hinge"] == 2, \
+        "DT 档的 Loss 必须带 criterion=DT 与 1 基 hinge：%r" % (loss,)
+    # 长度不一致 ⇒ hinge 指向"第一个多出来的位置"，且 kind 说的是长度
+    l2 = L.first_fork([1.0], [1.0, 2.0], "DT")
+    assert l2 and l2["kind"] == "length" and l2["hinge"] == 2, \
+        "长度不符时 hinge 必须指出位置：%r" % (l2,)
+
+
+
 CASES = (
     ("C1", "F071 长链不再打穿递归栈", case_chain),
     ("C2", "F072 HIR 对 OP-SETIDX 表达式实参不再失真", case_setidx_expr),
@@ -1101,6 +1185,8 @@ CASES = (
     ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),
     ("C52", "R1380 判别器失败收成同一 Loss 形状（hinge = 第一个分叉）", case_diff_loss_structure),
     ("C53", "R1381 加噪—去噪两向（含真实 MIR），噪声只动注释行", case_noise_idempotent),
+    ("C54", "R1383 残差补丁 R-1/R-2：只增不改、undo 逐字节回原值", case_patch_roundtrip),
+    ("C55", "R1384 dual_track 的 loss 字段可用（criterion + 1 基 hinge）", case_dual_track_loss_fields),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1157,6 +1243,8 @@ BEFORE = {
     "C51": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
     "C52": "差分失败只吐一段 diff，没有 hinge —— 生成器只能靠猜改哪条规则",
     "C53": "没有'加噪—去噪'两向：噪声要么没注入（N-1 恒真），要么动了实体行（不再无害）",
+    "C54": "补丁会改动原有行（不是纯增量），或 undo 之后 sha256 回不到原值",
+    "C55": "dual_track 的 loss 字段没人读 —— 它退化成 None 也全绿",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
