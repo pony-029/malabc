@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\candidates\\20-fusion-overview.json",
+    "sha256": "0e5f838ec6d3041005cafc6ed75ba60ee2826fa91d2347b463dcac59bb9c2442",
+    "bytes": 5422
+  },
+  "artifact": {
+    "path": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\20-fusion-overview.html",
+    "sha256": "a22335d8a9628b2919bba98e75bbcda53beb17a7e46e21342698bd640659c8f5",
+    "bytes": 851878
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\20-fusion-overview.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\20-fusion-overview.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\20-fusion-overview.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T14:24:12.929Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.5. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9529,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 2,
+      "routesOverSuggestedBends": 3,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "c-d2",
+            "from": "c",
+            "to": "d2",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "d2-loss",
+            "from": "d2",
+            "to": "loss",
+            "label": "第一个分叉",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "point": [
+            912,
+            471
+          ],
+          "sharedNode": "d2"
+        },
+        {
+          "left": {
+            "id": "c-d2",
+            "from": "c",
+            "to": "d2",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "d1-loss",
+            "from": "d1",
+            "to": "loss",
+            "label": "",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "point": [
+            900,
+            394
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "c-d3",
+            "from": "c",
+            "to": "d3",
+            "label": "",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 4,
+          "stretch": 1.664,
+          "directCorridorBlockers": [
+            {
+              "id": "d1",
+              "label": "判别器① 编译门",
+              "box": [
+                924,
+                344,
+                196,
+                66
+              ]
+            },
+            {
+              "id": "d2",
+              "label": "判别器② 验证 差分",
+              "box": [
+                924,
+                438,
+                196,
+                66
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "d2-loss",
+            "from": "d2",
+            "to": "loss",
+            "label": "第一个分叉",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 3,
+          "stretch": 1.264
+        },
+        {
+          "relationship": {
+            "id": "ledger-next",
+            "from": "ledger",
+            "to": "next",
+            "label": "定目标",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1.32
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "c → d2 and d2 → loss cross next to d2: move node c or loss so the two reach d2 from different sides (for example one level with it, one directly above or below it).",
+      "c → d2 crosses d1 → loss: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "d2 → loss needs 3 bends: move node d2 or loss so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "ledger → next needs 3 bends: move node ledger or next so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

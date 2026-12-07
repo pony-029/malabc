@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f03f45d3-576d-44c2-9a47-39c159c61851",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\candidates\\21-fusion-adversarial.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\21-fusion-adversarial.html",
+  "specification": {
+    "sha256": "a9f708a067b322400d0b4bec718766312adad921622065187687f6a68fba26a3",
+    "bytes": 4239
+  },
+  "artifact": {
+    "sha256": "35348f262237ab1bb06d740bbec5428de8f63811e5cfe5a6590d8e6838c863f6",
+    "bytes": 840870
+  }
+}

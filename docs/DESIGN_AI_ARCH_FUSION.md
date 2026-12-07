@@ -177,7 +177,22 @@ Loss := {
 
 ---
 
-## 6 流程图
+## 6 流程图（三张已渲染的可交互图）
+
+三张图都用 archify 渲染并过了 validate / deliver / check / browser-check 四道闸，
+产物在 `docs/architecture/fusion/`（规格在同目录 `specs/`）：
+
+| 图 | 它回答什么 | 文件 |
+|---|---|---|
+| **F20 接入点总览** | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss | [`20-fusion-overview.html`](architecture/fusion/20-fusion-overview.html) |
+| **F21 一轮对抗闭环** | 从 MIR 到带 `hinge` 的 Loss，再回到"只改一条规则"；三档判别器各自能说"不"的分工 | [`21-fusion-adversarial.html`](architecture/fusion/21-fusion-adversarial.html) |
+| **F22 加噪幂等与残差** | 加噪必须改变中间态但不能改变产物；补丁不改 `Base`，undo 逐文件回原值 | [`22-fusion-noise-residual.html`](architecture/fusion/22-fusion-noise-residual.html) |
+
+> 读法：三张图是**设计图**，不是"现有实现"的拓扑图 —— 它们画的是**要接进来的四根线接到哪个口**。
+> 现有实现的拓扑仍看 `docs/ARCHITECTURE_MAP.md` 的 14 张登记图（`00-overall` … `13-sequence`）。
+> 两者用两套 schema 渲的（登记图是 v2 `nodes/edges` 结构，这三张是新渲染器 schema），
+> 所以它们**没有**进 `FLOW_INDEX.json` —— 合并进那 14 张需要先做一次 schema 迁移，
+> 那是一次独立改动（见 §8 的"未完成项"）。
 
 ### 6.1 总体：四条机制各插在哪一站
 
@@ -247,7 +262,29 @@ flowchart TB
   META --> CHK3{"换序后 slot 变、语义判据不变？"}
 ```
 
-### 6.5 与既有架构图（F01–F21）的关系
+### 6.5 三张渲染图的逐图说明
+
+**F20 接入点总览**（architecture，四带布局）：
+左带是「MATLAB 前端 → HIR → MIR」，中带是「MIR 图结构（含 `depth/dist/slot`）→ 输出降级器 → C 源」，
+右带是**三档判别器并列**（编译门 / 验证差分 / 审计工具），底带是「Loss → 台账 → 下一轮目标」，
+另有一条虚线从「变异工具」回指 MIR（加噪走同一条流水线）。
+读法：三条实线箭头从 C 汇向 Loss，说明**三档判别器共用一个 Loss 结构**；
+唯一的反馈实线是 `下一轮目标 → MIR`，即"改一条规则"。
+
+**F21 一轮对抗闭环**（workflow，三条泳道）：
+生成侧（MIR → 降级）、判别侧（三道 decision 依次问"编译过没过 / 差分一致没 / 审计过没过"）、
+记账侧（Loss → 台账 → 下一轮目标）。三个"否"分支都汇到同一个 `Loss 结构` 节点 ——
+这是这张图最重要的一件事：**三个不同的失败来源，产出同一种可反哺的读数**。
+最后一个 decision 的"全绿"直接结束本轮，不产生 Loss。
+
+**F22 加噪幂等与残差**（workflow，三条泳道）：
+加噪侧画两条并行路径（干净源 → 产物 A；加噪 → 同一流水线 → 产物 B），
+判据侧两个 decision 依次问「A 与 B 逐字节相等吗」（N-1）与「中间态确实变了吗」（N-2），
+残差侧画「Base 记 sha256 → 应用 Delta → undo」。
+读法：N-1 与 N-2 是**串联**的两问 —— 只过 N-1 说明"噪声根本没生效"，只过 N-2 说明"噪声改变了产物"，
+两边都过才叫"去噪收敛"。
+
+### 6.6 与既有架构图（F01–F21）的关系
 
 `flow/INDEX.md` 里那 13 张交互图回答的是**既有流水线**的形状（能力、归因、层、修复闭环、CI 退出码）。
 本页的四张图回答的是**这四条机制插在哪**。两者不重叠：

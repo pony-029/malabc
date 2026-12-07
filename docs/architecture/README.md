@@ -300,3 +300,17 @@ python tools/release_arch_check.py --check
 
 > 说明：这是**架构/流程图**，回答“模块怎么组织、数据怎么流”；不是函数级调用图。
 > 函数级调用图请用 `python matlabc.py <dir> --browse <out>` 或 `--callgraph`。
+
+## 设计图（未登记进 14 张主图）
+
+`docs/architecture/fusion/` 下有三张**设计图**，画的是「四条演进机制接进来的位置」，
+不是现有实现的拓扑。它们用新渲染器 schema（`components` / `nodes` 结构），
+与本站 14 张登记图（v2 `nodes/edges`）**不同源**，因此没有进 `FLOW_INDEX.json`：
+
+| 图 | 文件 | 它回答什么 |
+|---|---|---|
+| F20 接入点总览 | [`fusion/20-fusion-overview.html`](fusion/20-fusion-overview.html) | 四条机制各插在哪一站；三档判别器如何汇进同一个 Loss |
+| F21 一轮对抗闭环 | [`fusion/21-fusion-adversarial.html`](fusion/21-fusion-adversarial.html) | 从 MIR 到带 `hinge` 的 Loss，再回到「只改一条规则」 |
+| F22 加噪幂等与残差 | [`fusion/22-fusion-noise-residual.html`](fusion/22-fusion-noise-residual.html) | 加噪须改中间态但不改产物；补丁不改 Base，undo 逐文件回原值 |
+
+设计账（四条机制的采纳/不采纳与判据）见 [`../DESIGN_AI_ARCH_FUSION.md`](../DESIGN_AI_ARCH_FUSION.md)。

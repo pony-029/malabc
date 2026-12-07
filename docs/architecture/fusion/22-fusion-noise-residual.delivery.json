@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b6a8e2c0-03d2-41b5-9d4e-efac200da7da",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\candidates\\22-fusion-noise-residual.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\22-fusion-noise-residual.html",
+  "specification": {
+    "sha256": "1600149b16dac0fa1af05dd4436e448255d930cb7c818f902976b15296ce4a54",
+    "bytes": 4315
+  },
+  "artifact": {
+    "sha256": "21d9b6b0603681cd8410a635ad937f7dc287d334a86f9f1f026d3c7da3a41354",
+    "bytes": 842071
+  }
+}

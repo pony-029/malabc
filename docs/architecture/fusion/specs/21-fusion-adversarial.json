@@ -1,0 +1,201 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "一轮对抗闭环：从产物到带 hinge 的 Loss，再回到一条规则",
+    "subtitle": "判别器三档各自能说「不」；Loss 只取第一个分叉，反哺只改一条规则",
+    "output": "docs/architecture/fusion/21-fusion-adversarial.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "gen",
+      "label": "生成侧"
+    },
+    {
+      "id": "judge",
+      "label": "判别侧（三档）"
+    },
+    {
+      "id": "ledger",
+      "label": "记账与反哺"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "s1",
+      "to": "s2"
+    },
+    {
+      "id": "e2",
+      "from": "s2",
+      "to": "s3"
+    },
+    {
+      "id": "e3",
+      "from": "s3",
+      "to": "s4",
+      "label": "通过"
+    },
+    {
+      "id": "e4",
+      "from": "s3",
+      "to": "s6",
+      "label": "否：首个错误行"
+    },
+    {
+      "id": "e5",
+      "from": "s4",
+      "to": "s5",
+      "label": "一致"
+    },
+    {
+      "id": "e6",
+      "from": "s4",
+      "to": "s6",
+      "label": "否：第一个分叉"
+    },
+    {
+      "id": "e7",
+      "from": "s5",
+      "to": "s8",
+      "label": "全绿：本轮结束"
+    },
+    {
+      "id": "e8",
+      "from": "s5",
+      "to": "s6",
+      "label": "否：站点条目"
+    },
+    {
+      "id": "e9",
+      "from": "s6",
+      "to": "s7"
+    },
+    {
+      "id": "e10",
+      "from": "s7",
+      "to": "s8"
+    },
+    {
+      "id": "e11",
+      "from": "s8",
+      "to": "s2",
+      "label": "改一条规则后重降级"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "为什么要 hinge",
+      "items": [
+        "整段 diff 不可反哺：一条 C 文件里失败可能来自三个算子",
+        "只取第一个分叉，责任才能唯一落到一条规则",
+        "同一缺陷注入两次，hinge 必须相同"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "三档判别器的分工",
+      "items": [
+        "编译档看得见语法与类型，看不见行为",
+        "差分档看得见行为，看不见站点质量问题",
+        "审计档看得见站点条目，看不见性能"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "判据（防恒真）",
+      "items": [
+        "D-1：注入已知缺陷，一轮内必须产出带 hinge 的 Loss",
+        "D-2：重复注入同一缺陷，hinge 相同",
+        "D-3：只改 slot 不改语义时，Loss 不得出现"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "s1",
+      "lane": "gen",
+      "col": 0,
+      "type": "external",
+      "label": "输入：MIR 图结构",
+      "sublabel": "含 depth / dist / slot",
+      "width": 150
+    },
+    {
+      "id": "s2",
+      "lane": "gen",
+      "col": 1,
+      "type": "backend",
+      "label": "输出 降级器生成 C",
+      "sublabel": "一条规则对应一类 op",
+      "width": 150
+    },
+    {
+      "id": "s3",
+      "lane": "judge",
+      "col": 2,
+      "type": "backend",
+      "label": "编译门通过？",
+      "sublabel": "gcc 首个错误行",
+      "width": 150
+    },
+    {
+      "id": "s4",
+      "lane": "judge",
+      "col": 3,
+      "type": "backend",
+      "label": "验证 差分一致？",
+      "sublabel": "VM 轨 ⇄ C 轨逐元素",
+      "width": 150
+    },
+    {
+      "id": "s5",
+      "lane": "judge",
+      "col": 4,
+      "type": "backend",
+      "label": "审计 工具通过？",
+      "sublabel": "fe_audit 站点审计",
+      "width": 150
+    },
+    {
+      "id": "s6",
+      "lane": "ledger",
+      "col": 4,
+      "type": "backend",
+      "label": "Loss 结构",
+      "sublabel": "hinge / expect / actual",
+      "width": 150
+    },
+    {
+      "id": "s7",
+      "lane": "ledger",
+      "col": 5,
+      "type": "backend",
+      "label": "台账 记一条",
+      "sublabel": "flow/failures.json",
+      "width": 150
+    },
+    {
+      "id": "s8",
+      "lane": "gen",
+      "col": 5,
+      "type": "backend",
+      "label": "下一轮 反馈 目标",
+      "sublabel": "只改 hinge 点到的那条规则",
+      "width": 150
+    }
+  ],
+  "mainPath": [
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8"
+  ]
+}

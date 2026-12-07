@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1d3d810c-54b9-41cd-bbec-263cf80cfb85",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\candidates\\20-fusion-overview.json",
+  "output": "E:\\matlabc\\malabc\\docs\\architecture\\fusion\\20-fusion-overview.html",
+  "specification": {
+    "sha256": "0e5f838ec6d3041005cafc6ed75ba60ee2826fa91d2347b463dcac59bb9c2442",
+    "bytes": 5422
+  },
+  "artifact": {
+    "sha256": "a22335d8a9628b2919bba98e75bbcda53beb17a7e46e21342698bd640659c8f5",
+    "bytes": 851878
+  }
+}

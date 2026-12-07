@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "机制三与机制四：加噪幂等、残差补丁与位置编码",
+    "subtitle": "加噪必须改变中间态但不能改变产物；补丁不得改写 Base，undo 必须逐文件回到原值",
+    "output": "docs/architecture/fusion/22-fusion-noise-residual.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "noise",
+      "label": "加噪与去噪"
+    },
+    {
+      "id": "check",
+      "label": "两向判据"
+    },
+    {
+      "id": "patch",
+      "label": "残差与位置"
+    }
+  ],
+  "mainPath": [
+    "n1",
+    "n3",
+    "n4",
+    "n6",
+    "n7"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "lane": "noise",
+      "col": 0,
+      "type": "external",
+      "label": "干净源码",
+      "sublabel": "MATLAB .m",
+      "width": 150
+    },
+    {
+      "id": "n2",
+      "lane": "noise",
+      "col": 1,
+      "type": "backend",
+      "label": "变异 工具",
+      "sublabel": "冗余声明 / 死代码 / 换序",
+      "width": 160
+    },
+    {
+      "id": "n3",
+      "lane": "noise",
+      "col": 2,
+      "type": "backend",
+      "label": "同一条流水线",
+      "sublabel": "前端 → HIR → MIR → C",
+      "width": 160
+    },
+    {
+      "id": "n4",
+      "lane": "noise",
+      "col": 3,
+      "type": "database",
+      "label": "产物 A",
+      "sublabel": "干净源的输出",
+      "width": 140
+    },
+    {
+      "id": "n5",
+      "lane": "noise",
+      "col": 4,
+      "type": "database",
+      "label": "产物 B",
+      "sublabel": "加噪后的输出",
+      "width": 140
+    },
+    {
+      "id": "n6",
+      "lane": "check",
+      "col": 3,
+      "type": "backend",
+      "label": "判据：A 与 B 逐字节相等？",
+      "sublabel": "N-1：不等即红",
+      "width": 170
+    },
+    {
+      "id": "n7",
+      "lane": "check",
+      "col": 4,
+      "type": "backend",
+      "label": "判据：中间态确实变了？",
+      "sublabel": "N-2：没变即判据空转",
+      "width": 170
+    },
+    {
+      "id": "n8",
+      "lane": "patch",
+      "col": 3,
+      "type": "database",
+      "label": "Base 结构",
+      "sublabel": "打补丁前记 sha256",
+      "width": 150
+    },
+    {
+      "id": "n9",
+      "lane": "patch",
+      "col": 4,
+      "type": "backend",
+      "label": "应用 Delta 补丁",
+      "sublabel": "只增不改 Base",
+      "width": 150
+    },
+    {
+      "id": "n10",
+      "lane": "patch",
+      "col": 5,
+      "type": "backend",
+      "label": "undo 回退",
+      "sublabel": "逐文件回到原 sha256",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "x1",
+      "from": "n1",
+      "to": "n3"
+    },
+    {
+      "id": "x2",
+      "from": "n1",
+      "to": "n2",
+      "label": "加噪",
+      "variant": "dashed"
+    },
+    {
+      "id": "x3",
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "id": "x4",
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "id": "x5",
+      "from": "n3",
+      "to": "n5"
+    },
+    {
+      "id": "x6",
+      "from": "n4",
+      "to": "n6"
+    },
+    {
+      "id": "x7",
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "id": "x8",
+      "from": "n6",
+      "to": "n7",
+      "label": "相等才看 N-2"
+    },
+    {
+      "id": "x9",
+      "from": "n8",
+      "to": "n9",
+      "label": "记下 sha256"
+    },
+    {
+      "id": "x10",
+      "from": "n9",
+      "to": "n10",
+      "label": "undo"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "机制三｜两向缺一不可",
+      "items": [
+        "N-1：噪声不许改变产物（逐字节）",
+        "N-2：噪声必须改变中间态，否则 N-1 恒真",
+        "两条同时成立，才证明“去噪收敛”"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "机制四｜残差不是覆盖",
+      "items": [
+        "R-1：应用 Delta 后 Base 的 sha256 不变",
+        "R-2：undo 之后逐文件回到打补丁前",
+        "位置编码 depth / dist / slot 只做派生，不改语义"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "位置编码三档",
+      "items": [
+        "depth：循环 / 条件嵌套深度",
+        "dist：读写依赖之间隔了几条 op",
+        "slot：落在 C 侧第几条语句"
+      ]
+    }
+  ]
+}

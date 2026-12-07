@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "四条演进机制的接入点：元数据、对抗闭环、加噪幂等、残差与位置",
+    "output": "docs/architecture/fusion/20-fusion-overview.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1240,
+      700
+    ]
+  },
+  "components": [
+    {
+      "id": "m",
+      "type": "external",
+      "label": "MATLAB 前端",
+      "sublabel": "源码 → 函数 / 调用边",
+      "pos": [
+        36,
+        210
+      ],
+      "size": [
+        168,
+        74
+      ]
+    },
+    {
+      "id": "hir",
+      "type": "backend",
+      "label": "HIR 结构",
+      "sublabel": "表达式树；嵌套深度在此已知",
+      "pos": [
+        238,
+        210
+      ],
+      "size": [
+        186,
+        74
+      ]
+    },
+    {
+      "id": "mir",
+      "type": "database",
+      "label": "MIR 图结构",
+      "sublabel": "行文本 + depth / dist / slot",
+      "pos": [
+        458,
+        196
+      ],
+      "size": [
+        200,
+        100
+      ]
+    },
+    {
+      "id": "noise",
+      "type": "backend",
+      "label": "变异 工具",
+      "sublabel": "冗余声明 / 死代码 / 换序",
+      "pos": [
+        458,
+        356
+      ],
+      "size": [
+        200,
+        74
+      ]
+    },
+    {
+      "id": "gen",
+      "type": "backend",
+      "label": "输出 降级器（生成器）",
+      "sublabel": "MIR → C；一条规则一类 op",
+      "pos": [
+        692,
+        210
+      ],
+      "size": [
+        196,
+        74
+      ]
+    },
+    {
+      "id": "c",
+      "type": "database",
+      "label": "C 源 + 运行时 输出",
+      "sublabel": "mlc_ops.c / mlc_runtime.c",
+      "pos": [
+        924,
+        210
+      ],
+      "size": [
+        196,
+        74
+      ]
+    },
+    {
+      "id": "d1",
+      "type": "security",
+      "label": "判别器① 编译门",
+      "sublabel": "gcc 通过 / 首个错误行",
+      "pos": [
+        924,
+        344
+      ],
+      "size": [
+        196,
+        66
+      ]
+    },
+    {
+      "id": "d2",
+      "type": "security",
+      "label": "判别器② 验证 差分",
+      "sublabel": "VM 轨 ⇄ C 轨，第一个分叉",
+      "pos": [
+        924,
+        438
+      ],
+      "size": [
+        196,
+        66
+      ]
+    },
+    {
+      "id": "d3",
+      "type": "security",
+      "label": "判别器③ 审计 工具",
+      "sublabel": "fe_audit.py 站点审计",
+      "pos": [
+        924,
+        532
+      ],
+      "size": [
+        196,
+        66
+      ]
+    },
+    {
+      "id": "loss",
+      "type": "database",
+      "label": "Loss 结构",
+      "sublabel": "hinge / expect / actual",
+      "pos": [
+        692,
+        438
+      ],
+      "size": [
+        196,
+        96
+      ]
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "台账 与轮次",
+      "sublabel": "flow/failures.json + 轮次记录",
+      "pos": [
+        458,
+        438
+      ],
+      "size": [
+        190,
+        74
+      ]
+    },
+    {
+      "id": "next",
+      "type": "backend",
+      "label": "下一轮 反馈 目标",
+      "sublabel": "只改 hinge 点到的那条规则",
+      "pos": [
+        238,
+        438
+      ],
+      "size": [
+        186,
+        74
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "m-hir",
+      "from": "m",
+      "to": "hir"
+    },
+    {
+      "id": "hir-mir",
+      "from": "hir",
+      "to": "mir"
+    },
+    {
+      "id": "mir-gen",
+      "from": "mir",
+      "to": "gen"
+    },
+    {
+      "id": "gen-c",
+      "from": "gen",
+      "to": "c"
+    },
+    {
+      "id": "c-d1",
+      "from": "c",
+      "to": "d1"
+    },
+    {
+      "id": "c-d2",
+      "from": "c",
+      "to": "d2"
+    },
+    {
+      "id": "c-d3",
+      "from": "c",
+      "to": "d3"
+    },
+    {
+      "id": "d2-loss",
+      "from": "d2",
+      "to": "loss",
+      "label": "第一个分叉"
+    },
+    {
+      "id": "d1-loss",
+      "from": "d1",
+      "to": "loss"
+    },
+    {
+      "id": "d3-loss",
+      "from": "d3",
+      "to": "loss"
+    },
+    {
+      "id": "loss-ledger",
+      "from": "loss",
+      "to": "ledger",
+      "label": "记一条"
+    },
+    {
+      "id": "ledger-next",
+      "from": "ledger",
+      "to": "next",
+      "label": "定目标"
+    },
+    {
+      "id": "next-mir",
+      "from": "next",
+      "to": "mir",
+      "label": "改一条规则"
+    },
+    {
+      "id": "noise-mir",
+      "from": "noise",
+      "to": "mir",
+      "label": "加噪后同一条流水线"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "机制一｜元数据三字段",
+      "items": [
+        "depth：循环 / 条件嵌套深度，HIR 降级时已知",
+        "dist：读写依赖之间隔了几条 op",
+        "slot：该 op 落在 C 侧第几条语句"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "机制二｜Loss 必须带 hinge",
+      "items": [
+        "整段 diff 不可反哺：一条 C 文件里失败可能来自三个算子",
+        "只要第一个分叉，责任才能唯一落到一条规则",
+        "同一缺陷注入两次，hinge 必须相同"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "机制三｜加噪是两向判据",
+      "items": [
+        "N-1：噪声不改变产物（逐字节相等）",
+        "N-2：中间态确实变了，否则判据空转",
+        "缺 N-2，N-1 恒真"
+      ]
+    }
+  ]
+}

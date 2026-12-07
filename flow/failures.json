@@ -1561,6 +1561,17 @@
       "status": "fixed",
       "commit": "ad700aea",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F143",
+      "title": "设计图与登记图不同源时，先分开放，别硬塞进登记表",
+      "symptom": "想把三张新设计图并入 docs/architecture 的 14 张登记图，AD2 立刻报'未登记'、AD6/AD10 又读不懂新 schema 的 components[]",
+      "root_cause": "仓库的登记图是旧渲染器 v2（nodes/edges + SVG + MANIFEST + 双语 + ADR + 术语），新渲染器 schema 不同源；硬塞会让门读不懂或整表迁移",
+      "rule": "设计图与登记图分目录存放（fusion/ 带 specs/ + 四道渲染闸），并在两处文档写明'未进 FLOW_INDEX 的原因与迁移前提'",
+      "witness": "docs/architecture/fusion",
+      "status": "fixed",
+      "commit": "5fa88dcf",
+      "since": "2026-12-07"
     }
   ]
 }
