@@ -45,6 +45,8 @@ R110 用 Python 脚本改 `matlabc.py` 一行文案，脚本写了 `newline="\\n
     2 = 缺输入（扫不到任何文本文件）
 """
 import argparse
+import io
+import json
 import os
 import shutil
 import sys
@@ -90,28 +92,75 @@ def _walk(root):
             yield os.path.join(dirpath, fn), fn
 
 
+def _load_cache():
+    """按 (mtime, size) 记住每个文件的行尾计数（R1370）。
+
+    为什么要缓存：本门要读**每个**文本文件的全部字节（实测 796 个文件 27 秒，
+    其中大头是 `flow/` 下的 17 MB 图）。而行尾只有"改过"才会变 ——
+    stat 一次就能判定，没变就不用读。
+    """
+    try:
+        d = json.load(io.open(os.path.join(ROOT, "flow", "eol-cache.json"),
+                             encoding="utf-8"))
+        return dict(d.get("files") or {})
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_cache(cache):
+    try:
+        io.open(os.path.join(ROOT, "flow", "eol-cache.json"), "w",
+                encoding="utf-8", newline="\n").write(
+                    json.dumps({"files": cache}, ensure_ascii=False,
+                               sort_keys=True) + "\n")
+    except OSError as exc:
+        print("  eol：缓存没写成（%s）" % type(exc).__name__)
+
+
 def scan(root, on_problem, min_scanned=None):
     """返回扫描到的合规目标数。"""
     min_scanned = MIN_SCANNED if min_scanned is None else min_scanned
     n = 0
+    cache = _load_cache()
+    fresh = {}
     for path, fn in _walk(root):
         kind = _classify(fn)
         if kind is None:
             continue
+        rel = os.path.relpath(path, root).replace(os.sep, "/")
         try:
-            with open(path, "rb") as fh:
-                data = fh.read()
+            st = os.stat(path)
         except OSError:
+            print("  eol: 读不了 %s 的属性（跳过）" % rel)
             continue
+        # 用**纳秒** mtime：同秒内"改了但大小不变"也能判出变化
+        key = "%d:%d" % (int(getattr(st, "st_mtime_ns", int(st.st_mtime))),
+                         st.st_size)
+        hit = cache.get(rel)
         n += 1
-        crlf = data.count(b"\r\n")
-        bare_lf = data.count(b"\n") - crlf
+        if hit and hit[0] == key:
+            crlf, bare_lf = hit[1], hit[2]
+            fresh[rel] = (key, crlf, bare_lf)
+        else:
+            try:
+                with open(path, "rb") as fh:
+                    data = fh.read()
+            except OSError:
+                print("  eol: 读不了 %s（跳过）" % rel)
+                continue
+            crlf = data.count(b"\r\n")
+            bare_lf = data.count(b"\n") - crlf
+            fresh[rel] = (key, crlf, bare_lf)
         rel = os.path.relpath(path, root).replace(os.sep, "/")
         if kind == "crlf" and bare_lf:
             on_problem("EO1 %s 有 %d 个裸 LF（手写物必须 CRLF）" % (rel, bare_lf))
         if kind == "lf" and crlf:
             on_problem("EO2 %s 有 %d 个 CRLF（生成物必须保留渲染器原始字节）"
                        % (rel, crlf))
+    # **只给真实仓库写缓存**（R1370）：自证跑的是临时目录，写进去会把
+    # 796 条真实记录覆盖成几条 —— 那会让下一轮白白重读一遍。
+    if root == ROOT and len(fresh) != len(cache):
+        _save_cache(fresh)
     if n < min_scanned:
         on_problem("EO3 只扫到 %d 个文本文件（下界 %d）—— 扫描面缩水或仓库不完整"
                    % (n, min_scanned))

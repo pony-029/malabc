@@ -1539,6 +1539,17 @@
       "status": "fixed",
       "commit": "cd30c39b",
       "since": "2026-12-07"
+    },
+    {
+      "id": "F141",
+      "title": "18.5 秒的门其实是 0.38 秒：测量本身会被系统干扰",
+      "symptom": "check_eol_convention 在 check_all 里报 18.5s、我单独手测 27s，但 time 冷跑只有 0.38s",
+      "root_cause": "两次读数都发生在'刚批量改完文件'之后，Windows 的 AV/索引在首读时拖慢；门本身只是读 796 个小文件",
+      "rule": "改完大批文件后立刻测得的时间不可信；定性一个门快慢前，先用 time 冷跑复测一次",
+      "witness": "tools/check_eol_convention.py",
+      "status": "fixed",
+      "commit": "ca4e8b01",
+      "since": "2026-12-07"
     }
   ]
 }

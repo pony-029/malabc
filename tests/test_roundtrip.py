@@ -150,26 +150,35 @@ def test_roundtrip_values_match():
     try:
         # **先建链、再批量求值**（R1359）：批量要求把"所有能跑的函数"先攒齐，
         # 于是把原来的"边建边跑"拆成两段 —— 建链顺序不变、判据不变。
-        items = []
-        for fn in sorted(os.listdir(CORPUS)):
-            if not fn.endswith(".m"):
-                continue
+        # **建链也并行**（R1371）：每个 `.m` 要起一个 `translate/mir.py` 子进程
+        # （60 个文件 ⇒ 串行约 12 s）。建链彼此独立、各写各的 `.mir`，
+        # 所以按文件名并行；**跳过清单仍按原顺序**拼回去（判据读的是列表）。
+        def _prep(fn):
             src = os.path.join(CORPUS, fn)
             mir = os.path.join(mir_dir, fn + ".mir")
             if _mir_one(src, mir).returncode != 0 or not os.path.isfile(mir):
-                skip.append(fn)
-                continue
+                return (fn, None, "skip")
             out_m = os.path.join(back_dir, fn)
             if U.convert(mir, out_m):
-                skip.append(fn)              # 有算子回译不了：不算它的账
-                os.remove(out_m)
-                continue
-
+                return (fn, None, "skip")    # 有算子回译不了：不算它的账
             funcs = mir_eval.parse(io.open(mir, encoding="utf-8").read())
             if len(funcs) != 1 or funcs[0].unmapped:
+                return (fn, None, "skip")
+            return (fn, funcs, "ok")
+
+        _names = [f for f in sorted(os.listdir(CORPUS)) if f.endswith(".m")]
+        import concurrent.futures as _cf
+        with _cf.ThreadPoolExecutor(max_workers=4) as _ex:
+            _prepped = list(_ex.map(_prep, _names))
+        items = []
+        for fn, funcs, tag in _prepped:
+            if tag == "ok":
+                items.append((fn, funcs))
+            else:
                 skip.append(fn)
-                continue
-            items.append((fn, funcs))
+                _p = os.path.join(back_dir, fn)
+                if os.path.isfile(_p):
+                    os.remove(_p)
 
         _va = _batch_or_one(cli, items, CORPUS, work)
         _vb = _batch_or_one(cli, items, back_dir, work)
