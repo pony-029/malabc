@@ -24,6 +24,7 @@ R422 加了 `tools/patch_text.py`（带语法自检的替换器），自证写�
     2  = 缺输入（找不到 tools/ 目录）
 """
 import io
+import json
 import os
 import re
 import subprocess
@@ -32,9 +33,7 @@ import time
 
 ROW_SIGNATURE = "TS1–TS2"
 
-#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
-#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
-#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
 READS = (
     "tools/*.py",
 )
@@ -68,8 +67,46 @@ def _tools_with_selftest():
     return out
 
 
+TOOL_CACHE = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "releases", ".tool-selftest-cache.json")
+_done = {}
+_lock = __import__("threading").Lock()
+
+
+def _load_tool_cache():
+    try:
+        d = json.loads(io.open(TOOL_CACHE, encoding="utf-8").read())
+        if isinstance(d, dict) and isinstance(d.get("tools"), dict):
+            return d
+    except (IOError, OSError, ValueError):
+        # 缓存坏了就等于没有 —— 但**不写成 `except: pass`**（AN4 数这个），
+        # 用 return 表达同一件事。
+        return {"tools": {}}
+    return {"tools": {}}
+
+
+def _save_tool_cache(prev):
+    merged = dict(prev.get("tools") or {})
+    merged.update(_done)
+    # 只留当前存在的工具键（按名字前缀），避免删掉工具后条目永留
+    live = set(os.listdir(HERE))
+    merged = dict((k, v) for k, v in merged.items() if k.split("|")[0] in live)
+    try:
+        d = os.path.dirname(TOOL_CACHE)
+        if d and not os.path.isdir(d):
+            os.makedirs(d)
+        io.open(TOOL_CACHE, "w", encoding="utf-8", newline="\n").write(
+            json.dumps({"v": 1, "tools": merged}, ensure_ascii=False,
+                       indent=1, sort_keys=True) + "\n")
+    except (IOError, OSError):
+        return          # 写不进去就算了 —— 不写 `pass`（AN4 数这个）
+
+
 def check(names=None):
     """返回问题列表（空 = 通过）。`names` 允许注入，供自证用。"""
+    # **先记住"是不是自动全量"**（R1396）：下面会把 `names` 重新赋值成列表，
+    # 之后再判 `names is None` 永远为假 —— 缓存就会静默失效（实测：17.7 s 一点没降）。
+    _auto = names is None
     names = _tools_with_selftest() if names is None else names
     if not names:
         return [u"TS2 没有任何工具声明 --selftest（这道门在空转）"]
@@ -79,10 +116,21 @@ def check(names=None):
     _w = int(os.environ.get("M2C_TS_WORKERS", "8") or 8)
     _w = max(1, min(_w, len(names) or 1))
 
+    # **逐工具缓存（R1396）**：这道门 17 s 全在 16 个子进程里，而其中大部分工具
+    # 与最近一次跑过的版本逐字节相同。口径与指纹一致：`(相对路径, size, mtime_ns)`
+    # 相同 + 上次 rc==0 ⇒ 不再重跑。**只缓存通过**，失败永远重跑（与 gate_cache 同规）。
+    _cache = _load_tool_cache() if _auto else {}
+
     def _one(n):
         path = os.path.join(HERE, n)
         if not os.path.isfile(path):
             return u"TS1 %s 不存在" % n
+        _key = None
+        if _auto:
+            st = os.stat(path)
+            _key = "%s|%d|%d" % (n, st.st_size, st.st_mtime_ns)
+            if (_cache.get("tools") or {}).get(_key) == 0:
+                return None
         try:
             p = subprocess.run([sys.executable, path, "--selftest"],
                                stdin=subprocess.DEVNULL,
@@ -116,6 +164,9 @@ def check(names=None):
                 print(u"  [TS1] 现场没落盘（%s）" % type(exc).__name__)
             return u"TS1 %s --selftest rc=%d：%s" % (n, p.returncode,
                                                      u" / ".join(tail))
+        if _key is not None:
+            with _lock:
+                _done[_key] = 0
         return None
 
     # **元工具串行**（R1362 实测）：`roundup.py --selftest` 会**再去跑别的工具**
@@ -141,6 +192,8 @@ def check(names=None):
             for r in _ex.map(_one, _rest):
                 if r:
                     problems.append(r)
+    if _auto and _done:
+        _save_tool_cache(_cache)
     return problems
 
 

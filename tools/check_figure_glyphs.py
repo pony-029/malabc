@@ -39,9 +39,7 @@ import sys
 
 ROW_SIGNATURE = "FG1–FG4"
 
-#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
-#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
-#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
 READS = (
     "*.py",
     "*.png",

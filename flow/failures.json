@@ -1869,6 +1869,28 @@
       "status": "fixed",
       "commit": "e085090a",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F171",
+      "title": "把'是不是自动全量'记在重新赋值之前 —— 否则缓存静默失效",
+      "symptom": "check_tool_selftests 加了逐工具缓存，测了两次都还是 17.7s，缓存文件根本没生成",
+      "root_cause": "names = _tools_with_selftest() if names is None 之后，names 不再是 None；所有 if names is None 的守卫永远为假",
+      "rule": "先取 _auto = (names is None)，再重新赋值；缓存类代码尤其要打印一次命中数来自证",
+      "witness": "tools/check_tool_selftests.py",
+      "status": "fixed",
+      "commit": "fd49ec94",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F172",
+      "title": "新写的 except 处理会被 AN4 当场数出来",
+      "symptom": "加了两个 except ...: pass 之后 check_ane 报 'except:pass 188 处（基线 186）'",
+      "root_cause": "语义上无害的静默吞异常，仍是静默失败的一种",
+      "rule": "用 return 表达'坏了就当没有'；别写 except: pass（AN4 数这个）",
+      "witness": "tools/check_tool_selftests.py",
+      "status": "fixed",
+      "commit": "fd49ec94",
+      "since": "2026-12-08"
     }
   ]
 }

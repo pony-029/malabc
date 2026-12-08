@@ -52,7 +52,8 @@
 | `flow/last-roundtrip.json` | `fix_roundtrip --json`（每跑一次覆盖） | **可删**：删了下一跑重建 |
 | `flow/selftest-failures.txt` | `check_tool_selftests` 失败时（保留最近 20 段） | **可删**：只是现场 |
 | `flow/eol-cache.json` | `check_eol_convention` | **可删**：删了只是慢一次 |
-| `flow/gate-cache.json` | 各门的 `gate_cache` | **可删**：删了只是慢一次 |
+| `releases/.gate-cache.json` | 各门的 `gate_cache`（30 天裁剪） | **可删**：删了只是慢一次 |
+| `releases/.tool-selftest-cache.json` | `check_tool_selftests` 的逐工具结论 | **可删**：删了那道门从 0.3 s 回到 17.6 s |
 | `flow/failures.json` | `tools/brain.py`（大脑台账） | **禁删**：146+ 条教训的唯一来源 |
 | `flow/fix-roundtrip.jsonl` | `fix_roundtrip --record` | **禁删**：ANE 的 7 天新鲜度靠它 |
 | `flow/brain-usage.jsonl` | `brain.py consult` | **禁删**：AN4 的留痕 |
@@ -65,6 +66,12 @@
 `save_hit` 会丢掉 `at` 超过 30 天、或时间戳坏掉的条目。**代价**：某道门若长期不跑
 （例如只在发版才跑），它的条目会在 30 天后消失，下一次要**重算一遍**（只是慢，不是错）。
 这是可接受的：缓存的作用是省时间，不是留档案。
+
+## `CACHE_VERSION` 变更的代价（R1395 实测）
+
+`gate_cache.CACHE_VERSION` 一变，**所有门的缓存一起作废**：一次 `check_all --fast`
+从稳态 **65 s** 涨到 **216 s**（其中 `translate_port` 单门 108 s）。
+所以改缓存语义时，**提交信息里要写明"下次快档会变慢"**，别让人以为代码退化。
 
 ## 七处
 

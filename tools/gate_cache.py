@@ -29,6 +29,19 @@ R429 先给 `check_py36_clean` 做了增量（3.9s → 0.18s），做法是"算�
     save_hit(REPO, "py36", fp, {"files": n})
     return 0
 
+`READS` 约定（R1394 / R1395）
+-----------------------------
+带缓存的门在模块级写：
+
+    READS = ("translate/**/*.py", "flow/failures.json", ...)
+
+调用点只写 `fingerprint(root, list(READS), __file__)` —— **指纹由声明派生**，
+不许在调用处再抄一遍 glob（两处写必然分叉）。`test_r1394` 用 AST 核这条。
+
+glob 走本模块的 `_pat_to_re`（globstar 口径）：`**/` 零或多层、`*` 单层。
+**不要用 `fnmatch`** —— 它的 `*` 跨 `/`，会让 `translate/**/*.py` 盖不住
+`translate/mir.py`（R1395 实测的假绿）。
+
 **使用约定（R1391）**：命中后打算**重放那一行**的调用方，必须传 `must=ROW_SIGNATURE`。
 签名改动后，旧缓存里存的是「没有签名的那一行」，重放它会让下游（如 r62 两向判据）
 当场红 —— 这不是缓存"过期"，是**重放内容的契约变了**。
@@ -117,6 +130,18 @@ def selftest():
         else:
             bad += 1
             print("  [FAIL] %s" % name)
+
+    # **glob 语义**（R1396）：`**/` 必须匹配零或多层，`*` 只匹配单层 ——
+    # 这两条正是"改顶层文件缓存仍命中"的根因（R1395 实测）。
+    # ⚠ 循环变量**不能叫 `_path`**：本模块有一个同名函数，Python 的循环变量会泄漏
+    # 到函数作用域，把 `_path(d)` 覆盖成字符串（R1396 当场踩到 `TypeError`）。
+    for _gp, _gpath, _gwant in (
+            ("translate/**/*.py", "translate/mir.py", True),
+            ("translate/**/*.py", "translate/sub/a.py", True),
+            ("translate/*.py", "translate/sub/a.py", False),
+            ("*.py", "tools/x.py", False)):
+        chk(bool(_pat_to_re(_gp).match(_gpath)) == _gwant,
+            "glob 语义：%s × %s 应为 %r" % (_gp, _gpath, _gwant))
 
     d = tempfile.mkdtemp(prefix="gc_")
     try:
