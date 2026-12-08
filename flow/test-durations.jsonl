@@ -13512,3 +13512,6 @@
 {"ts": "2026-12-08 23:29:09", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.32, "outcome": "passed"}
 {"ts": "2026-12-08 23:34:42", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.04, "outcome": "passed"}
 {"ts": "2026-12-08 23:39:16", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-08 23:41:15", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-08 23:41:16", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.29, "outcome": "passed"}
+{"ts": "2026-12-08 23:43:40", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.03, "outcome": "passed"}

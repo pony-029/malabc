@@ -1990,6 +1990,17 @@
       "status": "fixed",
       "commit": "89c78d7c",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F182",
+      "title": "作用域错了会被 except 吞掉：历史少记一轮而有'跳过'提示",
+      "symptom": "在 main 里引用 run_guards 的局部变量 _tot，NameError 被兜在 except 里，只打一句'状态历史跳过'",
+      "root_cause": "跨函数复用局部变量；而记录路径是'旁路'，失败不阻断退出码",
+      "rule": "旁路记录也要用自己作用域里的源（模块级 TIMING）；'跳过'提示必须显式到人眼，不能只进日志",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "498f7eff",
+      "since": "2026-12-08"
     }
   ]
 }

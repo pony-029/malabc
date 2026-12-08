@@ -1689,6 +1689,12 @@ def main(argv):
         # 哪几次是分批/快档 —— 而"分批"与"全绿"是两件事。
         _st["scope"] = {"ran": len(guards), "all": _ALL_GUARDS[0],
                         "filtered": _filtered}
+        # **快档秒数也进快照**（R1403）：`gate-timing-history.jsonl` 有 `total_s`，
+        # 但它不带"这次跑了几道门"；两份一合才知道"是变慢还是门变多"。
+        # ⚠ 不能用 `_tot` —— 它定义在 `run_guards` 里（那个作用域已经结束），
+        # 直接引用会 `NameError`，而整段记录被兜在 except 里 ⇒ **静默少记一轮**。
+        # 这里从模块级 `TIMING` 自己算，跟那道门的口径一致。
+        _st["total_s"] = round(sum(t.get("s") or 0 for t in TIMING), 1)
         _added, _lines = _PS.record(_st)
         print("check_all: 状态历史 %s（共 %d 行，flow/status-history.jsonl）"
               % ("已追加" if _added else "无变化未追加", _lines))
