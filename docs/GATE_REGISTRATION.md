@@ -58,6 +58,9 @@
 | `flow/fix-roundtrip.jsonl` | `fix_roundtrip --record` | **禁删**：ANE 的 7 天新鲜度靠它 |
 | `flow/brain-usage.jsonl` | `brain.py consult` | **禁删**：AN4 的留痕 |
 | `flow/rounds.jsonl` | `round_close.py` | **禁删**：每轮目标/结果/证据 |
+| `flow/status-history.jsonl` | `check_all`（快照有变化才写） | **禁删**：退化/形态的唯一时间线 |
+| `flow/gate-timing-history.jsonl` | `check_all`（每次都写） | **禁删**：逐门秒数趋势 |
+| `flow/gate-timing.json` | `check_all`（每次都覆盖） | **可删**：下一跑重建 |
 
 判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
 
@@ -89,6 +92,11 @@ R1397 56.4 → 45.1 → 32.6 → 28.2 → 22.3 → **19.0**）。
 要有 `NO_CACHE_REASON`；R1402 起还要求**含因由词**（不只是凑字数），
 防止"不需要"这种空话。现为 7 道（`boundary_reverse` 已证明"必须每次真跑"是推脱，
 加了缓存后退出这张表）。
+
+**每次会多打一行"≥1s 且未走缓存 N 道"**（R1406）：那是**待办清单**——
+指出"慢且没有缓存"的门。现在通常是 `ir_attribution` / `ane` / `import_graph` / `cerebellum`。
+⚠ 该行的"命中"判定靠门输出里的 `[增量]` 字样；`gate_cache.hit_output` 一改文案，
+这里就会全线误报（R1406 实测：46/47 全被记成"未命中"，把 20 s 读成 38 s）。
 
 **已知波动来源**（别当成退化）：① 改了某个工具 ⇒ `check_tool_selftests` 会重跑**那几个**，
 输出里会打印"本轮重跑 N 个 / 命中 M 个"，耗时可从 0.3 s 弹到 18 s；
@@ -127,6 +135,7 @@ R1397 56.4 → 45.1 → 32.6 → 28.2 → 22.3 → **19.0**）。
 |---|---|
 | 它慢在哪？子进程还是算法？ | 先 `time`，再 `cProfile`（见"门变慢先分型"） |
 | 缓存键覆盖了它读的一切吗？ | `test_r1394`（READS ⊆ 指纹，且禁别名） |
+| 写 `*.py` 是"本该如此"还是"偷懒"？ | `test_r1394`：裸通配必须配 `WHOLE_REPO_SCAN` 理由 |
 | 不缓存的那道，理由站得住吗？ | `test_r1401`（≥12 字 + 含动词） |
 
 ## 两份历史的差别：**刻意如此，靠 `scope_ran` 对齐**（R1405）

@@ -370,7 +370,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         print("[%s] %-24s %6.1fs  %s" % ("OK  " if ok else "FAIL", g, _dt, last))
         # **缓存命中也要报数**（R1362）：命中与否直接决定这一道门花 0.3 秒
         # 还是 90 秒；不报的话"这套为什么快"就只剩猜测。
-        _cached = ("增量命中" in (sout or "")) or ("命中缓存" in (sout or ""))
+        # **命中标记要对齐真实输出**（R1406）：`gate_cache.hit_output` 打的是
+        # `  [增量] 复用 …`，而这里原先只认「增量命中/命中缓存」两种说法 ——
+        # 于是**几乎所有命中都被记成"未命中"**（本轮实测 46/47，把 20 s 读成 38 s）。
+        _sout = sout or ""
+        _cached = any(k in _sout for k in ("[增量]", "增量命中", "命中缓存"))
         TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok,
                        "cached": _cached,
                        "why": "" if ok else last[:160]})
@@ -463,6 +467,18 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))
+        # **没命中缓存的那些，点名**（R1406）：`--fast` 从 20 s 弹到 27 s 时，
+        # 只说"前三"看不出是"改了工具导致自证重跑"还是"某道真退化"。
+        # **只报"慢且没走缓存"的**（R1406）：多数门本来就没缓存（<1 s，加了不划算），
+        # 全列出来会把"正常"读成"异常"。口径：≥1.0 s 且没有命中标记。
+        _miss = sorted((t for t in TIMING
+                        if not t.get("cached") and (t["s"] or 0) >= 1.0),
+                       key=lambda t: -(t["s"] or 0))
+        if _miss:
+            print("check_all: ≥1s 且未走缓存 %d 道：%s —— 输入变过就得重算，不是退化"
+                  % (len(_miss),
+                     "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
+                               for t in _miss[:4])))
         try:
             import json as _json
             _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -17939,15 +17939,29 @@ def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
         if not has_fp_call:
             continue
         reads = None
+        whole = None
         for node in tree.body:
-            if isinstance(node, _ast.Assign) and any(
-                    getattr(t, "id", None) == "READS" for t in node.targets):
+            if not isinstance(node, _ast.Assign):
+                continue
+            tgt = [getattr(t, "id", None) for t in node.targets]
+            if "READS" in tgt:
                 try:
                     reads = list(_ast.literal_eval(node.value))
                 except ValueError:
                     reads = []
+            if "WHOLE_REPO_SCAN" in tgt:
+                try:
+                    whole = _ast.literal_eval(node.value)
+                except ValueError:
+                    whole = None
         if not reads:
             bad.append((name, "缺 READS 声明（或为空）"))
+        # **全仓扫描要自证是设计使然**（R1406）：`*.py` 这种通配既可能是"本该如此"，
+        # 也可能是"偷懒"（R1405 抓到过：glyphs 用 `*.py` 导致改无关文件就白跑）。
+        # 口径：出现裸 `*.py`/`*.md`/`*.json` 的门，必须写 `WHOLE_REPO_SCAN` 理由。
+        elif any(g in ("*.py", "*.md", "*.json") for g in reads):
+            if not (isinstance(whole, str) and len(whole.strip()) >= 12):
+                bad.append((name, "全仓通配却没写 WHOLE_REPO_SCAN 理由"))
     assert bad == [], ("这些门的输入面声明与指纹对不上：%r" % (bad,))
 
 
