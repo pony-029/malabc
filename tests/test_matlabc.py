@@ -17727,8 +17727,14 @@ def test_r1401_subprocess_gates_are_either_cached_or_explained():
                     reason = _ast.literal_eval(node.value)
                 except ValueError:
                     reason = None
+        # **不只数字数**（R1402）：一条像样的理由必须说出"为什么"——
+        # 至少含一个因由词。纯凑字（"不需要"重复三遍）过不了这条。
+        _MARKERS = ("因为", "判据", "每次", "输入", "必须", "实测", "只读",
+                    "等于", "掩盖", "自我指涉", "抽样", "runner")
         if not isinstance(reason, str) or len(reason.strip()) < 12:
             bad.append((name, reason))
+        elif not any(m in reason for m in _MARKERS):
+            bad.append((name, "理由里没有因由词：%r" % reason))
     assert bad == [], ("这些门跑子进程却没有缓存，也没写清理由：%r" % (bad,))
 
 

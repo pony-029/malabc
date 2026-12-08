@@ -105,9 +105,17 @@ import tempfile
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "V1–V6"
 
-#: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
-#: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "变异抽样要求每次真跑；缓存的正是「这次变了没有「"
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: **原先这条门写着"必须每次真跑"，那是推脱**（R1402）：用例是固定数据
+#: （`REVERSE_CASES`）、CLI 是确定性的 —— 输入没变，结论必然一样。
+READS = (
+    "matlabc.py",
+    "translate/**/*.py",
+    "README.md",
+    "README_CN.md",
+    "tools/check_boundary_reverse.py",
+)
+
 
 # ---------------------------------------------------------------------------
 # 常量：全部是「事实的读数」，不是可调参数。
@@ -852,6 +860,16 @@ def main(argv):
         return 0 if bad == 0 else 1
 
     root = repo_root()
+    # **门级缓存**（R1402）：2.2 s 全在 6 次公开 CLI 上。用例是固定数据，输入没变就一样。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "breverse", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_boundary_reverse: OK")
+        print(_line)
+        print(_note)
+        return 0
     sc = scan(root)
     if sc is None:
         print("check_boundary_reverse: 找不到 matlabc.py（缺输入 → 红）：%s" % root)
@@ -881,6 +899,11 @@ def main(argv):
         return 1
 
     n_neg = len([1 for t in texts if is_negation(t)])
+    _okline = ("check_boundary_reverse: OK（%s：帮助正文 %d 条边界；"
+               "行为判据 %d 组公开 CLI 全绿）"
+               % (ROW_SIGNATURE, len(heads),
+                  sum(len(c.get("runs") or ()) for c in REVERSE_CASES)))
+    gate_cache.save_hit(root, "breverse", _fp, {"line": _okline})
     print("check_boundary_reverse: OK（帮助正文 %d 条边界，其中带否定词 %d 条；"
           "**全部 %d 条**都有对手方：%d 条 case 认领 + %d 条豁免登记（where 逐字"
           "核对）；行为判据 %d 组公开 CLI 全绿；%s 全绿）"

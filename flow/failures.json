@@ -1979,6 +1979,17 @@
       "status": "fixed",
       "commit": "66055321",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F181",
+      "title": "'必须每次真跑'常常是推脱：先问'用例是固定的吗'",
+      "symptom": "boundary_reverse 的 NO_CACHE_REASON 写着'变异抽样要求每次真跑'，但它跑的 6 次 CLI 用的是固定用例",
+      "root_cause": "把'要验证行为'误当成'要每次重算'；两者不是一回事",
+      "rule": "先分'输入是否固定'：固定就缓存（仍会真跑——只是输入不变时复用结论）；只有随机抽样/现读台账才真的必须每次跑",
+      "witness": "tools/check_boundary_reverse.py",
+      "status": "fixed",
+      "commit": "89c78d7c",
+      "since": "2026-12-08"
     }
   ]
 }
