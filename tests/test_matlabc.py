@@ -17700,19 +17700,47 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1395_globstar_semantics_not_fnmatch():
+    """R1395：指纹 glob 必须按**路径语义**（globstar），不能借用 `fnmatch`。
+
+    为什么：`fnmatch` 的 `*` 跨 `/`，于是
+      * `translate/**/*.py` 匹配 `translate/sub/a.py` 却**不**匹配 `translate/mir.py`；
+      * `translate/*.py` 反而两者都匹配。
+    两套语义混用时，**改顶层文件缓存仍命中** —— 这正是 R1391/R1394 追的那类假绿。
+    R1395 实测：`check_translate_port` 的 `translate/**/*.py` 曾经盖不住 `translate/mir.py`。
+    """
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import gate_cache as _gc
+
+    cases = [
+        ("translate/**/*.py", "translate/mir.py", True),
+        ("translate/**/*.py", "translate/sub/a.py", True),
+        ("translate/*.py", "translate/mir.py", True),
+        ("translate/*.py", "translate/sub/a.py", False),   # 单层 `*` **不**跨目录
+        ("translate/**", "translate/mir.py", True),
+        ("flow/figures/**/*", "flow/figures/x.html", True),
+        ("flow/figures/**/*", "flow/figures/a/b.html", True),
+        ("*.py", "matlabc.py", True),
+        ("*.py", "tools/x.py", False),
+    ]
+    bad = []
+    for pat, path, want in cases:
+        got = bool(_gc._pat_to_re(pat).match(path))
+        if got != want:
+            bad.append((pat, path, want, got))
+    assert bad == [], "glob 语义不符（模式, 路径, 期望, 实际）：%r" % (bad,)
+
+
 def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
-    """R1394：带缓存的门必须**声明它读什么**（`READS`），且指纹覆盖这份声明。
+    """R1394 / R1395：带缓存的门必须**声明它读什么**（`READS`），且指纹**由它派生**。
 
-    R1392 的做法是"扫源码里的 `flow/` 字面量"—— 那只能覆盖 `flow/`，
-    `translate/`、`docs/architecture/` 一概管不到，而且靠正则猜"读"还是"写"。
-    R1394 改成**声明为数据**：
+    口径（AST，不靠字符串窗口，R1395）：
+      * 每道带 `gate_cache.fingerprint` 的门，必须有模块级 `READS = (...)`，且非空；
+      * 调用点的第二个实参**必须**是 `list(READS)` —— 不允许在调用处再抄一遍 glob
+        （两处写必然分叉，分叉的后果是"输入变了仍命中缓存"）。
 
-      * 每道带 `gate_cache.fingerprint` 的门，必须有模块级 `READS = (...)`；
-      * `READS` 里每个 glob 都必须出现在它的 `fingerprint(...)` 字面量里；
-      * `READS` 不许为空（空声明等于没声明）。
-
-    为什么这条值钱：`check_ane` 曾经只声明 4 个 glob 却读 8 类输入，
-    结果"台账变了仍命中缓存"，**用旧结论回答新问题**。
+    来由：`check_ane` 曾只声明 4 个 glob 却读 8 类输入，于是"台账变了仍用旧结论"。
     """
     import ast as _ast
     import glob as _glob
@@ -17721,9 +17749,26 @@ def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
     for path in sorted(_glob.glob(os.path.join(root, "tools", "check_*.py"))):
         name = os.path.basename(path)
         src = io.open(path, encoding="utf-8", errors="replace").read()
-        if "gate_cache.fingerprint" not in src:
-            continue
         tree = _ast.parse(src)
+        has_fp_call = False
+        for node in _ast.walk(tree):
+            if (isinstance(node, _ast.Call)
+                    and isinstance(node.func, _ast.Attribute)
+                    and node.func.attr == "fingerprint"
+                    and getattr(node.func.value, "id", None) == "gate_cache"):
+                has_fp_call = True
+                if len(node.args) < 2:
+                    bad.append((name, "fingerprint 缺第二个实参"))
+                    continue
+                a = node.args[1]
+                ok = (isinstance(a, _ast.Call)
+                      and getattr(a.func, "id", None) == "list"
+                      and a.args
+                      and getattr(a.args[0], "id", None) == "READS")
+                if not ok:
+                    bad.append((name, "指纹不是由 READS 派生"))
+        if not has_fp_call:
+            continue
         reads = None
         for node in tree.body:
             if isinstance(node, _ast.Assign) and any(
@@ -17733,16 +17778,8 @@ def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
                 except ValueError:
                     reads = []
         if not reads:
-            bad.append((name, "缺 READS 声明"))
-            continue
-        i = src.find("gate_cache.fingerprint")
-        seg = src[i:i + 1400]
-        for g in reads:
-            # 指纹字面量里必须**逐字**出现这个 glob（glob 是数据，不是"语义等价"）
-            if ('"%s"' % g) not in seg:
-                bad.append((name, g))
-    assert bad == [], ("这些门的 READS 与指纹对不上（缓存会在输入变时给出旧结论）：%r"
-                       % (bad,))
+            bad.append((name, "缺 READS 声明（或为空）"))
+    assert bad == [], ("这些门的输入面声明与指纹对不上：%r" % (bad,))
 
 
 #: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。

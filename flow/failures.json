@@ -1858,6 +1858,17 @@
       "status": "fixed",
       "commit": "0a0b15a8",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F170",
+      "title": "指纹 glob 用 fnmatch 会漏掉顶层文件 —— 两套语义混用就是假绿",
+      "symptom": "translate/**/*.py 匹配 translate/sub/a.py 却不匹配 translate/mir.py；TP 的指纹因此盖不住顶层翻译器",
+      "root_cause": "fnmatch 的 * 跨 /，而人写 **/ 时想的是 globstar（零或多层）",
+      "rule": "glob 一律走自己的 _pat_to_re（globstar 口径），并上用例如 test_r1395 钉住；改语义要 bump CACHE_VERSION",
+      "witness": "tools/gate_cache.py",
+      "status": "fixed",
+      "commit": "e085090a",
+      "since": "2026-12-08"
     }
   ]
 }

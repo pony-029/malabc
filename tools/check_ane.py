@@ -134,12 +134,7 @@ def _fix_roundtrip():
     # `flow/fix-roundtrip.jsonl`（新鲜度）、`flow/failures.json`（覆盖率读数）、
     # `flow/brain-usage.jsonl`（AN4）、`flow/ane*.json` 与 `flow/full_report.html`（AN1–AN3）。
     # 少一个，就会在"它变了"的那次悄悄用旧结论 —— R1391 已在台账上踩过一次。
-    _fp, _n = gate_cache.fingerprint(
-        ROOT, ["translate/**/*.py", "translate/examples/**/*.m",
-               "tools/fix_roundtrip.py",
-               "flow/fix-roundtrip.jsonl", "flow/failures.json",
-               "flow/brain-usage.jsonl", "flow/ane*.json",
-               "flow/full_report.html"], tool)
+    _fp, _n = gate_cache.fingerprint(ROOT, list(READS), tool)
     _hit = gate_cache.load_hit(ROOT, "ane_roundtrip", _fp)
     # 这里缓存的是"复现重跑"这**一件事**的结论，不是本门的 OK 行；
     # 所以不传 `must=ROW_SIGNATURE`（那一行里本来就没有 ANE 签名）。

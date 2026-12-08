@@ -1329,9 +1329,7 @@ def main(argv=None):
     # **指纹只覆盖它真正读的东西**（R1361）：早先写成 `tools/*.py`，
     # 于是"改任何一道门"都会让 TP 重算 97.9 秒 —— 而 TP 根本不读别的门。
     # 现口径：翻译器、C 运行时、黄金用例、产品主脚本 + 本门自身。
-    _fp, _n = gate_cache.fingerprint(
-        ROOT, ["translate/**/*.py", "translate/**/*.json",
-               "c_runtime/src/*", "c_runtime/include/*", "matlabc.py"],
+    _fp, _n = gate_cache.fingerprint(ROOT, list(READS),
         __file__)
     _hit = gate_cache.load_hit(ROOT, "tp", _fp)
     # **命中也必须逐字重放成功行**（R1352）：下游（r62）在这行里找 `ROW_SIGNATURE`，

@@ -42,7 +42,7 @@ import os
 #: 声明本工具支持 --selftest（`check_tool_selftests` 据此纳入发版跑）
 SELFTEST = True
 
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 CACHE_PATH = os.path.join("releases", ".gate-cache.json")
 
 #: 这些目录不参与指纹（生成物 / 缓存 / 依赖）。
@@ -50,17 +50,55 @@ SKIP_DIRS = {".git", "releases", "__pycache__", "node_modules", ".matlabc",
              ".archify", ".venv", "venv"}
 
 
+def _pat_to_re(pat):
+    """把 glob 转成**路径语义**的正则（R1395）。
+
+    为什么不能直接用 `fnmatch`：`fnmatch` 的 `*` 会跨 `/`，于是
+    `translate/**/*.py` 匹配 `translate/sub/a.py` 却**不**匹配 `translate/mir.py`
+    （实测），而 `translate/*.py` 反过来两者都匹配 —— 两套语义混用会让
+    "改了一个顶层文件、缓存却仍然命中"，也就是**用旧结论回答新问题**。
+
+    本实现按 globstar 口径：
+      * `**/` → 零或多层目录；`**` → 任意（含 `/`）；
+      * `*` → 单层内任意；`?` → 单层内一个字符。
+    """
+    import re
+    i, n = 0, len(pat)
+    out = []
+    while i < n:
+        c = pat[i]
+        if c == "*":
+            if pat[i:i + 3] == "**/":
+                out.append("(?:.*/)?")
+                i += 3
+                continue
+            if pat[i:i + 2] == "**":
+                out.append(".*")
+                i += 2
+                continue
+            out.append("[^/]*")
+            i += 1
+            continue
+        if c == "?":
+            out.append("[^/]")
+            i += 1
+            continue
+        out.append(re.escape(c))
+        i += 1
+    return re.compile("^" + "".join(out) + "$")
+
+
 def _expand(root, patterns):
-    """把 glob 列表展开成绝对路径集合（不跨入 SKIP_DIRS）。"""
-    import fnmatch
+    """把 glob 列表展开成路径集合（不跨入 SKIP_DIRS），按 globstar 口径。"""
+    regexes = [_pat_to_re(p) for p in patterns]
     out = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for n in filenames:
             rel = os.path.relpath(os.path.join(dirpath, n), root)
             rel = rel.replace("\\", "/")
-            for pat in patterns:
-                if fnmatch.fnmatch(rel, pat):
+            for rx in regexes:
+                if rx.match(rel):
                     out.append(rel)
                     break
     return sorted(set(out))

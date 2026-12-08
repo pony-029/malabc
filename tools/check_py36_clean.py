@@ -201,7 +201,7 @@ def main(argv=None):
 
     # **增量**：指纹没变就复用上次的"通过"结论。
     # 只缓存**通过** —— 失败必须每次重算（否则改坏又改回时结论会错位）。
-    fp, n_py = gate_cache.fingerprint(root, ["*.py"], __file__)
+    fp, n_py = gate_cache.fingerprint(root, list(READS), __file__)
     hit = gate_cache.load_hit(root, "py36", fp)
     if hit and gate_cache.has_line(hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(hit, "check_py36_clean: OK")

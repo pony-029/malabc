@@ -3271,8 +3271,7 @@ def main(argv=None):
     # **增量**：这道门最慢（起 6 个入口子进程，实测 4~5s），而它读的东西
     # 完全由磁盘内容决定 —— 指纹没变就没有理由重跑。
     # 覆盖范围要够宽：入口脚本、tools 下的门、文档（`--help` 体积与措辞都在里面）。
-    _fp, _nfiles = gate_cache.fingerprint(
-        root, ["*.py", "*.md", "*.json"], __file__)
+    _fp, _nfiles = gate_cache.fingerprint(root, list(READS), __file__)
     _hit = gate_cache.load_hit(root, "help_contract", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         # **命中要逐字重放那一行**（R1351）：下游有 13 条用例在解析它

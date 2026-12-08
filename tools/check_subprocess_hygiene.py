@@ -441,7 +441,7 @@ def _selftest():
     # 真实仓库核对：两张登记表都必须与代码一致
     root = repo_root()
     # 增量：这道门 2.6s，扫描的是源码文本 —— 指纹没变就没有理由重扫。
-    _fp, _nf = gate_cache.fingerprint(root, ["*.py"], __file__)
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), __file__)
     _hit = gate_cache.load_hit(root, "subprocess", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         # **命中也要逐字重放成功行**（R1352）：签名与计数都在那一行里。
@@ -494,7 +494,7 @@ def main(argv=None):
         print("check_subprocess_hygiene: 找不到 tools/（缺输入 → 红）")
         return 2
     # 增量：这道门 2.6s，扫的是源码文本 —— 指纹没变就没有理由重扫。
-    _fp, _nf = gate_cache.fingerprint(root, ["*.py"], __file__)
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), __file__)
     _hit = gate_cache.load_hit(root, "subprocess", _fp)
     if _hit:
         # **命中也要逐字重放成功行**（R1352）：签名与计数都在那一行里。

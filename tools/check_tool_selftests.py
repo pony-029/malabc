@@ -156,7 +156,7 @@ def main(argv=None):
     # gate_cache（内容哈希 + 只缓存通过 + 自带本门文件）即可。
     import gate_cache
     _root = os.path.dirname(HERE)
-    _fp, _n = gate_cache.fingerprint(_root, ["tools/*.py"], __file__)
+    _fp, _n = gate_cache.fingerprint(_root, list(READS), __file__)
     _hit = gate_cache.load_hit(_root, "selftests", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         print("check_tool_selftests: OK（增量命中：%d 个工具未变，复用 %s 的结论）"

@@ -26,18 +26,22 @@
 `C56` 让 `translate/*.py` 里凡带 `--selftest` 的模块逐个自证；
 `test_r1386` 保证登记图的候选形状本机渲得动（例外表 cap=1）。
 
-## 四条与判据自身有关的纪律（R1391 / R1394 补记）
+## 五条与判据自身有关的纪律（R1391 / R1394 / R1395 补记）
 
-1. **带缓存的门必须声明 `READS`**：模块级 `READS = (...)` 列出它读的 glob，
-   由 `test_r1394` 核对"声明 ⊆ 指纹字面量"。R1392 那种"扫源码 `flow/` 字面量"的做法
+1. **带缓存的门必须声明 `READS`，且指纹**由它派生**：模块级 `READS = (...)`，
+   调用点只写 `gate_cache.fingerprint(root, list(READS), __file__)`；
+   `test_r1394` 用 AST 核"第二个实参就是 `list(READS)`"—— 调用点再抄一遍 glob 会分叉。
+2. **glob 是路径语义（globstar），不是 `fnmatch`**：`fnmatch` 的 `*` 跨 `/`，
+   会让 `translate/**/*.py` **盖不住** `translate/mir.py`（实测，R1395 修）。
+   口径钉在 `test_r1395`：`*` 单层、`**/` 零或多层。R1392 那种"扫源码 `flow/` 字面量"的做法
    只能盖住 `flow/`，`translate/`、`docs/architecture/` 一概管不到 —— **声明为数据**才可持续。
-2. **缓存重放的行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
+3. **缓存重放的行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
    EO4 上线时 `check_translate_port` 命中旧缓存、重放了一行没有 `TP1–TP11` 的文本，
    `r62` 立刻红 —— 那不是缓存过期，是**重放内容的契约变了**。
-3. **性能排查先 `time`，再 `cProfile`**：`check_ane` 21 秒里 19 秒在
+4. **性能排查先 `time`，再 `cProfile`**：`check_ane` 21 秒里 19 秒在
    `subprocess.run(fix_roundtrip --fast)`，`time` 只能看到总量（`user` 仅 0.077s）。
    凡"某道门变慢"，先看它是否**嵌套重跑了另一道门**。
-4. **判据第一次上线就抓到真问题，要记下来**：`EO4`（双 CR）首跑就抓到
+5. **判据第一次上线就抓到真问题，要记下来**：`EO4`（双 CR）首跑就抓到
    `docs/SUPERPOWER_REVIEW_R105.md` 一处 —— 说明扫面够宽，也说明这类"格式病"
    只靠人眼总会漏。
 
@@ -55,6 +59,12 @@
 | `flow/rounds.jsonl` | `round_close.py` | **禁删**：每轮目标/结果/证据 |
 
 判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
+
+## `gate-cache` 的 30 天裁剪：代价写在这里（R1394）
+
+`save_hit` 会丢掉 `at` 超过 30 天、或时间戳坏掉的条目。**代价**：某道门若长期不跑
+（例如只在发版才跑），它的条目会在 30 天后消失，下一次要**重算一遍**（只是慢，不是错）。
+这是可接受的：缓存的作用是省时间，不是留档案。
 
 ## 七处
 

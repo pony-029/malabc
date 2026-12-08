@@ -195,7 +195,7 @@ def main(argv=None):
         return 2
 
     # 增量：图与源都没变时结论必然一样（字体是系统资源，不随仓库变）。
-    _fp, _nf = gate_cache.fingerprint(REPO, ["*.py", "*.png", "*.html"], __file__)
+    _fp, _nf = gate_cache.fingerprint(REPO, list(READS), __file__)
     _hit = gate_cache.load_hit(REPO, "glyphs", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_figure_glyphs: OK")

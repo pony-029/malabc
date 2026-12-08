@@ -606,10 +606,9 @@ def main(argv=None):
     # 20 份 figure 与索引，实测 13 s，在快档里排第二。指纹 = 它真正读的东西。
     sys.path.insert(0, os.path.join(root, "tools"))
     import gate_cache
-    _fp, _nf = gate_cache.fingerprint(
-        # `flow/index.html` 是 FF1/FF2 的比对对象，也是三分向的锚点（R1392 补）
-        root, ["flow/figures/**/*", "flow/INDEX*.md", "flow/figures.json",
-               "flow/index.html"], __file__)
+    # 输入面由模块级 `READS` 声明（R1395）：指纹与声明**一处派生**，
+    # 不再在调用点重复一遍 glob —— 两处写的后果是它们慢慢分叉。
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), __file__)
     _hit = gate_cache.load_hit(root, "flowfig", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_flow_figures: OK")

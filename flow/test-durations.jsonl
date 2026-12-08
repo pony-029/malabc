@@ -13497,3 +13497,7 @@
 {"ts": "2026-12-08 22:28:24", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.01, "outcome": "passed"}
 {"ts": "2026-12-08 22:31:44", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 199.94, "outcome": "passed"}
 {"ts": "2026-12-08 22:31:45", "nodeid": "tests/test_matlabc.py::test_r62_parity_gate_p5_end_to_end", "s": 0.48, "outcome": "passed"}
+{"ts": "2026-12-08 22:37:10", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.25, "outcome": "failed"}
+{"ts": "2026-12-08 22:37:23", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.24, "outcome": "passed"}
+{"ts": "2026-12-08 22:37:52", "nodeid": "tests/test_matlabc.py::test_r1395_globstar_semantics_not_fnmatch", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 22:37:52", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.23, "outcome": "passed"}
