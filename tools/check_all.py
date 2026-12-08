@@ -240,6 +240,10 @@ GUARD_TIMEOUT = 900.0
 # 门数只许升；自证 ⑦ 会核对"这个数 == 本目录真实护栏数"。
 MIN_GUARDS = 48
 
+#: 过滤前的门总数（R1397）：`run_guards` 里记，汇总行用它算"未覆盖几道"。
+#: 为什么是 list 而不是 int：要跨函数写，模块级可变容器最省事（也避免 global 语句）。
+_ALL_GUARDS = [0]
+
 #: 本轮的逐门耗时（`--timing` 落盘到 flow/gate-timing.json）
 TIMING = []
 
@@ -335,6 +339,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
     guards = sorted(f for f in os.listdir(tools_dir)
                     if f.startswith("check_") and f.endswith(".py")
                     and f != me)
+    # **过滤前先记下总数**（R1397）：汇总行要说"未覆盖几道"，那就得知道分母。
+    # 之前写成 `len(_skip)+len(_only)`，把"没跑的门数"算成了"参数个数"。
+    _ALL_GUARDS[0] = len(guards)
     if only:
         want = set(only)
         guards = [g for g in guards
@@ -1626,6 +1633,12 @@ def main(argv):
     print("check_all: OK（%d 个护栏，全部通过且各自自证；门数下限 %d%s）"
           % (len(guards), MIN_GUARDS,
              "；**分批模式，未覆盖全部护栏**" if _filtered else ""))
+    # **未覆盖面单独一行**（R1397）：只写在括号里会被读成"全绿"。
+    # 说清楚"这次没跑多少"，比事后解释"为什么漏了"便宜。
+    if _filtered:
+        print("check_all: ⚠ 未覆盖 %d 道（共 %d 道，本次跑 %d 道）；"
+          "发版前请跑不带 --fast 的全量"
+          % (max(0, _ALL_GUARDS[0] - len(guards)), _ALL_GUARDS[0], len(guards)))
     # R152：LSP 的判据**不在** runner 里 —— 它要起子进程 + 跑分析，放进来会把
     # 48 道门从 2 分钟拖到 3 分钟。所以这里**只提示、不执行**：
     # 让「忘了跑」变得可见，而不是让门变慢。

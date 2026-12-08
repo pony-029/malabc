@@ -73,6 +73,20 @@ _done = {}
 _lock = __import__("threading").Lock()
 
 
+#: 逐工具结论的保留天数（R1397）：只留"最近 30 天且工具还在"的条目 ——
+#: 与 `gate_cache` 的裁剪同口径，缓存是省时间不是留档案。
+TOOL_KEEP_DAYS = 30
+
+
+def _fresh(entry):
+    try:
+        ts = time.mktime(time.strptime((entry or {}).get("at") or "",
+                                       "%Y-%m-%dT%H:%M:%S"))
+    except (ValueError, OverflowError):
+        return False
+    return (time.time() - ts) / 86400.0 <= TOOL_KEEP_DAYS
+
+
 def _load_tool_cache():
     try:
         d = json.loads(io.open(TOOL_CACHE, encoding="utf-8").read())
@@ -88,9 +102,10 @@ def _load_tool_cache():
 def _save_tool_cache(prev):
     merged = dict(prev.get("tools") or {})
     merged.update(_done)
-    # 只留当前存在的工具键（按名字前缀），避免删掉工具后条目永留
+    # 只留"工具还在 + 未过期"的条目（R1397：与 gate_cache 的 30 天裁剪同口径）
     live = set(os.listdir(HERE))
-    merged = dict((k, v) for k, v in merged.items() if k.split("|")[0] in live)
+    merged = dict((k, v) for k, v in merged.items()
+                  if k.split("|")[0] in live and _fresh(v))
     try:
         d = os.path.dirname(TOOL_CACHE)
         if d and not os.path.isdir(d):
@@ -129,7 +144,8 @@ def check(names=None):
         if _auto:
             st = os.stat(path)
             _key = "%s|%d|%d" % (n, st.st_size, st.st_mtime_ns)
-            if (_cache.get("tools") or {}).get(_key) == 0:
+            _e = (_cache.get("tools") or {}).get(_key)
+            if isinstance(_e, dict) and _e.get("rc") == 0 and _fresh(_e):
                 return None
         try:
             p = subprocess.run([sys.executable, path, "--selftest"],
@@ -166,7 +182,8 @@ def check(names=None):
                                                      u" / ".join(tail))
         if _key is not None:
             with _lock:
-                _done[_key] = 0
+                _done[_key] = {"rc": 0,
+                               "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
         return None
 
     # **元工具串行**（R1362 实测）：`roundup.py --selftest` 会**再去跑别的工具**

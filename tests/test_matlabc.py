@@ -17700,6 +17700,64 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1397_no_dead_none_guard_after_conditional_assign():
+    """R1397：`x = f() if x is None else x` 之后，`if x is None:` 就是**死分支**。
+
+    来由：`check_tool_selftests` 加逐工具缓存时写成
+        names = _tools_with_selftest() if names is None else names
+        ...
+        if names is None:      # ← 永远为假
+    缓存静默失效（实测两次都 17.7 s，缓存文件根本没生成）。
+
+    **口径（刻意窄）**：只抓"守卫子句"形状 —— 该 `if` 的函数体只有单条
+    `return` / `continue` / `break`。更宽的形状（如 `if x is None and y:`）
+    误报率高（仓库里 21 处），不适合当硬判据；第一版就是宽口径，实测放弃。
+    """
+    import ast as _ast
+    import glob as _glob
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "*.py"))):
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        try:
+            tree = _ast.parse(src)
+        except SyntaxError:
+            continue
+        for fn in [n for n in _ast.walk(tree)
+                   if isinstance(n, (_ast.FunctionDef, _ast.AsyncFunctionDef))]:
+            names = set()
+            for node in _ast.walk(fn):
+                if (isinstance(node, _ast.Assign) and len(node.targets) == 1
+                        and isinstance(node.value, _ast.IfExp)):
+                    t = node.value.test
+                    if (isinstance(t, _ast.Compare) and len(t.ops) == 1
+                            and isinstance(t.ops[0], _ast.Is)
+                            and isinstance(t.comparators[0], _ast.Constant)
+                            and t.comparators[0].value is None
+                            and isinstance(node.targets[0], _ast.Name)
+                            and isinstance(t.left, _ast.Name)
+                            and t.left.id == node.targets[0].id):
+                        names.add(node.targets[0].id)
+            if not names:
+                continue
+            for node in _ast.walk(fn):
+                if not isinstance(node, _ast.If):
+                    continue
+                t = node.test
+                if not (isinstance(t, _ast.Compare) and len(t.ops) == 1
+                        and isinstance(t.ops[0], _ast.Is)
+                        and isinstance(t.comparators[0], _ast.Constant)
+                        and t.comparators[0].value is None
+                        and isinstance(t.left, _ast.Name)
+                        and t.left.id in names):
+                    continue
+                body = node.body or []
+                if len(body) == 1 and isinstance(body[0], (_ast.Return, _ast.Continue,
+                                                          _ast.Break)):
+                    bad.append((os.path.basename(path), fn.name, t.left.id))
+    assert bad == [], ("这些地方的 `if x is None:` 永远不会成立（前面已条件赋值）：%r"
+                       % (bad,))
+
+
 def test_r1395_globstar_semantics_not_fnmatch():
     """R1395：指纹 glob 必须按**路径语义**（globstar），不能借用 `fnmatch`。
 

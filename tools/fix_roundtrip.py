@@ -1222,6 +1222,24 @@ def _git_available(env=None, exe="git"):
 
 
 
+#: 复现真正依赖的输入（R1397）：与 `check_ane` 共用，避免两处各写一份。
+RT_FP_GLOBS = ("translate/**/*.py", "translate/examples/**/*.m",
+               "tools/fix_roundtrip.py")
+
+
+def _roundtrip_fp():
+    """当前输入的指纹（sha256 前 16 位）。算不了就返回空串（ANE 会因此重跑）。"""
+    try:
+        import sys as _sys
+        _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _sys.path.insert(0, os.path.join(_root, "tools"))
+        import gate_cache
+        fp, _n = gate_cache.fingerprint(_root, list(RT_FP_GLOBS), __file__)
+        return fp
+    except Exception:      # 指纹只是加速手段，坏了就退回"重跑"
+        return ""
+
+
 def case_criteria_visible_in_product():
     """R1389：A/D/N/R 四族的判据必须**在产物里能看到**，不是只在散文里。
 
@@ -1482,7 +1500,13 @@ def main(argv=None):
         # 于是 A/D/N/R 四族的"产物里能看到吗"不再靠散文。
         # **档位进产物**（R1392）：读的人不该靠"条数"猜跑的是哪一档。
         _tier = "smoke" if SMOKE_ONLY[0] else ("fast" if FAST_ONLY[0] else "full")
+        # `at` 与 `fp` 是给 ANE 的（R1397）：有了这两个，"此刻还好使吗"
+        # 就可以由**最近一次真跑的产物**回答，不必每次重跑 56 条。
+        # 反过来说：产物过期或输入变了，就必须重跑 —— 见 check_ane 的 AN7。
+        import time as _time
         payload = {"tier": _tier,
+                   "at": _time.strftime("%Y-%m-%dT%H:%M:%S"),
+                   "fp": _roundtrip_fp(),
                    "smoke_members": len(SMOKE_CASES),
                    "cases": rows,
                    "failed": [r["id"] for r in rows if not r["ok"]],

@@ -99,6 +99,35 @@ def _exists(*parts):
     return os.path.isfile(os.path.join(ROOT, *parts))
 
 
+def _rt_inputs_fp():
+    """复现输入的指纹 —— **与 `fix_roundtrip` 共用同一份 glob 清单**（R1397）。
+
+    两处各写一份 glob 的老毛病已经吃过一次（R1391 台账漏进指纹），这里直接
+    从 `fix_roundtrip` 导入 `RT_FP_GLOBS`，保证"它以为的输入"和"ANE 以为的输入"是同一条。
+    """
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import fix_roundtrip as _fr
+        import gate_cache as _gc
+        fp, _n = _gc.fingerprint(ROOT, list(_fr.RT_FP_GLOBS),
+                                 os.path.join(ROOT, "tools", "fix_roundtrip.py"))
+        return fp
+    except (ImportError, OSError, ValueError):
+        return ""
+
+
+def _read_last_roundtrip():
+    p = os.path.join(ROOT, "flow", "last-roundtrip.json")
+    if not os.path.isfile(p):
+        return None
+    try:
+        d = json.loads(io.open(p, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
 def _fix_roundtrip():
     """真跑一次 `tools/fix_roundtrip.py`；台账只是历史，**此刻还好使吗**只有重跑能回答。"""
     import subprocess
@@ -134,6 +163,16 @@ def _fix_roundtrip():
     # `flow/fix-roundtrip.jsonl`（新鲜度）、`flow/failures.json`（覆盖率读数）、
     # `flow/brain-usage.jsonl`（AN4）、`flow/ane*.json` 与 `flow/full_report.html`（AN1–AN3）。
     # 少一个，就会在"它变了"的那次悄悄用旧结论 —— R1391 已在台账上踩过一次。
+    # **先看"最近一次真跑"的产物**（R1397）：`flow/last-roundtrip.json` 带 `at` 与 `fp`，
+    # 若 fp 与当前输入一致且 `failed == []`，就不必再跑 56 条 —— 那份产物本身就是
+    # 一次真跑留下的证据。**它过期或输入变了，就必须重跑**（否则就是拿旧结论充数）。
+    _last = _read_last_roundtrip()
+    if _last is not None:
+        _l_fp = (_last.get("fp") or "")
+        _cur_fp = _rt_inputs_fp()
+        if _l_fp and _cur_fp and _l_fp == _cur_fp and not (_last.get("failed") or []):
+            return True, ("AN7 产物 %s 条，最近一次真跑 %s 的 failed=[] 且输入未变"
+                          % (len(_last.get("cases") or []), _last.get("at") or "?"))
     _fp, _n = gate_cache.fingerprint(ROOT, list(READS), tool)
     _hit = gate_cache.load_hit(ROOT, "ane_roundtrip", _fp)
     # 这里缓存的是"复现重跑"这**一件事**的结论，不是本门的 OK 行；

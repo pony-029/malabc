@@ -67,6 +67,17 @@
 （例如只在发版才跑），它的条目会在 30 天后消失，下一次要**重算一遍**（只是慢，不是错）。
 这是可接受的：缓存的作用是省时间，不是留档案。
 
+## 速度账（2026-12-08 实测，`--fast`）
+
+| 门 | 冷跑 | 热跑 | 手段 |
+|---|---|---|---|
+| `check_ane` | 21.9 s | **2.0 s** | 读 `flow/last-roundtrip.json`（`fp` 一致 + `failed==[]`） |
+| `check_tool_selftests` | 17.6 s | **0.32 s** | 逐工具缓存（`名字|size|mtime_ns`，只缓存通过，30 天裁剪） |
+| `check_figure_glyphs` | 27.3 s → 0.63 s | 0.33 s | `_glyph_missing` 按（字体×字符）记忆化 |
+| `check_translate_port` | 107.9 s | 命中即重放 | 指纹覆盖 `translate/` 顶层（R1395 修 glob 语义后才对） |
+
+**整体**：缓存全失效一次约 **200 s**；稳态 **65–68 s**。
+
 ## `CACHE_VERSION` 变更的代价（R1395 实测）
 
 `gate_cache.CACHE_VERSION` 一变，**所有门的缓存一起作废**：一次 `check_all --fast`

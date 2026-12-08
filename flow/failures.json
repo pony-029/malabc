@@ -1891,6 +1891,28 @@
       "status": "fixed",
       "commit": "fd49ec94",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F173",
+      "title": "门上'此刻还好使吗'可以由最近一次真跑的产物回答 —— 前提是产物带输入指纹",
+      "symptom": "check_ane 每次要重跑 56 条复现（21.9s），只为回答一个布尔",
+      "root_cause": "产物的产出者（fix_roundtrip --json）没把'这份产物对应哪些输入'写进去，于是读的人只能重算",
+      "rule": "产物里写 at + fp（输入指纹）；读的人比 fp 再决定信不信 —— 比'看着像新的'可靠，比重跑便宜",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "d8c975ac",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F174",
+      "title": "'未覆盖几道'不能只写在括号里",
+      "symptom": "check_all 的汇总行括号里带'分批模式，未覆盖全部护栏'，容易被读成全绿；我第一次算'未覆盖'还错用参数个数当门数",
+      "root_cause": "分母在过滤时被丢掉了，只剩过滤后的列表",
+      "rule": "过滤前先记总数（模块级可变容器），汇总后单独一行说'未覆盖 N 道（共 M 道）'",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "d8c975ac",
+      "since": "2026-12-08"
     }
   ]
 }
