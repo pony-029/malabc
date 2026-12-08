@@ -2001,6 +2001,28 @@
       "status": "fixed",
       "commit": "498f7eff",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F183",
+      "title": "函数里的 dir() 是局部作用域 —— 拿它判模块级变量恒为假",
+      "symptom": "想用 '_done' in dir() 判断模块级缓存字典在不在，结果永远打印'重跑 0 个'",
+      "root_cause": "dir() 无参时只列当前局部名字；模块级变量不在其中",
+      "rule": "模块级状态直接引用（会 NameError 就说明命名错了）；别用 dir() 当存在性判断",
+      "witness": "tools/check_tool_selftests.py",
+      "status": "fixed",
+      "commit": "0c2a5c46",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F184",
+      "title": "两份历史各说各话：比'最后一行'前要先比'是不是同一次'",
+      "symptom": "--only 会写 gate-timing 但不写 status（无变化不追加），两个最后一行的时间差 23 秒",
+      "root_cause": "两份历史同名字段，但写入条件不同（一个去重、一个不去重）",
+      "rule": "跨文件对账必须带对齐键（scope_ran/ts）；没有对齐键就比，等于比两次不同运行",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "0c2a5c46",
+      "since": "2026-12-08"
     }
   ]
 }

@@ -474,6 +474,10 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                 io.open(_h, "a", encoding="utf-8", newline="\n").write(
                     _json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
                                  "total_s": round(_tot, 1),
+                                 # **带上"跑了几道"**（R1404）：`--only` 也会写这行，
+                                 # 不带 scope 的话，它与 status-history 的"最后一行"
+                                 # 根本就不是同一次运行 —— 两份历史会各说各话。
+                                 "scope_ran": len(guards),
                                  "gates": dict((t["gate"], t["s"]) for t in TIMING)},
                                 ensure_ascii=False) + "\n")
             except OSError as _e2:

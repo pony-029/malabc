@@ -241,8 +241,15 @@ def main(argv=None):
     names = _tools_with_selftest()
     gate_cache.save_hit(_root, "selftests", _fp,
                         {"at": time.strftime("%Y-%m-%d %H:%M:%S")})
+    # **说清"这次重跑了几个"**（R1404）：本门只在"工具文件变了"时重跑它，
+    # 所以耗时会在 0.3–18 s 之间反弹；不讲清会让人以为门退化。
+    # ⚠ 别用 `dir()` 判断：函数里的 `dir()` 是**局部作用域**，`_done` 是模块级的，
+    # 于是 `"_done" in dir()` 恒为假 ⇒ 永远打印"重跑 0 个"（R1404 当场踩到）。
+    _rerun = len(_done)
     print("check_tool_selftests: OK（TS1–TS2 全绿；%d 个工具：%s）"
           % (len(names), ", ".join(names)))
+    print("  [自证] 本轮重跑 %d 个 / 命中缓存 %d 个（改过的工具才会重跑）"
+          % (_rerun, max(0, len(names) - _rerun)))
 
     return 0
 

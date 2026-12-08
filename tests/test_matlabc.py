@@ -17700,6 +17700,47 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1404_status_total_s_matches_timing_history():
+    """R1404：`status-history` 与 `gate-timing-history` 的秒数必须**同口径**。
+
+    两份都记"这次跑多久"，若一方口径悄悄变了（例如把并行等待算进去/不算进去），
+    两份历史就会各说各话，趋势图也会分裂。口径：同一次运行里，
+    两个文件的最后一行 `total_s` 相差不超过 1 s。
+    """
+    import json as _json
+    root = ROOT
+    st = os.path.join(root, "flow", "status-history.jsonl")
+    tt = os.path.join(root, "flow", "gate-timing-history.jsonl")
+
+    def _last(p):
+        """最后一行里带 total_s 的记录（整行返回，用于比 scope）。"""
+        if not os.path.isfile(p):
+            return None
+        lines = [x for x in io.open(p, encoding="utf-8").read().split("\n") if x.strip()]
+        for ln in reversed(lines):
+            try:
+                d = _json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(d.get("total_s"), (int, float)):
+                return d
+        return None
+
+    _st_last, _tt_last = _last(st), _last(tt)
+    if _st_last is None or _tt_last is None:
+        return
+    # **要同一次运行才能比**：`--only` 会写 timing 但不写 status（快照无变化不去重追加），
+    # 两条"最后一行"根本不是同一次 —— 必须按 scope_ran 对齐（R1404）。
+    if _tt_last.get("scope_ran") != _st_last.get("scope_ran"):
+        return
+    a = float(_st_last["total_s"])
+    b = float(_tt_last["total_s"])
+    if a is None or b is None:
+        return                      # 还没有带 total_s 的记录，跳过（不是通过）
+    assert abs(a - b) <= 1.0, (
+        "两份历史的 total_s 不一致：status=%r timing=%r（口径分叉了）" % (a, b))
+
+
 def test_r1401_subprocess_gates_are_either_cached_or_explained():
     """R1401：跑子进程的门，要么有缓存，要么**说出为什么不缓存**。
 

@@ -1,6 +1,6 @@
 {
  "tier": "smoke",
- "at": "2026-12-08T23:41:12",
+ "at": "2026-12-08T23:45:40",
  "fp": "930335a3f36582127930b6e6650c27703b7d9c1da6508c9c9ba3da12deb0396b",
  "smoke_members": 16,
  "cases": [
@@ -10,7 +10,7 @@
    "ok": true,
    "detail": "",
    "before": "RecursionError: maximum recursion depth exceeded（_lower_expr 左脊递归）",
-   "ms": 2533.8
+   "ms": 2548.3
   },
   {
    "id": "C2",
@@ -324,7 +324,7 @@
    "ok": true,
    "detail": "",
    "before": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
-   "ms": 3333.6
+   "ms": 3400.5
   },
   {
    "id": "C37",
@@ -340,7 +340,7 @@
    "ok": true,
    "detail": "",
    "before": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
-   "ms": 37.6
+   "ms": 36.8
   },
   {
    "id": "C39",
@@ -398,7 +398,7 @@
    "ok": true,
    "detail": "",
    "before": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
-   "ms": 758.8
+   "ms": 784.0
   },
   {
    "id": "C46",
@@ -406,7 +406,7 @@
    "ok": true,
    "detail": "",
    "before": "sum(比较) 放行后，mean/max/min(比较) 很容易被顺手一起放行 —— 那是静默算错",
-   "ms": 0.4
+   "ms": 0.5
   },
   {
    "id": "C47",
@@ -448,7 +448,7 @@
    "ok": true,
    "detail": "",
    "before": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
-   "ms": 179.3
+   "ms": 185.3
   },
   {
    "id": "C52",
@@ -456,7 +456,7 @@
    "ok": true,
    "detail": "",
    "before": "差分失败只吐一段 diff，没有 hinge —— 生成器只能靠猜改哪条规则",
-   "ms": 0.8
+   "ms": 0.9
   },
   {
    "id": "C53",
@@ -464,7 +464,7 @@
    "ok": true,
    "detail": "",
    "before": "没有'加噪—去噪'两向：噪声要么没注入（N-1 恒真），要么动了实体行（不再无害）",
-   "ms": 177.5
+   "ms": 182.4
   },
   {
    "id": "C54",
@@ -472,7 +472,7 @@
    "ok": true,
    "detail": "",
    "before": "补丁会改动原有行（不是纯增量），或 undo 之后 sha256 回不到原值",
-   "ms": 179.5
+   "ms": 180.2
   },
   {
    "id": "C55",

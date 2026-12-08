@@ -25,7 +25,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .st{background:var(--card);border:1px solid var(--line);border-radius:9px;
 padding:7px 10px;font-size:12px}
 .st b{font-family:ui-monospace,Consolas,monospace;color:var(--a)}
-</style></head><body><div class="wrap"><h1>一次真实的转换：MATLAB → MIR → HIR → C 工程 → gcc → 运行</h1><p class="sub">样例 <code>translate/examples/kern/relu.m</code> ｜ 生成于 2026-12-08 23:09:51 ｜ 每一段都是盘上的真实产物（<code>flow/demo/</code>）</p><div class="steps"><div class="st">① 源码 ✓</div><div class="st">② MIR ✓</div><div class="st">③ HIR ✓</div><div class="st">④ m2c 发射 ✓</div><div class="st">⑤ gcc 编译 ✓</div><div class="st">⑥ 运行 ✓</div><div class="st">⑦ 对拍 ✓</div></div><h2>① MATLAB 源码</h2><pre>function y = relu(x)
+</style></head><body><div class="wrap"><h1>一次真实的转换：MATLAB → MIR → HIR → C 工程 → gcc → 运行</h1><p class="sub">样例 <code>translate/examples/kern/relu.m</code> ｜ 生成于 2026-12-08 23:50:45 ｜ 每一段都是盘上的真实产物（<code>flow/demo/</code>）</p><div class="steps"><div class="st">① 源码 ✓</div><div class="st">② MIR ✓</div><div class="st">③ HIR ✓</div><div class="st">④ m2c 发射 ✓</div><div class="st">⑤ gcc 编译 ✓</div><div class="st">⑥ 运行 ✓</div><div class="st">⑦ 对拍 ✓</div></div><h2>① MATLAB 源码</h2><pre>function y = relu(x)
 
 % @m2c shape x 6
 % @m2c shape y 6
@@ -68,7 +68,7 @@ raw # src:10
 raw end
 raw # src:11
 raw end
-raw end</pre><p class="sub">契约：total 1 / mapped 1 / same 1 ｜ 透传 0 ｜ 失真 0</p><h2>④ m2c 生成的 C 工程</h2><p class="sub">25 ms ｜ 文件：gen.c / main.c / selftest.c / demo.h</p><pre>/* demo —— 由 m2c 生成，勿手改 */
+raw end</pre><p class="sub">契约：total 1 / mapped 1 / same 1 ｜ 透传 0 ｜ 失真 0</p><h2>④ m2c 生成的 C 工程</h2><p class="sub">22 ms ｜ 文件：gen.c / main.c / selftest.c / demo.h</p><pre>/* demo —— 由 m2c 生成，勿手改 */
 #include "demo.h"
 
 /* 由 m2c 从 MIR 生成 —— 勿手改；来源函数：relu */
@@ -105,7 +105,7 @@ mlc_status m2c_relu(mlc_array x, mlc_array *y) {
 }
 
 </pre><h2>⑤ gcc 编译</h2><p class="sub">0.7 s ｜ 产物 94,645 字节（含 C 运行时）</p><h2>⑥ 运行</h2><p class="sub">夹具 <code>x = -2 3 -4 5 -6 7</code>（默认输入 x[i]=i+1 全正，看不出分支效果）；对拍用的是**默认输入**那一次，两次的二进制是同一个。</p><pre>relu: 0 3 0 5 0 7
-</pre><h2>⑦ 对拍（Python 参考解释器 ⇄ 编译后的 C）</h2><table><tr><th>函数</th><th>参考值</th><th>C 的值</th><th>结论</th></tr><tr><td><code>relu</code></td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td class="ok">一致</td></tr></table><h2>⑨ 静态热度与向量记忆</h2><table><tr><th>函数</th><th>heat</th><th>kind</th><th>raw</th></tr><tr><td><code>relu</code></td><td class="n">20</td><td>for</td><td class="n">20.0</td></tr></table><p class="sub">向量记忆：<b>命中 1 条</b>（0.0 ms）—— 策略「m2c emit + gcc -O1（形状来自 @m2c shape）」可直接复用，跳过重新决策。</p><p class="sub">段表证据（objdump）：函数不在 .text.hot（热度不足 30 或属性没生效）</p><h2>⑧ 可执行程序自报验证结果（verify.exe）</h2><pre>== relu verification ==
+</pre><h2>⑦ 对拍（Python 参考解释器 ⇄ 编译后的 C）</h2><table><tr><th>函数</th><th>参考值</th><th>C 的值</th><th>结论</th></tr><tr><td><code>relu</code></td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td>[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]</td><td class="ok">一致</td></tr></table><h2>⑨ 静态热度与向量记忆</h2><table><tr><th>函数</th><th>heat</th><th>kind</th><th>raw</th></tr><tr><td><code>relu</code></td><td class="n">20</td><td>for</td><td class="n">20.0</td></tr></table><p class="sub">向量记忆：<b>命中 1 条</b>（15.7 ms）—— 策略「m2c emit + gcc -O1（形状来自 @m2c shape）」可直接复用，跳过重新决策。</p><p class="sub">段表证据（objdump）：函数不在 .text.hot（热度不足 30 或属性没生效）</p><h2>⑧ 可执行程序自报验证结果（verify.exe）</h2><pre>== relu verification ==
 input    : -2 3 -4 5 -6 7
 expected : 0 3 0 5 0 7
 actual   : 0 3 0 5 0 7
