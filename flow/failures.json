@@ -1968,6 +1968,17 @@
       "status": "fixed",
       "commit": "2a0e5984",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F180",
+      "title": "只加缓存不够：还要判'该缓存却没缓存'",
+      "symptom": "连续几轮都是'发现某道慢→加缓存'，但从没问过有没有门漏加；忘了加与不该加长得一样",
+      "root_cause": "没有判据时，缺席等于合法",
+      "rule": "跑子进程却无缓存的门必须写 NO_CACHE_REASON（≥12 字）；test_r1401 核这件事",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "66055321",
+      "since": "2026-12-08"
     }
   ]
 }

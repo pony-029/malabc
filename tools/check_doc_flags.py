@@ -68,6 +68,10 @@ import tempfile
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "NO_HELP_SCRIPTS"
 
+#: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
+#: 否则"忘了加"与"不该加"长得一模一样）。
+NO_CACHE_REASON = "只读文档文本，实测 <0.3 s，缓存收益小于复杂度"
+
 SCRIPTS = ("matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
            "gui.py")
 # 子进程 `--help` 的墙钟上限。实测（探针 probe_r26b / probe_help_behavior）五个

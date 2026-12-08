@@ -1,14 +1,7 @@
 {
- "ts": "2026-12-08 23:31:52",
- "total_s": 28.2,
+ "ts": "2026-12-08 23:36:43",
+ "total_s": 22.3,
  "gates": [
-  {
-   "gate": "check_dual_track.py",
-   "s": 3.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
   {
    "gate": "check_ir_attribution.py",
    "s": 2.7,
@@ -17,15 +10,8 @@
    "why": ""
   },
   {
-   "gate": "check_runtime_static.py",
-   "s": 2.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_boundary_reverse.py",
-   "s": 2.5,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,15 +31,15 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
+   "gate": "check_cerebellum.py",
    "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_cerebellum.py",
-   "s": 1.4,
+   "gate": "check_doc_flags.py",
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,13 +59,6 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
@@ -87,8 +66,15 @@
    "why": ""
   },
   {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -144,6 +130,13 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_dual_track.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -213,14 +206,7 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -283,6 +269,13 @@
    "why": ""
   },
   {
+   "gate": "check_runtime_static.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_subprocess_hygiene.py",
    "s": 0.2,
    "ok": true,
@@ -318,7 +311,14 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

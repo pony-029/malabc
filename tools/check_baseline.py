@@ -75,6 +75,10 @@ import time
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "P1–P4/T1"
 
+#: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
+#: 否则"忘了加"与"不该加"长得一模一样）。
+NO_CACHE_REASON = "判据就是「基线此刻仍然成立「，必须每次真读当前树"
+
 # H3（R73）：越出签名族、但仍由本门发出的判据前缀。
 ROW_EXTRA = "B2,B3"
 _HERE = os.path.dirname(os.path.abspath(__file__))

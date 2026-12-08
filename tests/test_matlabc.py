@@ -17700,6 +17700,38 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1401_subprocess_gates_are_either_cached_or_explained():
+    """R1401：跑子进程的门，要么有缓存，要么**说出为什么不缓存**。
+
+    来由：这道仓库连续几轮都在"发现某道门慢→加缓存"，但从来没问过
+    "**有没有门该缓存却没缓存**"。没有判据时，"忘了加"与"不该加"长得一样。
+
+    口径：`check_*.py` 里出现 `subprocess.run` 且**没有** `gate_cache` 的，
+    必须有非空 `NO_CACHE_REASON`，并且要写出**具体理由**（≥12 字），
+    不接受 "不需要" 这种空话。
+    """
+    import ast as _ast
+    import glob as _glob
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "check_*.py"))):
+        name = os.path.basename(path)
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        if "subprocess.run" not in src or "gate_cache" in src:
+            continue
+        tree = _ast.parse(src)
+        reason = None
+        for node in tree.body:
+            if (isinstance(node, _ast.Assign) and len(node.targets) == 1
+                    and getattr(node.targets[0], "id", None) == "NO_CACHE_REASON"):
+                try:
+                    reason = _ast.literal_eval(node.value)
+                except ValueError:
+                    reason = None
+        if not isinstance(reason, str) or len(reason.strip()) < 12:
+            bad.append((name, reason))
+    assert bad == [], ("这些门跑子进程却没有缓存，也没写清理由：%r" % (bad,))
+
+
 def test_r1397_no_dead_none_guard_after_conditional_assign():
     """R1397：`x = f() if x is None else x` 之后，`if x is None:` 就是**死分支**。
 

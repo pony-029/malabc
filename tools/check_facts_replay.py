@@ -40,6 +40,10 @@ import tempfile
 
 ROW_SIGNATURE = "FT1–FT3"
 
+#: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
+#: 否则"忘了加"与"不该加"长得一模一样）。
+NO_CACHE_REASON = "判据是「台账此刻还能重放「，必须每次现放"
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SAMPLE = os.path.join("tests", "sample_m")

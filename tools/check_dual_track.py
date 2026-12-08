@@ -53,6 +53,15 @@ REL_TOL = 1e-12
 #: DT2 无 gcc 时如实跳过。树里标的「契约 DT1..DT2」必须能在这里找到对应。
 ROW_SIGNATURE = "DT1–DT2"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 本门把 VM 与"现编现跑的 C"对上：输入 = 运行时 + VM 算子表 + 本门。
+READS = (
+    "c_runtime/src/*",
+    "c_runtime/include/*",
+    "translate/mir_eval.py",
+    "tools/check_dual_track.py",
+)
+
 #: (op_id, [操作数], C 调用, 输出元素个数)
 #:
 #: R1084：**输出长度必须单独给**。归约算子（sum/mean/max/min）的输出是标量
@@ -319,6 +328,22 @@ def main(argv=None):
     if ns.selftest:
         return _selftest()
 
+    # **门级缓存**（R1401）：本门 3.6 s 全在"每例编一次 C 再跑"。输入没变，
+    # 编出来的程序和读数必然一样 —— 用与别处同一套指纹口径缓存通过结论。
+    if not ns.json:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "tools"))
+        import gate_cache
+        _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _fp, _nf = gate_cache.fingerprint(_root, list(READS),
+                                          os.path.abspath(__file__))
+        _hit = gate_cache.load_hit(_root, "dual", _fp)
+        if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+            _line, _note = gate_cache.hit_output(_hit, "check_dual_track: OK")
+            print(_line)
+            print(_note)
+            return 0
+
     r = run_all()
     if ns.json:
         print(json.dumps(r, ensure_ascii=False, indent=1))
@@ -330,6 +355,10 @@ def main(argv=None):
     print("DT1 两轨逐值一致（Python 参考 vs 现编现跑 C，1e-12）")
     if not r["rows"]:
         print("DT2 无有效用例，已如实跳过（不假装通过）")
+    if not r["skipped"] and not any(not x["ok"] for x in r["rows"]):
+        _okline = ("check_dual_track: OK（%s：%d 个算子两轨逐值一致）"
+                   % (ROW_SIGNATURE, len(r["rows"])))
+        gate_cache.save_hit(_root, "dual", _fp, {"line": _okline})
     print("[双轨] %d 个算子 ｜ 一致 %d ｜ 不一致 %d"
           % (len(r["rows"]), sum(1 for x in r["rows"] if x["ok"]),
              sum(1 for x in r["rows"] if not x["ok"])))

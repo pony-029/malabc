@@ -51,6 +51,14 @@ import tempfile
 
 ROW_SIGNATURE = "RS1–RS3"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 本门读 C 运行时源码 + 头文件（cppcheck / gcov 都在这上面跑）。
+READS = (
+    "c_runtime/src/*",
+    "c_runtime/include/*",
+    "tools/check_runtime_static.py"
+)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 RT = os.path.join(ROOT, "c_runtime")
@@ -279,6 +287,19 @@ def main(argv=None):
     if args.selftest:
         return selftest()
 
+    # **门级缓存**（R1401）：本门 2.4 s 里 2.18 s 是 6 次子进程（cppcheck + gcov）。
+    # 输入 = C 运行时源码/头文件；它们没变，结论就必然一样。
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "tools"))
+    import gate_cache
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _fp, _nf = gate_cache.fingerprint(_root, list(READS), os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(_root, "rstatic", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_runtime_static: OK")
+        print(_line)
+        print(_note)
+        return 0
     text = run_cppcheck(SOURCES, INCLUDE)
     if text is None:
         print("check_runtime_static: 跳过（cppcheck 不可用）")
@@ -306,8 +327,10 @@ def main(argv=None):
             print(u"  " + p)
         print("check_runtime_static: %d 处 RS1/RS2 问题" % len(probs))
         return 1
-    print("check_runtime_static: OK（%s 全绿：cppcheck warning/error = 0）"
-          % ROW_SIGNATURE)
+    _okline = ("check_runtime_static: OK（%s 全绿：cppcheck warning/error = 0）"
+               % ROW_SIGNATURE)
+    gate_cache.save_hit(_root, "rstatic", _fp, {"line": _okline})
+    print(_okline)
     return 0
 
 

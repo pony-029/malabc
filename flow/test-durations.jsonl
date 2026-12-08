@@ -13510,3 +13510,4 @@
 {"ts": "2026-12-08 23:26:16", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.32, "outcome": "passed"}
 {"ts": "2026-12-08 23:29:09", "nodeid": "tests/test_matlabc.py::test_r1397_no_dead_none_guard_after_conditional_assign", "s": 0.76, "outcome": "passed"}
 {"ts": "2026-12-08 23:29:09", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.32, "outcome": "passed"}
+{"ts": "2026-12-08 23:34:42", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.04, "outcome": "passed"}
