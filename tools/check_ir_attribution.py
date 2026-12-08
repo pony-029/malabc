@@ -270,7 +270,7 @@ def _func_spans(tree):
     return spans
 
 
-def _owner(spans, lineno):
+def _owner(spans, lineno, idx=None):
     """最近覆盖该行的函数名（嵌套时取最内层）。
 
     **为什么要有索引**（R1399）：本函数在整仓扫描里被调 111 万次，
@@ -281,10 +281,11 @@ def _owner(spans, lineno):
     索引口径与线性版**完全一致**：覆盖该行的所有区间里，取起点最大的那个
     （嵌套时最内层）；没有覆盖则 `<module>`。
     """
-    key = (id(spans), len(spans))
-    idx = _OWNER_IDX.get(key)
-    if idx is None:
-        idx = _OWNER_IDX[key] = sorted(spans, key=lambda t: t[0])
+    if idx is None:                      # 兜底：老调用点/自证里的一次性查询
+        key = (id(spans), len(spans))
+        idx = _OWNER_IDX.get(key)
+        if idx is None:
+            idx = _OWNER_IDX[key] = _owner_index(spans)
     # 从"起点 ≤ lineno"的最后一个区间往前找，第一个覆盖它的就是最内层
     i = bisect.bisect_right(idx, (lineno, float("inf"), "")) - 1
     while i >= 0:
@@ -295,8 +296,19 @@ def _owner(spans, lineno):
     return "<module>"
 
 
-#: `_owner` 的区间索引缓存（键 = (spans 的 id, 长度)）。spans 是列表，
-#: id 在同一文件内稳定；长度作为额外护栏，避免 id 复用撞车。
+def _owner_index(spans):
+    """把区间按起点排序 —— `_owner` 每次查询要二分的东西。
+
+    单独抽出来是给**确定性调用点**准备的：`scan_file` 里每文件只建一次索引，
+    然后直接传给 `_owner`，不依赖 `id()` 缓存（R1400：`id` 在对象回收后可能复用，
+    长度只是弱护栏；显式传参没有这个隐患）。
+    """
+    return sorted(spans, key=lambda t: t[0])
+
+
+#: `_owner` 的区间索引缓存（键 = (spans 的 id, 长度)）。
+#: ⚠ 仅作兜底（R1400）：正常路径由 `scan_file` 显式建索引后传入；
+#: 这条缓存只服务一次性调用（如自证里的小样本），不要依赖它的生命周期。
 _OWNER_IDX = {}
 
 
@@ -361,8 +373,9 @@ def scan_file(path, rel):
                          if x is not None]))
                 else:
                     exts_decl[_n.name] = ("other", None)
+    _idx = _owner_index(spans)          # 每文件建一次索引（R1400：显式，不靠 id 缓存）
     for n in ast.walk(tree):
-        fname = _owner(spans, getattr(n, "lineno", 1))
+        fname = _owner(spans, getattr(n, "lineno", 1), _idx)
         if isinstance(n, ast.Call):
             fn_node = n.func
             # 记名字：裸调用（Name）与方法调用（Attribute）都要收。

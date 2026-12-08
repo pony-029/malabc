@@ -1,24 +1,17 @@
 {
- "ts": "2026-12-08 23:28:01",
- "total_s": 32.6,
+ "ts": "2026-12-08 23:31:52",
+ "total_s": 28.2,
  "gates": [
   {
-   "gate": "check_parity_registry.py",
-   "s": 4.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_dual_track.py",
-   "s": 3.7,
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 2.8,
+   "s": 2.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -53,7 +46,7 @@
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.6,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -101,14 +94,14 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
+   "gate": "check_flow_diagrams.py",
+   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -178,6 +171,13 @@
    "why": ""
   },
   {
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_flow_figures.py",
    "s": 0.2,
    "ok": true,
@@ -220,6 +220,13 @@
    "why": ""
   },
   {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_mir_split.py",
    "s": 0.2,
    "ok": true,
@@ -228,6 +235,13 @@
   },
   {
    "gate": "check_operator_impl.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_parity_registry.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -304,20 +318,6 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_legal_parity.py",
    "s": 0.1,
    "ok": true,
@@ -325,7 +325,7 @@
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

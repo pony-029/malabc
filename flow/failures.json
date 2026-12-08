@@ -1957,6 +1957,17 @@
       "status": "fixed",
       "commit": "3d421c3e",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F179",
+      "title": "id() 当缓存键是弱保证：改成显式传索引",
+      "symptom": "_owner 用 (id(spans), len(spans)) 当缓存键；对象回收后 id 可能复用，长度只是弱护栏",
+      "root_cause": "为了少改调用点，用全局缓存兜住；而生命周期根本不受控",
+      "rule": "索引在调用方建、显式传参；全局缓存只留作一次性调用的兜底并标注'别依赖'",
+      "witness": "tools/check_ir_attribution.py",
+      "status": "fixed",
+      "commit": "2a0e5984",
+      "since": "2026-12-08"
     }
   ]
 }

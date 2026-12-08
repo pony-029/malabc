@@ -93,6 +93,14 @@ import tempfile
 
 ROW_SIGNATURE = "E1–E6"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 夹具是**临时写出来的**（`_write_fixtures`），所以输入 = CLI 本体 + 前端 + 本门。
+READS = (
+    "matlabc.py",
+    "translate/**/*.py",
+    "tools/check_parity_registry.py",
+)
+
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC_REL = os.path.join("docs", "PARITY_MATLAB_C_PY.md")
 BLOCK_OPEN = "<!-- PARITY v1 -->"
@@ -1069,6 +1077,18 @@ def main(argv):
         return 0 if not ex else 1
 
     root = REPO_ROOT
+    # **门级缓存**（R1400）：本门 4.2 s 里 3.8 s 是 4 次子进程（每种语言跑一遍
+    # 公开 CLI）。输入没变就没有理由再跑 —— 指纹 = CLI + 前端 + 本门自身。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS),
+                                      os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "parity", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_parity_registry: OK")
+        print(_line)
+        print(_note)
+        return 0
     probs, measured, fatal = audit(root)
     if probs:
         for p in probs:
@@ -1076,6 +1096,11 @@ def main(argv):
         print("check_parity_registry: %d 项不合格（判据族 %s）"
               % (len(probs), ROW_SIGNATURE))
         return 2 if fatal else 1
+    print(render_matrix(measured))
+    _okline = ("check_parity_registry: OK（%s：能力 %d 格 × 语言 %d；"
+               "在册探针 %d 格）" % (ROW_SIGNATURE, len(CAPABILITIES),
+                                    len(LANGS), len(PROBED)))
+    gate_cache.save_hit(root, "parity", _fp, {"line": _okline})
     print(render_matrix(measured))
     print("check_parity_registry: OK（能力 %d 格 × 语言 %d；在册探针 %d 格；"
           "判据族 %s）" % (len(CAPABILITIES), len(LANGS), len(PROBED),
