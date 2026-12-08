@@ -1836,6 +1836,17 @@
       "status": "fixed",
       "commit": "933423d9",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F168",
+      "title": "同一函数被同一批字符调 3463 次 —— 记忆化是白捡的",
+      "symptom": "check_figure_glyphs 冷跑 27 s，cProfile 指到 _glyph_missing 3463 次、其中 getfont 0.59 s",
+      "root_cause": "每个文件每个字符都重新 ImageFont.truetype；真正不同的字符只有两三百个",
+      "rule": "纯函数按输入记忆（lru_cache）；字体是系统资源、不随仓库变，函数内记忆安全",
+      "witness": "tools/check_figure_glyphs.py",
+      "status": "fixed",
+      "commit": "d3637df8",
+      "since": "2026-12-08"
     }
   ]
 }

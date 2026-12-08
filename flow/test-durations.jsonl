@@ -13487,3 +13487,6 @@
 {"ts": "2026-12-08 22:08:21", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.01, "outcome": "failed"}
 {"ts": "2026-12-08 22:08:36", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.01, "outcome": "failed"}
 {"ts": "2026-12-08 22:08:45", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-08 22:13:28", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 22:13:28", "nodeid": "tests/test_matlabc.py::test_r1386_registered_figures_use_a_renderable_schema", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-08 22:17:22", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.01, "outcome": "passed"}

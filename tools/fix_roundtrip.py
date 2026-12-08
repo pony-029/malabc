@@ -1252,7 +1252,15 @@ def case_criteria_visible_in_product():
     # 的成员数写死在断言里（成员增减一次就要改断言，那是魔法数）。
     # `cases` 含被跳过的条目，要按"真跑了"计数。
     assert payload.get("tier") == "smoke", "C57 应该跑冒烟档，实际 %r" % (payload.get("tier"),)
+    # **五条判据必须是冒烟档成员**（R1393）：先核成员身份，再核产出 ——
+    # 若有人把它们移出冒烟档，"条数 == 成员数"仍然成立，本条就会空转。
+    # 冒烟档里四族各有一条代表：A=C50、D=C52（C55 在快档，冒烟档不含）、N=C53、R=C54。
+    # 若有人把它们移出冒烟档，"条数 == 成员数"仍然成立，本条就会空转 —— 所以先核身份。
     _ran = [x for x in rows if not x.get("skipped")]
+    _ran_ids = set(x["id"] for x in _ran)
+    for _cid in ("C50", "C52", "C53", "C54"):
+        assert _cid in _ran_ids, ("%s 没在冒烟档里真跑 —— 四族覆盖面会随之下滑"
+                                  % _cid)
     _want = int(payload.get("smoke_members") or 0)
     assert _want >= 10, "冒烟档成员只有 %d —— 覆盖面缩水" % _want
     assert len(_ran) == _want, ("冒烟档成员 %d，实跑 %d —— 有成员被跳过（档位串了）"

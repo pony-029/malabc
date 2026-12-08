@@ -17706,6 +17706,8 @@ _R1392_FRESHNESS_ONLY = {
         "selftest-failures.txt": "失败现场日志：只写 + 轮转读，不参与 TS1–TS2 结论",
     },
 }
+#: 例外也要有上限（R1393）：例外表是"已知不参与结论"的登记，不是"以后都能这么写"。
+_R1392_ALLOW_CAP = 2
 
 
 def test_r1392_cached_gates_fingerprint_covers_what_they_read():
@@ -17748,6 +17750,10 @@ def test_r1392_cached_gates_fingerprint_covers_what_they_read():
             bad.append((name, f))
     assert bad == [], ("这些门读了 flow 数据但指纹没覆盖（缓存会在它变时给出旧结论）：%r"
                        % (bad,))
+    _n_allow = sum(len(v) for v in _R1392_FRESHNESS_ONLY.values())
+    assert _n_allow <= _R1392_ALLOW_CAP, \
+        "例外表涨到 %d 条（上限 %d）—— 新增例外必须先说明它为什么不参与结论" % (
+            _n_allow, _R1392_ALLOW_CAP)
 
 
 #: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。

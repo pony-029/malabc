@@ -107,6 +107,10 @@ python tools/check_all.py
 2. **重放的那一行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
    EO4 上线时 `check_translate_port` 重放了一行没有 `TP1–TP11` 的旧文本，`r62` 当场红。
 
+**快档的时间有两个数**：稳态约 **70 s**，**缓存全失效那一次约 115 s**。
+看到 115 s 不必惊慌，先确认是不是刚改过 `docs/` 或 `tools/`（所有门的指纹都含
+`__file__`，改一处就重算）。写文档时不要只写小的那个。
+
 配套一条排查习惯：**门的耗时先 `time`，再 `cProfile`**。`check_ane` 21 秒里 19 秒在
 `subprocess.run(fix_roundtrip --fast)` —— `time` 只看到总量（`user` 仅 0.077s），
 cProfile 才指出是**嵌套重跑了另一道门**。

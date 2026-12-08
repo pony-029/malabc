@@ -28,6 +28,7 @@ FG4  手册正文（USER_GUIDE.md）同理。**例外要登记**：有些字符�
     1  = 有字符缺字形，或等宽字体那几行混进了中文
     2  = 缺输入（找不到 tools/make_guide_figures.py）
 """
+import functools
 import io
 import os
 import sys as _sys
@@ -48,11 +49,16 @@ MONO_FONT = "C:/Windows/Fonts/consola.ttf"
 SIZE = 20
 
 
+@functools.lru_cache(maxsize=4096)
 def _glyph_missing(font_path, ch):
     """这个字符在该字体里是不是"没有字形"。
 
     做法：渲染它，再渲染一个**必定缺失**的码位（U+FFFF），比像素。
     两者逐字节相同 = 字体回退到了同一个 .notdef 方块。
+
+    **按 (字体, 字符) 记忆**（R1393)：本门要判 3463 次（每个文件每个字符各一次），
+    而其中真正不同的字符只有两三百个 —— 每次重建 `ImageFont.truetype` 是纯浪费
+    （cProfile：`getfont` 0.59 s）。字体是系统资源，不随仓库变，函数内记忆安全。
     """
     try:
         from PIL import ImageFont
