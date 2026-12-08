@@ -2078,6 +2078,28 @@
       "status": "fixed",
       "commit": "10b5085a",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F190",
+      "title": "先拆错的层：TP 108s 里 94s 是一次 Octave 驱动，不在'分段'能救的范围",
+      "symptom": "七轮都在计划'把 translate_port 拆成快慢两段缓存'，但没人量过它内部各子检查的耗时",
+      "root_cause": "计划来自直觉（'黄金用例 + gcc 慢'），而实测是 parity_report 的 Octave 求值占 87%",
+      "rule": "优化前先逐子项计时；否则会拆错层、白改一个 1400 行的门",
+      "witness": "docs/GATE_REGISTRATION.md",
+      "status": "fixed",
+      "commit": "f87a1fd7",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F191",
+      "title": "理由里的'实测'必须是真的实测",
+      "symptom": "doc_flags 的 NO_CACHE_REASON 写着'实测 <0.3 s'，实际 1.6 s",
+      "root_cause": "理由是当初拍的，后来门变重了没人核对",
+      "rule": "理由里的数字要能被复核；与'≥1s 且未走缓存'清单冲突时，先改理由或加缓存",
+      "witness": "tools/check_doc_flags.py",
+      "status": "fixed",
+      "commit": "f87a1fd7",
+      "since": "2026-12-09"
     }
   ]
 }

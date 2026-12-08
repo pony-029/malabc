@@ -108,6 +108,24 @@
 ② `CACHE_VERSION` bump 或改 `gate_cache` ⇒ 全部缓存作废，首次约 200 s；
 ③ 改 `translate/` ⇒ `translate_port` 冷跑 108 s。
 
+### `translate_port` 为什么"分段缓存"救不了它（R1409 实测，替代原计划）
+
+原计划是把它拆成"算子表快段 / 黄金+gcc 慢段"分别缓存。实测逐项计时后，结论变了：
+
+| 子检查 | 耗时 | 性质 |
+|---|---|---|
+| `check_reference_parity` | **94.3 s** | 2 次子进程：`mir.py`（0.25 s）+ **`parity_report.py --octave`（≈94 s）** |
+| `check_fidelity(with_c)` | 11.0 s | 21 个 golden 各编译一次 C |
+| `check_m2c` | 1.9 s | 编译 Rust 发射器 + 跑 |
+| 其余 8 项 | < 0.4 s | 纯读表/读源码 |
+
+**87% 的时间是 `parity_report` 里那一次 Octave 驱动运行**（Octave 自身启动只要 0.8 s，
+所以慢在**驱动的求值**上，不是在启动）。分段缓存只能省那 13 s，**动了 `translate/` 照样要重跑 94 s**。
+
+⇒ **正确的下一步不是拆 TP，而是拆/治 `parity_report` 的 Octave 驱动**：
+先看它的 `_driver` 到底让 Octave 干了什么（21 个函数各算一次？大矩阵？循环？），
+再决定"减少每次调用的工作量"还是"缓存 Octave 的输出 JSON"。
+
 **`translate_port` 仍是唯一的大石头**：冷跑 108 s（黄金 21 例 + gcc 21 例），
 且它的输入面就是 `translate/**` —— 改一行翻译器就要付这个价。**分段缓存**（算子表快段 /
 黄金+gcc 慢段）是下一步，未做。

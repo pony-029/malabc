@@ -70,7 +70,9 @@ ROW_SIGNATURE = "NO_HELP_SCRIPTS"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "只读 docs/ 与 README 文本，实测 <0.3 s，缓存收益小于复杂度"
+NO_CACHE_REASON = ("它要为 matlabc.py 等 5 个入口脚本各起一次 --help 子进程"
+                   "（实测 1.6 s，不是原先写的 0.3 s）；子进程是这道门的判据本身，"
+                   "缓存就等于不再验证「帮助此刻还能跑起来」")
 
 SCRIPTS = ("matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
            "gui.py")
