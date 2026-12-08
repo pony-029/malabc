@@ -358,6 +358,21 @@ def grant(by, scope, until=""):
 #: ｜ **AN7** 第八条即时修复（复现必须此刻仍绿）
 ROW_SIGNATURE = "AN1–AN7"
 
+#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
+#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
+#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+READS = (
+    "translate/**/*.py",
+    "translate/examples/**/*.m",
+    "tools/fix_roundtrip.py",
+    "flow/fix-roundtrip.jsonl",
+    "flow/failures.json",
+    "flow/brain-usage.jsonl",
+    "flow/ane*.json",
+    "flow/full_report.html",
+)
+
+
 #: H2b 要求「声明的每个前缀都能在源码里以字符串字面量开头出现」。
 #: 下面逐个写出（判据前缀 → 它守的条款），既是给判据的对手方，也是本门的
 #: 一句话索引：

@@ -39,6 +39,18 @@ import time
 #: P5 的对手方：本门在 README 质量门表那一行里声明的判据族。
 ROW_SIGNATURE = "TP1–TP11"
 
+#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
+#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
+#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+READS = (
+    "translate/**/*.py",
+    "translate/**/*.json",
+    "c_runtime/src/*",
+    "c_runtime/include/*",
+    "matlabc.py",
+)
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)

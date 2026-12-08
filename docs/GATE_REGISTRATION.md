@@ -26,15 +26,18 @@
 `C56` 让 `translate/*.py` 里凡带 `--selftest` 的模块逐个自证；
 `test_r1386` 保证登记图的候选形状本机渲得动（例外表 cap=1）。
 
-## 三条与判据自身有关的纪律（R1391 补记）
+## 四条与判据自身有关的纪律（R1391 / R1394 补记）
 
-1. **缓存重放的行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
+1. **带缓存的门必须声明 `READS`**：模块级 `READS = (...)` 列出它读的 glob，
+   由 `test_r1394` 核对"声明 ⊆ 指纹字面量"。R1392 那种"扫源码 `flow/` 字面量"的做法
+   只能盖住 `flow/`，`translate/`、`docs/architecture/` 一概管不到 —— **声明为数据**才可持续。
+2. **缓存重放的行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
    EO4 上线时 `check_translate_port` 命中旧缓存、重放了一行没有 `TP1–TP11` 的文本，
    `r62` 立刻红 —— 那不是缓存过期，是**重放内容的契约变了**。
-2. **性能排查先 `time`，再 `cProfile`**：`check_ane` 21 秒里 19 秒在
+3. **性能排查先 `time`，再 `cProfile`**：`check_ane` 21 秒里 19 秒在
    `subprocess.run(fix_roundtrip --fast)`，`time` 只能看到总量（`user` 仅 0.077s）。
    凡"某道门变慢"，先看它是否**嵌套重跑了另一道门**。
-3. **判据第一次上线就抓到真问题，要记下来**：`EO4`（双 CR）首跑就抓到
+4. **判据第一次上线就抓到真问题，要记下来**：`EO4`（双 CR）首跑就抓到
    `docs/SUPERPOWER_REVIEW_R105.md` 一处 —— 说明扫面够宽，也说明这类"格式病"
    只靠人眼总会漏。
 

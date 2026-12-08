@@ -100,7 +100,8 @@ python tools/check_all.py
 
 ## 给门加缓存时的两条硬规则（R1391 / R1392）
 
-1. **指纹必须覆盖它真正读的东西**：代码 + 数据。`check_ane` 曾在指纹里只算
+1. **先写 `READS`，再写指纹**：模块级 `READS = (...)` 声明"我读什么"，
+   `test_r1394` 核"声明 ⊆ 指纹"。**指纹必须覆盖它真正读的东西**：代码 + 数据。`check_ane` 曾在指纹里只算
    `translate/**` 与工具本体，而它同时读 `flow/failures.json`（覆盖率读数）、
    `flow/brain-usage.jsonl`（AN4）、`flow/ane*.json`（AN1–AN3）—— 那些文件变了，
    缓存仍会命中，**用旧结论回答新问题**。`test_r1392` 现在会扫这道口子。

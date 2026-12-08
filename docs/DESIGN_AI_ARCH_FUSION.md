@@ -428,8 +428,11 @@ AD6/AD10（读不懂/术语未命中）必红其一。
 | N-1–N-2 加噪 | `C53` | MIR 文本层面（逐字节） |
 | R-1–R-2 补丁 | `C54`（真实 diff + `git apply -R`；缺 git 时如实跳过） | 文件 sha256 |
 | 三模块自证 | `C56`（自动发现 `translate/*.py` 里带 `_selftest` 的） | 各模块自己的 `SELFTEST COUNTS` |
-| 四族产物可见 | `C57`（冒烟档跑 `fix_roundtrip --json`，11 条；条数低于 11 或高于 20 都红） | **是**：每条判据一行 `id/ok/detail`，另有 `flow/last-roundtrip.json` |
+| 四族产物可见 | `C57`（冒烟档跑 `fix_roundtrip --json`；产物带 `tier` 与 `smoke_members`，先核**四族代表真跑了**、再核条数==成员数） | **是**：每条判据一行 `id/ok/detail`，另有 `flow/last-roundtrip.json` |
 | 登记图可渲性 | `test_r1386`（形状集合 + 例外表上限） | `FLOW_INDEX` × 候选 |
+
+**四族在冒烟档的代表**（谁被移出，`C57` 就红）：A=`C50`、D=`C52`（`C55` 在快档）、
+N=`C53`、R=`C54`。
 
 **例外表**：`_R1386_KNOWN_LEGACY` 自 `08-fix-loop` 迁到 v3 `lifecycle` 后**为空、cap=0**。
 表里再出现任何条目都会红 —— 那是"以后都能这么写"的通行证，不是登记表。

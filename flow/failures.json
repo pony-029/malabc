@@ -1847,6 +1847,17 @@
       "status": "fixed",
       "commit": "d3637df8",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F169",
+      "title": "输入面要'声明为数据'，不能靠扫源码猜读写",
+      "symptom": "R1392 的判据扫 flow/ 字面量，只能盖住 flow/；translate/ 与 docs 一概管不到，且分不清读与写",
+      "root_cause": "用正则从源码'推断'语义，而语义本来就该由人声明",
+      "rule": "每道带缓存的门写 READS=(...)，判据只核'声明 ⊆ 指纹'；声明为空也算失败",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "0a0b15a8",
+      "since": "2026-12-08"
     }
   ]
 }

@@ -132,6 +132,16 @@ import sys
 #   ② README.md / README_CN.md 里本门那一行。
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "B0–B5"
+
+#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
+#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
+#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+READS = (
+    "*.py",
+    "*.md",
+    "*.json",
+)
+
 # H3（R73）：越出签名族、但仍由本门发出的判据前缀（O1 的两向对手方）。
 ROW_EXTRA = "CI1–CI3/G1–G2/H1–H4/N1–N4/O1–O7/R1–R5"
 

@@ -164,11 +164,36 @@ def load_hit(root, key, fp):
     return None
 
 
+#: 条目保留天数（R1394）。缓存是"省时间"，不是"留档案"；30 天没再命中的
+#: 条目（门改名/被删/长期不跑）只会让文件变大、让人误以为还有这道门。
+KEEP_DAYS = 30
+
+
+def _prune(items, now=None):
+    """丢掉过旧条目，返回 (保留, 丢掉数)。"""
+    import time
+    now = now or time.time()
+    keep, gone = {}, 0
+    for k, v in (items or {}).items():
+        at = (v or {}).get("at") or ""
+        try:
+            ts = time.mktime(time.strptime(at, "%Y-%m-%dT%H:%M:%S"))
+        except (ValueError, OverflowError):
+            gone += 1          # 时间戳坏了 = 不可信，当过期
+            continue
+        if (now - ts) / 86400.0 > KEEP_DAYS:
+            gone += 1
+            continue
+        keep[k] = v
+    return keep, gone
+
+
 def save_hit(root, key, fp, info=None):
     """记录一次**通过**。失败永远不写。"""
     data = _read(root)
     if data.get("v") != CACHE_VERSION:
         data = {"v": CACHE_VERSION, "items": {}}
+    data["items"], _n_gone = _prune(data.get("items"))
     data.setdefault("items", {})[key] = {
         "fp": fp, "rc": 0,
         "at": __import__("time").strftime("%Y-%m-%dT%H:%M:%S"),

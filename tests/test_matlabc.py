@@ -17700,60 +17700,49 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
-#: 带缓存的门里，**只用于"新鲜度"而不参与结论**的 flow 文件（必须写明理由）。
-_R1392_FRESHNESS_ONLY = {
-    "check_tool_selftests.py": {
-        "selftest-failures.txt": "失败现场日志：只写 + 轮转读，不参与 TS1–TS2 结论",
-    },
-}
-#: 例外也要有上限（R1393）：例外表是"已知不参与结论"的登记，不是"以后都能这么写"。
-_R1392_ALLOW_CAP = 2
+def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
+    """R1394：带缓存的门必须**声明它读什么**（`READS`），且指纹覆盖这份声明。
 
+    R1392 的做法是"扫源码里的 `flow/` 字面量"—— 那只能覆盖 `flow/`，
+    `translate/`、`docs/architecture/` 一概管不到，而且靠正则猜"读"还是"写"。
+    R1394 改成**声明为数据**：
 
-def test_r1392_cached_gates_fingerprint_covers_what_they_read():
-    """R1392：**带缓存的门，指纹必须覆盖它真正读的 flow 数据**。
+      * 每道带 `gate_cache.fingerprint` 的门，必须有模块级 `READS = (...)`；
+      * `READS` 里每个 glob 都必须出现在它的 `fingerprint(...)` 字面量里；
+      * `READS` 不许为空（空声明等于没声明）。
 
-    来由：R1391 发现 `check_ane` 的指纹只有 `flow/fix-roundtrip.jsonl`，而它同时读
-    `flow/failures.json`（覆盖率读数）、`flow/brain-usage.jsonl`（AN4）、`flow/ane*.json`
-    （AN1–AN3）—— 那些文件变了，缓存仍会命中，于是**用旧结论回答新问题**。
-
-    口径：扫源码里所有 `flow/<名字>` 字面量；每一个都必须能在该门的
-    `gate_cache.fingerprint(...)` 的 glob 列表里找到同名/同前缀；
-    确实不参与结论的，必须登记进 `_R1392_FRESHNESS_ONLY` 并写明理由。
+    为什么这条值钱：`check_ane` 曾经只声明 4 个 glob 却读 8 类输入，
+    结果"台账变了仍命中缓存"，**用旧结论回答新问题**。
     """
-    import fnmatch as _fnmatch
+    import ast as _ast
     import glob as _glob
-    import re as _re
     root = ROOT
     bad = []
     for path in sorted(_glob.glob(os.path.join(root, "tools", "check_*.py"))):
         name = os.path.basename(path)
         src = io.open(path, encoding="utf-8", errors="replace").read()
-        i = src.find("gate_cache.fingerprint")
-        if i < 0:
+        if "gate_cache.fingerprint" not in src:
             continue
-        seg = src[i:i + 1200]
-        globs = _re.findall(r'"([^"]*flow[^"]*)"', seg)
-        lits = set(_re.findall(r'"flow/([A-Za-z0-9_.\-]+)"', src)) | set(
-            _re.findall(r'"flow",\s*"([A-Za-z0-9_.\-]+)"', src))
-        allow = set((_R1392_FRESHNESS_ONLY.get(name) or {}).keys())
-        for f in sorted(lits):
-            if f in allow:
-                continue
-            # 目录字面量（如 `flow/figures`）由 `flow/figures/**/*` 覆盖，见下
-            if os.path.isdir(os.path.join(root, "flow", f)):
-                continue
-            # **按 glob 语义比对**（R1392）：手写的子串比较认不出 `flow/ane*.json`
-            # 覆盖 `flow/ane-auth.json`，会把覆盖说成缺失。
-            if any(_fnmatch.fnmatch("flow/" + f, g) for g in globs):
-                continue
-            bad.append((name, f))
-    assert bad == [], ("这些门读了 flow 数据但指纹没覆盖（缓存会在它变时给出旧结论）：%r"
+        tree = _ast.parse(src)
+        reads = None
+        for node in tree.body:
+            if isinstance(node, _ast.Assign) and any(
+                    getattr(t, "id", None) == "READS" for t in node.targets):
+                try:
+                    reads = list(_ast.literal_eval(node.value))
+                except ValueError:
+                    reads = []
+        if not reads:
+            bad.append((name, "缺 READS 声明"))
+            continue
+        i = src.find("gate_cache.fingerprint")
+        seg = src[i:i + 1400]
+        for g in reads:
+            # 指纹字面量里必须**逐字**出现这个 glob（glob 是数据，不是"语义等价"）
+            if ('"%s"' % g) not in seg:
+                bad.append((name, g))
+    assert bad == [], ("这些门的 READS 与指纹对不上（缓存会在输入变时给出旧结论）：%r"
                        % (bad,))
-    _n_allow = sum(len(v) for v in _R1392_FRESHNESS_ONLY.values())
-    assert _n_allow <= _R1392_ALLOW_CAP, \
-        "例外表涨到 %d 条（上限 %d）—— 新增例外必须先说明它为什么不参与结论" % (
-            _n_allow, _R1392_ALLOW_CAP)
 
 
 #: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。

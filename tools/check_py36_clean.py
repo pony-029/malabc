@@ -71,6 +71,14 @@ import tempfile
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "--check-py36"
 
+#: **我读哪些输入**（R1394）：判据 `test_r1394` 只核一件事 ——
+#: 这份声明里的每个 glob 都必须出现在 `gate_cache.fingerprint(...)` 里。
+#: 声明是"数据"，不是靠扫源码猜；缺一个就是"缓存会在它变时给出旧结论"。
+READS = (
+    "*.py",
+)
+
+
 # 单次扫描的墙钟上限（本仓全量 42 个文件实测约 2s）。
 SCAN_TIMEOUT = 600.0
 
