@@ -1913,6 +1913,28 @@
       "status": "fixed",
       "commit": "d8c975ac",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F175",
+      "title": "产物当证据要加'保质期'：fp 一致不等于新鲜",
+      "symptom": "ANE 只比 fp 就信产物，于是一份一个月前的产物只要输入没变就永远算数",
+      "root_cause": "把'输入相同'当成了'结论仍然成立'，忽略了实现细节会变又变回",
+      "rule": "产物带 at；读的人要求 at ≤ 24h 且 fp 一致且 failed==[]，缺一条就重跑",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "37ce35fa",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F176",
+      "title": "复现指纹漏了 C 运行时 —— 改了运行时常量仍命中旧结论",
+      "symptom": "RT_FP_GLOBS 只有 translate/ 与工具本体，而 C46/C50 之类的复现会编译并跑 C",
+      "root_cause": "指纹按'我感觉相关的目录'写，而不是按'复现真正读的东西'",
+      "rule": "指纹要覆盖子进程真正碰的东西：CLI/前端/夹具/c_runtime；不确定就往里加，加了最多少省几秒",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "37ce35fa",
+      "since": "2026-12-08"
     }
   ]
 }

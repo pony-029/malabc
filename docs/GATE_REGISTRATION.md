@@ -75,8 +75,13 @@
 | `check_tool_selftests` | 17.6 s | **0.32 s** | 逐工具缓存（`名字|size|mtime_ns`，只缓存通过，30 天裁剪） |
 | `check_figure_glyphs` | 27.3 s → 0.63 s | 0.33 s | `_glyph_missing` 按（字体×字符）记忆化 |
 | `check_translate_port` | 107.9 s | 命中即重放 | 指纹覆盖 `translate/` 顶层（R1395 修 glob 语义后才对） |
+| `check_c_frontend_shapes` | 11.0 s | **0.25 s** | 门级缓存（29 次子进程跑公开 CLI；指纹含 CLI/前端/夹具） |
 
-**整体**：缓存全失效一次约 **200 s**；稳态 **65–68 s**。
+**整体**：缓存全失效一次约 **200 s**；稳态 **56 s**（R1397 实测）。
+
+**产物当证据的两条边界**（R1398）：
+① `check_ane` 认 `flow/last-roundtrip.json`，但只认 **≤24 h**、且 `fp` 与当前输入一致、`failed==[]`；
+② `fp` 的 glob 含 `c_runtime/**` —— 复现有编译 + 跑 C 的用例，漏了它就会"输入变了仍用旧结论"。
 
 ## `CACHE_VERSION` 变更的代价（R1395 实测）
 

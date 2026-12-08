@@ -1224,7 +1224,10 @@ def _git_available(env=None, exe="git"):
 
 #: 复现真正依赖的输入（R1397）：与 `check_ane` 共用，避免两处各写一份。
 RT_FP_GLOBS = ("translate/**/*.py", "translate/examples/**/*.m",
-               "tools/fix_roundtrip.py")
+               "tools/fix_roundtrip.py",
+               # C 侧运行时常量与模板（R1398）：复现里有编译 + 跑 C 的用例，
+               # 改 `c_runtime/**` 会改变结果 —— 不进指纹就是"输入变了仍用旧结论"。
+               "c_runtime/src/*", "c_runtime/include/*")
 
 
 def _roundtrip_fp():

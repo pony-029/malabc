@@ -145,6 +145,15 @@ import tempfile
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "F1–F10"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 本门的 29 次子进程都在跑**公开 CLI**，所以输入 = CLI 本体 + 前端 + 夹具目录。
+READS = (
+    "matlabc.py",
+    "translate/**/*.py",
+    "tests/fixtures/**/*",
+    "tools/check_c_frontend_shapes.py",
+)
+
 # H3（R73）：越出签名族、但仍由本门发出的判据前缀。
 ROW_EXTRA = "R1,R2"
 # 公开 CLI 的墙钟上限。实测一次 ≈0.5s，300s 是给「机器正忙」留的量级余量；
@@ -2338,6 +2347,19 @@ def main(argv):
     if not os.path.isfile(os.path.join(root, "matlabc.py")):
         print("check_c_frontend_shapes: 找不到 matlabc.py（缺输入 → 红）：%s" % root)
         return 2
+    # **增量**（R1398）：本门 11.5 s 全在 29 次子进程里（每次跑公开 CLI），
+    # 输入没变就没有理由再跑 —— 指纹覆盖 CLI、前端与夹具目录。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS),
+                               os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "cshapes", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_c_frontend_shapes: OK")
+        print(_line)
+        print(_note)
+        return 0
+
     try:
         probs, n_funcs = scan(root, sys.executable)
     except (OSError, subprocess.SubprocessError) as e:
@@ -2388,6 +2410,9 @@ def main(argv):
             print("check_c_frontend_shapes: " + p)
         print("check_c_frontend_shapes: %d 项违规" % len(probs))
         return 1
+    _okline = ("check_c_frontend_shapes: OK（%s：形态夹具 + 调用关系 + 重复定义 + "
+               "Python + 阶梯 + 属性；公开 CLI 认出 %d 个函数）" % (ROW_SIGNATURE, n_funcs))
+    gate_cache.save_hit(root, "cshapes", _fp, {"line": _okline})
     print("check_c_frontend_shapes: OK（%d 个形态夹具 + %d 个调用关系夹具 + "
           "%d 个重复定义夹具 + %d 个 Python 夹具 + %d 个阶梯夹具 + "
           "%d 个属性夹具 / 公开 CLI 认出 %d 个函数 / %s 全绿 + "

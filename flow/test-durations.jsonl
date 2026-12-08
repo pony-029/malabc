@@ -13503,3 +13503,4 @@
 {"ts": "2026-12-08 22:37:52", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.23, "outcome": "passed"}
 {"ts": "2026-12-08 23:11:18", "nodeid": "tests/test_matlabc.py::test_r1397_no_dead_none_guard_after_conditional_assign", "s": 0.78, "outcome": "failed"}
 {"ts": "2026-12-08 23:11:47", "nodeid": "tests/test_matlabc.py::test_r1397_no_dead_none_guard_after_conditional_assign", "s": 0.73, "outcome": "passed"}
+{"ts": "2026-12-08 23:16:29", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.26, "outcome": "passed"}

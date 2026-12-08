@@ -1681,6 +1681,10 @@ def main(argv):
                 {"gate": g, "why": dict((t["gate"], t.get("why"))
                                         for t in TIMING).get(g, "")}
                 for g in bad]
+        # **把"这次跑了多少道"也记下**（R1398）：只打印的话，翻历史看不出
+        # 哪几次是分批/快档 —— 而"分批"与"全绿"是两件事。
+        _st["scope"] = {"ran": len(guards), "all": _ALL_GUARDS[0],
+                        "filtered": _filtered}
         _added, _lines = _PS.record(_st)
         print("check_all: 状态历史 %s（共 %d 行，flow/status-history.jsonl）"
               % ("已追加" if _added else "无变化未追加", _lines))

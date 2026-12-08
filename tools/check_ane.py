@@ -99,6 +99,21 @@ def _exists(*parts):
     return os.path.isfile(os.path.join(ROOT, *parts))
 
 
+#: 产物的"新鲜"上限（小时）：超过就当过期，退回重跑（R1398）。
+LAST_PRODUCE_HOURS = 24
+
+
+def _fresh_enough(at):
+    """产物的 `at` 是否在允许窗口内。解析不了就当过期（不可信 = 不用）。"""
+    if not at:
+        return False
+    try:
+        ts = time.mktime(time.strptime(at, "%Y-%m-%dT%H:%M:%S"))
+    except (ValueError, OverflowError):
+        return False
+    return (time.time() - ts) / 3600.0 <= LAST_PRODUCE_HOURS
+
+
 def _rt_inputs_fp():
     """复现输入的指纹 —— **与 `fix_roundtrip` 共用同一份 glob 清单**（R1397）。
 
@@ -170,9 +185,14 @@ def _fix_roundtrip():
     if _last is not None:
         _l_fp = (_last.get("fp") or "")
         _cur_fp = _rt_inputs_fp()
-        if _l_fp and _cur_fp and _l_fp == _cur_fp and not (_last.get("failed") or []):
-            return True, ("AN7 产物 %s 条，最近一次真跑 %s 的 failed=[] 且输入未变"
-                          % (len(_last.get("cases") or []), _last.get("at") or "?"))
+        # **古董产物不认**（R1398）：fp 一致还不够 —— 一份一个月前的产物
+        # 可能对应"当时的输入"，但代码早已换了实现细节又换回来。超过 24h 就当过期。
+        _age_ok = _fresh_enough(_last.get("at"))
+        if _age_ok and _l_fp and _cur_fp and _l_fp == _cur_fp \
+                and not (_last.get("failed") or []):
+            return True, ("AN7 产物 %s 条，最近一次真跑 %s 的 failed=[]、输入未变、"
+                          "≤24h" % (len(_last.get("cases") or []),
+                                    _last.get("at") or "?"))
     _fp, _n = gate_cache.fingerprint(ROOT, list(READS), tool)
     _hit = gate_cache.load_hit(ROOT, "ane_roundtrip", _fp)
     # 这里缓存的是"复现重跑"这**一件事**的结论，不是本门的 OK 行；
