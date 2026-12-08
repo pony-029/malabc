@@ -1825,6 +1825,17 @@
       "status": "fixed",
       "commit": "7a7e6ebb",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F167",
+      "title": "缓存键要覆盖'数据'，不只是'代码'",
+      "symptom": "check_ane 指纹只有代码与一份台账，而它还读 failures.json / brain-usage.jsonl / ane*.json",
+      "root_cause": "写指纹时脑子里想的是'我改了什么代码'，不是'我读了哪些文件'",
+      "rule": "指纹 = 它真正读的东西（代码 + 数据）；再由 test_r1392 静态核对 flow 字面量是否都被 glob 覆盖",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "933423d9",
+      "since": "2026-12-08"
     }
   ]
 }

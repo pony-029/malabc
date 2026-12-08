@@ -98,6 +98,19 @@ python tools/check_all.py
 抓到——**只有第三次是在提交前**。前两次是靠 `check_kernel_snapshot` 报
 「字节数少了 34,228」才发现的。
 
+## 给门加缓存时的两条硬规则（R1391 / R1392）
+
+1. **指纹必须覆盖它真正读的东西**：代码 + 数据。`check_ane` 曾在指纹里只算
+   `translate/**` 与工具本体，而它同时读 `flow/failures.json`（覆盖率读数）、
+   `flow/brain-usage.jsonl`（AN4）、`flow/ane*.json`（AN1–AN3）—— 那些文件变了，
+   缓存仍会命中，**用旧结论回答新问题**。`test_r1392` 现在会扫这道口子。
+2. **重放的那一行必须含当前签名**：`gate_cache.has_line(hit, must=ROW_SIGNATURE)`。
+   EO4 上线时 `check_translate_port` 重放了一行没有 `TP1–TP11` 的旧文本，`r62` 当场红。
+
+配套一条排查习惯：**门的耗时先 `time`，再 `cProfile`**。`check_ane` 21 秒里 19 秒在
+`subprocess.run(fix_roundtrip --fast)` —— `time` 只看到总量（`user` 仅 0.077s），
+cProfile 才指出是**嵌套重跑了另一道门**。
+
 ## 加新门之前先跑 `--list-prefixes`（R189 起）
 
 ```powershell

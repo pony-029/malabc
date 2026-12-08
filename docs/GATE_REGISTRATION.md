@@ -38,6 +38,21 @@
    `docs/SUPERPOWER_REVIEW_R105.md` 一处 —— 说明扫面够宽，也说明这类"格式病"
    只靠人眼总会漏。
 
+## `flow/` 的产物：哪些可删、哪些必须留（R1392）
+
+| 文件 | 谁写 | 能删吗 |
+|---|---|---|
+| `flow/last-roundtrip.json` | `fix_roundtrip --json`（每跑一次覆盖） | **可删**：删了下一跑重建 |
+| `flow/selftest-failures.txt` | `check_tool_selftests` 失败时（保留最近 20 段） | **可删**：只是现场 |
+| `flow/eol-cache.json` | `check_eol_convention` | **可删**：删了只是慢一次 |
+| `flow/gate-cache.json` | 各门的 `gate_cache` | **可删**：删了只是慢一次 |
+| `flow/failures.json` | `tools/brain.py`（大脑台账） | **禁删**：146+ 条教训的唯一来源 |
+| `flow/fix-roundtrip.jsonl` | `fix_roundtrip --record` | **禁删**：ANE 的 7 天新鲜度靠它 |
+| `flow/brain-usage.jsonl` | `brain.py consult` | **禁删**：AN4 的留痕 |
+| `flow/rounds.jsonl` | `round_close.py` | **禁删**：每轮目标/结果/证据 |
+
+判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
+
 ## 七处
 
 | # | 位置 | 要求 |

@@ -596,7 +596,9 @@ def main(argv=None):
     sys.path.insert(0, os.path.join(root, "tools"))
     import gate_cache
     _fp, _nf = gate_cache.fingerprint(
-        root, ["flow/figures/**/*", "flow/INDEX*.md", "flow/figures.json"], __file__)
+        # `flow/index.html` 是 FF1/FF2 的比对对象，也是三分向的锚点（R1392 补）
+        root, ["flow/figures/**/*", "flow/INDEX*.md", "flow/figures.json",
+               "flow/index.html"], __file__)
     _hit = gate_cache.load_hit(root, "flowfig", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_flow_figures: OK")

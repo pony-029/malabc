@@ -17700,6 +17700,56 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+#: 带缓存的门里，**只用于"新鲜度"而不参与结论**的 flow 文件（必须写明理由）。
+_R1392_FRESHNESS_ONLY = {
+    "check_tool_selftests.py": {
+        "selftest-failures.txt": "失败现场日志：只写 + 轮转读，不参与 TS1–TS2 结论",
+    },
+}
+
+
+def test_r1392_cached_gates_fingerprint_covers_what_they_read():
+    """R1392：**带缓存的门，指纹必须覆盖它真正读的 flow 数据**。
+
+    来由：R1391 发现 `check_ane` 的指纹只有 `flow/fix-roundtrip.jsonl`，而它同时读
+    `flow/failures.json`（覆盖率读数）、`flow/brain-usage.jsonl`（AN4）、`flow/ane*.json`
+    （AN1–AN3）—— 那些文件变了，缓存仍会命中，于是**用旧结论回答新问题**。
+
+    口径：扫源码里所有 `flow/<名字>` 字面量；每一个都必须能在该门的
+    `gate_cache.fingerprint(...)` 的 glob 列表里找到同名/同前缀；
+    确实不参与结论的，必须登记进 `_R1392_FRESHNESS_ONLY` 并写明理由。
+    """
+    import fnmatch as _fnmatch
+    import glob as _glob
+    import re as _re
+    root = ROOT
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(root, "tools", "check_*.py"))):
+        name = os.path.basename(path)
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        i = src.find("gate_cache.fingerprint")
+        if i < 0:
+            continue
+        seg = src[i:i + 1200]
+        globs = _re.findall(r'"([^"]*flow[^"]*)"', seg)
+        lits = set(_re.findall(r'"flow/([A-Za-z0-9_.\-]+)"', src)) | set(
+            _re.findall(r'"flow",\s*"([A-Za-z0-9_.\-]+)"', src))
+        allow = set((_R1392_FRESHNESS_ONLY.get(name) or {}).keys())
+        for f in sorted(lits):
+            if f in allow:
+                continue
+            # 目录字面量（如 `flow/figures`）由 `flow/figures/**/*` 覆盖，见下
+            if os.path.isdir(os.path.join(root, "flow", f)):
+                continue
+            # **按 glob 语义比对**（R1392）：手写的子串比较认不出 `flow/ane*.json`
+            # 覆盖 `flow/ane-auth.json`，会把覆盖说成缺失。
+            if any(_fnmatch.fnmatch("flow/" + f, g) for g in globs):
+                continue
+            bad.append((name, f))
+    assert bad == [], ("这些门读了 flow 数据但指纹没覆盖（缓存会在它变时给出旧结论）：%r"
+                       % (bad,))
+
+
 #: 登记图里**本机渲染器渲不动**的例外（形状 + 理由 + 上限）。
 #: 为什么要有上限：例外表是"已知不兼容"的登记，不是"以后都能这么写"的通行证。
 #: R1387 起 **空表**：`08-fix-loop` 已迁到 v3 lifecycle，本机渲得动了。

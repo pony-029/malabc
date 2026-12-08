@@ -13483,3 +13483,7 @@
 {"ts": "2026-12-08 00:39:15", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 68.18, "outcome": "failed"}
 {"ts": "2026-12-08 00:44:13", "nodeid": "tests/test_matlabc.py::test_r62_gate_row_signatures_two_way", "s": 90.89, "outcome": "passed"}
 {"ts": "2026-12-08 00:44:13", "nodeid": "tests/test_matlabc.py::test_r62_parity_gate_p5_end_to_end", "s": 0.45, "outcome": "passed"}
+{"ts": "2026-12-08 22:08:15", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.37, "outcome": "failed"}
+{"ts": "2026-12-08 22:08:21", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.01, "outcome": "failed"}
+{"ts": "2026-12-08 22:08:36", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.01, "outcome": "failed"}
+{"ts": "2026-12-08 22:08:45", "nodeid": "tests/test_matlabc.py::test_r1392_cached_gates_fingerprint_covers_what_they_read", "s": 0.02, "outcome": "passed"}

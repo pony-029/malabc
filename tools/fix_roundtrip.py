@@ -1248,11 +1248,15 @@ def case_criteria_visible_in_product():
     ids = set(x["id"] for x in rows)
     # **覆盖面要说清**（R1391）：本条跑的是冒烟档（11 条），不是全量 57 条。
     # 不写清楚，"四族都在"会被读成"全量都验过"。
-    # `cases` 里**含被跳过的条目**（按档位），所以要按"真跑了"计数。
+    # **档位与覆盖面都从产物里读**（R1392）：不靠"条数猜档位"，也不把冒烟档
+    # 的成员数写死在断言里（成员增减一次就要改断言，那是魔法数）。
+    # `cases` 含被跳过的条目，要按"真跑了"计数。
+    assert payload.get("tier") == "smoke", "C57 应该跑冒烟档，实际 %r" % (payload.get("tier"),)
     _ran = [x for x in rows if not x.get("skipped")]
-    assert len(_ran) >= 11, "冒烟档至少跑 11 条，实际 %d —— 覆盖面缩水" % len(_ran)
-    assert len(_ran) <= 20, ("冒烟档跑出了 %d 条 —— 档位串了（全量应走 --fast/全量）"
-                             % len(_ran))
+    _want = int(payload.get("smoke_members") or 0)
+    assert _want >= 10, "冒烟档成员只有 %d —— 覆盖面缩水" % _want
+    assert len(_ran) == _want, ("冒烟档成员 %d，实跑 %d —— 有成员被跳过（档位串了）"
+                                % (_want, len(_ran)))
     for fam, cid in (("A 列主序", "C50"), ("D Loss", "C52"), ("D 产物", "C55"),
                      ("N 加噪", "C53"), ("R 补丁", "C54")):
         assert cid in ids, "%s 的判据 %s 不在产物里" % (fam, cid)
@@ -1468,7 +1472,11 @@ def main(argv=None):
     if ns.json:
         # **产物形状**（R1389）：每条判据都在这里有一条 id/ok/detail，
         # 于是 A/D/N/R 四族的"产物里能看到吗"不再靠散文。
-        payload = {"cases": rows,
+        # **档位进产物**（R1392）：读的人不该靠"条数"猜跑的是哪一档。
+        _tier = "smoke" if SMOKE_ONLY[0] else ("fast" if FAST_ONLY[0] else "full")
+        payload = {"tier": _tier,
+                   "smoke_members": len(SMOKE_CASES),
+                   "cases": rows,
                    "failed": [r["id"] for r in rows if not r["ok"]],
                    "skipped": [r["id"] for r in rows if r.get("skipped")]}
         print(json.dumps(payload, ensure_ascii=False, indent=1))
