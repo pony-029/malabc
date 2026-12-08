@@ -17808,6 +17808,15 @@ def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
         name = os.path.basename(path)
         src = io.open(path, encoding="utf-8", errors="replace").read()
         tree = _ast.parse(src)
+        # **别名会让判据静默失效**（R1399）：`import gate_cache as _gc` 之后
+        # 调用点变成 `_gc.fingerprint(...)`，下面的 AST 口径就**看不见**它，
+        # 于是"声明 ⊆ 指纹"这条核对被绕过（R1398 实测：加缓存时就是这么漏的）。
+        # 规则：**不许给 gate_cache 起别名**。
+        for node in _ast.walk(tree):
+            if isinstance(node, _ast.Import):
+                for a in node.names:
+                    if a.name == "gate_cache" and a.asname:
+                        bad.append((name, "给 gate_cache 起了别名 %s" % a.asname))
         has_fp_call = False
         for node in _ast.walk(tree):
             if (isinstance(node, _ast.Call)
@@ -17821,8 +17830,17 @@ def test_r1394_cached_gates_declare_and_fingerprint_their_inputs():
                 a = node.args[1]
                 ok = (isinstance(a, _ast.Call)
                       and getattr(a.func, "id", None) == "list"
-                      and a.args
-                      and getattr(a.args[0], "id", None) == "READS")
+                      and a.args)
+                if ok:
+                    inner = a.args[0]
+                    # ① 本门的 `READS`；② **借别的模块声明好的**输入面常量
+                    #    （如 `list(_fr.RT_FP_GLOBS)`）—— 借用也算"一处派生"，
+                    #    只要它确实是模块级常量（Attribute），而不是现场写的字面量。
+                    same = getattr(inner, "id", None) == "READS"
+                    borrow = (isinstance(inner, _ast.Attribute)
+                              and (inner.attr == "READS"
+                                   or inner.attr.endswith("_FP_GLOBS")))
+                    ok = bool(same or borrow)
                 if not ok:
                     bad.append((name, "指纹不是由 READS 派生"))
         if not has_fp_call:

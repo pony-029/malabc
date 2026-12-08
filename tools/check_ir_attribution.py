@@ -82,6 +82,7 @@ R44（C'''1）之前，这个图是**假的**：同一条规则
 才能让它现形，而它必须每次提交都跑、且是秒级的。
 """
 import ast
+import bisect
 import io
 import os
 import sys
@@ -270,12 +271,33 @@ def _func_spans(tree):
 
 
 def _owner(spans, lineno):
-    """最近覆盖该行的函数名（嵌套时取最内层）。"""
-    best = None
-    for lo, hi, name in spans:
-        if lo <= lineno <= hi and (best is None or lo > best[0]):
-            best = (lo, name)
-    return best[1] if best else "<module>"
+    """最近覆盖该行的函数名（嵌套时取最内层）。
+
+    **为什么要有索引**（R1399）：本函数在整仓扫描里被调 111 万次，
+    每次都线性扫 `spans`（一个文件里可能有几十个函数）—— cProfile 实测
+    单它一项 6.5 s，占本门 13.2 s 的一半。改成"按行号区间建前缀索引"后，
+    每次查询退化成对 `spans` 的一次二分 + 少量比较。
+
+    索引口径与线性版**完全一致**：覆盖该行的所有区间里，取起点最大的那个
+    （嵌套时最内层）；没有覆盖则 `<module>`。
+    """
+    key = (id(spans), len(spans))
+    idx = _OWNER_IDX.get(key)
+    if idx is None:
+        idx = _OWNER_IDX[key] = sorted(spans, key=lambda t: t[0])
+    # 从"起点 ≤ lineno"的最后一个区间往前找，第一个覆盖它的就是最内层
+    i = bisect.bisect_right(idx, (lineno, float("inf"), "")) - 1
+    while i >= 0:
+        lo, hi, name = idx[i]
+        if hi >= lineno:
+            return name
+        i -= 1
+    return "<module>"
+
+
+#: `_owner` 的区间索引缓存（键 = (spans 的 id, 长度)）。spans 是列表，
+#: id 在同一文件内稳定；长度作为额外护栏，避免 id 复用撞车。
+_OWNER_IDX = {}
 
 
 def _has_lower_call(node):

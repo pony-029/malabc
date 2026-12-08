@@ -1935,6 +1935,28 @@
       "status": "fixed",
       "commit": "37ce35fa",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F177",
+      "title": "慢门有两种成因：重复劳动要缓存，算法差要改数据结构",
+      "symptom": "ir_attribution 13.2s，cProfile 显示 111 万次 _owner 调用、单它 6.5s，且完全没有子进程",
+      "root_cause": "_owner 每次都线性扫函数区间；调用方按 AST 节点逐次查询",
+      "rule": "先分型：有子进程/重复解析 ⇒ 缓存；纯计算慢 ⇒ 改算法（区间查询用排序+二分）",
+      "witness": "tools/check_ir_attribution.py",
+      "status": "fixed",
+      "commit": "3d421c3e",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F178",
+      "title": "import 别名会让'按模块名扫源码'的判据静默失效",
+      "symptom": "给 check_c_frontend_shapes 加缓存时写了 import gate_cache as _gc，test_r1394 完全看不见这次调用",
+      "root_cause": "判据按 gate_cache.<attr> 匹配，别名一换就匹配不上，而'没匹配到'被当成'这道门没缓存'跳过",
+      "rule": "禁止给 gate_cache 起别名（判据里加硬规则）；判据对'该有却没有'必须红，不能静默跳过",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "3d421c3e",
+      "since": "2026-12-08"
     }
   ]
 }

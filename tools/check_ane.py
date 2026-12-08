@@ -124,8 +124,8 @@ def _rt_inputs_fp():
         import sys as _sys
         _sys.path.insert(0, os.path.join(ROOT, "tools"))
         import fix_roundtrip as _fr
-        import gate_cache as _gc
-        fp, _n = _gc.fingerprint(ROOT, list(_fr.RT_FP_GLOBS),
+        import gate_cache
+        fp, _n = gate_cache.fingerprint(ROOT, list(_fr.RT_FP_GLOBS),
                                  os.path.join(ROOT, "tools", "fix_roundtrip.py"))
         return fp
     except (ImportError, OSError, ValueError):
