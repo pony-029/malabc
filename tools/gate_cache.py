@@ -28,6 +28,11 @@ R429 先给 `check_py36_clean` 做了增量（3.9s → 0.18s），做法是"算�
     ...
     save_hit(REPO, "py36", fp, {"files": n})
     return 0
+
+**使用约定（R1391）**：命中后打算**重放那一行**的调用方，必须传 `must=ROW_SIGNATURE`。
+签名改动后，旧缓存里存的是「没有签名的那一行」，重放它会让下游（如 r62 两向判据）
+当场红 —— 这不是缓存"过期"，是**重放内容的契约变了**。
+
 """
 import hashlib
 import io

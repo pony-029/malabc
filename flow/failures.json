@@ -1803,6 +1803,28 @@
       "status": "fixed",
       "commit": "9d1999da",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F165",
+      "title": "缓存键里漏了一个输入，就会在'它变了'的那次悄悄用旧结论",
+      "symptom": "ANE 缓存只算 translate/ 与工具本体，台账（flow/fix-roundtrip.jsonl）变了仍会命中",
+      "root_cause": "指纹只覆盖'代码'，漏了'数据'",
+      "rule": "指纹要覆盖判据真正读的全部输入：代码 + 数据（台账/语料）",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "7a7e6ebb",
+      "since": "2026-12-08"
+    },
+    {
+      "id": "F166",
+      "title": "覆盖面要写进断言，否则'四族都在'会被读成全量",
+      "symptom": "C57 只跑冒烟档 11 条，却报'四族都在'；把条数写成 57 就误报成'档位串了'",
+      "root_cause": "JSON 的 cases 里含被跳过的条目，按行数数会把 57 条都算上",
+      "rule": "按'真跑了'计数（排除 skipped），并卡上下界：<11 覆盖缩水、>20 档位串了",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "7a7e6ebb",
+      "since": "2026-12-08"
     }
   ]
 }

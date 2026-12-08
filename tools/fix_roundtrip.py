@@ -1246,6 +1246,13 @@ def case_criteria_visible_in_product():
         assert set(("id", "ok", "detail")) <= set(row), \
             "每条判据的产物都必须有 id/ok/detail：%r" % (row,)
     ids = set(x["id"] for x in rows)
+    # **覆盖面要说清**（R1391）：本条跑的是冒烟档（11 条），不是全量 57 条。
+    # 不写清楚，"四族都在"会被读成"全量都验过"。
+    # `cases` 里**含被跳过的条目**（按档位），所以要按"真跑了"计数。
+    _ran = [x for x in rows if not x.get("skipped")]
+    assert len(_ran) >= 11, "冒烟档至少跑 11 条，实际 %d —— 覆盖面缩水" % len(_ran)
+    assert len(_ran) <= 20, ("冒烟档跑出了 %d 条 —— 档位串了（全量应走 --fast/全量）"
+                             % len(_ran))
     for fam, cid in (("A 列主序", "C50"), ("D Loss", "C52"), ("D 产物", "C55"),
                      ("N 加噪", "C53"), ("R 补丁", "C54")):
         assert cid in ids, "%s 的判据 %s 不在产物里" % (fam, cid)

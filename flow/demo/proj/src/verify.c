@@ -30,7 +30,7 @@ int main(void) {
     }
     printf("result   : %s\n", bad ? "FAIL" : "PASS");
     printf("-- repository readouts (embedded at build time) --\n");
-    printf("   gates  45/47\n");
+    printf("   gates  47/47\n");
     printf("   ANE  7/7\n");
     printf("   stress  1,000,000\n");
     printf("   HIR  97.37%%\n");

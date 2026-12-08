@@ -128,9 +128,11 @@ def _fix_roundtrip():
     # 里它占 90%+。指纹 = 复现真正读的东西（translate/ 全部 + 工具本体 + 语料）。
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import gate_cache
+    # 台账也进指纹（R1391）：`--record` 会让 fresh 判定与"此刻还好使吗"同时变，
+    # 不把它算进键里，就会出现"台账变了但缓存还命中"的错位。
     _fp, _n = gate_cache.fingerprint(
         ROOT, ["translate/**/*.py", "translate/examples/**/*.m",
-               "tools/fix_roundtrip.py"], tool)
+               "tools/fix_roundtrip.py", "flow/fix-roundtrip.jsonl"], tool)
     _hit = gate_cache.load_hit(ROOT, "ane_roundtrip", _fp)
     # 这里缓存的是"复现重跑"这**一件事**的结论，不是本门的 OK 行；
     # 所以不传 `must=ROW_SIGNATURE`（那一行里本来就没有 ANE 签名）。
