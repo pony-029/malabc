@@ -2056,6 +2056,28 @@
       "status": "fixed",
       "commit": "e3fcaa2a",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F188",
+      "title": "'21 处死代码'是探测器自伤：把 IfExp 自己的条件也数了",
+      "symptom": "宽口径判据报出 21 处'条件赋值后又判 None'，够我去改 12 个文件",
+      "root_cause": "遍历 Compare 时没有排除 IfExp 自身的 test —— 而那个 is None 正是**赋值语句的一部分**",
+      "rule": "探测器先在自己的样本上验证：排除自指后只剩 2 处，且都不是死代码；别照着假读数去改代码",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "10b5085a",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F189",
+      "title": "只影响读数的输入，不该进指纹（否则每轮必重算）",
+      "symptom": "ANE 指纹含 flow/failures.json，而 brain.py record 每轮都改它 ⇒ 19 s 重算",
+      "root_cause": "把'我读它'等同于'它参与判定'",
+      "rule": "指纹只收'参与 ok/red 的输入'；只影响 detail 的读数可不进键，并在 detail 里注明可能旧一轮",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "10b5085a",
+      "since": "2026-12-09"
     }
   ]
 }

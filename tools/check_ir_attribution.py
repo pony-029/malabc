@@ -95,6 +95,14 @@ import tempfile
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "I0–I7"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+READS = (
+    "*.py",
+    "tools/check_ir_attribution.py",
+)
+#: **全仓扫描是设计使然**（R1408）：归因点在**每个模块**里都可能有。
+WHOLE_REPO_SCAN = "归因点（写点/消费点/喂入点）每个模块都可能有，只能扫全仓 *.py"
+
 # ---------------------------------------------------------------- 登记表
 # 键 = (相对仓库根的路径, 函数名)。**两向核对**：未登记 → 红；登记了却不存在 → 红。
 #
@@ -1190,6 +1198,17 @@ def main(argv):
         print("check_ir_attribution: 找不到 frontends/ir.py（缺输入 -> 红）")
         return 2
 
+    # **门级缓存**（R1408）：2.7 s 是纯 AST 扫描（无子进程），输入没变结论必然一样。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "irattr", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_ir_attribution: OK")
+        print(_line)
+        print(_note)
+        return 0
+
     probs = []
     (writes, calls, reads, preds, regs, n_files,
      exts_all, mod_defs_all) = scan_repo(root, probs.append)
@@ -1224,13 +1243,16 @@ def main(argv):
         for p in probs:
             print("  - " + p)
         return 1
-    print("check_ir_attribution: OK（扫描 %d 个 .py；写点 %d 处 = 判定点 %d + "
-          "消费点 %d，归因喂入点 %d 处，语言登记 %d 个，扩展名事实源 %d 处，"
-          "与登记表双向一致；另有 %d 项纯函数形状/规则判据 + %d 项语言登记判据"
-          " + %d 项扩展名事实源判据；判据族 %s）"
-          % (n_files, len(IR_DECIDERS) + len(IR_CONSUMERS), len(IR_DECIDERS),
-             len(IR_CONSUMERS), len(ATTR_FEEDS), len(in_scope),
-             len(EXT_TRUTH_REF), n_shape, n_lang, n_ext, ROW_SIGNATURE))
+    # **缓存只省计算，不改可见输出**：存的就是这行，命中逐字重放。
+    _line = ("check_ir_attribution: OK（扫描 %d 个 .py；写点 %d 处 = 判定点 %d + "
+             "消费点 %d，归因喂入点 %d 处，语言登记 %d 个，扩展名事实源 %d 处，"
+             "与登记表双向一致；另有 %d 项纯函数形状/规则判据 + %d 项语言登记判据"
+             " + %d 项扩展名事实源判据；判据族 %s）"
+             % (n_files, len(IR_DECIDERS) + len(IR_CONSUMERS), len(IR_DECIDERS),
+                len(IR_CONSUMERS), len(ATTR_FEEDS), len(in_scope),
+                len(EXT_TRUTH_REF), n_shape, n_lang, n_ext, ROW_SIGNATURE))
+    gate_cache.save_hit(root, "irattr", _fp, {"line": _line})
+    print(_line)
     return 0
 
 

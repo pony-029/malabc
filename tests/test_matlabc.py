@@ -17803,8 +17803,13 @@ def test_r1397_no_dead_none_guard_after_conditional_assign():
     缓存静默失效（实测两次都 17.7 s，缓存文件根本没生成）。
 
     **口径（刻意窄）**：只抓"守卫子句"形状 —— 该 `if` 的函数体只有单条
-    `return` / `continue` / `break`。更宽的形状（如 `if x is None and y:`）
-    误报率高（仓库里 21 处），不适合当硬判据；第一版就是宽口径，实测放弃。
+    `return` / `continue` / `break`。
+
+    ⚠ **"宽口径 21 处"是探测器自伤**（R1408 复核）：把 `x = y if x is None else x`
+    **自己的那个 `is None`** 也算成了"之后的判断"。排除 IfExp 自身的 test 之后，
+    全仓只剩 **2 处**，且逐一看过都不是死代码（`check_tool_selftests` 的是
+    `_auto = names is None` 那条**有用**的守卫；`web_parity` 的 `html` 可能真为 None）。
+    所以"21 处死代码"这个说法**是错的**，不要据此改代码。
     """
     import ast as _ast
     import glob as _glob

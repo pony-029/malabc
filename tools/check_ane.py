@@ -418,7 +418,9 @@ READS = (
     "translate/examples/**/*.m",
     "tools/fix_roundtrip.py",
     "flow/fix-roundtrip.jsonl",
-    "flow/failures.json",
+    # `flow/failures.json` **故意不在指纹里**（R1408）：它只影响 AN7 的"覆盖率读数"
+    # （`n_fixed`），不参与 ok/red。放进去的代价是——每轮 `brain.py record` 都改它
+    # ⇒ ANE 每轮必重算 19 s。读数可能比台账旧一轮，这是有意接受的偏差。
     "flow/brain-usage.jsonl",
     "flow/ane*.json",
     "flow/full_report.html",
