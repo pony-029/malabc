@@ -40,10 +40,17 @@ import sys
 ROW_SIGNATURE = "FG1–FG4"
 
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: **必须写成"它真正读的那几个文件"**（R1405）：原来是 `*.py/*.png/*.html`，
+#: 于是改任何一道门都会让本门缓存作废（实测每次白跑 0.6 s）。
+#: 本门只读三处：生成器源码（找 `d.text(...)` 里的字符）、导览页 HTML、四份 Markdown。
 READS = (
-    "*.py",
-    "*.png",
-    "*.html",
+    "tools/make_guide_figures.py",
+    "releases/demo/matlabc-tour.html",
+    "releases/docs/USER_GUIDE.md",
+    "README.md",
+    "README_CN.md",
+    "vscode/CHANGELOG.md",
+    "tools/check_figure_glyphs.py",
 )
 
 

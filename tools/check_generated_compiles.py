@@ -34,7 +34,7 @@ ROW_SIGNATURE = "GX1–GX2"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "跑整套 pytest（6–9 分钟），只在发版跑，缓存它等于不跑"
+NO_CACHE_REASON = "它跑整套 pytest（6–9 分钟），只在发版跑，缓存它等于不跑"
 
 def _cc():
     return shutil.which("gcc") or shutil.which("clang") or shutil.which("cc")

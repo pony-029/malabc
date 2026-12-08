@@ -146,7 +146,7 @@ ROW_SIGNATURE = "K1–K9"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "已知红清单要每次现读当前树，缓存会掩盖「它已经不红了「"
+NO_CACHE_REASON = "已知红清单要每次现读当前树（flow/ 与 tools/ 的现状），缓存会掩盖「它已经不红了」"
 
 TESTS_REL = os.path.join("tests", "test_matlabc.py")
 

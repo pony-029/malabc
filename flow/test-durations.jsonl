@@ -13520,3 +13520,9 @@
 {"ts": "2026-12-08 23:45:44", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.31, "outcome": "passed"}
 {"ts": "2026-12-08 23:51:05", "nodeid": "tests/test_matlabc.py::test_r1404_status_total_s_matches_timing_history", "s": 0.01, "outcome": "failed"}
 {"ts": "2026-12-08 23:51:17", "nodeid": "tests/test_matlabc.py::test_r1404_status_total_s_matches_timing_history", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-08 23:53:19", "nodeid": "tests/test_matlabc.py::test_r1404_status_total_s_matches_timing_history", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-08 23:53:19", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-08 23:54:15", "nodeid": "tests/test_matlabc.py::test_r1404_status_total_s_matches_timing_history", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-08 23:54:24", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.04, "outcome": "failed"}
+{"ts": "2026-12-08 23:54:36", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.09, "outcome": "failed"}
+{"ts": "2026-12-08 23:54:44", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.04, "outcome": "passed"}

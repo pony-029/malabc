@@ -70,7 +70,7 @@ ROW_SIGNATURE = "NO_HELP_SCRIPTS"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "只读文档文本，实测 <0.3 s，缓存收益小于复杂度"
+NO_CACHE_REASON = "只读 docs/ 与 README 文本，实测 <0.3 s，缓存收益小于复杂度"
 
 SCRIPTS = ("matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
            "gui.py")

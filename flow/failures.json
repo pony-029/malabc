@@ -2023,6 +2023,17 @@
       "status": "fixed",
       "commit": "0c2a5c46",
       "since": "2026-12-08"
+    },
+    {
+      "id": "F185",
+      "title": "指纹过宽 = 白跑：一个 *.py 通配符让本门每次都被作废",
+      "symptom": "check_figure_glyphs 的 READS 是 *.py/*.png/*.html，改任何一道门都让它缓存失效",
+      "root_cause": "写 READS 时图省事用了通配，而本门其实只读 6 个具体文件",
+      "rule": "READS 写具体路径；点名之后还要用一次'改无关文件 → 指纹不变'的实测来证",
+      "witness": "tools/check_figure_glyphs.py",
+      "status": "fixed",
+      "commit": "62b7a22b",
+      "since": "2026-12-08"
     }
   ]
 }

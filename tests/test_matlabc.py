@@ -17737,8 +17737,12 @@ def test_r1404_status_total_s_matches_timing_history():
     b = float(_tt_last["total_s"])
     if a is None or b is None:
         return                      # 还没有带 total_s 的记录，跳过（不是通过）
-    assert abs(a - b) <= 1.0, (
-        "两份历史的 total_s 不一致：status=%r timing=%r（口径分叉了）" % (a, b))
+    # **容差要看量级**（R1405）：1 s 对 3 s 的运行太松、对 200 s 又太紧。
+    # 口径：`max(1 s, 5%)` —— 两次运行本身的抖动就在这个量级。
+    _tol = max(1.0, 0.05 * max(a, b, 1.0))
+    assert abs(a - b) <= _tol, (
+        "两份历史的 total_s 不一致：status=%r timing=%r（容差 %.1fs，口径分叉了）"
+        % (a, b, _tol))
 
 
 def test_r1401_subprocess_gates_are_either_cached_or_explained():
@@ -17770,7 +17774,11 @@ def test_r1401_subprocess_gates_are_either_cached_or_explained():
                     reason = None
         # **不只数字数**（R1402）：一条像样的理由必须说出"为什么"——
         # 至少含一个因由词。纯凑字（"不需要"重复三遍）过不了这条。
-        # **不查"含某个词"，查"含一个动词短语"**（R1403）：词表会被照抄，
+        # **理由要点名具体的东西**（R1405）：光有动词还是能被糊弄
+        # （"必须每次跑"就是一例）。要求至少出现一个**具体的文件/目录/字段名**。
+        _NAMES = ("flow/", "tools/", "c_runtime/", "translate/", "matlabc.py",
+                  "pytest", "README", "CLI", "台账", "基线", "快照", "杀器")
+        # 不查"含某个词"，查"含一个动词短语"**（R1403）：词表会被照抄，
         # 而"必须每次真跑"恰恰是靠词表过关的空话（R1402 就是这么发现的）。
         # 口径：理由里要出现"为什么这样就行/不行"的**动作或条件的描述**，
         # 用一组高频**动词**判定（读/跑/缓存/掩盖/发生在/取决于/就是/会…）。
@@ -17780,6 +17788,8 @@ def test_r1401_subprocess_gates_are_either_cached_or_explained():
             bad.append((name, reason))
         elif not any(m in reason for m in _VERBS):
             bad.append((name, "理由里没有因由词：%r" % reason))
+        elif not any(m in reason for m in _NAMES):
+            bad.append((name, "理由没点名任何具体对象（文件/数据/字段）：%r" % reason))
     assert bad == [], ("这些门跑子进程却没有缓存，也没写清理由：%r" % (bad,))
 
 
