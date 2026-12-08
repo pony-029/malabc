@@ -68,6 +68,16 @@ import sys
 # 对手方 = tools/check_readme_parity.py 的 P5（表行内容 ⇄ 门）。
 ROW_SIGNATURE = "G1–G7"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+READS = (
+    "*.py",
+    "CONTRIBUTING.md",
+    "tools/check_import_graph.py",
+)
+#: **全仓扫描是设计使然**（R1407）：导入图要覆盖每个模块，否则答不了"有没有环"。
+WHOLE_REPO_SCAN = ("导入图必须覆盖每个模块：只看一部分就答不了环与越界依赖"
+                   "（输入是全仓 *.py 与 CONTRIBUTING.md）")
+
 # ---------------------------------------------------------------------------
 # 登记表（单一事实源）。每项必须有 id / reason（>=8 字符），
 # 且必须在 CONTRIBUTING.md 里出现一次 `<!-- import-cycle: <id> -->` 标记（G6，双向）。
@@ -516,6 +526,17 @@ def main(argv):
         return 0 if bad == 0 else 1
 
     root = root_dir()
+    # **门级缓存**（R1407）：3.7 s 全在 AST 上（1.98 s 是 ast.walk）。纯扫描，
+    # 输入没变结论必然一样 —— 与别处同一套口径。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS), os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "importgraph", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_import_graph: OK")
+        print(_line)
+        print(_note)
+        return 0
     files = read_repo(root)
     if not files:
         print("check_import_graph: 仓库根下扫不到任何 .py（缺输入 → 红）：%s" % root)
@@ -541,13 +562,17 @@ def main(argv):
     n_all = sum(len(v) for v in built["edges_all"].values())
     _bs = built.get("borrow_sites") or {}
     _reg = built.get("borrowed_reg") or {}
-    print("check_import_graph: OK（%d 个模块 / 模块级仓库内边 %d 条 / 全图仓库内边 %d 条；"
-          "模块级环 0、惰性环 %d（已登记）、动态 import %d（已登记）；"
-          "借用登记 %d 个模块 / %d 个符号 / %d 处使用点；%s 全绿）"
-          % (len(built["known"]), n_mod, n_all,
-             len(LAZY_CYCLES), len(DYNAMIC_IMPORTS),
-             len(_reg), len(set(nm for (_m, nm) in _bs)), sum(_bs.values()),
-             ROW_SIGNATURE))
+    # **缓存只省计算，不改可见输出**（gate_cache 的规矩）：存的就是这行本身，
+    # 命中时逐字重放 —— 否则下游按原文解析数字的判据会红。
+    _line = ("check_import_graph: OK（%d 个模块 / 模块级仓库内边 %d 条 / 全图仓库内边 %d 条；"
+             "模块级环 0、惰性环 %d（已登记）、动态 import %d（已登记）；"
+             "借用登记 %d 个模块 / %d 个符号 / %d 处使用点；%s 全绿）"
+             % (len(built["known"]), n_mod, n_all,
+                len(LAZY_CYCLES), len(DYNAMIC_IMPORTS),
+                len(_reg), len(set(nm for (_m, nm) in _bs)), sum(_bs.values()),
+                ROW_SIGNATURE))
+    gate_cache.save_hit(root, "importgraph", _fp, {"line": _line})
+    print(_line)
     return 0
 
 

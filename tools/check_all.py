@@ -373,8 +373,14 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         # **命中标记要对齐真实输出**（R1406）：`gate_cache.hit_output` 打的是
         # `  [增量] 复用 …`，而这里原先只认「增量命中/命中缓存」两种说法 ——
         # 于是**几乎所有命中都被记成"未命中"**（本轮实测 46/47，把 20 s 读成 38 s）。
+        # 命中标记与门那边**共用同一个常量**（R1407），别再各写一份字符串。
         _sout = sout or ""
-        _cached = any(k in _sout for k in ("[增量]", "增量命中", "命中缓存"))
+        try:
+            sys.path.insert(0, tools_dir)
+            from gate_cache import HIT_MARK as _HIT        # noqa: PLC0415
+        except ImportError:
+            _HIT = "[增量]"
+        _cached = any(k in _sout for k in (_HIT, "增量命中", "命中缓存"))
         TIMING.append({"gate": g, "s": round(_dt, 1), "ok": ok,
                        "cached": _cached,
                        "why": "" if ok else last[:160]})

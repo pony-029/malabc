@@ -56,6 +56,11 @@ import os
 SELFTEST = True
 
 CACHE_VERSION = 4
+
+#: 命中标记**只有一个事实源**（R1407）：runner 在门的输出里找它，门在
+#: `hit_output` 里打它。以前是两处各写一份字符串，改一处文案就让统计全线误报
+#: （R1406 实测：46/47 被记成"未命中"，20 s 读成 38 s）。
+HIT_MARK = "[增量]"
 CACHE_PATH = os.path.join("releases", ".gate-cache.json")
 
 #: 这些目录不参与指纹（生成物 / 缓存 / 依赖）。
@@ -289,7 +294,7 @@ def hit_output(hit, fallback):
     返回 (要打印的行, 增量说明行)。
     """
     line = (hit.get("info") or {}).get("line") or fallback
-    return line, "  [增量] 复用 %s 的结论（输入未变）" % (hit.get("at") or "?")
+    return line, "  %s 复用 %s 的结论（输入未变）" % (HIT_MARK, hit.get("at") or "?")
 
 def has_line(hit, must=None):
     """这条命中里有没有存下**上次的成功行**。

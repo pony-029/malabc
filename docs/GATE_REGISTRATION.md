@@ -83,6 +83,7 @@
 | `check_parity_registry` | 4.4 s | **0.25 s** | 门级缓存（4 次子进程跑公开 CLI；指纹 = CLI + 前端 + 本门） |
 | `check_dual_track` | 3.8 s | **0.23 s** | 门级缓存（每例编一次 C 再跑；`--json` 分支不缓存） |
 | `check_runtime_static` | 2.6 s | **0.22 s** | 门级缓存（cppcheck + gcov 共 6 次子进程） |
+| `check_import_graph` | 1.85 s | **0.23 s** | 门级缓存（纯 AST 扫描；输入全仓 `*.py` + CONTRIBUTING） |
 | `check_boundary_reverse` | 2.6 s | **0.24 s** | 门级缓存（6 次公开 CLI；**原写的"必须每次真跑"是推脱** —— 用例是固定数据） |
 
 **整体**：缓存全失效一次约 **200 s**；稳态 **19.0 s**（R1402 实测；趋势

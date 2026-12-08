@@ -2045,6 +2045,17 @@
       "status": "fixed",
       "commit": "9095b83f",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F187",
+      "title": "缓存不能改可见输出：存的那行要逐字重放",
+      "symptom": "给 import_graph 加缓存时，命中时打的是我自己拼的简版 OK 行（数值项都不一样）",
+      "root_cause": "为了省事写了新的摘要行；而下游有判据按原文解析数字",
+      "rule": "先把成功行算进一个变量，save 存它、print 打它；命中走 hit_output 原样重放",
+      "witness": "tools/check_import_graph.py",
+      "status": "fixed",
+      "commit": "e3fcaa2a",
+      "since": "2026-12-09"
     }
   ]
 }
