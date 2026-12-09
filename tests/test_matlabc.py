@@ -17700,6 +17700,27 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1410_no_octave_startup_in_tempdir():
+    """R1410：**不许用 `%TEMP%` 当子进程 cwd 去起 Octave**。
+
+    实测：同一个 `octave-cli --eval "disp(1+1)"`，在空目录里 **0.8 s**，
+    在 `%TEMP%` 里 **111.8 s** —— Octave 启动会扫当前目录，而开发机的
+    `%TEMP%` 堆了几万个文件。它曾让 `check_translate_port` 的
+    `check_reference_parity` 单条占 **94 s**（TP 总 108 s 的 87%）。
+
+    口径：`tools/*.py` 里任何 `cwd=tempfile.gettempdir()` 都判红 —— 换成
+    自己刚建的临时目录（空的、可控）即可。
+    """
+    import glob as _glob
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "*.py"))):
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        if "cwd=tempfile.gettempdir()" in src:
+            bad.append(os.path.basename(path))
+    assert bad == [], ("这些工具把 %TEMP% 当 cwd 起子进程 —— Octave 会扫它，慢上百倍：%r"
+                       % (bad,))
+
+
 def test_r1404_status_total_s_matches_timing_history():
     """R1404：`status-history` 与 `gate-timing-history` 的秒数必须**同口径**。
 

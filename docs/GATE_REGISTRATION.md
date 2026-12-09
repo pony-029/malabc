@@ -77,7 +77,7 @@
 | `check_ane` | 21.9 s | **2.0 s** | 读 `flow/last-roundtrip.json`（`fp` 一致 + `failed==[]`） |
 | `check_tool_selftests` | 17.6 s | **0.32 s** | 逐工具缓存（`名字|size|mtime_ns`，只缓存通过，30 天裁剪） |
 | `check_figure_glyphs` | 27.3 s → 0.63 s | 0.33 s | `_glyph_missing` 按（字体×字符）记忆化 |
-| `check_translate_port` | 107.9 s | 命中即重放 | 指纹覆盖 `translate/` 顶层（R1395 修 glob 语义后才对） |
+| `check_translate_port` | **21.2 s**（R1410 前 107.9 s） | 命中即重放 | 修掉"用 `%TEMP%` 当 cwd 起 Octave"（111.8 s → 0.8 s 启动） |
 | `check_c_frontend_shapes` | 11.0 s | **0.25 s** | 门级缓存（29 次子进程跑公开 CLI；指纹含 CLI/前端/夹具） |
 | `check_ir_attribution` | 13.2 s | **2.8 s** | 算法：`_owner` 从"线性扫区间"改成"按行号二分"（111 万次调用） |
 | `check_parity_registry` | 4.4 s | **0.25 s** | 门级缓存（4 次子进程跑公开 CLI；指纹 = CLI + 前端 + 本门） |
@@ -108,7 +108,24 @@
 ② `CACHE_VERSION` bump 或改 `gate_cache` ⇒ 全部缓存作废，首次约 200 s；
 ③ 改 `translate/` ⇒ `translate_port` 冷跑 108 s。
 
-### `translate_port` 为什么"分段缓存"救不了它（R1409 实测，替代原计划）
+### `translate_port` 的 94 s 是"子进程 cwd"造成的（R1410 定论）
+
+R1409 量到 87% 的时间在 `parity_report` 的 Octave 驱动，但那不是"Octave 算得慢"：
+
+| 情形 | Octave 启动 | 说明 |
+|---|---|---|
+| 空目录里 `--eval "disp(1+1)"` | **0.8 s** | 正常 |
+| `cwd=%TEMP%` 里同一句 | **111.8 s** | **启动时扫当前目录**，而开发机 Temp 堆了几万个文件 |
+
+`parity_report` 的 `exist()` 探针就用了 `cwd=tempfile.gettempdir()`。改成刚建的空目录后：
+
+**`check_reference_parity` 94.3 s → 2.0 s；`translate_port` 冷跑 107.9 s → 21.2 s**，
+输出与 `probs` 完全一致（`PA4 已对拍 20 / 未对拍 1`）。
+
+⇒ **分段缓存从来不是必需**；真正的问题是"起子进程的地方选了一个会被扫描的目录"。
+由 `test_r1410` 钉住：`tools/*.py` 里不许出现 `cwd=tempfile.gettempdir()`。
+
+### （历史）为什么"分段缓存"救不了它（R1409 的中间结论，已被上一条取代）
 
 原计划是把它拆成"算子表快段 / 黄金+gcc 慢段"分别缓存。实测逐项计时后，结论变了：
 

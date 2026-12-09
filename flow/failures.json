@@ -2100,6 +2100,17 @@
       "status": "fixed",
       "commit": "f87a1fd7",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F192",
+      "title": "子进程的 cwd 也是性能输入：%TEMP% 让 Octave 启动慢 140 倍",
+      "symptom": "parity_report 的 exist() 探针用 cwd=tempfile.gettempdir()，Octave 启动 111.8s（空目录 0.8s）",
+      "root_cause": "Octave 启动会扫当前目录；开发机的 %TEMP% 堆了几万个文件",
+      "rule": "起子进程时用**自己刚建的空目录**当 cwd；想知道 cwd 有没有影响，就用同一句命令在两个目录各跑一次",
+      "witness": "tools/parity_report.py",
+      "status": "fixed",
+      "commit": "afafde1f",
+      "since": "2026-12-09"
     }
   ]
 }

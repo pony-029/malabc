@@ -380,8 +380,12 @@ def check_octave(mir_path, src_path):
     if need:
         probe = ";".join("printf('%%s %%d\\n','%s',exist('%s'))"
                          % (n, n) for n in sorted(need))
+        # ⚠ **cwd 不能用 `tempfile.gettempdir()`**（R1410 实测）：Octave 启动时会扫
+        # 当前目录，而 %TEMP% 在开发机上堆了几万个文件 ⇒ 光启动要 **111.8 s**
+        # （在空目录里只要 0.8 s）。用下面这个**刚建的空目录** `d` 效果一样：
+        # 两边都没有 `.m`，`exist()` 的答案不受影响。
         rc0, out0 = _run([cli, "--no-gui", "--quiet", "--eval", probe],
-                         cwd=tempfile.gettempdir(), timeout=300)
+                         cwd=d, timeout=300)
         if rc0 == 0:
             for ln in out0.splitlines():
                 parts = ln.split()
