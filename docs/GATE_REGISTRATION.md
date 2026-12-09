@@ -61,6 +61,7 @@
 | `flow/status-history.jsonl` | `check_all`（快照有变化才写） | **禁删**：退化/形态的唯一时间线 |
 | `flow/gate-timing-history.jsonl` | `check_all`（每次都写） | **禁删**：逐门秒数趋势 |
 | `flow/gate-timing.json` | `check_all`（每次都覆盖） | **可删**：下一跑重建 |
+| `releases/.ane-silent-cache.json` | `check_ane`（AN4 逐文件计数） | **可删**：删了慢一次（2.0→0.7 s 的那一层） |
 
 判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
 
@@ -117,6 +118,9 @@ ok/red 真的依赖每轮都变的台账；而 **AN4 的"`except: pass` 计数"�
 `flow/failures.json`（AN3 要逐条校验"经验有没有见证"）—— 而这份台账
 每轮 `brain.py record` 都会改。把台账放进键 ⇒ 每轮必重算；不放 ⇒ 可能会给出
 **过期的见证结论**。所以选择不缓存、如实付 2.0 s。这比"看起来快了但结论可能旧"划算。
+
+**`--json` 产物现在带四族汇总**（R1420）：`families` 给出 `A/D/N/R` 各自
+`{rep, ran, ok}` —— 不必读 57 行就能看出"哪一族这次没真跑"。`C57` 已加断言。
 
 **"≥1s 且未走缓存"通常为空**：正常轮次 0 道；`help_contract` 只在"文档改过"那一轮出现（3.5–3.7 s）。：它是刻意的（读数必须新鲜，见下）。
 

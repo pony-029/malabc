@@ -1243,6 +1243,25 @@ def _roundtrip_fp():
         return ""
 
 
+#: 四族判据的代表 id（与 `case_criteria_visible_in_product` 同口径）。
+FAMILY_REPS = {"A": "C50", "D": "C52", "N": "C53", "R": "C54"}
+
+
+def _families_of(rows):
+    """按四族汇总"这次真跑了吗"：`{"A": {"ran": true, "ok": true}, ...}`（R1420）。
+
+    "ran" = 该族代表**没被跳过**；"ok" = 代表与同族条目都没有失败。
+    为什么只报代表：全量 57 条里每族有很多条，逐条报会淹没"哪族没跑"这个问题。
+    """
+    out = {}
+    for fam, rep in FAMILY_REPS.items():
+        row = next((r for r in rows if r["id"] == rep), None)
+        ran = bool(row and not row.get("skipped"))
+        ok = bool(row and row.get("ok"))
+        out[fam] = {"rep": rep, "ran": ran, "ok": ok}
+    return out
+
+
 def case_criteria_visible_in_product():
     """R1389：A/D/N/R 四族的判据必须**在产物里能看到**，不是只在散文里。
 
@@ -1282,6 +1301,11 @@ def case_criteria_visible_in_product():
     for _cid in ("C50", "C52", "C53", "C54"):
         assert _cid in _ran_ids, ("%s 没在冒烟档里真跑 —— 四族覆盖面会随之下滑"
                                   % _cid)
+    # **四族汇总本身也要在产物里**（R1420）：让人不必读 57 行就知道"哪族没跑"。
+    _fam = payload.get("families") or {}
+    assert set(_fam) == {"A", "D", "N", "R"}, "产物缺四族汇总：%r" % (sorted(_fam),)
+    for _f in ("A", "D", "N", "R"):
+        assert _fam[_f]["ran"], "%s 族的代表这次没真跑（%r）" % (_f, _fam[_f])
     _want = int(payload.get("smoke_members") or 0)
     assert _want >= 10, "冒烟档成员只有 %d —— 覆盖面缩水" % _want
     assert len(_ran) == _want, ("冒烟档成员 %d，实跑 %d —— 有成员被跳过（档位串了）"
@@ -1513,7 +1537,10 @@ def main(argv=None):
                    "smoke_members": len(SMOKE_CASES),
                    "cases": rows,
                    "failed": [r["id"] for r in rows if not r["ok"]],
-                   "skipped": [r["id"] for r in rows if r.get("skipped")]}
+                   "skipped": [r["id"] for r in rows if r.get("skipped")],
+                   # **四族"最近一次真跑"**（R1420）：光看"这次都过了"看不出
+                   # "某一族两周没跑过" —— 那一族的覆盖率会悄悄下滑。
+                   "families": _families_of(rows)}
         print(json.dumps(payload, ensure_ascii=False, indent=1))
         # **产物落盘**（R1390）：与 `flow/last-test-failures.txt` 同款 ——
         # 只打 stdout 的话，一次失败跑完就没了，事后复盘拿不到现场。

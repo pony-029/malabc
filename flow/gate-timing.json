@@ -1,12 +1,12 @@
 {
- "ts": "2026-12-09 22:46:09",
- "total_s": 15.7,
+ "ts": "2026-12-09 22:51:11",
+ "total_s": 20.0,
  "gates": [
   {
-   "gate": "check_help_contract.py",
-   "s": 3.7,
+   "gate": "check_tool_selftests.py",
+   "s": 8.1,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -70,13 +70,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -164,6 +157,13 @@
    "why": ""
   },
   {
+   "gate": "check_help_contract.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -200,13 +200,6 @@
   },
   {
    "gate": "check_legal_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_lsp_doc_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,6 +311,13 @@
    "why": ""
   },
   {
+   "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_version_scheme.py",
    "s": 0.2,
    "ok": true,
@@ -325,7 +325,7 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_lsp_doc_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

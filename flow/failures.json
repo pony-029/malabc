@@ -2243,6 +2243,17 @@
       "status": "fixed",
       "commit": "f353047a",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F205",
+      "title": "产物要回答'哪一族这次没跑'，不是'57 行都写了'",
+      "symptom": "C57 只保证四族代表在产物里，但读的人要在 57 行里自己找'D 族这次真跑了吗'",
+      "root_cause": "产物按条目列出，没有按族汇总",
+      "rule": "除逐条明细外，给一份族级汇总（rep/ran/ok），并由判据断言它在",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "044d803e",
+      "since": "2026-12-09"
     }
   ]
 }
