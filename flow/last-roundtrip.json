@@ -1,6 +1,6 @@
 {
  "tier": "smoke",
- "at": "2026-12-09T23:25:26",
+ "at": "2026-12-09T23:26:22",
  "fp": "86dcca4324c3ae92f5d26801d16df260d71d1c3cef4834048f58f95ba40b2c28",
  "smoke_members": 16,
  "cases": [
@@ -10,7 +10,7 @@
    "ok": true,
    "detail": "",
    "before": "RecursionError: maximum recursion depth exceeded（_lower_expr 左脊递归）",
-   "ms": 2696.5
+   "ms": 2670.7
   },
   {
    "id": "C2",
@@ -324,7 +324,7 @@
    "ok": true,
    "detail": "",
    "before": "属性写在 C 里不等于 gcc 认（可能写错位置或被宏吃掉）",
-   "ms": 3737.4
+   "ms": 3517.0
   },
   {
    "id": "C37",
@@ -340,7 +340,7 @@
    "ok": true,
    "detail": "",
    "before": "VM 与 main.c 各有一份「可驱动」判断，口径不同就出现假不一致",
-   "ms": 43.6
+   "ms": 41.3
   },
   {
    "id": "C39",
@@ -398,7 +398,7 @@
    "ok": true,
    "detail": "",
    "before": "HIR 的 30,768 个 n/a 从未与判级 unmapped 对过账（怕有漏抬升）",
-   "ms": 794.5
+   "ms": 793.2
   },
   {
    "id": "C46",
@@ -448,7 +448,7 @@
    "ok": true,
    "detail": "",
    "before": "MIR 里没有深度/距离/序号三档元数据（依赖它的位置编码全无输入）",
-   "ms": 202.3
+   "ms": 194.9
   },
   {
    "id": "C52",
@@ -464,7 +464,7 @@
    "ok": true,
    "detail": "",
    "before": "没有'加噪—去噪'两向：噪声要么没注入（N-1 恒真），要么动了实体行（不再无害）",
-   "ms": 200.0
+   "ms": 194.7
   },
   {
    "id": "C54",
@@ -472,7 +472,7 @@
    "ok": true,
    "detail": "",
    "before": "补丁会改动原有行（不是纯增量），或 undo 之后 sha256 回不到原值",
-   "ms": 187.8
+   "ms": 180.0
   },
   {
    "id": "C55",
@@ -552,8 +552,8 @@
    "ran": true,
    "ok": true,
    "coverage": "1/1",
-   "last_ran": "2026-12-09T23:18:54",
-   "last_ok": "2026-12-09T23:18:54",
+   "last_ran": "2026-12-09T23:25:26",
+   "last_ok": "2026-12-09T23:25:26",
    "stale": false
   },
   "D": {
@@ -561,8 +561,8 @@
    "ran": true,
    "ok": true,
    "coverage": "1/2",
-   "last_ran": "2026-12-09T23:18:54",
-   "last_ok": "2026-12-09T23:18:54",
+   "last_ran": "2026-12-09T23:25:26",
+   "last_ok": "2026-12-09T23:25:26",
    "stale": false
   },
   "N": {
@@ -570,8 +570,8 @@
    "ran": true,
    "ok": true,
    "coverage": "1/1",
-   "last_ran": "2026-12-09T23:18:54",
-   "last_ok": "2026-12-09T23:18:54",
+   "last_ran": "2026-12-09T23:25:26",
+   "last_ok": "2026-12-09T23:25:26",
    "stale": false
   },
   "R": {
@@ -579,8 +579,8 @@
    "ran": true,
    "ok": true,
    "coverage": "1/1",
-   "last_ran": "2026-12-09T23:18:54",
-   "last_ok": "2026-12-09T23:18:54",
+   "last_ran": "2026-12-09T23:25:26",
+   "last_ok": "2026-12-09T23:25:26",
    "stale": false
   }
  }
