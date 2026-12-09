@@ -47,7 +47,7 @@ SELFTEST = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-ROW_SIGNATURE = "NA1–NA6"
+ROW_SIGNATURE = "NA1–NA7"
 
 #: 每条判据的**可读标题**（也用于 H2b：前缀必须在源码里"发得出"）。
 FAMILY_DOC = {
@@ -57,6 +57,7 @@ FAMILY_DOC = {
     "NA4 越界索引": "i=0 / n+1 / -1 必须明确拒绝，不许静默读到相邻内存",
     "NA5 语义等价率": "边界值经 C 往返必须逐位相同（%.17g 是精确的）",
     "NA6 可复现": "同一用例编译运行两次，误差读数必须一致",
+    "NA7 ASan 通道": "工具链有 libasan 时必须真的接上；没有则**明确 SKIP**，不算通过",
 }
 
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
@@ -162,6 +163,24 @@ def _probe_cases():
                           {"x": _arr("f64", [3], xs), "i": idx},
                           _arr("f64", [1], [0.0]))))
 
+    # ── NA4b：切片（`x(2:4)` 这类）—— 边界与反序 ────────────────────
+    xs10 = [float(i + 1) for i in range(10)]
+    out.append(("NA4b", "slice_full",
+                {"operator": "OP-SLICE", "inputs": {"x": _arr("f64", [10], xs10)},
+                 "slice": {"from": 1, "to": 10},
+                 "expected": _arr("f64", [10], xs10)}))
+    out.append(("NA4b", "slice_mid",
+                {"operator": "OP-SLICE", "inputs": {"x": _arr("f64", [10], xs10)},
+                 "slice": {"from": 2, "to": 4},
+                 "expected": _arr("f64", [3], xs10[1:4])}))
+    # 越界/反序：必须明确拒绝（rc!=0），不许算出一个"看起来对"的短数组
+    for nm, lo, hi in (("slice_past_end", 1, 11), ("slice_below_one", 0, 3),
+                       ("slice_reversed", 4, 2)):
+        out.append(("NA4b-OOB", nm,
+                    {"operator": "OP-SLICE", "inputs": {"x": _arr("f64", [10], xs10)},
+                     "slice": {"from": lo, "to": hi},
+                     "expected": _arr("f64", [1], [0.0])}))
+
     # ── NA5：边界值逐位往返 ──────────────────────────────────────────
     edge = [0.0, -0.0, 1.0, -1.0, 1e-308, 1e308,
             2.0 ** 53, 2.0 ** 53 + 1.0,        # 2^53 之后相邻整数不可区分
@@ -174,6 +193,41 @@ def _probe_cases():
                        "b": _arr("f64", [len(edge)], [0.0] * len(edge))},
                       _arr("f64", [len(edge)], edge))))
     return out
+
+
+def _asan_state():
+    """返回 ("ok"|"unavailable", 说明)。**第三态**：不可用就明说，不算通过。
+
+    为什么要问这一句：越界现在靠"退出码/不打印"间接判断；ASan 能给出**精确位置**。
+    本机 MinGW 没有 libasan（实测 link 失败），所以这条一直是 SKIP —— 但它是
+    **可查的** SKIP，而不是"我们没想过"。
+    """
+    _sys_path()
+    try:
+        from translate import fidelity as F
+        cc = F.find_c_compiler()
+    except ImportError:
+        return "unavailable", "导不进 translate.fidelity"
+    if not cc:
+        return "unavailable", "无 C 编译器"
+    import tempfile
+    d = tempfile.mkdtemp(prefix="asan_")
+    src = os.path.join(d, "p.c")
+    exe = os.path.join(d, "p.exe")
+    with io.open(src, "w", encoding="utf-8") as fh:
+        fh.write("int main(){int a[3]={1,2,3};return a[2]-3;}\n")
+    try:
+        r = subprocess.run(list(cc) + ["-fsanitize=address", src, "-o", exe],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        return "unavailable", "编译器跑不起来：%s" % e
+    finally:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
+    if r.returncode != 0:
+        return "unavailable", "本机工具链没有 libasan（链接失败）"
+    return "ok", "ASan 可用"
 
 
 def run_all():
@@ -197,7 +251,7 @@ def run_all():
 
         # **越界索引的"正确结果"就是拒绝**（R1434）：C 程序以 rc!=0 退出、
         # 什么都不打印，正是我们要的行为。把它当成失败会把"防住了"读成"红了"。
-        if fam == "NA4-OOB":
+        if fam in ("NA4-OOB", "NA4b-OOB"):
             if st == "run_error":
                 rows.append({"family": fam, "probe": name, "verdict": "OK",
                              "detail": "越界被明确拒绝"})
@@ -257,6 +311,13 @@ def run_all():
     else:
         rows.append({"family": "NA6", "probe": "reproducible", "verdict": "OK",
                      "max_abs": ra})
+    # ── NA7：ASan 通道（第三态，明确 SKIP）────────────────────────────
+    _st, _why = _asan_state()
+    rows.append({"family": "NA7", "probe": "asan_channel", "verdict":
+                 "OK" if _st == "ok" else "SKIP", "detail": _why})
+    if _st == "ok":
+        problems.append("NA7 asan_channel：ASan 可用但本门还没接上（不能只登记不跑）")
+
     return problems, rows, "ok"
 
 

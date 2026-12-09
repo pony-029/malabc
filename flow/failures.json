@@ -2496,6 +2496,28 @@
       "status": "fixed",
       "commit": "b165da32",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F228",
+      "title": "反序切片会造出 double od[-1]：生成器要先把长度夹到 ≥1",
+      "symptom": "x(4:2)（MATLAB 里合法空切片）让 C 生成器算 hi-lo+1=-1 → 生成的源码编译失败",
+      "root_cause": "生成器把'长度'当恒正，而输入可以先验越界",
+      "rule": "生成器里长度一律 max(1, n)；越界语义交给运行时拒绝，不要让产物源码本身坏掉",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "dc5e0bc1",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F229",
+      "title": "规模也要有判据：2000 函数/1MB 源必须在上界内完成",
+      "symptom": "只有'边界'探针时，算法退化成平方也测不出来",
+      "root_cause": "边界=正确性，规模=复杂度，两者需要不同判据",
+      "rule": "每个规模档给独立墙钟上限（2000 函数 25s、1MB 25s），实测 0.42s/0.21s",
+      "witness": "tools/check_adversarial.py",
+      "status": "fixed",
+      "commit": "dc5e0bc1",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

@@ -604,7 +604,12 @@ def emit_c_program(case):
         spec = case.get("slice") or {}
         lo = int(spec.get("from", 1))
         hi = int(spec.get("to", sh[0]))
-        osh = [hi - lo + 1]
+        # **反序切片（`x(4:2)`）不许把生成器搞崩**（R1435 对抗测试发现）：
+        # `hi - lo + 1` 会是负数 → `double od[-1]` → 生成的 C **编译失败**。
+        # MATLAB 里 `x(4:2)` 是合法（空切片）；这里给 C 一个至少 1 元素的缓冲，
+        # 让**运行时**去拒绝（rc≠0），而不是让"生成出来的源码本身是坏的"。
+        _no = hi - lo + 1
+        osh = [max(1, _no)]
         lines = head + _c_array_lines("x", X)
         no = osh[0]
         lines += [

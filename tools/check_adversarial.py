@@ -108,11 +108,22 @@ def _probes():
                               "  y = x;", "end"]), "ok"),
         ("quadratic", body(["function y = f(x)", "  y = f(x) * f(x);", "end"]), "ok"),
         ("bracket_soup", body(["function y = f(x)", "  y = x;;; ;;", "end"]), "ok"),
+        # **规模探针**（R1435）：把"算法退化成平方"也变成可机检 ——
+        # 这两条不是"边界"而是"上限"：超过各自秒数就判 HANG。
+        ("scale_2000funcs", body([ln for i in range(2000)
+                                  for ln in ("function y = f%d(x)" % i,
+                                             "  y = x + %d;" % i, "end", "")]),
+         "ok", 25.0),
+        ("scale_1mb", body(["function y = f(x)", "  y = x;"] + ["%% %s" % ("x" * 200)] * 5000
+                           + ["end"]), "ok", 25.0),
     ]
 
 
-def _run_one(name, data, want, workdir):
-    """跑一条探针，返回 (verdict, detail, seconds)。verdict ∈ {"OK","CRASH","HANG","LIE"}。"""
+def _run_one(name, data, want, workdir, limit=None):
+    """跑一条探针，返回 (verdict, detail, seconds)。verdict ∈ {"OK","CRASH","HANG","LIE"}。
+
+    `limit` 是**这条探针自己的**墙钟上限（规模探针用更宽的 25 s，其余 20 s）。
+    """
     src = os.path.join(workdir, name + ".m")
     out = os.path.join(workdir, name + ".mir")
     with io.open(src, "wb") as fh:
@@ -122,9 +133,9 @@ def _run_one(name, data, want, workdir):
         p = subprocess.run([sys.executable, MIR, src, "-o", out],
                            cwd=ROOT, stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=PROBE_TIMEOUT)
+                           timeout=limit or PROBE_TIMEOUT)
     except subprocess.TimeoutExpired:
-        return "HANG", "超时 > %.0fs" % PROBE_TIMEOUT, time.time() - t0
+        return "HANG", "超时 > %.0fs" % (limit or PROBE_TIMEOUT), time.time() - t0
     dt = time.time() - t0
     text = p.stdout.decode("utf-8", "replace")
 
@@ -157,8 +168,10 @@ def run_all(workdir=None):
     problems, rows = [], []
     tmp = workdir or tempfile.mkdtemp(prefix="adv_")
     try:
-        for name, data, want in _probes():
-            verdict, detail, dt = _run_one(name, data, want, tmp)
+        for probe in _probes():
+            name, data, want = probe[0], probe[1], probe[2]
+            limit = probe[3] if len(probe) > 3 else None
+            verdict, detail, dt = _run_one(name, data, want, tmp, limit)
             rows.append({"probe": name, "want": want, "verdict": verdict,
                          "detail": detail, "s": round(dt, 2)})
             if verdict != "OK":
@@ -166,7 +179,7 @@ def run_all(workdir=None):
                 problems.append(_tag + " " + verdict + "（" + name + "）：" + detail)
         # AV4：可复现（挑两条：一条大、一条怪）
         for name in ("many_funcs", "deep_paren"):
-            data = dict((n, d) for n, d, _w in _probes())[name]
+            data = dict((p[0], p[1]) for p in _probes())[name]
             a = os.path.join(tmp, name + "-a.mir")
             b = os.path.join(tmp, name + "-b.mir")
             for o in (a, b):
