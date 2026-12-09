@@ -2430,6 +2430,28 @@
       "status": "fixed",
       "commit": "149bae9e",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F222",
+      "title": "索引的价值在'决定发生的时刻'：advise 命中时把组通则一起说",
+      "symptom": "groups.rules 写在 failures.json 里，但没人会在做决定时去翻它",
+      "root_cause": "索引与使用场景分离",
+      "rule": "检索命中某组时，把那条通则追加到结果末尾一起返回（不插队，避免挤掉具体条目）",
+      "witness": "tools/brain.py",
+      "status": "fixed",
+      "commit": "2223e001",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F223",
+      "title": "汇总型产物里的冗余数字要自洽",
+      "symptom": "gates41.json 的 total/passed/len(failed) 三个数一起写，改一个忘一个",
+      "root_cause": "同一事实写三遍，没有等式约束",
+      "rule": "冗余数字加等式判据（passed+len(failed)==total），或删掉冗余项",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "2223e001",
+      "since": "2026-12-09"
     }
   ],
   "groups": {

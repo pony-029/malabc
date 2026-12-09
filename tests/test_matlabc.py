@@ -17711,6 +17711,29 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1432_summary_equations_hold():
+    """R1432：汇总型产物里的冗余数字必须**自洽**（等式成立）。
+
+    来由：`flow/gates41.json` 里 `total` / `passed` / `len(failed)` 三个数一起写，
+    改一个忘一个，读者就不知道信哪个（与 `groups.count` 同一类问题，F220）。
+
+    口径：文件存在时核 `passed + len(failed) == total`；文件不存在则跳过（不是通过，
+    因为它由 `check_all` 每次重写）。
+    """
+    import json as _json
+    p = os.path.join(ROOT, "flow", "gates41.json")
+    if not os.path.isfile(p):
+        return
+    d = _json.loads(io.open(p, encoding="utf-8").read())
+    total, passed = d.get("total"), d.get("passed")
+    failed = d.get("failed") or []
+    if not isinstance(total, int) or not isinstance(passed, int):
+        return
+    assert passed + len(failed) == total, (
+        "gates41.json 等式不成立：passed=%d + failed=%d != total=%d"
+        % (passed, len(failed), total))
+
+
 def test_r1427_cross_line_sub_must_be_registered():
     """R1427：跨行 `re.sub` 必须登记理由 —— 它是"一次删掉半份源码"的高危操作。
 
@@ -17781,6 +17804,12 @@ def test_r1425_lesson_groups_are_consistent():
             if i in seen:
                 bad.append((g, "id %s 同时属于 %s 与 %s" % (i, seen[i], g)))
             seen[i] = g
+    # **每组必须有一行通则**（R1432）：只有键名的索引等于没有索引 ——
+    # 读者仍需自己从 12 条实例里归纳出那句话。
+    rules = (d.get("groups_meta") or {}).get("rules") or {}
+    for g in groups:
+        if len(str(rules.get(g) or "").strip()) < 12:
+            bad.append((g, "groups_meta.rules 缺一行通则（或太短）"))
     assert bad == [], "groups 索引与条目不一致：%r" % (bad[:5],)
 
 

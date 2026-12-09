@@ -110,6 +110,15 @@ def advise(text, k=5, log=True):
     # 若只在 CLI 记录，那条最有价值的调用（每阶段自动咨询）反而不会留痕。
     if log:
         _append_usage("advise", text, hits)
+    # **命中某组时把通则一起说出来**（R1432）：索引的价值在于"决定发生的时刻"
+    # 就能看到那句话，而不是要人去打开 failures.json 再找。
+    hit_ids = set(e["id"] for _s, e in hits)
+    rules = ((d.get("groups_meta") or {}).get("rules") or {})
+    for g, spec in (d.get("groups") or {}).items():
+        if hit_ids & set((spec or {}).get("ids") or []) and rules.get(g):
+            hits.append((0, {"id": "GROUP:" + g, "title": rules[g],
+                             "symptom": "（组通则）", "rule": rules[g],
+                             "status": "rule", "witness": ""}))
     return hits
 
 
