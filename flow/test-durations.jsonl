@@ -13551,3 +13551,7 @@
 {"ts": "2026-12-09 21:46:19", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.03, "outcome": "passed"}
 {"ts": "2026-12-09 21:49:09", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.02, "outcome": "passed"}
 {"ts": "2026-12-09 21:49:10", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.32, "outcome": "passed"}
+{"ts": "2026-12-09 22:01:07", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-09 22:01:07", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-09 22:01:08", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.31, "outcome": "passed"}
+{"ts": "2026-12-09 22:02:01", "nodeid": "tests/test_matlabc.py::test_r1412_reads_must_not_contain_own_output", "s": 0.18, "outcome": "passed"}

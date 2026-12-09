@@ -17700,6 +17700,88 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1412_reads_must_not_contain_own_output():
+    """R1412 / R1413：**门的 `READS` 里不许出现它自己写的文件**。
+
+    来由：`check_ane` 的 `READS` 里曾有 `flow/ane*.json`，而 `flow/ane.json`
+    正是它 `--report` 的产物 —— **写一次就换一次指纹**，等于自己让自己失效，
+    每轮都重算（F195）。
+
+    口径（AST）：收集该门里 `open(VAR, "w")` 的 VAR，其值为常量路径；
+    若该路径的文件名被 `READS` 里某个 glob 匹配 ⇒ 判红。
+    ### 自证
+    测试先喂一段**合成的坏样本**，必须被抓到 —— 否则这条判据自己在空转。
+    """
+    import ast as _ast
+    import glob as _glob
+    import fnmatch as _fn
+
+    def _self_outputs(src):
+        tree = _ast.parse(src)
+        consts = {}
+        for node in tree.body:
+            if (isinstance(node, _ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], _ast.Name)):
+                v = node.value
+                if isinstance(v, _ast.Constant) and isinstance(v.value, str):
+                    consts[node.targets[0].id] = v.value
+                elif (isinstance(v, _ast.Call)
+                      and isinstance(v.func, _ast.Attribute)
+                      and v.func.attr == "join"):
+                    parts = [a.value for a in v.args
+                             if isinstance(a, _ast.Constant) and isinstance(a.value, str)]
+                    if parts:
+                        consts[node.targets[0].id] = "/".join(parts)
+        reads = set()
+        for node in tree.body:
+            if (isinstance(node, _ast.Assign)
+                    and any(getattr(t, "id", None) == "READS" for t in node.targets)):
+                try:
+                    reads = set(_ast.literal_eval(node.value))
+                except ValueError:
+                    reads = set()
+        if not reads:
+            return []
+        out = []
+        for node in _ast.walk(tree):
+            if not (isinstance(node, _ast.Call)
+                    and isinstance(node.func, _ast.Attribute)
+                    and node.func.attr == "open"):
+                continue
+            args = node.args
+            if not (len(args) >= 2 and isinstance(args[1], _ast.Constant)
+                    and str(args[1].value).startswith("w")):
+                continue
+            a0 = args[0]
+            if isinstance(a0, _ast.Name) and a0.id in consts:
+                base = os.path.basename(consts[a0.id])
+                for g in reads:
+                    if _fn.fnmatch(base, os.path.basename(g)):
+                        out.append((a0.id, consts[a0.id], g))
+        return out
+
+    # ① 先自证：合成坏样本必须被抓到
+    fake = (
+        'import os\n'
+        'OUT = os.path.join("flow", "x.json")\n'
+        'READS = ("flow/x*.json",)\n'
+        'io.open(OUT, "w")\n'
+    )
+    assert _self_outputs(fake), "自证失败：判据抓不到'指纹含自己输出'的坏样本"
+
+    # ② 再扫真仓
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "check_*.py"))):
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        try:
+            hits = _self_outputs(src)
+        except SyntaxError:
+            continue
+        for var, rel, g in hits:
+            bad.append((os.path.basename(path), var, rel, g))
+    assert bad == [], ("这些门的 READS 含自己的输出（会自己让自己失效）：%r" % (bad,))
+
+
 def test_r1410_no_octave_startup_in_tempdir():
     """R1410：**不许用 `%TEMP%` 当子进程 cwd 去起 Octave**。
 

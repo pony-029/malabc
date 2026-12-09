@@ -475,6 +475,28 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                                 for t in _top)))
         # **没命中缓存的那些，点名**（R1406）：`--fast` 从 20 s 弹到 27 s 时，
         # 只说"前三"看不出是"改了工具导致自证重跑"还是"某道真退化"。
+        # **给"上次同口径"做对照**（R1413）：单次数字会被三种波动源带偏
+        # （缓存失效 / 改工具自证重跑 / 系统扫描）。同口径 = 同样跑了几道门。
+        try:
+            _h = os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "flow", "gate-timing-history.jsonl")
+            if os.path.isfile(_h):
+                _lines = [x for x in io.open(_h, encoding="utf-8").read().split("\n")
+                          if x.strip()]
+                for _ln in reversed(_lines[-200:]):
+                    try:
+                        _d = json.loads(_ln)
+                    except ValueError:
+                        continue
+                    if (_d.get("scope_ran") == len(guards)
+                            and isinstance(_d.get("total_s"), (int, float))):
+                        print("check_all: 上次同口径（%d 道）%.1fs；本次 %.1fs（%+.1fs）"
+                              % (len(guards), _d["total_s"], _tot,
+                                 _tot - _d["total_s"]))
+                        break
+        except (IOError, OSError):
+            print("check_all: 读不到耗时历史（本轮不做同口径对照）")
+
         # **只报"慢且没走缓存"的**（R1406）：多数门本来就没缓存（<1 s，加了不划算），
         # 全列出来会把"正常"读成"异常"。口径：≥1.0 s 且没有命中标记。
         _miss = sorted((t for t in TIMING
