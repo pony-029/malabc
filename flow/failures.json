@@ -2397,6 +2397,17 @@
       "status": "fixed",
       "commit": "110afcb5",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F219",
+      "title": "被 .gitignore 的取反规则拦住了：先读那个文件再'清理'",
+      "symptom": "把 vsix 移出版本控制，结果它仍显示为未跟踪 —— releases/vsix/.gitignore 里有一条 !matlabc-2.4.8.vsix",
+      "root_cause": "只看了根 .gitignore，没看目录级的；而那条取反是'clone 下来就能装'的产品决定",
+      "rule": "动'忽略规则'之前先 git check-ignore -v 看**哪一条**在生效，并在目录级 .gitignore 里找取反",
+      "witness": "docs/GATE_REGISTRATION.md",
+      "status": "fixed",
+      "commit": "39d23273",
+      "since": "2026-12-09"
     }
   ],
   "groups": {

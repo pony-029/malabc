@@ -184,6 +184,10 @@ ok/red 真的依赖每轮都变的台账；而 **AN4 的"`except: pass` 计数"�
 | 类别 | 例子 | 处理 |
 |---|---|---|
 | **追加型历史**（有价值，要留） | `status-history.jsonl`、`gate-timing-history.jsonl`、`gate-timing.json`、`rounds.jsonl` | **继续跟踪**；"工作区有变更"是正常的，不是噪声 |
+⚠ **`releases/vsix/*.vsix` 是例外，继续入库**：`releases/vsix/.gitignore` 里有一条
+`!matlabc-2.4.8.vsix` —— 刻意只留**最新一个**，让"clone 下来就能装插件"。
+所以"工作区有一个 vsix 变更"是**设计使然**，不是噪声（R1430 一度误删，已恢复）。
+
 | **每次重写型产物** | `last-roundtrip.json`、`roundtrip-families*.json`、`test-durations.jsonl`、`vec_bench.json`、`verify_all.json`、`flow/demo/**` | **不跟踪**（`git rm --cached` + `.gitignore`），文件仍在盘上 |
 
 **已知波动来源**（别当成退化）：① 改了某个工具 ⇒ `check_tool_selftests` 会重跑**那几个**，
