@@ -329,6 +329,35 @@ def _run(py, argv, cwd=None, timeout=GUARD_TIMEOUT):
                       % (timeout, min(6, len(_lines)), _tail))
 
 
+def _fam_line(_unused=None):
+    """把 `flow/last-roundtrip.json` 的四族覆盖与过期状态打一行（R1423）。
+
+    只读产物、不改任何判定；缺失就**说缺失**（不静默）。
+    """
+    import json as _json
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                     "flow", "last-roundtrip.json")
+    if not os.path.isfile(p):
+        print("check_all: 四族覆盖未知（没有 flow/last-roundtrip.json）")
+        return
+    try:
+        d = _json.loads(io.open(p, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        print("check_all: 四族覆盖读不出来（last-roundtrip.json 损坏）")
+        return
+    fams = d.get("families") or {}
+    if not fams:
+        print("check_all: 四族覆盖未知（产物里没有 families 字段）")
+        return
+    cov = " ".join("%s%s" % (f, (fams.get(f) or {}).get("coverage", "?"))
+                   for f in ("A", "D", "N", "R"))
+    stale = [f for f in ("A", "D", "N", "R") if (fams.get(f) or {}).get("stale")]
+    print("check_all: 四族覆盖 %s；%s（产物时间 %s）"
+          % (cov,
+             ("过期族：%s" % ",".join(stale)) if stale else "无过期族",
+             (d.get("at") or "?")[:19]))
+
+
 def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                only=None, skip=()):
     """跑目录下全部 check_*.py（不含本文件）；返回 (bad 列表, 护栏名列表)。
@@ -507,6 +536,10 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         _miss = sorted((t for t in TIMING
                         if not t.get("cached") and (t["s"] or 0) >= 1.0),
                        key=lambda t: -(t["s"] or 0))
+        # **四族覆盖也报一行**（R1423）：`--json` 里已有 `coverage`/`stale`，
+        # 但只有打开产物的人才看得见 —— 汇总是人一定会看的那一屏。
+        _fam_line(_root if "_root" in dir() else None)
+
         if _miss:
             print("check_all: ≥1s 且未走缓存 %d 道：%s —— 输入变过就得重算，不是退化"
                   % (len(_miss),

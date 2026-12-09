@@ -1,0 +1,69 @@
+=== check_all.py  rc=1  2026-12-09 23:01:55
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+check_all: 上次同口径（1 道）3.4s；本次 0.1s（-3.3s）
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2116, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1532, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1813, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 512, in run_guards
+    _fam_line(_root if "_root" in dir() else None)
+NameError: name '_fam_line' is not defined
+=== check_all.py  rc=1  2026-12-09 23:01:56
+[FAIL] check_bad.py                0.2s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.2s ｜ 前三：bad 0.2s
+check_all: 上次同口径（1 道）3.4s；本次 0.2s（-3.2s）
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2116, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1532, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1813, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 512, in run_guards
+    _fam_line(_root if "_root" in dir() else None)
+NameError: name '_fam_line' is not defined
+=== check_all.py  rc=1  2026-12-09 23:02:43
+[FAIL] check_bad.py                0.2s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.2s ｜ 前三：bad 0.2s
+check_all: 上次同口径（1 道）3.4s；本次 0.2s（-3.2s）
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2116, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1532, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1813, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 512, in run_guards
+    _fam_line(_root if "_root" in dir() else None)
+NameError: name '_fam_line' is not defined
+=== check_all.py  rc=1  2026-12-09 23:02:43
+[FAIL] check_bad.py                0.2s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.2s ｜ 前三：bad 0.2s
+check_all: 上次同口径（1 道）3.4s；本次 0.2s（-3.2s）
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2116, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1532, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1813, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 512, in run_guards
+    _fam_line(_root if "_root" in dir() else None)
+NameError: name '_fam_line' is not defined
+

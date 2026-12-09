@@ -61,6 +61,8 @@
 | `flow/status-history.jsonl` | `check_all`（快照有变化才写） | **禁删**：退化/形态的唯一时间线 |
 | `flow/gate-timing-history.jsonl` | `check_all`（每次都写） | **禁删**：逐门秒数趋势 |
 | `flow/gate-timing.json` | `check_all`（每次都覆盖） | **可删**：下一跑重建 |
+| `flow/roundtrip-families.json` | `fix_roundtrip --json`（盖时间戳） | **禁删**：四族"上次真跑"的唯一来源 |
+| `flow/roundtrip-families-history.jsonl` | 同上（每次追加一行 coverage） | **禁删**：覆盖面斜率 |
 | `releases/.ane-silent-cache.json` | `check_ane`（AN4 逐文件计数） | **可删**：删了慢一次（2.0→0.7 s 的那一层） |
 
 判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
@@ -127,6 +129,15 @@ ok/red 真的依赖每轮都变的台账；而 **AN4 的"`except: pass` 计数"�
 | `coverage` | 这一族**这次跑了几条 / 共几条**（例：冒烟档 `D=1/2`，因为 C55 在快档） |
 | `last_ran` / `last_ok` | 这一族**上一次真跑/通过**是什么时候（读 `flow/roundtrip-families.json`） |
 | `stale` | `last_ran` 超过 **14 天**（或从没跑过）⇒ `true` —— 不必人算日期 |
+
+**`stale` 为什么是 14 天**：复现族是"时刻可重跑"的证据，两周不跑就足以让
+"它还好使吗"变成猜测；再长（如 30 天）会让过期的结论冒充新鲜结论。
+这个数字刻意保守 —— 代价只是多跑一次，而不是少一条证据。
+
+**趋势**：每次真跑往 `flow/roundtrip-families-history.jsonl` 追加一行
+`{"at":…,"coverage":{"A":"1/1","D":"1/2",…}}` —— 单点看不出"覆盖面在缩"，斜率才看得出。
+
+`check_all` 汇总里也会打一行：`四族覆盖 A1/1 D1/2 N1/1 R1/1；无过期族（产物时间 …）`。
 
 ⚠ `coverage` 的分母来自**手写常量** `FAMILY_MEMBERS`：新加 `C5x` 用例若忘了登记，
 分母会漏、`coverage` 会永远显示"满覆盖"。`test_r1422` 双向核对（缺登记 / 登记了不存在）。

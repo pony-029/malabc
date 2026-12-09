@@ -2276,6 +2276,17 @@
       "status": "fixed",
       "commit": "289cc308",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F208",
+      "title": "给常看的那一屏加一行：报表字段再多，没人打开就等于没有",
+      "symptom": "families 的 coverage/stale 只在 --json 产物里，日常没人去看它",
+      "root_cause": "把'可查'当成了'可见'；人只看汇总屏",
+      "rule": "关键报表要在**人一定看的那一屏**复述一行（并说明产物时间），同时在历史 jsonl 里存斜率",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "6f077f01",
+      "since": "2026-12-09"
     }
   ]
 }

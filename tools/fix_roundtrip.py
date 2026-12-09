@@ -1339,6 +1339,15 @@ def _touch_family_log(fams, at):
             os.makedirs(dd)
         io.open(FAMILIES_LOG, "w", encoding="utf-8", newline="\n").write(
             json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+        # **趋势**（R1423）：单点 coverage 看不出"在缩"，一行历史才看得出斜率。
+        # 只追加、不重写；文件很小（每轮一行）。
+        _h = os.path.join(os.path.dirname(FAMILIES_LOG),
+                          "roundtrip-families-history.jsonl")
+        io.open(_h, "a", encoding="utf-8", newline="\n").write(
+            json.dumps({"at": at,
+                        "coverage": dict((f, (v or {}).get("coverage"))
+                                         for f, v in (fams or {}).items())},
+                       ensure_ascii=False) + "\n")
     except (IOError, OSError):
         return
 
