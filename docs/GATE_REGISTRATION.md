@@ -84,6 +84,7 @@
 | `check_dual_track` | 3.8 s | **0.23 s** | 门级缓存（每例编一次 C 再跑；`--json` 分支不缓存） |
 | `check_runtime_static` | 2.6 s | **0.22 s** | 门级缓存（cppcheck + gcov 共 6 次子进程） |
 | `check_import_graph` | 1.85 s | **0.23 s** | 门级缓存（纯 AST 扫描；输入全仓 `*.py` + CONTRIBUTING） |
+| `check_cerebellum` | 1.64 s | **0.23 s** | 门级缓存（先证确定性：两次 detail 逐字相同；**仓外 MIR 的身份也进键**） |
 | `check_ir_attribution` | 2.86 s | **0.24 s** | 门级缓存（纯 AST 扫描；与上一条同款） |
 | `check_boundary_reverse` | 2.6 s | **0.24 s** | 门级缓存（6 次公开 CLI；**原写的"必须每次真跑"是推脱** —— 用例是固定数据） |
 
@@ -102,6 +103,10 @@
 指出"慢且没有缓存"的门。现在通常是 `ir_attribution` / `ane` / `import_graph` / `cerebellum`。
 ⚠ 该行的"命中"判定靠门输出里的 `[增量]` 字样；`gate_cache.hit_output` 一改文案，
 这里就会全线误报（R1406 实测：46/47 全被记成"未命中"，把 20 s 读成 38 s）。
+
+**"读文档"的门会偶发 6–7 s**（R1412 观测）：`architecture_docs` / `flow_figures` 单跑
+**0.25 s**，但在 `check_all` 里会周期性出现 6.7 s —— 前后门在写文件，系统（杀软/索引）
+在扫它要读的那些文档。**单跑一次就能区分**：0.25 s ⇒ 环境；持续 6 s ⇒ 代码。
 
 **已知波动来源**（别当成退化）：① 改了某个工具 ⇒ `check_tool_selftests` 会重跑**那几个**，
 输出里会打印"本轮重跑 N 个 / 命中 M 个"，耗时可从 0.3 s 弹到 18 s；

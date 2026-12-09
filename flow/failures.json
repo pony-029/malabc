@@ -2122,6 +2122,28 @@
       "status": "fixed",
       "commit": "4faafa82",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F194",
+      "title": "缓存前先证确定性：同输入连跑两次，detail 逐字相同才敢缓存",
+      "symptom": "cerebellum 1.64s 在 brain_llm.escalate 200 次上；但这条推理链可能含随机/时序因素",
+      "root_cause": "规则选择若采样，缓存会把'某一次的结论'当成'结论'",
+      "rule": "加缓存前跑两次比 detail；不同就不能缓存（或必须把不确定性显式写进输出）",
+      "witness": "tools/check_cerebellum.py",
+      "status": "fixed",
+      "commit": "08cc8d38",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F195",
+      "title": "把自己的输出放进指纹 = 自己让自己失效",
+      "symptom": "check_ane 的 READS 含 flow/ane*.json，而 ane.json 正是本门 --report 的产物",
+      "root_cause": "'我读它'与'它由我写'没区分；写一次就换一次键",
+      "rule": "指纹只收**外部输入**；本门的输出文件绝不能进键（否则每轮必重算）",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "08cc8d38",
+      "since": "2026-12-09"
     }
   ]
 }

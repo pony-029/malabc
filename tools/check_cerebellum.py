@@ -38,6 +38,15 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 ROW_SIGNATURE = "CB1–CB4"
 
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: **仓外的 MIR 也进键**（见 `_inputs_fp`）：它才是"真实语料"那一半。
+READS = (
+    "tools/cerebellum_bounds.py",
+    "tools/brain_llm.py",
+    "tools/ntp.py",
+    "tools/check_cerebellum.py",
+)
+
 #: 每个判据前缀守的条款（给判据的对手方，也是本门的一句话索引）
 GUARD_CONTRACT = [
     ("CB1 ", "4.4 离线可用：真实语料自决率 >= 80%"),
@@ -197,6 +206,22 @@ def _selftest():
     return 0 if bad == 0 else 1
 
 
+def _inputs_fp(root, gc):
+    """指纹 = 仓内输入（`READS`）+ **仓外 MIR 的身份**（R1412）。
+
+    仓外文件进不了 `gate_cache.fingerprint`（它只走仓库根），所以把
+    `(路径, 大小, mtime_ns)` 拼在仓内指纹后面：MIR 换了内容/时间 ⇒ 键变 ⇒ 重算。
+    """
+    fp, n = gc.fingerprint(root, list(READS), os.path.abspath(__file__))
+    mir = _find_mir()
+    if mir and os.path.isfile(mir):
+        st = os.stat(mir)
+        fp = "%s|mir:%d:%d" % (fp, st.st_size, st.st_mtime_ns)
+    else:
+        fp = fp + "|mir:none"
+    return fp, n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="小脑硬边界门")
     ap.add_argument("--report", action="store_true")
@@ -212,13 +237,29 @@ def main(argv=None):
         print("check_cerebellum: 缺输入（既无真实 MIR 也无 kind 全集）")
         return 2
 
+    # **门级缓存**（R1412）：1.5 s 全在 `brain_llm.escalate` 200 次上。
+    # 先证过**确定性**（同输入连跑两次，detail 逐字相同）才敢缓存。
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "tools"))
+    import gate_cache
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _fp, _nf = _inputs_fp(_root, gate_cache)
+    _hit = gate_cache.load_hit(_root, "cerebellum", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_cerebellum: OK")
+        print(_line)
+        print(_note)
+        return 0
+
     rows, ok, detail = audit()
     for prefix, verdict, note in rows:
         print("%s %-8s %s" % (prefix, verdict, note))
     gaps = [r for r in rows if r[1] == "GAP"]
     if ok:
-        print("check_cerebellum: OK（%s 全绿：%s）"
-              % (ROW_SIGNATURE, "；".join(r[2] for r in rows)))
+        _line = ("check_cerebellum: OK（%s 全绿：%s）"
+                 % (ROW_SIGNATURE, "；".join(r[2] for r in rows)))
+        gate_cache.save_hit(_root, "cerebellum", _fp, {"line": _line})
+        print(_line)
     else:
         print("check_cerebellum: %d 项缺口（%s）" % (len(gaps), ROW_SIGNATURE))
 

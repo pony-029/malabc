@@ -422,8 +422,11 @@ READS = (
     # （`n_fixed`），不参与 ok/red。放进去的代价是——每轮 `brain.py record` 都改它
     # ⇒ ANE 每轮必重算 19 s。读数可能比台账旧一轮，这是有意接受的偏差。
     "flow/brain-usage.jsonl",
-    "flow/ane*.json",
-    "flow/full_report.html",
+    # ⚠ `flow/ane*.json` / `flow/full_report.html` **不在这里**（R1412）：
+    # `ane.json` 是**本门的输出**（`--report` 写它）—— 把它放进指纹等于
+    # **自己让自己失效**，每轮都要重算。`ane-baseline.json` 是历史基线快照，
+    # 只影响读数不影响 ok/red；`full_report.html` 同名理由。
+    # 真正参与判定的只有：授权记录（下面单独读）与台账/用量两个 jsonl。
 )
 
 

@@ -13549,3 +13549,5 @@
 {"ts": "2026-12-09 21:42:34", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.3, "outcome": "passed"}
 {"ts": "2026-12-09 21:46:05", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.04, "outcome": "failed"}
 {"ts": "2026-12-09 21:46:19", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.03, "outcome": "passed"}
+{"ts": "2026-12-09 21:49:09", "nodeid": "tests/test_matlabc.py::test_r1410_no_octave_startup_in_tempdir", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-09 21:49:10", "nodeid": "tests/test_matlabc.py::test_r1394_cached_gates_declare_and_fingerprint_their_inputs", "s": 0.32, "outcome": "passed"}
