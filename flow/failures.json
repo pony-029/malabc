@@ -2188,6 +2188,28 @@
       "status": "fixed",
       "commit": "67127fb8",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F200",
+      "title": "报表门不缓存的正确理由：它的 ok/red 真的依赖每轮都在变的台账",
+      "symptom": "想给 ane 加外层缓存省 2.0s，但 AN3 要逐条校验 failures.json 的见证",
+      "root_cause": "把'读数陈旧'与'结论陈旧'混为一谈；这里结论真的跟着台账走",
+      "rule": "先分清 ok/red 依赖什么：依赖每轮都在变的台账 ⇒ 不缓存，并在文档写明'如实付这 2 秒'",
+      "witness": "docs/GATE_REGISTRATION.md",
+      "status": "fixed",
+      "commit": "76021596",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F201",
+      "title": "改文档的轮次必然付 5 秒：这是'文档轮税'，不是退化",
+      "symptom": "check_all 连续两次 18.9s，前三是 help_contract 3.6 / ane 2.1 / doc_flags 1.6",
+      "root_cause": "这两道门的输入就是 docs/ 全文（要扫命令行开关与门表），改文档必然失效",
+      "rule": "把'文档轮'与'代码轮'的耗时分开看；稳态 13.9s、文档轮 18.9s 都属正常",
+      "witness": "CONTRIBUTING.md",
+      "status": "fixed",
+      "commit": "76021596",
+      "since": "2026-12-09"
     }
   ]
 }
