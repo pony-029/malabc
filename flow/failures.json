@@ -2540,6 +2540,28 @@
       "status": "fixed",
       "commit": "453c681b",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F232",
+      "title": "语义等价率必须逐值算：max_abs=0 只是布尔，不是率",
+      "symptom": "run_c 只回 max_abs，自博弈要报'99.9%'却只能给出 1.0/0.0",
+      "root_cause": "把'全等/不全等'当成'率'；1000 个值里错 1 个也是 1.0",
+      "rule": "要率就自己编译一次、逐值取回；分母=探针数，分子=逐值相等数（NaN==NaN 算等）",
+      "witness": "tools/defense_tier.py",
+      "status": "fixed",
+      "commit": "81e6c55e",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F233",
+      "title": "收敛要配加压：同一模式三轮把 scale 推到 1e100",
+      "symptom": "只跑一轮 scale=1 时，溢出/下溢两侧都没被压到",
+      "root_cause": "一轮只能覆盖一个量级",
+      "rule": "同一模式按 1 → 1e10 → 1e100 加压；三轮全 ≥ 阈值才算收敛，否则熔断",
+      "witness": "tools/defense_tier.py",
+      "status": "fixed",
+      "commit": "81e6c55e",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

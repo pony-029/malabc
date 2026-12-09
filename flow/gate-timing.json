@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-10 00:37:29",
- "total_s": 13.1,
+ "ts": "2026-12-10 00:44:41",
+ "total_s": 13.5,
  "gates": [
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,7 +52,14 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_ir_attribution.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_known_red.py",
    "s": 0.4,
    "ok": true,
    "cached": false,
@@ -60,6 +67,13 @@
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -178,13 +192,6 @@
    "why": ""
   },
   {
-   "gate": "check_ir_attribution.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_js_balance.py",
    "s": 0.2,
    "ok": true,
@@ -193,13 +200,6 @@
   },
   {
    "gate": "check_kernel_snapshot.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_known_red.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
