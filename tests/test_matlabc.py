@@ -17759,7 +17759,7 @@ def test_r1438_compiler_matrix_only_explains_ftz():
     """
     import sys as _sys
     _sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import defense_tier as D
+    import defense_selfplay as D   # R1441：自博弈已抽到独立模块
 
     # ① 真跑一组含次正规数的用例
     pat = [p for p in D.PATTERNS if p["name"] == "extreme-add-chain"][0]
