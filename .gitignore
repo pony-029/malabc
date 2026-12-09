@@ -87,3 +87,6 @@ translate/examples/.m2c/
 # 属运行产物；SYSTEM.md 是协议配置，仍入库。
 flow/llm-io/req-*.txt
 .playwright-cli/
+
+# 复现产物（每次真跑都会重生）：由 tools/demo_chain.py 现产，不进版本控制。
+flow/demo/

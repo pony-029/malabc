@@ -13603,3 +13603,4 @@
 {"ts": "2026-12-09 23:22:48", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.02, "outcome": "passed"}
 {"ts": "2026-12-09 23:26:25", "nodeid": "tests/test_matlabc.py::test_r1425_lesson_groups_are_consistent", "s": 0.0, "outcome": "passed"}
 {"ts": "2026-12-09 23:26:25", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-09 23:29:42", "nodeid": "tests/test_matlabc.py::test_r1427_cross_line_sub_must_be_registered", "s": 0.02, "outcome": "passed"}

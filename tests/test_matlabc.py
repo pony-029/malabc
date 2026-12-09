@@ -17700,6 +17700,41 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+#: 跨行 `re.sub` 的**已登记**用法（R1427）：键 = (文件, 模式前缀)，值 = 理由。
+#: 为什么需要登记：R1426 用 `re.sub(r"CACHE_DECISION = \{.*?\n\}\n", ...)` 做块替换，
+#: 非贪婪跨行匹配把 `check_baseline.py` **删掉 285 行**（那个 `}` 属于后面的字典）。
+#: 跨行替换**只能用于文本处理**（HTML/报告），不能用于改源码结构。
+_R1427_CROSS_LINE_SUB = {
+    ("check_figure_glyphs.py", "(?is)<(script|style)"): "从 HTML 里剥 script/style（文本处理）",
+    ("check_figure_glyphs.py", "(?s)<[^>]+>"): "从 HTML 里剥标签（文本处理）",
+    ("json_diff.py", "[ \\t]*<%s>"): "从报告模板里剥机器块（文本处理）",
+}
+
+
+def test_r1427_cross_line_sub_must_be_registered():
+    """R1427：跨行 `re.sub` 必须登记理由 —— 它是"一次删掉半份源码"的高危操作。
+
+    口径：`tools/*.py` 里模式的字符串含 `(?s)` / `(?is)` / `\n` / `.{` 的 `re.sub`，
+    必须在 `_R1427_CROSS_LINE_SUB` 里有 (文件, 模式前缀) 登记，且理由非空。
+    """
+    import glob as _glob
+    import re as _re
+    bad = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "*.py"))):
+        name = os.path.basename(path)
+        src = io.open(path, encoding="utf-8", errors="replace").read()
+        for m in _re.finditer(r"re\.sub\(\s*r?['\"]([^'\"]{0,80})", src):
+            pat = m.group(1)
+            if not ("(?s)" in pat or "(?is)" in pat or "\\n" in pat or ".{" in pat):
+                continue
+            ok = any(k[0] == name and pat.startswith(k[1])
+                     for k in _R1427_CROSS_LINE_SUB)
+            if not ok:
+                bad.append((name, pat[:40]))
+    assert bad == [], ("这些跨行 re.sub 没有登记（跨行替换是'删半份代码'的高危操作）：%r"
+                       % (bad,))
+
+
 def test_r1425_lesson_groups_are_consistent():
     """R1425：`flow/failures.json` 的 `groups` 索引必须与条目一致。
 

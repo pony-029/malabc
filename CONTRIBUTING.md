@@ -116,6 +116,25 @@ python tools/check_all.py
 `subprocess.run(fix_roundtrip --fast)` —— `time` 只看到总量（`user` 仅 0.077s），
 cProfile 才指出是**嵌套重跑了另一道门**。
 
+## 改源码结构：只用**行锚定插入**，不用跨行正则（R1426 / R1427）
+
+一次真实事故：想给 5 道门插 `CACHE_DECISION`，写成
+
+```python
+re.sub(r"CACHE_DECISION = \{.*?\n\}\n", new_block, src)   # ← 危险
+```
+
+非贪婪跨行匹配以"**下一个** `}`"收尾 —— 而那个 `}` 属于**后面**的字典。
+结果 `check_baseline.py` 被删掉 **285 行**、`check_known_red.py` 被删 **14 行**。
+
+规矩：
+
+* 改源码结构 → **逐行读、在某行之后插入**（行锚定）；
+* 跨行 `re.sub` **只能**用于文本处理（HTML/报告），且必须登记理由；
+* 复原被删的文件后，**立刻单跑那道门**（本轮靠 `check_all` 才发现 `_ROOT` 失效）。
+
+`test_r1427` 现在要求所有跨行 `re.sub` 都登记（现为 3 处，全是 HTML/报告处理）。
+
 ## 验证命令：看退出码，不要只 `grep`（R1424）
 
 一次真实事故：`check_all` 因为漏插一个 helper 直接 `NameError` 崩了，

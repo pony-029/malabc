@@ -64,6 +64,7 @@
 | `flow/roundtrip-families.json` | `fix_roundtrip --json`（盖时间戳） | **禁删**：四族"上次真跑"的唯一来源 |
 | `flow/roundtrip-families-history.jsonl` | 同上（每次追加一行 coverage） | **禁删**：覆盖面斜率 |
 | `releases/.ane-silent-cache.json` | `check_ane`（AN4 逐文件计数） | **可删**：删了慢一次（2.0→0.7 s 的那一层） |
+| `flow/demo/**`（`.exe`/`.o`/`.hir`…） | `tools/demo_chain.py --all` | **可删**：R1427 起**不进版本控制**（每次真跑重生，避免工作区常年有噪声） |
 
 判定口径：**"删了之后还能重建吗"** —— 能重建的都可删，不能的都是台账。
 

@@ -2331,6 +2331,28 @@
       "status": "fixed",
       "commit": "1af318d7",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F213",
+      "title": "跨行 re.sub 改源码结构 = 删半份代码：只用行锚定插入",
+      "symptom": "给 5 道门插 CACHE_DECISION，用非贪婪跨行正则，check_baseline 被删 285 行",
+      "root_cause": "以'下一个 }'为边界，而那个 } 属于后面的字典",
+      "rule": "改源码结构逐行插入；跨行 sub 只用于文本处理并登记（test_r1427）",
+      "witness": "CONTRIBUTING.md",
+      "status": "fixed",
+      "commit": "3b91f5b4",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F214",
+      "title": "每次真跑都会变的产物不该进版本控制：工作区永远脏",
+      "symptom": "flow/demo 下 7 个 .exe 与 4 个 .o 被跟踪，每跑一次 fix_roundtrip/demo_chain 都变",
+      "root_cause": "把'生成的样板'当成了'源码'",
+      "rule": "可重建的产物 git rm --cached + .gitignore（文件留在盘上）；只提交它的生成脚本",
+      "witness": ".gitignore",
+      "status": "fixed",
+      "commit": "3b91f5b4",
+      "since": "2026-12-09"
     }
   ],
   "groups": {
