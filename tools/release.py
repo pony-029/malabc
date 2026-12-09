@@ -45,6 +45,8 @@ GATES = ("check_version_scheme", "check_eol_convention", "check_readme_parity",
          "check_figure_glyphs",
          # 一道门写了却不进发版清单，等于只给自己看的笔记
          "check_release_gates",
+         # 对抗探针（R1433）：发版前最该确认"病态输入不会把产品打崩"。冷跑约 5 s。
+         "check_adversarial",
          # 失败知识库 / 解析切分 / 大脑成长 —— 这三道是"机制本身"的门，
          # 发版时更要跑：它们守着"同类错不再犯"，而发版正是最容易松劲的时刻。
          "check_failures", "check_mir_split", "check_brain_growth",

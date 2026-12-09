@@ -1,7 +1,36 @@
 {
+ "check_adversarial": {
+  "at": "2026-12-10T00:03:18",
+  "rc": 0
+ },
+ "check_ane": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 824,
+  "rc": 0
+ },
+ "check_brain_growth": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 418,
+  "rc": 0
+ },
+ "check_cerebellum": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 888,
+  "rc": 0
+ },
+ "check_dual_track": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 15133,
+  "rc": 0
+ },
  "check_eol_convention": {
   "at": "2026-11-21T21:52:31",
   "ms": 462,
+  "rc": 0
+ },
+ "check_failures": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 382,
   "rc": 0
  },
  "check_figure_glyphs": {
@@ -27,6 +56,11 @@
  "check_lsp_doc_parity": {
   "at": "2026-11-21T21:52:31",
   "ms": 345,
+  "rc": 0
+ },
+ "check_mir_split": {
+  "at": "2026-11-21T21:52:31",
+  "ms": 434,
   "rc": 0
  },
  "check_portability": {
@@ -87,36 +121,6 @@
  "check_version_scheme": {
   "at": "2026-11-21T21:52:31",
   "ms": 285,
-  "rc": 0
- },
- "check_failures": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 382,
-  "rc": 0
- },
- "check_mir_split": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 434,
-  "rc": 0
- },
- "check_brain_growth": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 418,
-  "rc": 0
- },
- "check_ane": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 824,
-  "rc": 0
- },
- "check_cerebellum": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 888,
-  "rc": 0
- },
- "check_dual_track": {
-  "at": "2026-11-21T21:52:31",
-  "ms": 15133,
   "rc": 0
  }
 }

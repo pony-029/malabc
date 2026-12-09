@@ -392,6 +392,11 @@ GUARD_CONTRACT = {
         1: "有方向不一致（实现了没写 / 写了没实现）",
         2: "缺输入（matlabc_lsp.py 或 vscode/README.md 不在）",
     },
+    "tools/check_adversarial.py": {
+        0: "AV1–AV4 全绿：17 条边界/极限探针都不崩、不挂、不撒谎、可复现",
+        1: "有探针违规（traceback / 超时 / 病态输入却报成功 / 两次产物不一致）",
+        2: "缺输入（找不到 translate/mir.py 或本仓根）",
+    },
     "tools/check_baseline.py": {
         0: "通过（P1–P4/T1：默认模式＝前置条件 + 门自身两向自证；--full＝无回归）",
         1: "门自身两向自证失败，或 --full 发现回归",

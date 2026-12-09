@@ -2452,6 +2452,28 @@
       "status": "fixed",
       "commit": "2223e001",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F224",
+      "title": "对抗测试的第一价值是'不撒谎'：病态输入返回 0 比报错更危险",
+      "symptom": "同名函数被静默产出两段 func:f，而 CLI 打印 ok",
+      "root_cause": "只判'是否产出'，不判'产出是否自相矛盾'；退出码也只看 0/非 0",
+      "rule": "病态输入必须明确拒绝（rc≠0 + 说明行）；另加'同名/重复'这类自相矛盾检查",
+      "witness": "tools/check_adversarial.py",
+      "status": "fixed",
+      "commit": "ba6f4b2f",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F225",
+      "title": "新门上线要连带改六处：合同/GATES/门数/README 表/散文数字/运行记录",
+      "symptom": "加 check_adversarial 后一次性红了 6 条：H2b 前缀、H2e 树、N1/N2 散文数字、RG2/RG3、README 表、--help 字节快照",
+      "root_cause": "门数是被多处引用的'事实'，而每处的更新点不同",
+      "rule": "加门前先按'新增一道门要改六处'清单一次改完，再跑全量",
+      "witness": "docs/GATE_REGISTRATION.md",
+      "status": "fixed",
+      "commit": "ba6f4b2f",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

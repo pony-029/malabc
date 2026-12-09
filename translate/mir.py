@@ -3314,6 +3314,15 @@ def main(argv=None):
     if not stats["functions"]:
         print("没有识别到 function（本版只处理顶层 function）")
         return 1
+    # **同名函数必须明确拒绝**（R1433 对抗测试发现）：同一份 `.m` 里出现两个
+    # `function y = f(...)` 时，原来会**静默产出两个 `func:f` 段** —— 下游按名索引
+    # 的消费者要么重复符号、要么只取一个，而用户看到的却是 "ok"。MATLAB 同样报错。
+    import re as _re
+    _names = _re.findall(r"^func:(\S+)", text, _re.M)
+    _dup = sorted(set(n for n in _names if _names.count(n) > 1))
+    if _dup:
+        print("同名函数重复定义：%s（同一文件里每个函数名必须唯一）" % ", ".join(_dup))
+        return 1
     if args.out:
         io.open(args.out, "w", encoding="utf-8", newline="").write(text)
         print("[ok] %s（函数 %d / 算子 %d / 未映射 %d）"
