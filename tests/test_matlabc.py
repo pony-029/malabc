@@ -17711,6 +17711,39 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1440_numeric_assumptions_have_probe_ids():
+    """R1440：`docs/NUMERIC_ASSUMPTIONS.md` 的每条假设都要**点名一个真实判据**。
+
+    来由：六条假设（A1–A6）原来只写"探针"，读者要自己去别处找 —— 那和
+    "没有对应判据"看起来一样。这条判据把"假设 → 判据 id"变成可核对的。
+
+    口径：表里每行 A1–A6 的最后一列必须含一个**真实存在**的探针名
+    （在 `check_numeric_adversarial` 的 probe 表或 `test_r14xx` 里出现）。
+    """
+    p = os.path.join(ROOT, "docs", "NUMERIC_ASSUMPTIONS.md")
+    assert os.path.isfile(p), "缺 docs/NUMERIC_ASSUMPTIONS.md"
+    text = io.open(p, encoding="utf-8", errors="replace").read()
+
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import check_numeric_adversarial as NA
+
+    probes = set(x[1] for x in NA._probe_cases())
+    probes |= {"matrix_probe", "test_r1434", "test_r1436", "test_r1438",
+               "test_r1440"}
+
+    rows = [ln for ln in text.splitlines() if ln.startswith("| **A")]
+    assert len(rows) >= 6, "假设表少于 6 行（A1–A6）：%d" % len(rows)
+    bad = []
+    for ln in rows:
+        aid = ln.split("|")[1].strip()
+        last = ln.rstrip("|").split("|")[-1]
+        named = [t for t in probes if t in last]
+        if not named:
+            bad.append((aid, last.strip()[:50]))
+    assert bad == [], ("这些假设没点名任何真实判据：%r" % (bad,))
+
+
 def test_r1438_compiler_matrix_only_explains_ftz():
     """R1438：编译器矩阵的差异**必须全部可解释**（`-ffast-math` 的 FTZ）。
 

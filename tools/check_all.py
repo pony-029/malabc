@@ -1756,6 +1756,21 @@ def main(argv):
 
     # `--with-scenarios`：显式要求才跑。**失败要能影响退出码**，
     # 否则「跑了但红了照样 rc=0」比不跑更糟。
+    # --with-selfplay（R1440）：自博弈 + 编译器矩阵约 13 s，属发版前那一步；
+    # 不进默认快档，但**失败要影响退出码**（跑了却 rc=0 比不跑更糟）。
+    if "--with-selfplay" in argv:
+        _here2 = os.path.dirname(os.path.abspath(__file__))
+        _dtrc, _dtout = _run(sys.executable,
+                             [os.path.join(_here2, "defense_tier.py"),
+                              "--selfplay"], timeout=600)
+        _dt_last = [x.strip() for x in (_dtout or "").splitlines()
+                    if x.strip()]
+        print("check_all: 自博弈 %s（%s）"
+              % ("通过" if _dtrc == 0 else "失败",
+                 (_dt_last[-1] if _dt_last else "")[:80]))
+        if _dtrc != 0:
+            return 1
+
     if "--with-scenarios" in argv:
         _here = os.path.dirname(os.path.abspath(__file__))
         _scrc, _scout = _run(sys.executable,

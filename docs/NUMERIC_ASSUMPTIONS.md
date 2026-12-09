@@ -4,14 +4,15 @@
 假设一旦在某台机器/某个编译器上不成立，对应的探针就会红 —— 而不是等到用户
 拿到一份"看起来对、跑起来错"的 C。
 
-| # | 假设 | 后果 | 探针 |
+| # | 假设 | 后果 | 判据 id |
 |---|---|---|---|
-| **A1** | **长度恒正**：切片长度 `hi - lo + 1` 永远 ≥ 1 | 反序切片 `x(4:2)` 会生成 `double od[-1]`，**源码直接编译失败** | `check_numeric_adversarial` 的 `slice_reversed`（NA4b-OOB） |
-| **A2** | **字面量可直译**：`Inf`/`NaN` 在 C 里有等价写法 | `%g` 输出裸 `inf` → C 里是未声明标识符，**编译失败** | NA1 的 `inf*mul_zero` / `overflow_mul` |
-| **A3** | **输出可解析**：`printf("%.17g")` 的结果能被 `float()` 读回 | MinGW 打 `-nan(ind)` → `ValueError`，**整个对拍崩** | NA1 全部（任一 NaN 结果都会走到这条） |
-| **A4** | **单精度按单精度算**：`single` 是 24 位尾数、逐步舍入 | 按 f64 算会**更准但与 MATLAB 不等价** | NA3 `single_dtype_rejected_or_exact`（已登记 `F32_WIDENED_TO_F64`） |
-| **A5** | **编译选项不改语义**：`-O0` 与 `-O2 -ffast-math` 逐值相同 | `-ffast-math` 打开 FTZ/DAZ：次正规数被刷成 `0.0`（实测 100/1000） | `test_r1438` 的 `matrix_probe`（差异必须**全部**是"次正规→0"） |
-| **A6** | **越界必被拒绝**：越界索引/切片返回错误码，而不是读到相邻内存 | 静默读到相邻内存 → 结果"看起来对" | NA4 `index_zero / index_past_end / index_negative`（必须是 `run_error`） |
+| **A1** | 长度恒正：切片长度 `hi - lo + 1` 永远 ≥ 1 | 反序切片 `x(4:2)` → `double od[-1]`，**源码编译失败** | `NA4b-OOB/slice_reversed` · `test_r1436`（R1） |
+| **A2** | 字面量可直译：`Inf`/`NaN` 在 C 里有等价写法 | `%g` 出裸 `inf` → C 里是未声明标识符，**编译失败** | `NA1/inf*mul_zero` · `NA1/overflow_mul` |
+| **A3** | 输出可解析：`printf("%.17g")` 能被 `float()` 读回 | MinGW 打 `-nan(ind)` → `ValueError`，**对拍整体崩** | `NA1/*`（任一 NaN 结果都会走到） · `test_r1434` 自证 |
+| **A4** | 单精度按单精度算：`single` 是 24 位尾数、逐步舍入 | 按 f64 算**更准但与 MATLAB 不等价** | `NA3/single_dtype_rejected_or_exact`（已登记升宽） |
+| **A5** | 编译选项不改语义：`-O0` 与 `-O2 -ffast-math` 逐值相同 | FTZ/DAZ 把次正规刷成 `0.0`（实测 100/1000） | `test_r1438/matrix_probe` |
+| **A6** | 越界必被拒绝：越界索引/切片返回错误码，而非读相邻内存 | 静默读到相邻内存 → 结果"看起来对" | `NA4/index_zero|index_past_end|index_negative` |
+
 
 ## 怎么用这张表
 

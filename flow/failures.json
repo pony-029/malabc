@@ -2595,6 +2595,17 @@
       "status": "fixed",
       "commit": "f63c219d",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F237",
+      "title": "假设表要能点名判据，否则'有探针'与'没探针'看起来一样",
+      "symptom": "NUMERIC_ASSUMPTIONS.md 的 A2/A3/A6 只写'探针'，读者要自己去别处找",
+      "root_cause": "文档与判据之间是'意会'，没有可核对的 id",
+      "rule": "每条假设的最后一列必须写真实探针名；test_r1440 核它是否在 probe 表/test 里存在",
+      "witness": "docs/NUMERIC_ASSUMPTIONS.md",
+      "status": "fixed",
+      "commit": "7d5cc946",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
