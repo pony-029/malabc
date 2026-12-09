@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-09 22:56:33",
- "total_s": 20.8,
+ "ts": "2026-12-09 22:59:36",
+ "total_s": 20.1,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 8.5,
+   "s": 8.0,
    "ok": true,
    "cached": true,
    "why": ""
@@ -45,13 +45,6 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.5,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_doc_flags.py",
    "s": 0.4,
    "ok": true,
@@ -59,14 +52,14 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,13 +143,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flow_figures.py",
    "s": 0.2,
    "ok": true,
@@ -200,6 +186,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -311,6 +304,13 @@
    "why": ""
   },
   {
+   "gate": "check_translate_port.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -325,7 +325,7 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

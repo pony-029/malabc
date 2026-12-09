@@ -2265,6 +2265,17 @@
       "status": "fixed",
       "commit": "23b7a7fb",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F207",
+      "title": "判据的分母是手写常量时，要有一条判据替它对齐",
+      "symptom": "coverage 的分母来自 FAMILY_MEMBERS 手写表；新增 C5x 用例若忘登记，coverage 永远显示满覆盖",
+      "root_cause": "报表面按常量算，而常量与真实用例表是两份数据",
+      "rule": "凡是'手写表 × 真实数据'的报表，都要有一条判据做双向核对（缺登记 / 登记了不存在）",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "289cc308",
+      "since": "2026-12-09"
     }
   ]
 }

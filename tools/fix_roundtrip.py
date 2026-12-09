@@ -1247,6 +1247,9 @@ def _roundtrip_fp():
 FAMILY_REPS = {"A": "C50", "D": "C52", "N": "C53", "R": "C54"}
 
 
+#: 一族的"最近一次真跑"超过这么多天 ⇒ `stale`（R1422）。
+FAMILY_STALE_DAYS = 14
+
 #: 四族的**全部**成员（不止代表）：用于算"覆盖面"（R1421）。
 #: 只报代表能回答"哪族没跑"，但回答不了"这族只剩一条在跑了吗"。
 FAMILY_MEMBERS = {
@@ -1255,6 +1258,13 @@ FAMILY_MEMBERS = {
     "N": ("C53",),
     "R": ("C54",),
 }
+
+#: 带 `C5x` 编号但**不属于任何族**的条目（R1422）：
+#: 它们要么是"产物自证"（C57）、要么是别的判据（C5/C51/C56）。
+#: 为什么要显式列出：`coverage` 的分母来自 `FAMILY_MEMBERS`，**手写常量会漏**——
+#: 新加一条 `C58` 若忘了登记，`coverage` 会永远显示 `1/1`（看起来满覆盖）。
+#: `test_r1422` 会核对"CASES 里所有 C5x，要么在族里、要么在这张表里"。
+FAMILY_NOT_MEMBERS = ("C5", "C51", "C56", "C57")
 
 #: 四族"最近一次真跑/通过"的持久化记录（R1421）：
 #: 单次产物只能说明"这次跑了"，回答不了"某族两周没跑过"。
@@ -1280,6 +1290,18 @@ def _families_of(rows):
         ran_ids = set(r["id"] for r in rows
                       if not r.get("skipped") and r["id"] in members)
         prev = hist.get(fam) or {}
+        # **`stale`**（R1422）：`last_ran` 超过 14 天就直接标出来 ——
+        # 让"某族两周没跑"在产物里看得见，不必人去算日期。
+        _lr = prev.get("last_ran") or ""
+        _stale = False
+        if _lr:
+            try:
+                _ts = time.mktime(time.strptime(_lr, "%Y-%m-%dT%H:%M:%S"))
+                _stale = (time.time() - _ts) / 86400.0 > FAMILY_STALE_DAYS
+            except (ValueError, OverflowError):
+                _stale = True
+        else:
+            _stale = True          # 从没跑过 = 也算"过期"
         out[fam] = {
             "rep": rep,
             "ran": ran,
@@ -1287,6 +1309,7 @@ def _families_of(rows):
             "coverage": "%d/%d" % (len(ran_ids), len(members)),
             "last_ran": prev.get("last_ran"),
             "last_ok": prev.get("last_ok"),
+            "stale": _stale,
         }
     return out
 

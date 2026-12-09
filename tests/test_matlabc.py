@@ -17700,6 +17700,33 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1422_family_members_cover_all_c5_cases():
+    """R1422：`coverage` 的分母是**手写常量**，必须与真实用例表对齐。
+
+    来由：`FAMILY_MEMBERS` 里 D 族写了 `("C52","C55")`。若明天有人加一条 `C58`
+    却忘了登记，`coverage` 会显示 `1/1`（看起来满覆盖）——**分母错了，判据就假绿**。
+
+    口径：`CASES` 里所有 `C5x` 编号，必须**要么**出现在 `FAMILY_MEMBERS` 的某个族里，
+    **要么**出现在 `FAMILY_NOT_MEMBERS`（显式声明"不属任何族"）。两处都没有 ⇒ 红。
+    """
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import fix_roundtrip as _fr
+
+    ids = [c[0] for c in _fr.CASES]
+    c5 = [i for i in ids if i.startswith("C5")]
+    in_fam = set()
+    for members in _fr.FAMILY_MEMBERS.values():
+        in_fam |= set(members)
+    declared = set(_fr.FAMILY_NOT_MEMBERS)
+    missing = [i for i in c5 if i not in in_fam and i not in declared]
+    assert missing == [], ("这些 C5x 用例没有登记族归属 —— coverage 的分母会漏掉它们：%r"
+                           % (missing,))
+    # 反向：登记了却不存在（删了用例没清登记）
+    stale = [i for i in sorted(in_fam | declared) if i not in ids]
+    assert stale == [], "族表里登记了不存在的用例：%r" % (stale,)
+
+
 def test_r1421_roundtrip_family_log_is_complete():
     """R1421：四族的"最近一次真跑"必须有账可查，且四个都在。
 
