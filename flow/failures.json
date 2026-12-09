@@ -2353,6 +2353,28 @@
       "status": "fixed",
       "commit": "3b91f5b4",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F215",
+      "title": "判据的'窗口'要按结构切，不能按字数切",
+      "symptom": "给 test_r1427 加 re.S 检测时用 400 字窗口，扫到了下一行 re.findall 的 re.S，把单行 sub 误判成跨行",
+      "root_cause": "用固定长度近似语法边界；而括号才是真正的边界",
+      "rule": "按括号配平切出调用区间再判断；固定窗口只能当粗筛",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "e702c1db",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F216",
+      "title": "工作区里的变更分两类：历史要留、产物不要",
+      "symptom": "flow/ 下十几项每轮都变，'干净工作区'永远达不成",
+      "root_cause": "把追加型历史与每次重写的产物混为一谈",
+      "rule": "追加型历史（status/timing/rounds）继续跟踪；每次重写产物 git rm --cached + ignore，并在文档写清哪类是哪类",
+      "witness": "docs/GATE_REGISTRATION.md",
+      "status": "fixed",
+      "commit": "e702c1db",
+      "since": "2026-12-09"
     }
   ],
   "groups": {

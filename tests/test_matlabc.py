@@ -17725,7 +17725,22 @@ def test_r1427_cross_line_sub_must_be_registered():
         src = io.open(path, encoding="utf-8", errors="replace").read()
         for m in _re.finditer(r"re\.sub\(\s*r?['\"]([^'\"]{0,80})", src):
             pat = m.group(1)
-            if not ("(?s)" in pat or "(?is)" in pat or "\\n" in pat or ".{" in pat):
+            # **`re.S` / `re.DOTALL` 也算跨行**（R1428）：把"跨行"只按模式文本判断，
+            # 会让 `re.sub(p, r, s, flags=re.S)` 绕过 —— 它和 `(?s)` 是同一件事。
+            # ⚠ 只切**这次调用自己的括号区间**：用固定 400 字窗口会扫到下一行的
+            # `re.findall(..., re.S)`，把"单行替换"误判成跨行（R1428 实测过一次）。
+            _i, _depth = m.start(), 0
+            while _i < len(src):
+                if src[_i] == "(":
+                    _depth += 1
+                elif src[_i] == ")":
+                    _depth -= 1
+                    if _depth == 0:
+                        break
+                _i += 1
+            _seg = src[m.start():_i + 1]
+            if not ("(?s)" in pat or "(?is)" in pat or "\\n" in pat or ".{" in pat
+                    or "re.S" in _seg or "re.DOTALL" in _seg):
                 continue
             ok = any(k[0] == name and pat.startswith(k[1])
                      for k in _R1427_CROSS_LINE_SUB)

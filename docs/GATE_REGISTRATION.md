@@ -179,6 +179,13 @@ ok/red 真的依赖每轮都变的台账；而 **AN4 的"`except: pass` 计数"�
 **0.25 s**，但在 `check_all` 里会周期性出现 6.7 s —— 前后门在写文件，系统（杀软/索引）
 在扫它要读的那些文档。**单跑一次就能区分**：0.25 s ⇒ 环境；持续 6 s ⇒ 代码。
 
+**每轮都会变的文件，分两类**（R1428）：
+
+| 类别 | 例子 | 处理 |
+|---|---|---|
+| **追加型历史**（有价值，要留） | `status-history.jsonl`、`gate-timing-history.jsonl`、`gate-timing.json`、`rounds.jsonl` | **继续跟踪**；"工作区有变更"是正常的，不是噪声 |
+| **每次重写型产物** | `last-roundtrip.json`、`roundtrip-families*.json`、`test-durations.jsonl`、`vec_bench.json`、`verify_all.json`、`flow/demo/**` | **不跟踪**（`git rm --cached` + `.gitignore`），文件仍在盘上 |
+
 **已知波动来源**（别当成退化）：① 改了某个工具 ⇒ `check_tool_selftests` 会重跑**那几个**，
 输出里会打印"本轮重跑 N 个 / 命中 M 个"，耗时可从 0.3 s 弹到 18 s；
 ② `CACHE_VERSION` bump 或改 `gate_cache` ⇒ 全部缓存作废，首次约 200 s；
