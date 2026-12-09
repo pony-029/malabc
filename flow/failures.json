@@ -2386,6 +2386,17 @@
       "status": "fixed",
       "commit": "c84ad207",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F218",
+      "title": "只读索引也要写'为什么停在这里'，否则下个人会继续硬塞",
+      "symptom": "groups 停在 57/217 已四轮；没说明时看起来像'没做完'",
+      "root_cause": "只有 count，没有'停下的理由'",
+      "rule": "任何'刻意的部分完成'都要留一行 note（停在哪、为什么停、新增条目怎么处理）",
+      "witness": "flow/failures.json",
+      "status": "fixed",
+      "commit": "110afcb5",
+      "since": "2026-12-09"
     }
   ],
   "groups": {
@@ -2479,6 +2490,6 @@
   },
   "groups_meta": {
     "ungrouped": 152,
-    "note": "group 只做索引，不改条目；未归组的条目仍是独立教训"
+    "note": "groups 只是只读索引：57/217 是刻意停下的状态 —— 剩余条目属于更细的门类，硬塞会稀释'通则'的含义。新增条目先看 是否落进已有 5 组；落不进就保持 ungrouped。"
   }
 }

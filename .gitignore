@@ -98,3 +98,6 @@ flow/roundtrip-families-history.jsonl
 flow/test-durations.jsonl
 flow/vec_bench.json
 flow/verify_all.json
+
+# 构建产物（本仓只交付 VSIX；装了插件的人不需要仓库里的副本）。
+releases/vsix/*.vsix
