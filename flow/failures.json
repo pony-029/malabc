@@ -2287,6 +2287,17 @@
       "status": "fixed",
       "commit": "6f077f01",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F209",
+      "title": "验证命令会骗人：grep 把 traceback 过滤掉了",
+      "symptom": "check_all 因缺 helper 崩溃，我用 | grep 四族覆盖 看输出，屏幕只剩'没有这行'，差点判成功能没生效",
+      "root_cause": "过滤式验证只保留'期待的行'，把'错误行'也一并滤掉",
+      "rule": "验证先看退出码；grep 时把 Traceback/Error 一起带上",
+      "witness": "CONTRIBUTING.md",
+      "status": "fixed",
+      "commit": "8376fa5d",
+      "since": "2026-12-09"
     }
   ]
 }

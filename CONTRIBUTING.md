@@ -116,6 +116,19 @@ python tools/check_all.py
 `subprocess.run(fix_roundtrip --fast)` —— `time` 只看到总量（`user` 仅 0.077s），
 cProfile 才指出是**嵌套重跑了另一道门**。
 
+## 验证命令：看退出码，不要只 `grep`（R1424）
+
+一次真实事故：`check_all` 因为漏插一个 helper 直接 `NameError` 崩了，
+而我用 `| grep 四族覆盖` 看输出 —— **traceback 被 grep 过滤掉**，屏幕上只剩"没有这行"，
+差点判成"功能没生效"。
+
+规矩（两条任选，最好都做）：
+
+```bash
+python tools/check_all.py --fast > /tmp/out.txt 2>&1; echo "rc=$?"   # ① 先看退出码
+grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② grep 时把错误模式一起带上
+```
+
 ## 写一条新判据：五件套（R1419 汇总）
 
 这几年返工最多的是"判据本身坏了却没人知道"。五件套是按发生频率排的：

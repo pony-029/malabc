@@ -352,8 +352,10 @@ def _fam_line(_unused=None):
     cov = " ".join("%s%s" % (f, (fams.get(f) or {}).get("coverage", "?"))
                    for f in ("A", "D", "N", "R"))
     stale = [f for f in ("A", "D", "N", "R") if (fams.get(f) or {}).get("stale")]
-    print("check_all: 四族覆盖 %s；%s（产物时间 %s）"
-          % (cov,
+    # **带上档位**（R1424）：冒烟档的 `D 1/2` 与全量的 `2/2` 是两件事，
+    # 不标档位会被读成"覆盖只有一半"。
+    print("check_all: 四族覆盖 %s（%s 档）；%s（产物时间 %s）"
+          % (cov, d.get("tier") or "?",
              ("过期族：%s" % ",".join(stale)) if stale else "无过期族",
              (d.get("at") or "?")[:19]))
 

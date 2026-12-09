@@ -1247,6 +1247,9 @@ def _roundtrip_fp():
 FAMILY_REPS = {"A": "C50", "D": "C52", "N": "C53", "R": "C54"}
 
 
+#: 四族覆盖趋势保留的行数（R1424）：够看斜率，又不会无限长。
+FAMILIES_HISTORY_KEEP = 200
+
 #: 一族的"最近一次真跑"超过这么多天 ⇒ `stale`（R1422）。
 FAMILY_STALE_DAYS = 14
 
@@ -1343,11 +1346,19 @@ def _touch_family_log(fams, at):
         # 只追加、不重写；文件很小（每轮一行）。
         _h = os.path.join(os.path.dirname(FAMILIES_LOG),
                           "roundtrip-families-history.jsonl")
-        io.open(_h, "a", encoding="utf-8", newline="\n").write(
-            json.dumps({"at": at,
-                        "coverage": dict((f, (v or {}).get("coverage"))
-                                         for f, v in (fams or {}).items())},
-                       ensure_ascii=False) + "\n")
+        _prev = []
+        try:
+            _prev = [x for x in io.open(_h, encoding="utf-8").read().split("\n")
+                     if x.strip()]
+        except (IOError, OSError):
+            _prev = []
+        # **裁剪**（R1424）：每轮一行，一年几千行；只留最近 200 行（与其它历史同款）。
+        _prev = _prev[-(FAMILIES_HISTORY_KEEP - 1):] if FAMILIES_HISTORY_KEEP > 1 else []
+        _prev.append(json.dumps({"at": at,
+                                 "coverage": dict((f, (v or {}).get("coverage"))
+                                                  for f, v in (fams or {}).items())},
+                                ensure_ascii=False))
+        io.open(_h, "w", encoding="utf-8", newline="\n").write("\n".join(_prev) + "\n")
     except (IOError, OSError):
         return
 
