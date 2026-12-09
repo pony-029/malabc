@@ -154,6 +154,14 @@ grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② g
 | ② 输入是什么？ | "它读不少东西" | `READS` 列出 glob；**只放判据真正消费的部分**（例：`CONTRIBUTING.md` 只取标记集合） |
 | ③ 结果确定吗？ | "必须每次真跑" | 同输入连跑两次逐字相同（`--help` 的 sha256），否则写 `DETERMINISM_PROOF` |
 
+三问现在**有机器形态**：不缓存的门要有
+
+```python
+CACHE_DECISION = {"slow_at": "…", "inputs": "…", "why_not": "…"}   # 三项各 ≥6 字
+```
+
+`NO_CACHE_REASON` 保留一行摘要作人读入口；`test_r1401` 核三问齐全。
+
 **经验**：三问里第 ② 问最容易做宽（整份文档进键 ⇒ 改一句就重算 1.9 s），
 第 ③ 问最容易被"必须每次"糊过去（已三次证伪）。
 

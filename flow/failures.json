@@ -2309,6 +2309,28 @@
       "status": "fixed",
       "commit": "9f74be8c",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F211",
+      "title": "正则块替换会吞代码：跨行'\\{\\n.*?\\n\\}'一次删掉 285 行",
+      "symptom": "给 5 道门插 CACHE_DECISION 时用 re.sub 匹配'从 { 到 下一个 }'，check_baseline 被删 285 行、check_known_red 被删 14 行",
+      "root_cause": "非贪婪跨行匹配 + 以'下一个 }'为结束边界：那个 } 属于后面的字典",
+      "rule": "改结构化代码块只用**行锚定插入**（逐行读、在某行后插入）；跨行正则只用于删除显式的整块且要有行数上限校验",
+      "witness": "tools/check_baseline.py",
+      "status": "fixed",
+      "commit": "1af318d7",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F212",
+      "title": "上一轮定的'grep 要带 Traceback'这轮就救了一次",
+      "symptom": "块替换把基线门删残，check_all 里它 NameError；若不是 grep 里带 Traceback，屏幕只会显示'没这行'",
+      "root_cause": "（正向验证）过滤式验证会吞掉 traceback",
+      "rule": "验证命令固定 grep -E \"目标|Traceback|Error|FAIL\"",
+      "witness": "CONTRIBUTING.md",
+      "status": "fixed",
+      "commit": "1af318d7",
+      "since": "2026-12-09"
     }
   ],
   "groups": {

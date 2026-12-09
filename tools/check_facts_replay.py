@@ -44,6 +44,14 @@ ROW_SIGNATURE = "FT1–FT3"
 #: 否则"忘了加"与"不该加"长得一模一样）。
 NO_CACHE_REASON = "判据是「flow/failures.json 台账此刻还能重放」，必须每次现放"
 
+#: **缓存决策三问**（R1426）：慢在哪 / 输入是什么 / 为什么不该缓存。
+#: `test_r1401` 要求非空，且与 `NO_CACHE_REASON` 的结论不矛盾。
+CACHE_DECISION = {
+    "slow_at": "重放 flow/failures.json 里的复现命令，约 1–2 s",
+    "inputs": "flow/failures.json 台账 + tools/fix_roundtrip.py",
+    "why_not": "判据是「台账此刻还能重放」；缓存等于不再执行，等于不检查",
+}
+
 #: 「必须每次」的证据（R1415）：重放的是 flow/failures.json 里的复现命令，两次结果应相同；「可重放」只能当场执行
 DETERMINISM_PROOF = "重放的是 flow/failures.json 里的复现命令，两次结果应相同；「可重放」只能当场执行"
 

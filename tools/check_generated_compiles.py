@@ -36,6 +36,14 @@ ROW_SIGNATURE = "GX1–GX2"
 #: 否则"忘了加"与"不该加"长得一模一样）。
 NO_CACHE_REASON = "它跑整套 pytest（6–9 分钟），只在发版跑，缓存它等于不跑"
 
+#: **缓存决策三问**（R1426）：慢在哪 / 输入是什么 / 为什么不该缓存。
+#: `test_r1401` 要求非空，且与 `NO_CACHE_REASON` 的结论不矛盾。
+CACHE_DECISION = {
+    "slow_at": "跑整套 pytest（6–9 分钟），只在发版跑",
+    "inputs": "tests/**、translate/**、c_runtime/**",
+    "why_not": "缓存它等于让发版不跑测试；它本来就是「真跑一次」的定义",
+}
+
 def _cc():
     return shutil.which("gcc") or shutil.which("clang") or shutil.which("cc")
 

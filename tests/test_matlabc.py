@@ -17991,6 +17991,22 @@ def test_r1401_subprocess_gates_are_either_cached_or_explained():
         # 用一组高频**动词**判定（读/跑/缓存/掩盖/发生在/取决于/就是/会…）。
         _VERBS = ("读", "跑", "缓存", "掩盖", "取决于", "就是", "会", "能",
                   "必须", "等于", "防止", "因为", "实测")
+        # **三问结构化**（R1426）：`NO_CACHE_REASON` 仍保留（一行摘要），
+        # 但真正的决策要写成 `CACHE_DECISION = {slow_at, inputs, why_not}` ——
+        # 自由文本容易被"写得很像理由"糊过去，三问则各自可被追问。
+        dec = None
+        for node in tree.body:
+            if (isinstance(node, _ast.Assign) and len(node.targets) == 1
+                    and getattr(node.targets[0], "id", None) == "CACHE_DECISION"):
+                try:
+                    dec = _ast.literal_eval(node.value)
+                except ValueError:
+                    dec = None
+        if not (isinstance(dec, dict)
+                and all(isinstance(dec.get(k), str) and len(dec[k].strip()) >= 6
+                        for k in ("slow_at", "inputs", "why_not"))):
+            bad.append((name, "缺 CACHE_DECISION 三问（slow_at/inputs/why_not）"))
+
         if not isinstance(reason, str) or len(reason.strip()) < 12:
             bad.append((name, reason))
         elif not any(m in reason for m in _VERBS):
