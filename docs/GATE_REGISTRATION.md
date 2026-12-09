@@ -108,7 +108,10 @@
 | `import_graph` | 整份 `CONTRIBUTING.md` | `MARKER_RE` 抓出的**单据标记集合** | 加一行注释，键不变 |
 | `doc_flags` | 三份 Markdown 全文 | `(脚本, 开关)` **配对集合** | 无关段落不改键；新增配对立即改键 |
 
-⚠ `help_contract` **仍是整份 `*.md`**：它要读"门表 + 退出码"段落，而那两段的边界
+⚠ `help_contract` **仍是整份 `*.md`**（R1431 又验了一次：源码里的 `.md` 字面量只有
+`README.md` / `README_CN.md` / `CONTRIBUTING.md` 与一个 `*.md` 通配，但 `docs/KERNEL_RUN.md`、
+`docs/PARITY_MATLAB_C_PY.md`、`vscode/README.md` 都是 `os.path.join` 拼出来的 ——
+按字面量收窄**一定漏检**）。所以保留宽键，代价是文档轮 3.5 s：它要读"门表 + 退出码"段落，而那两段的边界
 没有稳定标记，硬切会漏检 —— 所以保留宽键，代价是"文档轮"付 3.6 s。：`import_graph` 只用
 `CONTRIBUTING.md` 里 `MARKER_RE` 抓出的标记集合 ⇒ 键里放集合的哈希即可，
 改一句无关的话不再作废 1.9 s（已实测：加一行注释，键不变）。

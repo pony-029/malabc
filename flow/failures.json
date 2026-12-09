@@ -2408,6 +2408,28 @@
       "status": "fixed",
       "commit": "39d23273",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F220",
+      "title": "两条都写着的数字，要么删一个，要么让它们可机检",
+      "symptom": "groups 里 count 与 ids 长度是两份数据，改了一个忘了另一个，读者不知道信哪个",
+      "root_cause": "报表字段冗余时，冗余的那份必然漂移",
+      "rule": "冗余字段加一条等式判据（count == len(ids)），否则删掉它",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "149bae9e",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F221",
+      "title": "想收窄 help_contract 的键，结果是'一定漏检'",
+      "symptom": "按源码里的 .md 字面量收窄 READS，但真正读的 docs/KERNEL_RUN.md 等是 os.path.join 拼的",
+      "root_cause": "静态字面量 ≠ 运行时路径；这门的读取路径由变量拼出",
+      "rule": "收窄前先列'实际打开的文件'（运行时），不是列源码里的字符串",
+      "witness": "tools/check_help_contract.py",
+      "status": "fixed",
+      "commit": "149bae9e",
+      "since": "2026-12-09"
     }
   ],
   "groups": {
@@ -2501,6 +2523,14 @@
   },
   "groups_meta": {
     "ungrouped": 152,
-    "note": "groups 只是只读索引：57/217 是刻意停下的状态 —— 剩余条目属于更细的门类，硬塞会稀释'通则'的含义。新增条目先看 是否落进已有 5 组；落不进就保持 ungrouped。"
+    "note": "groups 只是只读索引：57/217 是刻意停下的状态 —— 剩余条目属于更细的门类，硬塞会稀释'通则'的含义。新增条目先看 是否落进已有 5 组；落不进就保持 ungrouped。",
+    "rules": {
+      "cache-key": "指纹/缓存键只收'判据消费的那部分输入'；不含自己的输出；键要放到最小单位（集合/配对/段落）",
+      "must-rerun": "'必须每次真跑'先证伪（两次输出应相同）；说这句话必须给 DETERMINISM_PROOF；报表门依赖每轮变的台账时，如实付时间而不缓存",
+      "perf-triage": "先分型：重复劳动→缓存（READS+指纹）/ 算法差→改结构（索引、二分、记忆化）/ 真干活→不缓存但写 CACHE_DECISION 三问",
+      "criteria-quality": "判据自身会坏：坏样本+好样本成对自证、两向实测、结果行逐字重放、比例自检、窗口按结构切、分母与真实表对齐",
+      "reporting": "报表要回答'谁没跑/跑了几条/上次何时'，并在人一定看的那一屏复述一行；产物字段要能被下游逐字重放"
+    },
+    "count_rule": "count 必须等于 len(ids)（test_r1425 核）"
   }
 }

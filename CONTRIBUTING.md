@@ -150,6 +150,21 @@ python tools/check_all.py --fast > /tmp/out.txt 2>&1; echo "rc=$?"   # ① 先�
 grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② grep 时把错误模式一起带上
 ```
 
+## 改配置类文件：先问"生效的是哪一条"（R1430 / R1431）
+
+`.gitignore` 可以层层嵌套、还可以用 `!` 取反。本轮我把 `releases/vsix/*.vsix`
+移出版本控制，结果它仍显示为未跟踪 —— 真正的规则在**目录级** `releases/vsix/.gitignore`：
+
+```text
+!matlabc-2.4.8.vsix        # 刻意只留最新一个：clone 下来就能装插件
+```
+
+规矩（适用于 `.gitignore` / `pyproject` / CI 配置）：
+
+1. 改之前先 `git check-ignore -v <路径>` —— 看**生效的是哪一条**；
+2. 在同一目录下找 `.gitignore` 与取反行，别只看根目录；
+3. 删规则前问一句"这是噪声还是产品决定"。
+
 ## 写一条新判据：五件套（R1419 汇总）
 
 这几年返工最多的是"判据本身坏了却没人知道"。五件套是按发生频率排的：

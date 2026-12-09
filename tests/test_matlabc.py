@@ -17770,6 +17770,11 @@ def test_r1425_lesson_groups_are_consistent():
         members = list((spec or {}).get("ids") or [])
         if not members:
             bad.append((g, "空组"))
+        # **`count` 必须等于 `len(ids)`**（R1431）：两个数一起出现时，
+        # 改了一个忘了另一个，读者就不知道信哪个 —— 要么别放 count，要么让它可机检。
+        if "count" in (spec or {}) and spec.get("count") != len(members):
+            bad.append((g, "count=%r 与 ids 长度 %d 不一致"
+                        % (spec.get("count"), len(members))))
         for i in members:
             if i not in ids:
                 bad.append((g, "引用不存在的 id %s" % i))
