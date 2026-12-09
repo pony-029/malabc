@@ -17700,6 +17700,35 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1425_lesson_groups_are_consistent():
+    """R1425：`flow/failures.json` 的 `groups` 索引必须与条目一致。
+
+    为什么要索引：209 条平铺着读不动，也没法"先看通则"。`groups` 只做**索引**，
+    不改条目、不动 id/见证/轮次 —— 所以它必须与真实条目**双向一致**：
+      * 组里引用的 id 必须存在；
+      * 一个 id 不许进两个组（否则"通则"的含义会打架）；
+      * 每组必须非空（空组等于没归并）。
+    """
+    import json as _json
+    p = os.path.join(ROOT, "flow", "failures.json")
+    d = _json.loads(io.open(p, encoding="utf-8").read())
+    ids = set(e["id"] for e in d.get("entries") or [])
+    groups = d.get("groups") or {}
+    bad = []
+    seen = {}
+    for g, spec in groups.items():
+        members = list((spec or {}).get("ids") or [])
+        if not members:
+            bad.append((g, "空组"))
+        for i in members:
+            if i not in ids:
+                bad.append((g, "引用不存在的 id %s" % i))
+            if i in seen:
+                bad.append((g, "id %s 同时属于 %s 与 %s" % (i, seen[i], g)))
+            seen[i] = g
+    assert bad == [], "groups 索引与条目不一致：%r" % (bad[:5],)
+
+
 def test_r1422_family_members_cover_all_c5_cases():
     """R1422：`coverage` 的分母是**手写常量**，必须与真实用例表对齐。
 

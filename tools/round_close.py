@@ -153,6 +153,19 @@ def main(argv=None):
     print("[round] 已记录：%s ｜ 本轮新增教训 %s 条"
           % (rec["ts"], "首次" if rec["lessons_added"] is None
              else rec["lessons_added"]))
+    # **顺带报归并进度**（R1425）：`groups` 是只读索引，覆盖多少条一眼可见，
+    # 免得索引随时间悄悄落后（"归并了"与"以为归并了"要能分开）。
+    try:
+        import json as _json
+        _fp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           "flow", "failures.json")
+        _d = _json.loads(io.open(_fp, encoding="utf-8").read())
+        _n = len(_d.get("entries") or [])
+        _g = sum(len((v or {}).get("ids") or [])
+                 for v in (_d.get("groups") or {}).values())
+        print("[round] 归并索引覆盖 %d/%d 条（groups 只做索引，不改条目）" % (_g, _n))
+    except (IOError, OSError, ValueError):
+        print("[round] 归并索引读不出来（本轮不报覆盖率）")
     return 0
 
 

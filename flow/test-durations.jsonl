@@ -13592,3 +13592,7 @@
 {"ts": "2026-12-09 23:07:48", "nodeid": "tests/test_matlabc.py::test_r1422_family_members_cover_all_c5_cases", "s": 0.01, "outcome": "passed"}
 {"ts": "2026-12-09 23:07:48", "nodeid": "tests/test_matlabc.py::test_r1421_roundtrip_family_log_is_complete", "s": 0.01, "outcome": "passed"}
 {"ts": "2026-12-09 23:07:48", "nodeid": "tests/test_matlabc.py::test_r1412_reads_must_not_contain_own_output", "s": 0.19, "outcome": "passed"}
+{"ts": "2026-12-09 23:14:04", "nodeid": "tests/test_matlabc.py::test_r1422_family_members_cover_all_c5_cases", "s": 0.01, "outcome": "passed"}
+{"ts": "2026-12-09 23:14:04", "nodeid": "tests/test_matlabc.py::test_r1421_roundtrip_family_log_is_complete", "s": 0.0, "outcome": "passed"}
+{"ts": "2026-12-09 23:14:04", "nodeid": "tests/test_matlabc.py::test_r1401_subprocess_gates_are_either_cached_or_explained", "s": 0.02, "outcome": "passed"}
+{"ts": "2026-12-09 23:16:45", "nodeid": "tests/test_matlabc.py::test_r1425_lesson_groups_are_consistent", "s": 0.01, "outcome": "passed"}

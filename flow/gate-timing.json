@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-09 23:13:04",
- "total_s": 15.5,
+ "ts": "2026-12-09 23:17:56",
+ "total_s": 12.4,
  "gates": [
   {
-   "gate": "check_help_contract.py",
-   "s": 3.6,
+   "gate": "check_ane.py",
+   "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -12,13 +12,6 @@
   {
    "gate": "check_incremental_parity.py",
    "s": 0.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_ane.py",
-   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -158,6 +151,13 @@
   },
   {
    "gate": "check_flow_figures.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -304,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -326,6 +319,13 @@
   },
   {
    "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
