@@ -116,6 +116,21 @@ python tools/check_all.py
 `subprocess.run(fix_roundtrip --fast)` —— `time` 只看到总量（`user` 仅 0.077s），
 cProfile 才指出是**嵌套重跑了另一道门**。
 
+## 起子进程：cwd 也是性能输入（R1410 / R1411）
+
+实测同一句命令：
+
+| cwd | `octave-cli --eval "disp(1+1)"` |
+|---|---|
+| 空目录 | **0.8 s** |
+| `%TEMP%`（开发机堆了几万文件） | **111.8 s** |
+
+原因不是 Octave 慢，而是**它在启动时扫描当前目录**。这条教训适用于所有"启动时扫
+cwd / loadpath"的工具（pip、node、java classpath、IDE 索引同理）。
+
+规矩：`cwd=` 只许是**本仓库根**或**自己刚建的空临时目录**；`%TEMP%` 与 `os.getcwd()`
+都不许（后者"当时在哪个目录"不可复现）。由 `test_r1410` 守。
+
 ## 新加的统计行，先看比例是否荒谬（R1406 / R1407）
 
 `check_all` 加了一行"≥1s 且未走缓存 N 道"，第一次跑出来是 **46/47** —— 荒谬，

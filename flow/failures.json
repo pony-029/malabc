@@ -2111,6 +2111,17 @@
       "status": "fixed",
       "commit": "afafde1f",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F193",
+      "title": "冷启动的 7 秒不算成本：同一命令连两次才看得见真实耗时",
+      "symptom": "architecture_docs 单元计时 7.07s，直接再跑一次 0.24s；check_all 里也是 0.2s",
+      "root_cause": "首次读盘/杀软扫描；与代码无关",
+      "rule": "报耗时先连跑两次取第二次；'第一次很慢'要么是缓存冷，要么是被系统扫描",
+      "witness": "tools/check_architecture_docs.py",
+      "status": "fixed",
+      "commit": "4faafa82",
+      "since": "2026-12-09"
     }
   ]
 }

@@ -17708,16 +17708,24 @@ def test_r1410_no_octave_startup_in_tempdir():
     `%TEMP%` 堆了几万个文件。它曾让 `check_translate_port` 的
     `check_reference_parity` 单条占 **94 s**（TP 总 108 s 的 87%）。
 
-    口径：`tools/*.py` 里任何 `cwd=tempfile.gettempdir()` 都判红 —— 换成
-    自己刚建的临时目录（空的、可控）即可。
+    口径（R1411 扩到"所有子进程 cwd"）：`tools/*.py` 里的 `cwd=` **不许**指向
+    "不可控目录" —— 具体禁两种写法：
+      * `tempfile.gettempdir()`（%TEMP%，可能堆几万文件）；
+      * `os.getcwd()`（"用户当时在哪个目录" —— 同样不可控，且不可复现）。
+    合法写法只有两类：**本仓库根**（`ROOT` / `root` / `repo`）或**自己新建的空临时目录**。
     """
     import glob as _glob
+    import re as _re
+    # **只看 `cwd=` 后面的表达式**：`os.path.join(tempfile.gettempdir(), …)`
+    # 用来放**输出文件**是正当的（不启动任何工具），不能一起扫掉。
+    pat = _re.compile(r"cwd\s*=\s*[^,\n)）]*?(gettempdir|getcwd)\s*\(")
     bad = []
     for path in sorted(_glob.glob(os.path.join(ROOT, "tools", "*.py"))):
         src = io.open(path, encoding="utf-8", errors="replace").read()
-        if "cwd=tempfile.gettempdir()" in src:
-            bad.append(os.path.basename(path))
-    assert bad == [], ("这些工具把 %TEMP% 当 cwd 起子进程 —— Octave 会扫它，慢上百倍：%r"
+        name = os.path.basename(path)
+        for m in pat.finditer(src):
+            bad.append((name, "cwd=…%s()" % m.group(1)))
+    assert bad == [], ("这些子进程 cwd 指向不可控目录（会被工具启动时扫描，慢上百倍）：%r"
                        % (bad,))
 
 
