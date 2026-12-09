@@ -2166,6 +2166,28 @@
       "status": "fixed",
       "commit": "2feb485f",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F198",
+      "title": "指纹放'被判据用到的部分'，不是整份文件",
+      "symptom": "import_graph 把整份 CONTRIBUTING.md 放进指纹，改一句无关的话就作废 1.9 s",
+      "root_cause": "judge() 只用文档里的标记集合，但键按'我读过这个文件'来写",
+      "rule": "键 = 判据真正消费的那部分（集合/段落）的哈希；并实测'无关编辑不改键'",
+      "witness": "tools/check_import_graph.py",
+      "status": "fixed",
+      "commit": "67127fb8",
+      "since": "2026-12-09"
+    },
+    {
+      "id": "F199",
+      "title": "'必须每次真跑'要配证据：说这句话就要给 DETERMINISM_PROOF",
+      "symptom": "同一类推脱第三次出现（boundary_reverse、doc_flags，现在还有两道）",
+      "root_cause": "没有判据时，'必须每次'是最省事的理由",
+      "rule": "理由里出现'必须每次'⇒ 必须同时写 DETERMINISM_PROOF（两次一致的证据），否则 test_r1401 判红",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "67127fb8",
+      "since": "2026-12-09"
     }
   ]
 }

@@ -71,8 +71,10 @@ ROW_SIGNATURE = "G1–G7"
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
 READS = (
     "*.py",
-    "CONTRIBUTING.md",
     "tools/check_import_graph.py",
+    # `CONTRIBUTING.md` **不进指纹**（R1415）：`judge()` 只用它里面的
+    # **单据标记集合**（`MARKER_RE` 抓出来的那几个词），而整份文档进键会让
+    # "改一句无关的话"也作废 1.9 s。改为把标记集合的哈希拼进键（见 `_doc_key`）。
 )
 #: **全仓扫描是设计使然**（R1407）：导入图要覆盖每个模块，否则答不了"有没有环"。
 WHOLE_REPO_SCAN = ("导入图必须覆盖每个模块：只看一部分就答不了环与越界依赖"
@@ -516,6 +518,24 @@ def _write_help(text):
     sys.stdout.flush()
 
 
+def _doc_key(root):
+    """`CONTRIBUTING.md` 里**被判据真正用到的东西**：单据标记集合（R1415）。
+
+    `judge()` 只 `re.findall(MARKER_RE, doc_text)` 取标记集合 —— 正文其他部分
+    完全不参与判定。所以键里只放这个集合的哈希：改无关段落不再作废缓存，
+    但**增删标记**一定会重算。
+    """
+    import hashlib
+    p = os.path.join(root, "CONTRIBUTING.md")
+    try:
+        txt = io.open(p, "r", encoding="utf-8", errors="replace").read()
+    except (IOError, OSError):
+        return "|doc:missing"
+    marks = sorted(set(re.findall(MARKER_RE, txt)))
+    h = hashlib.sha256("\n".join(marks).encode("utf-8", "replace")).hexdigest()[:16]
+    return "|docmarks:" + h
+
+
 def main(argv):
     if "--help" in argv or "-h" in argv:
         _write_help(__doc__)
@@ -531,6 +551,7 @@ def main(argv):
     sys.path.insert(0, os.path.join(root, "tools"))
     import gate_cache
     _fp, _nf = gate_cache.fingerprint(root, list(READS), os.path.abspath(__file__))
+    _fp = _fp + _doc_key(root)
     _hit = gate_cache.load_hit(root, "importgraph", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_import_graph: OK")

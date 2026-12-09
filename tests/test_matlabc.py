@@ -17922,6 +17922,20 @@ def test_r1401_subprocess_gates_are_either_cached_or_explained():
             bad.append((name, "理由里没有因由词：%r" % reason))
         elif not any(m in reason for m in _NAMES):
             bad.append((name, "理由没点名任何具体对象（文件/数据/字段）：%r" % reason))
+        # **"必须每次"是推脱的重灾区**（R1415）：它已经两次被证伪
+        # （`boundary_reverse` 固定用例、`doc_flags` 确定性 --help）。
+        # 现在说这句话，就必须另加 `DETERMINISM_PROOF`，说明"两次一样"的证据。
+        elif "必须每次" in reason:
+            proof = None
+            for node in tree.body:
+                if (isinstance(node, _ast.Assign) and len(node.targets) == 1
+                        and getattr(node.targets[0], "id", None) == "DETERMINISM_PROOF"):
+                    try:
+                        proof = _ast.literal_eval(node.value)
+                    except ValueError:
+                        proof = None
+            if not (isinstance(proof, str) and len(proof.strip()) >= 12):
+                bad.append((name, "理由是「必须每次」却没给 DETERMINISM_PROOF 证据"))
     assert bad == [], ("这些门跑子进程却没有缓存，也没写清理由：%r" % (bad,))
 
 
