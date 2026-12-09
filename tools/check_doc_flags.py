@@ -70,9 +70,16 @@ ROW_SIGNATURE = "NO_HELP_SCRIPTS"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = ("它要为 matlabc.py 等 5 个入口脚本各起一次 --help 子进程"
-                   "（实测 1.6 s，不是原先写的 0.3 s）；子进程是这道门的判据本身，"
-                   "缓存就等于不再验证「帮助此刻还能跑起来」")
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 本门读：5 个入口脚本的 `--help` 输出 + 三份文档 + 若干自带 docstring 的脚本。
+#: （R1414 起加缓存：`--help` 输出**实测确定性**，两次 sha256 相同；
+#:  原先"必须每次真跑"那条理由不成立 —— 与 boundary_reverse 同一类推脱。）
+READS = (
+    "matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
+    "gui.py", "agent_loop.py",
+    "README.md", "README_CN.md", "CONTRIBUTING.md",
+    "tools/check_doc_flags.py",
+)
 
 SCRIPTS = ("matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
            "gui.py")
@@ -414,6 +421,21 @@ def main(argv=None):
     if args.selftest:
         return _selftest()
     root = repo_root()
+    # **门级缓存**（R1414）：1.6 s 全在 5 次 `--help` 子进程上，而它们**确定性**
+    # （实测两次输出 sha256 相同）。键里掺**解释器版本**：换 Python 也要重算。
+    # ⚠ 残余风险：环境坏了导致 `--help` 跑不起来时输入没变 ⇒ 缓存会掩盖它；
+    # 有意接受（与 cshapes/tp 同性质）。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS),
+                                      os.path.abspath(__file__))
+    _fp = _fp + "|py:" + sys.version.split()[0]
+    _hit = gate_cache.load_hit(root, "docflags", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_doc_flags: OK")
+        print(_line)
+        print(_note)
+        return 0
     notes = []
     opts = _load_script_opts(root, notes=notes)
     missing = [s for s in SCRIPTS if s not in opts]
@@ -439,9 +461,11 @@ def main(argv=None):
         for p in probs:
             print("  - " + p)
         return 1
-    print("check_doc_flags: OK（%d 份文档/帮助正文的命令行开关全部存在于对应脚本的 --help；"
-          "含 %d 个入口脚本的模块 docstring；判据 %s）"
-          % (scanned, len(SELF_DOCS), ROW_SIGNATURE))
+    _line = ("check_doc_flags: OK（%d 份文档/帮助正文的命令行开关全部存在于对应脚本"
+             "的 --help；含 %d 个入口脚本的模块 docstring；判据 %s）"
+             % (scanned, len(SELF_DOCS), ROW_SIGNATURE))
+    gate_cache.save_hit(root, "docflags", _fp, {"line": _line})
+    print(_line)
     return 0
 
 

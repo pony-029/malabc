@@ -17742,17 +17742,31 @@ def test_r1412_reads_must_not_contain_own_output():
                     reads = set()
         if not reads:
             return []
+        # **三种"写"都要认**（R1414）：`open(p,"w")`、`p.write_text(...)`、
+        # 以及 `Path(p).open("w")`。只认第一种会让 `Path`/`write_text` 写法绕过判据。
+        project = [
+            # (调用名, 参数位)
+            ("open", 0),
+            ("write_text", 0),
+            ("write_bytes", 0),
+        ]
         out = []
         for node in _ast.walk(tree):
             if not (isinstance(node, _ast.Call)
-                    and isinstance(node.func, _ast.Attribute)
-                    and node.func.attr == "open"):
+                    and isinstance(node.func, _ast.Attribute)):
                 continue
-            args = node.args
-            if not (len(args) >= 2 and isinstance(args[1], _ast.Constant)
-                    and str(args[1].value).startswith("w")):
+            name = node.func.attr
+            if name in ("open",):
+                args = node.args
+                if not (len(args) >= 2 and isinstance(args[1], _ast.Constant)
+                        and str(args[1].value).startswith("w")):
+                    continue
+                # `p.open("w")` 的"路径"是调用者本身
+                a0 = args[0]
+            elif name in ("write_text", "write_bytes"):
+                a0 = node.func.value          # `p.write_text(...)` 的 p
+            else:
                 continue
-            a0 = args[0]
             if isinstance(a0, _ast.Name) and a0.id in consts:
                 base = os.path.basename(consts[a0.id])
                 for g in reads:
@@ -17768,6 +17782,13 @@ def test_r1412_reads_must_not_contain_own_output():
         'io.open(OUT, "w")\n'
     )
     assert _self_outputs(fake), "自证失败：判据抓不到'指纹含自己输出'的坏样本"
+    fake2 = (
+        'import os\n'
+        'OUT = os.path.join("flow", "y.md")\n'
+        'READS = ("flow/y*",)\n'
+        'OUT.write_text("x")\n'
+    )
+    assert _self_outputs(fake2), "自证失败：`write_text` 写法绕过了判据"
 
     # ② 再扫真仓
     bad = []

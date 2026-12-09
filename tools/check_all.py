@@ -248,6 +248,10 @@ NO_CACHE_REASON = "它跑 tools/ 下别的门；给自己缓存会变成用旧�
 #: 为什么是 list 而不是 int：要跨函数写，模块级可变容器最省事（也避免 global 语句）。
 _ALL_GUARDS = [0]
 
+#: 本次运行"上次同口径"的秒数（R1414）：`run_guards` 里填，`main` 里读。
+#: ⚠ 用模块级容器而不是局部变量 —— 两个函数不共享局部作用域（R1403 踩过同类）。
+_SAME_SCOPE = [None]
+
 #: 本轮的逐门耗时（`--timing` 落盘到 flow/gate-timing.json）
 TIMING = []
 
@@ -493,6 +497,7 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                         print("check_all: 上次同口径（%d 道）%.1fs；本次 %.1fs（%+.1fs）"
                               % (len(guards), _d["total_s"], _tot,
                                  _tot - _d["total_s"]))
+                        _SAME_SCOPE[0] = float(_d["total_s"])
                         break
         except (IOError, OSError):
             print("check_all: 读不到耗时历史（本轮不做同口径对照）")
@@ -1743,6 +1748,8 @@ def main(argv):
         # 直接引用会 `NameError`，而整段记录被兜在 except 里 ⇒ **静默少记一轮**。
         # 这里从模块级 `TIMING` 自己算，跟那道门的口径一致。
         _st["total_s"] = round(sum(t.get("s") or 0 for t in TIMING), 1)
+        # 同口径对照也进快照（R1414）：只打印的话，趋势图会被分批运行打断。
+        _st["total_s_same_scope"] = _SAME_SCOPE[0]
         _added, _lines = _PS.record(_st)
         print("check_all: 状态历史 %s（共 %d 行，flow/status-history.jsonl）"
               % ("已追加" if _added else "无变化未追加", _lines))

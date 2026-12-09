@@ -2155,6 +2155,17 @@
       "status": "fixed",
       "commit": "4d5a9e22",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F197",
+      "title": "'必须每次真跑'第二次被证伪：help 子进程的输出是确定性的",
+      "symptom": "doc_flags 的理由写着'子进程就是判据本身，缓存等于不再验证'，但它 1.6s 全在 5 次确定性 --help 上",
+      "root_cause": "把'要验证**代码与文档一致**'误当成'要每次重跑**子进程**'",
+      "rule": "先测确定性（两次输出 sha256）；一致就缓存，并在键里掺解释器版本",
+      "witness": "tools/check_doc_flags.py",
+      "status": "fixed",
+      "commit": "2feb485f",
+      "since": "2026-12-09"
     }
   ]
 }
