@@ -77,8 +77,10 @@ ROW_SIGNATURE = "NO_HELP_SCRIPTS"
 READS = (
     "matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
     "gui.py", "agent_loop.py",
-    "README.md", "README_CN.md", "CONTRIBUTING.md",
     "tools/check_doc_flags.py",
+    # 三份 Markdown **不进指纹**（R1417）：本门只看"某一行里出现了哪个脚本 + 哪个开关"，
+    # 即 **(脚本, 开关) 对**。整份文档进键会让"改一句无关的话"也重算 1.6 s。
+    # 改为把配对集合的哈希拼进键（见 `_docs_key`）。
 )
 
 SCRIPTS = ("matlabc.py", "matlabc_flow.py", "matlabc_ask.py", "matlabc_mcp.py",
@@ -414,6 +416,28 @@ def _selftest():
     return 0
 
 
+def _docs_key(root):
+    """三份 Markdown 里**被判据真正用到的东西**：`(脚本, 开关)` 配对集合（R1417）。
+
+    为什么不是整份文档：`audit_doc` 只在"某一行含脚本名"时才看该行的开关，
+    判据消费的正是这些配对。改一句无关的话不会改配对 ⇒ 不该重算。
+    """
+    import hashlib
+    pairs = set()
+    for name, text in _iter_audited_docs(root):
+        if name.endswith("::__doc__"):
+            continue            # 脚本 docstring 已由文件内容进指纹
+        for line in iter_doc_lines(text):
+            hit = [s for s in SCRIPTS if s in line]
+            if not hit:
+                continue
+            for flag in FLAG_RE.findall(line):
+                for s in hit:
+                    pairs.add("%s|%s" % (s, flag))
+    h = hashlib.sha256("\n".join(sorted(pairs)).encode("utf-8", "replace"))
+    return "|docpairs:" + h.hexdigest()[:16]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true")
@@ -429,7 +453,7 @@ def main(argv=None):
     import gate_cache
     _fp, _nf = gate_cache.fingerprint(root, list(READS),
                                       os.path.abspath(__file__))
-    _fp = _fp + "|py:" + sys.version.split()[0]
+    _fp = _fp + "|py:" + sys.version.split()[0] + _docs_key(root)
     _hit = gate_cache.load_hit(root, "docflags", _fp)
     if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
         _line, _note = gate_cache.hit_output(_hit, "check_doc_flags: OK")
