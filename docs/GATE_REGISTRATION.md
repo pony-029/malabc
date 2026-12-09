@@ -298,6 +298,13 @@ R1409 量到 87% 的时间在 `parity_report` 的 Octave 驱动，但那不是"O
 口径：差异**必须全部可解释**（次正规→0）；出现别的差异（真正的重结合）⇒ 不收敛。
 数值假设的全表见 `docs/NUMERIC_ASSUMPTIONS.md`（A1–A6，每条挂一个探针）。
 
+**模式库可反查**（R1439）：每个模式有 `signature = sha256(名字|算子|值分布|探针数|编译器矩阵)`；
+`--lookup` 直接看命中情况，命中即复用上次结论（不重编译）：
+
+```
+extreme-add-chain    sig=e06308eb42156c2c  命中：2026-12-10T00:54:23 rate=1.0
+```
+
 **熔断**：3 回合内红蓝未达成一致 ⇒ `exit(1)`，并把证据落到 `flow/breaker/<hash>/`：
 `source.m` / `ast.json` / `ir.mir` / `red.json` / `verdict.md`。
 `verdict.md` 结尾只有一句话：**是产品漏了，还是红队规则过严？**

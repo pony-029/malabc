@@ -670,6 +670,38 @@ def selfplay(only=None, quiet=False):
     return 0 if not any(not o["converged"] for o in out) else 1
 
 
+def pattern_signature(pat):
+    """一个模式的**可反查签名**（R1439）：同签名 ⇒ 结论可复用，不必重编译。
+
+    签名 = sha256(名字 | 算子 | 值分布 | 每模式探针数 | 编译器矩阵)。
+    把"探针数"与"标志"也算进去 —— 它们一变，结论就不可比（与 `gate_cache`
+    的"键要覆盖输入"同一条纪律）。
+    """
+    import hashlib
+    raw = "|".join([pat["name"], pat["op"], pat["values"],
+                    str(PROBES_PER_PATTERN),
+                    ",".join("%s:%s" % (n, " ".join(f))
+                             for n, f in COMPILER_MATRIX)])
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def lookup_pattern(pat):
+    """按签名在 `flow/patterns.json` 里找已收敛的结论；找不到返回 None。"""
+    import json as _json
+    if not os.path.isfile(PATTERNS_LOG):
+        return None
+    try:
+        d = _json.loads(io.open(PATTERNS_LOG, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        return None
+    sig = pattern_signature(pat)
+    for name, e in (d or {}).items():
+        if (e or {}).get("signature") == sig:
+            return dict(e, name=name)
+    return None
+
+
+
 def _record_pattern(pat, rounds):
     """把一个"已收敛"的数学模式登记进库（幂等：同名覆盖）。"""
     import json as _json
@@ -681,6 +713,7 @@ def _record_pattern(pat, rounds):
         except (IOError, OSError, ValueError):
             d = {}
     d[pat["name"]] = {
+        "signature": pattern_signature(pat),
         "at": _t.strftime("%Y-%m-%dT%H:%M:%S"),
         "op": pat["op"], "poison": pat["poison"], "patch": pat["patch"],
         "rate": min(r["rate"] for r in rounds),
@@ -715,6 +748,7 @@ def main(argv=None):
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument("--selfplay", action="store_true")
     ap.add_argument("--pattern", default="")
+    ap.add_argument("--lookup", action="store_true")
     ap.add_argument("--tier", type=int, default=0)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("file", nargs="?")
@@ -726,6 +760,14 @@ def main(argv=None):
         return 0
     if ns.selftest:
         return selftest()
+    if ns.lookup:
+        for _p in PATTERNS:
+            _e = lookup_pattern(_p)
+            print("%-20s sig=%s  %s"
+                  % (_p["name"], pattern_signature(_p),
+                     ("命中：%s rate=%s" % (_e.get("at"), _e.get("rate")))
+                     if _e else "未登记"))
+        return 0
     if ns.selfplay:
         return selfplay(only=(ns.pattern or None), quiet=ns.json)
 

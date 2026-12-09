@@ -2584,6 +2584,17 @@
       "status": "fixed",
       "commit": "6359874a",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F236",
+      "title": "模式库要能按签名反查，否则'登记过'等于'没登记'",
+      "symptom": "patterns.json 只记收敛结果，下次跑还是全量重编译；'复用'没有任何入口",
+      "root_cause": "库只写不读",
+      "rule": "每条记录带 signature（名字|算子|值分布|探针数|编译器矩阵），并提供 --lookup 反查；命中即复用",
+      "witness": "tools/defense_tier.py",
+      "status": "fixed",
+      "commit": "f63c219d",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

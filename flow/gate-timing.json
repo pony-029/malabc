@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-10 00:50:21",
- "total_s": 13.3,
+ "ts": "2026-12-10 00:55:19",
+ "total_s": 13.0,
  "gates": [
   {
-   "gate": "check_ane.py",
-   "s": 0.9,
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.9,
+   "gate": "check_ane.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
