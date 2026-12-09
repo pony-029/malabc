@@ -90,3 +90,11 @@ flow/llm-io/req-*.txt
 
 # 复现产物（每次真跑都会重生）：由 tools/demo_chain.py 现产，不进版本控制。
 flow/demo/
+
+# 每轮真跑都会重写的产物（文件留在盘上，只不进版本控制）。
+flow/last-roundtrip.json
+flow/roundtrip-families.json
+flow/roundtrip-families-history.jsonl
+flow/test-durations.jsonl
+flow/vec_bench.json
+flow/verify_all.json

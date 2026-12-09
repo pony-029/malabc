@@ -118,7 +118,7 @@ cProfile 才指出是**嵌套重跑了另一道门**。
 
 ## 改源码结构：只用**行锚定插入**，不用跨行正则（R1426 / R1427）
 
-一次真实事故：想给 5 道门插 `CACHE_DECISION`，写成
+一次真实事故：想给**五道**不缓存的门插 `CACHE_DECISION`，写成
 
 ```python
 re.sub(r"CACHE_DECISION = \{.*?\n\}\n", new_block, src)   # ← 危险
