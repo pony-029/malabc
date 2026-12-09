@@ -2232,6 +2232,17 @@
       "status": "fixed",
       "commit": "e931682b",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F204",
+      "title": "理由里的'<1s'要跟着实测走：1.0s 已经不是'收益小于复杂度'",
+      "symptom": "py_js_frontend_shapes 的理由写'实测<1s'，而它稳定 0.93–1.03s 并在清单里常驻",
+      "root_cause": "理由写下的那天它确实快，后来门变重了没人复核",
+      "rule": "清单里出现某道门 ⇒ 要么加缓存，要么把理由里的数字改成实测值",
+      "witness": "tools/check_py_js_frontend_shapes.py",
+      "status": "fixed",
+      "commit": "f353047a",
+      "since": "2026-12-09"
     }
   ]
 }

@@ -85,6 +85,7 @@
 | `check_runtime_static` | 2.6 s | **0.22 s** | 门级缓存（cppcheck + gcov 共 6 次子进程） |
 | `check_import_graph` | 1.85 s | **0.23 s** | 门级缓存（纯 AST 扫描；输入全仓 `*.py` + CONTRIBUTING） |
 | `check_import_graph` | 1.85 s | **0.23 s** | 缓存键只含 `CONTRIBUTING.md` 的**单据标记集合**哈希（改无关段落不再作废） |
+| `check_py_js_frontend_shapes` | 1.0 s | **0.25 s** | 门级缓存（2 次公开 CLI；与 `c_frontend_shapes` 同款） |
 | `check_ane` | 2.0 s | **0.70 s** | 逐文件 AST 计数缓存（AN4 扫 380 个 `.py`，只重解析改过的） |
 | `check_doc_flags` | 1.66 s → **0.46 s**（R1417 收窄键后首次） | **0.25 s** | 门级缓存（5 次 `--help` 实测确定性；键含解释器版本） |
 | `check_cerebellum` | 1.64 s | **0.23 s** | 门级缓存（先证确定性：两次 detail 逐字相同；**仓外 MIR 的身份也进键**） |
@@ -117,7 +118,7 @@ ok/red 真的依赖每轮都变的台账；而 **AN4 的"`except: pass` 计数"�
 每轮 `brain.py record` 都会改。把台账放进键 ⇒ 每轮必重算；不放 ⇒ 可能会给出
 **过期的见证结论**。所以选择不缓存、如实付 2.0 s。这比"看起来快了但结论可能旧"划算。
 
-**"≥1s 且未走缓存"只剩 `ane` 一道**：它是刻意的（读数必须新鲜，见下）。
+**"≥1s 且未走缓存"通常为空**：正常轮次 0 道；`help_contract` 只在"文档改过"那一轮出现（3.5–3.7 s）。：它是刻意的（读数必须新鲜，见下）。
 
 **ANU 的指纹不含 `flow/failures.json`**（R1408）：它只影响"覆盖率读数"，不参与 ok/red；
 放进去会让 ANE 每轮 `brain.py record` 之后都重算 19 s。代价是读数可能旧一轮。

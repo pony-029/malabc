@@ -130,6 +130,7 @@ def count_silent():
             if c:
                 n += c
                 worst.append((c, rel))
+    # **裁剪**（R1419）：删掉文件后旧条目会残留 —— 只保留"这次走到的"键。
     _save_silent_cache(_new)
     worst.sort(reverse=True)
     return n, worst[:5]

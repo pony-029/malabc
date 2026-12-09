@@ -101,7 +101,14 @@ ROW_SIGNATURE = "G1–G7 (py/js)"
 
 #: **为什么这道门不缓存**（R1401：没有缓存的门必须说出理由，
 #: 否则"忘了加"与"不该加"长得一模一样）。
-NO_CACHE_REASON = "只跑 2 次公开 CLI（matlabc.py，实测 <1 s），缓存收益小于复杂度"
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: （R1419 起加缓存：它起 2 次公开 CLI，实测 0.93–1.03 s —— 与兄弟门
+#:  `check_c_frontend_shapes` 同一形态，"收益小于复杂度"的判断不成立。）
+READS = (
+    "matlabc.py",
+    "translate/**/*.py",
+    "tools/check_py_js_frontend_shapes.py",
+)
 
 # H3（R73）：越出签名族、但仍由本门发出的判据前缀。
 ROW_EXTRA = "R1,R2"
@@ -571,6 +578,18 @@ def main(argv):
     if not os.path.isfile(os.path.join(root, "matlabc.py")):
         print("check_py_js_frontend_shapes: 找不到 matlabc.py（缺输入 → 红）：%s" % root)
         return 2
+    # **门级缓存**（R1419）：0.93–1.03 s 全在 2 次公开 CLI 上；与兄弟门同款。
+    sys.path.insert(0, os.path.join(root, "tools"))
+    import gate_cache
+    _fp, _nf = gate_cache.fingerprint(root, list(READS),
+                                      os.path.abspath(__file__))
+    _hit = gate_cache.load_hit(root, "pyjs", _fp)
+    if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+        _line, _note = gate_cache.hit_output(_hit, "check_py_js_frontend_shapes: OK")
+        print(_line)
+        print(_note)
+        return 0
+
     try:
         per, n_py, n_js = scan(root, sys.executable)
     except (OSError, subprocess.SubprocessError) as e:
@@ -587,9 +606,11 @@ def main(argv):
             print("check_py_js_frontend_shapes: " + p)
         print("check_py_js_frontend_shapes: %d 项违规" % len(probs))
         return 1
-    print("check_py_js_frontend_shapes: OK（%d 个合成夹具 / 公开 CLI 认出 Python %d 个、"
-          "JS %d 个函数 / %s 全绿 + 夹具完备性 + 棘轮）"
-          % (len(FIXTURES), n_py, n_js, ROW_SIGNATURE))
+    _line = ("check_py_js_frontend_shapes: OK（%d 个合成夹具 / 公开 CLI 认出 Python %d 个、"
+             "JS %d 个函数 / %s 全绿 + 夹具完备性 + 棘轮）"
+             % (len(FIXTURES), n_py, n_js, ROW_SIGNATURE))
+    gate_cache.save_hit(root, "pyjs", _fp, {"line": _line})
+    print(_line)
     return 0
 
 

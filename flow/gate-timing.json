@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-09 22:34:59",
- "total_s": 13.2,
+ "ts": "2026-12-09 22:46:09",
+ "total_s": 15.7,
  "gates": [
   {
-   "gate": "check_py_js_frontend_shapes.py",
-   "s": 1.0,
+   "gate": "check_help_contract.py",
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,13 +52,6 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
@@ -67,6 +60,13 @@
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -158,13 +158,6 @@
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -269,6 +262,13 @@
    "why": ""
   },
   {
+   "gate": "check_py_js_frontend_shapes.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true,
@@ -318,15 +318,15 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_version_scheme.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_unified_graph.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
