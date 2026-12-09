@@ -2375,6 +2375,17 @@
       "status": "fixed",
       "commit": "e702c1db",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F217",
+      "title": "两向自证要成对：只喂坏样本会得到'宁杀错'的判据",
+      "symptom": "test_r1412 扩到函数内常量后连续误报两次：自证夹具写的 ok_script.py 撞 *.py；c_runtime/include/* 的 basename 是 *",
+      "root_cause": "只验证'能抓到坏样本'，没验证'不抓好的'；且用 basename 比带目录的 glob",
+      "rule": "坏样本 + 好样本成对；glob 含目录时用全路径比；裸文件名（临时夹具）不算产物",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "c84ad207",
+      "since": "2026-12-09"
     }
   ],
   "groups": {

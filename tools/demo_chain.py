@@ -11,6 +11,9 @@
 产物：
     flow/demo/                 真实 C 工程（gen.c / main.c / 头文件 / 可执行文件）
     flow/demo.html             一份走完全程的说明页（内联，零外链）
+
+⚠ **`flow/demo/` 不进版本控制**（R1429）：它每次真跑都会重写。
+新克隆的仓库里没有它 —— 需要的话先跑一次 `python tools/demo_chain.py --all`。
 """
 import argparse
 import io

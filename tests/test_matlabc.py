@@ -17844,7 +17844,10 @@ def test_r1412_reads_must_not_contain_own_output():
     def _self_outputs(src):
         tree = _ast.parse(src)
         consts = {}
-        for node in tree.body:
+        # **常量可以写在函数里**（R1429）：只扫 `tree.body` 会把
+        # `def f(): OUT = os.path.join(...); io.open(OUT, "w")` 这类漏掉 ——
+        # 那是"漏判"，比误判更危险（判据看着在工作，其实没看）。
+        for node in _ast.walk(tree):
             if (isinstance(node, _ast.Assign) and len(node.targets) == 1
                     and isinstance(node.targets[0], _ast.Name)):
                 v = node.value
@@ -17893,10 +17896,22 @@ def test_r1412_reads_must_not_contain_own_output():
             else:
                 continue
             if isinstance(a0, _ast.Name) and a0.id in consts:
-                base = os.path.basename(consts[a0.id])
+                # **裸文件名不算**（R1429）：自证夹具会往临时目录里写 `ok_script.py`，
+                # 而 `*.py` 这种全仓 glob 会把它匹配进来 —— 那是假阳性。
+                # 真正的"自己的产物"一定带目录（`flow/…` / `releases/…`）。
+                rel = consts[a0.id]
+                if "/" not in rel:
+                    continue
+                base = os.path.basename(rel)
                 for g in reads:
-                    if _fn.fnmatch(base, os.path.basename(g)):
-                        out.append((a0.id, consts[a0.id], g))
+                    # **带目录的 glob 要拿全路径比**（R1429）：`c_runtime/include/*`
+                    # 的 basename 是 `*`，拿 basename 比会把任何文件名都算命中。
+                    if "/" in g:
+                        if _fn.fnmatch(rel, g):
+                            out.append((a0.id, rel, g))
+                        continue
+                    if _fn.fnmatch(base, g):
+                        out.append((a0.id, rel, g))
         return out
 
     # ① 先自证：合成坏样本必须被抓到
