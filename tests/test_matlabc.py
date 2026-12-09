@@ -17729,8 +17729,10 @@ def test_r1440_numeric_assumptions_have_probe_ids():
     import check_numeric_adversarial as NA
 
     probes = set(x[1] for x in NA._probe_cases())
-    probes |= {"matrix_probe", "test_r1434", "test_r1436", "test_r1438",
-               "test_r1440"}
+    # run_all 里额外产出的探针（不在 _probe_cases 里）：显式登记名字。
+    probes |= {"matrix_probe", "c-output-dialects", "asan_channel",
+               "reproducible", "test_r1434", "test_r1436",
+               "test_r1438", "test_r1440"}
 
     rows = [ln for ln in text.splitlines() if ln.startswith("| **A")]
     assert len(rows) >= 6, "假设表少于 6 行（A1–A6）：%d" % len(rows)

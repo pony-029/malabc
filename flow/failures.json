@@ -2606,6 +2606,17 @@
       "status": "fixed",
       "commit": "7d5cc946",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F238",
+      "title": "大文件该拆就拆：800 行的工具连续两轮被我改出 SyntaxError",
+      "symptom": "defense_tier.py 里分级与自博弈混在一起，每次就地改都容易破坏缩进/块边界",
+      "root_cause": "一个文件两种关注点，改一处要读另一处的上下文",
+      "rule": "按关注点拆模块（分级/熔断 vs 自博弈）；拆完两边都能独立 selftest",
+      "witness": "tools/defense_selfplay.py",
+      "status": "fixed",
+      "commit": "31a1a795",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

@@ -47,7 +47,7 @@ SELFTEST = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-ROW_SIGNATURE = "NA1–NA7"
+ROW_SIGNATURE = "NA1–NA8"
 
 #: 每条判据的**可读标题**（也用于 H2b：前缀必须在源码里"发得出"）。
 FAMILY_DOC = {
@@ -58,6 +58,7 @@ FAMILY_DOC = {
     "NA5 语义等价率": "边界值经 C 往返必须逐位相同（%.17g 是精确的）",
     "NA6 可复现": "同一用例编译运行两次，误差读数必须一致",
     "NA7 ASan 通道": "工具链有 libasan 时必须真的接上；没有则**明确 SKIP**，不算通过",
+    "NA8 输出方言": "C 的 nan/inf 有多种打印形式，解析器必须全部读得回（零编译）",
 }
 
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
@@ -173,6 +174,11 @@ def _probe_cases():
                 {"operator": "OP-SLICE", "inputs": {"x": _arr("f64", [10], xs10)},
                  "slice": {"from": 2, "to": 4},
                  "expected": _arr("f64", [3], xs10[1:4])}))
+    # 刚好最后一个元素必须成功（R1441）：越界探针只证明"拒绝"，这条证明"不误拒"。
+    out.append(("NA4", "slice_last_one",
+                {"operator": "OP-SLICE", "inputs": {"x": _arr("f64", [10], xs10)},
+                 "slice": {"from": 10, "to": 10},
+                 "expected": _arr("f64", [1], [xs10[9]])}))
     # 越界/反序：必须明确拒绝（rc!=0），不许算出一个"看起来对"的短数组
     for nm, lo, hi in (("slice_past_end", 1, 11), ("slice_below_one", 0, 3),
                        ("slice_reversed", 4, 2)):
@@ -318,6 +324,35 @@ def run_all():
     if _st == "ok":
         problems.append("NA7 asan_channel：ASan 可用但本门还没接上（不能只登记不跑）")
 
+    # ── NA8：C 输出解析的方言（纯 Python，零编译；守 F227）──────────────
+    _dialects = {"nan": "nan", "-nan": "nan", "-nan(ind)": "nan",
+                 "inf": "inf", "-inf": "-inf", "+inf": "inf",
+                 "infinity": "inf", "3.5": "3.5"}
+    _bad = []
+    try:
+        from translate import fidelity as _F
+    except ImportError:
+        _F = None
+    if _F is not None:
+        for _tok, _want in _dialects.items():
+            try:
+                _v = _F._parse_c_float(_tok)
+            except ValueError:
+                _bad.append((_tok, "ValueError"))
+                continue
+            if _want == "nan" and _v == _v:
+                _bad.append((_tok, _v))
+            elif _want == "inf" and _v != float("inf"):
+                _bad.append((_tok, _v))
+            elif _want == "-inf" and _v != float("-inf"):
+                _bad.append((_tok, _v))
+            elif _want == "3.5" and _v != 3.5:
+                _bad.append((_tok, _v))
+    rows.append({"family": "NA8", "probe": "c-output-dialects",
+                 "verdict": "OK" if not _bad else "PARSE",
+                 "detail": "" if not _bad else repr(_bad[:3])})
+    if _bad:
+        problems.append("NA8 输出方言解析错：%r" % (_bad[:3],))
     return problems, rows, "ok"
 
 

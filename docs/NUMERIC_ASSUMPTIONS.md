@@ -8,10 +8,10 @@
 |---|---|---|---|
 | **A1** | 长度恒正：切片长度 `hi - lo + 1` 永远 ≥ 1 | 反序切片 `x(4:2)` → `double od[-1]`，**源码编译失败** | `NA4b-OOB/slice_reversed` · `test_r1436`（R1） |
 | **A2** | 字面量可直译：`Inf`/`NaN` 在 C 里有等价写法 | `%g` 出裸 `inf` → C 里是未声明标识符，**编译失败** | `NA1/inf*mul_zero` · `NA1/overflow_mul` |
-| **A3** | 输出可解析：`printf("%.17g")` 能被 `float()` 读回 | MinGW 打 `-nan(ind)` → `ValueError`，**对拍整体崩** | `NA1/*`（任一 NaN 结果都会走到） · `test_r1434` 自证 |
+| **A3** | 输出可解析：`printf("%.17g")` 能被 `float()` 读回 | MinGW 打 `-nan(ind)` → `ValueError`，**对拍整体崩** | `NA8/c-output-dialects` · `NA1/*` |
 | **A4** | 单精度按单精度算：`single` 是 24 位尾数、逐步舍入 | 按 f64 算**更准但与 MATLAB 不等价** | `NA3/single_dtype_rejected_or_exact`（已登记升宽） |
 | **A5** | 编译选项不改语义：`-O0` 与 `-O2 -ffast-math` 逐值相同 | FTZ/DAZ 把次正规刷成 `0.0`（实测 100/1000） | `test_r1438/matrix_probe` |
-| **A6** | 越界必被拒绝：越界索引/切片返回错误码，而非读相邻内存 | 静默读到相邻内存 → 结果"看起来对" | `NA4/index_zero|index_past_end|index_negative` |
+| **A6** | 越界必被拒绝：越界索引/切片返回错误码，而非读相邻内存 | 静默读到相邻内存 → 结果"看起来对" | `NA4/index_zero|index_past_end|index_negative` · `NA4/slice_last_one`（正向：不误拒） |
 
 
 ## 怎么用这张表
