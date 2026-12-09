@@ -1234,6 +1234,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/vec_memory.py` —— **本地向量记忆**：62 维特征（算子直方图 + 循环/调用形状 + 规模） → 策略。余弦相似度、阈值 0.9、线性扫描 —— 实测 10 万×62 维要 531 ms，**200 ms 只够约 3.5 万条**。命中返回历史策略与分数、原 MIR 的 sha —— 调用方可以跳过重新决策，但仍要自己复核。
 - `tools/vm_gap.py` —— **参考解释器到底实现了哪些算子**：对每个算子用真实实参探一次（1 维 / 2 维 / 标量 / 下标），不靠读分派表。当前 50/56，缺口写进 `flow/vm_gap.json` 并显示在控制台；`--strict` 可把"缺"变成红。
 - `tools/roundup.py` —— **收尾一条命令**：完成度 → 上下文 → 控制台 → 两页比对，按依赖顺序跑，任一失败即停，最后打印六个数。少跑一支就会带着旧数字收工。
+- `tools/defense_tier.py` — **防御等级 + 对抗收敛**：按输入特征给 `.m` 分级（L1 常规只跑静态；L2 除法/复数/混合精度 → 红队 1 轮；L3 嵌套循环/降维 → 3 轮），三回合内红蓝未达成一致就**熔断**：`exit(1)` 并把 `source.m` / `ast.json` / `ir.mir` / `red.json` / `verdict.md` 落到 `flow/breaker/<hash>/`，交人裁决。
 - `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。
 - `tools/web_parity.py` —— **两个控制台必须说同一件事**：把 `/api/state` 的六个读数与 `flow/dashboard.html` 实际渲染出来的值逐项比对（归一化：百分比一位小数、整数带千分位），不一致就红。
 - `scripts/dash_api.py` —— `web/` 每 15 秒取一次的开发期数据源（`/api/state`、`/api/run`），只读 `flow/*.json`，不自己造数；`--dump` 直接打印载荷、不起服务。

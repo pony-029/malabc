@@ -2518,6 +2518,28 @@
       "status": "fixed",
       "commit": "dc5e0bc1",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F230",
+      "title": "对抗要有收敛机制：等级决定算力、三回合不一致就熔断交人",
+      "symptom": "全量对抗对每份输入都跑三轮是浪费；而没有熔断时，红蓝分歧只会变成一张红卡",
+      "root_cause": "缺'何时停止'与'何时交人'两条规则",
+      "rule": "按特征分 L1/L2/L3；3 回合不一致 ⇒ exit(1)+dump AST/IR/verdict 交人裁决",
+      "witness": "tools/defense_tier.py",
+      "status": "fixed",
+      "commit": "453c681b",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F231",
+      "title": "红队规则也会假阳性：R1/R3 在真样例上共修了三处",
+      "symptom": "跑 demo_port 时 R1 判'空函数'（实为只有 call:），R3 判'未定义量'（漏认 arg:/var:/fill:/setb:）",
+      "root_cause": "红队只认得自己见过的指令词，而 MIR 的定义型指令有 6 种",
+      "rule": "红队规则上线前必须在**本仓真样例**上零误报；维护时同步 MIR 指令词表",
+      "witness": "tools/defense_tier.py",
+      "status": "fixed",
+      "commit": "453c681b",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

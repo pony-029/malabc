@@ -17711,6 +17711,47 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1436_defense_tier_levels_and_convergence():
+    """R1436：防御等级必须与输入特征**对应**，且收敛/熔断都要能复现。
+
+    口径（三条）：
+      ① L1：只做加减/单层循环 ⇒ **不召唤红队**；
+      ② L2：出现浮点除法 / 复数 / 混合精度 ⇒ 红队 1 轮；
+      ③ L3：嵌套循环 ≥2 层 / 降维 ⇒ 红队 3 轮，正常代码必须**收敛**。
+    另：红队规则必须对**正确代码**零误报（本轮在 R1/R3 上各修过一次假阳性）。
+    """
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import defense_tier as D
+
+    cases = {
+        "plain": ("function y=f(x)\n y=x+1;\nend\n", 1),
+        "single_loop": ("function y=f(x)\n y=0;\n for i=1:3\n  y=y+i;\n end\nend\n", 1),
+        "division": ("function y=f(x)\n y=x/2;\nend\n", 2),
+        "complex": ("function y=f(x)\n y=3i*x;\nend\n", 2),
+        "nested": ("function y=f(x)\n y=0;\n for i=1:3\n  for j=1:3\n"
+                   "   y=y+1;\n  end\n end\nend\n", 3),
+        "reduction": ("function y=f(x)\n y=sum(x);\nend\n", 3),
+    }
+    bad = []
+    for name, (src, want) in cases.items():
+        got = D.classify(src)["tier"]
+        if got != want:
+            bad.append((name, want, got))
+    assert bad == [], "分级不符（用例, 期望, 实得）：%r" % (bad,)
+
+    # **红队零误报**：正确 MIR 上三条规则都必须安静
+    good_mir = ("version 3\nfunc:f\narg:x:f64:3\nret:y:f64:1\n"
+                "var:k:i64\nconst:c:1\nfor:k:1:3\nsetb:k:add:k:c\n"
+                "op:OP-SUM:h:x\nop:OP-ADD:y:h:c\nend\nend\n")
+    for nm, fn in D.RED_ROUNDS:
+        assert fn(good_mir) == [], "%s 对正确 MIR 误报：%r" % (nm, fn(good_mir))
+
+    # **熔断路径**：一份引用未定义量的 MIR 必须被 R3 抓到（否则熔断永不触发）
+    broken = ("version 3\nfunc:f\narg:x:f64\nop:OP-ADD:y:nope:x\nend\n")
+    assert D.red_round3(broken), "R3 没抓到未定义引用 —— 熔断永不触发"
+
+
 def test_r1432_summary_equations_hold():
     """R1432：汇总型产物里的冗余数字必须**自洽**（等式成立）。
 
