@@ -471,7 +471,46 @@ def _case_for(pattern, scale):
     raise ValueError(pattern["op"])
 
 
-def _run_values(case):
+#: 编译器矩阵（R1438）：同一份源码、两组编译标志，**逐值**比较。
+#: 为什么必须比：`-ffast-math` 会打开 FTZ/DAZ（次正规数刷成 0）与重结合 ——
+#: 这正是"看起来对、换编译器就炸"的那类隐蔽条件。
+COMPILER_MATRIX = (
+    ("O0", ("-O0",)),
+    ("O2-fastmath", ("-O2", "-ffast-math")),
+)
+
+#: **登记**：`-ffast-math` 下"次正规数刷成 0"是**已知且可解释**的差异（R1438 实测
+#: `1e-308 + 0.0` → `0.0`，1000 个探针里恰好 100 个）。登记之后判据的职责变成：
+#: **差异必须全部属于这一类**；出现别的差异（真正的重结合误差）就红。
+FASTMATH_FTZ_REGISTERED = True
+
+
+def matrix_probe(case):
+    """同一用例在两组标志下逐值比较。返回 (diffs, note, explainable)。
+
+    `explainable` = 全部差异都是"次正规数 → 0"（FTZ），即已登记的那一类。
+    """
+    _sys_path()
+    from translate import fidelity as F
+    if F.find_c_compiler() is None:
+        return [], "无 C 编译器", True
+    base, nb = _run_values(case, COMPILER_MATRIX[0][1])
+    fast, nf = _run_values(case, COMPILER_MATRIX[1][1])
+    if base is None or fast is None:
+        return [], "矩阵编译/运行失败：%s / %s" % (nb[:60], nf[:60]), False
+    diffs = []
+    for i, (x, y) in enumerate(zip(base, fast)):
+        same = (x != x and y != y) or x == y
+        if same:
+            continue
+        # 可解释：x 是次正规数（|x| < 2.2e-308 且 x != 0），y 是 ±0.0
+        ok = (x != 0.0 and abs(x) < 2.2250738585072014e-308 and y == 0.0)
+        diffs.append((i, x, y, ok))
+    return diffs, "n=%d diffs=%d" % (len(base), len(diffs)), \
+        all(d[3] for d in diffs)
+
+
+def _run_values(case, extra_flags=()):
     """编译并运行一个用例，**逐值**取回 C 侧结果（这才是"率"的来源）。
 
     `fidelity.run_c` 只回 `max_abs`（0.0 或非 0），算不出"1000 个值里几个不等"。
@@ -491,7 +530,7 @@ def _run_values(case):
     c = os.path.join(d, "c.c")
     exe = os.path.join(d, "c.exe" if os.name == "nt" else "c")
     io.open(c, "w", encoding="utf-8", newline="\n").write(src)
-    cmd = list(cc) + ["-I", F.INCLUDE_DIR, c,
+    cmd = list(cc) + list(extra_flags) + ["-I", F.INCLUDE_DIR, c,
                       os.path.join(F.SRC_DIR, "mlc_runtime.c"),
                       os.path.join(F.SRC_DIR, "mlc_ops.c"), "-o", exe]
     try:
@@ -536,7 +575,7 @@ def _equiv(run, case):
     return float(matched) / max(1, len(exp)), "matched %d/%d" % (matched, len(exp)), diffs
 
 
-def _emit_report(pattern, rounds, verdict, patch_note):
+def _emit_report(pattern, rounds, verdict, patch_note, matrix_note=""):
     """按用户要求的四段式输出。"""
     print("[红队毒药输入] %s：%s（%d 值 × %d 轮）"
           % (pattern["name"], pattern["poison"], PROBES_PER_PATTERN, len(rounds)))
@@ -547,6 +586,8 @@ def _emit_report(pattern, rounds, verdict, patch_note):
               % (r["round"], r["scale"], r["rate"], r["detail"]))
         for d in r.get("diffs") or []:
             print("     idx=%d expected=%r c=%r" % d)
+    if matrix_note:
+        print("  matrix   O0 vs O2-ffastmath  %s" % matrix_note)
     print("[裁判结论] %s" % verdict)
 
 
@@ -595,13 +636,27 @@ def selfplay(only=None, quiet=False):
                 break
         patch = BLUE_PATCHES.get(pat["patch"])
         patch_note = ("%s（%s）" % (pat["patch"], patch[1])) if patch else "无补丁"
+        # **收敛后再过一道编译器矩阵**（R1438）：同一源码在 -O0 与
+        # `-O2 -ffast-math` 下逐值比较。差异必须"全部可解释"（FTZ），
+        # 否则就是"换编译器就变"的隐蔽条件 ⇒ 不算收敛。
+        _md, _mnote, _m_all_ok = matrix_probe(_case_for(pat, 1.0))
+        _mok = _m_all_ok
+        if _md:
+            _mnote += ("（全部可解释：FTZ 次正规→0）" if _m_all_ok
+                       else "（**有不可解释差异**）")
+        if _md and not _mok:
+            converged = False
+            rounds.append({"round": "matrix", "scale": "O0 vs O2-ffastmath",
+                           "rate": 0.0,
+                           "detail": _mnote + "（有不可解释的差异）",
+                           "diffs": [(d[0], d[1], d[2]) for d in _md[:3]]})
         if converged:
             verdict = ("收敛：3 轮等价率均 ≥ %.1f%% ⇒ 登记模式 %s"
                        % (EQUIV_THRESHOLD * 100, pat["name"]))
         else:
             verdict = ("**熔断**：第 %d 轮等价率 %.4f < %.1f%% ⇒ 交人裁决（dump 见 flow/breaker/）"
                        % (rounds[-1]["round"], rounds[-1]["rate"], EQUIV_THRESHOLD * 100))
-        _emit_report(pat, rounds, verdict, patch_note)
+        _emit_report(pat, rounds, verdict, patch_note, _mnote)
         out.append({"pattern": pat["name"], "converged": converged,
                     "rounds": rounds, "patch": pat["patch"]})
         if converged:

@@ -1,6 +1,6 @@
 {
  "extreme-add-chain": {
-  "at": "2026-12-10T00:43:37",
+  "at": "2026-12-10T00:49:29",
   "op": "OP-ADD",
   "patch": "inf-nan-literal",
   "poison": "1000 个极端值（±inf / nan / -0.0 / 1e308 / 1e-308）逐个加 0.0",
@@ -21,7 +21,7 @@
   ]
  },
  "full-slice-1000": {
-  "at": "2026-12-10T00:43:48",
+  "at": "2026-12-10T00:49:35",
   "op": "OP-SLICE",
   "patch": "slice-len-guard",
   "poison": "x(1:1000) 整段切片（含 inf/nan/-0.0；越界与反序另测）",
@@ -42,7 +42,7 @@
   ]
  },
  "wide-range-mul": {
-  "at": "2026-12-10T00:43:39",
+  "at": "2026-12-10T00:49:32",
   "op": "OP-MUL",
   "patch": "inf-nan-literal",
   "poison": "1000 个跨 40 个数量级的值逐个乘 1.0（下溢/上溢两向）",

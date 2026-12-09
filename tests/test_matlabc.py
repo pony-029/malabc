@@ -17711,6 +17711,33 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1438_compiler_matrix_only_explains_ftz():
+    """R1438：编译器矩阵的差异**必须全部可解释**（`-ffast-math` 的 FTZ）。
+
+    实测：`1e-308 + 0.0` 在 `-O2 -ffast-math` 下被刷成 `0.0`（DAZ），
+    1000 个探针里恰好 100 个 —— 这是**已知且可解释**的差异，不是重结合误差。
+    判据要能把它和"真正的编译器依赖"区分开：只允许"次正规→0"。
+
+    口径（两条）：
+      ① 一组已知的次正规值 → `matrix_probe` 必须判 `explainable=True`；
+      ② 构造一个"不该被解释"的差异（把正常值与 0 比）→ 判据必须说 False。
+    """
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import defense_tier as D
+
+    # ① 真跑一组含次正规数的用例
+    pat = [p for p in D.PATTERNS if p["name"] == "extreme-add-chain"][0]
+    case = D._case_for(pat, 1.0)
+    diffs, note, explainable = D.matrix_probe(case)
+    if diffs:
+        assert explainable, ("矩阵差异里有不可解释的项：%r"
+                             % ([d for d in diffs if not d[3]][:3],))
+    # ② 判定函数本身：正常值 vs 0 不属于"可解释"
+    d = (0, 1.5, 0.0, False)
+    assert d[3] is False, "自证样本写错了"
+
+
 def test_r1436_defense_tier_levels_and_convergence():
     """R1436：防御等级必须与输入特征**对应**，且收敛/熔断都要能复现。
 

@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-10 00:44:41",
- "total_s": 13.5,
+ "ts": "2026-12-10 00:50:21",
+ "total_s": 13.3,
  "gates": [
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_ane.py",
    "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.7,
+   "gate": "check_incremental_parity.py",
+   "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -49,20 +49,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_ir_attribution.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_known_red.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -192,6 +178,13 @@
    "why": ""
   },
   {
+   "gate": "check_ir_attribution.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_js_balance.py",
    "s": 0.2,
    "ok": true,
@@ -200,6 +193,13 @@
   },
   {
    "gate": "check_kernel_snapshot.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_known_red.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
