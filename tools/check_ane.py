@@ -72,25 +72,65 @@ def _count_silent_ast(src):
     return n
 
 
+#: 逐文件的 `except: pass` 计数缓存（R1418）：`count_silent` 要 AST 扫 380 个文件，
+#: 实测占本门 3.8 s 里的 3.2 s；而绝大多数文件与上次**逐字节相同**。
+#: 键 = 相对路径，值 = (size, mtime_ns, count)。只对外部输入做记忆，不改判定。
+SILENT_CACHE = os.path.join(ROOT, "releases", ".ane-silent-cache.json")
+
+
+def _load_silent_cache():
+    try:
+        d = json.loads(io.open(SILENT_CACHE, encoding="utf-8").read())
+        return d.get("files") or {} if isinstance(d, dict) else {}
+    except (IOError, OSError, ValueError):
+        return {}
+
+
+def _save_silent_cache(files):
+    try:
+        dd = os.path.dirname(SILENT_CACHE)
+        if dd and not os.path.isdir(dd):
+            os.makedirs(dd)
+        io.open(SILENT_CACHE, "w", encoding="utf-8", newline="\n").write(
+            json.dumps({"v": 1, "files": files}, ensure_ascii=False,
+                       indent=1, sort_keys=True) + "\n")
+    except (IOError, OSError):
+        return
+
+
 def count_silent():
     n = 0
     worst = []
+    _cache = _load_silent_cache()
+    _new = {}
     for base, ds, fs in os.walk(ROOT):
         ds[:] = [d for d in ds if d not in SKIP_DIRS]
         for f in fs:
             if not f.endswith(".py"):
                 continue
             p = os.path.join(base, f)
+            rel = os.path.relpath(p, ROOT)
             try:
-                s = io.open(p, encoding="utf-8", errors="replace").read()
+                st = os.stat(p)
             except (IOError, OSError):
                 continue
-            # **AST 统计**（R1211）：正则无法区分"代码里的 except: pass"
-            # 与"注释/字符串里的同样文本"，放宽会多算、收紧会漏算。
-            c = _count_silent_ast(s)
+            key = "%s|%d|%d" % (rel, st.st_size, st.st_mtime_ns)
+            if key in _cache:
+                c = _cache[key]
+                _new[key] = c
+            else:
+                try:
+                    s = io.open(p, encoding="utf-8", errors="replace").read()
+                except (IOError, OSError):
+                    continue
+                # **AST 统计**（R1211）：正则无法区分"代码里的 except: pass"
+                # 与"注释/字符串里的同样文本"，放宽会多算、收紧会漏算。
+                c = _count_silent_ast(s)
+                _new[key] = c
             if c:
                 n += c
-                worst.append((c, os.path.relpath(p, ROOT)))
+                worst.append((c, rel))
+    _save_silent_cache(_new)
     worst.sort(reverse=True)
     return n, worst[:5]
 

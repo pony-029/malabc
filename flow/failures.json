@@ -2221,6 +2221,17 @@
       "status": "fixed",
       "commit": "e10dec0c",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F203",
+      "title": "AN4 慢在'逐个文件 AST 统计'：逐文件记忆比整门缓存更对",
+      "symptom": "ANE 2.0s 里 3.2/3.8 是 count_silent 扫 380 个 .py（ast.walk 111 万次）",
+      "root_cause": "把'每轮必变'与'每轮都慢'混为一谈 —— 变的只是台账，代码文件大多没变",
+      "rule": "整门不能缓存时，找里面**逐文件**的纯函数部分做记忆（键=路径|size|mtime_ns）",
+      "witness": "tools/check_ane.py",
+      "status": "fixed",
+      "commit": "e931682b",
+      "since": "2026-12-09"
     }
   ]
 }
