@@ -392,6 +392,11 @@ GUARD_CONTRACT = {
         1: "有方向不一致（实现了没写 / 写了没实现）",
         2: "缺输入（matlabc_lsp.py 或 vscode/README.md 不在）",
     },
+    "tools/check_numeric_adversarial.py": {
+        0: "NA1–NA6 全绿：inf/nan/±0 可编译可比较、病态矩阵误差可见、混合精度有登记、越界索引被拒绝",
+        1: "有数值违规（编译失败 / 与数学期望不符 / 越界未拒绝 / 两次不一致）",
+        2: "缺输入（找不到 c_runtime/）",
+    },
     "tools/check_adversarial.py": {
         0: "AV1–AV4 全绿：17 条边界/极限探针都不崩、不挂、不撒谎、可复现",
         1: "有探针违规（traceback / 超时 / 病态输入却报成功 / 两次产物不一致）",

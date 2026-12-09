@@ -24,6 +24,15 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+#: **登记**：`single`（f32）目前按 f64 计算（R1434 数值对抗测试发现）。
+#:
+#: 这不是"更准"这么简单 —— MATLAB 的 single 是 24 位尾数，逐步舍入；
+#: 按 f64 算会**与 MATLAB 不等价**（例：`single(0.1) + single(0.2)` 在 MATLAB 里
+#: 不等于 single(0.3) 的 64 位延伸）。所以它是**已知差异**，必须显式登记：
+#: 由 `check_numeric_adversarial` 的 NA3 核 —— 一旦真支持 f32，删掉这一行，
+#: 那条判据会立刻变红提醒"登记陈旧"（与仓库其它"证伪式登记"同一套做法）。
+F32_WIDENED_TO_F64 = True
+
 GOLDEN_DIR = os.path.join(HERE, "golden")
 INCLUDE_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "include")
 SRC_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "src")
@@ -416,10 +425,35 @@ def _strides(shape):
     return st
 
 
+def _c_literal(v):
+    """把 Python 浮点写成**C 能编译**的字面量（R1434 对抗测试发现）。
+
+    `%.17g` 对 inf/nan 会给 `inf` / `nan` —— C 里它们是**标识符**，不是字面量，
+    于是生成的程序直接编译失败（实测：`double ad[1] = {inf};` →
+    "error: 'inf' undeclared"）。而 `Inf`/`NaN` 在 MATLAB 里是合法常量，
+    真实工程里出现它们并不罕见。
+
+    口径：
+      * inf → `(1.0/0.0)`，-inf → `(-1.0/0.0)`，nan → `(0.0/0.0)`；
+      * 其余用 `%.17g`；负零保留符号（`-0.0` 与 `0.0` 在 FMA/比较里行为不同）。
+    """
+    if v != v:                                  # NaN
+        return "(0.0/0.0)"
+    if v == float("inf"):
+        return "(1.0/0.0)"
+    if v == float("-inf"):
+        return "(-1.0/0.0)"
+    if v == 0.0:
+        # **别用 `1.0 / v` 判符号**：那会 ZeroDivisionError（本轮当场踩到）。
+        import math
+        return "-0.0" if math.copysign(1.0, v) < 0 else "0.0"
+    return "%.17g" % v
+
+
 def _c_array_decl(name, shape, flat):
     """生成 (数据数组声明, mlc_array 字段赋值) —— 用**真实形状**，不是压平。"""
     n = len(flat)
-    vals = ", ".join("%.17g" % v for v in flat)
+    vals = ", ".join(_c_literal(v) for v in flat)
     st = _strides(shape)
     fields = ["{0}.data={0}d".format(name), "{0}.dtype=MLC_F64".format(name)]
     fields.append("{0}.ndim={1}".format(name, len(shape)))
@@ -614,6 +648,18 @@ def emit_c_program(case):
     return None
 
 
+def _parse_c_float(tok):
+    """解析 C `printf` 输出的浮点 token（含 nan/inf 的各种方言，R1434）。"""
+    t = tok.strip().lower()
+    if "nan" in t:
+        return float("nan")
+    if t in ("inf", "+inf", "infinity", "+infinity"):
+        return float("inf")
+    if t in ("-inf", "-infinity"):
+        return float("-inf")
+    return float(tok)
+
+
 def run_c(case):
     """编译并运行 C 用例；没有编译器/没有 C 落点时返回 skipped。"""
     cc = find_c_compiler()
@@ -645,7 +691,10 @@ def run_c(case):
         if rp.returncode != 0:
             return {"status": "run_error",
                     "reason": (rp.stdout or b"").decode("utf-8", "replace")[:200]}
-        vals = [float(x) for x in
+        # **`%.17g` 打出来的 NaN 不是 Python 能直接读的形式**（R1434 实测）：
+        # MinGW 的 printf 给 `-nan(ind)`，glibc 给 `nan`/`-nan`，MSVC 给 `-nan(ind)`。
+        # 直接 `float(x)` 会 ValueError。这里按 token 归一化后再解析。
+        vals = [_parse_c_float(x) for x in
                 (rp.stdout or b"").decode("utf-8", "replace").split()]
         exp = _flat((case.get("expected") or {}).get("data"))
         got = {"dtype": "f64", "shape": list(

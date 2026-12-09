@@ -2474,6 +2474,28 @@
       "status": "fixed",
       "commit": "ba6f4b2f",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F226",
+      "title": "C 里 inf/nan 不是字面量：生成器写裸 inf 会让程序编译失败",
+      "symptom": "MATLAB 源的 Inf/NaN 转成 C 时，生成 double a[1]={inf} → error: 'inf' undeclared",
+      "root_cause": "用 %.17g 格式化，Python 的 inf/nan 与 C 的字面量不同（C 里是标识符/宏）",
+      "rule": "生成 C 数值一律走 _c_literal：(1.0/0.0)/(-1.0/0.0)/(0.0/0.0)；±0 用 copysign 判符号",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "b165da32",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F227",
+      "title": "C 的 NaN 打印有多种方言，解析不能直接 float()",
+      "symptom": "MinGW printf 给 -nan(ind)，glibc 给 nan，MSVC 给 -nan(ind) → float() ValueError",
+      "root_cause": "把 printf 输出当成 Python 可解析的数字",
+      "rule": "解析子进程浮点输出先按 token 归一化（nan/inf 方言），再 float",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "b165da32",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

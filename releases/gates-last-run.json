@@ -63,6 +63,10 @@
   "ms": 434,
   "rc": 0
  },
+ "check_numeric_adversarial": {
+  "at": "2026-12-10T00:13:23",
+  "rc": 0
+ },
  "check_portability": {
   "at": "2026-11-21T21:52:31",
   "ms": 375,

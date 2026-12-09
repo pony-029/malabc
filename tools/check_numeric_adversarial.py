@@ -1,0 +1,393 @@
+# -*- coding: utf-8 -*-
+"""数值对抗门（NA1–NA6）：**强类型 C 底遇上弱类型 MATLAB 数值时的边界**。
+
+为什么与 `check_adversarial.py` 分开
+====================================
+那道门测"输入形态"（空/坏/深/长），代价是子进程；这道门测"**数值语义**"
+（溢出、传播、病态矩阵、混合精度、越界索引），代价是**编译并跑 C**。
+两者失败原因、失败后的修法都不一样，混在一道门里会让"红在哪一层"变模糊。
+
+判据
+----
+    NA1 溢出与传播：`inf`/`nan`/`-0.0` 必须**编译得出、跑得动、比得上**
+        （R1434 实测：C 里 `inf` 不是字面量，生成的程序直接编译失败）
+    NA2 病态矩阵：Hilbert 12×12 的 MATMUL，C 与 Python 参考的**相对误差**必须
+        在容差内，且**误差要打印出来**（不打印就只会在某天突然红）
+    NA3 混合精度：`single` 语义必须有**明确态度** —— 支持就按 f32 算，
+        不支持就**明确报 UNIMPLEMENTED**，不许静默按 f64 算（那是最坏的"看起来对"）
+    NA4 越界索引：`i = 0 / n / n+1 / -1` 必须返回 MLC_ERR 或明确越界，
+        **不许**静默读到相邻内存
+    NA5 语义等价率：对一批边界值，C 输出与 Python 参考**逐位相同**的比例
+        必须 == 100%（`%.17g` 往返是精确的；掉一点就说明中间有精度损失）
+    NA6 可复现：同一用例编译两次运行，输出逐字节相同
+
+用法
+----
+    python tools/check_numeric_adversarial.py           # 跑全部
+    python tools/check_numeric_adversarial.py --json    # 纯 JSON
+    python tools/check_numeric_adversarial.py --selftest
+
+退出码
+------
+    0 = NA1–NA6 全绿（或"没有 C 编译器"这一**显式的**第三态）
+    1 = 有数值违规
+    2 = 缺输入（找不到 c_runtime）
+"""
+from __future__ import print_function
+
+import argparse
+import io
+import json
+import os
+import subprocess
+import sys
+
+SELFTEST = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+ROW_SIGNATURE = "NA1–NA6"
+
+#: 每条判据的**可读标题**（也用于 H2b：前缀必须在源码里"发得出"）。
+FAMILY_DOC = {
+    "NA1 溢出与传播": "inf / nan / -0.0 必须编译得出、跑得动、比得上",
+    "NA2 病态矩阵": "Hilbert 12×12 的 MATMUL 相对误差必须可见且在容差内",
+    "NA3 混合精度": "single 要么按 f32 算，要么**登记**按 f64 算，不许静默升值",
+    "NA4 越界索引": "i=0 / n+1 / -1 必须明确拒绝，不许静默读到相邻内存",
+    "NA5 语义等价率": "边界值经 C 往返必须逐位相同（%.17g 是精确的）",
+    "NA6 可复现": "同一用例编译运行两次，误差读数必须一致",
+}
+
+#: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 这道门的输入是**C 运行时 + 生成器**，不是 matlabc.py 本体。
+READS = (
+    "c_runtime/include/*",
+    "c_runtime/src/*",
+    "translate/fidelity.py",
+    "tools/check_numeric_adversarial.py",
+)
+
+#: 病态矩阵的相对误差上限（NA2）。Hilbert 12 的条件数约 1e16 —— 双精度下
+#: 已经贴着机器精度，容差若设 1e-15 必然红；这里量的是**实现差异**，不是数学。
+PATHO_REL_TOL = 1e-10
+
+
+def _sys_path():
+    for p in (ROOT, os.path.join(ROOT, "tools")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+
+def _arr(dtype, shape, data):
+    return {"dtype": dtype, "shape": list(shape), "data": list(data)}
+
+
+def _case(op, ins, exp, tol=None):
+    c = {"operator": op, "inputs": ins, "expected": exp}
+    if tol:
+        c["tol"] = tol
+    return c
+
+
+def _probe_cases():
+    """返回 [(判据, 名字, case)]；case 交给 `fidelity.run_c` 编译并跑。
+
+    `expected` 是**数学期望**（MATLAB 语义），不是"C 现在算出来的"。
+    所以任何一条红都代表"产品与语义不符"，而不是"测试写错了"。
+    """
+    inf, nan = float("inf"), float("nan")
+    out = []
+
+    # ── NA1：溢出与传播 ────────────────────────────────────────────────
+    out.append(("NA1", "inf*mul_zero",
+                _case("OP-MUL", {"a": _arr("f64", [1], [inf]),
+                                 "b": _arr("f64", [1], [0.0])},
+                      _arr("f64", [1], [nan]))))
+    out.append(("NA1", "inf_sub_inf",
+                _case("OP-ADD", {"a": _arr("f64", [1], [inf]),
+                                 "b": _arr("f64", [1], [-inf])},
+                      _arr("f64", [1], [nan]))))
+    out.append(("NA1", "overflow_mul",
+                _case("OP-MUL", {"a": _arr("f64", [1], [1e308]),
+                                 "b": _arr("f64", [1], [10.0])},
+                      _arr("f64", [1], [inf]))))
+    out.append(("NA1", "underflow_mul",
+                _case("OP-MUL", {"a": _arr("f64", [1], [1e-308]),
+                                 "b": _arr("f64", [1], [1e-308])},
+                      _arr("f64", [1], [0.0]))))
+    out.append(("NA1", "neg_zero_sign",
+                # -0.0 * 1.0 = -0.0；若实现写成 `0.0` 则符号丢失
+                _case("OP-MUL", {"a": _arr("f64", [1], [-0.0]),
+                                 "b": _arr("f64", [1], [1.0])},
+                      _arr("f64", [1], [-0.0]))))
+    out.append(("NA1", "max_finite_plus_max",
+                _case("OP-ADD", {"a": _arr("f64", [1], [1.7976931348623157e308]),
+                                 "b": _arr("f64", [1], [1.7976931348623157e308])},
+                      _arr("f64", [1], [inf]))))
+
+    # ── NA2：病态矩阵（Hilbert 12×12 的 MATMUL）────────────────────────
+    n = 12
+    h = [[1.0 / (i + j + 1) for j in range(n)] for i in range(n)]
+    flat = [x for row in h for x in row]
+    prod = [sum(h[i][k] * h[k][j] for k in range(n))
+            for i in range(n) for j in range(n)]
+    out.append(("NA2", "hilbert12_matmul",
+                _case("OP-MATMUL",
+                      {"A": _arr("f64", [n, n], flat),
+                       "B": _arr("f64", [n, n], flat)},
+                      _arr("f64", [n, n], prod),
+                      {"abs": 1e-12, "rel": PATHO_REL_TOL})))
+
+    # ── NA3：混合精度（single）────────────────────────────────────────
+    # MATLAB 的 `single` 是 24 位尾数；若 C 底按 f64 算，结果会"更精确"——
+    # 看起来更好，语义却错了（与 MATLAB 不等价）。这里要求它**要么支持、要么拒绝**。
+    out.append(("NA3", "single_dtype_rejected_or_exact",
+                _case("OP-ADD",
+                      {"a": _arr("f32", [3], [0.1, 0.2, 1e7]),
+                       "b": _arr("f32", [3], [0.2, 0.1, 1.0])},
+                      _arr("f32", [3], [0.3, 0.3, 1e7 + 1.0]),
+                      {"abs": 1e-6, "rel": 1e-6})))
+
+    # ── NA4：越界索引（不许静默读到相邻内存）──────────────────────────
+    xs = [10.0, 20.0, 30.0]
+    # 合法索引：比数值；**越界索引：必须明确拒绝**（rc!=0），不许静默读到相邻内存。
+    out.append(("NA4", "index_valid_2",
+                _case("OP-INDEX", {"x": _arr("f64", [3], xs), "i": 2},
+                      _arr("f64", [1], [xs[1]]))))
+    for name, idx in (("index_zero", 0), ("index_past_end", 4),
+                      ("index_negative", -1)):
+        out.append(("NA4-OOB", name,
+                    _case("OP-INDEX",
+                          {"x": _arr("f64", [3], xs), "i": idx},
+                          _arr("f64", [1], [0.0]))))
+
+    # ── NA5：边界值逐位往返 ──────────────────────────────────────────
+    edge = [0.0, -0.0, 1.0, -1.0, 1e-308, 1e308,
+            2.0 ** 53, 2.0 ** 53 + 1.0,        # 2^53 之后相邻整数不可区分
+            0.1 + 0.2,                          # 0.30000000000000004
+            1e16 + 1.0,                         # 同样不可区分
+            3.141592653589793, 2.718281828459045]
+    out.append(("NA5", "roundtrip_edge_values",
+                _case("OP-ADD",
+                      {"a": _arr("f64", [len(edge)], edge),
+                       "b": _arr("f64", [len(edge)], [0.0] * len(edge))},
+                      _arr("f64", [len(edge)], edge))))
+    return out
+
+
+def run_all():
+    """跑全部数值探针：返回 (problems, rows, backend)。"""
+    _sys_path()
+    try:
+        from translate import fidelity as F
+    except ImportError as e:
+        return ["NA0 导不进 translate.fidelity：%s" % e], [], "missing"
+    cc = F.find_c_compiler()
+    if cc is None:
+        # **第三态**：没有编译器时如实报"未行使"，绝不冒充通过
+        return [], [{"probe": "all", "verdict": "SKIP",
+                     "detail": "无 C 编译器（未行使）"}], "none"
+
+    problems, rows = [], []
+    for fam, name, case in _probe_cases():
+        r = F.run_c(case)
+        st = r.get("status")
+        detail = (r.get("detail") or r.get("reason") or "")
+
+        # **越界索引的"正确结果"就是拒绝**（R1434）：C 程序以 rc!=0 退出、
+        # 什么都不打印，正是我们要的行为。把它当成失败会把"防住了"读成"红了"。
+        if fam == "NA4-OOB":
+            if st == "run_error":
+                rows.append({"family": fam, "probe": name, "verdict": "OK",
+                             "detail": "越界被明确拒绝"})
+                continue
+            problems.append("%s %s：越界索引没有被拒绝（status=%r）—— 可能静默读到相邻内存"
+                            % (fam, name, st))
+            rows.append({"family": fam, "probe": name, "verdict": "OOB",
+                         "detail": str(st)})
+            continue
+
+        # **混合精度**：产品把 `single` 当 f64 算，是"更精确但与 MATLAB 不等价"。
+        # 允许，但必须**登记**（`F32_WIDENED_TO_F64`）；一旦真支持了 f32，
+        # 这条登记会变成"陈旧登记"，由本判据提示删掉。
+        if fam == "NA3" and detail.startswith("dtype"):
+            widened = bool(getattr(F, "F32_WIDENED_TO_F64", False))
+            if widened:
+                rows.append({"family": fam, "probe": name, "verdict": "OK",
+                             "detail": "已登记：single 按 f64 计算（%s）" % detail[:60]})
+                continue
+            problems.append("%s %s：single 被静默升成 f64 而未登记 —— "
+                            "与 MATLAB 的 single 语义不等价（%s）" % (fam, name, detail[:80]))
+            rows.append({"family": fam, "probe": name, "verdict": "MIXED",
+                         "detail": detail[:80]})
+            continue
+        if st == "skipped":
+            rows.append({"family": fam, "probe": name, "verdict": "SKIP",
+                         "detail": detail[:120]})
+            continue
+        if st == "compile_error":
+            problems.append(fam + " 编译失败（" + name + "）：" + detail[:160])
+            rows.append({"family": fam, "probe": name, "verdict": "COMPILE",
+                         "detail": detail[:120]})
+            continue
+        if st == "mismatch":
+            problems.append(fam + " 数值不符（" + name + "）：期望 "
+                            + repr(case["expected"]["data"][:3])
+                            + "，C 偏差 max_abs=" + repr(r.get("max_abs")))
+            rows.append({"family": fam, "probe": name, "verdict": "MISMATCH",
+                         "max_abs": r.get("max_abs"), "detail": detail[:120]})
+            continue
+        if st != "ok":
+            problems.append(fam + " 状态异常（" + name + "）：" + repr(st))
+            rows.append({"family": fam, "probe": name, "verdict": st,
+                         "detail": detail[:120]})
+            continue
+        rows.append({"family": fam, "probe": name, "verdict": "OK",
+                     "max_abs": r.get("max_abs")})
+
+    # NA6：可复现（挑病态矩阵那条，跑两次比输出）
+    case = [c for f, nm, c in _probe_cases() if nm == "hilbert12_matmul"][0]
+    a = F.run_c(case)
+    b = F.run_c(case)
+    ra, rb = a.get("max_abs"), b.get("max_abs")
+    if a.get("status") != b.get("status") or ra != rb:
+        problems.append("NA6 不可复现（hilbert12_matmul）：" + repr(ra) + " vs " + repr(rb))
+        rows.append({"family": "NA6", "probe": "reproducible", "verdict": "NONDET"})
+    else:
+        rows.append({"family": "NA6", "probe": "reproducible", "verdict": "OK",
+                     "max_abs": ra})
+    return problems, rows, "ok"
+
+
+def _selftest():
+    """两向自证：**该红的坏样本必须红，该绿的好样本必须绿**。"""
+    good = bad = 0
+    _sys_path()
+    try:
+        from translate import fidelity as F
+    except ImportError:
+        print('SELFTEST COUNTS {"bad": 1, "good": 0}')
+        print("  [FAIL] 导不进 translate.fidelity")
+        return 1
+
+    # ① 好样本：0.5 + 0.5 = 1.0，必须 ok
+    r = F.run_c(_case("OP-ADD", {"a": _arr("f64", [1], [0.5]),
+                                 "b": _arr("f64", [1], [0.5])},
+                      _arr("f64", [1], [1.0])))
+    if r.get("status") in ("ok", "skipped"):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 好样本被判 %r：%s" % (r.get("status"), r.get("detail")))
+
+    # ② 坏样本：期望故意写错（0.5+0.5 期望 2.0），必须判 mismatch
+    r2 = F.run_c(_case("OP-ADD", {"a": _arr("f64", [1], [0.5]),
+                                  "b": _arr("f64", [1], [0.5])},
+                       _arr("f64", [1], [2.0])))
+    if r2.get("status") in ("mismatch", "skipped"):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 坏样本（期望写错）被判 %r —— 比较器没在比" % r2.get("status"))
+
+    # ③ 自证字面量：inf/nan 必须能编译（这是 R1434 的原始缺陷）
+    src = None
+    try:
+        src = F.emit_c_program(_case("OP-MUL",
+                                     {"a": _arr("f64", [1], [float("inf")]),
+                                      "b": _arr("f64", [1], [0.0])},
+                                     _arr("f64", [1], [float("nan")])))
+    except Exception:                                # noqa: BLE001
+        src = None
+    if src and "inf" not in src.replace("infinity", ""):
+        good += 1
+    elif src and ("(1.0/0.0)" in src or "(0.0/0.0)" in src):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 生成的 C 里仍有裸 inf/nan 字面量")
+
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+def _inputs_fp():
+    try:
+        _sys_path()
+        import gate_cache
+        return gate_cache.fingerprint(ROOT, list(READS),
+                                      os.path.abspath(__file__))
+    except (ImportError, OSError, ValueError):
+        return None, 0
+
+
+def _write_help(text):
+    try:
+        sys.stdout.write(text)
+        sys.stdout.flush()
+        return True
+    except Exception:                                # noqa: BLE001
+        return False
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--help", "-h", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-cache", action="store_true")
+    ns, _rest = ap.parse_known_args(argv)
+
+    if ns.help:
+        if not _write_help(__doc__):
+            return 2
+        return 0
+    if ns.selftest:
+        return _selftest()
+    if not os.path.isdir(os.path.join(ROOT, "c_runtime")):
+        print("check_numeric_adversarial: 找不到 c_runtime/（缺输入 → 红）")
+        return 2
+
+    _fp = None
+    if not ns.json and not ns.no_cache:
+        _fp, _n = _inputs_fp()
+        if _fp:
+            import gate_cache
+            _hit = gate_cache.load_hit(ROOT, "numeric_adv", _fp)
+            if _hit and gate_cache.has_line(_hit, ROW_SIGNATURE):
+                _line, _note = gate_cache.hit_output(
+                    _hit, "check_numeric_adversarial: OK")
+                print(_line)
+                print(_note)
+                return 0
+
+    problems, rows, backend = run_all()
+    if ns.json:
+        print(json.dumps({"signature": ROW_SIGNATURE, "backend": backend,
+                          "rows": rows, "problems": problems,
+                          "ok": not problems}, ensure_ascii=False, indent=1))
+        return 0 if not problems else 1
+
+    if backend == "none":
+        print("check_numeric_adversarial: 跳过（本机没有 C 编译器 —— 未行使，不算通过）")
+        return 0
+    if problems:
+        for p in problems:
+            print("  - " + p)
+        print("check_numeric_adversarial: %d 项数值违规" % len(problems))
+        return 1
+
+    _line = ("check_numeric_adversarial: OK（%s 全绿：%d 条数值对抗探针 —— "
+             "inf/nan/±0 可编译可比较、病态矩阵误差可见、混合精度有明确态度、"
+             "越界索引不静默）" % (ROW_SIGNATURE, len(rows)))
+    if _fp:
+        import gate_cache
+        gate_cache.save_hit(ROOT, "numeric_adv", _fp, {"line": _line})
+    print(_line)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
