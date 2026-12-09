@@ -1247,19 +1247,77 @@ def _roundtrip_fp():
 FAMILY_REPS = {"A": "C50", "D": "C52", "N": "C53", "R": "C54"}
 
 
+#: 四族的**全部**成员（不止代表）：用于算"覆盖面"（R1421）。
+#: 只报代表能回答"哪族没跑"，但回答不了"这族只剩一条在跑了吗"。
+FAMILY_MEMBERS = {
+    "A": ("C50",),
+    "D": ("C52", "C55"),
+    "N": ("C53",),
+    "R": ("C54",),
+}
+
+#: 四族"最近一次真跑/通过"的持久化记录（R1421）：
+#: 单次产物只能说明"这次跑了"，回答不了"某族两周没跑过"。
+FAMILIES_LOG = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "flow", "roundtrip-families.json")
+
+
 def _families_of(rows):
     """按四族汇总"这次真跑了吗"：`{"A": {"ran": true, "ok": true}, ...}`（R1420）。
 
-    "ran" = 该族代表**没被跳过**；"ok" = 代表与同族条目都没有失败。
-    为什么只报代表：全量 57 条里每族有很多条，逐条报会淹没"哪族没跑"这个问题。
+    "ran" = 该族代表**没被跳过**；"ok" = 代表没失败。
+    R1421 起追加两项：
+      * `coverage` —— 该族成员这次真跑了几条 / 共几条（回答"是不是只剩一条在跑"）；
+      * `last_ran`/`last_ok` —— 从 `flow/roundtrip-families.json` 读出的历史时间戳。
     """
+    hist = _load_family_log()
     out = {}
     for fam, rep in FAMILY_REPS.items():
         row = next((r for r in rows if r["id"] == rep), None)
         ran = bool(row and not row.get("skipped"))
         ok = bool(row and row.get("ok"))
-        out[fam] = {"rep": rep, "ran": ran, "ok": ok}
+        members = FAMILY_MEMBERS.get(fam) or (rep,)
+        ran_ids = set(r["id"] for r in rows
+                      if not r.get("skipped") and r["id"] in members)
+        prev = hist.get(fam) or {}
+        out[fam] = {
+            "rep": rep,
+            "ran": ran,
+            "ok": ok,
+            "coverage": "%d/%d" % (len(ran_ids), len(members)),
+            "last_ran": prev.get("last_ran"),
+            "last_ok": prev.get("last_ok"),
+        }
     return out
+
+
+def _load_family_log():
+    try:
+        d = json.loads(io.open(FAMILIES_LOG, encoding="utf-8").read())
+        return d if isinstance(d, dict) else {}
+    except (IOError, OSError, ValueError):
+        return {}
+
+
+def _touch_family_log(fams, at):
+    """把"这次真跑的族"盖上新时间戳（R1421）。只改时间，不禁用任何判据。"""
+    d = _load_family_log()
+    for fam, info in (fams or {}).items():
+        if not info.get("ran"):
+            continue
+        cur = d.get(fam) or {}
+        cur["last_ran"] = at
+        if info.get("ok"):
+            cur["last_ok"] = at
+        d[fam] = cur
+    try:
+        dd = os.path.dirname(FAMILIES_LOG)
+        if dd and not os.path.isdir(dd):
+            os.makedirs(dd)
+        io.open(FAMILIES_LOG, "w", encoding="utf-8", newline="\n").write(
+            json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    except (IOError, OSError):
+        return
 
 
 def case_criteria_visible_in_product():
@@ -1541,6 +1599,9 @@ def main(argv=None):
                    # **四族"最近一次真跑"**（R1420）：光看"这次都过了"看不出
                    # "某一族两周没跑过" —— 那一族的覆盖率会悄悄下滑。
                    "families": _families_of(rows)}
+        # **盖时间戳**（R1421）：把这次真跑的族记进 `flow/roundtrip-families.json`，
+        # 于是"某族两周没跑过"变成可查的事实，而不是靠翻 rounds。
+        _touch_family_log(payload.get("families"), payload["at"])
         print(json.dumps(payload, ensure_ascii=False, indent=1))
         # **产物落盘**（R1390）：与 `flow/last-test-failures.txt` 同款 ——
         # 只打 stdout 的话，一次失败跑完就没了，事后复盘拿不到现场。

@@ -2254,6 +2254,17 @@
       "status": "fixed",
       "commit": "044d803e",
       "since": "2026-12-09"
+    },
+    {
+      "id": "F206",
+      "title": "产物要能回答'这一族上次跑是什么时候'，不只是'这次跑了'",
+      "symptom": "families 只报 ran/ok，看不出某族两周没跑过；D 族在冒烟档只有 1/2 条在跑",
+      "root_cause": "单次产物天生只描述这一次；时间维度需要持久化台账",
+      "rule": "族级产物三层：这次跑了吗（ran/ok）、跑了几条（coverage）、上次什么时候跑（last_ran 持久化）",
+      "witness": "tools/fix_roundtrip.py",
+      "status": "fixed",
+      "commit": "23b7a7fb",
+      "since": "2026-12-09"
     }
   ]
 }

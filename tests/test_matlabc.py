@@ -17700,6 +17700,25 @@ def test_r140_tests_do_not_import_guard_modules_directly():
                        "否则会派生两份模块对象）：\n" + "\n".join(bad))
 
 
+def test_r1421_roundtrip_family_log_is_complete():
+    """R1421：四族的"最近一次真跑"必须有账可查，且四个都在。
+
+    来由：`--json` 只说明"这次跑了"，回答不了"某族两周没跑过"——
+    而那正是覆盖率悄悄下滑的形态。
+
+    口径：`flow/roundtrip-families.json` 存在、含 `A/D/N/R` 四键、
+    且每键有时间戳（`last_ran`）。缺文件不是"通过"，是**还没真跑过**，
+    这时报"缺失"而不是静默跳过。
+    """
+    import json as _json
+    p = os.path.join(ROOT, "flow", "roundtrip-families.json")
+    assert os.path.isfile(p), "四族台账不存在 —— 还没真跑过 full/smoke 复现？"
+    d = _json.loads(io.open(p, encoding="utf-8").read())
+    missing = [f for f in ("A", "D", "N", "R")
+               if not (d.get(f) or {}).get("last_ran")]
+    assert missing == [], "四族台账缺时间戳：%r" % (missing,)
+
+
 def test_r1412_reads_must_not_contain_own_output():
     """R1412 / R1413：**门的 `READS` 里不许出现它自己写的文件**。
 

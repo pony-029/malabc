@@ -1,24 +1,24 @@
 {
- "ts": "2026-12-09 22:51:11",
- "total_s": 20.0,
+ "ts": "2026-12-09 22:56:33",
+ "total_s": 20.8,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
-   "s": 8.1,
+   "s": 8.5,
    "ok": true,
    "cached": true,
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "gate": "check_ane.py",
+   "s": 0.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.7,
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,17 +45,17 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.4,
+   "gate": "check_translate_port.py",
+   "s": 0.5,
    "ok": true,
    "cached": true,
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
-   "s": 0.3,
+   "gate": "check_doc_flags.py",
+   "s": 0.4,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -74,6 +74,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -199,7 +206,7 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_lsp_doc_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -304,13 +311,6 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -325,7 +325,7 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
+   "gate": "check_legal_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
