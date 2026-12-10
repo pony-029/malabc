@@ -1,7 +1,21 @@
 {
- "ts": "2026-12-10 21:59:24",
- "total_s": 11.2,
+ "ts": "2026-12-10 22:02:17",
+ "total_s": 22.6,
  "gates": [
+  {
+   "gate": "check_numeric_adversarial.py",
+   "s": 11.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 0.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
   {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
@@ -10,7 +24,7 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
@@ -19,13 +33,6 @@
   {
    "gate": "check_hir_two_paths.py",
    "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -88,6 +95,13 @@
   },
   {
    "gate": "check_brain_growth.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_browse_clean_manifest.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -192,24 +206,10 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_mir_split.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_numeric_adversarial.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -262,6 +262,13 @@
    "why": ""
   },
   {
+   "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -290,8 +297,8 @@
    "why": ""
   },
   {
-   "gate": "check_browse_clean_manifest.py",
-   "s": 0.1,
+   "gate": "check_unified_graph.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -311,6 +318,13 @@
    "why": ""
   },
   {
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_matlab_grammar.py",
    "s": 0.1,
    "ok": true,
@@ -318,21 +332,7 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_tour.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

@@ -2694,6 +2694,28 @@
       "status": "fixed",
       "commit": "0b869d78",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F246",
+      "title": "证据强度要分级：'撤掉就红'与'正反两面看'不是一回事",
+      "symptom": "--prove 三条守卫里，切片夹取没法反证，却和另两条打同样的'必要 ✓'",
+      "root_cause": "把'有依据'当成'已证明'；强度混在一个词里",
+      "rule": "输出带级别：STRONG（撤掉⇒红）/ PAIRED（正反两面），并打印汇总计数",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "cc141e4c",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F247",
+      "title": "monkeypatch 的还原也要断言，否则后续测试带着假规则跑",
+      "symptom": "try/finally 写漏时，后面的测试会莫名'通过'或'失败'",
+      "root_cause": "只测了被测对象，没测测试自身的清理",
+      "rule": "白盒测试结尾加 assert 引用相同（is），证明还原真的发生",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "cc141e4c",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

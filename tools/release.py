@@ -210,21 +210,31 @@ def main(argv=None):
         ("补丁必要性（--prove）",
          [py, "tools/check_numeric_adversarial.py", "--prove"], True),
     ]
-    for name, cmd, _ in steps:
-        print("[%s] %s" % ("RUN " if ns.apply else "DRY ", name))
     if not ns.apply:
         print("")
         print("干跑结束。真的发布加 --apply（可再加 --install / --commit / --push）。")
         return 0
 
+    _t0 = __import__("time").time()
+    _spent = []
+    # **总耗时预算**（R1447）：四步合计超过 120 s 就提示，单步耗时也打出来。
+    BUDGET_S = 120.0
     for name, cmd, _ in steps:
+        _s = __import__("time").time()
         rc, tail = run(cmd)
+        _spent.append([name, __import__("time").time() - _s])
         if rc != 0:
             print("  [FAIL] %s" % name)
             for ln in tail:
                 print("         | " + ln[:110])
             return 1
         print("  [OK  ] %s ｜ %s" % (name, tail[-1][:80] if tail else ""))
+
+    _total = __import__("time").time() - _t0
+    _buf = "、".join("%s %.1fs" % (n, s2) for n, s2 in _spent)
+    print("release: 四步合计 %.1fs（%s）" % (_total, _buf))
+    if _total > BUDGET_S:
+        print("release: ⚠ 超过预算 %.0fs —— 看是哪一步涨了" % BUDGET_S)
 
     # 版本号是发布的地基：它错，后面全错，所以先验
     bad = 0

@@ -462,8 +462,9 @@ def prove_patch():
     if not red:
         print("check_numeric_adversarial: 撤掉补丁仍是绿的 —— 补丁不是必要的（判据空转）")
         return 1
-    print("check_numeric_adversarial: 补丁必要 ✓（撤掉后 %d 处变红：%r）"
+    print("check_numeric_adversarial: [STRONG] 补丁必要 ✓（撤掉后 %d 处变红：%r）"
           % (len(red), red[:2]))
+    _levels = ["STRONG"]
 
     # ── 第二条守卫：`_parse_c_float`（R1446）────────────────────────────
     # 旧写法 `float(tok)` 遇到 `-nan(ind)` 直接 ValueError；换回去必须红。
@@ -481,7 +482,8 @@ def prove_patch():
         if not _red2:
             print("check_numeric_adversarial: `_parse_c_float` 撤掉后仍能读 -nan(ind) —— 守卫多余？")
             return 1
-        print("check_numeric_adversarial: 解析守卫必要 ✓（撤掉后 -nan(ind) 直接 ValueError）")
+        print("check_numeric_adversarial: [STRONG] 解析守卫必要 ✓（撤掉后 -nan(ind) 直接 ValueError）")
+        _levels.append("STRONG")
 
     # ── 第三条守卫：切片长度夹到 ≥1（R1446）────────────────────────────
     # 这条是**在生成器内联**的，没法 monkeypatch 掉；改用"正反两面"证：
@@ -501,7 +503,14 @@ def prove_patch():
     if "od[-" in (_src or ""):
         print("check_numeric_adversarial: 生成源码里出现了 od[-（夹取没生效）")
         return 1
-    print("check_numeric_adversarial: 切片夹取必要 ✓（raw=%d < 0，实际 emit 出的是正长度）" % _raw)
+    print("check_numeric_adversarial: [PAIRED] 切片夹取必要 ✓（raw=%d < 0，实际 emit 出的是正长度）"
+          % _raw)
+    _levels.append("PAIRED")
+    # **证据强度要能机检**（R1447）：`STRONG` 是"撤掉就红"的反证，
+    # `PAIRED` 是"正反两面"的旁证 —— 后者不能当"已证明必要"用。
+    print("check_numeric_adversarial: PR0VE-LEVELS %s（%d 条：STRONG %d / PAIRED %d）"
+          % (",".join(_levels), len(_levels),
+             _levels.count("STRONG"), _levels.count("PAIRED")))
     return 0
 
 
