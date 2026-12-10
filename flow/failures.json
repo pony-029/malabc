@@ -2617,6 +2617,28 @@
       "status": "fixed",
       "commit": "31a1a795",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F239",
+      "title": "搬家之后要有一条'引用仍存在'的判据：正则会被文件名骗，AST 不会",
+      "symptom": "自博弈抽走后 test_r1438 仍指 defense_tier._case_for；正则扫法又把 \"defense_tier.py\" 当属性 .py",
+      "root_cause": "跨模块引用只靠人眼与运行时；字符串与代码长一个样",
+      "rule": "用 AST 找 Attribute(Name=模块) 并 hasattr 校验；正则只做辅助",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "4b5258fd",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F240",
+      "title": "零编译判据应尽量多做：方言表比编译对拍便宜 1000 倍",
+      "symptom": "NA1/NA2 每条都要编译+运行；而 nan/inf 的写法只是查表",
+      "root_cause": "把'需要验证'一律当成'需要跑'",
+      "rule": "先问'这条能不能只查表'，能就做零编译探针（NA8 两条即此）",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "4b5258fd",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

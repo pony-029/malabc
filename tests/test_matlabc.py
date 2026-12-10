@@ -17711,6 +17711,48 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1442_cross_module_refs_exist():
+    """R1442：`<模块>.<属性>` 的跨模块引用，属性必须真实存在。
+
+    来由：R1441 把自博弈抽到 `defense_selfplay` 之后，`test_r1438` 里还留着
+    指向旧模块私有 helper 的引用 —— 语法没问题、导入不报错，**只在跑那条测试时**
+    才炸。"搬家漏改引用"是静默缺陷，必须有一条扫全仓的判据。
+
+    实现用 **AST** 而不是正则：正则会把 `"defense_tier.py"` 这种文件名当成
+    属性访问（本轮当场踩到），而 AST 只看真正的 `Attribute` 节点。
+    """
+    import ast as _ast
+    import importlib
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+    mods = {n: importlib.import_module(n)
+            for n in ("defense_tier", "defense_selfplay")}
+    bad = []
+    for rel in ("tools", "tests"):
+        d = os.path.join(ROOT, rel)
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith(".py") or fn.startswith("defense_"):
+                continue
+            path = os.path.join(d, fn)
+            try:
+                tree = _ast.parse(io.open(path, encoding="utf-8",
+                                          errors="replace").read())
+            except SyntaxError:
+                bad.append((rel + "/" + fn, "（语法错，无法解析）"))
+                continue
+            for node in _ast.walk(tree):
+                if not isinstance(node, _ast.Attribute):
+                    continue
+                base = node.value
+                if not isinstance(base, _ast.Name) or base.id not in mods:
+                    continue
+                if not hasattr(mods[base.id], node.attr):
+                    bad.append((rel + "/" + fn, base.id + "." + node.attr))
+    assert bad == [], "跨模块引用指向不存在的属性：%r" % (bad[:5],)
+
+
+
 def test_r1440_numeric_assumptions_have_probe_ids():
     """R1440：`docs/NUMERIC_ASSUMPTIONS.md` 的每条假设都要**点名一个真实判据**。
 
@@ -17730,7 +17772,8 @@ def test_r1440_numeric_assumptions_have_probe_ids():
 
     probes = set(x[1] for x in NA._probe_cases())
     # run_all 里额外产出的探针（不在 _probe_cases 里）：显式登记名字。
-    probes |= {"matrix_probe", "c-output-dialects", "asan_channel",
+    probes |= {"matrix_probe", "c-output-dialects", "c-literal-dialects",
+               "asan_channel",
                "reproducible", "test_r1434", "test_r1436",
                "test_r1438", "test_r1440"}
 

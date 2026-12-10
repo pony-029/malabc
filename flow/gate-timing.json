@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-10 01:08:31",
- "total_s": 12.6,
+ "ts": "2026-12-10 21:28:04",
+ "total_s": 12.3,
  "gates": [
   {
    "gate": "check_ane.py",
@@ -11,28 +11,28 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_symbol_ranges.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,14 +45,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,7 +143,7 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -290,13 +283,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -334,6 +320,20 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

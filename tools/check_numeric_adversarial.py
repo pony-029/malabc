@@ -348,6 +348,21 @@ def run_all():
                 _bad.append((_tok, _v))
             elif _want == "3.5" and _v != 3.5:
                 _bad.append((_tok, _v))
+    # NA8 的后半：**C 字面量**也要遵守同一套方言（守 F226；同样零编译）。
+    _lit_bad = []
+    if _F is not None and hasattr(_F, "_c_literal"):
+        for _v, _want in ((float("inf"), "(1.0/0.0)"),
+                          (float("-inf"), "(-1.0/0.0)"),
+                          (float("nan"), "(0.0/0.0)"),
+                          (-0.0, "-0.0"), (0.0, "0.0"), (1.5, "1.5")):
+            _got = _F._c_literal(_v)
+            if _got != _want:
+                _lit_bad.append((_v, _got, _want))
+    rows.append({"family": "NA8", "probe": "c-literal-dialects",
+                 "verdict": "OK" if not _lit_bad else "LITERAL",
+                 "detail": "" if not _lit_bad else repr(_lit_bad[:3])})
+    if _lit_bad:
+        problems.append("NA8 C 字面量方言错：%r" % (_lit_bad[:3],))
     rows.append({"family": "NA8", "probe": "c-output-dialects",
                  "verdict": "OK" if not _bad else "PARSE",
                  "detail": "" if not _bad else repr(_bad[:3])})
