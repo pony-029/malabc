@@ -1237,6 +1237,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/roundup.py` —— **收尾一条命令**：完成度 → 上下文 → 控制台 → 两页比对，按依赖顺序跑，任一失败即停，最后打印六个数。少跑一支就会带着旧数字收工。
 - `tools/defense_tier.py` — **防御等级 + 对抗收敛**：按输入特征给 `.m` 分级（L1 常规只跑静态；L2 除法/复数/混合精度 → 红队 1 轮；L3 嵌套循环/降维 → 3 轮），三回合内红蓝未达成一致就**熔断**：`exit(1)` 并把 `source.m` / `ast.json` / `ir.mir` / `red.json` / `verdict.md` 落到 `flow/breaker/<hash>/`，交人裁决。
 - `tools/defense_selfplay.py` — **自博弈引擎**（从 `defense_tier.py` 抽出）：红队模式 × 1000 个探针值、逐值语义等价率、编译器矩阵（`-O0` vs `-O2 -ffast-math`）、以及带可反查签名的模式库（`flow/patterns.json`）。
+- `tools/add_gate.py` — **加门登记审计器**：一道门要在六处登记（合同 / 门数+ASCII 树 / 发版 `GATES` / 双语 README / 运行记录）。`--check <门名>` 一次列出全部缺口，而不是让每道门各红一次（R1456 为此补了四轮）。
 - `tools/refscan.py` — **跨模块引用扫描**：用 AST 顶层名字 + **作用域遮蔽分析**（局部变量 `brain` 不等于 `tools/brain.py`）核对每个 `<模块>.<属性>` 是否真实存在。**绝不 import 模块** —— 实测 import `build_vsix` 会真的构建并安装 VSIX。
 - `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。
 - `tools/web_parity.py` —— **两个控制台必须说同一件事**：把 `/api/state` 的六个读数与 `flow/dashboard.html` 实际渲染出来的值逐项比对（归一化：百分比一位小数、整数带千分位），不一致就红。

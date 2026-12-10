@@ -184,7 +184,7 @@ def main(argv=None):
                     help="跳过自博弈（紧急发版用）")
     ap.add_argument("--no-prove", action="store_true",
                     help="跳过补丁必要性证明（紧急发版用）")
-    ap.add_argument("--only", default="",
+    ap.add_argument("--only", action="append", default=[],
                     help="只跑名字里含这个词的那一步（调试用，如 --only prove）")
     ap.add_argument("--jobs", type=int, default=0,
                     help="并行的门数（0 = 默认 4）")
@@ -256,11 +256,12 @@ def main(argv=None):
     if getattr(ns, "no_prove", False):
         steps = [st for st in steps if "补丁必要性" not in st[0]]
         print("release: 已按 --no-prove 跳过补丁必要性")
-    if getattr(ns, "only", ""):
-        _kw = ns.only.strip().lower()
+    if ns.only:
+        _kws = [k.strip().lower() for k in ns.only if k.strip()]
         steps = [st for st in steps
-                 if _kw in st[0].lower() or _kw in " ".join(st[1]).lower()]
-        print("release: 只跑匹配 %r 的步骤（%d 步）" % (ns.only, len(steps)))
+                 if any(k in st[0].lower() or k in " ".join(st[1]).lower()
+                        for k in _kws)]
+        print("release: 只跑匹配 %s 的步骤（%d 步）" % (_kws, len(steps)))
         if not steps:
             print("release: 没有匹配的步骤")
             return 2

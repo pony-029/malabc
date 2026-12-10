@@ -2848,6 +2848,28 @@
       "status": "fixed",
       "commit": "d9ba433a",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F260",
+      "title": "六处登记做成审计器：一次列全缺口，而不是让门一道道红",
+      "symptom": "R1456 注册新门补了四轮：合同→树→散文→发版记录，每轮只暴露一处",
+      "root_cause": "缺口分散在五个文件，没有单一视图",
+      "rule": "add_gate.py --check <门名> 读五个文件、一次列全六处；只读不写",
+      "witness": "tools/add_gate.py",
+      "status": "fixed",
+      "commit": "060cdca9",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F261",
+      "title": "登记不能永久有效：放行项要带 expires",
+      "symptom": "shrink-allow.json 写入即永久，久了就是新的陈旧登记",
+      "root_cause": "放行机制只考虑'现在要放'，没考虑'什么时候该收回'",
+      "rule": "放行项必须含 expires（YYYY-MM-DD），test 审计格式；过期由后续判据处理",
+      "witness": "flow/shrink-allow.json",
+      "status": "fixed",
+      "commit": "060cdca9",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
