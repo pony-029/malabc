@@ -2936,6 +2936,17 @@
       "status": "fixed",
       "commit": "1432d1d4",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F268",
+      "title": "白名单要配'普查'：新后缀默认不受任何判据管",
+      "symptom": ".tmpl 存在了几个月，却不在 EOL 白名单里；加门才偶然发现",
+      "root_cause": "白名单按'已知集合'枚举，没有'未知集合'的普查",
+      "rule": "一条判据：仓里出现的每个文本扩展名，必须落在某个已知分类里，否则红",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "7cca035e",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

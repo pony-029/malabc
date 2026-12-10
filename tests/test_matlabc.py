@@ -17734,6 +17734,47 @@ def test_r1455_shrink_allowlist_is_strict():
     assert bad == [], "缩水登记不可审计：%r" % (bad[:5],)
 
 
+def test_r1462_every_text_extension_is_classified():
+    """R1462：仓里出现的**每个文本扩展名**，要么在 EOL 门的白名单里，要么显式登记。
+
+    来由：`.tmpl` 从 R1460 起就存在，却一直不在 `check_eol_convention` 的
+    `CRLF_EXTS` 里 —— **没有任何门在看它**，而它生成的每个门都会带它的行尾。
+    这是"白名单默认不管新东西"的典型盲区。
+
+    口径：扫受控文本扩展名（跳过二进制/构建产物），每个都必须落在
+    `CRLF_EXTS` / `LF_EXTS` / `_BINARY` / `_DOC_ONLY` 之一；多出来的就红。
+    """
+    import collections
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import check_eol_convention as E
+
+    CRLF = set(E.CRLF_EXTS)
+    LF = set(E.LF_EXTS)
+    # 二进制与"不按行尾约定管"的（图片/字体/压缩/锁文件/编码数据）
+    _BINARY = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".woff2",
+               ".woff", ".ttf", ".zip", ".vsix", ".pdf", ".mp4"}
+    _DOC_ONLY = {".json", ".yml", ".yaml", ".c", ".h", ".rs", ".js", ".jsx",
+                 ".css", ".m", ".txt", ".log", ".expected", ".toml", ".lock",
+                 ".tag", ".else", ".exe", ".o", ".mir", ".hir", ".html",
+                 ".svg", ".mmd", ".tml",
+                 # 夹具/参数（translate/examples）：数据文件，不按行尾约定管
+                 ".args", ".fixture"}
+
+    skip = {".git", "node_modules", "__pycache__", "target", "releases",
+            "flow", "c_runtime", "malabc-rt", "rust", "external"}
+    seen = collections.Counter()
+    for root, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for f in files:
+            _, ext = os.path.splitext(f)
+            if ext:
+                seen[ext.lower()] += 1
+    unknown = [e for e in seen if e not in CRLF | LF | _BINARY | _DOC_ONLY]
+    assert unknown == [], ("这些扩展名没有被任何行尾判据分类（新增后缀先登记）：%r"
+                           % (sorted(unknown),))
+
+
 def test_r1454_files_must_not_shrink(before_commit_pct=0.5):
     """R1454：受控的 `tools/*.py` / `tests/*.py` 不许**突然缩小**（相对 HEAD 的 50%）。
 
