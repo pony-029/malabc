@@ -234,6 +234,10 @@ def main(argv=None):
                     _levels = json.loads(_ln)["levels"]
                 except (ValueError, KeyError):
                     _levels = []        # 行不完整就当"没有 levels"
+        if getattr(ns, "no_prove", False):
+            # **跳过就要改口**（R1455）：否则"跳过了"与"验过了"读起来一样。
+            print("release: 补丁证据（本轮按 --no-prove 跳过，未验）")
+            _levels = []
         if _levels:
             _n_pair = sum(1 for x in _levels if x != "STRONG")
             print("release: 补丁证据 %d 条（STRONG %d / PAIRED %d）"

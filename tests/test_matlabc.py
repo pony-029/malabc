@@ -17711,6 +17711,29 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1455_shrink_allowlist_is_strict():
+    """R1455：`flow/shrink-allow.json` 是"有意缩水"的唯一放行方式，且必须写理由。
+
+    来由：`test_r1454` 只允许"先提交再缩水"这一条路；如果确实要删掉半个文件
+    （重构），得有个**登记**的出口 —— 否则人会去改判据本身。
+    口径：登记项 = {路径: {"reason": "…", "lines": <期望新行数>}}；
+    `reason` 少于 8 字、或 `lines` 不是正整数 ⇒ 直接红（登记也要能审计）。
+    """
+    import json as _json
+    p = os.path.join(ROOT, "flow", "shrink-allow.json")
+    if not os.path.isfile(p):
+        return                     # 没有登记文件 = 没有放行，天然安全
+    d = _json.loads(io.open(p, encoding="utf-8").read())
+    bad = []
+    for rel, spec in (d or {}).items():
+        spec = spec or {}
+        if len(str(spec.get("reason") or "").strip()) < 8:
+            bad.append((rel, "reason 太短"))
+        if not isinstance(spec.get("lines"), int) or spec.get("lines", 0) <= 0:
+            bad.append((rel, "lines 不是正整数"))
+    assert bad == [], "缩水登记不可审计：%r" % (bad[:5],)
+
+
 def test_r1454_files_must_not_shrink(before_commit_pct=0.5):
     """R1454：受控的 `tools/*.py` / `tests/*.py` 不许**突然缩小**（相对 HEAD 的 50%）。
 

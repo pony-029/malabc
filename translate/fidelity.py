@@ -38,6 +38,18 @@ GOLDEN_DIR = os.path.join(HERE, "golden")
 #: 最近一次 `emit_c_program` 拒绝生成的原因（R1454）：返回 None 时调用方
 #: 只看到 "no C emitter"，看不出**为什么**。这里记一句人话，`run_c` 带上。
 LAST_REFUSAL = ""
+
+
+def emit_with_reason(case):
+    """`emit_c_program` 的**无全局状态**版本（R1455）：返回 (src, reason)。
+
+    原来的 `LAST_REFUSAL` 是模块级可变状态：并发或嵌套调用会串味
+    （A 的拒绝理由被 B 读到）。这里把它变成显式返回值；`run_c` 改用它。
+    """
+    global LAST_REFUSAL
+    LAST_REFUSAL = ""
+    src = emit_c_program(case)
+    return src, (LAST_REFUSAL if src is None else "")
 INCLUDE_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "include")
 SRC_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "src")
 

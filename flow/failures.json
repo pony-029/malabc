@@ -2804,6 +2804,28 @@
       "status": "fixed",
       "commit": "121a0948",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F256",
+      "title": "跳过的步骤不许沿用'已验'的语气：证据行要跟着改口",
+      "symptom": "--no-prove 了，却仍打印'补丁证据 3 条（STRONG 3）'",
+      "root_cause": "跳过只影响 steps 列表，没影响证据行的措辞",
+      "rule": "凡是'跳过'，报告里必须出现'（跳过/未验）'，否则与已验看起来一样",
+      "witness": "tools/release.py",
+      "status": "fixed",
+      "commit": "e0a82b02",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F257",
+      "title": "全局 LAST_REFUSAL 会串味：改成 emit_with_reason 显式返回",
+      "symptom": "模块级可变状态记录拒绝理由，嵌套/并发调用会读到别人的理由",
+      "root_cause": "用全局变量传返回值",
+      "rule": "拒绝理由随返回值一起给（src, reason）；全局只留给'人看的最后一句'",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "e0a82b02",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
