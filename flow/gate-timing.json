@@ -1,19 +1,12 @@
 {
- "ts": "2026-12-10 23:25:27",
- "total_s": 18.7,
+ "ts": "2026-12-10 23:29:25",
+ "total_s": 20.3,
  "gates": [
   {
-   "gate": "check_help_contract.py",
-   "s": 3.5,
+   "gate": "check_tool_selftests.py",
+   "s": 7.6,
    "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.5,
-   "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -24,22 +17,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,10 +59,10 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.4,
+   "gate": "check_baseline.py",
+   "s": 0.3,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -108,10 +94,10 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
+   "gate": "check_boundary_reverse.py",
    "s": 0.2,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -157,7 +143,28 @@
    "why": ""
   },
   {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_flow_figures.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -200,6 +207,13 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -297,6 +311,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -311,21 +332,7 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_failures.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -339,14 +346,7 @@
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

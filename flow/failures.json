@@ -2892,6 +2892,17 @@
       "status": "fixed",
       "commit": "90f14f47",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F264",
+      "title": "缺字段要显式落成 None，不能靠'默认 False'兜住",
+      "symptom": "gate_heatmap 把'老行没有 cached'当成 False，每道门都显示 100% 冷跑",
+      "root_cause": " 把 None 吞成 False；未知伪装成'否'",
+      "rule": "缺字段 → None → 单独计 unknown；全部未知时只报耗时，不报率",
+      "witness": "tools/gate_heatmap.py",
+      "status": "fixed",
+      "commit": "bb547c55",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
