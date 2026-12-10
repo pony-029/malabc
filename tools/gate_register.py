@@ -41,11 +41,13 @@ ROOT = os.path.dirname(HERE)
 
 ROW_SIGNATURE = "GR1–GR3"
 
-#: 本版支持的三处（其余由 `add_gate.py --check` 报告）
-SUPPORTED = ("contract", "count", "stamp")
+#: 本版支持的五处（README 两行由 `add_gate.py --check` 报告）
+SUPPORTED = ("contract", "count", "stamp", "tree", "gates")
 
 ANCHORS = {
     "contract": ("tools/check_help_contract.py", '"tools/check_refscan.py": {'),
+    "tree": ("tools/check_all.py", "check_refscan.py"),
+    "gates": ("tools/release.py", '"check_refscan",'),
 }
 
 
@@ -116,7 +118,19 @@ def _stamp(name, sig):
     return True, "stamp"
 
 
-ARMS = {"contract": _contract, "count": _count, "stamp": _stamp}
+def _tree(name, sig):
+    block = ("        ├─▶ %s.py    （待填）（契约 %s）"
+             % (name, sig.replace("–", "..")))
+    return _insert_after(*ANCHORS["tree"], block=block), "tree"
+
+
+def _gates(name, sig):
+    block = '         "%s",' % name
+    return _insert_after(*ANCHORS["gates"], block=block), "gates"
+
+
+ARMS = {"contract": _contract, "count": _count, "stamp": _stamp,
+        "tree": _tree, "gates": _gates}
 
 
 def register(name, sig, places=SUPPORTED):
@@ -130,6 +144,23 @@ def register(name, sig, places=SUPPORTED):
         out.append((key, {True: "已插入", False: "已存在",
                           None: "**找不到锚点**"}.get(r, "?")))
     return out
+
+
+def _preview(key, name, sig):
+    """返回即将插入的文本（不写文件）。"""
+    if key == "contract":
+        return ('    "tools/%s.py": {\n        0: "%s 全绿",\n'
+                '        1: "有违规",\n        2: "缺输入",\n    },' % (name, sig))
+    if key == "tree":
+        return ("        ├─▶ %s.py    （待填）（契约 %s）"
+                % (name, sig.replace("–", "..")))
+    if key == "gates":
+        return '         "%s",' % name
+    if key == "count":
+        return "MIN_GUARDS = <ROOT/tools 实际门数>"
+    if key == "stamp":
+        return '{"<name>": {"at": "<now>", "rc": 0}}'
+    return ""
 
 
 def selftest():
@@ -146,7 +177,9 @@ def selftest():
                 encoding="utf-8").write(
                     'GUARDS = {\n    "tools/check_refscan.py": {\n    },\n}\n')
         io.open(os.path.join(tmp, "tools", "check_all.py"), "w",
-                encoding="utf-8").write("MIN_GUARDS = 1\n")
+                encoding="utf-8").write("MIN_GUARDS = 1\n# check_refscan.py\n")
+        io.open(os.path.join(tmp, "tools", "release.py"), "w",
+                encoding="utf-8").write('GATES = ("check_refscan",)\n')
         io.open(os.path.join(tmp, "releases", "gates-last-run.json"), "w",
                 encoding="utf-8").write("{}\n")
         # 造两个门文件，让 count 能数到 3
@@ -188,6 +221,12 @@ def main(argv=None):
     places = SUPPORTED
     if "--places" in argv:
         places = tuple(argv[argv.index("--places") + 1].split(","))
+    if "--dry-run" in argv:
+        # **只读预览**（R1466）：演练时不必先备份再还原。
+        for key in places:
+            blk = _preview(key, name, sig)
+            print("  [DRY] %-8s %s" % (key, (blk or "（无预览）").replace("\n", " ⏎ ")[:90]))
+        return 0
     rows = register(name, sig, places)
     for place, act in rows:
         print("  %-10s %s" % (place, act))

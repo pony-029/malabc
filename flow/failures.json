@@ -2969,6 +2969,17 @@
       "status": "fixed",
       "commit": "bd69ae87",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F271",
+      "title": "自动登记扩到五处：tree/gates 的锚点稳定，README 两行要人写说明",
+      "symptom": "登记器只做三处，每次加门仍要手工改树与发版清单",
+      "root_cause": "分批落地时把低风险扩展留在了'下次'",
+      "rule": "锚点稳定、内容短的两处（tree/GATES）先扩；需要双语说明的 README 两行留人工",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "a227aee2",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

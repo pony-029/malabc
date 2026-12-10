@@ -139,6 +139,13 @@ def main(argv=None):
     if missing:
         print("add_gate: %s 还缺 %d 处：%s"
               % (name, len(missing), "、".join(p for p, _ in missing)))
+        # **哪几处能自动补**要由工具说（R1466）：人不必记 "五处可自动、两处手工"。
+        _auto = [p for p, _w in missing
+                 if p in ("contract", "check_all/tree", "release.GATES",
+                          "gates-last-run.json")]
+        if _auto:
+            print("add_gate: 其中 %s 可用 python tools/gate_register.py --name %s 自动补"
+                  % ("/".join(_auto), name))
         return 1
     print("add_gate: %s 六处齐全" % name)
     return 0
