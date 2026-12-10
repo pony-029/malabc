@@ -2980,6 +2980,17 @@
       "status": "fixed",
       "commit": "a227aee2",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F272",
+      "title": "数门别把自己数进去：check_all.py 是 runner，不是门",
+      "symptom": "gate_register 把 MIN_GUARDS 从 51 抬到 53（多算了一道）",
+      "root_cause": "len(check_*.py) 包含 check_all.py 自身",
+      "rule": "计数排除 check_all.py；回滚时 MIN_GUARDS 不动（避免误伤他人改动）",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "a1f82494",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

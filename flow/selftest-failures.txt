@@ -66,4 +66,97 @@ Traceback (most recent call last):
   File "E:\matlabc\malabc\tools\check_all.py", line 512, in run_guards
     _fam_line(_root if "_root" in dir() else None)
 NameError: name '_fam_line' is not defined
+=== check_all.py  rc=1  2026-12-11 00:04:17
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+check_all: 上次同口径（1 道）3.6s；本次 0.1s（-3.5s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_good.py               0.1s  check_ok: OK
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.2s ｜ 前三：bad 0.1s、good 0.1s
+check_all: 上次同口径（1 道）0.1s；本次 0.2s（+0.1s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_noself.py             0.1s  check_noself: OK
+[FAIL] check_noself.py          （--selftest 没输出 `SELFTEST COUNTS {...}` —— 这是 runner 认自证的唯一凭据）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.3s ｜ 前三：bad 0.1s、good 0.1s、noself 0.1s
+check_all: 上次同口径（1 道）0.2s；本次 0.3s（+0.1s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: 未找到任何 tools/check_*.py（缺输入 → 红）
+[FAIL] check_hang.py               3.0s  check_hang: 我永远不退出
+       | 超时 >3s（护栏不退出 —— 按红处理）；它已经打出来的最后 1 行：
+       | check_hang: 我永远不退出
+[FAIL] check_hang.py            （--selftest 挂死：3s 内没退出）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 3.3s ｜ 前三：hang 3.0s、bad 0.1s、good 0.1s
+check_all: 上次同口径（1 道）0.3s；本次 3.3s（+3.0s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: ≥1s 且未走缓存 1 道：hang 3.0s —— 输入变过就得重算，不是退化
+  [selftest] MIN_GUARDS=52 与本目录真实护栏数 51 不一致 —— 加门/删门后必须同步这个数字
+SELFTEST COUNTS {"bad": 1, "good": 52}
+=== check_all.py  rc=1  2026-12-11 00:04:25
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+check_all: 上次同口径（1 道）3.3s；本次 0.1s（-3.2s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_good.py               0.1s  check_ok: OK
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.2s ｜ 前三：bad 0.1s、good 0.1s
+check_all: 上次同口径（1 道）0.1s；本次 0.2s（+0.1s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_noself.py             0.2s  check_noself: OK
+[FAIL] check_noself.py          （--selftest 没输出 `SELFTEST COUNTS {...}` —— 这是 runner 认自证的唯一凭据）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.4s ｜ 前三：noself 0.2s、bad 0.1s、good 0.1s
+check_all: 上次同口径（1 道）0.2s；本次 0.4s（+0.2s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: 未找到任何 tools/check_*.py（缺输入 → 红）
+[FAIL] check_hang.py               3.0s  check_hang: 我永远不退出
+       | 超时 >3s（护栏不退出 —— 按红处理）；它已经打出来的最后 1 行：
+       | check_hang: 我永远不退出
+[FAIL] check_hang.py            （--selftest 挂死：3s 内没退出）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 3.4s ｜ 前三：hang 3.0s、noself 0.2s、bad 0.1s
+check_all: 上次同口径（1 道）0.4s；本次 3.4s（+3.0s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: ≥1s 且未走缓存 1 道：hang 3.0s —— 输入变过就得重算，不是退化
+  [selftest] MIN_GUARDS=52 与本目录真实护栏数 51 不一致 —— 加门/删门后必须同步这个数字
+SELFTEST COUNTS {"bad": 1, "good": 52}
+=== check_all.py  rc=1  2026-12-11 00:04:39
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+check_all: 上次同口径（1 道）3.4s；本次 0.1s（-3.3s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_good.py               0.2s  check_ok: OK
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.3s ｜ 前三：good 0.2s、bad 0.1s
+check_all: 上次同口径（1 道）0.1s；本次 0.3s（+0.2s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+[OK  ] check_noself.py             0.1s  check_noself: OK
+[FAIL] check_noself.py          （--selftest 没输出 `SELFTEST COUNTS {...}` —— 这是 runner 认自证的唯一凭据）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 0.4s ｜ 前三：good 0.2s、bad 0.1s、noself 0.1s
+check_all: 上次同口径（1 道）0.3s；本次 0.4s（+0.1s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: 未找到任何 tools/check_*.py（缺输入 → 红）
+[FAIL] check_hang.py               3.0s  check_hang: 我永远不退出
+       | 超时 >3s（护栏不退出 —— 按红处理）；它已经打出来的最后 1 行：
+       | check_hang: 我永远不退出
+[FAIL] check_hang.py            （--selftest 挂死：3s 内没退出）
+check_all: 最慢用例（上一次 pytest）：test_r62_gate_row_signatures_two_w 199.9s、test_c25_large_project 42.7s、test_roundtrip_vm_only_covers_whol 30.1s、test_r89_strict_exit_codes 27.8s、test_r95_audit_idempotence 25.0s
+check_all: 总耗时 3.4s ｜ 前三：hang 3.0s、good 0.2s、bad 0.1s
+check_all: 上次同口径（1 道）0.4s；本次 3.4s（+3.0s）
+check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产物时间 2026-12-11T00:01:19）
+check_all: ≥1s 且未走缓存 1 道：hang 3.0s —— 输入变过就得重算，不是退化
+  [selftest] MIN_GUARDS=52 与本目录真实护栏数 51 不一致 —— 加门/删门后必须同步这个数字
+SELFTEST COUNTS {"bad": 1, "good": 52}
 
