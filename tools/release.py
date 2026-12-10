@@ -259,7 +259,10 @@ def main(argv=None):
     if ns.only:
         _kws = [k.strip().lower() for k in ns.only if k.strip()]
         steps = [st for st in steps
-                 if any(k in st[0].lower() or k in " ".join(st[1]).lower()
+                 if any(k == st[0].lower() or st[0].lower().startswith(k)
+                        or any(a.startswith("--") and
+                               k == a.lstrip("-").lower()
+                               for a in st[1])
                         for k in _kws)]
         print("release: 只跑匹配 %s 的步骤（%d 步）" % (_kws, len(steps)))
         if not steps:

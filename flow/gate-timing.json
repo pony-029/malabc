@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-10 23:19:05",
- "total_s": 19.5,
+ "ts": "2026-12-10 23:25:27",
+ "total_s": 18.7,
  "gates": [
   {
    "gate": "check_help_contract.py",
@@ -11,7 +11,7 @@
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,27 +24,6 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.9,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
@@ -52,8 +31,29 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_ane.py",
    "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -206,13 +206,6 @@
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_mir_split.py",
    "s": 0.2,
    "ok": true,
@@ -304,13 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -319,6 +305,13 @@
   },
   {
    "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,7 +339,14 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

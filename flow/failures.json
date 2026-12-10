@@ -2870,6 +2870,28 @@
       "status": "fixed",
       "commit": "060cdca9",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F262",
+      "title": "报表遇到缺字段要说'不知道'：历史没有 cached 字段时别算命中率",
+      "symptom": "gate_heatmap 把'没有 cached 字段'当成 False，于是每道门都显示 100% 冷跑",
+      "root_cause": "缺字段被默认值吞掉，'未知'伪装成'否'",
+      "rule": "缺字段 → None → 单独计 unknown；全 unknown 时只报耗时，不报率",
+      "witness": "tools/gate_heatmap.py",
+      "status": "fixed",
+      "commit": "90f14f47",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F263",
+      "title": "--only 的匹配要从子串收紧为'步骤名前缀 + 命令行标志'",
+      "symptom": " 一度命中 0 步（子串匹配只看步骤名）；改宽后又误命中路径",
+      "root_cause": "匹配口径与'人怎么叫这一步'不一致",
+      "rule": "同时按步骤名前缀与  精确匹配；命中 0 步要报 2 而不是静默跑空",
+      "witness": "tools/release.py",
+      "status": "fixed",
+      "commit": "90f14f47",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
