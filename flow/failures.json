@@ -2716,6 +2716,28 @@
       "status": "fixed",
       "commit": "cc141e4c",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F248",
+      "title": "夹取只留一处，'必要'才证得出来：分散两处时撤一处另一处还兜着",
+      "symptom": "_slice_len 里 max(1,…) 与 emit 里 max(1,_no) 两处夹取，撤掉任一处都看不到 od[-",
+      "root_cause": "同一保护写了两遍；判据只能撤替换点",
+      "rule": "保护逻辑只留一个裁决点（函数），其余调用它；否则 --prove 只能给 PAIRED",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "932d6ef6",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F249",
+      "title": "io.open(p,'w') 会先截断：join/校验必须在 open 之前",
+      "symptom": "本轮又一次把 check_numeric_adversarial.py 写成 0 字节（脚本在 join 时抛错，文件已空）",
+      "root_cause": "文件对象在 open 时就截断了，写入表达式还没求值",
+      "rule": "改文件一律 先拼好文本 → 写 .tmp → os.replace；绝不 open(原文件,'w') 后做计算",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "932d6ef6",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

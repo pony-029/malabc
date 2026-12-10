@@ -468,6 +468,16 @@ def _c_array_decl(name, shape, flat):
     ]
 
 
+def _slice_len(lo, hi):
+    """切片输出长度（R1450）：**必须夹到 ≥1**，越界/反序交给运行时拒绝。
+
+    抽成函数不是为了好看：`max(1, hi - lo + 1)` 内联在 emit 里时，
+    `--prove` 只能做"正反两面"旁证；成为函数后可以 monkeypatch 掉，
+    得到"撤掉就红"的反证（STRONG）。
+    """
+    return max(1, hi - lo + 1)
+
+
 def _c_array_lines(name, arr):
     flat = _flat(arr.get("data"))
     shape = list(arr.get("shape") or [len(flat)])
@@ -608,8 +618,8 @@ def emit_c_program(case):
         # `hi - lo + 1` 会是负数 → `double od[-1]` → 生成的 C **编译失败**。
         # MATLAB 里 `x(4:2)` 是合法（空切片）；这里给 C 一个至少 1 元素的缓冲，
         # 让**运行时**去拒绝（rc≠0），而不是让"生成出来的源码本身是坏的"。
-        _no = hi - lo + 1
-        osh = [max(1, _no)]
+        _no = _slice_len(lo, hi)
+        osh = [_no]   # 夹取只在 `_slice_len` 一处（R1450：便于 --prove 反证）
         lines = head + _c_array_lines("x", X)
         no = osh[0]
         lines += [

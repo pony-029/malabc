@@ -489,6 +489,27 @@ def prove_patch():
     # 这条是**在生成器内联**的，没法 monkeypatch 掉；改用"正反两面"证：
     # 反：`hi - lo + 1` 确实是负数（旧代码会写出 od[-1]）；
     # 正：真正 emit 出来的源码里是 `od[1]`（夹到 1 了）。
+    # **升级为 STRONG**（R1450）：`_slice_len` 已抽成函数 ⇒ 可撤掉夹取做反证。
+    if hasattr(F, "_slice_len"):
+        _orig3 = F._slice_len
+        try:
+            F._slice_len = lambda lo, hi: hi - lo + 1
+            _old_src = F.emit_c_program({
+                "operator": "OP-SLICE",
+                "inputs": {"x": {"dtype": "f64", "shape": [10],
+                                 "data": [float(i + 1) for i in range(10)]}},
+                "slice": {"from": 4, "to": 2},
+                "expected": {"dtype": "f64", "shape": [1], "data": [0.0]}})
+        finally:
+            F._slice_len = _orig3
+        import re as _re4
+        _m = _re4.search(r"double od\[(\d+)\]", _old_src or "")
+        if _m and int(_m.group(1)) >= 1:
+            print("check_numeric_adversarial: 撤掉夹取后仍是 od[%s] —— 夹取不必要？" % _m.group(1))
+            return 1
+        print("check_numeric_adversarial: [STRONG] 切片夹取必要 ✓（撤掉后 emit 出非正长度数组）")
+        _levels.append("STRONG")
+
     _hi, _lo = 2, 4
     _raw = _hi - _lo + 1
     _src = F.emit_c_program({
@@ -503,9 +524,7 @@ def prove_patch():
     if "od[-" in (_src or ""):
         print("check_numeric_adversarial: 生成源码里出现了 od[-（夹取没生效）")
         return 1
-    print("check_numeric_adversarial: [PAIRED] 切片夹取必要 ✓（raw=%d < 0，实际 emit 出的是正长度）"
-          % _raw)
-    _levels.append("PAIRED")
+    print("check_numeric_adversarial: 夹取生效 ✓（raw=%d < 0，实际 emit 出正长度）" % _raw)
     # **证据强度要能机检**（R1447）：`STRONG` 是"撤掉就红"的反证，
     # `PAIRED` 是"正反两面"的旁证 —— 后者不能当"已证明必要"用。
     print("check_numeric_adversarial: PR0VE-LEVELS %s（%d 条：STRONG %d / PAIRED %d）"
