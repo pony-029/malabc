@@ -17711,6 +17711,70 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1451_no_zero_byte_tracked_files():
+    """R1451：**受版本控制的文件里不许有 0 字节**（除非显式登记）。
+
+    来由：R1450 我把 `check_numeric_adversarial.py` 写成了 0 字节 ——
+    `io.open(p, "w")` 在 open 时截断，而 `"\r\n".join(lines)` 在参数求值时才抛错。
+    0 字节文件会**静默通过**多数文本门（没有行、没有违规），却让工具整个消失。
+    仓里还藏着一个名字就叫 `0` 的空文件（R1338 起就在），本次一并清掉。
+
+    口径：`git ls-files` 里 size==0 的文件必须为空集；未来若真需要空文件，
+    在 `ALLOW_EMPTY` 里登记并写理由。
+    """
+    import subprocess as _sp
+    ALLOW_EMPTY = set()                        # 目前没有任何合法空文件
+    out = _sp.run(["git", "ls-files", "-z"], cwd=ROOT, stdout=_sp.PIPE,
+                  stderr=_sp.DEVNULL).stdout
+    names = [n.decode("utf-8", "replace") for n in out.split(b"\0") if n]
+    bad = []
+    for rel in names:
+        p = os.path.join(ROOT, rel)
+        try:
+            if os.path.isfile(p) and os.path.getsize(p) == 0:
+                if rel not in ALLOW_EMPTY:
+                    bad.append(rel)
+        except OSError:
+            continue
+    assert bad == [], "受版本控制的 0 字节文件（会用空内容静默通过文本门）：%r" % (bad[:5],)
+
+
+def test_r1451b_multi_dim_slice_refused_at_emit():
+    """R1451b：多维切片必须**在生成期**就被拒绝（返回 None），不是生成一份必然失败的 C。
+
+    以前 `shape=[2,3]` 的 OP-SLICE 会 emit 出一份"能编译、但运行时必错"的程序；
+    现在 `emit_c_program` 直接返回 None ⇒ `run_c` 报 skipped/no-emitter。
+    同一轮里还要确认：**OP-SUM 不受影响**（误插过一次，把 2-D 求和也挡掉了）。
+    """
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from translate import fidelity as F
+
+    def _c(op, shape, data, exp):
+        return {"operator": op,
+                "inputs": {"x": {"dtype": "f64", "shape": shape, "data": data}},
+                "expected": {"dtype": "f64", "shape": exp[0], "data": exp[1]}}
+
+    two_d = {"operator": "OP-SLICE",
+             "inputs": {"x": {"dtype": "f64", "shape": [2, 3],
+                              "data": [1, 2, 3, 4, 5, 6]}},
+             "slice": {"from": 1, "to": 3},
+             "expected": {"dtype": "f64", "shape": [3], "data": [1, 2, 3]}}
+    assert F.emit_c_program(two_d) is None, "多维切片仍被 emit 成 C（应在生成期拒绝）"
+
+    one_d = {"operator": "OP-SLICE",
+             "inputs": {"x": {"dtype": "f64", "shape": [3], "data": [1, 2, 3]}},
+             "slice": {"from": 1, "to": 2},
+             "expected": {"dtype": "f64", "shape": [2], "data": [1, 2]}}
+    assert F.emit_c_program(one_d) is not None, "一维切片被误拒"
+
+    sum_2d = {"operator": "OP-SUM",
+              "inputs": {"x": {"dtype": "f64", "shape": [2, 3],
+                               "data": [1, 2, 3, 4, 5, 6]}},
+              "expected": {"dtype": "f64", "shape": [1], "data": [21.0]}}
+    assert F.emit_c_program(sum_2d) is not None, "OP-SUM 的 2-D 输入被误挡"
+
+
 def test_r1445_breaker_dumps_five_files_and_exits_1():
     """R1445：熔断必须**真的**发生 —— exit(1) + 五件 dump 落在 `flow/breaker/<hash>/`。
 

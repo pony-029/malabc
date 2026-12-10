@@ -611,6 +611,11 @@ def emit_c_program(case):
     if op == "OP-SLICE":
         X = case["inputs"]["x"]
         sh = list(X.get("shape") or [])
+        # **多维切片在生成期就明确拒绝**（R1451）：这条路径只支持一维。
+        # 以前会生成一份"必然 run_error"的程序 —— 拒绝落在运行时；
+        # 返回 None 让 run_c 直接报 no-emitter，语义更清楚。
+        if len(sh) > 1:
+            return None
         spec = case.get("slice") or {}
         lo = int(spec.get("from", 1))
         hi = int(spec.get("to", sh[0]))

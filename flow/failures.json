@@ -2738,6 +2738,28 @@
       "status": "fixed",
       "commit": "932d6ef6",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F250",
+      "title": "行锚定的批量插入会插错分支：先在目标分支内定位，再插",
+      "symptom": "给 OP-SLICE 加'多维拒绝'，却被插进 OP-SUM —— 2-D 求和会静默返回 None",
+      "root_cause": "按'形状相似的行'定位（X = ...; sh = ...）在多处出现；没校验所属分支",
+      "rule": "插入前先确认锚点位于目标 op 分支内（先定位分支起点，再在范围内找锚点），并立刻跑一次正反用例",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "ba47d36b",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F251",
+      "title": "0 字节文件会静默通过多数文本门：受控文件里不许有空文件",
+      "symptom": "本轮把工具写成 0 字节；仓里还躺着一个名字叫 0 的空文件（R1338 起）",
+      "root_cause": "文本门只看'有没有违规行'，空文件没有行",
+      "rule": "test_r1451 扫 git ls-files 的 size==0；新增 0 字节文件必须显式登记",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "ba47d36b",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

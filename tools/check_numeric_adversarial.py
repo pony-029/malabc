@@ -527,6 +527,8 @@ def prove_patch():
     print("check_numeric_adversarial: 夹取生效 ✓（raw=%d < 0，实际 emit 出正长度）" % _raw)
     # **证据强度要能机检**（R1447）：`STRONG` 是"撤掉就红"的反证，
     # `PAIRED` 是"正反两面"的旁证 —— 后者不能当"已证明必要"用。
+    if os.environ.get("PROVE_JSON"):
+        print(json.dumps({"levels": _levels}, ensure_ascii=False))
     print("check_numeric_adversarial: PR0VE-LEVELS %s（%d 条：STRONG %d / PAIRED %d）"
           % (",".join(_levels), len(_levels),
              _levels.count("STRONG"), _levels.count("PAIRED")))
