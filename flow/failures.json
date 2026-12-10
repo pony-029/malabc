@@ -2826,6 +2826,28 @@
       "status": "fixed",
       "commit": "e0a82b02",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F258",
+      "title": "加一道门要改六处，靠记忆必然漏：本轮漏了合同前缀、树行、散文数字",
+      "symptom": "注册 check_refscan 时先红了 H2b/H2d/N1/O3 四类，逐一补才全绿",
+      "root_cause": "门数/签名/表行/树行/运行记录分散在五个文件，且前缀会撞车（RS 已被 runtime_static 占用）",
+      "rule": "加门前先跑 check_help_contract 把四类缺口列全，再按缺口改；前缀先全局搜重",
+      "witness": "tools/check_refscan.py",
+      "status": "fixed",
+      "commit": "d9ba433a",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F259",
+      "title": "新门自己也会踩 ANE：一个 except:pass 就让门禁红",
+      "symptom": "check_refscan 里 except (IOError,OSError): pass，使 AN4 从 186 涨到 187",
+      "root_cause": "写新门时忘了本仓的'不许静默失败'规矩",
+      "rule": "新门写完立刻跑 check_ane；except 必须有说明或计数",
+      "witness": "tools/check_refscan.py",
+      "status": "fixed",
+      "commit": "d9ba433a",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

@@ -46,7 +46,7 @@ GATES = ("check_version_scheme", "check_eol_convention", "check_readme_parity",
          # 一道门写了却不进发版清单，等于只给自己看的笔记
          "check_release_gates",
          # 对抗探针（R1433）：发版前最该确认"病态输入不会把产品打崩"。冷跑约 5 s。
-         "check_adversarial", "check_numeric_adversarial",
+         "check_adversarial", "check_numeric_adversarial", "check_refscan",
          # 失败知识库 / 解析切分 / 大脑成长 —— 这三道是"机制本身"的门，
          # 发版时更要跑：它们守着"同类错不再犯"，而发版正是最容易松劲的时刻。
          "check_failures", "check_mir_split", "check_brain_growth",
@@ -184,6 +184,8 @@ def main(argv=None):
                     help="跳过自博弈（紧急发版用）")
     ap.add_argument("--no-prove", action="store_true",
                     help="跳过补丁必要性证明（紧急发版用）")
+    ap.add_argument("--only", default="",
+                    help="只跑名字里含这个词的那一步（调试用，如 --only prove）")
     ap.add_argument("--jobs", type=int, default=0,
                     help="并行的门数（0 = 默认 4）")
     ap.add_argument("--install", action="store_true", help="装到本机 VS Code")
@@ -254,6 +256,14 @@ def main(argv=None):
     if getattr(ns, "no_prove", False):
         steps = [st for st in steps if "补丁必要性" not in st[0]]
         print("release: 已按 --no-prove 跳过补丁必要性")
+    if getattr(ns, "only", ""):
+        _kw = ns.only.strip().lower()
+        steps = [st for st in steps
+                 if _kw in st[0].lower() or _kw in " ".join(st[1]).lower()]
+        print("release: 只跑匹配 %r 的步骤（%d 步）" % (ns.only, len(steps)))
+        if not steps:
+            print("release: 没有匹配的步骤")
+            return 2
 
     for _name, _cmd, _req in steps:
         print("[%s] %s" % ("RUN " if ns.apply else "DRY ", _name))

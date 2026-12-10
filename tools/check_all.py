@@ -19,6 +19,7 @@
         ├─▶ check_boundary_reverse.py     「诚实的边界」每条承诺都要有对手方（契约 V1..V6 + 两向自证）
         ├─▶ check_adversarial.py    边界/极限输入不许打崩产品（契约 AV1..AV4 + 两向自证）
         ├─▶ check_numeric_adversarial.py  数值语义（inf/nan/病态矩阵/混合精度/越界）契约 NA1..NA8
+        ├─▶ check_refscan.py    跨模块引用必须存在，且扫描不 import（契约 RF1..RF3）
         ├─▶ check_import_graph.py         模块级 import 必须无环；回边只能走登记过的惰性通道
         ├─▶ check_c_frontend_shapes.py    C 前端函数定义形态（四形态/指针返回/体界/行号）+ 调用关系有界投影（**节点身份=定义落点**，R88）+ **解析阶梯**（同文件优先 → `#include` 闭包三明治，`under` 唯一性按**解析目标数**判，R89/R89k）+ 属性说明符不是定义也不是调用，各有对手方
         ├─▶ check_py_js_frontend_shapes.py Python/JS 前端形态（单行/async/注解/跨行/箭头）各有对手方
@@ -240,7 +241,7 @@ GUARD_TIMEOUT = 900.0
 #       故 33 → 34。门数只许升（删门/漏登记都会红）。
 # R951：新增 check_failures / check_mir_split / check_brain_growth 三道，42 -> 45。
 # 门数只许升；自证 ⑦ 会核对"这个数 == 本目录真实护栏数"。
-MIN_GUARDS = 50
+MIN_GUARDS = 51
 
 #: **为什么这道门不缓存**（R1401）：它是 runner 本身 —— 跑别的门；
 #: 给自己缓存会变成「用旧结论证明门都跑过」。

@@ -392,6 +392,11 @@ GUARD_CONTRACT = {
         1: "有方向不一致（实现了没写 / 写了没实现）",
         2: "缺输入（matlabc_lsp.py 或 vscode/README.md 不在）",
     },
+    "tools/check_refscan.py": {
+        0: "RF1–RF3 全绿：tools/tests 里每个 `<模块>.<属性>` 都真实存在，且扫描不 import 被扫模块",
+        1: "有引用指向不存在的属性（搬家漏改），或 refscan 里出现 import 调用",
+        2: "缺输入（找不到 tools/ 或 refscan）",
+    },
     "tools/check_numeric_adversarial.py": {
         0: "NA1–NA8 全绿：inf/nan/±0 可编译可比较、病态矩阵误差可见、混合精度有登记、索引与切片越界被拒绝、ASan 有明确态度、输出方言可解析",
         1: "有数值违规（编译失败 / 与数学期望不符 / 越界未拒绝 / 两次不一致）",
