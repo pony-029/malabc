@@ -2947,6 +2947,17 @@
       "status": "fixed",
       "commit": "7cca035e",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F269",
+      "title": "两次尝试把'自动登记'塞进既有工具，两次都卡在同一处：字符串里塞代码",
+      "symptom": "gate_scaffold --register 的 60 行反缩进模板两次插入失败/替换未命中，最终整块没能落地",
+      "root_cause": "对既有大文件做'插入一大段带转义的代码'，是本轮已两次写进 CONTRIBUTING 的禁忌",
+      "rule": "这种能力要写成独立模块（照抄 gate_register 的骨架），而不是插进别人的文件里",
+      "witness": "tools/gate_scaffold.py",
+      "status": "fixed",
+      "commit": "88fb9e4b",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

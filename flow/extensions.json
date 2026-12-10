@@ -1,0 +1,54 @@
+{
+ "_说明": "扩展名 → 分类。CRLF/LF 由 check_eol_convention 管；binary 与 data 不按行尾约定管。新增后缀先登记，否则 test_r1462 会红。",
+ "crlf": [
+  ".py",
+  ".md",
+  ".mmd",
+  ".tmpl"
+ ],
+ "lf": [
+  ".html",
+  ".svg"
+ ],
+ "binary": [
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".bmp",
+  ".ico",
+  ".woff2",
+  ".woff",
+  ".ttf",
+  ".zip",
+  ".vsix",
+  ".pdf",
+  ".mp4",
+  ".exe",
+  ".o"
+ ],
+ "data": [
+  ".json",
+  ".yml",
+  ".yaml",
+  ".c",
+  ".h",
+  ".rs",
+  ".js",
+  ".jsx",
+  ".css",
+  ".m",
+  ".txt",
+  ".log",
+  ".expected",
+  ".toml",
+  ".lock",
+  ".tag",
+  ".else",
+  ".mir",
+  ".hir",
+  ".tml",
+  ".args",
+  ".fixture"
+ ]
+}

@@ -17735,44 +17735,44 @@ def test_r1455_shrink_allowlist_is_strict():
 
 
 def test_r1462_every_text_extension_is_classified():
-    """R1462：仓里出现的**每个文本扩展名**，要么在 EOL 门的白名单里，要么显式登记。
+    """R1462：仓里出现的**每个文本扩展名**，都必须登记在 `flow/extensions.json` 里。
 
     来由：`.tmpl` 从 R1460 起就存在，却一直不在 `check_eol_convention` 的
     `CRLF_EXTS` 里 —— **没有任何门在看它**，而它生成的每个门都会带它的行尾。
-    这是"白名单默认不管新东西"的典型盲区。
 
-    口径：扫受控文本扩展名（跳过二进制/构建产物），每个都必须落在
-    `CRLF_EXTS` / `LF_EXTS` / `_BINARY` / `_DOC_ONLY` 之一；多出来的就红。
+    R1464 把分类**数据化**到 `flow/extensions.json`（crlf / lf / binary / data），
+    并额外核一条：文件里的 `crlf`/`lf` 必须与门里的集合一致，避免两处漂移。
     """
-    import collections
+    import json as _json
     import sys as _sys
     _sys.path.insert(0, os.path.join(ROOT, "tools"))
     import check_eol_convention as E
 
-    CRLF = set(E.CRLF_EXTS)
-    LF = set(E.LF_EXTS)
-    # 二进制与"不按行尾约定管"的（图片/字体/压缩/锁文件/编码数据）
-    _BINARY = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".woff2",
-               ".woff", ".ttf", ".zip", ".vsix", ".pdf", ".mp4"}
-    _DOC_ONLY = {".json", ".yml", ".yaml", ".c", ".h", ".rs", ".js", ".jsx",
-                 ".css", ".m", ".txt", ".log", ".expected", ".toml", ".lock",
-                 ".tag", ".else", ".exe", ".o", ".mir", ".hir", ".html",
-                 ".svg", ".mmd", ".tml",
-                 # 夹具/参数（translate/examples）：数据文件，不按行尾约定管
-                 ".args", ".fixture"}
+    p = os.path.join(ROOT, "flow", "extensions.json")
+    assert os.path.isfile(p), "缺 flow/extensions.json（扩展名分类表）"
+    d = _json.loads(io.open(p, encoding="utf-8").read())
+    known = set()
+    for k in ("crlf", "lf", "binary", "data"):
+        known |= set(d.get(k) or [])
+
+    # 两处漂移：表里的 crlf/lf 必须等于门里的
+    assert set(d.get("crlf") or []) == set(E.CRLF_EXTS), \
+        "extensions.json 的 crlf 与 check_eol_convention.CRLF_EXTS 不一致"
+    assert set(d.get("lf") or []) == set(E.LF_EXTS), \
+        "extensions.json 的 lf 与 check_eol_convention.LF_EXTS 不一致"
 
     skip = {".git", "node_modules", "__pycache__", "target", "releases",
             "flow", "c_runtime", "malabc-rt", "rust", "external"}
-    seen = collections.Counter()
+    seen = set()
     for root, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in skip]
         for f in files:
             _, ext = os.path.splitext(f)
             if ext:
-                seen[ext.lower()] += 1
-    unknown = [e for e in seen if e not in CRLF | LF | _BINARY | _DOC_ONLY]
-    assert unknown == [], ("这些扩展名没有被任何行尾判据分类（新增后缀先登记）：%r"
-                           % (sorted(unknown),))
+                seen.add(ext.lower())
+    unknown = sorted(seen - known)
+    assert unknown == [], ("这些扩展名没在 flow/extensions.json 里分类（新增后缀先登记）：%r"
+                           % (unknown,))
 
 
 def test_r1454_files_must_not_shrink(before_commit_pct=0.5):
