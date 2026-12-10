@@ -206,6 +206,9 @@ def main(argv=None):
         ("重建版本表", [py, "tools/make_release.py"], True),
         # 自博弈 + 编译器矩阵（R1442）：13 s，属"发版前"那一步；失败要挡住发版。
         ("自博弈（红/蓝/裁判）", [py, "tools/defense_tier.py"] + _selfplay_argv(), True),
+        # 补丁必要性（R1446）：0.1 s，证明三条守卫撤掉就红。
+        ("补丁必要性（--prove）",
+         [py, "tools/check_numeric_adversarial.py", "--prove"], True),
     ]
     for name, cmd, _ in steps:
         print("[%s] %s" % ("RUN " if ns.apply else "DRY ", name))

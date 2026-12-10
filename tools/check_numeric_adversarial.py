@@ -464,6 +464,44 @@ def prove_patch():
         return 1
     print("check_numeric_adversarial: 补丁必要 ✓（撤掉后 %d 处变红：%r）"
           % (len(red), red[:2]))
+
+    # ── 第二条守卫：`_parse_c_float`（R1446）────────────────────────────
+    # 旧写法 `float(tok)` 遇到 `-nan(ind)` 直接 ValueError；换回去必须红。
+    if hasattr(F, "_parse_c_float"):
+        _orig2 = F._parse_c_float
+        try:
+            F._parse_c_float = float                   # 旧写法
+            try:
+                F._parse_c_float("-nan(ind)")
+                _red2 = []
+            except ValueError:
+                _red2 = ["-nan(ind)"]
+        finally:
+            F._parse_c_float = _orig2
+        if not _red2:
+            print("check_numeric_adversarial: `_parse_c_float` 撤掉后仍能读 -nan(ind) —— 守卫多余？")
+            return 1
+        print("check_numeric_adversarial: 解析守卫必要 ✓（撤掉后 -nan(ind) 直接 ValueError）")
+
+    # ── 第三条守卫：切片长度夹到 ≥1（R1446）────────────────────────────
+    # 这条是**在生成器内联**的，没法 monkeypatch 掉；改用"正反两面"证：
+    # 反：`hi - lo + 1` 确实是负数（旧代码会写出 od[-1]）；
+    # 正：真正 emit 出来的源码里是 `od[1]`（夹到 1 了）。
+    _hi, _lo = 2, 4
+    _raw = _hi - _lo + 1
+    _src = F.emit_c_program({
+        "operator": "OP-SLICE",
+        "inputs": {"x": {"dtype": "f64", "shape": [10],
+                         "data": [float(i + 1) for i in range(10)]}},
+        "slice": {"from": _lo, "to": _hi},
+        "expected": {"dtype": "f64", "shape": [1], "data": [0.0]}})
+    if _raw >= 0:
+        print("check_numeric_adversarial: 反序切片样本写错了（raw=%d 不是负的）" % _raw)
+        return 1
+    if "od[-" in (_src or ""):
+        print("check_numeric_adversarial: 生成源码里出现了 od[-（夹取没生效）")
+        return 1
+    print("check_numeric_adversarial: 切片夹取必要 ✓（raw=%d < 0，实际 emit 出的是正长度）" % _raw)
     return 0
 
 

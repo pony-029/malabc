@@ -2683,6 +2683,17 @@
       "status": "fixed",
       "commit": "5d4b3982",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F245",
+      "title": "补丁必要性要逐条证：三条守卫里只有两条能 monkeypatch 掉",
+      "symptom": "切片夹取写在生成器内联处，没法换回旧写法做反证",
+      "root_cause": "守卫有的在函数边界（可替换），有的在表达式内部（不可替换）",
+      "rule": "能替换的做反证（撤掉⇒红）；不能替换的做'正反两面'（raw 为负 + 产物为正长度）并标注证据强度不同",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "0b869d78",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
