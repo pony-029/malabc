@@ -363,6 +363,31 @@ def run_all():
                  "detail": "" if not _lit_bad else repr(_lit_bad[:3])})
     if _lit_bad:
         problems.append("NA8 C 字面量方言错：%r" % (_lit_bad[:3],))
+
+    # NA8 的第三条：**反序切片的生成源码不许出现负长度**（守 A1；零编译）。
+    # 编译一次要 0.4 s，而"源码里有没有 `od[-`"只要一次字符串查找。
+    _neg_bad = []
+    try:
+        from translate import fidelity as _F2
+        _src = _F2.emit_c_program({
+            "operator": "OP-SLICE",
+            "inputs": {"x": {"dtype": "f64", "shape": [10],
+                             "data": [float(i + 1) for i in range(10)]}},
+            "slice": {"from": 4, "to": 2},
+            "expected": {"dtype": "f64", "shape": [1], "data": [0.0]}})
+        if _src is None:
+            _neg_bad.append("该算子没有 C 落点")
+        else:
+            import re as _re2
+            if _re2.search(r"\bod\s*\[\s*\d*\s*-", _src):
+                _neg_bad.append("生成源码里出现负长度数组")
+    except (ImportError, ValueError, KeyError) as _e:
+        _neg_bad.append("emit 失败：%s" % _e)
+    rows.append({"family": "NA8", "probe": "c-slice-nonnegative",
+                 "verdict": "OK" if not _neg_bad else "NEG",
+                 "detail": "" if not _neg_bad else repr(_neg_bad[:2])})
+    if _neg_bad:
+        problems.append("NA8 反序切片生成了负长度：%r" % (_neg_bad[:2],))
     rows.append({"family": "NA8", "probe": "c-output-dialects",
                  "verdict": "OK" if not _bad else "PARSE",
                  "detail": "" if not _bad else repr(_bad[:3])})

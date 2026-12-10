@@ -2639,6 +2639,17 @@
       "status": "fixed",
       "commit": "4b5258fd",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F241",
+      "title": "判据泛化会撞上'同名局部变量'：模块名与 dict 同名时，AST 也分不清",
+      "symptom": "把引用检查扩到全仓 tools/*.py 后立刻出现 6 条假阳性：brain.get / c2m.get 其实是 dict 的方法",
+      "root_cause": "只看 Attribute 的基名，没看这个名字在本文件里是否被重新绑定；那是作用域分析",
+      "rule": "泛化判据前先做一次'假阳性预算'：超过 3 条就收窄并写出理由，别带着噪声上线",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "739c6c19",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
