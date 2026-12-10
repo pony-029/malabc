@@ -17711,6 +17711,62 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1453_shadow_analysis_and_repo_scan():
+    """R1453：作用域分析的三条微型用例 + 全仓引用扫描（**不 import 任何工具**）。
+
+    为什么要有微型用例：上一轮我把 `test_r1442` 扩到全仓，立刻冒出 6 条假阳性
+    —— `brain = d.get("brain") or {}` 之后的 `brain.get(...)` 是 dict 的方法。
+    那是"名字被重新绑定"，不是"模块没有这个属性"。**没先写用例就改实现**，
+    结果就是判据带着噪声上线。
+
+    为什么不能靠 import：实测 `import build_vsix` 会**真的构建 vsix 并尝试安装**。
+    所以 `refscan` 用 AST 取顶层名字，绝不执行模块。
+    """
+    import sys as _sys
+    import ast as _ast
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import refscan
+
+    NL_ = chr(10)
+    cases = {
+        # ① dict 遮蔽：brain 是局部变量 → 不算模块引用
+        "dict_shadow": ["def f(d):",
+                        '    brain = d.get("brain") or {}',
+                        '    return brain.get("x")'],
+        # ② for 变量遮蔽
+        "for_shadow": ["def g(xs):",
+                       "    for brain in xs:",
+                       '        brain.get("a")'],
+        # ③ 真漏改：没有遮蔽，且属性确实不存在
+        "real_miss": ["def h():",
+                      "    import brain",
+                      "    return brain.definitely_not_a_function()"],
+        # ④ except as 遮蔽
+        "except_shadow": ["def k():",
+                          "    try:",
+                          "        pass",
+                          "    except Exception as brain:",
+                          '        brain.get("a")'],
+    }
+    shadowed = {}
+    for name, lines in cases.items():
+        shadowed[name] = refscan.shadowed_names(_ast.parse(NL_.join(lines) + NL_))
+    assert "brain" in shadowed["dict_shadow"], "dict 赋值没被当成遮蔽"
+    assert "brain" in shadowed["for_shadow"], "for 变量没被当成遮蔽"
+    assert "brain" in shadowed["except_shadow"], "except as 没被当成遮蔽"
+    assert "brain" not in shadowed["real_miss"], "真漏改被误判成遮蔽"
+
+    # 全仓：0 条缺失（当前状态），且**不 import** 任何工具模块
+    mods = refscan.modules_from_tools(os.path.join(ROOT, "tools"))
+    assert len(mods) > 50, "只扫到 %d 个工具模块（扫错目录？）" % len(mods)
+    paths = []
+    for rel in ("tools", "tests"):
+        d = os.path.join(ROOT, rel)
+        paths += [os.path.join(d, f) for f in os.listdir(d) if f.endswith(".py")]
+    bad = refscan.missing_refs(paths, mods)
+    assert bad == [], "跨模块引用指向不存在的属性：%r" % (bad[:5],)
+
+
 def test_r1451_no_zero_byte_tracked_files():
     """R1451：**受版本控制的文件里不许有 0 字节**（除非显式登记）。
 

@@ -210,6 +210,35 @@ def main(argv=None):
         ("补丁必要性（--prove）",
          [py, "tools/check_numeric_adversarial.py", "--prove"], True),
     ]
+    # **证据强度判定**（R1452）：全是 STRONG 才算"补丁全证"；有 PAIRED 要提示。
+    try:
+        _old = os.environ.get("PROVE_JSON")
+        os.environ["PROVE_JSON"] = "1"
+        try:
+            _prc, _pout = run([py, os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "check_numeric_adversarial.py"), "--prove"], timeout=120)
+        finally:
+            if _old is None:
+                os.environ.pop("PROVE_JSON", None)
+            else:
+                os.environ["PROVE_JSON"] = _old
+        _levels = []
+        for _ln in (_pout or []):
+            if _ln.strip().startswith('{"levels"'):
+                try:
+                    _levels = json.loads(_ln)["levels"]
+                except (ValueError, KeyError):
+                    _levels = []        # 行不完整就当"没有 levels"
+        if _levels:
+            _n_pair = sum(1 for x in _levels if x != "STRONG")
+            print("release: 补丁证据 %d 条（STRONG %d / PAIRED %d）"
+                  % (len(_levels), len(_levels) - _n_pair, _n_pair))
+            if _n_pair:
+                print("release: ⚠ 有 %d 条只被'正反两面'旁证过 —— 建议抽成可替换函数" % _n_pair)
+    except (NameError, OSError, ValueError) as _e:
+        print("release: 证据强度判定跳过（%s）" % _e)
+
     if not ns.apply:
         print("")
         print("干跑结束。真的发布加 --apply（可再加 --install / --commit / --push）。")
@@ -235,35 +264,6 @@ def main(argv=None):
     print("release: 四步合计 %.1fs（%s）" % (_total, _buf))
     if _total > BUDGET_S:
         print("release: ⚠ 超过预算 %.0fs —— 看是哪一步涨了" % BUDGET_S)
-
-    # **证据强度判定**（R1452）：全是 STRONG 才算"补丁全证"；有 PAIRED 要提示。
-    try:
-        _old = os.environ.get("PROVE_JSON")
-        os.environ["PROVE_JSON"] = "1"
-        try:
-            _prc, _pout = run([py, os.path.join(
-                os.path.dirname(os.path.abspath(__file__)),
-                "check_numeric_adversarial.py"), "--prove"], timeout=120)
-        finally:
-            if _old is None:
-                os.environ.pop("PROVE_JSON", None)
-            else:
-                os.environ["PROVE_JSON"] = _old
-        _levels = []
-        for _ln in (_pout or "").splitlines():
-            if _ln.strip().startswith('{"levels"'):
-                try:
-                    _levels = json.loads(_ln)["levels"]
-                except (ValueError, KeyError):
-                    _levels = []        # 行不完整就当"没有 levels"
-        if _levels:
-            _n_pair = sum(1 for x in _levels if x != "STRONG")
-            print("release: 补丁证据 %d 条（STRONG %d / PAIRED %d）"
-                  % (len(_levels), len(_levels) - _n_pair, _n_pair))
-            if _n_pair:
-                print("release: ⚠ 有 %d 条只被'正反两面'旁证过 —— 建议抽成可替换函数" % _n_pair)
-    except (NameError, OSError, ValueError) as _e:
-        print("release: 证据强度判定跳过（%s）" % _e)
 
     # 版本号是发布的地基：它错，后面全错，所以先验
     bad = 0

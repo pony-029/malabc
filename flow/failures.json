@@ -2760,6 +2760,28 @@
       "status": "fixed",
       "commit": "ba47d36b",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F252",
+      "title": "跨模块引用扫描不能靠 import：有的工具 import 就会构建并安装插件",
+      "symptom": "refscan 第一版 import 所有 tools 模块，结果真跑了 build_vsix（构建 2.6MB vsix 并尝试装扩展）",
+      "root_cause": "把'导入'当成'无副作用'；工具脚本里常带 main 级副作用",
+      "rule": "静态扫描一律 AST 取顶层名，不执行被扫模块",
+      "witness": "tools/refscan.py",
+      "status": "fixed",
+      "commit": "e4230c70",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F253",
+      "title": "先写微型用例再改实现：作用域遮蔽三条样例钉住白名单逻辑",
+      "symptom": "上一轮扩引用检查到全仓，立刻 6 条假阳性（dict 遮蔽）",
+      "root_cause": "没写'遮蔽应被识别'的用例就先改实现",
+      "rule": "遮蔽判定先配 dict/for/except 三条微型用例，再谈全仓",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "e4230c70",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
