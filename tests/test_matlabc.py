@@ -17711,6 +17711,55 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1445_breaker_dumps_five_files_and_exits_1():
+    """R1445：熔断必须**真的**发生 —— exit(1) + 五件 dump 落在 `flow/breaker/<hash>/`。
+
+    之前熔断只被 `test_r1436` 间接覆盖（R3 能抓到坏 MIR），但"抓到了之后呢"
+    没人验证：`dump_breaker` 会不会少写一件？`run()` 会不会返回 0？
+    这类"机制本身"的判据一旦空转，比没有更危险（人以为熔断在守着）。
+
+    口径（三条）：
+      ① `dump_breaker` 写出 source.m / ast.json / ir.mir / red.json / verdict.md；
+      ② `verdict.md` 里同时出现「蓝队」与「红队逐轮」（人能据此裁决）；
+      ③ 强行让红队报一条违规 ⇒ `run()` 返回 1 且 `breaker_dir` 非空。
+    """
+    import sys as _sys
+    import shutil
+    import tempfile
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import defense_tier as D
+
+    # ① 直接测 dump：五件齐全 + 内容可读
+    tmpd = tempfile.mkdtemp(prefix="brk_")
+    try:
+        src = os.path.join(tmpd, "x.m")
+        io.open(src, "w", encoding="utf-8").write(
+            "function y = f(x)\n  y = x;\nend\n")
+        info = {"tier": 3, "features": ["reduction"], "why": "测试"}
+        rounds = [{"round": "R3-reference", "bad": ["R3 第 1 行引用了未定义量 q"],
+                   "blue_accepted": True}]
+        d = D.dump_breaker(src, info, rounds, "version 3\nfunc:f\nend\n", "blue ok")
+        assert d, "dump_breaker 没有返回目录"
+        for name in ("source.m", "ast.json", "ir.mir", "red.json", "verdict.md"):
+            p = os.path.join(d, name)
+            assert os.path.isfile(p), "熔断证据缺 %s" % name
+        v = io.open(os.path.join(d, "verdict.md"), encoding="utf-8").read()
+        assert "蓝队" in v and "红队逐轮" in v, "verdict.md 没写清两边各自说了什么"
+
+        # ③ 强行让红队报违规 ⇒ run() 必须返回 1（而不是"跑完就算过"）
+        saved = D.RED_ROUNDS
+        D.RED_ROUNDS = (("R-forced", lambda mir: ["R3 故意报一条"]),)
+        try:
+            rc, rep = D.run(src, force_tier=2, quiet=True)
+        finally:
+            D.RED_ROUNDS = saved
+        assert rc == 1, "红队报了违规，run() 却返回 %r" % (rc,)
+        assert rep.get("breaker_dir"), "熔断没有落盘目录"
+        shutil.rmtree(rep["breaker_dir"], ignore_errors=True)
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+
+
 def test_r1442_cross_module_refs_exist():
     """R1442：`<模块>.<属性>` 跨模块引用必须真实存在（当前范围：`defense_*` 两模块）。
 

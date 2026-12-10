@@ -1,21 +1,9 @@
 version 3
-# source_sha256:a22a016130ceea83170b2a4ae41fe2bf029670ac1a2deb05c67d053c3bfc6c83
+# source_sha256:2e90faa1bc43ad69ad618d585e4067e034900369ad214f51117e8722b1754064
 func:f
 arg:x:f64
 ret:y:f64
 # @m2c hir-emitted（算子区由 HIR 降级产出，逐行 src 注释已折入表达式树）
 # src:2
-const:y:0
-# src:3
-for:i:1:3
-# src:4
-for:j:1:3
-# src:5
-op:OP-SUM:__h1:x
-# src:5
-op:OP-ADD:y:y:__h1
-# src:6
-end
-# src:7
-end
+set:y:x
 end

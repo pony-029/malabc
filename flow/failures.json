@@ -2661,6 +2661,28 @@
       "status": "fixed",
       "commit": "2668518c",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F243",
+      "title": "补丁要么能证明必要，要么只是注释：--prove 撤掉守卫必须变红",
+      "symptom": "BLUE_PATCHES 只是'源码里有这个守卫'的登记；没人证明过撤掉它会坏",
+      "root_cause": "把'写了补丁'当成'补丁有效'",
+      "rule": "每条守卫配一个 monkeypatch 反证：换回旧写法 ⇒ 判据红；换回 ⇒ 绿",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "5d4b3982",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F244",
+      "title": "文本判据要自证认得出坏样本，否则空转与通过长得一样",
+      "symptom": "正则写错（多一个括号）时，判据直接抛错；而'永远匹配不到'的正则会让判据静默通过",
+      "root_cause": "判据只被测过'好样本'，没被测过'坏样本'",
+      "rule": "每条正则判据在 --selftest 里必须喂一个坏样本并断言能认出来",
+      "witness": "tools/check_numeric_adversarial.py",
+      "status": "fixed",
+      "commit": "5d4b3982",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

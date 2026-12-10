@@ -302,6 +302,13 @@ R1409 量到 87% 的时间在 `parity_report` 的 Octave 驱动，但那不是"O
 `NA8` 的两条（`c-output-dialects` / `c-literal-dialects`）就是纯 Python 对表：
 把 `nan` / `-nan(ind)` / `inf` / `±0` 这些**方言**钉住，门禁更密而不更慢。
 
+**补丁必要性证明**（R1445）：`check_numeric_adversarial.py --prove` —— 把守卫换回旧写法
+（`%.17g`），判据必须立刻变红；换回即复绿：
+
+```
+check_numeric_adversarial: 补丁必要 ✓（撤掉后 3 处变红：[(inf,'inf','(1.0/0.0)'), ...]）
+```
+
 **发版前单独一步**（R1440）：`check_all --with-selfplay` —— 自博弈 + 编译器矩阵约 13 s，
 不进默认快档，但**失败会影响退出码**（跑了却 rc=0 比不跑更糟）。
 

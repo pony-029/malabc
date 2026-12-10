@@ -423,6 +423,51 @@ def run_all():
     return problems, rows, "ok"
 
 
+def prove_patch():
+    """补丁**必要性**证明（R1445）：把守卫换回旧写法 ⇒ 判据必须变红；换回 ⇒ 复绿。
+
+    "补丁不是摆设"的硬证据：不改文件，只在本进程里 monkeypatch `_c_literal`
+    （旧写法 `%.17g` 会把 inf 打成裸 `inf`，正是 F226 的原始缺陷）。
+    """
+    _sys_path()
+    try:
+        from translate import fidelity as F
+    except ImportError as _e:
+        print("check_numeric_adversarial: 导不进 fidelity（%s）" % _e)
+        return 2
+    if not hasattr(F, "_c_literal"):
+        print("check_numeric_adversarial: 没有 `_c_literal`（登记陈旧 → 红）")
+        return 1
+
+    def _probe():
+        bad = []
+        for v, want in ((float("inf"), "(1.0/0.0)"),
+                        (float("nan"), "(0.0/0.0)"),
+                        (-0.0, "-0.0")):
+            got = F._c_literal(v)
+            if got != want:
+                bad.append((v, got, want))
+        return bad
+
+    if _probe():
+        print("check_numeric_adversarial: 补丁未生效（当前就红）")
+        return 1
+
+    _orig = F._c_literal
+    try:
+        F._c_literal = lambda v: "%.17g" % v
+        red = _probe()
+    finally:
+        F._c_literal = _orig
+    if not red:
+        print("check_numeric_adversarial: 撤掉补丁仍是绿的 —— 补丁不是必要的（判据空转）")
+        return 1
+    print("check_numeric_adversarial: 补丁必要 ✓（撤掉后 %d 处变红：%r）"
+          % (len(red), red[:2]))
+    return 0
+
+
+
 def _selftest():
     """两向自证：**该红的坏样本必须红，该绿的好样本必须绿**。"""
     good = bad = 0
@@ -471,6 +516,26 @@ def _selftest():
         bad += 1
         print("  [FAIL] 生成的 C 里仍有裸 inf/nan 字面量")
 
+    # ④ **判据自身要能认出坏样本**（R1445）：一个"永远匹配不到"的正则，
+    # 会让整条文本判据静默变成空转 —— 那与"通过"看起来一模一样。
+    try:
+        import re as _re
+        _neg = _re.compile(r"\bod\s*\[\s*\d*\s*-")
+        if _neg.search("    double od[-1] = {0};"):
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 负长度正则认不出 `double od[-1]`（判据空转）")
+        _ph = _re.compile(r"TODO\(|<unmapped>|OP-UNKNOWN|<<<")
+        if _ph.search("/* TODO(x) */") and _ph.search("<unmapped>"):
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 占位符正则认不出坏样本（判据空转）")
+    except _re.error as e:
+        bad += 2
+        print("  [FAIL] 文本判据的正则连编译都过不了：%s" % e)
+
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
@@ -501,12 +566,15 @@ def main(argv=None):
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--prove", action="store_true")
     ns, _rest = ap.parse_known_args(argv)
 
     if ns.help:
         if not _write_help(__doc__):
             return 2
         return 0
+    if ns.prove:
+        return prove_patch()
     if ns.selftest:
         return _selftest()
     if not os.path.isdir(os.path.join(ROOT, "c_runtime")):
