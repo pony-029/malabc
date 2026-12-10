@@ -17711,6 +17711,42 @@ _R1427_CROSS_LINE_SUB = {
 }
 
 
+def test_r1454_files_must_not_shrink(before_commit_pct=0.5):
+    """R1454：受控的 `tools/*.py` / `tests/*.py` 不许**突然缩小**（相对 HEAD 的 50%）。
+
+    0 字节是最极端的一种；R1450 那次事故的更一般形式是"文件被截断成几行"——
+    它同样会静默通过多数文本门（行数少了，但没有违规行）。
+    这条只在**工作区相对 HEAD** 比较：提交之后两边相同，自然不会误报。
+
+    ⚠️ 已知局限：**大幅删改是有意的**（比如重构），此时应该与代码改动一起
+    提交，否则它会红 —— 那也正是我们想要的：**缩小必须先有意识**。
+    """
+    import subprocess as _sp
+    bad = []
+    for rel_dir in ("tools", "tests"):
+        d = os.path.join(ROOT, rel_dir)
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith(".py"):
+                continue
+            rel = rel_dir + "/" + fn
+            path = os.path.join(d, fn)
+            try:
+                cur = io.open(path, encoding="utf-8", errors="replace").read()
+                head = _sp.run(["git", "show", "HEAD:" + rel], cwd=ROOT,
+                               stdout=_sp.PIPE, stderr=_sp.DEVNULL).stdout.decode(
+                                   "utf-8", "replace")
+            except OSError:
+                continue
+            if not head:
+                continue                     # 新文件：没有可比基线
+            n_head = head.count("\n")
+            n_cur = cur.count("\n")
+            if n_head >= 20 and n_cur < n_head * before_commit_pct:
+                bad.append((rel, n_head, n_cur))
+    assert bad == [], ("这些文件相对 HEAD 突然缩小超过一半（先确认是不是有意重构，"
+                       "再一起提交）：%r" % (bad[:5],))
+
+
 def test_r1453_shadow_analysis_and_repo_scan():
     """R1453：作用域分析的三条微型用例 + 全仓引用扫描（**不 import 任何工具**）。
 

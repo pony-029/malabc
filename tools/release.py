@@ -180,6 +180,10 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="真的执行（默认只干跑）")
     ap.add_argument("--trend", action="store_true",
                     help="只看各门的历史耗时，不发版")
+    ap.add_argument("--no-selfplay", action="store_true",
+                    help="跳过自博弈（紧急发版用）")
+    ap.add_argument("--no-prove", action="store_true",
+                    help="跳过补丁必要性证明（紧急发版用）")
     ap.add_argument("--jobs", type=int, default=0,
                     help="并行的门数（0 = 默认 4）")
     ap.add_argument("--install", action="store_true", help="装到本机 VS Code")
@@ -239,6 +243,17 @@ def main(argv=None):
     except (NameError, OSError, ValueError) as _e:
         print("release: 证据强度判定跳过（%s）" % _e)
 
+    # **紧急通道**（R1454）：允许跳过自博弈 / 补丁证明；跳过的名字要念出来。
+    if getattr(ns, "no_selfplay", False):
+        steps = [st for st in steps if "自博弈" not in st[0]]
+        print("release: 已按 --no-selfplay 跳过自博弈")
+    if getattr(ns, "no_prove", False):
+        steps = [st for st in steps if "补丁必要性" not in st[0]]
+        print("release: 已按 --no-prove 跳过补丁必要性")
+
+    for _name, _cmd, _req in steps:
+        print("[%s] %s" % ("RUN " if ns.apply else "DRY ", _name))
+
     if not ns.apply:
         print("")
         print("干跑结束。真的发布加 --apply（可再加 --install / --commit / --push）。")
@@ -248,6 +263,7 @@ def main(argv=None):
     _spent = []
     # **总耗时预算**（R1447）：四步合计超过 120 s 就提示，单步耗时也打出来。
     BUDGET_S = 120.0
+
     for name, cmd, _ in steps:
         _s = __import__("time").time()
         rc, tail = run(cmd)

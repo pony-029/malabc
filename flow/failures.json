@@ -2782,6 +2782,28 @@
       "status": "fixed",
       "commit": "e4230c70",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F254",
+      "title": "拒绝要带理由：返回 None 而不说话，调用方只看到 skipped",
+      "symptom": "多维切片被 emit 拒掉，run_c 只报 'no C emitter for OP-SLICE'",
+      "root_cause": "用 None 表达拒绝，却没表达原因",
+      "rule": "拒绝时记 LAST_REFUSAL 一句人话，run_c 的 reason 直接带上它",
+      "witness": "translate/fidelity.py",
+      "status": "fixed",
+      "commit": "121a0948",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F255",
+      "title": "截断不只有 0 字节：'突然缩小一半'同样会静默通过文本门",
+      "symptom": "R1450 那次是 0 字节，但被截成几行的文件更常见",
+      "root_cause": "0 字节判据只覆盖极端值",
+      "rule": "test_r1454 对比 HEAD 行数，<50% 就红（缩小必须先有意识）",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "121a0948",
+      "since": "2026-12-10"
     }
   ],
   "groups": {

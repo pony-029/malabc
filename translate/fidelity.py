@@ -34,6 +34,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 F32_WIDENED_TO_F64 = True
 
 GOLDEN_DIR = os.path.join(HERE, "golden")
+
+#: 最近一次 `emit_c_program` 拒绝生成的原因（R1454）：返回 None 时调用方
+#: 只看到 "no C emitter"，看不出**为什么**。这里记一句人话，`run_c` 带上。
+LAST_REFUSAL = ""
 INCLUDE_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "include")
 SRC_DIR = os.path.join(os.path.dirname(HERE), "c_runtime", "src")
 
@@ -488,6 +492,7 @@ def _c_array_lines(name, arr):
 
 
 def emit_c_program(case):
+    global LAST_REFUSAL
     """为一个用例生成可独立编译的 C 程序（供有编译器的环境做真比对）。"""
     op = case.get("operator")
     head = ['#include <stdio.h>', '#include "mlc.h"',
@@ -615,6 +620,8 @@ def emit_c_program(case):
         # 以前会生成一份"必然 run_error"的程序 —— 拒绝落在运行时；
         # 返回 None 让 run_c 直接报 no-emitter，语义更清楚。
         if len(sh) > 1:
+            LAST_REFUSAL = ("多维切片未实现（ndim=%d）：只支持一维 from/to"
+                            % len(sh))
             return None
         spec = case.get("slice") or {}
         lo = int(spec.get("from", 1))
@@ -689,7 +696,8 @@ def run_c(case):
     src = emit_c_program(case)
     if src is None:
         return {"status": "skipped",
-                "reason": "no C emitter for %s" % case.get("operator")}
+                "reason": LAST_REFUSAL or ("no C emitter for %s"
+                                           % case.get("operator"))}
     tmp = tempfile.mkdtemp(prefix="mlc_fid_")
     try:
         cpath = os.path.join(tmp, "case.c")
