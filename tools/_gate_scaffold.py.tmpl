@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""@NAME@（@SIG@）。
+
+判据
+----
+    @FIRST@ 待填：这条判据要求什么
+
+用法
+----
+    python tools/@NAME@.py
+    python tools/@NAME@.py --json
+    python tools/@NAME@.py --selftest
+
+退出码
+------
+    0 = @SIG@ 全绿
+    1 = 有问题（逐条打印）
+    2 = 缺输入
+"""
+from __future__ import print_function
+
+import json
+import os
+import sys
+
+SELFTEST = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+ROW_SIGNATURE = "@SIG@"
+
+#: 判据标题（H2b 要求前缀在源码里"发得出"）。
+FAMILY_DOC = {
+    "@FIRST@ 待填": "这条判据要求什么",
+}
+
+
+def scan():
+    """返回 (problems, rows)。"""
+    return [], []
+
+
+def selftest():
+    good = bad = 0
+    if not scan()[0]:
+        good += 1
+    else:
+        bad += 1
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return selftest()
+    problems, rows = scan()
+    if "--json" in argv:
+        print(json.dumps({"signature": ROW_SIGNATURE, "rows": rows,
+                          "problems": problems, "ok": not problems},
+                         ensure_ascii=False, indent=1))
+        return 0 if not problems else 1
+    for p in problems:
+        print("  - " + p)
+    if problems:
+        return 1
+    print("%s: OK（%s 全绿）" % (os.path.basename(__file__)[:-3], ROW_SIGNATURE))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

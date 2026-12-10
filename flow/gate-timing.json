@@ -1,12 +1,19 @@
 {
- "ts": "2026-12-10 23:29:25",
- "total_s": 20.3,
+ "ts": "2026-12-10 23:36:19",
+ "total_s": 19.2,
  "gates": [
   {
-   "gate": "check_tool_selftests.py",
-   "s": 7.6,
+   "gate": "check_help_contract.py",
+   "s": 3.6,
    "ok": true,
-   "cached": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 2.5,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -17,7 +24,7 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_figure_glyphs.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -26,6 +33,13 @@
   {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,10 +73,10 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
-   "s": 0.3,
+   "gate": "check_tool_selftests.py",
+   "s": 0.4,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -94,10 +108,10 @@
    "why": ""
   },
   {
-   "gate": "check_boundary_reverse.py",
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -143,10 +157,10 @@
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
+   "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -158,13 +172,6 @@
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -327,13 +334,6 @@
   {
    "gate": "check_unified_graph.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_failures.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

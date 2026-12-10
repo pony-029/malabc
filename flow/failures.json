@@ -2903,6 +2903,28 @@
       "status": "fixed",
       "commit": "bb547c55",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F265",
+      "title": "把骨架塞进 Python 字符串必然出错：模板要独立成文件",
+      "symptom": "add_gate --scaffold 连续三次生成出 SyntaxError 的骨架（转义/引号/换行互相打架）",
+      "root_cause": "用字符串常量装一整份 .py，等于手写转义",
+      "rule": "模板独立成 tools/_gate_scaffold.py.tmpl，生成时只做 @NAME@/@SIG@ 替换；写完立刻 compile，编不过就删",
+      "witness": "tools/gate_scaffold.py",
+      "status": "fixed",
+      "commit": "88e79b61",
+      "since": "2026-12-10"
+    },
+    {
+      "id": "F266",
+      "title": "同一文件连续三次改坏就该整文件重写",
+      "symptom": "gate_heatmap 与 add_gate 都出现'补丁打到第五次仍在报语法/键错误'",
+      "root_cause": "局部补丁在累积上下文里越来越难对齐",
+      "rule": "同一文件第 3 次 edit 失败 ⇒ 停下来整文件重写或 git checkout 重做",
+      "witness": "tools/gate_scaffold.py",
+      "status": "fixed",
+      "commit": "88e79b61",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
