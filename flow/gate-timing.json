@@ -1,31 +1,10 @@
 {
- "ts": "2026-12-10 23:36:19",
- "total_s": 19.2,
+ "ts": "2026-12-10 23:41:00",
+ "total_s": 13.1,
  "gates": [
-  {
-   "gate": "check_help_contract.py",
-   "s": 3.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.5,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,15 +24,15 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,13 +52,6 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
@@ -91,6 +63,13 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -112,6 +91,13 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -164,14 +150,21 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_figure_glyphs.py",
    "s": 0.2,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -207,6 +200,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -339,14 +339,14 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

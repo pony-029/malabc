@@ -19,7 +19,7 @@ R110 用 Python 脚本改 `matlabc.py` 一行文案，脚本写了 `newline="\\n
 
 判据（EO1–EO4）
 ===============
-    EO1 手写物必须是 CRLF：`.py` / `.md` / `.mmd` 与 `candidate*.json`
+    EO1 手写物必须是 CRLF：`.py` / `.md` / `.mmd` / `.tmpl` 与 `candidate*.json`
         不得出现**裸 LF**（前面不是 CR 的 LF）。
     EO2 生成物必须是 LF：`.html` / `.svg` 不得出现任何 CRLF。
         （archify 的 `serializeSvg()` 与 renderer 输出的是 LF 原始字节，
@@ -63,7 +63,7 @@ SKIP_DIRS = {".git", "__pycache__", "node_modules", ".workbuddy", ".archify",
              # 不是本仓的生成物也不是本仓手写物 —— 它的行尾由发布方决定，
              # 本仓无权改写（R987：实测它带 1475 个 CRLF，曾把这道门顶红）。
              "aistandard"}
-CRLF_EXTS = {".py": True, ".md": True, ".mmd": True}
+CRLF_EXTS = {".py": True, ".md": True, ".mmd": True, ".tmpl": True}
 LF_EXTS = {".html": True, ".svg": True}
 
 # 扫描面下界（R110 实测：85 个 .py + 95 个 .md + 39 个 .html + 26 个 .svg
