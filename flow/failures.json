@@ -2958,6 +2958,17 @@
       "status": "fixed",
       "commit": "88fb9e4b",
       "since": "2026-12-10"
+    },
+    {
+      "id": "F270",
+      "title": "把'插入大段代码'换成'从空文件写、先只做三处'",
+      "symptom": "自动登记前两次都失败（NameError / CRLF 下幂等永不命中）",
+      "root_cause": "往既有大文件里插 60 行带转义的代码；且两处能力混在一个工具里",
+      "rule": "独立模块 + 分批（先 contract/count/stamp）+ 幂等比对先归一 CRLF + 自证在临时 ROOT 跑",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "bd69ae87",
+      "since": "2026-12-10"
     }
   ],
   "groups": {
