@@ -165,6 +165,16 @@ def show_trend():
     return 0
 
 
+def _selfplay_argv():
+    """自博弈参数（R1444）：单一来源 `defense_selfplay.SELFPLAY_ARGV`。"""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        import defense_selfplay as _d
+        return list(_d.SELFPLAY_ARGV)
+    except ImportError:
+        return ["--selfplay"]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("--apply", action="store_true", help="真的执行（默认只干跑）")
@@ -195,7 +205,7 @@ def main(argv=None):
         ("打包 vsix", [py, "tools/build_vsix.py"], True),
         ("重建版本表", [py, "tools/make_release.py"], True),
         # 自博弈 + 编译器矩阵（R1442）：13 s，属"发版前"那一步；失败要挡住发版。
-        ("自博弈（红/蓝/裁判）", [py, "tools/defense_tier.py", "--selfplay"], True),
+        ("自博弈（红/蓝/裁判）", [py, "tools/defense_tier.py"] + _selfplay_argv(), True),
     ]
     for name, cmd, _ in steps:
         print("[%s] %s" % ("RUN " if ns.apply else "DRY ", name))

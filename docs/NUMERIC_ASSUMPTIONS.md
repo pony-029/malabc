@@ -14,6 +14,18 @@
 | **A6** | 越界必被拒绝：越界索引/切片返回错误码，而非读相邻内存 | 静默读到相邻内存 → 结果"看起来对" | `NA4/index_zero|index_past_end|index_negative` · `NA4/slice_last_one`（正向：不误拒） |
 
 
+## 文本判据必须配一个"编译级"对手方（R1444）
+
+`NA8` 现在有四条**零编译**判据（文本/字面量/方言），它们便宜但只能证明"文本上没问题"。
+规矩是：**每条文本判据都要有一个编译级对手方**，否则文本与语义会慢慢脱钩。
+
+| 文本判据（零编译） | 编译级对手方 |
+|---|---|
+| `c-slice-nonnegative`（源码不含 `od[-`） | `NA4b-OOB/slice_reversed`（真编译 → 运行时拒绝） |
+| `c-literal-dialects`（`inf` 写成 `(1.0/0.0)`） | `NA1/inf*mul_zero`（真编译 → 跑得通） |
+| `c-output-dialects`（`-nan(ind)` 能解析） | `NA1/*`（真跑 → 值比得上） |
+| `c-no-placeholder`（源码不含 `TODO(`） | `check_generated_compiles`（真编译 → C 能编过） |
+
 ## 怎么用这张表
 
 * **加新算子/新 lowering 时**：先问"它依赖这六条里的哪一条"，再给那条加探针；

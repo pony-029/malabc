@@ -32,6 +32,10 @@ def _sys_path():
 #: 裁判口径：语义等价率 ≥ 99.9% 且 **连续 3 轮**成立 ⇒ 收敛，登记该数学模式。
 EQUIV_THRESHOLD = 0.999
 
+#: 自博弈的**唯一调用形式**（R1444）：`check_all --with-selfplay` 与
+#: `release.py` 的三步都从这里取，避免"改一处漏一处"。
+SELFPLAY_ARGV = ("--selfplay",)
+
 #: 每个模式 1000 个探针值（一次编译，逐值比较 —— 这是"率"而不是"某一次"）。
 PROBES_PER_PATTERN = 1000
 

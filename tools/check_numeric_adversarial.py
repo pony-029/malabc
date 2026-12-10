@@ -388,6 +388,33 @@ def run_all():
                  "detail": "" if not _neg_bad else repr(_neg_bad[:2])})
     if _neg_bad:
         problems.append("NA8 反序切片生成了负长度：%r" % (_neg_bad[:2],))
+
+    # NA8 的第四条：**生成的 C 里不许留占位符**（R1444；零编译）。
+    # 与 `check_generated_compiles`（编译级）成对：它证明"能编过"，这条证明
+    # "源码里没有 TODO( / <unmapped> 这类没做完的痕迹"。
+    _ph_bad = []
+    try:
+        from translate import fidelity as _F3
+        import re as _re3
+        _pat = _re3.compile(r"TODO\(|<unmapped>|OP-UNKNOWN|<<<")
+        for _op, _ins in (("OP-ADD", {"a": {"dtype": "f64", "shape": [2],
+                                            "data": [1.0, 2.0]},
+                                      "b": {"dtype": "f64", "shape": [2],
+                                            "data": [3.0, 4.0]}}),
+                          ("OP-SUM", {"x": {"dtype": "f64", "shape": [2],
+                                            "data": [1.0, 2.0]}})):
+            _s = _F3.emit_c_program({"operator": _op, "inputs": _ins,
+                                     "expected": {"dtype": "f64", "shape": [1],
+                                                  "data": [0.0]}})
+            if _s and _pat.search(_s):
+                _ph_bad.append((_op, "含占位符"))
+    except (ImportError, ValueError, KeyError) as _e:
+        _ph_bad.append(("emit", str(_e)[:60]))
+    rows.append({"family": "NA8", "probe": "c-no-placeholder",
+                 "verdict": "OK" if not _ph_bad else "PLACEHOLDER",
+                 "detail": "" if not _ph_bad else repr(_ph_bad[:2])})
+    if _ph_bad:
+        problems.append("NA8 生成源码含占位符：%r" % (_ph_bad[:2],))
     rows.append({"family": "NA8", "probe": "c-output-dialects",
                  "verdict": "OK" if not _bad else "PARSE",
                  "detail": "" if not _bad else repr(_bad[:3])})
