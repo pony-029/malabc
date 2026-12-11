@@ -48,6 +48,9 @@ ROOT = os.path.dirname(HERE)
 
 ROW_SIGNATURE = "GR1–GR5"
 
+#: 退化/异常发生时**必须说出来**（R1478）：静默降级比失败更难查。
+WARNINGS = []
+
 SUPPORTED = ("contract", "count", "stamp", "tree", "gates",
              "readme", "readme_cn")
 
@@ -100,7 +103,11 @@ def _find_anchor(lines, pattern):
     return hit
 
 
-def _insert_after(rel, pattern, block):
+def _insert_after(rel, pattern, block, eof_ok=False):
+    """在**最后一个**匹配 `pattern` 的行之后插入（GR2）。
+
+    `eof_ok=True` 只给**行式目标**（README 表行）用：模式没命中就追加到文件末尾，
+    并记一条 WARNING —— 代码文件**不许**这样退化（插到末尾会让语法坏掉）。"""
     text = _read(rel)
     if text is None:
         return None
@@ -110,7 +117,12 @@ def _insert_after(rel, pattern, block):
     lines = text.split(nl)
     hit = _find_anchor(lines, pattern)
     if hit is None:
-        return None
+        if not eof_ok:
+            return None
+        WARNINGS.append("%s：锚点未命中，已退化为追加到文件末尾" % rel)
+        lines.extend(["", block])
+        _write(rel, nl.join(lines))
+        return True
     lines[hit + 1:hit + 1] = block.split("\n")
     _write(rel, nl.join(lines))
     return True
@@ -271,7 +283,8 @@ def register(name, sig, zh="", en="", places=SUPPORTED):
             out.append((key, _stamp(name)))
             continue
         rel, pattern = ANCHORS[key]
-        r = _insert_after(rel, pattern, bl[key])
+        _eof = key in ("readme", "readme_cn")   # 行式目标才允许退化
+        r = _insert_after(rel, pattern, bl[key], eof_ok=_eof)
         out.append((key, {True: "已插入", False: "已存在",
                           None: "**找不到锚点**"}.get(r, "?")))
     return out
@@ -402,6 +415,9 @@ def main(argv=None):
     if bad:
         print("gate_register: 回读不一致：%s" % "、".join(bad))
         return 1
+    for _w in WARNINGS:
+        print("gate_register: [WARN] " + _w)
+    del WARNINGS[:]
     print("gate_register: %s %d 处，回读通过；核对用 python tools/add_gate.py --check %s"
           % ("已回滚" if undoing else "已登记", len(rows), name))
     return 0

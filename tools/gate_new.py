@@ -27,6 +27,7 @@
 """
 from __future__ import print_function
 
+import io
 import os
 import subprocess
 import sys
@@ -64,22 +65,46 @@ def _steps(name, sig, zh, en, undoing):
             ("审计", ["tools/add_gate.py", "--check", name])]
 
 
+#: 自证/登记会在真仓跑三步再回滚 —— 并发会互相踩（GN4）。
+LOCK = ".gate_new.lock"
+
+
 def run(name, sig, zh="", en="", undoing=False, quiet=False):
-    """执行并返回 (ok, 每步的 (标签, rc, 输出尾部))。"""
-    out = []
-    steps = _steps(name, sig, zh, en, undoing)
-    total = len(steps)
-    for i, (label, args) in enumerate(steps, 1):
-        rc, text = _run(args)
-        tail = [ln for ln in text.splitlines() if ln.strip()][-2:]
-        out.append((label, rc, tail))
+    """执行并返回 (ok, 每步的 (标签, rc, 输出尾部))。
+
+    持锁跑完全程；**任何提前返回都要释放锁**（GN4）—— 否则一次失败会
+    让后续所有登记都被"另一个登记正在进行"挡住。"""
+    _lock = os.path.join(ROOT, "flow", LOCK)
+    if os.path.isfile(_lock):
         if not quiet:
-            print("[%d/%d] %s rc=%d" % (i, total, label, rc))
-            for ln in tail:
-                print("      " + ln[:100])
-        if rc != 0 and not (label == "生成骨架" and "已存在" in text):
-            return False, out
-    return True, out
+            print("gate_new: 另一个登记正在进行（%s），先等它结束" % LOCK)
+        return False, []
+    try:
+        io.open(_lock, "w", encoding="utf-8").write("pid=%d" % os.getpid())
+    except (IOError, OSError) as _e:
+        print("gate_new: 建锁失败（%s），继续但无保护" % _e)
+    ok = True
+    out = []
+    try:
+        steps = _steps(name, sig, zh, en, undoing)
+        total = len(steps)
+        for i, (label, args) in enumerate(steps, 1):
+            rc, text = _run(args)
+            tail = [ln for ln in text.splitlines() if ln.strip()][-2:]
+            out.append((label, rc, tail))
+            if not quiet:
+                print("[%d/%d] %s rc=%d" % (i, total, label, rc))
+                for ln in tail:
+                    print("      " + ln[:100])
+            if rc != 0 and not (label == "生成骨架" and "已存在" in text):
+                ok = False
+                break
+    finally:
+        try:
+            os.remove(_lock)
+        except OSError as _e:
+            print("gate_new: 删锁失败（%s）—— 下次可能被挡住" % _e)
+    return ok, out
 
 
 def selftest():

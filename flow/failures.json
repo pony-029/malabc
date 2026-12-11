@@ -3167,6 +3167,28 @@
       "status": "fixed",
       "commit": "a7f4fae1",
       "since": "2026-12-12"
+    },
+    {
+      "id": "F289",
+      "title": "退化要出声：锚点没命中就追加到末尾并打 WARN，不许静默",
+      "symptom": "README 表行锚点一旦改格式，gate_register 只回一句'找不到锚点'，修的人不知道怎么办",
+      "root_cause": "失败只有一种表现，没有'降级但可用'的中间态",
+      "rule": "行式目标允许退化为末尾追加并记 WARNINGS（打印出来）；代码目标仍硬失败",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "fd182258",
+      "since": "2026-12-12"
+    },
+    {
+      "id": "F290",
+      "title": "加了锁就要在 finally 里放：提前返回会留下永久锁",
+      "symptom": "gate_new 首个版本在失败分支直接 return，锁文件残留导致后续全被挡",
+      "root_cause": "锁的获取与释放不在同一作用域",
+      "rule": "try/finally 包住全程；加锁/删锁失败都要 print 出来（AN4 不许静默）",
+      "witness": "tools/gate_new.py",
+      "status": "fixed",
+      "commit": "fd182258",
+      "since": "2026-12-12"
     }
   ],
   "groups": {
