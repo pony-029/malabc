@@ -3057,6 +3057,28 @@
       "status": "fixed",
       "commit": "5e9f2a78",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F279",
+      "title": "自证偶发红先查脏工作区，别急着怪缓存",
+      "symptom": "check_all --selftest 两次红，一度以为'自证期间吃了缓存'",
+      "root_cause": "两次都是我当时改出的裸 LF/语法脏，selftest 如实变红",
+      "rule": "自证红先 git status + check_eol_convention 再谈缓存；干净树上实测 rc=0",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "061baa23",
+      "since": "2026-12-11"
+    },
+    {
+      "id": "F280",
+      "title": "切一段还不够：要比'此前 vs 此后'才叫趋势",
+      "symptom": "--since 只给一段冷跑率，看不出某道门是变好还是变坏",
+      "root_cause": "报表只有切片，没有对照",
+      "rule": "报表要能给出两段之差（--compare），并注明对照切点的局限",
+      "witness": "tools/gate_heatmap.py",
+      "status": "fixed",
+      "commit": "061baa23",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

@@ -141,6 +141,19 @@ def main(argv=None):
     if "--since" in argv:
         since = argv[argv.index("--since") + 1]
     rows = load(since=since)
+    if "--compare" in argv:
+        # **趋势**要能对照（R1473）：`--since` 只切一段，看不出"变好还是变坏"。
+        cut = argv[argv.index("--compare") + 1]
+        now = summarize([r for r in rows])
+        old = summarize(load(since=None))
+        print("%-32s %8s %8s" % ("门", "此前冷跑率", "此后"))
+        names = sorted(now, key=lambda n: -now[n]["runs"])[:12]
+        for n in names:
+            print("%-32s %7.0f%% %7.0f%%" % (n,
+                  old.get(n, {}).get("cold_rate", 0.0) * 100,
+                  now[n]["cold_rate"] * 100))
+        print("（对照切点：%s；此前含老格式行，仅作方向参考）" % cut)
+        return 0
     if "--json" in argv:
         print(json.dumps({"n": len(rows), "rows": summarize(rows)},
                          ensure_ascii=False, indent=1))
