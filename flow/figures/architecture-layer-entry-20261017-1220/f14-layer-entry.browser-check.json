@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "a88b3e24-ad0e-4560-a85b-bb7b1e941f3d",
+  "deliveryReceiptId": "cf1c40d3-6821-4078-9138-9dbb257c4444",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_yt1ceypz\\out.html",
-    "sha256": "fbcabdd30fb85a2710696fa01262079d01daecc5f6aea241ea71b1310dfd3662",
-    "bytes": 842051
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_bn5zvgu3\\out.html",
+    "sha256": "f0a307bb00c2862be12f5394a49d3a6e01200d4f2ff21f25ca83988ab26eb5e1",
+    "bytes": 954156
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 372
         },
         "viewBoxWidth": 980,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "argparse 60+ 开关",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "user-cli",
-          "from": "user",
-          "to": "cli"
+          "kind": "node",
+          "id": "cli"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

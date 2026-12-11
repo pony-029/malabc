@@ -2410,7 +2410,7 @@ def main(argv):
             print("check_c_frontend_shapes: " + p)
         print("check_c_frontend_shapes: %d 项违规" % len(probs))
         return 1
-    _okline = ("check_c_frontend_shapes: OK（%s：形态夹具 + 调用关系 + 重复定义 + "
+    _okline = ("check_c_frontend_shapes: OK（%s 全绿；形态夹具 + 调用关系 + 重复定义 + "
                "Python + 阶梯 + 属性；公开 CLI 认出 %d 个函数）" % (ROW_SIGNATURE, n_funcs))
     gate_cache.save_hit(root, "cshapes", _fp, {"line": _okline})
     print("check_c_frontend_shapes: OK（%d 个形态夹具 + %d 个调用关系夹具 + "

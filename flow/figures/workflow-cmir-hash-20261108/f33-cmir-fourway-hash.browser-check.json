@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "5d6ff15d-2b50-4f35-858d-9261ccd182b8",
+  "deliveryReceiptId": "ce3ea72e-3476-47d9-a38a-e09e88eabe88",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_gor9c8ht\\out.html",
-    "sha256": "2fc39c5f87e6cfed81fdf4eb7c506c0c7fdd1ffde40f92e303f1e44cc3e7aa05",
-    "bytes": 845777
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_6gjzihsa\\out.html",
+    "sha256": "1eb3ce1fdbffd4b3ffc22333df36cf892a8264a17dcf47db4ea751e7e7a720d6",
+    "bytes": 957756
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 560
         },
         "viewBoxWidth": 902,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "实参",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedNodeText": "抬升→降回，多重集相等",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "gen",
-          "to": "norm"
+          "kind": "node",
+          "id": "hir"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

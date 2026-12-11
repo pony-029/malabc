@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-03 22:24:23",
+ "ts": "2026-12-12 00:02:23",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.43,
+   "ms": 3.31,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.21,
+   "ms": 2.17,
    "ok": true
   },
   {
@@ -59,7 +59,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.18,
+   "ms": 0.24,
    "ok": true
   },
   {
@@ -75,7 +75,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.4,
+   "ms": 0.38,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2512.58,
+   "ms": 2425.72,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1299.7,
+   "ms": 1293.47,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 15.98,
+   "ms": 15.34,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 1.93,
+   "ms": 1.99,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -123,7 +123,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.1,
    "ok": true
   },
   {
@@ -131,7 +131,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.23,
+   "ms": 0.2,
    "ok": true
   },
   {
@@ -147,7 +147,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.1,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -155,7 +155,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.21,
    "ok": true
   },
   {
@@ -171,7 +171,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.2,
+   "ms": 0.21,
    "ok": true
   },
   {
@@ -179,7 +179,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.08,
    "ok": true
   },
   {
@@ -187,7 +187,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.12,
    "ok": true
   },
   {
@@ -195,7 +195,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.21,
+   "ms": 0.19,
    "ok": true
   },
   {
@@ -211,7 +211,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.13,
+   "ms": 0.14,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.16,
+   "ms": 0.17,
    "ok": true
   },
   {
@@ -227,7 +227,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.12,
+   "ms": 0.13,
    "ok": true
   },
   {
@@ -243,7 +243,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.08,
+   "ms": 0.09,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 659.39,
+   "ms": 652.2,
    "ok": true
   },
   {
@@ -267,7 +267,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.16,
    "ok": true
   }
  ],
@@ -284,8 +284,8 @@
    "built": true,
    "compiled": true,
    "ran": true,
-   "m2c_s": 0.03,
-   "gcc_s": 0.72,
+   "m2c_s": 0.04,
+   "gcc_s": 0.7,
    "lines": [
     "col2sum: 12"
    ],
@@ -314,7 +314,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.73,
+   "gcc_s": 0.7,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -343,7 +343,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.73,
+   "gcc_s": 0.71,
    "lines": [
     "while_acc: 10"
    ],
@@ -370,8 +370,8 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 149.1,
-  "rate": 6709.0,
+  "front_s": 145.4,
+  "rate": 6875.0,
   "counts": {
    "full": 973686,
    "partial": 0,
@@ -1050,10 +1050,10 @@
    "strlit": 13157
   },
   "stage_s": {
-   "lower_s": 88.6,
-   "hir_s": 43.4,
+   "lower_s": 86.3,
+   "hir_s": 42.5,
    "emit_s": 0.0,
-   "total_s": 132.0
+   "total_s": 128.8
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -1071,500 +1071,496 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 41.2,
-    "t": 3.6
+    "rss_mb": 38.3,
+    "t": 3.7
    },
    {
     "i": 50000,
-    "rss_mb": 55.0,
+    "rss_mb": 38.4,
     "t": 7.3
    },
    {
     "i": 75000,
-    "rss_mb": 68.8,
+    "rss_mb": 38.4,
     "t": 11.0
    },
    {
     "i": 100000,
-    "rss_mb": 82.1,
-    "t": 14.8
+    "rss_mb": 38.4,
+    "t": 14.6
    },
    {
     "i": 125000,
-    "rss_mb": 83.6,
-    "t": 18.5
+    "rss_mb": 38.4,
+    "t": 18.2
    },
    {
     "i": 150000,
-    "rss_mb": 83.6,
-    "t": 22.2
+    "rss_mb": 38.4,
+    "t": 21.8
    },
    {
     "i": 175000,
-    "rss_mb": 83.6,
-    "t": 25.9
+    "rss_mb": 38.4,
+    "t": 25.5
    },
    {
     "i": 200000,
-    "rss_mb": 83.6,
-    "t": 29.7
+    "rss_mb": 38.4,
+    "t": 29.1
    },
    {
     "i": 225000,
-    "rss_mb": 83.7,
-    "t": 33.4
+    "rss_mb": 38.4,
+    "t": 32.7
    },
    {
     "i": 250000,
-    "rss_mb": 83.7,
-    "t": 37.2
+    "rss_mb": 38.4,
+    "t": 36.4
    },
    {
     "i": 275000,
-    "rss_mb": 83.7,
-    "t": 40.9
+    "rss_mb": 38.4,
+    "t": 40.0
    },
    {
     "i": 300000,
-    "rss_mb": 83.7,
-    "t": 44.6
+    "rss_mb": 38.4,
+    "t": 43.6
    },
    {
     "i": 325000,
-    "rss_mb": 83.7,
-    "t": 48.4
+    "rss_mb": 38.4,
+    "t": 47.2
    },
    {
     "i": 350000,
-    "rss_mb": 83.7,
-    "t": 52.1
+    "rss_mb": 38.4,
+    "t": 50.8
    },
    {
     "i": 375000,
-    "rss_mb": 83.7,
-    "t": 55.8
+    "rss_mb": 38.4,
+    "t": 54.4
    },
    {
     "i": 400000,
-    "rss_mb": 83.7,
-    "t": 59.6
+    "rss_mb": 38.4,
+    "t": 58.0
    },
    {
     "i": 425000,
-    "rss_mb": 83.7,
-    "t": 63.4
+    "rss_mb": 38.4,
+    "t": 61.6
    },
    {
     "i": 450000,
-    "rss_mb": 83.7,
-    "t": 67.2
+    "rss_mb": 38.4,
+    "t": 65.2
    },
    {
     "i": 475000,
-    "rss_mb": 83.7,
-    "t": 70.9
+    "rss_mb": 38.4,
+    "t": 68.9
    },
    {
     "i": 500000,
-    "rss_mb": 83.7,
-    "t": 74.6
+    "rss_mb": 38.4,
+    "t": 72.4
    },
    {
     "i": 525000,
-    "rss_mb": 83.7,
-    "t": 78.4
+    "rss_mb": 38.4,
+    "t": 76.1
    },
    {
     "i": 550000,
-    "rss_mb": 83.7,
-    "t": 82.1
+    "rss_mb": 38.4,
+    "t": 79.7
    },
    {
     "i": 575000,
-    "rss_mb": 83.7,
-    "t": 85.8
+    "rss_mb": 38.4,
+    "t": 83.4
    },
    {
     "i": 600000,
-    "rss_mb": 83.7,
-    "t": 89.5
+    "rss_mb": 38.4,
+    "t": 87.1
    },
    {
     "i": 625000,
-    "rss_mb": 83.7,
-    "t": 93.2
+    "rss_mb": 38.4,
+    "t": 90.7
    },
    {
     "i": 650000,
-    "rss_mb": 83.7,
-    "t": 97.0
+    "rss_mb": 38.4,
+    "t": 94.3
    },
    {
     "i": 675000,
-    "rss_mb": 83.7,
-    "t": 100.7
+    "rss_mb": 38.4,
+    "t": 98.0
    },
    {
     "i": 700000,
-    "rss_mb": 83.7,
-    "t": 104.4
+    "rss_mb": 38.4,
+    "t": 101.6
    },
    {
     "i": 725000,
-    "rss_mb": 83.7,
-    "t": 108.1
+    "rss_mb": 38.4,
+    "t": 105.2
    },
    {
     "i": 750000,
-    "rss_mb": 83.7,
-    "t": 111.8
+    "rss_mb": 38.4,
+    "t": 108.9
    },
    {
     "i": 775000,
-    "rss_mb": 83.7,
-    "t": 115.5
+    "rss_mb": 38.4,
+    "t": 112.5
    },
    {
     "i": 800000,
-    "rss_mb": 83.7,
-    "t": 119.2
+    "rss_mb": 38.4,
+    "t": 116.2
    },
    {
     "i": 825000,
-    "rss_mb": 83.7,
-    "t": 122.9
+    "rss_mb": 38.4,
+    "t": 119.8
    },
    {
     "i": 850000,
-    "rss_mb": 83.6,
-    "t": 126.7
+    "rss_mb": 38.4,
+    "t": 123.4
    },
    {
     "i": 875000,
-    "rss_mb": 83.6,
-    "t": 130.5
+    "rss_mb": 38.4,
+    "t": 127.1
    },
    {
     "i": 900000,
-    "rss_mb": 83.6,
-    "t": 134.2
+    "rss_mb": 38.4,
+    "t": 130.8
    },
    {
     "i": 925000,
-    "rss_mb": 83.6,
-    "t": 137.9
+    "rss_mb": 38.4,
+    "t": 134.5
    },
    {
     "i": 950000,
-    "rss_mb": 83.6,
-    "t": 141.6
+    "rss_mb": 38.4,
+    "t": 138.1
    },
    {
     "i": 975000,
-    "rss_mb": 83.6,
-    "t": 145.3
+    "rss_mb": 38.4,
+    "t": 141.8
    },
    {
     "i": 1000000,
-    "rss_mb": 83.6,
-    "t": 149.1
+    "rss_mb": 38.4,
+    "t": 145.4
    }
   ],
   "c": {
-   "batches": 250,
-   "built": 250,
-   "compiled": 250,
-   "ran": 250,
-   "functions": 100000,
-   "numeric_checked": 81609,
-   "numeric_ok": 81609,
+   "batches": 50,
+   "built": 50,
+   "compiled": 50,
+   "ran": 50,
+   "functions": 20000,
+   "numeric_checked": 17300,
+   "numeric_ok": 17300,
    "numeric_skipped": 0,
    "skip_reasons": {},
    "per_shape": {
     "scalar_add": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "scalar_chain": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "scalar_mul": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "vec_scale": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "vec_add": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "reduce_sum": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "reduce_mean": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "reduce_max": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "reduce_min": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "reduce_prod": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_abs": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_sqrt": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_sin": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_cos": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_exp": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_log": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_floor": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_round": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "math_mod": {
-     "checked": 811,
+     "checked": 271,
      "skipped": 0
     },
     "shape_numel": {
-     "checked": 1352,
+     "checked": 271,
      "skipped": 0
     },
     "shape_length": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "shape_size": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "shape_isempty": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "logic_all": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "logic_any": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "index_elem": {
-     "checked": 1352,
+     "checked": 270,
      "skipped": 0
     },
     "slice_range": {
-     "checked": 1351,
+     "checked": 270,
      "skipped": 0
     },
     "flatten": {
-     "checked": 1351,
+     "checked": 270,
      "skipped": 0
     },
     "mask": {
-     "checked": 1078,
+     "checked": 270,
      "skipped": 0
     },
     "find": {
-     "checked": 1078,
-     "skipped": 0
-    },
-    "hcat": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "vcat": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "loop_acc": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "while_acc": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "matmul": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_all": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_any": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_ceil": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_tan": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_log2": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_log10": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "math_mod_var": {
-     "checked": 812,
-     "skipped": 0
-    },
-    "vec_div": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "sq_sum": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "if_chain": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "mask_sum": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "isequal": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "isequalk": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "isnumeric": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "isreal": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "nnz": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "matmul2d": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "matmul_annot": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "matmul_rect": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "col_range": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "row_slice": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "elemwise2d": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "switch_case": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "sum_dim1": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "transpose2d": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "while_nested": {
-     "checked": 1351,
-     "skipped": 0
-    },
-    "range_vec": {
-     "checked": 268,
+     "checked": 270,
      "skipped": 0
     },
     "fill": {
-     "checked": 265,
+     "checked": 270,
+     "skipped": 0
+    },
+    "hcat": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "vcat": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "loop_acc": {
+     "checked": 270,
      "skipped": 0
     },
     "loop_if": {
-     "checked": 265,
+     "checked": 270,
+     "skipped": 0
+    },
+    "while_acc": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "matmul": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_all": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_any": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_ceil": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_tan": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_log2": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_log10": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "math_mod_var": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "vec_div": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "sq_sum": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "if_chain": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "mask_sum": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "range_vec": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "isequal": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "isequalk": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "isnumeric": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "isreal": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "nnz": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "matmul2d": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "matmul_annot": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "matmul_rect": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "col_range": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "row_slice": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "elemwise2d": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "switch_case": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "sum_dim1": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "transpose2d": {
+     "checked": 270,
+     "skipped": 0
+    },
+    "while_nested": {
+     "checked": 270,
      "skipped": 0
     }
    },
    "shape_breadth": 64,
-   "input_patterns": 5,
-   "jobs": 8,
-   "wall_s": 165.3,
+   "input_patterns": 1,
+   "jobs": 1,
+   "wall_s": 174.3,
    "profile_count": {
-    "2x-3": 20000,
-    "1e-12x+0": 20000,
-    "1e+12x+0": 20000,
-    "-1x-0.5": 20000,
     "1x+1": 20000
    },
    "mismatch_samples": [],
-   "gcc_s": 1266.7,
-   "m2c_s": 12.9
+   "gcc_s": 174.3,
+   "m2c_s": 1.6
   },
   "c_samples": [
    {
     "batch": 0,
     "lines": [
-     "f0: -1 1 3 5",
-     "f1: 26 36 46 56",
-     "f2: -6 -2 2 6",
-     "f3: -24 -8 8 24",
-     "f4: -6 -2 2 6",
-     "f5: 0",
-     "f6: 0",
-     "f7: 3"
+     "f0: 3 4 5 6",
+     "f1: 46 51 56 61",
+     "f2: 2 4 6 8",
+     "f3: 8 16 24 32",
+     "f4: 2 4 6 8",
+     "f5: 10",
+     "f6: 2.5",
+     "f7: 4"
     ]
    },
    {
@@ -1572,10 +1568,10 @@
     "lines": [
      "x: assumed shape [4]",
      "k: assumed shape [4]",
-     "f410: 9.9999999999999998e-13 2e-12 3.0000000000000001e-12",
+     "f410: 1 2 3 4",
      "x: assumed shape [4]",
      "k: assumed shape [4]",
-     "f411: 2 3 4",
+     "f411: 1 2 3 4",
      "x: assumed shape [4]",
      "k: assumed shape [4]"
     ]

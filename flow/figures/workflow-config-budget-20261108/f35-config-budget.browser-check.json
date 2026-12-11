@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "bfb99e0c-9136-428d-aaf8-1058219bc32a",
+  "deliveryReceiptId": "9afd727a-cd72-441a-8bcb-99b6b7297c21",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_rzypziln\\out.html",
-    "sha256": "1d6c464b82618e3d37584ee134c9af33146882ba6ac98d83b6be1d825503e025",
-    "bytes": 847305
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig__0dbvt7l\\out.html",
+    "sha256": "456f464788d59399b2de6028a317b1242339d37cc008ac9b6d7657500fc74e5b",
+    "bytes": 959258
   },
   "state": {
     "detail": "read",
@@ -54,7 +54,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -104,7 +104,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -154,7 +154,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -204,7 +204,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -307,7 +307,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -357,7 +357,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -407,7 +407,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -457,7 +457,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -512,7 +512,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -562,7 +562,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -612,7 +612,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -662,7 +662,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 7.7,
         "minimumProjectedNonEdgeTextPx": 7.7,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "Σ 元素数 × 宽度 + 临时量",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {

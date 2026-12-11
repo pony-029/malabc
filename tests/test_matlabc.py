@@ -17786,7 +17786,7 @@ def test_r1462_every_text_extension_is_classified():
     import json as _json
     import sys as _sys
     _sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import check_eol_convention as E
+    E = _r37_load("check_eol_convention")
 
     p = os.path.join(ROOT, "flow", "extensions.json")
     assert os.path.isfile(p), "缺 flow/extensions.json（扩展名分类表）"
@@ -18081,7 +18081,7 @@ def test_r1440_numeric_assumptions_have_probe_ids():
 
     import sys as _sys
     _sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import check_numeric_adversarial as NA
+    NA = _r37_load("check_numeric_adversarial")
 
     probes = set(x[1] for x in NA._probe_cases())
     # run_all 里额外产出的探针（不在 _probe_cases 里）：显式登记名字。
@@ -20702,7 +20702,8 @@ def test_r61_gate_registry_mentions_the_new_guard():
     # R1351：21 → **48**。这条棘轮从 R100 之后**再没人抬过**，而门数一路涨到 48
     # ——于是它红了 27 轮没人知道（套件从来跑不到这里，见 F118/F121）。
     # 教训：棘轮字面量必须和"改门数"同一个提交里改；只靠人记，等于没有。
-    assert ca.MIN_GUARDS == 48, ca.MIN_GUARDS
+    # R1475：48 → **51**（R1456 加 check_refscan；gate_register/gate_new 是工具不是门）。
+    assert ca.MIN_GUARDS == 51, ca.MIN_GUARDS
     hc = _r37_load("check_help_contract")
     assert "tools/check_c_frontend_shapes.py" in hc.GUARD_CONTRACT
     assert hc.real_guard_count() == ca.MIN_GUARDS, (

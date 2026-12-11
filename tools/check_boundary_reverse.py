@@ -899,20 +899,18 @@ def main(argv):
         return 1
 
     n_neg = len([1 for t in texts if is_negation(t)])
-    _okline = ("check_boundary_reverse: OK（%s：帮助正文 %d 条边界；"
-               "行为判据 %d 组公开 CLI 全绿）"
-               % (ROW_SIGNATURE, len(heads),
-                  sum(len(c.get("runs") or ()) for c in REVERSE_CASES)))
-    gate_cache.save_hit(root, "breverse", _fp, {"line": _okline})
-    print("check_boundary_reverse: OK（帮助正文 %d 条边界，其中带否定词 %d 条；"
-          "**全部 %d 条**都有对手方：%d 条 case 认领 + %d 条豁免登记（where 逐字"
-          "核对）；行为判据 %d 组公开 CLI 全绿；%s 全绿）"
-          % (len(heads), n_neg, covered,
-             len([1 for c in REVERSE_CASES
-                  if c["claim"] not in BOUNDARY_EXEMPT]),
-             len(BOUNDARY_EXEMPT),
-             sum(len(c.get("runs") or ()) for c in REVERSE_CASES),
-             ROW_SIGNATURE))
+    # **缓存行与新鲜行必须逐字相同**（R1475）：否则断言 OK 行的测试会随缓存状态忽红忽绿。
+    msg = ("check_boundary_reverse: OK（帮助正文 %d 条边界，其中带否定词 %d 条；"
+           "**全部 %d 条**都有对手方：%d 条 case 认领 + %d 条豁免登记（where 逐字"
+           "核对）；行为判据 %d 组公开 CLI 全绿；%s 全绿）"
+           % (len(heads), n_neg, covered,
+              len([1 for c in REVERSE_CASES
+                   if c["claim"] not in BOUNDARY_EXEMPT]),
+              len(BOUNDARY_EXEMPT),
+              sum(len(c.get("runs") or ()) for c in REVERSE_CASES),
+              ROW_SIGNATURE))
+    gate_cache.save_hit(root, "breverse", _fp, {"line": msg})
+    print(msg)
     return 0
 
 

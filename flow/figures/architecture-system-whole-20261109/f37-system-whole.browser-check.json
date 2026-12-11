@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "64996404-49b4-4427-a727-23d12ecaa586",
+  "deliveryReceiptId": "9783f96f-ab00-4843-8427-79361e8dc2b2",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_ae5eo3ou\\out.html",
-    "sha256": "bb1f14ea30e73801cd0be911e47cb5da4db02012afe15a7ab589c30bc041736e",
-    "bytes": 861631
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_shavy7i4\\out.html",
+    "sha256": "0b6a54747f6f67840e8d6bb7b6fca42c1bfae500fbf63733bb384da6a661bf14",
+    "bytes": 973931
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 592
         },
         "viewBoxWidth": 1310,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.8,
         "minimumProjectedNonEdgeTextPx": 8.8,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "控: 分发",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "数: SARIF/站点/调用图",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": null,
-          "from": "cli",
-          "to": "fe"
+          "kind": "node",
+          "id": "rend"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

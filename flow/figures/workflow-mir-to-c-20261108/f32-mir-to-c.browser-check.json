@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "d338d4d1-a8b9-4d1f-8cd4-553b12232d8c",
+  "deliveryReceiptId": "4d735b8a-fecc-4f23-b524-cab1c0273230",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_j4kw732j\\out.html",
-    "sha256": "701aa6b6c556370bfe71f8f224b2096acc53dfb2925b6c0f677db304f18df2e2",
-    "bytes": 844668
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_ik9jzd6b\\out.html",
+    "sha256": "476b2d93dfed3450b1b4b3886e6a92092cd8a283b48f213f5dd7772961f8ab05",
+    "bytes": 956583
   },
   "state": {
     "detail": "read",
@@ -54,7 +54,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -104,7 +104,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -154,7 +154,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -204,7 +204,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -307,7 +307,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -357,7 +357,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -407,7 +407,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -457,7 +457,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -512,7 +512,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -562,7 +562,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -612,7 +612,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -662,7 +662,7 @@
         "viewBoxWidth": 902,
         "minimumProjectedNodeTextPx": 6.6,
         "minimumProjectedNonEdgeTextPx": 6.6,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "func / arg / ret / op / call",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {

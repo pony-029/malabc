@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "c4b295ce-eca1-44b6-a516-c5f705f59ba5",
+  "deliveryReceiptId": "548a802d-5f7a-4ccc-963d-c67a5a8084be",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_cut8c5w3\\out.html",
-    "sha256": "832c472d4be2bf2fc174b66f29ea67c93ed781f21128462ccae2a1da93be2a83",
-    "bytes": 872544
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_9qy7jfuy\\out.html",
+    "sha256": "ac1ad87617792d7db98b7045b052a2681bf92aa28b7ff63f69fb61338a1a0811",
+    "bytes": 984813
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 664
         },
         "viewBoxWidth": 1300,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.1,
         "minimumProjectedNonEdgeTextPx": 8.1,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "argv / 配置",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.1,
+        "minimumProjectedNodeText": "PE / ELF / Mach-O / GPU",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "cli-orch",
-          "from": "cli",
-          "to": "orchestrator"
+          "kind": "node",
+          "id": "binfmt"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

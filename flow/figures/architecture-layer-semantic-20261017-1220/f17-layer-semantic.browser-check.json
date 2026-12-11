@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "08ca07da-17ed-47dc-ab6c-17c8567a39f1",
+  "deliveryReceiptId": "c8db1fa4-bda5-46ad-badf-29468abff2bb",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_6o082xy2\\out.html",
-    "sha256": "b6b4d37a4e1f45d69f2c74d9c39a9c1151b56c19a33fbd1eb633b604941d3267",
-    "bytes": 837379
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_2_h6361w\\out.html",
+    "sha256": "5bbd9ecb44f3bce6fe9aa5b763fd59054311947a59d12e2be9e082258171f91b",
+    "bytes": 949303
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 376
         },
         "viewBoxWidth": 974,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 8.4,
         "minimumProjectedNonEdgeTextPx": 8.4,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "edges",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.5,
+        "minimumProjectedNodeText": "kind / members / bases",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "ir-callrel",
-          "from": "ir",
-          "to": "callrel"
+          "kind": "node",
+          "id": "entity"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

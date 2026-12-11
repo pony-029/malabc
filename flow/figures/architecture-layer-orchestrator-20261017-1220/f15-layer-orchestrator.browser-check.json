@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "caaf4832-ad03-43d5-babf-5b0f253c3f34",
+  "deliveryReceiptId": "e8a4de8e-bdfc-4a72-acc8-b62281b36149",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_4ux8bmmh\\out.html",
-    "sha256": "c39c226bd3b6589c41ec331072e098a69a96e43a479836753e7816a436a716cf",
-    "bytes": 842770
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_2j3ex1jw\\out.html",
+    "sha256": "0ddffeb6f1847b3c711f4be03493b5f92a5c85448ec39cbdbbbf01272104cc4e",
+    "bytes": 954884
   },
   "state": {
     "detail": "read",
@@ -52,16 +52,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -104,16 +102,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -156,16 +152,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -208,16 +202,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -313,16 +305,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -365,16 +355,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -417,16 +405,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -469,16 +455,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -526,16 +510,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -578,16 +560,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -630,16 +610,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -682,16 +660,14 @@
           "viewBoxHeight": 396
         },
         "viewBoxWidth": 1168,
-        "minimumProjectedNodeTextPx": 8,
+        "minimumProjectedNodeTextPx": 9,
         "minimumProjectedNonEdgeTextPx": 9,
-        "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "文件列表",
-        "minimumProjectedNodeTextDetail": "edge",
+        "minimumProjectedEdgeTextPx": 9.4,
+        "minimumProjectedNodeText": "FRONTEND_REGISTRY",
+        "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
-          "kind": "edge",
-          "id": "collect-dispatch",
-          "from": "collect",
-          "to": "dispatch"
+          "kind": "node",
+          "id": "dispatch"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,

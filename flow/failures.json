@@ -3101,6 +3101,28 @@
       "status": "fixed",
       "commit": "0f8b56a1",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F283",
+      "title": "缓存命中行必须与新鲜跑那一行逐字相同",
+      "symptom": "check_boundary_reverse 命中缓存时打印短行，缺 'V1–V6 全绿'，r55/r56 随即变红",
+      "root_cause": "save_hit 存的是摘要行，print 的是完整行，两条措辞各自演化",
+      "rule": "先把完整消息算成一个变量，save_hit 与 print 用同一个字符串",
+      "witness": "tools/check_boundary_reverse.py",
+      "status": "fixed",
+      "commit": "632ddaca",
+      "since": "2026-12-12"
+    },
+    {
+      "id": "F284",
+      "title": "棘轮只在全量套件里到场：子集跑法会长期漏掉它",
+      "symptom": "MIN_GUARDS==48 的棘轮红 19 轮无人知（套件从没跑过那条）",
+      "root_cause": "每轮只跑 -k 子集或 --fast，全量 pytest 14 分钟没人跑",
+      "rule": "改门数就在同一提交里抬棘轮；收尾至少跑一次全量 pytest（或登记为待办）",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "632ddaca",
+      "since": "2026-12-12"
     }
   ],
   "groups": {

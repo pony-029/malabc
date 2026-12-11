@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "f70a501a-1253-4d63-aeea-a370d7e40d0f",
+  "deliveryReceiptId": "71bdc3cb-8fd0-417d-a994-4dbb4bd0aaf2",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_e9p98bd2\\out.html",
-    "sha256": "e90b4734b36b929b091f95233b620b6ab67cc6baf88f6d318192cd8852fe08fa",
-    "bytes": 845061
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_sh7cxs22\\out.html",
+    "sha256": "70bfa0d01dfeb89d0d35bb25720830c3d6ff1aa2f441f73a858c95f1e1908d1b",
+    "bytes": 956983
   },
   "state": {
     "detail": "read",
@@ -54,7 +54,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -104,7 +104,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -154,7 +154,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -204,7 +204,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -307,7 +307,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -357,7 +357,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -407,7 +407,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -457,7 +457,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -512,7 +512,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -562,7 +562,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -612,7 +612,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -662,7 +662,7 @@
         "viewBoxWidth": 914,
         "minimumProjectedNodeTextPx": 6.2,
         "minimumProjectedNonEdgeTextPx": 6.2,
-        "minimumProjectedEdgeTextPx": 8,
+        "minimumProjectedEdgeTextPx": 10,
         "minimumProjectedNodeText": "F14 入口 / F15 编排 / F21 泳道",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
