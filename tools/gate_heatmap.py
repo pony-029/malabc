@@ -68,6 +68,7 @@ def load(path=None, since=None):
                     if since and ts[:10] < since:
                         continue
                     rows.append({"gate": name,
+                                 "ts": ts,
                                  "seconds": float(sec or 0.0),
                                  "cached": val})
     except (IOError, OSError):
@@ -144,8 +145,20 @@ def main(argv=None):
     if "--compare" in argv:
         # **趋势**要能对照（R1473）：`--since` 只切一段，看不出"变好还是变坏"。
         cut = argv[argv.index("--compare") + 1]
-        now = summarize([r for r in rows])
-        old = summarize(load(since=None))
+        _all = load()
+        now = summarize([r for r in _all if (r.get("ts") or "")[:10] >= cut])
+        old = summarize([r for r in _all if (r.get("ts") or "")[:10] < cut])
+        print("%-30s %9s %9s" % ("门", "切点前", "切点后"))
+        names = sorted(now, key=lambda n: -now[n]["runs"])[:12]
+        for n in names:
+            print("%-30s %8.0f%% %8.0f%%" % (n,
+                  old.get(n, {}).get("cold_rate", 0.0) * 100,
+                  now[n]["cold_rate"] * 100))
+        _u_old = sum(d["unknown"] for d in old.values())
+        print("（切点 %s；前段缺命中信息 %d 行，0%% 只表示'不知道'，不是'没冷跑'）" % (cut, _u_old))
+        return 0
+        old = summarize(load(since=since))   # 对照也只取同一段（缺省=全部，仍含老行）
+        # **此前段默认也走 --since**（R1474）：混入老格式会把冷跑率稀释成 1%，误导方向。
         print("%-32s %8s %8s" % ("门", "此前冷跑率", "此后"))
         names = sorted(now, key=lambda n: -now[n]["runs"])[:12]
         for n in names:

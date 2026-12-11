@@ -51,6 +51,16 @@ ROW_SIGNATURE = "GR1–GR5"
 SUPPORTED = ("contract", "count", "stamp", "tree", "gates",
              "readme", "readme_cn")
 
+#: 登记部位 → `add_gate.py --check` 里的部位名（R1474：两处口径只在这里定义）。
+AUDIT_NAMES = {
+    "contract": "contract",
+    "tree": "check_all/tree",
+    "gates": "release.GATES",
+    "stamp": "gates-last-run.json",
+    "readme": "README.md",
+    "readme_cn": "README_CN.md",
+}
+
 #: 每处用**模式**定位（取**最后一个**匹配行），不钉死某个具体门名（GR2）。
 ANCHORS = {
     "contract": ("tools/check_help_contract.py",

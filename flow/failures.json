@@ -3079,6 +3079,28 @@
       "status": "fixed",
       "commit": "061baa23",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F281",
+      "title": "两处口径迟早漂移：清单只在一处定义，另一处去读它",
+      "symptom": "add_gate 的'可自动补'清单与 gate_register.SUPPORTED 各写一份，扩到八处时必漏",
+      "root_cause": "共享知识用复制粘贴传播",
+      "rule": "登记部位映射只在 gate_register 定义（AUDIT_NAMES），add_gate 导入读取，失败才回退",
+      "witness": "tools/add_gate.py",
+      "status": "fixed",
+      "commit": "0f8b56a1",
+      "since": "2026-12-11"
+    },
+    {
+      "id": "F282",
+      "title": "'切点前 0%'是'不知道'不是'没冷跑'：报表要把未知说清楚",
+      "symptom": "compare 输出前段 0%、后段 45%，看起来像急剧恶化",
+      "root_cause": "老行缺命中字段，cold_rate 计算成分母全量",
+      "rule": "对照要标出前段未知行数，并写明 0% 的含义",
+      "witness": "tools/gate_heatmap.py",
+      "status": "fixed",
+      "commit": "0f8b56a1",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

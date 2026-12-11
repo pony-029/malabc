@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-11 23:51:42",
- "total_s": 25.9,
+ "ts": "2026-12-11 23:59:09",
+ "total_s": 26.2,
  "gates": [
   {
    "gate": "check_tool_selftests.py",
@@ -11,7 +11,7 @@
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.5,
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -77,6 +77,13 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -150,7 +157,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -193,13 +200,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -269,6 +269,13 @@
    "why": ""
   },
   {
+   "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -290,13 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -311,8 +311,8 @@
    "why": ""
   },
   {
-   "gate": "check_failures.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -339,14 +339,14 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
+   "gate": "check_matlab_grammar.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

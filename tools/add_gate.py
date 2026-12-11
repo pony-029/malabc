@@ -140,9 +140,18 @@ def main(argv=None):
         print("add_gate: %s 还缺 %d 处：%s"
               % (name, len(missing), "、".join(p for p, _ in missing)))
         # **哪几处能自动补**要由工具说（R1466）：人不必记 "五处可自动、两处手工"。
-        _auto = [p for p, _w in missing
-                 if p in ("contract", "check_all/tree", "release.GATES",
-                          "gates-last-run.json")]
+        # **清单只在一处定义**（R1474）：从 gate_register 读，别再硬编码一份。
+        _auto_names = ()
+        try:
+            import sys as _sys
+            if HERE not in _sys.path:
+                _sys.path.insert(0, HERE)
+            import gate_register as _gr
+            _auto_names = tuple(_gr.AUDIT_NAMES.values())
+        except (ImportError, AttributeError):
+            _auto_names = ("contract", "check_all/tree", "release.GATES",
+                           "gates-last-run.json")
+        _auto = [p for p, _w in missing if p in _auto_names]
         if _auto:
             print("add_gate: 其中 %s 可用 python tools/gate_register.py --name %s 自动补"
                   % ("/".join(_auto), name))
