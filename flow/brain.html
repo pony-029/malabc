@@ -37,16 +37,16 @@
   footer{color:var(--mut);font-size:12.5px;margin-top:20px;text-align:center}
 </style></head><body><div class="wrap">
   <h1>项目大脑 · 失败知识与反馈</h1>
-  <p class="sub">282 条真实错误 ｜ 每条都带"下次再犯会红的见证" ｜ 生成于 2026-12-12 00:02</p>
+  <p class="sub">290 条真实错误 ｜ 每条都带"下次再犯会红的见证" ｜ 生成于 2026-12-12 00:58</p>
   <div class="kpis">
-    <div class="kpi"><b>282</b><span>登记条目</span></div>
-    <div class="kpi"><b>225</b><span>已修</span></div>
+    <div class="kpi"><b>290</b><span>登记条目</span></div>
+    <div class="kpi"><b>233</b><span>已修</span></div>
     <div class="kpi"><b>57</b><span>未闭</span></div>
     <div class="kpi"><b>100%</b><span>见证覆盖率</span></div>
   </div>
   <section class="panel">
     <h2>给项目的下一步建议（由登记内容推出）</h2>
-    <ol><li>「契约/默认值」类已犯 79 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「登记/记账」类已犯 65 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「解析/切分」类已犯 51 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「报错文案」类已犯 18 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li></ol>
+    <ol><li>「契约/默认值」类已犯 80 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「登记/记账」类已犯 67 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「解析/切分」类已犯 51 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li><li>「报错文案」类已犯 19 次 —— 该为它加一条**自动判据**，而不是继续靠记性</li></ol>
   </section>
   
     <section class="e">
@@ -2585,6 +2585,78 @@
       <p><b>根因</b> 老行缺命中字段，cold_rate 计算成分母全量</p>
       <p class="rule"><b>规则</b> 对照要标出前段未知行数，并写明 0% 的含义</p>
       <p class="wit"><b>见证</b> <code>tools/gate_heatmap.py</code> ｜ 修复 0f8b56a1</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F283</span> 缓存命中行必须与新鲜跑那一行逐字相同
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> check_boundary_reverse 命中缓存时打印短行，缺 'V1–V6 全绿'，r55/r56 随即变红</p>
+      <p><b>根因</b> save_hit 存的是摘要行，print 的是完整行，两条措辞各自演化</p>
+      <p class="rule"><b>规则</b> 先把完整消息算成一个变量，save_hit 与 print 用同一个字符串</p>
+      <p class="wit"><b>见证</b> <code>tools/check_boundary_reverse.py</code> ｜ 修复 632ddaca</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F284</span> 棘轮只在全量套件里到场：子集跑法会长期漏掉它
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> MIN_GUARDS==48 的棘轮红 19 轮无人知（套件从没跑过那条）</p>
+      <p><b>根因</b> 每轮只跑 -k 子集或 --fast，全量 pytest 14 分钟没人跑</p>
+      <p class="rule"><b>规则</b> 改门数就在同一提交里抬棘轮；收尾至少跑一次全量 pytest（或登记为待办）</p>
+      <p class="wit"><b>见证</b> <code>tests/test_matlabc.py</code> ｜ 修复 632ddaca</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F285</span> JSON 写入的行尾策略要有一处实现：四处各写一套必然漂
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> gate_register --revert 后仍 268 行 diff；同一坑在四个工具各写一遍</p>
+      <p><b>根因</b> 每处 io.open(path,'w',newline='\n') 各自决定行尾</p>
+      <p class="rule"><b>规则</b> 统一走 tools/jsonsafe.write（沿用原行尾 + .tmp 原子替换），自证 JS1/JS2</p>
+      <p class="wit"><b>见证</b> <code>tools/jsonsafe.py</code> ｜ 修复 32a20cf1</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F286</span> 全量套件要成制度：子集跑法看不见跨文件棘轮
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> MIN_GUARDS==48 棘轮红 19 轮无人知</p>
+      <p><b>根因</b> 每轮只跑 -k 子集与 --fast，14 分钟全量从未执行</p>
+      <p class="rule"><b>规则</b> 改门数同提交抬棘轮；每 10 轮跑一次全量 pytest 并记 passed/failed</p>
+      <p class="wit"><b>见证</b> <code>CONTRIBUTING.md</code> ｜ 修复 32a20cf1</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F287</span> 测试里写死的门数要改成读记录：唯一真相才立得住
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> 棘轮字面量 48 红 19 轮；改成 51 只是把同样的问题推到下一次</p>
+      <p><b>根因</b> 门数有 MIN_GUARDS/文档/图/测试四份副本，各写各的</p>
+      <p class="rule"><b>规则</b> flow/gate-count.json 是唯一真相：check_help_contract 核它，gate_register 同步它，测试棘轮读它</p>
+      <p class="wit"><b>见证</b> <code>tests/test_matlabc.py</code> ｜ 修复 a7f4fae1</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F288</span> 自证写文件必须传 root：默认 root 会污染真仓
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> gate_register --selftest 把真仓库 flow/gate-count.json 写成 3</p>
+      <p><b>根因</b> jsonsafe.write 默认 root=仓库根，自证时 ROOT 已被换成临时目录却没传进去</p>
+      <p class="rule"><b>规则</b> 凡自证里调写盘工具，显式传 root=ROOT；工具自身要 makedirs 父目录</p>
+      <p class="wit"><b>见证</b> <code>tools/gate_register.py</code> ｜ 修复 a7f4fae1</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F289</span> 退化要出声：锚点没命中就追加到末尾并打 WARN，不许静默
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> README 表行锚点一旦改格式，gate_register 只回一句'找不到锚点'，修的人不知道怎么办</p>
+      <p><b>根因</b> 失败只有一种表现，没有'降级但可用'的中间态</p>
+      <p class="rule"><b>规则</b> 行式目标允许退化为末尾追加并记 WARNINGS（打印出来）；代码目标仍硬失败</p>
+      <p class="wit"><b>见证</b> <code>tools/gate_register.py</code> ｜ 修复 fd182258</p>
+    </section>
+
+    <section class="e">
+      <h3><span class="id">F290</span> 加了锁就要在 finally 里放：提前返回会留下永久锁
+          <span class="badge" style="background:#2ea043">已修</span></h3>
+      <p><b>现象</b> gate_new 首个版本在失败分支直接 return，锁文件残留导致后续全被挡</p>
+      <p><b>根因</b> 锁的获取与释放不在同一作用域</p>
+      <p class="rule"><b>规则</b> try/finally 包住全程；加锁/删锁失败都要 print 出来（AN4 不许静默）</p>
+      <p class="wit"><b>见证</b> <code>tools/gate_new.py</code> ｜ 修复 fd182258</p>
     </section>
   <footer>由 <code>tools/brain.py report</code> 生成 — 建议不是写死的文案，
           而是按"未闭条目 + 高频类别"算出来的</footer>

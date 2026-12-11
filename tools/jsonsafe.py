@@ -37,10 +37,8 @@ def _newline_of(text):
     return "\r\n" if "\r\n" in text else "\n"
 
 
-def write(rel, data, root=None):
-    """按原文件行尾写 JSON（不存在则 LF）。返回实际写入的字节数。"""
-    root = root or ROOT
-    path = os.path.join(root, rel)
+def write_path(path, data):
+    """按 path 现有行尾写 JSON（绝对路径版；不存在则 LF）。"""
     old = ""
     if os.path.isfile(path):
         try:
@@ -58,6 +56,12 @@ def write(rel, data, root=None):
     io.open(tmp, "w", encoding="utf-8", newline="").write(text)
     os.replace(tmp, path)
     return len(text.encode("utf-8"))
+
+
+def write(rel, data, root=None):
+    """按仓库相对路径写 JSON（沿用原行尾）。"""
+    root = root or ROOT
+    return write_path(os.path.join(root, rel), data)
 
 
 def selftest():

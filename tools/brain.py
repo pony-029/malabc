@@ -54,8 +54,13 @@ def load():
 
 
 def save(d):
-    io.open(REG, "w", encoding="utf-8", newline="\n").write(
-        json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    # **统一走 jsonsafe**（R1479）：行尾策略只在一处实现。
+    _d = os.path.dirname(os.path.abspath(__file__))
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
+    import jsonsafe
+    jsonsafe.write(os.path.relpath(REG, ROOT) if "ROOT" in globals()
+                   else REG, d, root=None)
 
 
 def _tokens(text):
