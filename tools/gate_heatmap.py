@@ -37,7 +37,7 @@ HIST = os.path.join(ROOT, "flow", "gate-timing-history.jsonl")
 ROW_SIGNATURE = "GH1–GH2"
 
 
-def load(path=None):
+def load(path=None, since=None):
     """摊平成 [{gate, seconds, cached: True|False|None}]。"""
     path = path or HIST
     rows = []
@@ -64,6 +64,9 @@ def load(path=None):
                         val = bool(cmap[name])
                     else:
                         val = None          # **老行没有命中信息 ⇒ 未知**
+                    ts = str(d.get("ts") or "")
+                    if since and ts[:10] < since:
+                        continue
                     rows.append({"gate": name,
                                  "seconds": float(sec or 0.0),
                                  "cached": val})
@@ -134,7 +137,10 @@ def main(argv=None):
         return 0
     if "--selftest" in argv:
         return selftest()
-    rows = load()
+    since = ""
+    if "--since" in argv:
+        since = argv[argv.index("--since") + 1]
+    rows = load(since=since)
     if "--json" in argv:
         print(json.dumps({"n": len(rows), "rows": summarize(rows)},
                          ensure_ascii=False, indent=1))

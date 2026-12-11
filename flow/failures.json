@@ -3013,6 +3013,28 @@
       "status": "fixed",
       "commit": "40ae32fb",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F275",
+      "title": "三次改坏就恢复，不要试第四次：锚点改正则这轮没落地",
+      "symptom": "把 gate_register 的锚点从固定行改成正则，连改三次都因 selftest fixture 形状不符/缩进猜错而失败",
+      "root_cause": "既有文件里嵌着 fixture 字符串，改实现与改测试要同时对齐；靠猜缩进必错",
+      "rule": "第 3 次失败即 git checkout 复原并记'未落地'；下轮整文件重写而不是打补丁",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "6583bbe4",
+      "since": "2026-12-11"
+    },
+    {
+      "id": "F276",
+      "title": "老格式数据会稀释结论：--since 是看真实数据的必要条件",
+      "symptom": "热力图 7897 行 unknown 把冷跑率压到 1%，看不出任何门在冷跑",
+      "root_cause": "历史里老行没有命中字段，混算即失真",
+      "rule": "报表要能按时间切片（--since），只看新格式再下结论",
+      "witness": "tools/gate_heatmap.py",
+      "status": "fixed",
+      "commit": "6583bbe4",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

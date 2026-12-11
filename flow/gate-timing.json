@@ -1,7 +1,14 @@
 {
- "ts": "2026-12-11 20:11:27",
- "total_s": 12.8,
+ "ts": "2026-12-11 20:15:12",
+ "total_s": 15.5,
  "gates": [
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
   {
    "gate": "check_refscan.py",
    "s": 1.0,
@@ -10,15 +17,15 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.9,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.7,
+   "gate": "check_ane.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,13 +52,6 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_doc_flags.py",
    "s": 0.4,
    "ok": true,
@@ -59,7 +59,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,14 +150,21 @@
    "why": ""
   },
   {
-   "gate": "check_flow_figures.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
+   "gate": "check_flow_diagrams.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_figures.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -178,21 +185,14 @@
    "why": ""
   },
   {
-   "gate": "check_js_balance.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_kernel_snapshot.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -290,13 +290,6 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_failures.py",
    "s": 0.1,
    "ok": true,
@@ -304,14 +297,14 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_js_balance.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_kernel_snapshot.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -340,6 +333,13 @@
   },
   {
    "gate": "check_tour.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
