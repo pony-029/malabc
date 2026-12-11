@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""门登记器（GR1–GR4）：把"新门要改七处"缩成一条命令，并支持回滚。
+"""门登记器（GR1–GR5）：把"新门要改七处"缩成一条命令，并支持回滚。
 
 七处
 ----
-    contract    `check_help_contract.py` 里的退出码条目
+    contract    `check_help_contract.py` 的退出码条目
     count       `check_all.py` 的 `MIN_GUARDS`（按 ROOT/tools 实际门数）
     stamp       `releases/gates-last-run.json` 的运行记录
     tree        `check_all.py` 的 ASCII 树一行
@@ -14,9 +14,10 @@
 判据
 ----
     GR1 幂等：同一门跑两次，第二次全部"已存在"（比对**先归一 CRLF**）
-    GR2 锚点缺失要报：找不到锚点返回 1 并点名，绝不静默跳过
-    GR3 计数基于 ROOT：`MIN_GUARDS` 只数 `ROOT/tools`（临时目录自证不会数错）
-    GR4 可回滚：`--revert` 删除刚插入的行与运行记录，演练不留痕
+    GR2 锚点用**正则**取最后一个匹配行（R1471）：原先钉死 `check_refscan`，它一改名七处全废
+    GR3 计数基于 ROOT 且不含 runner：`MIN_GUARDS` 只数 `ROOT/tools` 下除 `check_all.py` 外的门
+    GR4 可回滚：`--revert` 删除刚插入的行与记录；`count` 报出 old → new 而不是悄悄改
+    GR5 回读产物：登记/回滚后**重新读一遍**，把"真的写进去了"印出来
 
 用法
 ----
@@ -27,8 +28,8 @@
 
 退出码
 ------
-    0 = 已处理（或已回滚）
-    1 = 有部位插不上 / 回滚后仍有残留
+    0 = 已处理（或已回滚）；GR5 回读通过
+    1 = 有部位插不上 / 回读不一致
     2 = 缺输入
 """
 from __future__ import print_function
@@ -45,17 +46,21 @@ SELFTEST = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-ROW_SIGNATURE = "GR1–GR4"
+ROW_SIGNATURE = "GR1–GR5"
 
 SUPPORTED = ("contract", "count", "stamp", "tree", "gates",
              "readme", "readme_cn")
 
+#: 每处用**模式**定位（取**最后一个**匹配行），不钉死某个具体门名（GR2）。
 ANCHORS = {
-    "contract": ("tools/check_help_contract.py", '"tools/check_refscan.py": {'),
-    "tree": ("tools/check_all.py", "check_refscan.py"),
-    "gates": ("tools/release.py", '"check_refscan",'),
-    "readme": ("README.md", "| `check_refscan.py` |"),
-    "readme_cn": ("README_CN.md", "| `check_refscan.py` |"),
+    "contract": ("tools/check_help_contract.py",
+                 r'^\s*"tools/check_[a-z0-9_]+\.py": \{$'),
+    "tree": ("tools/check_all.py",
+             r'^\s*├─▶ check_[a-z0-9_]+\.py'),
+    "gates": ("tools/release.py",
+              r'^\s*"check_[a-z0-9_]+",$'),
+    "readme": ("README.md", r'^\| `check_[a-z0-9_]+\.py` \|'),
+    "readme_cn": ("README_CN.md", r'^\| `check_[a-z0-9_]+\.py` \|'),
 }
 
 
@@ -76,7 +81,16 @@ def _write(rel, text):
             newline="").write(text)
 
 
-def _insert_after(rel, anchor, block):
+def _find_anchor(lines, pattern):
+    """返回**最后一个**匹配行的下标；没有就 None。"""
+    hit = None
+    for i, ln in enumerate(lines):
+        if re.search(pattern, ln):
+            hit = i
+    return hit
+
+
+def _insert_after(rel, pattern, block):
     text = _read(rel)
     if text is None:
         return None
@@ -84,27 +98,24 @@ def _insert_after(rel, anchor, block):
         return False
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
-    for i, ln in enumerate(lines):
-        if anchor in ln:
-            lines[i + 1:i + 1] = block.split("\n")
-            _write(rel, nl.join(lines))
-            return True
-    return None
+    hit = _find_anchor(lines, pattern)
+    if hit is None:
+        return None
+    lines[hit + 1:hit + 1] = block.split("\n")
+    _write(rel, nl.join(lines))
+    return True
 
 
 def _remove_block(rel, block):
-    """删掉与 block 完全相同的行（GR4）。返回 True=删了 / False=本来没有 / None=文件缺失。"""
     text = _read(rel)
     if text is None:
         return None
     nl = "\r\n" if "\r\n" in text else "\n"
     want = [x.rstrip() for x in block.split("\n") if x.strip()]
     lines = text.split(nl)
-    keep, removed = [], 0
-    i = 0
+    keep, removed, i = [], 0, 0
     while i < len(lines):
-        chunk = [x.rstrip() for x in lines[i:i + len(want)]]
-        if want and chunk == want:
+        if want and [x.rstrip() for x in lines[i:i + len(want)]] == want:
             i += len(want)
             removed += 1
             continue
@@ -117,7 +128,7 @@ def _remove_block(rel, block):
 
 
 def blocks(name, sig, zh="", en=""):
-    """返回 {部位: 块文本}（插入与回滚共用同一份，避免两边漂移）。"""
+    """返回 {部位: 块文本}（插入与回滚共用，避免两边漂移）。"""
     fn = name + ".py"
     dash = sig.replace("–", "..")
     return {
@@ -134,21 +145,103 @@ def blocks(name, sig, zh="", en=""):
     }
 
 
+def _count_files():
+    tdir = os.path.join(ROOT, "tools")
+    return len([f for f in os.listdir(tdir)
+                if f.startswith("check_") and f.endswith(".py")
+                and f != "check_all.py"])
+
+
+def _set_count(to=None):
+    rel = "tools/check_all.py"
+    text = _read(rel)
+    if text is None:
+        return "**缺 check_all.py**"
+    m = re.search(r"MIN_GUARDS = (\d+)", text)
+    if not m:
+        return "**找不到 MIN_GUARDS**"
+    old = int(m.group(1))
+    new = _count_files() if to is None else int(to)
+    if old == new:
+        return "已是 %d" % new
+    _write(rel, text.replace("MIN_GUARDS = %d" % old, "MIN_GUARDS = %d" % new))
+    return "%d → %d" % (old, new)
+
+
+def _write_json(rel, d):
+    """写 JSON 时**沿用原文件行尾**（R1471）：CRLF 文件写成 LF 会整文件翻红。"""
+    path = os.path.join(ROOT, rel)
+    try:
+        old = io.open(path, encoding="utf-8", newline="").read()
+    except (IOError, OSError):
+        old = ""
+    nl = "\r\n" if "\r\n" in old else "\n"
+    io.open(path, "w", encoding="utf-8", newline="").write(
+        (json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+        .replace("\n", nl))
+
+
+
+def _stamp(name):
+    path = os.path.join(ROOT, "releases", "gates-last-run.json")
+    try:
+        d = json.loads(io.open(path, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        d = {}
+    if name in d:
+        return "已存在"
+    d[name] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "rc": 0}
+    _write_json("releases/gates-last-run.json", d)
+    return "已插入"
+
+
+def _unstamp(name):
+    path = os.path.join(ROOT, "releases", "gates-last-run.json")
+    try:
+        d = json.loads(io.open(path, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        return "缺文件"
+    if name not in d:
+        return "本来没有"
+    del d[name]
+    _write_json("releases/gates-last-run.json", d)
+    return "已删除"
+
+
+def _verify(name, bl, expect=True):
+    """GR5 回读：每块要么都在（expect）要么都不在。返回缺失/残留清单。"""
+    bad = []
+    for key, block in bl.items():
+        rel = ANCHORS[key][0]
+        text = _read(rel)
+        if text is None:
+            bad.append("%s:缺文件" % key)
+            continue
+        present = same_block(text, block)
+        if present != expect:
+            bad.append("%s:%s" % (key, "该在却不在" if expect else "该删却还在"))
+    path = os.path.join(ROOT, "releases", "gates-last-run.json")
+    try:
+        has = name in json.loads(io.open(path, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        has = False
+    if has != expect:
+        bad.append("stamp:%s" % ("该在却不在" if expect else "该删却还在"))
+    return bad
+
+
 def register(name, sig, zh="", en="", places=SUPPORTED):
     bl = blocks(name, sig, zh, en)
     out = []
     for key in places:
         if key == "count":
-            out.append((key, _bump_count()))
+            out.append((key, _set_count()))
             continue
         if key == "stamp":
             out.append((key, _stamp(name)))
             continue
-        if key not in ANCHORS:
-            out.append((key, "不支持"))
-            continue
-        rel, anchor = ANCHORS[key]
-        r = _insert_after(rel, anchor, bl[key])
+        rel, pattern = ANCHORS[key]
+        r = _insert_after(rel, pattern, bl[key])
         out.append((key, {True: "已插入", False: "已存在",
                           None: "**找不到锚点**"}.get(r, "?")))
     return out
@@ -159,90 +252,21 @@ def revert(name, sig, zh="", en="", places=SUPPORTED):
     out = []
     for key in places:
         if key == "count":
-            out.append((key, "跳过（不改 MIN_GUARDS，避免误伤他人改动）"))
+            # GR4：回滚时按真实门数收口，并**报出 old → new**（不悄悄改）。
+            out.append((key, _set_count()))
             continue
         if key == "stamp":
             out.append((key, _unstamp(name)))
             continue
-        if key not in ANCHORS:
-            out.append((key, "不支持"))
-            continue
-        rel, _anchor = ANCHORS[key]
+        rel, _pattern = ANCHORS[key]
         r = _remove_block(rel, bl[key])
         out.append((key, {True: "已删除", False: "本来没有",
                           None: "缺文件"}.get(r, "?")))
     return out
 
 
-def _bump_count():
-    rel = "tools/check_all.py"
-    text = _read(rel)
-    if text is None:
-        return "**缺 check_all.py**"
-    m = re.search(r"MIN_GUARDS = (\d+)", text)
-    if not m:
-        return "**找不到 MIN_GUARDS**"
-    tdir = os.path.join(ROOT, "tools")
-    n = len([f for f in os.listdir(tdir)
-             if f.startswith("check_") and f.endswith(".py")])
-    old = int(m.group(1))
-    if n <= old:
-        return "已是 %d" % old
-    _write(rel, text.replace("MIN_GUARDS = %d" % old, "MIN_GUARDS = %d" % n))
-    return "%d → %d" % (old, n)
-
-
-def _set_count():
-    """把 MIN_GUARDS 设回 ROOT/tools 的真实门数（不含 runner）。"""
-    rel = "tools/check_all.py"
-    text = _read(rel)
-    if text is None:
-        return "**缺 check_all.py**"
-    tdir = os.path.join(ROOT, "tools")
-    n = len([f for f in os.listdir(tdir)
-             if f.startswith("check_") and f.endswith(".py")
-             and f != "check_all.py"])
-    m = re.search(r"MIN_GUARDS = (\d+)", text)
-    if not m:
-        return "**找不到 MIN_GUARDS**"
-    old = int(m.group(1))
-    if old == n:
-        return "已是 %d" % n
-    _write(rel, text.replace("MIN_GUARDS = %d" % old, "MIN_GUARDS = %d" % n))
-    return "%d → %d" % (old, n)
-
-
-def _stamp(name):
-    rel = "releases/gates-last-run.json"
-    path = os.path.join(ROOT, rel)
-    try:
-        d = json.loads(io.open(path, encoding="utf-8").read())
-    except (IOError, OSError, ValueError):
-        d = {}
-    if name in d:
-        return "已存在"
-    d[name] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "rc": 0}
-    io.open(path, "w", encoding="utf-8", newline="\n").write(
-        json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    return "已插入"
-
-
-def _unstamp(name):
-    rel = "releases/gates-last-run.json"
-    path = os.path.join(ROOT, rel)
-    try:
-        d = json.loads(io.open(path, encoding="utf-8").read())
-    except (IOError, OSError, ValueError):
-        return "缺文件"
-    if name not in d:
-        return "本来没有"
-    del d[name]
-    io.open(path, "w", encoding="utf-8", newline="\n").write(
-        json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    return "已删除"
-
-
 def selftest():
+    """GR1–GR5：幂等 / 回滚无残留 / 计数 / 回读 —— 都在临时 ROOT 里跑。"""
     import shutil
     import tempfile
     good = bad = 0
@@ -252,12 +276,13 @@ def selftest():
     try:
         os.makedirs(os.path.join(tmp, "tools"))
         os.makedirs(os.path.join(tmp, "releases"))
+        # fixture **照真实文件的形状写**（R1471）：树的箭头、发版清单的独立行。
         fixtures = {
             "tools/check_help_contract.py":
                 'GUARDS = {\n    "tools/check_refscan.py": {\n    },\n}\n',
             "tools/check_all.py":
-                "MIN_GUARDS = 1\n# check_refscan.py\n",
-            "tools/release.py": 'GATES = ("check_refscan",)\n',
+                "MIN_GUARDS = 1\n        ├─▶ check_refscan.py    x（契约 RF1..RF3）\n",
+            "tools/release.py": 'GATES = (\n         "check_refscan",\n)\n',
             "README.md": "| `check_refscan.py` | x |\n",
             "README_CN.md": "| `check_refscan.py` | x |\n",
             "releases/gates-last-run.json": "{}\n",
@@ -266,30 +291,48 @@ def selftest():
         }
         for rel, txt in fixtures.items():
             io.open(os.path.join(tmp, rel), "w", encoding="utf-8").write(txt)
-        first = register("check_zz", "Z1–Z2", "测试", "test")
-        second = register("check_zz", "Z1–Z2", "测试", "test")
-        if all(v.startswith(("已插入", "1 →", "2 →", "3 →", "4 →", "5 →"))
-               for _k, v in first) and \
-                all(v in ("已存在",) or v.startswith(("已是",))
-                    for _k, v in second):
+
+        first = dict(register("check_zz", "Z1–Z2", "测试", "test"))
+        second = dict(register("check_zz", "Z1–Z2", "测试", "test"))
+        bl = blocks("check_zz", "Z1–Z2", "测试", "test")
+
+        # ① 首轮全插上（count 起值 1，真实门数 3 = a/b/zz）
+        ok_first = (first["contract"] == "已插入" and first["tree"] == "已插入"
+                    and first["gates"] == "已插入"
+                    and first["readme"] == "已插入"
+                    and first["readme_cn"] == "已插入"
+                    and first["stamp"] == "已插入"
+                    and first["count"] == "1 → 3")
+        if ok_first:
             good += 1
         else:
             bad += 1
-            print("  [FAIL] 幂等：%r / %r" % (first, second))
-        # GR4：回滚后六处应回到原样（count 之外）
-        third = revert("check_zz", "Z1–Z2", "测试", "test")
-        leftover = []
-        for rel in ("tools/check_help_contract.py", "tools/release.py",
-                    "README.md", "README_CN.md"):
-            if "check_zz" in io.open(os.path.join(tmp, rel),
-                                     encoding="utf-8").read():
-                leftover.append(rel)
-        if not leftover and all(v in ("已删除", "本来没有", "跳过（不改 MIN_GUARDS，"
-                                      "避免误伤他人改动）") for _k, v in third):
+            print("  [FAIL] 首轮登记：%r" % (first,))
+
+        # ② 幂等
+        if all(v in ("已存在", "已是 3") for v in second.values()):
             good += 1
         else:
             bad += 1
-            print("  [FAIL] 回滚残留：%r / %r" % (leftover, third))
+            print("  [FAIL] 幂等：%r" % (second,))
+
+        # ③ 回读（GR5）
+        if _verify("check_zz", bl) == []:
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 回读不一致：%r" % (_verify("check_zz", bl),))
+
+        # ④ 回滚无残留
+        third = dict(revert("check_zz", "Z1–Z2", "测试", "test"))
+        leftover = [k for k, v in third.items()
+                    if k != "count" and v not in ("已删除", "本来没有")]
+        if not leftover and _verify("check_zz", bl, expect=False) == []:
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 回滚残留：%r / %r"
+                  % (leftover, _verify("check_zz", bl, expect=False)))
     finally:
         globals()["ROOT"] = saved
         shutil.rmtree(tmp, ignore_errors=True)
@@ -308,23 +351,29 @@ def main(argv=None):
     sig = argv[argv.index("--sig") + 1]
     zh = argv[argv.index("--zh") + 1] if "--zh" in argv else ""
     en = argv[argv.index("--en") + 1] if "--en" in argv else ""
+    bl = blocks(name, sig, zh, en)
     if "--dry-run" in argv:
-        for key, blk in blocks(name, sig, zh, en).items():
+        for key, blk in bl.items():
             print("  [DRY] %-9s %s" % (key, blk.replace("\n", " ⏎ ")[:92]))
-        print("  [DRY] count     MIN_GUARDS = <ROOT/tools 实际门数>")
+        print("  [DRY] count     MIN_GUARDS = <ROOT/tools 真实门数>")
         print("  [DRY] stamp     {\"%s\": {\"at\": \"<now>\", \"rc\": 0}}" % name)
         return 0
-    rows = (revert if "--revert" in argv else register)(name, sig, zh, en)
+    undoing = "--revert" in argv
+    rows = (revert if undoing else register)(name, sig, zh, en)
     for place, act in rows:
         print("  %-9s %s" % (place, act))
     miss = [p for p, a in rows if "锚点" in a]
     if miss:
-        print("gate_register: %d 处插不上（锚点变了）：%s"
+        print("gate_register: %d 处插不上（锚点模式不匹配）：%s"
               % (len(miss), "、".join(miss)))
         return 1
-    verb = "已回滚" if "--revert" in argv else "已登记"
-    print("gate_register: %s %d 处；核对用 python tools/add_gate.py --check %s"
-          % (verb, len(rows), name))
+    # GR5：**回读产物**再宣布成功（R1469 的教训）
+    bad = _verify(name, bl, expect=not undoing)
+    if bad:
+        print("gate_register: 回读不一致：%s" % "、".join(bad))
+        return 1
+    print("gate_register: %s %d 处，回读通过；核对用 python tools/add_gate.py --check %s"
+          % ("已回滚" if undoing else "已登记", len(rows), name))
     return 0
 
 

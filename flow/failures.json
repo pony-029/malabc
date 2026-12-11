@@ -3035,6 +3035,28 @@
       "status": "fixed",
       "commit": "6583bbe4",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F277",
+      "title": "新工具先过 subprocess 卫生：捕获输出必须同时给 stdin 与 timeout",
+      "symptom": "gate_new 首版 subprocess.run 只设 stdout/stderr，被 S1/S2 抓出两处违规",
+      "root_cause": "新工具照抄了旧写法，没先读 check_subprocess_hygiene 的判据",
+      "rule": "凡是新工具要跑子进程，先跑 check_subprocess_hygiene --selftest 再谈其它",
+      "witness": "tools/gate_new.py",
+      "status": "fixed",
+      "commit": "5e9f2a78",
+      "since": "2026-12-11"
+    },
+    {
+      "id": "F278",
+      "title": "写 JSON 要沿用原行尾：CRLF 文件写成 LF 会整文件翻红",
+      "symptom": "gate_register 写 gates-last-run.json 用了 newline=\\n，回滚后仍是 268 行的大 diff",
+      "root_cause": "写 JSON 时只想着格式化，忘了文件本身的换行约定",
+      "rule": "写回 JSON 先探测原文件行尾，再按它写（_write_json 统一入口）",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "5e9f2a78",
+      "since": "2026-12-11"
     }
   ],
   "groups": {
