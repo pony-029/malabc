@@ -17734,6 +17734,46 @@ def test_r1455_shrink_allowlist_is_strict():
     assert bad == [], "缩水登记不可审计：%r" % (bad[:5],)
 
 
+def test_r1468_relative_imports_resolve():
+    """R1468：包内的 `from .x import y` 必须指向**真实存在的顶层名字**。
+
+    为什么单独加这条：`check_refscan`（RF1–RF3）扫的是 `tools/` 与 `tests/` 的
+    `<模块>.<属性>` 写法；而 `translate/` 这类**包**用的是 `from .mir import MIR`，
+    属另一种写法，一直没人查。搬家改名后忘改 import，会在这里露头。
+
+    两向：临时包里放一条真导入（放行）+ 一条假导入（必须点名 `mod.NOPE`），
+    再扫本仓 `translate/`。
+    """
+    import shutil
+    import sys as _sys
+    import tempfile
+    _sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import refscan
+
+    tmp = tempfile.mkdtemp(prefix="ri_")
+    try:
+        pkg = os.path.join(tmp, "pkg")
+        os.makedirs(pkg)
+        io.open(os.path.join(pkg, "__init__.py"), "w", encoding="utf-8").write("")
+        io.open(os.path.join(pkg, "mod.py"), "w", encoding="utf-8").write("X = 1\n")
+        user = os.path.join(pkg, "user.py")
+        io.open(user, "w", encoding="utf-8").write(
+            "from .mod import X\nfrom .mod import NOPE\n")
+        got = refscan.missing_imports([user], {"pkg": pkg})
+        assert [g[1] for g in got] == ["mod.NOPE"], (
+            "假导入没被准确点名：%r" % (got,))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tdir = os.path.join(ROOT, "translate")
+    paths = []
+    for root, dirs, files in os.walk(tdir):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        paths += [os.path.join(root, f) for f in files if f.endswith(".py")]
+    bad = refscan.missing_imports(paths, {"translate": tdir})
+    assert bad == [], "translate/ 里有 import 指向不存在的名字：%r" % (bad[:5],)
+
+
 def test_r1462_every_text_extension_is_classified():
     """R1462：仓里出现的**每个文本扩展名**，都必须登记在 `flow/extensions.json` 里。
 

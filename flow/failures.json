@@ -2991,6 +2991,28 @@
       "status": "fixed",
       "commit": "a1f82494",
       "since": "2026-12-11"
+    },
+    {
+      "id": "F273",
+      "title": "声称改过要回读产物：history 里没有 cached 键就是没落地",
+      "symptom": "R1459 说历史已带 cached，R1469 实测最后一行的 keys 里没有它",
+      "root_cause": "只改代码不看产物；补插时又靠猜逗号括号连坏三次",
+      "rule": "写完立刻回读产物验证（读最后一行 JSON 的键）；落盘前 compile；三次不成换手法",
+      "witness": "tools/check_all.py",
+      "status": "fixed",
+      "commit": "40ae32fb",
+      "since": "2026-12-11"
+    },
+    {
+      "id": "F274",
+      "title": "包内引用要按包扫：from .x import y 是另一种写法",
+      "symptom": "translate/ 22 个文件长期没被任何引用判据覆盖",
+      "root_cause": "refscan 只认 模块.属性 写法，包内相对导入不在视野",
+      "rule": "missing_imports 按 pkg_dirs 解析相对/绝对 from，核顶层名；两向自证必配",
+      "witness": "tools/refscan.py",
+      "status": "fixed",
+      "commit": "40ae32fb",
+      "since": "2026-12-11"
     }
   ],
   "groups": {

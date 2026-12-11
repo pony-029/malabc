@@ -151,3 +151,70 @@ def modules_from_tools(tools_dir):
             continue
         out[name] = module_attrs(os.path.join(tools_dir, fn))
     return out
+
+
+def _target_file(pkg_dir, mod):
+    """`pkg_dir` 下的模块名 → 文件路径（模块或包）。"""
+    if not mod:
+        init = os.path.join(pkg_dir, "__init__.py")
+        return init if os.path.isfile(init) else None
+    base = os.path.join(pkg_dir, *mod.split("."))
+    for cand in (base + ".py", os.path.join(base, "__init__.py")):
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def missing_imports(paths, pkg_dirs):
+    """核对 `from .x import y` / `from pkg.x import y` —— y 必须在目标模块里真实存在（R1468）。
+
+    `pkg_dirs` 形如 {"translate": "translate"}：包名 → 目录。
+
+    为什么只查"顶层名字"：`from .mir import MIR` 里的 MIR 必须出现在 `mir.py`
+    的顶层（def/class/赋值/import-as）；**不追**二次导入的星号与动态 getattr。
+    这一层已经能抓住"改名后忘了改 import"——那是搬家最常见的伤。
+    """
+    bad = []
+    for path in paths:
+        pkg = None
+        for name, d in pkg_dirs.items():
+            if os.path.abspath(path).startswith(os.path.abspath(d) + os.sep):
+                pkg = name
+                break
+        if pkg is None:
+            continue
+        try:
+            tree = ast.parse(io.open(path, encoding="utf-8",
+                                     errors="replace").read())
+        except (SyntaxError, IOError, OSError):
+            bad.append((os.path.basename(path), "（无法解析）"))
+            continue
+        pkg_dir = pkg_dirs[pkg]
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            if node.level:
+                target = _target_file(pkg_dir, node.module or "")
+            elif node.module and node.module.split(".")[0] == pkg:
+                sub = node.module.split(".")[1:]
+                target = _target_file(pkg_dir, ".".join(sub))
+            else:
+                continue
+            if target is None:
+                bad.append((os.path.basename(path), node.module or "（相对）"))
+                continue
+            have = module_attrs(target)
+            # 目标若是包，名字也可能是子模块
+            for a in node.names:
+                if a.name == "*":
+                    continue
+                if a.name in have:
+                    continue
+                if os.path.isdir(os.path.join(os.path.dirname(target), a.name)):
+                    continue
+                if os.path.isfile(os.path.join(os.path.dirname(target),
+                                               a.name + ".py")):
+                    continue
+                bad.append((os.path.basename(path),
+                            "%s.%s" % (node.module or ".", a.name)))
+    return bad

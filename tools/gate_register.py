@@ -192,6 +192,26 @@ def _bump_count():
     return "%d → %d" % (old, n)
 
 
+def _set_count():
+    """把 MIN_GUARDS 设回 ROOT/tools 的真实门数（不含 runner）。"""
+    rel = "tools/check_all.py"
+    text = _read(rel)
+    if text is None:
+        return "**缺 check_all.py**"
+    tdir = os.path.join(ROOT, "tools")
+    n = len([f for f in os.listdir(tdir)
+             if f.startswith("check_") and f.endswith(".py")
+             and f != "check_all.py"])
+    m = re.search(r"MIN_GUARDS = (\d+)", text)
+    if not m:
+        return "**找不到 MIN_GUARDS**"
+    old = int(m.group(1))
+    if old == n:
+        return "已是 %d" % n
+    _write(rel, text.replace("MIN_GUARDS = %d" % old, "MIN_GUARDS = %d" % n))
+    return "%d → %d" % (old, n)
+
+
 def _stamp(name):
     rel = "releases/gates-last-run.json"
     path = os.path.join(ROOT, rel)

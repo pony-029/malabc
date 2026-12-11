@@ -573,7 +573,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                                  # 不带 scope 的话，它与 status-history 的"最后一行"
                                  # 根本就不是同一次运行 —— 两份历史会各说各话。
                                  "scope_ran": len(guards),
-                                 "gates": dict((t["gate"], t["s"]) for t in TIMING)},
+                                 "gates": dict((t["gate"], t["s"]) for t in TIMING),
+                                 "cached": dict((t["gate"], bool(t.get("cached")))
+                                                for t in TIMING)},
                                 ensure_ascii=False) + "\n")
             except OSError as _e2:
                 print("check_all: 耗时历史没写成（%s）" % type(_e2).__name__)
