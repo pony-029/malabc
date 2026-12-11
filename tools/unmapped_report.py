@@ -1,87 +1,119 @@
 # -*- coding: utf-8 -*-
-"""unmapped_report —— 按函数排行"还差多少"，并给出原因构成。
+"""未映射分类报告（UM1–UM2）：把"2.6% 没进映射"说成人能行动的话。
 
-为什么需要它：真实工程里 `TODO(unmapped)` 只有一个总数（YALMIP 是 1343），
-看不出**该先动哪个函数**。排行榜把"要改哪几行"变成可执行清单。
+来由
+====
+`stress_fullflow` 压测 100 万行时只报一个数（`unmapped: 26314`），没人知道
+"那是哪些语法"。其实它已经把分类记进了 `flow/stress-fullflow.json` 的
+`unmapped_kinds` —— **只是没人读**。这个工具就是那个读者。
 
-与 `parity_report` 的分工：
-    parity_report   回答"哪些函数两边算过且一致"（对拍）
-    unmapped_report 回答"哪些函数最值得先补"（排序 + 归因）
+判据
+----
+    UM1 有数才算：没跑过压测 / 文件里没有 `unmapped_kinds` ⇒ 明说"无数据"，不臆造
+    UM2 合计要对得上：各类相加必须等于 `counts.unmapped`，对不上就是记录坏了
 
-用法：
-    python tools/unmapped_report.py --mir E:\\m2c\\yalmip.mir --top 15
-    python tools/unmapped_report.py --mir x.mir --include-rejected  # 连被拒函数一起看
+用法
+----
+    python tools/unmapped_report.py
+    python tools/unmapped_report.py --json
+    python tools/unmapped_report.py --selftest
 
-    默认**排除被整函数拒绝的**函数：它们的未映射语句永远不可达，
-    排进榜单会把"该做什么"指向死路（YALMIP 的 dualize 就是这样占榜首八轮的）。
-
-退出码：
-    0  正常输出（本工具不判红，只出清单）
-    2  参数或文件不可用
+退出码
+------
+    0 = 已输出（或无数据但如实说明）
+    1 = 记录自相矛盾（UM2）
+    2 = 缺输入（文件不存在）
 """
+from __future__ import print_function
+
 import io
+import json
 import os
 import sys
-from collections import Counter
+
+SELFTEST = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, ROOT)
+SRC = os.path.join(ROOT, "flow", "stress-fullflow.json")
 
-from translate import mir_eval  # noqa: E402
+ROW_SIGNATURE = "UM1–UM2"
+
+#: 已知分类的白话解释（新增分类应在这里补一行，否则会显示"（未收录说明）"）。
+GLOSS = {
+    "cell": "元胞数组字面量 `{x}`",
+    "strlit": "字符串字面量 / char 数组",
+    "varargin": "变长参数 `varargin`",
+    "transpose_str": "对字符串取转置 `'abc'`",
+    "struct": "结构体字面量",
+    "func_handle": "匿名函数 / 函数句柄",
+    "sparse": "稀疏矩阵构造",
+}
+
+
+def summarize(doc):
+    """返回 (total_from_counts, {kind: n}, warnings)。"""
+    big = (doc or {}).get("big") or {}
+    counts = big.get("counts") or {}
+    kinds = big.get("unmapped_kinds") or {}
+    warn = []
+    tot = counts.get("unmapped")
+    s = sum(int(v or 0) for v in kinds.values())
+    if tot is not None and s != tot:
+        warn.append("UM2 分类合计 %d ≠ counts.unmapped %d —— 记录坏了" % (s, tot))
+    return (tot if tot is not None else s), kinds, warn
+
+
+def selftest():
+    good = bad = 0
+    # ① 好样本：两类相加等于 total
+    doc = {"big": {"counts": {"unmapped": 30},
+                   "unmapped_kinds": {"cell": 20, "strlit": 10}}}
+    tot, kinds, warn = summarize(doc)
+    if tot == 30 and not warn and sum(kinds.values()) == 30:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 好样本判错：%r %r" % (tot, warn))
+    # ② 坏样本：合计对不上必须报警
+    doc2 = {"big": {"counts": {"unmapped": 31},
+                    "unmapped_kinds": {"cell": 20, "strlit": 10}}}
+    _t, _k, w2 = summarize(doc2)
+    if any("UM2" in x for x in w2):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 合计不一致没被抓到")
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
 
 
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    if "--mir" not in argv:
-        print("用法: python tools/unmapped_report.py --mir <x.mir> [--top N]")
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return selftest()
+    if not os.path.isfile(SRC):
+        print("unmapped_report: 没有 %s —— 先跑 python tools/stress_fullflow.py"
+              % SRC)
         return 2
-    path = argv[argv.index("--mir") + 1]
-    top = int(argv[argv.index("--top") + 1]) if "--top" in argv else 12
-    if not os.path.isfile(path):
-        print("找不到 %s" % path)
-        return 2
-
-    funcs = mir_eval.parse(io.open(path, encoding="utf-8").read())
-    rows = []
-    include_rej = "--include-rejected" in argv
-    for f in funcs:
-        rejected = getattr(f, "reject", None)
-        if rejected and not include_rej:
-            continue          # 被拒函数：这些语句永远到不了，不该混进"待办"
-        if not f.unmapped:
-            continue
-        rows.append((int(f.unmapped), f.name))   # unmapped 是**计数**
-
-    rows.sort(key=lambda r: (-r[0], r[1]))
-    total_rej = sum(1 for f in funcs if getattr(f, "reject", None))
-    total_un = sum(r[0] for r in rows)
-    print("函数 %d ｜ 被整函数拒绝 %d ｜ **可做**（未拒但有未映射）%d（合计 %d 条）"
-          % (len(funcs), total_rej, len(rows), total_un))
-    if total_rej:
-        print("  注：被拒函数的未映射语句永远不可达，本表默认不列它们；"
-              "加 --include-rejected 可看全量")
-    print("")
-    print("%-40s %6s" % ("函数", "未映射条数"))
-    for n, name in rows[:top]:
-        print("%-40s %6d" % (name[:40], n))
-    return 0
-
-
-def _kind(line):
-    """粗归因（与 mir.py 的 `# why:` 同口径，这里按原文再判一次）。"""
-    t = (line or "").strip()
-    if "{" in t or "}" in t:
-        return "cell"
-    if ".(" in t.replace(" ", "") or any(
-            ch == "." for ch in t) and "(" in t:
-        return "struct"
-    if t.startswith(("if", "while", "switch", "try")):
-        return "cond/control"
-    if "(" in t and ("," in t or ":" in t):
-        return "slice2d/call"
-    return "other"
+    doc = json.loads(io.open(SRC, encoding="utf-8").read())
+    tot, kinds, warn = summarize(doc)
+    if not kinds:
+        print("unmapped_report: 记录里没有 unmapped_kinds（该轮压测可能没产生未映射）")
+        return 0
+    if "--json" in argv:
+        print(json.dumps({"total": tot, "kinds": kinds, "problems": warn},
+                         ensure_ascii=False, indent=1))
+        return 1 if warn else 0
+    print("未映射合计 %d；按分类：" % tot)
+    for k, v in sorted(kinds.items(), key=lambda kv: -kv[1]):
+        pct = (100.0 * v / tot) if tot else 0.0
+        print("  %-14s %8d  %5.1f%%   %s"
+              % (k, v, pct, GLOSS.get(k, "（未收录说明，请补 GLOSS）")))
+    for w in warn:
+        print("  " + w)
+    return 1 if warn else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

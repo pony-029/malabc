@@ -417,7 +417,16 @@ def main(argv=None):
         return 1
     for _w in WARNINGS:
         print("gate_register: [WARN] " + _w)
+    _snap = list(WARNINGS)
     del WARNINGS[:]
+    # **降级要留痕**（R1480）：add_gate 会读这个文件，把"上次登记有降级"说出来。
+    try:
+        import jsonsafe as _js
+        _js.write("flow/gate-register-last.json",
+                  {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                   "warnings": _snap})
+    except (ImportError, OSError) as _e:
+        print("gate_register: 降级留痕没写成（%s）" % _e)
     print("gate_register: %s %d 处，回读通过；核对用 python tools/add_gate.py --check %s"
           % ("已回滚" if undoing else "已登记", len(rows), name))
     return 0

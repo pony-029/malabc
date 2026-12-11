@@ -3198,6 +3198,17 @@
       "symptom": "brain.save 自己写 JSON（newline=\\n），jsonsafe 只能接仓库相对路径，接不上",
       "title": "落盘收口要能接绝对路径：write_path 才是通用形",
       "witness": "tools/jsonsafe.py"
+    },
+    {
+      "commit": "e3869459",
+      "id": "F292",
+      "root_cause": "stress_fullflow 其实已写 unmapped_kinds，但没有任何消费者",
+      "rule": "先查产物里有没有这个数，再写新分析；写个只读的报表工具并配 UM2 合计自洽判据",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "压测只报 unmapped 26314 一个总数，26 千行是什么语法无人知晓",
+      "title": "数据早就在记录里：没人读，等于没有",
+      "witness": "tools/unmapped_report.py"
     }
   ],
   "groups": {

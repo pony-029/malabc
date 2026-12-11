@@ -1241,6 +1241,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/gate_scaffold.py` — **门骨架生成器**：按 `tools/_gate_scaffold.py.tmpl` 生成新的 `check_*.py`（docstring / 退出码 / `ROW_SIGNATURE` / `FAMILY_DOC` / `--selftest`），拒绝覆盖，并**写完立刻编译**（编不过就删掉）。与 `add_gate.py --check` 串成一条链。
 - `tools/gate_register.py` — **门登记器**：插入合同条目、按 `ROOT/tools` 实际数量抬高 `MIN_GUARDS`、写运行记录。幂等（比对先归一 CRLF），缺锚点会报而不是跳过。七处全覆盖（合同 / 门数 / 运行记录 / 树 / 发版清单 / 双语 README 表行），配 `--zh`/`--en` 写表文、`--dry-run` 预览、`--revert` 撤销。
 - `tools/gate_new.py` — **一条命令加一道门**：生成骨架 → 登记七处 → 审计，顺序固定。`--revert` 撤销登记（此时审计报“缺六处”是预期）。
+- `tools/unmapped_report.py` — **未映射到底来自哪些语法**：读 `flow/stress-fullflow.json` 打分类明细（当前：元胞字面量 13,157 + 字符串字面量 13,157，正好构成全部 26,314）。
 - `tools/jsonsafe.py` — **JSON 落盘收口**：沿用目标文件原有行尾（CRLF 仍是 CRLF），并用 `.tmp` + `os.replace` 原子替换。`gate_register --revert` 后仍显示 268 行 diff，根因就是四个工具各写一套。
 - `flow/gate-count.json` — **门数的唯一真相**：`check_all.MIN_GUARDS`、`docs/PLAN_TRACKER.md` 与测试棘轮都对着它核；`gate_register` 在登记/回滚时同步重写。
 - `tools/gate_heatmap.py` — **门的热/冷画像**：读 `flow/gate-timing-history.jsonl`，按累计耗时排门；历史里没有“是否命中缓存”字段时**如实说只能看耗时**，不编造命中率。
