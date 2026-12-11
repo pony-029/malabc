@@ -109,6 +109,19 @@ def _write_help(text):
         return False
 
 
+def _last_degrade(name):
+    """**上次登记有没有降级**（R1481）：留痕要有人读，否则等于没记。"""
+    path = os.path.join(ROOT, "flow", "gate-register-last.json")
+    try:
+        d = json.loads(io.open(path, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        return
+    ws = d.get("warnings") or []
+    if ws:
+        print("add_gate: 上次登记有 %d 条降级（%s）：%s"
+              % (len(ws), d.get("ts"), ws[0][:60]))
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     if "--help" in argv or "-h" in argv:
@@ -136,11 +149,11 @@ def main(argv=None):
         return 0 if not missing else 1
     for p, has, why in rows:
         print("%s %-22s %s" % ("[OK  ]" if has else "[MISS]", p, why))
+    _last_degrade(name)
     if missing:
         print("add_gate: %s 还缺 %d 处：%s"
               % (name, len(missing), "、".join(p for p, _ in missing)))
-        # **哪几处能自动补**要由工具说（R1466）：人不必记 "五处可自动、两处手工"。
-        # **清单只在一处定义**（R1474）：从 gate_register 读，别再硬编码一份。
+        # **哪几处能自动补**要由工具说：清单只在一处定义（gate_register.AUDIT_NAMES）。
         _auto_names = ()
         try:
             import sys as _sys

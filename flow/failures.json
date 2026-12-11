@@ -3209,6 +3209,17 @@
       "symptom": "压测只报 unmapped 26314 一个总数，26 千行是什么语法无人知晓",
       "title": "数据早就在记录里：没人读，等于没有",
       "witness": "tools/unmapped_report.py"
+    },
+    {
+      "commit": "3d6b9bff",
+      "id": "F293",
+      "root_cause": "收口只做了 write，没做 append",
+      "rule": "jsonsafe 提供 append_line(path, obj)，按目标文件现有行尾追加",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "round_close 用 newline=\\n 追加，与既有 CRLF 台账混写；jsonsafe 只有整文件覆盖那一种",
+      "title": "追加也要管行尾：JSONL 各写各的迟早混行尾",
+      "witness": "tools/jsonsafe.py"
     }
   ],
   "groups": {

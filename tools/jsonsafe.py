@@ -58,6 +58,23 @@ def write_path(path, data):
     return len(text.encode("utf-8"))
 
 
+def append_line(path, obj):
+    """向 JSONL **追加一行**（R1481）：同样按现有行尾写，绝不混行尾。"""
+    old = ""
+    if os.path.isfile(path):
+        try:
+            old = io.open(path, encoding="utf-8", newline="").read()
+        except (IOError, OSError):
+            old = ""
+    nl = _newline_of(old)
+    _dir = os.path.dirname(path)
+    if _dir:
+        os.makedirs(_dir, exist_ok=True)
+    line = json.dumps(obj, ensure_ascii=False) + nl
+    io.open(path, "a", encoding="utf-8", newline="").write(line)
+    return len(line.encode("utf-8"))
+
+
 def write(rel, data, root=None):
     """按仓库相对路径写 JSON（沿用原行尾）。"""
     root = root or ROOT

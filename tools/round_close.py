@@ -117,9 +117,8 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
             print("[round] 认领校验跳过（%s）" % type(_exc).__name__)
         # R1317：**按内容认领**。序号会随"下一步"重写而漂移（实测指错过一行），
         # 所以认领时同时记下那句话的片段；渲染时按片段找，找不到就明说。
-        rec["claim"] = claim[:60]
-    io.open(ROUNDS, "a", encoding="utf-8", newline="\n").write(
-        json.dumps(rec, ensure_ascii=False) + "\n")
+    import jsonsafe as _js
+    _js.append_line(ROUNDS, rec)
     return rec
 
 
