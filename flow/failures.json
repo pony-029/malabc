@@ -3123,6 +3123,28 @@
       "status": "fixed",
       "commit": "632ddaca",
       "since": "2026-12-12"
+    },
+    {
+      "id": "F285",
+      "title": "JSON 写入的行尾策略要有一处实现：四处各写一套必然漂",
+      "symptom": "gate_register --revert 后仍 268 行 diff；同一坑在四个工具各写一遍",
+      "root_cause": "每处 io.open(path,'w',newline='\\n') 各自决定行尾",
+      "rule": "统一走 tools/jsonsafe.write（沿用原行尾 + .tmp 原子替换），自证 JS1/JS2",
+      "witness": "tools/jsonsafe.py",
+      "status": "fixed",
+      "commit": "32a20cf1",
+      "since": "2026-12-12"
+    },
+    {
+      "id": "F286",
+      "title": "全量套件要成制度：子集跑法看不见跨文件棘轮",
+      "symptom": "MIN_GUARDS==48 棘轮红 19 轮无人知",
+      "root_cause": "每轮只跑 -k 子集与 --fast，14 分钟全量从未执行",
+      "rule": "改门数同提交抬棘轮；每 10 轮跑一次全量 pytest 并记 passed/failed",
+      "witness": "CONTRIBUTING.md",
+      "status": "fixed",
+      "commit": "32a20cf1",
+      "since": "2026-12-12"
     }
   ],
   "groups": {

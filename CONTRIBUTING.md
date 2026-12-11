@@ -150,6 +150,18 @@ python tools/check_all.py --fast > /tmp/out.txt 2>&1; echo "rc=$?"   # ① 先�
 grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② grep 时把错误模式一起带上
 ```
 
+## 全量 pytest 是制度，不是爱好（R1475）
+
+`MIN_GUARDS == 48` 这条棘轮红了 **19 轮**没人知道 —— 因为每轮只跑 `-k` 子集和
+`check_all --fast`，那份 14 分钟的全量套件从来没跑过。**子集跑法看不见跨文件棘轮。**
+
+规矩：
+
+1. 改门数/改图/改文档计数时，**同一提交**里抬棘轮；
+2. 每 10 轮（或每次发版前）跑一次 `python -m pytest tests/ -q`，把
+   `N passed / M failed` 记进 `flow/` 的轮次台账；
+3. 全量红了的项，**先分类**（功能缺陷 / 治理漂移）再改 —— 本轮 8 项红全是后者。
+
 ## 写文件的功能：要能说出“怎么验证它真的写进去了”（R1469）
 
 `check_all` 声称“耗时历史已带 `cached`”，一年后实测最后一行的键里没有它 —— 因为当时
