@@ -110,17 +110,20 @@ def _write_help(text):
 
 
 def _last_degrade(name):
-    """**上次登记有没有降级**（R1481）：留痕要有人读，否则等于没记。"""
+    """**上次登记有没有降级**（R1481/R1483）：留痕要有人读，且**不许只报第一条**。"""
     path = os.path.join(ROOT, "flow", "gate-register-last.json")
     try:
         d = json.loads(io.open(path, encoding="utf-8").read())
     except (IOError, OSError, ValueError):
         return
     ws = d.get("warnings") or []
-    if ws:
-        print("add_gate: 上次登记有 %d 条降级（%s）：%s"
-              % (len(ws), d.get("ts"), ws[0][:60]))
-
+    if not ws:
+        return
+    print("add_gate: 上次登记有 %d 条降级（%s）" % (len(ws), d.get("ts")))
+    for w in ws[:3]:
+        print("    - " + str(w)[:80])
+    if len(ws) > 3:
+        print("    … 另有 %d 条，见 flow/gate-register-last.json" % (len(ws) - 3))
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]

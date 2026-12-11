@@ -1,10 +1,45 @@
 {
- "ts": "2026-12-12 01:06:16",
- "total_s": 14.0,
+ "ts": "2026-12-12 01:09:24",
+ "total_s": 22.2,
  "gates": [
   {
+   "gate": "check_help_contract.py",
+   "s": 3.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 3.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 1.6,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_refscan.py",
-   "s": 1.1,
+   "s": 1.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,7 +52,7 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -25,14 +60,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,8 +80,8 @@
    "why": ""
   },
   {
-   "gate": "check_architecture_docs.py",
-   "s": 0.3,
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,27 +101,6 @@
    "why": ""
   },
   {
-   "gate": "check_flow_figures.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_adversarial.py",
    "s": 0.2,
    "ok": true,
@@ -101,10 +108,10 @@
    "why": ""
   },
   {
-   "gate": "check_boundary_reverse.py",
+   "gate": "check_architecture_docs.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -157,13 +164,6 @@
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
@@ -171,7 +171,7 @@
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
+   "gate": "check_flow_figures.py",
    "s": 0.2,
    "ok": true,
    "cached": true,

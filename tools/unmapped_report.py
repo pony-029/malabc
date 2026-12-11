@@ -40,15 +40,17 @@ SRC = os.path.join(ROOT, "flow", "stress-fullflow.json")
 ROW_SIGNATURE = "UM1–UM2"
 
 #: 已知分类的白话解释（新增分类应在这里补一行，否则会显示"（未收录说明）"）。
-GLOSS = {
-    "cell": "元胞数组字面量 `{x}`",
-    "strlit": "字符串字面量 / char 数组",
-    "varargin": "变长参数 `varargin`",
-    "transpose_str": "对字符串取转置 `'abc'`",
-    "struct": "结构体字面量",
-    "func_handle": "匿名函数 / 函数句柄",
-    "sparse": "稀疏矩阵构造",
-}
+GLOSS_FILE = os.path.join(ROOT, "flow", "unmapped-gloss.json")
+
+
+def gloss():
+    """分类 → {text, class}（**数据文件**，R1482/R1484）。"""
+    try:
+        d = json.loads(io.open(GLOSS_FILE, encoding="utf-8").read())
+    except (IOError, OSError, ValueError):
+        return {}
+    k = d.get("kinds")
+    return k if isinstance(k, dict) else {}
 
 
 def summarize(doc):
@@ -106,10 +108,16 @@ def main(argv=None):
                          ensure_ascii=False, indent=1))
         return 1 if warn else 0
     print("未映射合计 %d；按分类：" % tot)
+    _cls = gloss()
+    _b = sum(v for k, v in kinds.items() if (_cls.get(k) or {}).get("class") == "boundary")
+    _r = tot - _b
+    print("  其中 边界类 %d（%.1f%%，改了写法也一样）｜可改写类 %d（%.1f%%）"
+          % (_b, (100.0 * _b / tot) if tot else 0.0,
+             _r, (100.0 * _r / tot) if tot else 0.0))
     for k, v in sorted(kinds.items(), key=lambda kv: -kv[1]):
         pct = (100.0 * v / tot) if tot else 0.0
         print("  %-14s %8d  %5.1f%%   %s"
-              % (k, v, pct, GLOSS.get(k, "（未收录说明，请补 GLOSS）")))
+              % (k, v, pct, (gloss().get(k) or {}).get("text", "（未收录说明，请补 flow/unmapped-gloss.json）")))
     for w in warn:
         print("  " + w)
     return 1 if warn else 0

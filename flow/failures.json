@@ -3220,6 +3220,28 @@
       "symptom": "round_close 用 newline=\\n 追加，与既有 CRLF 台账混写；jsonsafe 只有整文件覆盖那一种",
       "title": "追加也要管行尾：JSONL 各写各的迟早混行尾",
       "witness": "tools/jsonsafe.py"
+    },
+    {
+      "commit": "8074c9fc",
+      "id": "F294",
+      "root_cause": "看 unmapped 百分比就下结论，没读工具自己的分类策略",
+      "rule": "先查 ADVICE/_BOUNDARY_KINDS 再谈'提升覆盖率'；边界类与可改写类要分开算",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "上一轮建议'攻 strlit 把映射率提上去'，实际 translate/check.py 的 _BOUNDARY_KINDS 明确写着 strlit 属边界",
+      "title": "别把'边界'当'缺口'去攻：strlit 在工具自己的策略里就是不做",
+      "witness": "flow/unmapped-gloss.json"
+    },
+    {
+      "commit": "8074c9fc",
+      "id": "F295",
+      "root_cause": "说明性数据被当成代码",
+      "rule": "flow/unmapped-gloss.json 承载 text 与 class；UM3 核对未登记分类",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "分类→白话的对照写死在工具常量里，改一次要动代码",
+      "title": "说明性映射要数据化：GLOSS 放 flow/ 才能被审",
+      "witness": "tools/unmapped_report.py"
     }
   ],
   "groups": {

@@ -33,6 +33,8 @@ import subprocess
 import sys
 
 SELFTEST = True
+#: **仅发版级**（R1483）：它在真仓演练三步并持锁，不该每轮 tool_selftests 都跑。
+RELEASE_ONLY = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
