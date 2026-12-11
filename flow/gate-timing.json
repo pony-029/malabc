@@ -1,17 +1,10 @@
 {
- "ts": "2026-12-12 00:46:09",
- "total_s": 28.4,
+ "ts": "2026-12-12 00:51:04",
+ "total_s": 21.4,
  "gates": [
   {
-   "gate": "check_tool_selftests.py",
-   "s": 7.7,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_help_contract.py",
-   "s": 3.9,
+   "s": 4.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -32,7 +25,7 @@
   },
   {
    "gate": "check_ane.py",
-   "s": 0.8,
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -67,9 +60,16 @@
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.5,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.5,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -82,20 +82,6 @@
   {
    "gate": "check_symbol_ranges.py",
    "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_eol_convention.py",
-   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -123,6 +109,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -161,6 +154,13 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {

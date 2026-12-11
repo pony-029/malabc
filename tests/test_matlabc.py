@@ -20703,8 +20703,9 @@ def test_r61_gate_registry_mentions_the_new_guard():
     # ——于是它红了 27 轮没人知道（套件从来跑不到这里，见 F118/F121）。
     # 教训：棘轮字面量必须和"改门数"同一个提交里改；只靠人记，等于没有。
     # R1475：48 → **51**（R1456 加 check_refscan；gate_register/gate_new 是工具不是门）。
-    assert ca.MIN_GUARDS == 51, ca.MIN_GUARDS
     hc = _r37_load("check_help_contract")
+    # R1477：**不再写死数字** —— 与 `flow/gate-count.json`（唯一真相）三方一致即可。
+    assert ca.MIN_GUARDS == hc.gate_count_record(), (ca.MIN_GUARDS, hc.gate_count_record())
     assert "tools/check_c_frontend_shapes.py" in hc.GUARD_CONTRACT
     assert hc.real_guard_count() == ca.MIN_GUARDS, (
         hc.real_guard_count(), ca.MIN_GUARDS)

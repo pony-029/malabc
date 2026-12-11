@@ -3145,6 +3145,28 @@
       "status": "fixed",
       "commit": "32a20cf1",
       "since": "2026-12-12"
+    },
+    {
+      "id": "F287",
+      "title": "测试里写死的门数要改成读记录：唯一真相才立得住",
+      "symptom": "棘轮字面量 48 红 19 轮；改成 51 只是把同样的问题推到下一次",
+      "root_cause": "门数有 MIN_GUARDS/文档/图/测试四份副本，各写各的",
+      "rule": "flow/gate-count.json 是唯一真相：check_help_contract 核它，gate_register 同步它，测试棘轮读它",
+      "witness": "tests/test_matlabc.py",
+      "status": "fixed",
+      "commit": "a7f4fae1",
+      "since": "2026-12-12"
+    },
+    {
+      "id": "F288",
+      "title": "自证写文件必须传 root：默认 root 会污染真仓",
+      "symptom": "gate_register --selftest 把真仓库 flow/gate-count.json 写成 3",
+      "root_cause": "jsonsafe.write 默认 root=仓库根，自证时 ROOT 已被换成临时目录却没传进去",
+      "rule": "凡自证里调写盘工具，显式传 root=ROOT；工具自身要 makedirs 父目录",
+      "witness": "tools/gate_register.py",
+      "status": "fixed",
+      "commit": "a7f4fae1",
+      "since": "2026-12-12"
     }
   ],
   "groups": {

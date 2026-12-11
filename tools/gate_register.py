@@ -163,6 +163,7 @@ def _count_files():
 
 
 def _set_count(to=None):
+    """把 MIN_GUARDS 设成真实门数，并**同步** gate-count.json 与 PLAN_TRACKER（R1477）。"""
     rel = "tools/check_all.py"
     text = _read(rel)
     if text is None:
@@ -172,10 +173,29 @@ def _set_count(to=None):
         return "**找不到 MIN_GUARDS**"
     old = int(m.group(1))
     new = _count_files() if to is None else int(to)
-    if old == new:
-        return "已是 %d" % new
-    _write(rel, text.replace("MIN_GUARDS = %d" % old, "MIN_GUARDS = %d" % new))
-    return "%d → %d" % (old, new)
+    if old != new:
+        _write(rel, text.replace("MIN_GUARDS = %d" % old,
+                                 "MIN_GUARDS = %d" % new))
+    _sync_count_files(new)
+    return "已是 %d" % new if old == new else "%d → %d" % (old, new)
+
+
+def _sync_count_files(n):
+    """门数的其余两处副本：`flow/gate-count.json` 与 `docs/PLAN_TRACKER.md`。"""
+    import jsonsafe
+    _sys_dir = os.path.dirname(os.path.abspath(__file__))
+    if _sys_dir not in sys.path:
+        sys.path.insert(0, _sys_dir)
+    jsonsafe.write("flow/gate-count.json",
+                   {"gates": n, "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "_说明": "门数的唯一真相（R1477）；gate_register 在登记/回滚时同步"},
+                   root=ROOT)
+    doc = "docs/PLAN_TRACKER.md"
+    d = _read(doc)
+    if d:
+        new_d = re.sub(r"(\d+)(\s*道门)", lambda mm: "%d%s" % (n, mm.group(2)), d, count=1)
+        if new_d != d:
+            _write(doc, new_d)
 
 
 def _write_json(rel, d):

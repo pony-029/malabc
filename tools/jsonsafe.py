@@ -50,6 +50,10 @@ def write(rel, data, root=None):
     nl = _newline_of(old)
     text = json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     text = text.replace("\n", nl)
+    _dir = os.path.dirname(path)
+    if _dir:
+        # **父目录不存在就建**（R1477）：自证在临时 ROOT 里写 flow/ 时不能炸。
+        os.makedirs(_dir, exist_ok=True)
     tmp = path + ".tmp"
     io.open(tmp, "w", encoding="utf-8", newline="").write(text)
     os.replace(tmp, path)

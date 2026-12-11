@@ -679,6 +679,19 @@ GUARD_COUNT_PATTERNS = (
 )
 
 
+GATE_COUNT_FILE = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "flow", "gate-count.json")
+
+
+def gate_count_record():
+    """读 `flow/gate-count.json`（门数的**唯一真相**，R1477）。缺文件返回 None。"""
+    try:
+        return int(json.loads(io.open(GATE_COUNT_FILE, encoding="utf-8")
+                              .read()).get("gates"))
+    except (IOError, OSError, ValueError, TypeError):
+        return None
+
+
 def real_guard_count():
     """被 check_all 聚合的护栏数（= GUARD_SCRIPTS 去掉 runner 自己）。"""
     return len([s for s in GUARD_SCRIPTS
@@ -741,6 +754,13 @@ def audit_doc_numbers(root, on_problem):
 
     返回 (核对过的文件数, 生效的历史引用豁免条数)。
     """
+    # **门数只能有一处真相**（R1477）：记录文件与真实数对不上就红。
+    _rec = gate_count_record()
+    if _rec is None:
+        on_problem("N0 flow/gate-count.json 缺失或读不出（门数的唯一真相在这）")
+    elif _rec != real_guard_count():
+        on_problem("N0 flow/gate-count.json 记 %d，真实门数 %d —— 登记时没同步"
+                   % (_rec, real_guard_count()))
     want = real_guard_count()
     n = 0
     n_exempt = 0
