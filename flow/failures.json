@@ -3308,6 +3308,28 @@
       "symptom": "UM6 首版比 ADVICE 与 KIND_NAMES 全等，报出 call2/idx2/shadowed 与 pc_form/nested 的差集",
       "title": "两份分类词表不是一个东西：判据要问'用户看到的有没有建议'",
       "witness": "tools/unmapped_report.py"
+    },
+    {
+      "commit": "d4e7142a",
+      "id": "F302",
+      "root_cause": "plan() 只比 revision 与 HEAD，不看图内容里的门数",
+      "rule": "门数 ≠ 真实门数也算 stale；refresh 前读图上的「门禁 N 门」再决定",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "gate_register 回滚后图仍写 52，figures_refresh --only 回'全部现行（无需刷新）'",
+      "title": "图说'现行'却写着旧门数：只看 revision 的陈旧判据会漏内容",
+      "witness": "tools/figures_refresh.py"
+    },
+    {
+      "commit": "d4e7142a",
+      "id": "F303",
+      "root_cause": "把'要不要刷'判断放在调用方（if old != new）而非被调方",
+      "rule": "调用方无条件调；跳过判断收进被调函数内部（指纹在数据里，不在调用点）",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "_refresh_figures 只在 MIN_GUARDS 变化时被调用，回滚场景图比计数更旧却不动",
+      "title": "跳过逻辑放错层：计数没变但图更旧，也要能修",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {

@@ -189,8 +189,9 @@ def _set_count(to=None):
         _write(rel, text.replace("MIN_GUARDS = %d" % old,
                                  "MIN_GUARDS = %d" % new))
     _sync_count_files(new)
-    if old != new:
-        _refresh_figures()
+    # 图可能比计数**更旧**（上一次登记把图刷成 52，回滚把计数改回 51）——
+    # 所以这里**无条件**调一次；跳过逻辑在图指纹里（R1490）。
+    _refresh_figures()
     return "已是 %d" % new if old == new else "%d → %d" % (old, new)
 
 
@@ -200,15 +201,30 @@ COUNT_FIGURES = ("architecture-module-trace-20261109",
 
 
 def _refresh_figures():
-    """门数变了就**顺带重渲染**受影响的两张图（R1485）。
+    """门数变了就**顺带重渲染**受影响的两张图（R1485/R1490）。
 
-    为什么放在这里：图上的门数靠 `figures_refresh` 写，而它此前**只能靠人手动跑** ——
-    于是"改了门数、图还是 48"这类腐烂会一直存在，直到测试来抓。
+    为什么放在这里：图上的门数靠 `figures_refresh` 写，而它此前**只能靠人手动跑**。
+    为什么还要跳过：重渲染要 5~17 s，而**门数没变时它什么也改不了** —— 先读图上
+    已写的「门禁 N 门」，等于真实门数就不跑（R1490 实测：登记/回滚各一次共省 20 s）。
     """
     if not os.path.isdir(os.path.join(ROOT, "flow", "figures")):
         return                       # 临时 ROOT（自证）里没有图，跳过
-    import subprocess
+    want = _count_files()
+    stale = []
     for d in COUNT_FIGURES:
+        cand = os.path.join(ROOT, "flow", "figures", d, "candidate.json")
+        try:
+            txt = io.open(cand, encoding="utf-8", errors="replace").read()
+        except (IOError, OSError):
+            stale.append(d)          # 读不到就当过期
+            continue
+        m = re.search(r"门禁\s*(\d+)\s*门", txt)
+        if not m or int(m.group(1)) != want:
+            stale.append(d)
+    if not stale:
+        return                       # 图上已经是新数，没有可刷的
+    import subprocess
+    for d in stale:
         try:
             p = subprocess.run([sys.executable, "tools/figures_refresh.py",
                                 "--only", d], cwd=ROOT, timeout=180,

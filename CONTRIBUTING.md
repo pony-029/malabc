@@ -150,6 +150,16 @@ python tools/check_all.py --fast > /tmp/out.txt 2>&1; echo "rc=$?"   # ① 先�
 grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② grep 时把错误模式一起带上
 ```
 
+## 判据设计：两表比对前，先问「它们是不是同一套词表」（R1489）
+
+`ADVICE` 与 `_KIND_RULES` 都带分类名，看着像同一件事，其实不是：前者是"卡点 → 建议"
+（含其它分析器的卡点），后者是语句分类。**按"全等"比会造出一片假红**（call2/idx2/
+shadowed 与 pc_form/nested 的差集）。
+
+正确的问法是：**这两张表在回答同一个问题吗？**
+- 若是 ⇒ 才能要求全等；
+- 若不是 ⇒ 只要求**其中一方对另一方的覆盖**（例如"用户看到的分类必须有建议"）。
+
 ## 改产品代码的顺序：先 `check_ane`，再 `check_all`（R1489）
 
 `translate/mir.py` 这类产品文件一改，`check_all` 会连带重跑 `translate_port`（~24 s）与

@@ -57,6 +57,16 @@ def head():
     return r.stdout.decode("utf-8", "replace").strip()
 
 
+def _real_guard_count():
+    """真实门数（与 check_all 的 MIN_GUARDS 同口径：排除 runner）。"""
+    try:
+        return len([f for f in os.listdir(os.path.join(ROOT, "tools"))
+                    if f.startswith("check_") and f.endswith(".py")
+                    and f != "check_all.py"])
+    except (IOError, OSError):
+        return -1
+
+
 def plan(head_rev):
     """返回 (todo, skip)：todo 是需要刷新的 [(目录, html 名)]，skip 是跳过的 [(目录, 原因)]。"""
     todo, skip = [], []
@@ -77,6 +87,18 @@ def plan(head_rev):
         if (meta.get("status") or "") == "historical":
             skip.append((d, "historical（登记为历史，不随代码重渲染）"))
             continue
+        # **门数过期也算要刷**（R1490）：只看 revision 会让"图上写着 52 而真实 51"
+        # 一直静默 —— 那比过期更糟，因为图声称自己反映当前代码。
+        try:
+            _txt = io.open(cand, encoding="utf-8", errors="replace").read()
+            _m = _GATE_LABEL_RE.search(_txt)
+        except (IOError, OSError):
+            _m = None
+        if _m and int(_m.group(1)) != _real_guard_count():
+            htmls = [f for f in os.listdir(dpath) if f.endswith(".html")]
+            if htmls:
+                todo.append((d, htmls[0]))
+                continue
         rev = ((meta.get("repository") or {}).get("revision") or "").strip()
         if rev == head_rev:
             skip.append((d, "已是现行"))
