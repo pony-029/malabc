@@ -3352,6 +3352,17 @@
       "symptom": "ADVICE 有 call2/idx2/misc/other/shadowed，对应不到 KIND_RULES 分类",
       "title": "反向检查只能作信息：词表里的孤儿条目多半来自别的分析器",
       "witness": "tools/unmapped_report.py"
+    },
+    {
+      "commit": "d1771c88",
+      "id": "F306",
+      "root_cause": "只在终端打一行，历史无处可查",
+      "rule": "check_all 每轮 append 一行 {ok,total_s,gates,recount,top3} 到 flow/check-all-history.jsonl；重算时另打 [重算] 行",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "改产品代码后总耗时 13s→60s，无从判断是否退化",
+      "title": "每轮都要有一行读数：只有单点耗时回答不了'重算还是退化'",
+      "witness": "tools/check_all.py"
     }
   ],
   "groups": {

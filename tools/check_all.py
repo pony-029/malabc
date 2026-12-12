@@ -519,6 +519,29 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         print("check_all: 总耗时 %.1fs ｜ 前三：%s"
               % (_tot, "、".join("%s %.1fs" % (t["gate"][6:-3], t["s"])
                                 for t in _top)))
+        # **"重算路径"要点名**（R1492）：改产品代码会让 translate_port / c_frontend_shapes
+        # 全量重跑，总耗时从 ~13 s 跳到 ~60 s —— 不说明就会误判成"门禁变慢"。
+        _heavy = [t for t in TIMING
+                  if t["gate"] in ("translate_port.py", "c_frontend_shapes.py")
+                  and (t.get("s") or 0) >= 8.0]
+        if _heavy:
+            print("check_all: [重算] 走重算路径（%s）—— 总耗时高于平时是预期"
+                  % "、".join("%s %.0fs" % (t["gate"][6:-3], t["s"]) for t in _heavy))
+        # **每轮一行快照**（R1492）：单点读数回答不了"这次是重算还是退化"。
+        try:
+            _hist = os.path.join(os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), "flow", "check-all-history.jsonl")
+            import jsonsafe as _js
+            _js.append_line(_hist, {
+                "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "ok": 0 if bad else 1,
+                "total_s": round(_tot, 1),
+                "gates": len(TIMING),
+                "recount": bool(_heavy),
+                "top3": [[t["gate"], round(t["s"], 1)] for t in _top],
+            })
+        except (OSError, ImportError) as _e:
+            print("check_all: 快照没写成（%s）" % _e)
         # **没命中缓存的那些，点名**（R1406）：`--fast` 从 20 s 弹到 27 s 时，
         # 只说"前三"看不出是"改了工具导致自证重跑"还是"某道真退化"。
         # **给"上次同口径"做对照**（R1413）：单次数字会被三种波动源带偏

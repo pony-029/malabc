@@ -1,0 +1,6 @@
+{"ts": "2026-12-12 09:36:49", "ok": 0, "total_s": 0.2, "gates": 1, "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 09:36:50", "ok": 1, "total_s": 0.4, "gates": 2, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2]]}
+{"ts": "2026-12-12 09:36:50", "ok": 0, "total_s": 0.6, "gates": 3, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2], ["check_noself.py", 0.2]]}
+{"ts": "2026-12-12 09:36:56", "ok": 0, "total_s": 3.6, "gates": 4, "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.2]]}
+{"ts": "2026-12-12 09:36:58", "ok": 1, "total_s": 21.1, "gates": 50, "recount": false, "top3": [["check_tool_selftests.py", 7.9], ["check_refscan.py", 1.0], ["check_binfmt_fixtures.py", 0.8]]}
+{"ts": "2026-12-12 09:38:06", "ok": 1, "total_s": 16.3, "gates": 50, "recount": false, "top3": [["check_help_contract.py", 3.5], ["check_refscan.py", 1.0], ["check_ane.py", 0.7]]}
