@@ -1,10 +1,52 @@
 {
- "ts": "2026-12-12 09:38:06",
- "total_s": 16.3,
+ "ts": "2026-12-12 09:48:30",
+ "total_s": 46.9,
  "gates": [
   {
-   "gate": "check_help_contract.py",
-   "s": 3.5,
+   "gate": "check_flow_figures.py",
+   "s": 11.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 7.5,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_py36_clean.py",
+   "s": 5.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
+   "s": 3.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ir_attribution.py",
+   "s": 2.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 2.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_import_graph.py",
+   "s": 2.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,6 +59,13 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
@@ -24,15 +73,8 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_figure_glyphs.py",
    "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -40,6 +82,13 @@
   {
    "gate": "check_hir_two_paths.py",
    "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,13 +122,6 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_adversarial.py",
    "s": 0.2,
    "ok": true,
@@ -98,13 +140,6 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -157,35 +192,7 @@
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_figures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_import_graph.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_ir_attribution.py",
+   "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -221,13 +228,6 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -276,13 +276,6 @@
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_py_js_frontend_shapes.py",
    "s": 0.2,
    "ok": true,
@@ -311,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_tool_discoverability.py",
    "s": 0.2,
    "ok": true,
@@ -332,8 +318,29 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_trend.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -346,7 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

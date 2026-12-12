@@ -77,7 +77,7 @@
 ## 五、当前状态（每轮更新这一节）
 
 ```
-官方 check_all        rc=0，51 道门
+官方 check_all        rc=0，52 道门
 语料                  60/60 与 Octave 一致
 YALMIP                numeric 4 ｜ 桩 54 ｜ error 0 ｜ empty 0 ｜ 形状 103 ｜ 拒绝 1043
 覆盖率（mlc_ops.c）   行 59.15% ｜ 分支至少走一次 47.55%

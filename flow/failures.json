@@ -3363,6 +3363,17 @@
       "symptom": "改产品代码后总耗时 13s→60s，无从判断是否退化",
       "title": "每轮都要有一行读数：只有单点耗时回答不了'重算还是退化'",
       "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "fe2406e3",
+      "id": "F307",
+      "root_cause": "手工补登记，靠门的报错一条条发现",
+      "rule": "新门一律走 python tools/gate_new.py（骨架→七处→审计），而不是手写几处再等门来抓",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "新增 check_trend 后依次红：发版清单、运行记录、契约、README 表、门数散文、帮助正文、URI 签名",
+      "title": "加一道门要跑完整登记：五处缺一处，五道门轮流红",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

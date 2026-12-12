@@ -392,6 +392,11 @@ GUARD_CONTRACT = {
         1: "有方向不一致（实现了没写 / 写了没实现）",
         2: "缺输入（matlabc_lsp.py 或 vscode/README.md 不在）",
     },
+    "tools/check_trend.py": {
+        0: "CT1–CT2 全绿（有可比数据并已输出）",
+        1: "无同口径行（或记录自相矛盾）",
+        2: "缺输入",
+    },
     "tools/check_refscan.py": {
         0: "RF1–RF3 全绿：tools/tests 里每个 `<模块>.<属性>` 都真实存在，且扫描不 import 被扫模块",
         1: "有引用指向不存在的属性（搬家漏改），或 refscan 里出现 import 调用",

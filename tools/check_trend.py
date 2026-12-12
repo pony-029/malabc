@@ -1,0 +1,157 @@
+# -*- coding: utf-8 -*-
+"""门禁耗时趋势（CT1–CT2）：把 `flow/check-all-history.jsonl` 读出来。
+
+为什么需要它
+============
+R1492 起 `check_all` 每轮追加一行（ok / total_s / gates / scope / recount / top3）。
+但**只写不读的数据等于没有**（R1480 的老毛病）—— 单点读数回答不了
+"这次 60 s 是重算还是退化"，所以要有读者。
+
+判据
+----
+    CT1 口径必须可比：只把**同一 scope** 的行放在一起算中位数；没有 scope 的老行单列
+    CT2 要说清"最慢的一次是哪次"：给时间戳 + 是否重算，而不是只给一个最大值
+
+用法
+----
+    python tools/check_trend.py
+    python tools/check_trend.py --scope fast --last 10
+    python tools/check_trend.py --selftest
+
+退出码
+------
+    0 = 已输出
+    1 = 没有可比数据（文件缺失或无同口径行）
+    2 = 缺输入
+"""
+from __future__ import print_function
+
+import io
+import json
+import os
+import sys
+
+SELFTEST = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+HIST = os.path.join(ROOT, "flow", "check-all-history.jsonl")
+
+ROW_SIGNATURE = "CT1–CT2"
+
+
+def load(path=None):
+    """读所有行；坏行跳过但不吞掉（返回 (rows, bad)）。"""
+    path = path or HIST
+    rows, bad = [], 0
+    try:
+        txt = io.open(path, encoding="utf-8", errors="replace").read()
+    except (IOError, OSError):
+        return None, 0
+    for ln in txt.splitlines():
+        ln = ln.strip()
+        if not ln:
+            continue
+        try:
+            rows.append(json.loads(ln))
+        except ValueError:
+            bad += 1
+    return rows, bad
+
+
+def pick(rows, scope, last=10):
+    """同 scope 的最后 last 行（CT1）；scope 为 None 时取全部。"""
+    same = [r for r in rows
+            if (scope is None or (r.get("scope") or "") == scope)]
+    return same[-last:] if last > 0 else same
+
+
+def median(xs):
+    xs = sorted(xs)
+    if not xs:
+        return 0.0
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2.0
+
+
+def report(rows, scope, last):
+    """返回 (摘要 dict, 文本行 list)。"""
+    sel = pick(rows, scope, last)
+    if not sel:
+        return None, []
+    secs = [float(r.get("total_s") or 0.0) for r in sel]
+    # CT2：最慢的一次要能定位到"哪一轮、是否重算"
+    slow = max(sel, key=lambda r: float(r.get("total_s") or 0.0))
+    out = [
+        "CT1 口径 %-5s 近 %d 轮：中位 %.1fs ｜ 最快 %.1fs ｜ 最慢 %.1fs（%s%s）"
+        % (scope or "全部", len(sel), median(secs), min(secs),
+           float(slow.get("total_s") or 0.0), slow.get("ts"),
+           "，重算" if slow.get("recount") else ""),
+    ]
+    red = [r for r in sel if not r.get("ok")]
+    out.append("CT2 绿 %d / 红 %d ｜ 重算 %d 轮（占比 %.0f%%）"
+               % (len(sel) - len(red), len(red),
+                  sum(1 for r in sel if r.get("recount")),
+                  100.0 * sum(1 for r in sel if r.get("recount")) / len(sel)))
+    return {"scope": scope, "n": len(sel), "median": median(secs)}, out
+
+
+def selftest():
+    good = bad = 0
+    rows = [
+        {"ts": "t1", "ok": 1, "total_s": 10.0, "scope": "fast", "recount": False},
+        {"ts": "t2", "ok": 1, "total_s": 20.0, "scope": "fast", "recount": True},
+        {"ts": "t3", "ok": 0, "total_s": 90.0, "scope": "only", "recount": False},
+        {"ts": "t4", "ok": 1, "total_s": 30.0},          # 老行：无 scope
+    ]
+    # CT1：同口径才放一起
+    sel = pick(rows, "fast", 10)
+    if [r["ts"] for r in sel] == ["t1", "t2"]:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] CT1 口径没分开：%r" % ([r["ts"] for r in sel],))
+    # CT2：最慢的一次要能被点名（含是否重算）
+    _sum, lines = report(rows, "fast", 10)
+    if any("t2" in x and "重算" in x for x in lines):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] CT2 没点名最慢/重算：%r" % (lines,))
+    # 中位数：10/20 → 15（偶数取二平均）
+    if median([10.0, 20.0]) == 15.0:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 中位数算错")
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return selftest()
+    scope = argv[argv.index("--scope") + 1] if "--scope" in argv else "fast"
+    last = int(argv[argv.index("--last") + 1]) if "--last" in argv else 10
+    rows, bad = load()
+    if rows is None:
+        print("check_trend: 没有 %s —— 先跑一次 python tools/check_all.py --fast" % HIST)
+        return 2
+    if bad:
+        print("check_trend: 跳过 %d 行坏 JSON" % bad)
+    no_scope = [r for r in rows if not r.get("scope")]
+    if no_scope:
+        print("check_trend: 另有 %d 行老格式（无 scope），未计入同口径统计"
+              % len(no_scope))
+    _sum, lines = report(rows, scope, last)
+    if _sum is None:
+        print("check_trend: 没有 scope=%s 的行（可用 --scope only/full 换口径）" % scope)
+        return 1
+    for ln in lines:
+        print(ln)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

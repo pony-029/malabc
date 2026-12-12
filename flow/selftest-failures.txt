@@ -159,4 +159,36 @@ check_all: 四族覆盖 A1/1 D1/2 N1/1 R1/1（smoke 档）；无过期族（产�
 check_all: ≥1s 且未走缓存 1 道：hang 3.0s —— 输入变过就得重算，不是退化
   [selftest] MIN_GUARDS=52 与本目录真实护栏数 51 不一致 —— 加门/删门后必须同步这个数字
 SELFTEST COUNTS {"bad": 1, "good": 52}
+=== check_all.py  rc=1  2026-12-12 09:41:15
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_c25_large_project 42.7s、test_r89_strict_exit_codes 27.8s、test_roundtrip_vm_only_covers_whol 25.2s、test_r95_audit_idempotence 25.0s、test_r92_fe_artifact_exemption 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2203, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1604, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1900, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 544, in run_guards
+    ("fast" if "--fast" in argv else "full")),
+NameError: name 'argv' is not defined
+=== check_all.py  rc=1  2026-12-12 09:41:16
+[FAIL] check_bad.py                0.1s  [FAIL] 样本护栏：故意失败
+       | [FAIL] 样本护栏：故意失败
+[FAIL] check_bad.py             （--selftest 退出码 1，判据不过）
+check_all: 最慢用例（上一次 pytest）：test_c25_large_project 42.7s、test_r89_strict_exit_codes 27.8s、test_roundtrip_vm_only_covers_whol 25.2s、test_r95_audit_idempotence 25.0s、test_r92_fe_artifact_exemption 25.0s
+check_all: 总耗时 0.1s ｜ 前三：bad 0.1s
+Traceback (most recent call last):
+  File "E:\matlabc\malabc\tools\check_all.py", line 2203, in <module>
+    sys.exit(main(sys.argv[1:]))
+  File "E:\matlabc\malabc\tools\check_all.py", line 1604, in main
+    bad, good = _selftest()
+  File "E:\matlabc\malabc\tools\check_all.py", line 1900, in _selftest
+    b1, _g1 = run_guards(d1)
+  File "E:\matlabc\malabc\tools\check_all.py", line 544, in run_guards
+    ("fast" if "--fast" in argv else "full")),
+NameError: name 'argv' is not defined
 

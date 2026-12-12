@@ -10,7 +10,7 @@
       "url": "git@github.com:pony-029/malabc.git",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "d4e7142af51de960403cd0d7dedf9fa5d3e757e2"
+      "revision": "fe2406e31b33da0476f110c5c498d0932d592230"
     }
   },
   "layout": {
@@ -274,7 +274,7 @@
     {
       "id": "gate",
       "type": "backend",
-      "label": "门禁 51 门",
+      "label": "门禁 52 门",
       "sublabel": "控: 判据",
       "tag": "未覆盖",
       "row": 2,

@@ -55,6 +55,7 @@
         ├─▶ check_architecture_docs.py    架构文档：三向 + 哈希 + 版式 + CODEOWNERS + 图片 + 中英/术语 + ADR（契约 AD1..AD11）
         ├─▶ check_tool_selftests.py        带自证的工具每次发版都真跑一遍（契约 TS1..TS2）
         ├─▶ check_version_scheme.py       版本号规则：每位 0–9，满 10 进位（契约 VS1..VS2）
+        ├─▶ check_trend.py    门禁耗时趋势（近 N 轮中位/最慢/重算占比，按 scope 分口径）（契约 CT1..CT2）
         └─▶ check_eol_convention.py       行尾约定（EO1–EO4；手写物 CRLF / 生成物 LF / 扫描面下界）
         │
         ├─ 仓级闸门 [R106]：计划块 `action` 必须 ∈ 在册动作 ∪ `-`（在册动作由摘要文件**现算**，
@@ -241,7 +242,7 @@ GUARD_TIMEOUT = 900.0
 #       故 33 → 34。门数只许升（删门/漏登记都会红）。
 # R951：新增 check_failures / check_mir_split / check_brain_growth 三道，42 -> 45。
 # 门数只许升；自证 ⑦ 会核对"这个数 == 本目录真实护栏数"。
-MIN_GUARDS = 51
+MIN_GUARDS = 52
 
 #: **为什么这道门不缓存**（R1401）：它是 runner 本身 —— 跑别的门；
 #: 给自己缓存会变成「用旧结论证明门都跑过」。
@@ -521,6 +522,7 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                                 for t in _top)))
         # **"重算路径"要点名**（R1492）：改产品代码会让 translate_port / c_frontend_shapes
         # 全量重跑，总耗时从 ~13 s 跳到 ~60 s —— 不说明就会误判成"门禁变慢"。
+        _only_scope = "--only" in " ".join(sys.argv)
         _heavy = [t for t in TIMING
                   if t["gate"] in ("translate_port.py", "c_frontend_shapes.py")
                   and (t.get("s") or 0) >= 8.0]
@@ -537,6 +539,10 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                 "ok": 0 if bad else 1,
                 "total_s": round(_tot, 1),
                 "gates": len(TIMING),
+                # **口径要入档**（R1493）：`--only` 只跑几道门，与全量不可比；
+                # 不带 scope 的话，读者会拿 4 门那行去算中位数。
+                "scope": ("only" if _only_scope else
+                          ("fast" if "--fast" in sys.argv else "full")),
                 "recount": bool(_heavy),
                 "top3": [[t["gate"], round(t["s"], 1)] for t in _top],
             })
