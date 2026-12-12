@@ -88,6 +88,10 @@ def report(rows, scope, last):
            float(slow.get("total_s") or 0.0), slow.get("ts"),
            "，重算" if slow.get("recount") else ""),
     ]
+    _rc = sorted(set(g for r in sel for g in (r.get("recount_by") or [])))
+    if _rc:
+        out.append("  重算由谁触发：%s" % "、".join(_rc))
+
     red = [r for r in sel if not r.get("ok")]
     if red:
         # **红要能点名**（R1498）：只说"红了 3 次"，读者不知道红在哪道门。

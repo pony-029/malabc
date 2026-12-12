@@ -3462,6 +3462,28 @@
       "symptom": "fast 的 3 次红事后无法定位到具体门",
       "title": "红要记名：只记 ok=false 分不清'我改坏了'与'真回归'",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "c4c67120",
+      "id": "F316",
+      "root_cause": "平时只跑 --fast，从没记录一次 true full",
+      "rule": "迁移假红后补一条真全量记录（ok=1,total_s=127.9,gates=52）；后续趋势才有对照",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "full 口径一直是空的，趋势里没有全量参照",
+      "title": "先跑一次真全量：52 门 127.9s 全绿，这才叫 baseline",
+      "witness": "flow/check-all-history.jsonl"
+    },
+    {
+      "commit": "c4c67120",
+      "id": "F317",
+      "root_cause": "recount 只有布尔",
+      "rule": "快照带 recount_by[:4]（门名），trend 打印'重算由谁触发'",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "只知道这次慢了，不知道被哪道门拖的",
+      "title": "重算要记名：与失败点名同理",
+      "witness": "tools/check_all.py"
     }
   ],
   "groups": {

@@ -38,6 +38,13 @@ MIR_PY = os.path.join(HERE, "mir.py")
 WORK = os.environ.get("M2C_TMP") or r"E:\temp\matlabc"
 
 #: 每类卡点 → 给用户的**可行动**建议。键与 mir.py 的 `# why:` 标签一致。
+#:
+#: 键分两组（R1499）：
+#:   ① **语句分类**（mir.py `_KIND_RULES` 的成员）：cell / struct / strlit / cond /
+#:      control / nested / blockmarker / pc_form / sideeffect —— 用户看到这些名字；
+#:   ② **其他分析器的卡点**：call2（未知函数）/ idx2（二维下标）/ shadowed（重名）/ 
+#:      misc / other —— 它们不出现在 `KIND_NAMES` 里，`unmapped_report --verbose`
+#:      会把它们列成"孤儿"，那是设计如此，不是漂移。
 ADVICE = {
     "struct": "结构体用法。把字段拆成显式变量/形参传入（本工具不做 struct 类型建模）",
     "cell": "元胞数组。改成定长数值数组，或把元素拆成独立变量（为什么不做见 docs/CELL_BOUNDARY.md）",

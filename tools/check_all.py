@@ -559,6 +559,8 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                     "scope": ("only" if _only_scope else
                               ("fast" if "--fast" in sys.argv else "full")),
                     "recount": bool(_heavy),
+                # **重算要记名**（R1499）：与 failed 并列，回答"这次慢是因为谁"。
+                "recount_by": [t["gate"] for t in _heavy][:4],
                 # **失败要记名**（R1498）：只记 ok=false，事后分不清"我改坏了"
                 # 与"真回归"；带上门名，趋势里就能一眼看出红在哪一道。
                 "failed": [str(x) for x in (bad or [])][:6],
