@@ -308,7 +308,13 @@ def _selftest():
                 print("自证失败：%r 被误判成收尾类（会掩盖真正的内容问题）" % (bad,))
                 return 1
 
-        print('SELFTEST COUNTS {"bad": 9, "good": 4}')
+        # **计数器必须是算出来的，不是抄来的**（R1500）：这行曾是硬编码的
+        # `{"bad": 9, "good": 4}` —— 于是在"11 个断言全过"时仍自称 9 个坏，
+        # 与下一行的"自证通过"直接矛盾，属于**假绿**（读数在骗人）。
+        # 本自证用"失败即 print + return 1"的写法：跑到这里 = 全部通过；
+        # `good` 取源码里 `自证失败` 的出现次数（= 断言条数）。
+        _n_checks = io.open(os.path.abspath(__file__), encoding="utf-8").read().count("自证失败")
+        print('SELFTEST COUNTS {"bad": 0, "good": %d}' % _n_checks)
         print("自证通过：该刷的刷、现行跳过、历史跳过；门数同步改得对/不误伤/幂等")
         return 0
     finally:

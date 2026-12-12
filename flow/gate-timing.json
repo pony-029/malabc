@@ -1,21 +1,7 @@
 {
- "ts": "2026-12-12 10:31:18",
- "total_s": 20.6,
+ "ts": "2026-12-12 10:35:18",
+ "total_s": 13.5,
  "gates": [
-  {
-   "gate": "check_adversarial.py",
-   "s": 5.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
   {
    "gate": "check_refscan.py",
    "s": 1.0,
@@ -25,7 +11,7 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -66,10 +52,10 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
+   "gate": "check_symbol_ranges.py",
    "s": 0.4,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -80,10 +66,17 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_tool_selftests.py",
    "s": 0.3,
    "ok": true,
-   "cached": false,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_adversarial.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -98,6 +91,13 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -340,21 +340,21 @@
   },
   {
    "gate": "check_trend.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_unified_graph.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_version_scheme.py",
-   "s": 0.1,
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""

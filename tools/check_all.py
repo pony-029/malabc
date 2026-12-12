@@ -529,6 +529,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         # **重算判定要相对**（R1494）：写死 8 s 会漏掉"自己的正常值只有 1 s、这次 11 s"
         # 的门（实测 flow_figures 11.6 s 却被判成"非重算"，recount=false 不可信）。
         # 口径：s ≥ max(8, 2×上一轮同门耗时) —— 绝对值兜底，相对值抓"异常变大"。
+        # **固定慢门不进"重算"判定**（R1500）：`check_generated_compiles` 常态就是
+        # 60~70 s，把它算成"重算"等于每轮都喊狼来了。白名单只收"本来就慢"的门。
+        _BASE_SLOW = {"check_generated_compiles.py"}
         _heavy = []
         for t in TIMING:
             _s = t.get("s") or 0.0
@@ -539,7 +542,8 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             print("check_all: [重算] 无上轮耗时（flow/gate-timing.json 不可用）"
                   "—— 本次只按绝对阈值 8 s 判定")
             if _s >= max(8.0, 2.0 * _prev_s):
-                _heavy.append(t)
+                if t["gate"] not in _BASE_SLOW:
+                    _heavy.append(t)
         if _heavy:
             print("check_all: [重算] 走重算路径（%s）—— 总耗时高于平时是预期"
                   % "、".join("%s %.0fs" % (t["gate"][6:-3], t["s"]) for t in _heavy))

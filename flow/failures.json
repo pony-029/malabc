@@ -3484,6 +3484,28 @@
       "symptom": "只知道这次慢了，不知道被哪道门拖的",
       "title": "重算要记名：与失败点名同理",
       "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "c7978cb0",
+      "id": "F318",
+      "root_cause": "计数器是手抄的字面量，11 个断言全过时仍自称 9 个坏",
+      "rule": "计数器必须算：跑到末尾=全过，good 取源码里'自证失败'的条数",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "figures_refresh --selftest 打印 SELFTEST COUNTS {bad:9,good:4} 同时说'自证通过'",
+      "title": "自证计数器不许写死：bad=9 与'自证通过'并存就是假绿",
+      "witness": "tools/figures_refresh.py"
+    },
+    {
+      "commit": "c7978cb0",
+      "id": "F319",
+      "root_cause": "重算判定只看绝对/相对时长，没有'本来就慢'这一档",
+      "rule": "_BASE_SLOW 白名单排除常慢门；只有'异常变慢'才算重算",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "full 跑里 check_generated_compiles 67.6s，被当成 recount",
+      "title": "固定慢门不算重算：白名单避免每轮'狼来了'",
+      "witness": "tools/check_all.py"
     }
   ],
   "groups": {
