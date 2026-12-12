@@ -128,12 +128,12 @@ def _insert_after(rel, pattern, block, eof_ok=False):
     return True
 
 
-def _insert_before_dict_end(rel, dict_name, block):
-    """把条目插到 `dict_name = {` 的**外层闭括号之前**（R1494）。
+def _insert_before_close(rel, opener, closer, block):
+    """把 block 插到 `opener` 开始的容器的**闭括号之前**（R1496）。
 
-    为什么不用"最后一个 `"tools/check_*.py": {` 行"：那个锚点会撞进**别的条目
-    内部**（R1493 实测：插进 `check_parity_registry` 中间，字典里混进 str 键，
-    `sorted()` 直接 TypeError）。锚到外层闭括号是确定的。
+    锚点是"顶格闭括号"—— 它一定属于**外层容器**，不会撞进某个条目内部
+    （R1493 的 `GUARD_CONTRACT` 事故就是这么来的：锚"像条目的行"会插进别的条目）。
+    `opener` 例：`GUARD_CONTRACT = {`（closer `}`）、`GATES = (`（closer `)`）。
     """
     text = _read(rel)
     if text is None:
@@ -141,23 +141,23 @@ def _insert_before_dict_end(rel, dict_name, block):
     if same_block(text, block):
         return False
     nl = "\r\n" if "\r\n" in text else "\n"
-    lines_ = text.split(nl)
+    rows = text.split(nl)
     start = None
-    for k2, ln in enumerate(lines_):
-        if ln.startswith(dict_name + " = {"):
-            start = k2
+    for k in range(len(rows)):
+        if rows[k].startswith(opener):
+            start = k
             break
     if start is None:
         return None
     end = None
-    for k2 in range(start + 1, len(lines_)):
-        if lines_[k2] == "}":
-            end = k2
+    for k in range(start + 1, len(rows)):
+        if rows[k].strip() == closer:
+            end = k
             break
     if end is None:
         return None
-    lines_[end:end] = block.split("\n")
-    _write(rel, nl.join(lines_))
+    rows[end:end] = block.split("\n")
+    _write(rel, nl.join(rows))
     return True
 
 
@@ -397,6 +397,10 @@ def register(name, sig, zh="", en="", places=SUPPORTED):
         if key == "contract":
             # **契约必须插到字典末尾**（R1495）：通用锚点会插进别的条目内部。
             r = _insert_before_dict_end(ANCHORS[key][0], "GUARD_CONTRACT", bl[key])
+        elif key == "gates":
+            # **发版清单也锚闭括号**（R1496）：锚"最后一个 check_*.py," 会落在
+            # 注释块之间（语义没错但位置随意），闭括号是确定的末尾。
+            r = _insert_before_close(ANCHORS[key][0], "GATES = (", ")", bl[key])
         else:
             rel, pattern = ANCHORS[key]
             _eof = key in ("readme", "readme_cn")   # 行式目标才允许退化

@@ -530,6 +530,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         for t in TIMING:
             _s = t.get("s") or 0.0
             _prev_s = _prev.get(t["gate"], 0) or 0
+        # **相对判据不可用要说出来**（R1496）：没有上轮耗时时只剩绝对 8 s，
+        # 读者不该以为"8 s 就是全部依据"。
+        if not _prev:
+            print("check_all: [重算] 无上轮耗时（flow/gate-timing.json 不可用）"
+                  "—— 本次只按绝对阈值 8 s 判定")
             if _s >= max(8.0, 2.0 * _prev_s):
                 _heavy.append(t)
         if _heavy:

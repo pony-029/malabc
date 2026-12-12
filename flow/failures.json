@@ -3407,6 +3407,28 @@
       "symptom": "契约条目被插进 check_parity_registry 内部，字典混入 str 键，sorted() TypeError",
       "title": "插进字典要锚闭括号，不是锚'像条目的行'",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "1d70effe",
+      "id": "F311",
+      "root_cause": "max 的语义是'都要超过'，而注释写成了'绝对值兜底 + 相对抓异常'（'任一'语义）",
+      "rule": "先写语义再选 min/max：判'异常'用 max，判'触发任一兜底'用 min",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "recount 用 max(8, 2×prev) 后，平时 11s 的 flow_figures 11.5s 不再被判重算",
+      "title": "'必须同时超过'与'任一超过'是两种判据：先写清语义再写 max",
+      "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "1d70effe",
+      "id": "F312",
+      "root_cause": "把'像条目的行'当成条目边界",
+      "rule": "统一 _insert_before_close(opener, closer)：锚外层闭括号，且允许缩进（GATES 的 ) 是缩进的）",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "GATES 用'最后一个 check_*.py,' 作锚，位置随注释漂；GUARD_CONTRACT 更是插进了别的条目",
+      "title": "容器插入只认闭括号：条目形锚点会插进邻居内部",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {

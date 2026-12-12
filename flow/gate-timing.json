@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-12 09:59:15",
- "total_s": 34.5,
+ "ts": "2026-12-12 10:03:25",
+ "total_s": 38.2,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 11.3,
+   "s": 11.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -14,6 +14,13 @@
    "s": 7.5,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.6,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -32,7 +39,7 @@
   },
   {
    "gate": "check_ane.py",
-   "s": 0.7,
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -164,20 +171,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -213,7 +206,14 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
+   "gate": "check_legal_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,14 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
+   "gate": "check_lsp_doc_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
