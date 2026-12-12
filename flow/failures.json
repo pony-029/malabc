@@ -3275,6 +3275,28 @@
       "symptom": "gloss 收进 func_handle/sparse/varargin 三个键，translate/mir.py 的 _KIND_RULES 里根本没有",
       "title": "gloss 里凭印象加键：UM5 拿真实分类表一比就露头",
       "witness": "tools/unmapped_report.py"
+    },
+    {
+      "commit": "b3717386",
+      "id": "F299",
+      "root_cause": "外部工具拿源码文本猜结构",
+      "rule": "mir.py 导出 KIND_NAMES 字面量并在同一处 assert 与真表一致；外部工具用 AST 读字面量",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "kind_names 靠正则读 _KIND_RULES，函数引用写法（strlit）会漏",
+      "title": "改文本正则去读不变量：产品侧给个字面量副本更稳",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "b3717386",
+      "id": "F300",
+      "root_cause": "在既有函数中间插带 continue 的块，缩进与上下文一变就炸",
+      "rule": "整函数重写（标明两个标记的语义）比插块可靠；同一目标第三次就换手法",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "gate 枚举跳过 RELEASE_ONLY 的工具，连续两轮插入失败",
+      "title": "插块三次不成就整段重写：RELEASE_ONLY 这次成了",
+      "witness": "tools/check_tool_selftests.py"
     }
   ],
   "groups": {

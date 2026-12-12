@@ -878,6 +878,14 @@ _KIND_RULES = (
     ("nested", lambda t: t.count("(") >= 2),
 )
 
+#: 分类名的**字面量副本**（R1488）：外部工具要读它，而"读源码正则"太脆
+#: （`("strlit", _has_string_literal)` 这种函数引用写法就漏了）。
+KIND_NAMES = ("cell", "struct", "strlit", "control", "blockmarker",
+              "sideeffect", "cond", "pc_form", "nested")
+#: 副本与真表必须一致；不一致就是有人只改了一边。
+assert KIND_NAMES == tuple(n for n, _ in _KIND_RULES), \
+    "KIND_NAMES 与 _KIND_RULES 不同步"
+
 
 
 def _fix_scalar_conflicts_per_func(lines):

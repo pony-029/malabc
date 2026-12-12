@@ -60,18 +60,26 @@ KIND_SRC = os.path.join(ROOT, "translate", "mir.py")
 
 
 def kind_names():
-    """`translate/mir.py` 的 `_KIND_RULES` 里**真实存在**的分类名（R1487）。
+    """真实分类名（R1488）：**优先读 `mir.py` 的 `KIND_NAMES` 字面量**。
 
-    为什么需要它：gloss 曾收进 `transpose_str`/`func_handle`/`sparse` 三个
-    **根本不是分类**的键（凭印象写的）。拿真实表比对，这类臆造一次就露头。
+    为什么不再靠正则：`("strlit", _has_string_literal)` 这种函数引用写法
+    会漏（R1487 实测），而字面量元组可以用 `ast.literal_eval` 稳定读出。
+    产品侧有 assert 保证 `KIND_NAMES == _KIND_RULES` 的投影。
     """
     try:
-        src = io.open(KIND_SRC, encoding="utf-8").read()
-    except (IOError, OSError):
+        import ast
+        tree = ast.parse(io.open(KIND_SRC, encoding="utf-8").read())
+    except (IOError, OSError, SyntaxError):
         return None
-    import re as _re
-    names = set(_re.findall(r'^\s*\("([a-z0-9_]+)",\s*(?:lambda|_)', src, _re.M))
-    return names or None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if getattr(t, "id", "") == "KIND_NAMES":
+                    try:
+                        return set(ast.literal_eval(node.value))
+                    except (ValueError, SyntaxError):
+                        return None
+    return None
 
 
 def policy_boundary():
@@ -110,8 +118,9 @@ def summarize(doc):
 
 
 def selftest():
+    import shutil
+    import tempfile
     good = bad = 0
-    # ① 好样本：两类相加等于 total
     doc = {"big": {"counts": {"unmapped": 30},
                    "unmapped_kinds": {"cell": 20, "strlit": 10}}}
     tot, kinds, warn = summarize(doc)
@@ -120,15 +129,44 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] 好样本判错：%r %r" % (tot, warn))
-    # ② 坏样本：合计对不上必须报警
     doc2 = {"big": {"counts": {"unmapped": 31},
                     "unmapped_kinds": {"cell": 20, "strlit": 10}}}
-    _t, _k, w2 = summarize(doc2)
-    if any("UM2" in x for x in w2):
+    if any("UM2" in x for x in summarize(doc2)[2]):
         good += 1
     else:
         bad += 1
         print("  [FAIL] 合计不一致没被抓到")
+    # UM4/UM5：把 policy / mir 指向临时文件，两向各验一次
+    tmp = tempfile.mkdtemp(prefix="um_")
+    saved = (globals()["POLICY"], globals()["KIND_SRC"], globals()["GLOSS_FILE"])
+    try:
+        pth = os.path.join(tmp, "check.py")
+        io.open(pth, "w", encoding="utf-8").write('_BOUNDARY_KINDS = {"strlit"}\n')
+        mt = os.path.join(tmp, "mir.py")
+        io.open(mt, "w", encoding="utf-8").write('KIND_NAMES = ("cell", "strlit")\n')
+        gl = os.path.join(tmp, "gloss.json")
+        io.open(gl, "w", encoding="utf-8").write(json.dumps(
+            {"kinds": {"cell": {"text": "", "class": "rewritable"},
+                      "strlit": {"text": "", "class": "boundary"}}}))
+        globals()["POLICY"], globals()["KIND_SRC"], globals()["GLOSS_FILE"] = pth, mt, gl
+        if policy_boundary() == {"strlit"} and kind_names() == {"cell", "strlit"}:
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 读不出 policy/kind：%r %r" % (policy_boundary(), kind_names()))
+        # 造一个"不存在的分类" → UM5 必须报
+        io.open(gl, "w", encoding="utf-8").write(json.dumps(
+            {"kinds": {"cell": {"text": "", "class": "rewritable"},
+                      "ghost": {"text": "", "class": "rewritable"}}}))
+        _ghost = sorted(set(gloss().keys()) - (kind_names() or set()))
+        if _ghost == ["ghost"]:
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 幽灵分类没被识别：%r" % (_ghost,))
+    finally:
+        globals()["POLICY"], globals()["KIND_SRC"], globals()["GLOSS_FILE"] = saved
+        shutil.rmtree(tmp, ignore_errors=True)
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

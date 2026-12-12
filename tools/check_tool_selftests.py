@@ -52,6 +52,16 @@ RUNNER = "check_all.py"
 
 
 def _tools_with_selftest():
+    """列出"带自证"的工具。
+
+    认两个**显式标记**（不认字符串，模板里的 `--selftest` 会误判）：
+      `SELFTEST = True`    —— 每轮都跑；
+      `RELEASE_ONLY = True` —— **只在发版跑**（R1488）：这类自证会动真仓（例如
+         gate_new 的三步演练 + 锁），不该每轮都跑；设 `MLC_TOOL_SELFTESTS_FULL=1`
+         时才算进来。
+    """
+    import re
+    full = os.environ.get("MLC_TOOL_SELFTESTS_FULL") == "1"
     out = [RUNNER]
     for n in sorted(os.listdir(HERE)):
         if not n.endswith(".py") or n.startswith("check_"):
@@ -60,10 +70,11 @@ def _tools_with_selftest():
             src = io.open(os.path.join(HERE, n), encoding="utf-8").read()
         except (IOError, OSError):
             continue
-        # **认显式标记，不认字符串**：模板里写过 `--selftest` 的工具
-        # （例如 new_gate.py）会被搜字符串的写法误判成"带自证"。
-        if re.search(r"^SELFTEST\s*=\s*True", src, re.M):
-            out.append(n)
+        if not re.search(r"^SELFTEST\s*=\s*True", src, re.M):
+            continue
+        if not full and re.search(r"^RELEASE_ONLY\s*=\s*True", src, re.M):
+            continue
+        out.append(n)
     return out
 
 
