@@ -452,9 +452,12 @@ def main(argv=None):
     # **降级要留痕**（R1480）：add_gate 会读这个文件，把"上次登记有降级"说出来。
     try:
         import jsonsafe as _js
+        _figs = [w for w in _snap if w.startswith("图 ")]
+        _rest = [w for w in _snap if not w.startswith("图 ")]
         _js.write("flow/gate-register-last.json",
                   {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                   "warnings": _snap})
+                   "warnings": _rest,
+                   "figures": _figs})
     except (ImportError, OSError) as _e:
         print("gate_register: 降级留痕没写成（%s）" % _e)
     print("gate_register: %s %d 处，回读通过；核对用 python tools/add_gate.py --check %s"

@@ -3253,6 +3253,17 @@
       "symptom": "图上的门数靠手跑 figures_refresh，改了门数图就停在 48，直到测试来抓",
       "title": "谁改门数谁负责图：把 figures_refresh 挂进登记流程",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "21073c90",
+      "id": "F297",
+      "root_cause": "gloss 里混进了一个'压测用例名'，它不是前端分类（translate/ 里根本没有）",
+      "rule": "边界集必须与 translate/check.py 的 _BOUNDARY_KINDS 逐项相等；UM4 用 AST 读策略而不是 import",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "policy 说边界={strlit}，gloss 说={strlit,transpose_str}",
+      "title": "两处都声明'哪类算边界'，UM4 一上来就抓到不一致",
+      "witness": "flow/unmapped-gloss.json"
     }
   ],
   "groups": {

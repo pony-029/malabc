@@ -21,10 +21,6 @@
    "class": "rewritable",
    "text": "结构体字面量"
   },
-  "transpose_str": {
-   "class": "boundary",
-   "text": "对字符串取转置 `'abc'`"
-  },
   "varargin": {
    "class": "rewritable",
    "text": "变长参数 `varargin`"

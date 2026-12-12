@@ -53,6 +53,31 @@ def gloss():
     return k if isinstance(k, dict) else {}
 
 
+POLICY = os.path.join(ROOT, "translate", "check.py")
+
+
+def policy_boundary():
+    """从 `translate/check.py` 读 `_BOUNDARY_KINDS`（R1486）。
+
+    为什么不 import：`translate` 是产品代码，导入会拉起整条前端；这里只需要
+    那**一个集合**，AST 读常量最稳。找不到就返回 None（判"查不到"，不是"空"）。
+    """
+    try:
+        import ast
+        tree = ast.parse(io.open(POLICY, encoding="utf-8").read())
+    except (IOError, OSError, SyntaxError):
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if getattr(t, "id", "") == "_BOUNDARY_KINDS":
+                    try:
+                        return set(ast.literal_eval(node.value))
+                    except (ValueError, SyntaxError):
+                        return None
+    return None
+
+
 def summarize(doc):
     """返回 (total_from_counts, {kind: n}, warnings)。"""
     big = (doc or {}).get("big") or {}
@@ -105,8 +130,16 @@ def main(argv=None):
         return 0
     if "--json" in argv:
         _g = gloss()
-        _wc = dict((k, {"n": v, "class": (_g.get(k) or {}).get("class", "unknown"),
-                       "text": (_g.get(k) or {}).get("text", "")})
+    _pol = policy_boundary()
+    _gb = set(k for k, v in (gloss() or {}).items()
+              if (v or {}).get("class") == "boundary")
+    if _pol is None:
+        warn.append("UM4 读不到 translate/check.py 的 _BOUNDARY_KINDS（判不了）")
+    elif _pol != _gb:
+        warn.append("UM4 边界集两处不一致：策略 %s / gloss %s"
+                    % (sorted(_pol), sorted(_gb)))
+        _wc = dict((k, {"n": v, "class": (gloss().get(k) or {}).get("class", "unknown"),
+                       "text": (gloss().get(k) or {}).get("text", "")})
                     for k, v in kinds.items())
         print(json.dumps({"total": tot, "kinds": _wc,
                           "boundary": sum(x["n"] for x in _wc.values()
