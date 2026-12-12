@@ -3330,6 +3330,28 @@
       "symptom": "_refresh_figures 只在 MIN_GUARDS 变化时被调用，回滚场景图比计数更旧却不动",
       "title": "跳过逻辑放错层：计数没变但图更旧，也要能修",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "4166a8d1",
+      "id": "F304",
+      "root_cause": "修的是单个正则，不是一类机制",
+      "rule": "CONTENT_FACTS 表登记 (正则, 真值函数, 标签)；新增这类数字只加一行",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "图上'门禁 N 门'修好后，其他'与代码一致'的数字仍没有被覆盖",
+      "title": "内容事实要列成表：只判 revision 会让第二类数字照样过期",
+      "witness": "tools/figures_refresh.py"
+    },
+    {
+      "commit": "4166a8d1",
+      "id": "F305",
+      "root_cause": "多来源词表混在一处",
+      "rule": "反向差异用 --verbose 打印，不判死；正向覆盖才判红",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "ADVICE 有 call2/idx2/misc/other/shadowed，对应不到 KIND_RULES 分类",
+      "title": "反向检查只能作信息：词表里的孤儿条目多半来自别的分析器",
+      "witness": "tools/unmapped_report.py"
     }
   ],
   "groups": {

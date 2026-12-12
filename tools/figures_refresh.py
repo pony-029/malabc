@@ -67,6 +67,27 @@ def _real_guard_count():
         return -1
 
 
+#: **图上写死的"内容事实"表**（R1491）：凡是图里"声称与代码一致"的数字，
+#: 都在这里登记一条 `(正则, 真值函数, 人话标签)`。只判 revision 会让这类数字
+#: 静默过期（R1490 实测：图写 52、真实 51，却报"已现行"）。
+CONTENT_FACTS = (
+    (re.compile(r"门禁\s*(\d+)\s*门"), _real_guard_count, "门禁数"),
+)
+
+
+def content_mismatch(txt):
+    """返回图上与真实不一致的**事实标签**列表（空 = 全部一致）。"""
+    bad = []
+    for rx, truth, label in CONTENT_FACTS:
+        m = rx.search(txt or "")
+        if not m:
+            continue
+        want = truth()
+        if want >= 0 and int(m.group(1)) != want:
+            bad.append("%s 图上 %s / 真实 %d" % (label, m.group(1), want))
+    return bad
+
+
 def plan(head_rev):
     """返回 (todo, skip)：todo 是需要刷新的 [(目录, html 名)]，skip 是跳过的 [(目录, 原因)]。"""
     todo, skip = [], []
@@ -94,7 +115,8 @@ def plan(head_rev):
             _m = _GATE_LABEL_RE.search(_txt)
         except (IOError, OSError):
             _m = None
-        if _m and int(_m.group(1)) != _real_guard_count():
+        _bad = content_mismatch(_txt)
+        if _bad:
             htmls = [f for f in os.listdir(dpath) if f.endswith(".html")]
             if htmls:
                 todo.append((d, htmls[0]))

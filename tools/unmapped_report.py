@@ -231,16 +231,14 @@ def main(argv=None):
         _no_adv = sorted(set((gloss() or {}).keys()) - _adv)
         if _no_adv:
             warn.append("UM6 这些分类没有可行动建议（ADVICE 缺条目）：%s" % _no_adv)
-    if "--json" in argv:
-        _wc = dict((k, {"n": v,
-                       "class": (gloss().get(k) or {}).get("class", "unknown"),
-                       "text": (gloss().get(k) or {}).get("text", "")})
-                    for k, v in kinds.items())
-        print(json.dumps({"total": tot, "kinds": _wc,
-                          "boundary": sum(x["n"] for x in _wc.values()
-                                          if x["class"] == "boundary"),
-                          "problems": warn},
-                         ensure_ascii=False, indent=1))
+        if _no_adv:
+            warn.append("UM6 这些分类没有可行动建议（ADVICE 缺条目）：%s" % _no_adv)
+        # 反向只作**信息**（不判死）：ADVICE 里有、但既不是分类也没有 gloss 的条目，
+        # 多半来自别的分析器（call2/idx2/shadowed），也可能是**废弃建议**。
+        _orphan = sorted(_adv - set((gloss() or {}).keys()) - (_kinds or set()))
+        if _orphan and "--verbose" in argv:
+            print("  （信息）ADVICE 里有 %d 条不对应任何分类/gloss：%s"
+                  % (len(_orphan), _orphan))
         return 1 if warn else 0
     print("未映射合计 %d；按分类：" % tot)
     _cls = gloss()

@@ -43,7 +43,7 @@ ADVICE = {
     "cell": "元胞数组。改成定长数值数组，或把元素拆成独立变量（为什么不做见 docs/CELL_BOUNDARY.md）",
     "call2": "调用了工具不认识的函数。换成已支持的算子，或自己展开成逐元素运算",
     "other": "未归类的语句。多为字符串/类型转换（char/num2str/class 等），数值代码里通常不需要",
-    "strlit": "字符串字面量相关（对外提示、拼接、regexp 等）。数值通路不需要，删掉即可",
+    "strlit": "字符串字面量相关（对外提示、拼接、regexp 等）。数值通路不需要，删掉即可（为什么是边界见 docs/STRLIT_BOUNDARY.md）",
     "cond": "if/while 的条件含未支持的形态（`&&`/`||`、调用、结构体字段）",
     "control": "控制流形态未支持（switch/case、try/catch、break/continue 等）",
     "shadowed": "与内置函数重名，工具无法判断该调谁。改个变量名即可",
