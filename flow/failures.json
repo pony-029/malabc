@@ -3440,6 +3440,28 @@
       "symptom": "契约条目插进邻居字典内部时语法仍合法，只有下游 sorted() 才炸",
       "title": "写完就编译：插错位置常是'合法 Python'，但'括号坏'能当场抓到",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "c1cc6945",
+      "id": "F314",
+      "root_cause": "snapshot 无条件写，而 --selftest 故意包含失败样本",
+      "rule": "写入前判 --selftest；历史里已有的由 gates<=5 一次性迁移为 scope=selftest",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "trend 报 full 绿9/红27，细查全是 check_bad/check_hang 的 fixture 跑",
+      "title": "自证的 fixture 跑不许写台账：27 条假红会污染'门禁绿不绿'",
+      "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "c1cc6945",
+      "id": "F315",
+      "root_cause": "快照只有 ok 布尔，没有 failed 列表",
+      "rule": "快照带 failed[:6]；trend 在红时点名'红的门'",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "fast 的 3 次红事后无法定位到具体门",
+      "title": "红要记名：只记 ok=false 分不清'我改坏了'与'真回归'",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

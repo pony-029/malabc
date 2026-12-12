@@ -522,6 +522,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                                 for t in _top)))
         # **"重算路径"要点名**（R1492）：改产品代码会让 translate_port / c_frontend_shapes
         # 全量重跑，总耗时从 ~13 s 跳到 ~60 s —— 不说明就会误判成"门禁变慢"。
+        # **自证的 fixture 跑不写台账**（R1498）：它们故意含 check_bad/check_hang，
+        # 写进去就会在历史里留下 27 条"红"，把"门禁到底绿不绿"这个问题污染掉。
+        _in_selftest = "--selftest" in sys.argv
         _only_scope = "--only" in " ".join(sys.argv)
         # **重算判定要相对**（R1494）：写死 8 s 会漏掉"自己的正常值只有 1 s、这次 11 s"
         # 的门（实测 flow_figures 11.6 s 却被判成"非重算"，recount=false 不可信）。
@@ -545,18 +548,22 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
             _hist = os.path.join(os.path.dirname(os.path.dirname(
                 os.path.abspath(__file__))), "flow", "check-all-history.jsonl")
             import jsonsafe as _js
-            _js.append_line(_hist, {
-                "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "ok": 0 if bad else 1,
-                "total_s": round(_tot, 1),
-                "gates": len(TIMING),
-                # **口径要入档**（R1493）：`--only` 只跑几道门，与全量不可比；
-                # 不带 scope 的话，读者会拿 4 门那行去算中位数。
-                "scope": ("only" if _only_scope else
-                          ("fast" if "--fast" in sys.argv else "full")),
-                "recount": bool(_heavy),
-                "top3": [[t["gate"], round(t["s"], 1)] for t in _top],
-            })
+            if not _in_selftest:
+                _js.append_line(_hist, {
+                    "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    "ok": 0 if bad else 1,
+                    "total_s": round(_tot, 1),
+                    "gates": len(TIMING),
+                    # **口径要入档**（R1493）：`--only` 只跑几道门，与全量不可比；
+                    # 不带 scope 的话，读者会拿 4 门那行去算中位数。
+                    "scope": ("only" if _only_scope else
+                              ("fast" if "--fast" in sys.argv else "full")),
+                    "recount": bool(_heavy),
+                # **失败要记名**（R1498）：只记 ok=false，事后分不清"我改坏了"
+                # 与"真回归"；带上门名，趋势里就能一眼看出红在哪一道。
+                "failed": [str(x) for x in (bad or [])][:6],
+                    "top3": [[t["gate"], round(t["s"], 1)] for t in _top],
+                })
         except (OSError, ImportError) as _e:
             print("check_all: 快照没写成（%s）" % _e)
         # **没命中缓存的那些，点名**（R1406）：`--fast` 从 20 s 弹到 27 s 时，

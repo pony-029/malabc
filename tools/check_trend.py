@@ -89,6 +89,10 @@ def report(rows, scope, last):
            "，重算" if slow.get("recount") else ""),
     ]
     red = [r for r in sel if not r.get("ok")]
+    if red:
+        # **红要能点名**（R1498）：只说"红了 3 次"，读者不知道红在哪道门。
+        _names = sorted(set(n for r in red for n in (r.get("failed") or [])))
+        out.append("  红的门：%s" % ("、".join(_names) or "（未记录门名）"))
     out.append("CT2 绿 %d / 红 %d ｜ 重算 %d 轮（占比 %.0f%%）"
                % (len(sel) - len(red), len(red),
                   sum(1 for r in sel if r.get("recount")),

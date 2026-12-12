@@ -1,54 +1,56 @@
-{"ts": "2026-12-12 09:36:49", "ok": 0, "total_s": 0.2, "gates": 1, "recount": false, "top3": [["check_bad.py", 0.2]]}
-{"ts": "2026-12-12 09:36:50", "ok": 1, "total_s": 0.4, "gates": 2, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2]]}
-{"ts": "2026-12-12 09:36:50", "ok": 0, "total_s": 0.6, "gates": 3, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2], ["check_noself.py", 0.2]]}
-{"ts": "2026-12-12 09:36:56", "ok": 0, "total_s": 3.6, "gates": 4, "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.2]]}
+{"ts": "2026-12-12 09:36:49", "ok": 0, "total_s": 0.2, "gates": 1, "recount": false, "top3": [["check_bad.py", 0.2]], "scope": "selftest"}
+{"ts": "2026-12-12 09:36:50", "ok": 1, "total_s": 0.4, "gates": 2, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2]], "scope": "selftest"}
+{"ts": "2026-12-12 09:36:50", "ok": 0, "total_s": 0.6, "gates": 3, "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.2], ["check_noself.py", 0.2]], "scope": "selftest"}
+{"ts": "2026-12-12 09:36:56", "ok": 0, "total_s": 3.6, "gates": 4, "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.2]], "scope": "selftest"}
 {"ts": "2026-12-12 09:36:58", "ok": 1, "total_s": 21.1, "gates": 50, "recount": false, "top3": [["check_tool_selftests.py", 7.9], ["check_refscan.py", 1.0], ["check_binfmt_fixtures.py", 0.8]]}
 {"ts": "2026-12-12 09:38:06", "ok": 1, "total_s": 16.3, "gates": 50, "recount": false, "top3": [["check_help_contract.py", 3.5], ["check_refscan.py", 1.0], ["check_ane.py", 0.7]]}
 {"ts": "2026-12-12 09:40:22", "ok": 1, "total_s": 13.0, "gates": 50, "recount": false, "top3": [["check_refscan.py", 1.0], ["check_ane.py", 0.7], ["check_incremental_parity.py", 0.7]]}
-{"ts": "2026-12-12 09:42:04", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:42:05", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:42:05", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 09:42:11", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:42:04", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:42:05", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:42:05", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 09:42:11", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
 {"ts": "2026-12-12 09:42:13", "ok": 1, "total_s": 20.2, "gates": 50, "scope": "fast", "recount": false, "top3": [["check_tool_selftests.py", 7.5], ["check_refscan.py", 1.0], ["check_incremental_parity.py", 0.7]]}
 {"ts": "2026-12-12 09:43:30", "ok": 0, "total_s": 18.9, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_help_contract.py", 3.5], ["check_boundary_reverse.py", 2.6], ["check_refscan.py", 1.0]]}
 {"ts": "2026-12-12 09:45:07", "ok": 0, "total_s": 16.9, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_help_contract.py", 3.7], ["check_refscan.py", 1.0], ["check_incremental_parity.py", 0.9]]}
-{"ts": "2026-12-12 09:48:22", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:48:22", "ok": 1, "total_s": 0.2, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 09:48:22", "ok": 0, "total_s": 0.3, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 09:48:28", "ok": 0, "total_s": 3.3, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.1], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:48:22", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:48:22", "ok": 1, "total_s": 0.2, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:48:22", "ok": 0, "total_s": 0.3, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 09:48:28", "ok": 0, "total_s": 3.3, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.1], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 09:48:30", "ok": 1, "total_s": 46.9, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.5], ["check_py36_clean.py", 5.0]]}
-{"ts": "2026-12-12 09:51:01", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:51:02", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:51:02", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 09:51:08", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:51:01", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:51:02", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:51:02", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 09:51:08", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
 {"ts": "2026-12-12 09:51:10", "ok": 1, "total_s": 20.2, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_tool_selftests.py", 7.5], ["check_refscan.py", 1.0], ["check_ane.py", 0.7]]}
-{"ts": "2026-12-12 09:52:59", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:53:00", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:53:00", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 09:53:06", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:52:59", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:53:00", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:53:00", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_good.py", 0.2], ["check_bad.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 09:53:06", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_good.py", 0.2], ["check_bad.py", 0.1]]}
 {"ts": "2026-12-12 09:53:08", "ok": 1, "total_s": 35.0, "gates": 51, "scope": "fast", "recount": true, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.5], ["check_boundary_reverse.py", 2.6]]}
-{"ts": "2026-12-12 09:55:05", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1]]}
-{"ts": "2026-12-12 09:55:06", "ok": 1, "total_s": 0.2, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 09:55:06", "ok": 0, "total_s": 0.3, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 09:55:12", "ok": 0, "total_s": 3.3, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.1], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:55:05", "ok": 0, "total_s": 0.1, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1]]}
+{"ts": "2026-12-12 09:55:06", "ok": 1, "total_s": 0.2, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:55:06", "ok": 0, "total_s": 0.3, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 09:55:12", "ok": 0, "total_s": 3.3, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.1], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 09:55:14", "ok": 1, "total_s": 35.7, "gates": 51, "scope": "fast", "recount": true, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.5], ["check_boundary_reverse.py", 2.7]]}
-{"ts": "2026-12-12 09:59:06", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
-{"ts": "2026-12-12 09:59:07", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 09:59:07", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 09:59:13", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
+{"ts": "2026-12-12 09:59:06", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 09:59:07", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:59:07", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:59:13", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
 {"ts": "2026-12-12 09:59:15", "ok": 1, "total_s": 34.5, "gates": 51, "scope": "fast", "recount": true, "top3": [["check_flow_figures.py", 11.3], ["check_tool_selftests.py", 7.5], ["check_boundary_reverse.py", 2.6]]}
-{"ts": "2026-12-12 10:03:16", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
-{"ts": "2026-12-12 10:03:17", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 10:03:17", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 10:03:23", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:03:16", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 10:03:17", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:03:17", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 10:03:23", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 10:03:25", "ok": 1, "total_s": 38.2, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.5], ["check_tool_selftests.py", 7.5], ["check_help_contract.py", 3.6]]}
-{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
-{"ts": "2026-12-12 10:07:05", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
-{"ts": "2026-12-12 10:07:11", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 10:07:05", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 10:07:11", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 10:07:14", "ok": 0, "total_s": 38.5, "gates": 52, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.9], ["check_tool_selftests.py", 7.5], ["check_help_contract.py", 3.6]]}
-{"ts": "2026-12-12 10:09:09", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
-{"ts": "2026-12-12 10:09:09", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 10:09:10", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
-{"ts": "2026-12-12 10:09:16", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
+{"ts": "2026-12-12 10:09:09", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 10:09:09", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:09:10", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "selftest", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:09:16", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "selftest", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
 {"ts": "2026-12-12 10:09:18", "ok": 1, "total_s": 38.6, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.6], ["check_help_contract.py", 3.6]]}
+{"ts": "2026-12-12 10:23:02", "ok": 1, "total_s": 0.2, "gates": 1, "scope": "only", "recount": false, "failed": [], "top3": [["check_trend.py", 0.2]]}
+{"ts": "2026-12-12 10:24:10", "ok": 1, "total_s": 20.3, "gates": 51, "scope": "fast", "recount": false, "failed": [], "top3": [["check_tool_selftests.py", 7.5], ["check_refscan.py", 1.0], ["check_ane.py", 0.7]]}
