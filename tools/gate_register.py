@@ -351,6 +351,39 @@ def _verify(name, bl, expect=True):
     return bad
 
 
+def _insert_before_dict_end(rel, dict_name, block):
+    """把条目插到 `dict_name = {` 的**外层闭括号之前**（R1495）。
+
+    为什么不用"最后一个 `"tools/check_*.py": {` 行"：那个锚点会撞进**别的条目内部**
+    （R1493 实测：插进 `check_parity_registry` 中间 → 字典混入 str 键 → `sorted()` TypeError）。
+    锚到外层闭括号是确定的：字典结束一定是一行顶格 `}`。
+    """
+    text = _read(rel)
+    if text is None:
+        return None
+    if same_block(text, block):
+        return False
+    nl = "\r\n" if "\r\n" in text else "\n"
+    rows = text.split(nl)
+    start = None
+    for k in range(len(rows)):
+        if rows[k].startswith(dict_name + " = {"):
+            start = k
+            break
+    if start is None:
+        return None
+    end = None
+    for k in range(start + 1, len(rows)):
+        if rows[k] == "}":
+            end = k
+            break
+    if end is None:
+        return None
+    rows[end:end] = block.split("\n")
+    _write(rel, nl.join(rows))
+    return True
+
+
 def register(name, sig, zh="", en="", places=SUPPORTED):
     bl = blocks(name, sig, zh, en)
     out = []
@@ -361,9 +394,13 @@ def register(name, sig, zh="", en="", places=SUPPORTED):
         if key == "stamp":
             out.append((key, _stamp(name)))
             continue
-        rel, pattern = ANCHORS[key]
-        _eof = key in ("readme", "readme_cn")   # 行式目标才允许退化
-        r = _insert_after(rel, pattern, bl[key], eof_ok=_eof)
+        if key == "contract":
+            # **契约必须插到字典末尾**（R1495）：通用锚点会插进别的条目内部。
+            r = _insert_before_dict_end(ANCHORS[key][0], "GUARD_CONTRACT", bl[key])
+        else:
+            rel, pattern = ANCHORS[key]
+            _eof = key in ("readme", "readme_cn")   # 行式目标才允许退化
+            r = _insert_after(rel, pattern, bl[key], eof_ok=_eof)
         out.append((key, {True: "已插入", False: "已存在",
                           None: "**找不到锚点**"}.get(r, "?")))
     return out
@@ -401,7 +438,7 @@ def selftest():
         # fixture **照真实文件的形状写**（R1471）：树的箭头、发版清单的独立行。
         fixtures = {
             "tools/check_help_contract.py":
-                'GUARDS = {\n    "tools/check_refscan.py": {\n    },\n}\n',
+                'GUARD_CONTRACT = {\n    "tools/check_refscan.py": {\n    }\n}\n',
             "tools/check_all.py":
                 "MIN_GUARDS = 1\n        ├─▶ check_refscan.py    x（契约 RF1..RF3）\n",
             "tools/release.py": 'GATES = (\n         "check_refscan",\n)\n',
@@ -425,6 +462,18 @@ def selftest():
                     and first["readme_cn"] == "已插入"
                     and first["stamp"] == "已插入"
                     and first["count"] == "1 → 3")
+        # **契约条目必须落在字典末尾**（R1495）：插进别的条目内部会让字典混入
+        # str 键，`sorted()` 直接 TypeError —— 那是三轮才修好的 bug。
+        _c = io.open(os.path.join(tmp, "tools", "check_help_contract.py"),
+                     encoding="utf-8").read()
+        _inner = _c.split("GUARD_CONTRACT = {", 1)[1]
+        # 断言"新条目排在既有条目**之后**"—— 这才是"落在末尾"的可测形式。
+        if (_inner.find('"tools/check_zz.py"') > _inner.find('"tools/check_refscan.py"')
+                > -1):
+            good += 1
+        else:
+            bad += 1
+            print("  [FAIL] 契约条目没落在字典末尾")
         if ok_first:
             good += 1
         else:

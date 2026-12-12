@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-12 09:55:14",
- "total_s": 35.7,
+ "ts": "2026-12-12 09:59:15",
+ "total_s": 34.5,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 11.6,
+   "s": 11.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -18,7 +18,7 @@
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.7,
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -26,13 +26,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,8 +45,8 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,17 +66,10 @@
    "why": ""
   },
   {
-   "gate": "check_brain_growth.py",
-   "s": 0.5,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_cerebellum.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.4,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -91,20 +77,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_browse_clean_manifest.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -143,7 +115,28 @@
    "why": ""
   },
   {
+   "gate": "check_brain_growth.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_browse_clean_manifest.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_c_frontend_shapes.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_cerebellum.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -154,6 +147,13 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -248,6 +248,13 @@
    "why": ""
   },
   {
+   "gate": "check_patch_ops.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_portability.py",
    "s": 0.2,
    "ok": true,
@@ -304,6 +311,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -340,20 +354,6 @@
   },
   {
    "gate": "check_matlab_grammar.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_patch_ops.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

@@ -32,3 +32,8 @@
 {"ts": "2026-12-12 09:55:06", "ok": 0, "total_s": 0.3, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.1], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
 {"ts": "2026-12-12 09:55:12", "ok": 0, "total_s": 3.3, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.1], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 09:55:14", "ok": 1, "total_s": 35.7, "gates": 51, "scope": "fast", "recount": true, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.5], ["check_boundary_reverse.py", 2.7]]}
+{"ts": "2026-12-12 09:59:06", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 09:59:07", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:59:07", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 09:59:13", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
+{"ts": "2026-12-12 09:59:15", "ok": 1, "total_s": 34.5, "gates": 51, "scope": "fast", "recount": true, "top3": [["check_flow_figures.py", 11.3], ["check_tool_selftests.py", 7.5], ["check_boundary_reverse.py", 2.6]]}

@@ -3396,6 +3396,17 @@
       "symptom": "gate_register 把契约条目插进 check_parity_registry 内部，字典混入 str 键 → sorted() TypeError",
       "title": "插块锚点撞进嵌套条目：'最后一个匹配行'不是安全锚",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "5cc3fb40",
+      "id": "F310",
+      "root_cause": "锚点是'最后一个形如条目的行'，而它恰是别的条目的开头，不是边界",
+      "rule": "要插字典末尾就找 '名字 = {' 后的第一行顶格 '}'，插在它前面；自证要断言'新条目排在既有条目之后'",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "契约条目被插进 check_parity_registry 内部，字典混入 str 键，sorted() TypeError",
+      "title": "插进字典要锚闭括号，不是锚'像条目的行'",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {
