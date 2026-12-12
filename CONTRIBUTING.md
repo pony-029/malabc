@@ -150,6 +150,23 @@ python tools/check_all.py --fast > /tmp/out.txt 2>&1; echo "rc=$?"   # ① 先�
 grep -E "四族覆盖|Traceback|Error" /tmp/out.txt                      # ② grep 时把错误模式一起带上
 ```
 
+## 改产品代码的顺序：先 `check_ane`，再 `check_all`（R1489）
+
+`translate/mir.py` 这类产品文件一改，`check_all` 会连带重跑 `translate_port`（~24 s）与
+`c_frontend_shapes`（~12 s）。如果改坏了某条铁律，`check_all` 要等很久才汇总告诉你。
+先跑 `python tools/check_ane.py`（秒级），能第一时间看到"绝对防御"那七条是否还成立。
+
+## `KIND_NAMES` 的 assert 是刻意的（R1489）
+
+`translate/mir.py` 里有一行 import 期断言：
+
+```python
+assert KIND_NAMES == tuple(n for n, _ in _KIND_RULES), "KIND_NAMES 与 _KIND_RULES 不同步"
+```
+
+它意味着：**只改一边就会在 import 时炸**。这不是 bug，是"两份清单不许漂"的执行机制 ——
+加分类时记得两处一起改。
+
 ## 全量 pytest 是制度，不是爱好（R1475）
 
 `MIN_GUARDS == 48` 这条棘轮红了 **19 轮**没人知道 —— 因为每轮只跑 `-k` 子集和

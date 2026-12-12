@@ -59,6 +59,28 @@ POLICY = os.path.join(ROOT, "translate", "check.py")
 KIND_SRC = os.path.join(ROOT, "translate", "mir.py")
 
 
+def advice_keys():
+    """`translate/check.py` 的 `ADVICE` 键集（R1489）：分类的第二份清单。
+
+    为什么单独立一条：`ADVICE` 给"分类 → 可行动建议"，而 `KIND_NAMES` 给
+    "有哪些分类"。**两份清单必然漂**，所以要能比对。
+    """
+    try:
+        import ast
+        tree = ast.parse(io.open(POLICY, encoding="utf-8").read())
+    except (IOError, OSError, SyntaxError):
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if getattr(t, "id", "") == "ADVICE":
+                    try:
+                        return set(ast.literal_eval(node.value))
+                    except (ValueError, SyntaxError):
+                        return None
+    return None
+
+
 def kind_names():
     """真实分类名（R1488）：**优先读 `mir.py` 的 `KIND_NAMES` 字面量**。
 
@@ -199,6 +221,16 @@ def main(argv=None):
         _ghost = sorted(set((gloss() or {}).keys()) - _kinds)
         if _ghost:
             warn.append("UM5 gloss 里有**不存在的分类**：%s" % _ghost)
+    _adv = advice_keys()
+    if _adv is None:
+        warn.append("UM6 读不到 translate/check.py 的 ADVICE（判不了）")
+    else:
+        # **判据只对"用户会看到的分类"**：gloss 里的每个键都必须有 ADVICE 条目，
+        # 否则用户拿到 `cell` 却说不出"该怎么改"。ADVICE 里多出的（call2/idx2/
+        # shadowed 等）来自别的分析器，与 `_KIND_RULES` 本就不是同一套词表。
+        _no_adv = sorted(set((gloss() or {}).keys()) - _adv)
+        if _no_adv:
+            warn.append("UM6 这些分类没有可行动建议（ADVICE 缺条目）：%s" % _no_adv)
     if "--json" in argv:
         _wc = dict((k, {"n": v,
                        "class": (gloss().get(k) or {}).get("class", "unknown"),

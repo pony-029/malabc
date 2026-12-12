@@ -3297,6 +3297,17 @@
       "symptom": "gate 枚举跳过 RELEASE_ONLY 的工具，连续两轮插入失败",
       "title": "插块三次不成就整段重写：RELEASE_ONLY 这次成了",
       "witness": "tools/check_tool_selftests.py"
+    },
+    {
+      "commit": "e4293926",
+      "id": "F301",
+      "root_cause": "ADVICE 是'卡点→建议'（含别的分析器），KIND_RULES 是语句分类，两者本非同一词表",
+      "rule": "判据只对 gloss（用户可见分类）要求有 ADVICE 条目；词表差异不作为红",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "UM6 首版比 ADVICE 与 KIND_NAMES 全等，报出 call2/idx2/shadowed 与 pc_form/nested 的差集",
+      "title": "两份分类词表不是一个东西：判据要问'用户看到的有没有建议'",
+      "witness": "tools/unmapped_report.py"
     }
   ],
   "groups": {
