@@ -128,6 +128,39 @@ def _insert_after(rel, pattern, block, eof_ok=False):
     return True
 
 
+def _insert_before_dict_end(rel, dict_name, block):
+    """把条目插到 `dict_name = {` 的**外层闭括号之前**（R1494）。
+
+    为什么不用"最后一个 `"tools/check_*.py": {` 行"：那个锚点会撞进**别的条目
+    内部**（R1493 实测：插进 `check_parity_registry` 中间，字典里混进 str 键，
+    `sorted()` 直接 TypeError）。锚到外层闭括号是确定的。
+    """
+    text = _read(rel)
+    if text is None:
+        return None
+    if same_block(text, block):
+        return False
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines_ = text.split(nl)
+    start = None
+    for k2, ln in enumerate(lines_):
+        if ln.startswith(dict_name + " = {"):
+            start = k2
+            break
+    if start is None:
+        return None
+    end = None
+    for k2 in range(start + 1, len(lines_)):
+        if lines_[k2] == "}":
+            end = k2
+            break
+    if end is None:
+        return None
+    lines_[end:end] = block.split("\n")
+    _write(rel, nl.join(lines_))
+    return True
+
+
 def _remove_block(rel, block):
     text = _read(rel)
     if text is None:

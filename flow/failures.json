@@ -3374,6 +3374,28 @@
       "symptom": "新增 check_trend 后依次红：发版清单、运行记录、契约、README 表、门数散文、帮助正文、URI 签名",
       "title": "加一道门要跑完整登记：五处缺一处，五道门轮流红",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "6ff6584c",
+      "id": "F308",
+      "root_cause": "名单只列 translate_port/c_frontend_shapes + 绝对阈值 8s",
+      "rule": "任一门 s ≥ max(8, 2×上一轮同门) 即判重算；不带名单",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "总耗时 46.9s 时 recount 仍是 false，因为 flow_figures 11.6s < 8s? 不，是被名单过滤掉了",
+      "title": "重算判定要相对：写死 8s 会漏掉'平时 1s、这次 12s'的门",
+      "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "6ff6584c",
+      "id": "F309",
+      "root_cause": "锚点是'像条目的行'，但它是别的条目的开头，不是条目边界",
+      "rule": "要插进字典就用外层闭括号做锚；三次插块失败即停手并留待重写",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "gate_register 把契约条目插进 check_parity_registry 内部，字典混入 str 键 → sorted() TypeError",
+      "title": "插块锚点撞进嵌套条目：'最后一个匹配行'不是安全锚",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {
