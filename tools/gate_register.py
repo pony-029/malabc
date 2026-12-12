@@ -189,7 +189,37 @@ def _set_count(to=None):
         _write(rel, text.replace("MIN_GUARDS = %d" % old,
                                  "MIN_GUARDS = %d" % new))
     _sync_count_files(new)
+    if old != new:
+        _refresh_figures()
     return "已是 %d" % new if old == new else "%d → %d" % (old, new)
+
+
+#: 门数会印在这两张图上（tests 会核对"图上的门数 == 真实门数"）。
+COUNT_FIGURES = ("architecture-module-trace-20261109",
+                 "architecture-system-whole-20261109")
+
+
+def _refresh_figures():
+    """门数变了就**顺带重渲染**受影响的两张图（R1485）。
+
+    为什么放在这里：图上的门数靠 `figures_refresh` 写，而它此前**只能靠人手动跑** ——
+    于是"改了门数、图还是 48"这类腐烂会一直存在，直到测试来抓。
+    """
+    if not os.path.isdir(os.path.join(ROOT, "flow", "figures")):
+        return                       # 临时 ROOT（自证）里没有图，跳过
+    import subprocess
+    for d in COUNT_FIGURES:
+        try:
+            p = subprocess.run([sys.executable, "tools/figures_refresh.py",
+                                "--only", d], cwd=ROOT, timeout=180,
+                               stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+            if p.returncode != 0:
+                WARNINGS.append("图 %s 重渲染失败（rc=%d）" % (d, p.returncode))
+        except (OSError, subprocess.SubprocessError) as _e:
+            WARNINGS.append("图 %s 重渲染异常（%s）" % (d, _e))
+
 
 
 def _sync_count_files(n):

@@ -3242,6 +3242,17 @@
       "symptom": "分类→白话的对照写死在工具常量里，改一次要动代码",
       "title": "说明性映射要数据化：GLOSS 放 flow/ 才能被审",
       "witness": "tools/unmapped_report.py"
+    },
+    {
+      "commit": "ccda3470",
+      "id": "F296",
+      "root_cause": "改数的人与刷图的人是两个动作，中间靠记性",
+      "rule": "gate_register 在门数变化时顺带 --only 重渲染两张计门数的图；临时 ROOT 跳过",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "图上的门数靠手跑 figures_refresh，改了门数图就停在 48，直到测试来抓",
+      "title": "谁改门数谁负责图：把 figures_refresh 挂进登记流程",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {

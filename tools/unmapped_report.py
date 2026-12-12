@@ -104,7 +104,14 @@ def main(argv=None):
         print("unmapped_report: 记录里没有 unmapped_kinds（该轮压测可能没产生未映射）")
         return 0
     if "--json" in argv:
-        print(json.dumps({"total": tot, "kinds": kinds, "problems": warn},
+        _g = gloss()
+        _wc = dict((k, {"n": v, "class": (_g.get(k) or {}).get("class", "unknown"),
+                       "text": (_g.get(k) or {}).get("text", "")})
+                    for k, v in kinds.items())
+        print(json.dumps({"total": tot, "kinds": _wc,
+                          "boundary": sum(x["n"] for x in _wc.values()
+                                          if x["class"] == "boundary"),
+                          "problems": warn},
                          ensure_ascii=False, indent=1))
         return 1 if warn else 0
     print("未映射合计 %d；按分类：" % tot)
