@@ -1,17 +1,9 @@
 {
- "_说明": "未映射分类 → 白话 + 类别（R1484）。class: boundary=工具边界（改了写法也还是同一件事）；rewritable=用户可改写。unmapped_report 的 UM3 核对未登记分类。",
+ "_说明": "未映射分类 → 白话 + 类别（R1482/R1487）。class: boundary=工具边界；rewritable=用户可改写。键必须是 translate/mir.py `_KIND_RULES` 里真实存在的分类 —— UM5 会核对，凭印象加键会红。",
  "kinds": {
   "cell": {
    "class": "rewritable",
    "text": "元胞数组字面量 `{x}`"
-  },
-  "func_handle": {
-   "class": "rewritable",
-   "text": "匿名函数 / 函数句柄"
-  },
-  "sparse": {
-   "class": "rewritable",
-   "text": "稀疏矩阵构造"
   },
   "strlit": {
    "class": "boundary",
@@ -20,10 +12,6 @@
   "struct": {
    "class": "rewritable",
    "text": "结构体字面量"
-  },
-  "varargin": {
-   "class": "rewritable",
-   "text": "变长参数 `varargin`"
   }
  }
 }

@@ -3264,6 +3264,17 @@
       "symptom": "policy 说边界={strlit}，gloss 说={strlit,transpose_str}",
       "title": "两处都声明'哪类算边界'，UM4 一上来就抓到不一致",
       "witness": "flow/unmapped-gloss.json"
+    },
+    {
+      "commit": "cf2eeb56",
+      "id": "F298",
+      "root_cause": "说明性数据靠印象补，从不对着产生方核对",
+      "rule": "UM5：gloss 键必须是 mir.py _KIND_RULES 的真实分类（正则同时认 lambda 与函数引用）",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "gloss 收进 func_handle/sparse/varargin 三个键，translate/mir.py 的 _KIND_RULES 里根本没有",
+      "title": "gloss 里凭印象加键：UM5 拿真实分类表一比就露头",
+      "witness": "tools/unmapped_report.py"
     }
   ],
   "groups": {

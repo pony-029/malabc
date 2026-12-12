@@ -1244,6 +1244,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/unmapped_report.py` — **未映射到底来自哪些语法**：读 `flow/stress-fullflow.json` 打分类明细（当前：元胞字面量 13,157 + 字符串字面量 13,157，正好构成全部 26,314）。
 - `tools/jsonsafe.py` — **JSON 落盘收口**：沿用目标文件原有行尾（CRLF 仍是 CRLF），并用 `.tmp` + `os.replace` 原子替换。`gate_register --revert` 后仍显示 268 行 diff，根因就是四个工具各写一套。
 - `flow/gate-count.json` — **门数的唯一真相**：`check_all.MIN_GUARDS`、`docs/PLAN_TRACKER.md` 与测试棘轮都对着它核；`gate_register` 在登记/回滚时同步重写。
+- 性能注记：工具缓存命中时 `check_tool_selftests` 约 1.6 s；图刚重渲染后 `flow_figures` 会升到约 17 s —— 两者都是预期，不是变慢。
 - `tools/gate_heatmap.py` — **门的热/冷画像**：读 `flow/gate-timing-history.jsonl`，按累计耗时排门；历史里没有“是否命中缓存”字段时**如实说只能看耗时**，不编造命中率。
 - `tools/refscan.py` — **跨模块引用扫描**：用 AST 顶层名字 + **作用域遮蔽分析**（局部变量 `brain` 不等于 `tools/brain.py`）核对每个 `<模块>.<属性>` 是否真实存在。**绝不 import 模块** —— 实测 import `build_vsix` 会真的构建并安装 VSIX。
 - `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。

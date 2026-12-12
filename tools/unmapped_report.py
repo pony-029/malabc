@@ -56,6 +56,24 @@ def gloss():
 POLICY = os.path.join(ROOT, "translate", "check.py")
 
 
+KIND_SRC = os.path.join(ROOT, "translate", "mir.py")
+
+
+def kind_names():
+    """`translate/mir.py` 的 `_KIND_RULES` 里**真实存在**的分类名（R1487）。
+
+    为什么需要它：gloss 曾收进 `transpose_str`/`func_handle`/`sparse` 三个
+    **根本不是分类**的键（凭印象写的）。拿真实表比对，这类臆造一次就露头。
+    """
+    try:
+        src = io.open(KIND_SRC, encoding="utf-8").read()
+    except (IOError, OSError):
+        return None
+    import re as _re
+    names = set(_re.findall(r'^\s*\("([a-z0-9_]+)",\s*(?:lambda|_)', src, _re.M))
+    return names or None
+
+
 def policy_boundary():
     """从 `translate/check.py` 读 `_BOUNDARY_KINDS`（R1486）。
 
@@ -128,8 +146,6 @@ def main(argv=None):
     if not kinds:
         print("unmapped_report: 记录里没有 unmapped_kinds（该轮压测可能没产生未映射）")
         return 0
-    if "--json" in argv:
-        _g = gloss()
     _pol = policy_boundary()
     _gb = set(k for k, v in (gloss() or {}).items()
               if (v or {}).get("class") == "boundary")
@@ -138,7 +154,16 @@ def main(argv=None):
     elif _pol != _gb:
         warn.append("UM4 边界集两处不一致：策略 %s / gloss %s"
                     % (sorted(_pol), sorted(_gb)))
-        _wc = dict((k, {"n": v, "class": (gloss().get(k) or {}).get("class", "unknown"),
+    _kinds = kind_names()
+    if _kinds is None:
+        warn.append("UM5 读不到 translate/mir.py 的 _KIND_RULES（判不了）")
+    else:
+        _ghost = sorted(set((gloss() or {}).keys()) - _kinds)
+        if _ghost:
+            warn.append("UM5 gloss 里有**不存在的分类**：%s" % _ghost)
+    if "--json" in argv:
+        _wc = dict((k, {"n": v,
+                       "class": (gloss().get(k) or {}).get("class", "unknown"),
                        "text": (gloss().get(k) or {}).get("text", "")})
                     for k, v in kinds.items())
         print(json.dumps({"total": tot, "kinds": _wc,
