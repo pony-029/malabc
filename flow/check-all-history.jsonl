@@ -42,3 +42,13 @@
 {"ts": "2026-12-12 10:03:17", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
 {"ts": "2026-12-12 10:03:23", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
 {"ts": "2026-12-12 10:03:25", "ok": 1, "total_s": 38.2, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.5], ["check_tool_selftests.py", 7.5], ["check_help_contract.py", 3.6]]}
+{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 10:07:05", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:07:05", "ok": 0, "total_s": 0.4, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1], ["check_noself.py", 0.1]]}
+{"ts": "2026-12-12 10:07:11", "ok": 0, "total_s": 3.4, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:07:14", "ok": 0, "total_s": 38.5, "gates": 52, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.9], ["check_tool_selftests.py", 7.5], ["check_help_contract.py", 3.6]]}
+{"ts": "2026-12-12 10:09:09", "ok": 0, "total_s": 0.2, "gates": 1, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2]]}
+{"ts": "2026-12-12 10:09:09", "ok": 1, "total_s": 0.3, "gates": 2, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:09:10", "ok": 0, "total_s": 0.5, "gates": 3, "scope": "full", "recount": false, "top3": [["check_bad.py", 0.2], ["check_noself.py", 0.2], ["check_good.py", 0.1]]}
+{"ts": "2026-12-12 10:09:16", "ok": 0, "total_s": 3.5, "gates": 4, "scope": "full", "recount": false, "top3": [["check_hang.py", 3.0], ["check_bad.py", 0.2], ["check_noself.py", 0.2]]}
+{"ts": "2026-12-12 10:09:18", "ok": 1, "total_s": 38.6, "gates": 51, "scope": "fast", "recount": false, "top3": [["check_flow_figures.py", 11.6], ["check_tool_selftests.py", 7.6], ["check_help_contract.py", 3.6]]}

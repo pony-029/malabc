@@ -90,8 +90,26 @@ def _read(rel):
 
 
 def _write(rel, text):
-    io.open(os.path.join(ROOT, rel), "w", encoding="utf-8",
-            newline="").write(text)
+    """写回；**`.py` 目标要当场编译校验，坏了就回滚**（R1497）。
+
+    为什么：插错位置往往仍是"合法 Python"（例如把条目插进邻居字典内部），
+    语法检查抓不到；但真坏了（括号错位）能被 compile 抓到 —— 这比等别的门
+    报 TypeError 早得多。回滚保证"要么改对，要么原样"。
+    """
+    path = os.path.join(ROOT, rel)
+    old = None
+    if rel.endswith(".py") and os.path.isfile(path):
+        old = io.open(path, encoding="utf-8", newline="").read()
+        if old == text:
+            return
+    io.open(path, "w", encoding="utf-8", newline="").write(text)
+    if old is None:
+        return
+    try:
+        compile(text, path, "exec")
+    except SyntaxError as _e:
+        io.open(path, "w", encoding="utf-8", newline="").write(old)
+        WARNINGS.append("%s 写入后会破坏语法（%s），已回滚" % (rel, _e.lineno))
 
 
 def _find_anchor(lines, pattern):
@@ -440,11 +458,14 @@ def selftest():
         os.makedirs(os.path.join(tmp, "tools"))
         os.makedirs(os.path.join(tmp, "releases"))
         # fixture **照真实文件的形状写**（R1471）：树的箭头、发版清单的独立行。
+        # fixture **必须是合法 Python**（R1497）：`_write` 现在会当场编译校验；
+        # 真实的 check_all.py 里树是写在模块 docstring 里的，所以这里也照做。
         fixtures = {
             "tools/check_help_contract.py":
-                'GUARD_CONTRACT = {\n    "tools/check_refscan.py": {\n    }\n}\n',
+                'GUARD_CONTRACT = {\n    "tools/check_refscan.py": {\n    },\n}\n',
             "tools/check_all.py":
-                "MIN_GUARDS = 1\n        ├─▶ check_refscan.py    x（契约 RF1..RF3）\n",
+                '"""tree\n        ├─▶ check_refscan.py    x（契约 RF1..RF3）\n"""\n'
+                'MIN_GUARDS = 1\n',
             "tools/release.py": 'GATES = (\n         "check_refscan",\n)\n',
             "README.md": "| `check_refscan.py` | x |\n",
             "README_CN.md": "| `check_refscan.py` | x |\n",

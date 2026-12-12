@@ -148,6 +148,16 @@ def main(argv=None):
     if _sum is None:
         print("check_trend: 没有 scope=%s 的行（可用 --scope only/full 换口径）" % scope)
         return 1
+    # **按 scope 分账**（R1497）：把 `--only` 小样本的红与全量的红混在一起统计，
+    # 会让人以为"门禁常红"。逐口径分列才解释得通。
+    _by = {}
+    for _r in rows:
+        _s = _r.get("scope") or "（老行）"
+        _d = _by.setdefault(_s, [0, 0])
+        _d[0 if _r.get("ok") else 1] += 1
+    print("CT2 分口径：%s"
+          % "｜".join("%s 绿%d/红%d" % (k, v[0], v[1])
+                      for k, v in sorted(_by.items())))
     for ln in lines:
         print(ln)
     return 0

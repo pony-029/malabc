@@ -3429,6 +3429,17 @@
       "symptom": "GATES 用'最后一个 check_*.py,' 作锚，位置随注释漂；GUARD_CONTRACT 更是插进了别的条目",
       "title": "容器插入只认闭括号：条目形锚点会插进邻居内部",
       "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "130813d3",
+      "id": "F313",
+      "root_cause": "写盘只看'写入成功'，不看'写出来的东西还能不能编译'",
+      "rule": "_write 对 .py 目标做 compile 校验，失败即回滚；fixture 必须与真实文件同为可编译产物",
+      "since": "2026-12-12",
+      "status": "fixed",
+      "symptom": "契约条目插进邻居字典内部时语法仍合法，只有下游 sorted() 才炸",
+      "title": "写完就编译：插错位置常是'合法 Python'，但'括号坏'能当场抓到",
+      "witness": "tools/gate_register.py"
     }
   ],
   "groups": {
