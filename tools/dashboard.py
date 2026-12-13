@@ -73,12 +73,12 @@ footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid va
 
 #: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
 MODULES = (
-    ("MATLAB 前端 → MIR", "translate", ("mir", "translate")),
-    ("二进制格式层", "binfmt", ("binfmt", "binary")),
-    ("编辑器扩展（VSIX）", "vscode", ("lsp",)),
-    ("门禁与工具", "tools", ("tool_selftests", "release")),
-    ("测试套件", "tests", ("pytest",)),
-    ("大脑 / ANE", "tools/brain.py", ("brain", "ane")),
+    ("MATLAB 前端 → MIR", "translate", ("mir", "translate"), "translate"),
+    ("二进制格式层", "binfmt", ("binfmt", "binary"), "runnable"),
+    ("编辑器扩展（VSIX）", "vscode", ("lsp",), "editor"),
+    ("门禁与工具", "tools", ("tool_selftests", "release"), "analysis"),
+    ("测试套件", "tests", ("pytest",), "analysis"),
+    ("大脑 / ANE", "tools/brain.py", ("brain", "ane"), "brain"),
 )
 
 STAGES = (
@@ -463,11 +463,23 @@ def write(d, out):
     # **模块实现度**（R1511）：七域回答"能力做没做"，这里回答代码在哪/多大/几道门守/测试铺没铺。
     try:
         A.append('<h2>八、模块实现度（代码 · 门禁 · 测试，现算）</h2>')
-        A.append('<table><tr><th>模块</th><th>路径</th><th>代码</th><th>门</th><th>测试</th></tr>')
+        A.append('<table><tr><th>模块</th><th>路径</th><th>代码</th><th>门</th><th>测试</th><th>已知缺口</th></tr>')
+        _areas = dict((a.get("id"), a) for a in
+                      ((d.get("completion") or {}).get("areas") or []))
+
+        def _gap(_aid):
+            """把该模块对应能力域的"缺什么"压缩成一行（R1514）。"""
+            _a = _areas.get(_aid) or {}
+            _m = _a.get("missing") or []
+            if not _m:
+                return "—"
+            _s = "；".join(str(x) for x in _m)
+            return _esc(_s[:70] + ("…" if len(_s) > 70 else ""))
+
         _gs = open(os.path.join(ROOT, "tools", "release.py"), encoding="utf-8").read()
         _gnames = re.findall(r'"(check_[a-z0-9_]+)"', _gs)
         _unread = []
-        for _t_name, _pth, _keys in MODULES:
+        for _t_name, _pth, _keys, _area in MODULES:
             _loc, _n = 0, 0
             _full = os.path.join(ROOT, _pth)
             _files = []
@@ -494,8 +506,8 @@ def write(d, out):
                         continue
                     if any(k.replace("check_", "") in _s for k in _keys):
                         _t += 1
-            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td></tr>'
-                     % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t))
+            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td><td>%s</td></tr>'
+                     % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t, _gap(_area)))
         A.append('</table>')
         A.append('<p class="sub">只统计 .py；门的数量按名字匹配，是覆盖下限而非替代。</p>')
         if _unread:

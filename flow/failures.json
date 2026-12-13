@@ -3737,6 +3737,17 @@
       "symptom": "FF8 改完后仍红：brain-state.json 每轮被 brain.py senses 重写",
       "title": "判据的输入要'人改了才变'，否则每轮必红",
       "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "7a37e7e1",
+      "id": "F341",
+      "root_cause": "把'收尾动作'挂在记忆上，而它是确定的",
+      "rule": "round_close 在归并索引后自动跑 dashboard.py（失败只提示）",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "轮次结束后 dashboard 必然过期，靠人记得再跑一次",
+      "title": "工序该由工具收口：收尾自动刷控制台",
+      "witness": "tools/round_close.py"
     }
   ],
   "groups": {

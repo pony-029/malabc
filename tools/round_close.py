@@ -165,6 +165,20 @@ def main(argv=None):
         print("[round] 归并索引覆盖 %d/%d 条（groups 只做索引，不改条目）" % (_g, _n))
     except (IOError, OSError, ValueError):
         print("[round] 归并索引读不出来（本轮不报覆盖率）")
+    # **收尾该由工具做**（R1514）：`dashboard.html` 读的是 brain/failures/completion，
+    # 轮次一结束它们就变了；让人记得再跑一次 dashboard，等于把工序挂在记性上。
+    try:
+        import subprocess as _sp
+        _dash = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "dashboard.py")
+        _r = _sp.run([sys.executable, _dash], timeout=60,
+                     stdin=_sp.DEVNULL, stdout=_sp.PIPE,
+                     stderr=_sp.STDOUT)
+        if _r.returncode != 0:
+            print("[round] 控制台没刷新（dashboard rc=%d）—— 不判红"
+                  % _r.returncode)
+    except (OSError, _sp.SubprocessError) as _e:
+        print("[round] 控制台没刷新（%s）—— 不判红" % _e)
     return 0
 
 

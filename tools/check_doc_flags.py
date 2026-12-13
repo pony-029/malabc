@@ -533,6 +533,42 @@ def rebuild_toc(path):
     return True, n
 
 
+def rebuild_inline_toc(path):
+    """把 `[文字](#锚) · [文字](#锚)` 这类**横排目录**按 `_anchor(文字)` 重算（R1514）。
+
+    为什么要它：README 顶部横排目录是手写的，标题一改就断（R1507 就抓到过两条）。
+    只改"文字是本文标题"的链接，正文里指向别处的链接一律不动。
+    返回 (是否改过, 条数)。
+    """
+    if not os.path.isfile(path):
+        return False, 0
+    text = open(path, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in text else "\n"
+    heads = set()
+    for ln in text.replace("\r\n", "\n").split("\n"):
+        if ln.startswith("#"):
+            _h = ln.lstrip("#").strip()
+            if _h:
+                heads.add(_anchor(_h))
+    n = [0]
+    changed = [False]
+
+    def _fix(m):
+        txt, anc = m.group(1), m.group(2)
+        want = _anchor(txt)
+        if want in heads and anc != want:
+            changed[0] = True
+            n[0] += 1
+            return "[%s](#%s)" % (txt, want)
+        return m.group(0)
+
+    fresh = re.sub(r"\[([^\]]+)\]\(#([^)]+)\)", _fix, text)
+    if not changed[0]:
+        return False, n[0]
+    open(path, "w", encoding="utf-8", newline="").write(fresh)
+    return True, n[0]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true")
@@ -546,6 +582,10 @@ def main(argv=None):
         _changed, _n = rebuild_toc(_p)
         print("check_doc_flags: 目录%s（%d 条）"
               % ("已重算" if _changed else "已最新", _n))
+        for _f in ("README.md", "README_CN.md"):
+            _c2, _n2 = rebuild_inline_toc(os.path.join(repo_root(), _f))
+            print("check_doc_flags: %s 横排目录%s（%d 条）"
+                  % (_f, "已重算" if _c2 else "已最新", _n2))
         return 0
     root = repo_root()
     # **门级缓存**（R1414）：1.6 s 全在 5 次 `--help` 子进程上，而它们**确定性**
