@@ -272,6 +272,19 @@ def main(argv=None):
     last = int(argv[argv.index("--last") + 1]) if "--last" in argv else 10
     rows, bad = load()
     if rows is None:
+        # **缺输入先于任何视图**（R1536）：json 模式也不能拿 None 去 pick。
+        print("check_trend: 没有历史文件")
+        return 2
+    if "--json" in argv:
+        _v = json_view(rows, scope, last)
+        if _v is None:
+            print("check_trend: 没有可比数据（scope=%s）" % scope)
+            return 1
+        # 管道里用 compact，人看用 pretty（R1535）：固定缩进两头不讨好。
+        _ind = None if "--compact" in argv else 1
+        print(json.dumps(_v, ensure_ascii=False, indent=_ind))
+        return 0
+    if rows is None:
         print("check_trend: 没有 %s —— 先跑一次 python tools/check_all.py --fast" % HIST)
         return 2
     if bad:
@@ -294,15 +307,6 @@ def main(argv=None):
     print("CT2 分口径：%s"
           % "｜".join("%s 绿%d/红%d" % (k, v[0], v[1])
                       for k, v in sorted(_by.items())))
-    if "--json" in argv:
-        _v = json_view(rows, scope, last)
-        if _v is None:
-            print("check_trend: 没有可比数据（scope=%s）" % scope)
-            return 1
-        # 管道里用 compact，人看用 pretty（R1535）：固定缩进两头不讨好。
-        _ind = None if "--compact" in argv else 1
-        print(json.dumps(_v, ensure_ascii=False, indent=_ind))
-        return 0
 
     for ln in lines:
         print(ln)

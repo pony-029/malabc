@@ -4155,6 +4155,28 @@
       "symptom": "模块表门/测试名单来路不明",
       "title": "数据来源也要写在报告里：读者不知是全量还是发版清单",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "479eaf56",
+      "id": "F379",
+      "root_cause": "散文 print 在 json 分支之前，靠逐条加 if 不可持续",
+      "rule": "json 分支紧跟 load 之后早返回；缺输入检查在它之前",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "管道里拿到'分口径'等散文行，JSON 解析失败",
+      "title": "json 模式要早返回：别给每句散文加条件",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "479eaf56",
+      "id": "F380",
+      "root_cause": "只记'做了什么'，不记'否了什么'",
+      "rule": "CONTRIBUTING 增'量完可以否决，否决也要留证据'",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "join 判据量完不值得立，但结论只在对话里",
+      "title": "否决也是结论：量完不立要留数字",
+      "witness": "CONTRIBUTING.md"
     }
   ],
   "groups": {
