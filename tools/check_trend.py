@@ -38,7 +38,13 @@ ROOT = os.path.dirname(HERE)
 HIST = os.path.join(ROOT, "flow", "check-all-history.jsonl")
 
 #: `failed` 字段开始写入的日期（R1498）。更早的红行没有它属历史格式，不算坏记录。
-FAILED_SINCE = "2026-12-12"
+#: **台账字段的引入日期表**（R1518）：某字段从此日起写入；更早的行缺它属历史格式。
+#: 新增字段时在这里登记一行 —— 别在各判据里各写一个日期。
+FIELD_SINCE = {
+    "failed": "2026-12-12",      # R1498 起记"红在哪道门"
+    "recount_by": "2026-12-12",  # 同轮起记"谁触发重算"
+}
+FAILED_SINCE = FIELD_SINCE["failed"]
 
 ROW_SIGNATURE = "CT1–CT2"
 
@@ -125,6 +131,13 @@ def report(rows, scope, last):
                       % (sum(1 for r in sel if r.get("recount")), "、".join(_rc)))
     if _parts:
         out.append("CT2 异常：" + "；".join(_parts))
+    # **报告刷新失败要能被看见**（R1518）：`report_refreshed` 落盘却没人读，
+    # 等于没记；这里把它并进末行，红/绿之外多一个"报告面"。
+    if any("report_refreshed" in r for r in sel):
+        _nf = sum(1 for r in sel if r.get("report_refreshed") is False)
+        out.append("CT2 报告刷新：%d/%d 轮成功%s"
+                   % (len(sel) - _nf, len(sel),
+                      "" if not _nf else "（%d 轮失败）" % _nf))
     out.append("CT2 绿 %d / 红 %d ｜ 重算 %d 轮（占比 %.0f%%）"
                % (len(sel) - len(red), len(red),
                   sum(1 for r in sel if r.get("recount")),

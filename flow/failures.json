@@ -3814,6 +3814,28 @@
       "symptom": "只打一行'报告没刷新'，事后查不出哪一轮没刷",
       "title": "当天的事要当天记：刷新成败进快照",
       "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "ad32103a",
+      "id": "F348",
+      "root_cause": "新字段加了但没接进读方",
+      "rule": "check_trend 增一行'CT2 报告刷新：N/M 轮成功'",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "report_refreshed 只写不读，等于没记",
+      "title": "落盘的字段要有人读：report_refreshed 进趋势视图",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "ad32103a",
+      "id": "F349",
+      "root_cause": "日期散落",
+      "rule": "FIELD_SINCE 表登记字段→引入日期，判据只读表",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "FAILED_SINCE 单常量，recount_by 也想按日期判时必然各写一个",
+      "title": "引入日期要成表：第二个字段迟早出现",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {
