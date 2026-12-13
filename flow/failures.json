@@ -3717,7 +3717,7 @@
       "witness": "tools/check_all.py"
     },
     {
-      "commit": "969cd237",
+      "commit": "8fb763b4",
       "id": "F339",
       "root_cause": "READS 里没有 dashboard 与数据文件，指纹看不见 mtime 变化",
       "rule": "凡是判据依赖的输入（含现产产物）都必须写进 READS",
@@ -3725,6 +3725,17 @@
       "status": "fixed",
       "symptom": "作废旧 dashboard 后 flow_figures 仍命中缓存，FF8 根本没跑",
       "title": "判据的输入要进指纹，否则缓存替你跳过它",
+      "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "8fb763b4",
+      "id": "F340",
+      "root_cause": "把'每轮必变'的状态文件当成'可能过期的数据'",
+      "rule": "过期判据只比'人改了才算变'的产物（completion/failures/stress）；高频状态文件排除",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "FF8 改完后仍红：brain-state.json 每轮被 brain.py senses 重写",
+      "title": "判据的输入要'人改了才变'，否则每轮必红",
       "witness": "tools/check_flow_figures.py"
     }
   ],

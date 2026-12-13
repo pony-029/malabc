@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-13 22:48:43",
- "total_s": 26.3,
+ "ts": "2026-12-13 22:50:54",
+ "total_s": 26.2,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 12.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -18,13 +18,6 @@
   },
   {
    "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -45,17 +38,24 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.4,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
+   "s": 0.4,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {

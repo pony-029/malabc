@@ -322,8 +322,8 @@ def audit(root, on_problem, head=None):
         _srcs = [os.path.join(flow_root, f) for f in
                  # **只比"别的工具产出的数据"**（R1512）：`gates41.json` / `ane.json` 是
                  # 本 runner 自己每轮重写的，拿它们比 mtime 会让 FF8 永远红。
-                 ("brain-state.json", "failures.json",
-                  "stress-fullflow.json", "completion.json")]
+                 # 会让 FF8 每轮必红，等于噪音；故只比"人改了才算变"的数据（R1513）。
+                 ("failures.json", "stress-fullflow.json", "completion.json")]
         _newer = [os.path.basename(s) for s in _srcs
                   if os.path.isfile(s) and os.path.getmtime(s) > _dm]
         if _newer:
