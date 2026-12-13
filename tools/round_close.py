@@ -179,7 +179,7 @@ def main(argv=None):
                      stdin=_sp0.DEVNULL, stdout=_sp0.DEVNULL,
                      stderr=_sp0.DEVNULL)
         except (OSError, _sp0.SubprocessError):
-            pass
+            print("[round] 目录没重算（check_doc_flags --toc 跑不起来）—— 不判红")
         _dash = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "dashboard.py")
         _r = _sp.run([sys.executable, _dash], timeout=60,

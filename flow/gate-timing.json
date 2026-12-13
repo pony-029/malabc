@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-13 23:05:15",
- "total_s": 26.1,
+ "ts": "2026-12-13 23:08:29",
+ "total_s": 26.0,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 12.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -19,13 +19,6 @@
   {
    "gate": "check_ane.py",
    "s": 0.7,
-   "ok": false,
-   "cached": false,
-   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,6 +32,13 @@
   },
   {
    "gate": "check_facts_replay.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
@@ -110,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
+   "why": ""
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -346,14 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_trend.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_trend.py",
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
