@@ -3506,6 +3506,28 @@
       "symptom": "full 跑里 check_generated_compiles 67.6s，被当成 recount",
       "title": "固定慢门不算重算：白名单避免每轮'狼来了'",
       "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "83a004ad",
+      "id": "F320",
+      "root_cause": "先信读数再看代码；而读数本身是假的",
+      "rule": "回滚任何改动前，先用独立方式复核那条读数（这里 --selftest 实际是绿的）",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "上一轮因 SELFTEST COUNTS 的硬编码 bad=9 误判为'标题校验会红'，把已可用的特性 git checkout 掉了",
+      "title": "假计数器会骗着人回滚正确的改动",
+      "witness": "tools/figures_refresh.py"
+    },
+    {
+      "commit": "83a004ad",
+      "id": "F321",
+      "root_cause": "缺字段就用别的字段猜，且没标'这是猜的'",
+      "rule": "历史缺字段就留空（trend 显示'未记录门名'），猜测比空值更糟",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "把历史红行的 failed 按 top3[0] 补写，结果全指向 check_flow_figures（只是最慢的那道）",
+      "title": "推断要标明是推断：top3 是按耗时排的，不是按失败排的",
+      "witness": "flow/check-all-history.jsonl"
     }
   ],
   "groups": {

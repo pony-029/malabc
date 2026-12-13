@@ -72,15 +72,27 @@ def _real_guard_count():
 #: 静默过期（R1490 实测：图写 52、真实 51，却报"已现行"）。
 CONTENT_FACTS = (
     (re.compile(r"门禁\s*(\d+)\s*门"), _real_guard_count, "门禁数"),
+    # 文本类事实：图 HTML 的 <title> 必须等于 candidate.meta.title（真值逐图另取）。
+    (re.compile(r"<title>(.*?)</title>"), None, "标题"),
 )
 
 
-def content_mismatch(txt):
-    """返回图上与真实不一致的**事实标签**列表（空 = 全部一致）。"""
+def content_mismatch(txt, expect_title=None):
+    """返回图上与真实不一致的**事实标签**列表（空 = 全部一致）。
+
+    `expect_title`：HTML 的 `<title>` 应等于 `candidate.meta.title`；
+    两边任一为空就不判（夹具里本来就没有标题）。
+    """
     bad = []
     for rx, truth, label in CONTENT_FACTS:
         m = rx.search(txt or "")
         if not m:
+            continue
+        if truth is None:
+            _got = m.group(1).strip()
+            if expect_title and _got and _got != expect_title.strip():
+                bad.append("标题 图上 %r / candidate %r"
+                           % (_got[:24], expect_title.strip()[:24]))
             continue
         want = truth()
         if want >= 0 and int(m.group(1)) != want:
@@ -115,7 +127,7 @@ def plan(head_rev):
             _m = _GATE_LABEL_RE.search(_txt)
         except (IOError, OSError):
             _m = None
-        _bad = content_mismatch(_txt)
+        _bad = content_mismatch(_txt, (c.get("meta") or {}).get("title"))
         if _bad:
             htmls = [f for f in os.listdir(dpath) if f.endswith(".html")]
             if htmls:
