@@ -447,6 +447,10 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         # 让人以为是判据不过，白找半天。
         s_rc, s_sout = _run(py, [p, "--selftest"], timeout=timeout)
         has_counts = "SELFTEST COUNTS" in s_sout
+        # **计数器是"读数"，不是"判决"**（R1502 量清）：14 道门在自证里判的是**夹具样本**，
+        # 于是会合法地打出 `bad: 33` 而 rc==0。若把 `bad>0 ⇒ rc≠0` 当判据，这 14 道
+        # 会一起变红 —— 那是**判据错**，不是门错。所以本 runner 只认：退出码 0 + 该行存在。
+        # 语义约定见 CONTRIBUTING「自证读数的约定」。
         if s_rc is None:
             print("[FAIL] %-24s （--selftest 挂死：%ds 内没退出）"
                   % (g, timeout))
