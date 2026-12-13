@@ -3649,6 +3649,17 @@
       "symptom": "TOC 分桶关键词硬编码在 if 里，新增章节常归错",
       "title": "分桶规则要成表：归错桶时只改一行",
       "witness": "tools/check_doc_flags.py"
+    },
+    {
+      "commit": "cfcfde67",
+      "id": "F333",
+      "root_cause": "tools/ 下大量开关是内部调试用（--by/--buckets/--c-jobs），文档化它们等于把内部接口当承诺",
+      "rule": "契约只覆盖入口脚本（现有 CONTRACT）；tools 只要求'新加的用户可见开关'写进 README 工具小节",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "提议'每个 check_*.py 的 --x 都要有文档'",
+      "title": "工具级开关契约不成立：203 个开关里 147 个按设计不对外",
+      "witness": "README.md"
     }
   ],
   "groups": {
