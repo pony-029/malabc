@@ -3869,6 +3869,17 @@
       "symptom": "给 check_trend 加 --json 时，插入点落在 report() 内部，把 return 与 selftest 顶掉",
       "title": "插块改判据前先读上下文：我三次把 report() 的 return 弄丢",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "199d3b4c",
+      "id": "F353",
+      "root_cause": "改旧函数要处理它的 return/缩进/上下文；新函数不需要",
+      "rule": "新视图/新模式做成独立函数 + main 里早返回；旧函数一字不动",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "往 report() 内部插三次都失败，改成新函数零接触",
+      "title": "加功能就加函数，别动老函数：json_view 一次过",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

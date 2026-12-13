@@ -145,6 +145,28 @@ def report(rows, scope, last):
     return {"scope": scope, "n": len(sel), "median": median(secs)}, out
 
 
+def json_view(rows, scope, last):
+    """给机器的视图（R1521）：与 report() 同口径，但不渲染文本。
+
+    为什么单独一个函数而**不去改 report()**：上一轮三次往 report 内部插块，
+    每次都把它的 return 顶掉（R1520）。新功能做成**新函数**，零接触旧逻辑。
+    """
+    sel = pick(rows, scope, last)
+    if not sel:
+        return None
+    secs = [float(r.get("total_s") or 0.0) for r in sel]
+    red = [r for r in sel if not r.get("ok")]
+    return {"scope": scope,
+            "rows": len(sel),
+            "median_s": median(secs),
+            "min_s": min(secs),
+            "max_s": max(secs),
+            "red": len(red),
+            "report_failed": sum(1 for r in sel
+                                if r.get("report_refreshed") is False),
+            "recount": sum(1 for r in sel if r.get("recount"))}
+
+
 def selftest():
     good = bad = 0
     rows = [
@@ -226,6 +248,14 @@ def main(argv=None):
     print("CT2 分口径：%s"
           % "｜".join("%s 绿%d/红%d" % (k, v[0], v[1])
                       for k, v in sorted(_by.items())))
+    if "--json" in argv:
+        _v = json_view(rows, scope, last)
+        if _v is None:
+            print("check_trend: 没有可比数据（scope=%s）" % scope)
+            return 1
+        print(json.dumps(_v, ensure_ascii=False, indent=1))
+        return 0
+
     for ln in lines:
         print(ln)
     return 0
