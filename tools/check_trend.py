@@ -102,7 +102,7 @@ def report(rows, scope, last):
         # 它在历史里是事实，但不是当前缺陷 —— 必须标出来，否则后来人会当回事。
         _deprecated = sorted(n for n in _names if n.endswith("(counts)"))
         _live = [n for n in _names if not n.endswith("(counts)")]
-        _txt = "、".join(_live) if _live else "无"
+        _txt = "、".join(_live) if _live else "旧格式（未记门名）"
         _extra = ("；其中 %s 属已弃用判据" % "、".join(_deprecated)) if _deprecated else ""
         _parts.append("红 %d 次（%s%s）" % (len(red), _txt, _extra))
     if _rc:

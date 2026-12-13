@@ -225,10 +225,30 @@ def check(names=None):
     return problems
 
 
+def _print_counts():
+    """逐工具打印 `bad/good` 读数（R1508）：**读数与判决分开看**。
+
+    `SELFTEST COUNTS` 的 bad 是"被判坏的样本数"（R1502 量清），与"自证通过与否"
+    是两件事。想看读数就只看读数 —— 不跑判据、不写缓存。
+    """
+    import subprocess
+    print("%-34s %-4s %s" % ("tool", "rc", "counts"))
+    for n in _tools_with_selftest():
+        p = subprocess.run([sys.executable, os.path.join(HERE, n), "--selftest"],
+                           capture_output=True, timeout=180,
+                           stdin=subprocess.DEVNULL)
+        out = (p.stdout + p.stderr).decode("utf-8", "replace")
+        m = re.search(r"SELFTEST COUNTS\s*(\{[^}]*\})", out)
+        print("%-34s %-4d %s" % (n, p.returncode, m.group(1) if m else "（无）"))
+    return 0
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     if "--selftest" in argv:
         return selftest()
+    if "--counts" in argv:
+        return _print_counts()
     if not os.path.isdir(HERE):
         print("找不到 tools/ 目录")
         return 2

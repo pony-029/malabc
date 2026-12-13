@@ -3616,6 +3616,17 @@
       "symptom": "CT2 异常里出现 check_baseline.py(counts)、check_binfmt_fixtures.py(counts)",
       "title": "历史红要标'已弃用判据'，否则后来人当缺陷",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "7bf41d6e",
+      "id": "F330",
+      "root_cause": "同一个输出承担两种语义，工具里各写各的",
+      "rule": "check_tool_selftests --counts 只打印 rc 与计数（不跑判据、不写缓存），把读数与判决彻底分开",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "SELFTEST COUNTS 的 bad 到底是'样本判坏'还是'断言失败'，每次都要重新想",
+      "title": "读数与判决分开：--counts 只打印，不判、不缓存",
+      "witness": "tools/check_tool_selftests.py"
     }
   ],
   "groups": {
