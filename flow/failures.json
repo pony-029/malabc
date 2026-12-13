@@ -3770,6 +3770,28 @@
       "symptom": "把 stress 页调旧后 gate 仍全绿——缓存命中，FF8 根本没跑",
       "title": "判据覆盖的输入必须进指纹，否则命中缓存等于没写",
       "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "b9b48499",
+      "id": "F344",
+      "root_cause": "只有一轮子串匹配，没有优先级",
+      "rule": "_bucket 两轮：先 startswith，再退化为 in；BUCKETS 表不变",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "目录分桶里'判据设计/新判据/判据落地前'被同一关键词混在一起",
+      "title": "子串分桶要退位给前缀：先看开头再看包含",
+      "witness": "tools/check_doc_flags.py"
+    },
+    {
+      "commit": "b9b48499",
+      "id": "F345",
+      "root_cause": "没记 failed 从哪一轮开始写入",
+      "rule": "FAILED_SINCE=2026-12-12；更早缺字段属历史格式，之后的缺字段才是记录坏了",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "CT2 把所有缺 failed 的红行都说成'旧格式（未记门名）'",
+      "title": "旧格式≠坏记录：缺字段要按引入日期区分",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

@@ -169,6 +169,17 @@ def main(argv=None):
     # 轮次一结束它们就变了；让人记得再跑一次 dashboard，等于把工序挂在记性上。
     try:
         import subprocess as _sp
+        # **目录也该现产**（R1516）：`--toc` 会把竖排/横排目录按标题重算，
+        # 而它同样"只有人跑才新"。放在控制台之前：先定文字，再出页面。
+        _docf = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "check_doc_flags.py")
+        try:
+            import subprocess as _sp0
+            _sp0.run([sys.executable, _docf, "--toc"], timeout=60,
+                     stdin=_sp0.DEVNULL, stdout=_sp0.DEVNULL,
+                     stderr=_sp0.DEVNULL)
+        except (OSError, _sp0.SubprocessError):
+            pass
         _dash = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "dashboard.py")
         _r = _sp.run([sys.executable, _dash], timeout=60,

@@ -37,6 +37,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HIST = os.path.join(ROOT, "flow", "check-all-history.jsonl")
 
+#: `failed` 字段开始写入的日期（R1498）。更早的红行没有它属历史格式，不算坏记录。
+FAILED_SINCE = "2026-12-12"
+
 ROW_SIGNATURE = "CT1–CT2"
 
 
@@ -102,7 +105,19 @@ def report(rows, scope, last):
         # 它在历史里是事实，但不是当前缺陷 —— 必须标出来，否则后来人会当回事。
         _deprecated = sorted(n for n in _names if n.endswith("(counts)"))
         _live = [n for n in _names if not n.endswith("(counts)")]
-        _txt = "、".join(_live) if _live else "旧格式（未记门名）"
+        # **"旧格式"要能区分"字段还没引入"与"字段该有却缺"**（R1516）：
+        # `failed` 从 R1498（2026-12-12）开始写入；更早的红行没有它是历史事实，
+        # 之后的红行没有它就是记录坏了 —— 两者混为一谈会让人以为台账坏了。
+        _no_name = [r for r in red if not (r.get("failed") or [])]
+        _old = [r for r in _no_name if str(r.get("ts") or "") < FAILED_SINCE]
+        if not _live and not _no_name:
+            _txt = "未记门名"
+        elif not _live and len(_old) < len(_no_name):
+            _txt = "有些红行缺门名（台账记录坏了）"
+        elif not _live:
+            _txt = "旧格式（%s 前的行本就没有门名字段）" % FAILED_SINCE[:10]
+        else:
+            _txt = "、".join(_live)
         _extra = ("；其中 %s 属已弃用判据" % "、".join(_deprecated)) if _deprecated else ""
         _parts.append("红 %d 次（%s%s）" % (len(red), _txt, _extra))
     if _rc:

@@ -488,7 +488,15 @@ BUCKETS = (
 
 
 def _bucket(h):
-    """返回该标题所属桶的**名字**（找不到就归"工序与登记"）。"""
+    """返回该标题所属桶的名字（R1516：**前缀优先**，再退化到子串）。
+
+    为什么要分两轮：子串匹配会把"判据设计 / 新判据 / 判据落地前"混为一谈；
+    而"判据"出现在标题中间时又不该被漏掉 —— 先看开头，再退一步看包含。
+    """
+    for name, keys in BUCKETS:
+        for k in keys:
+            if h.startswith(k):
+                return name
     for name, keys in BUCKETS:
         if any(k in h for k in keys):
             return name

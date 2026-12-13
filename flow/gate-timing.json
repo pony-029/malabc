@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 23:02:10",
- "total_s": 25.7,
+ "ts": "2026-12-13 23:05:15",
+ "total_s": 26.1,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -17,21 +17,21 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true,
+   "gate": "check_ane.py",
+   "s": 0.7,
+   "ok": false,
    "cached": false,
-   "why": ""
+   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
+   "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -110,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": true,
+   "ok": false,
    "cached": false,
-   "why": ""
+   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -164,6 +164,13 @@
    "why": ""
   },
   {
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
@@ -200,6 +207,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -283,6 +297,13 @@
    "why": ""
   },
   {
+   "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -304,6 +325,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -318,42 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_release_gates.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
