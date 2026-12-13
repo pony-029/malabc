@@ -182,6 +182,13 @@ def _selftest():
     else:
         bad += 1
         print("  [FAIL] 收尾脚本不存在：%r" % (miss,))
+    # 带开关的步骤默认不跑（R1532）：图那步必须挂环境变量，否则每轮多 12 s。
+    gated = [t for t in FINALIZE_STEPS if t[3]]
+    if len(gated) == 1 and gated[0][3] == "MLC_FINALIZE_FIGURES":
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 可选步骤的开关不对：%r" % ([t[3] for t in gated],))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

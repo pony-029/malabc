@@ -1245,6 +1245,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/unmapped_report.py` — **未映射到底来自哪些语法**：读 `flow/stress-fullflow.json` 打分类明细（当前：元胞字面量 13,157 + 字符串字面量 13,157，正好构成全部 26,314）。
 - `tools/check_trend.py` — **读每轮耗时台账**：同口径的中位数/最快/最慢（最慢那轮带时间戳与是否重算）+ 绿红计数。没有读方的历史文件等于没有。
 - `--toc` / `--counts` — `check_doc_flags --toc` 按标题现产 CONTRIBUTING 的目录；`check_tool_selftests --counts` 只打印每个工具的 `bad/good` **读数**（不跑判据、不写缓存）。
+- `MLC_FINALIZE_FIGURES=1` — 让 `round_close` 顺带刷新 `flow/figures`（约 12 s）；默认关闭，保证普通轮次不被拖慢。
 - 关于 `tools/` 的开关：其中多数（如 `--by`、`--buckets`、`--c-jobs`）是**内部/调试**开关，**刻意不纳入文档承诺**；这里只列用户可见的开关。
 - `tools/jsonsafe.py` — **JSON 落盘收口**：沿用目标文件原有行尾（CRLF 仍是 CRLF），并用 `.tmp` + `os.replace` 原子替换。`gate_register --revert` 后仍显示 268 行 diff，根因就是四个工具各写一套。
 - `flow/gate-count.json` — **门数的唯一真相**：`check_all.MIN_GUARDS`、`docs/PLAN_TRACKER.md` 与测试棘轮都对着它核；`gate_register` 在登记/回滚时同步重写。

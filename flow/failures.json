@@ -4067,6 +4067,28 @@
       "symptom": "给行加 title 属性时，把两行合并成元组放进列表",
       "title": "元组塞进 lines 列表是可复发的错：这轮又犯一次",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "dfa45537",
+      "id": "F371",
+      "root_cause": "把'多行文本'当成一个列表元素",
+      "rule": "列表元素必须是一条完整合法字符串；多行=多条 append/多条赋值",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "脚注与 title 属性两处都把两行合并成元组塞进 lines",
+      "title": "两次栽在同一处：两行字符串要分两条 append，不拼元组",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "dfa45537",
+      "id": "F372",
+      "root_cause": "照抄了带扩展名的切片写法",
+      "rule": "先看变量真实形状（_gnames 已去 .py），再决定 [6:] 还是 [6:-3]",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "title 里出现 dual_tr / mir_sp 这种截断名",
+      "title": "切片要按真实形状算：名单不带 .py 时 g[6:-3] 会咬掉尾巴",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

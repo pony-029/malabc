@@ -534,8 +534,10 @@ def write(d, out):
                         _hit_t = True
                     if _hit_t:
                         _t += 1
-            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td><td>%s</td></tr>'
-                     % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t, _gap(_area)))
+            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td title="%s">%d</td><td>%d</td><td>%s</td></tr>'
+                     % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc),
+                        _esc("、".join(g[6:] for g in _g)),
+                        len(_g), _t, _gap(_area)))
         A.append('</table>')
         A.append('<p class="sub">代码统计 .py/.js/.ts/.mjs；门/测试= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
         A.append('<p class="sub">测试套件行是被统计对象、不是守门者，门数 0 不代表没人守；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
