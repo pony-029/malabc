@@ -155,6 +155,27 @@ def _finalize(argv=None):
             print("[round] %s 没刷新（%s）—— 不判红" % (name, e))
 
 
+def _selftest():
+    """自证（R1529）：收尾表**顺序即语义**，且每步都必须存在。"""
+    bad = good = 0
+    names = [n for n, _s, _a in FINALIZE_STEPS]
+    if names[:2] == ["目录", "控制台"]:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 收尾顺序不对：%r" % (names,))
+    here = os.path.dirname(os.path.abspath(__file__))
+    miss = [s for _n, s, _a in FINALIZE_STEPS
+            if not os.path.isfile(os.path.join(here, s))]
+    if not miss:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 收尾脚本不存在：%r" % (miss,))
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="轮次收尾：感知+成长+记录")
     # **只读动作不该被业务参数拦住**（R1526）：`--goal/--result` 只有在真正记录
@@ -170,9 +191,14 @@ def main(argv=None):
                     help="按内容认领：写下本轮做完的那条「下一步」")
     ap.add_argument("--step", type=int, default=0,
                     help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
+    ap.add_argument("--selftest", action="store_true",
+                    help="自证：断言收尾步骤表与顺序")
     ap.add_argument("--dry-run", action="store_true",
                     help="只打印收尾步骤，不记录轮次、不刷新产物")
     ns = ap.parse_args(argv)
+
+    if getattr(ns, "selftest", False):
+        return _selftest()
 
     if ns.dry_run:
         _finalize(["--dry-run"])

@@ -550,6 +550,14 @@ def write(d, out):
              '全流程压测报告</a><a href="index.html">项目索引</a>'
              '<a href="pipeline.html">流程控制台（静态版）</a></p>')
 
+    # **数据截至**（R1529）：页面上每个数字都来自 flow/*.json，读者需要知道那个"什么时候"。
+    _stamps = [str(x.get("ts") or "") for x in
+               (d.get("gates") or {}, d.get("ane") or {}, d.get("brain") or {})]
+    _stamps += [str((d.get("completion") or {}).get("ts") or "")]
+    _cut = max([s for s in _stamps if s] or ["?"])
+    A.append('<p class="sub">数据截至：<code>%s</code>（取各源 ts 的最大值）</p>'
+             % _esc(_cut))
+
     A.append('<footer>本页由 <code>tools/dashboard.py</code> 从 '
              '<code>flow/gates41.json · ane.json · brain-state.json · '
              'failures.json · stress-fullflow.json</code> 现产；零外链、零 JS。</footer>')

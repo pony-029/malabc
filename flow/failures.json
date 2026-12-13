@@ -4012,6 +4012,28 @@
       "symptom": "json_view 全用 summary.get，缺键不报错只变 None",
       "title": "summary 键集要固定：少一个键就静默取到 None",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "16d6928f",
+      "id": "F366",
+      "root_cause": "表是数据，没有夹具守它",
+      "rule": "round_close --selftest 断言顺序前两项与两个脚本都存在",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "FINALIZE_STEPS 加/改后，没人保证顺序仍是'目录→控制台'",
+      "title": "收尾表要有自证：顺序与脚本存在性都断言",
+      "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "16d6928f",
+      "id": "F367",
+      "root_cause": "页面没有整体时间戳",
+      "rule": "取 gates/ane/brain/completion 的 ts 最大值，显示在页脚上方",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "只能从各处 ts 猜页面新旧",
+      "title": "报告要写'数据截至'：读者得知道这份页面反映到何时",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
