@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 23:26:35",
- "total_s": 25.9,
+ "ts": "2026-12-13 23:32:19",
+ "total_s": 26.8,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -10,8 +10,15 @@
    "why": ""
   },
   {
+   "gate": "check_tool_selftests.py",
+   "s": 1.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_refscan.py",
-   "s": 1.1,
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -66,17 +73,17 @@
    "why": ""
   },
   {
+   "gate": "check_py_js_frontend_shapes.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -110,9 +117,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
+   "why": ""
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -263,13 +270,6 @@
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_py_js_frontend_shapes.py",
    "s": 0.2,
    "ok": true,
    "cached": true,

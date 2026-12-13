@@ -604,6 +604,16 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 缺口列没有取到 completion.areas[].missing")
+    # 第七节（修复复现）也要有夹具（R1520）：它读 fixlog，缺了会被静默跳过。
+    _d5 = dict(d)
+    _d5["fixlog"] = [{"id": "F999", "title": "夹具案例",
+                     "ok": True, "before": "before-红"}]
+    _h5 = io.open(write(_d5, p), encoding="utf-8").read()
+    if "修复复现" in _h5 and "夹具案例" in _h5 and "before-红" in _h5:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 第七节（修复复现）没渲染 fixlog")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
