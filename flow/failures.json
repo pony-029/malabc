@@ -3704,6 +3704,28 @@
       "symptom": "加 FF8 后 help_contract 报 H1/H2a，readme_parity 报 P5",
       "title": "加判据要同步签名，否则会被同一条链连抓两次",
       "witness": "tools/check_help_contract.py"
+    },
+    {
+      "commit": "969cd237",
+      "id": "F338",
+      "root_cause": "修复动作挂在人的记忆上",
+      "rule": "runner 在跑门前调一次 dashboard.py（失败只提示不判红）",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "FF8 抓到过期后，要靠人记得跑 dashboard.py",
+      "title": "报告刷新要机器做：让 check_all 跑门前先刷新",
+      "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "969cd237",
+      "id": "F339",
+      "root_cause": "READS 里没有 dashboard 与数据文件，指纹看不见 mtime 变化",
+      "rule": "凡是判据依赖的输入（含现产产物）都必须写进 READS",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "作废旧 dashboard 后 flow_figures 仍命中缓存，FF8 根本没跑",
+      "title": "判据的输入要进指纹，否则缓存替你跳过它",
+      "witness": "tools/check_flow_figures.py"
     }
   ],
   "groups": {

@@ -405,6 +405,19 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
         print("check_all: 未找到任何 tools/check_*.py（缺输入 → 红）")
         return None, []
     bad = []
+    # **现产页在跑门前先刷**（R1513）：FF8 判 `dashboard.html` 是否比外部数据旧；
+    # 若让"人记得跑 dashboard.py"，那这道门就永远在替人擦桌子。这里先刷一次，
+    # 失败只提示不判红（报告不是门禁的依赖）。
+    _dash = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), "tools", "dashboard.py")
+    if os.path.isfile(_dash):
+        try:
+            import subprocess as _sp
+            _sp.run([py, _dash], timeout=60, stdin=_sp.DEVNULL,
+                    stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+        except (OSError, _sp.SubprocessError):
+            print("check_all: 报告没刷新（dashboard.py 跑不起来）—— 不判红")
+
     for g in guards:
         p = os.path.join(tools_dir, g)
         _t0 = time.time()

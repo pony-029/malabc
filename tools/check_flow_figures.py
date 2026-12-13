@@ -61,6 +61,11 @@ READS = (
     "flow/INDEX*.md",
     "flow/figures.json",
     "flow/index.html",
+    # FF8 的输入是"报告与数据的先后"：两者都要进指纹，否则缓存会跳过它（R1513）。
+    "flow/dashboard.html",
+    "flow/completion.json",
+    "flow/failures.json",
+    "flow/brain-state.json",
 )
 
 
