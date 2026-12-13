@@ -478,15 +478,21 @@ def toc_anchor_problems(path):
 TOC_TITLE = "## 目录（按用途分三类）"
 
 
+#: 目录分桶规则（R1509）：**一处派生**。新增一节若归错桶，只改这张表。
+BUCKETS = (
+    ("② 写盘与追加", ("落盘", "行锚定", "写文件", "模板", "转义",
+                      "patch_text", "gates-last-run", "脚本改仓库")),
+    ("① 判据设计", ("判据", "验证命令", "probe", "list-prefixes",
+                    "统计行", "两表", "自证")),
+)
+
+
 def _bucket(h):
-    crit = ("判据", "验证命令", "probe", "list-prefixes", "统计行", "两表", "自证")
-    write = ("落盘", "行锚定", "写文件", "模板", "转义", "patch_text",
-             "gates-last-run", "脚本改仓库")
-    if any(k in h for k in write):
-        return 2
-    if any(k in h for k in crit):
-        return 1
-    return 3
+    """返回该标题所属桶的**名字**（找不到就归"工序与登记"）。"""
+    for name, keys in BUCKETS:
+        if any(k in h for k in keys):
+            return name
+    return "③ 工序与登记"
 
 
 def rebuild_toc(path):
@@ -506,17 +512,19 @@ def rebuild_toc(path):
     end = t.index("\n## ", start + len(TOC_TITLE))
     heads = [ln[3:].strip() for ln in t[end + 1:].split("\n")
              if ln.startswith("## ")]
-    g = {1: [], 2: [], 3: []}
+    g = {}
     for h in heads:
         if h.startswith("目录") or h in ("环境", "本地验证三步"):
             continue
-        g[_bucket(h)].append(h)
-    out = [TOC_TITLE, "", "**① 判据设计**（写什么、怎么判才不假绿）", ""]
-    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[1]] + [""]
-    out += ["**② 写盘与追加**（怎么把改动落到文件里）", ""]
-    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[2]] + [""]
-    out += ["**③ 工序与登记**（谁在什么顺序上跑、要登记哪些地方）", ""]
-    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[3]] + [""]
+        g.setdefault(_bucket(h), []).append(h)
+    _sub = {"① 判据设计": "（写什么、怎么判才不假绿）",
+            "② 写盘与追加": "（怎么把改动落到文件里）",
+            "③ 工序与登记": "（谁在什么顺序上跑、要登记哪些地方）"}
+    out = [TOC_TITLE, ""]
+    for _name in ("① 判据设计", "② 写盘与追加", "③ 工序与登记"):
+        if g.get(_name):
+            out += ["**%s**%s" % (_name, _sub[_name]), ""]
+            out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[_name]] + [""]
     fresh = t[:start] + "\n".join(out) + t[end:]
     n = sum(len(v) for v in g.values())
     if fresh == t:

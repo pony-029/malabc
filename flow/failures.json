@@ -3627,6 +3627,28 @@
       "symptom": "SELFTEST COUNTS 的 bad 到底是'样本判坏'还是'断言失败'，每次都要重新想",
       "title": "读数与判决分开：--counts 只打印，不判、不缓存",
       "witness": "tools/check_tool_selftests.py"
+    },
+    {
+      "commit": "71cb60ed",
+      "id": "F331",
+      "root_cause": "re.search 匹配到门自己文案里的 'SELFTEST COUNTS {...}' 占位符",
+      "rule": "解析自己的输出要 findall 取最后一个；文案里可能引用同一句话",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "--counts 里 check_all 显示 {...}，而它真实打的是 bad:0/good:53",
+      "title": "读到占位符就是假读数：取最后一个匹配而不是第一个",
+      "witness": "tools/check_tool_selftests.py"
+    },
+    {
+      "commit": "71cb60ed",
+      "id": "F332",
+      "root_cause": "规则散落在分支",
+      "rule": "BUCKETS=((桶名,(关键词…)),…)；_bucket 只查表，rebuild_toc 按桶名渲染",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "TOC 分桶关键词硬编码在 if 里，新增章节常归错",
+      "title": "分桶规则要成表：归错桶时只改一行",
+      "witness": "tools/check_doc_flags.py"
     }
   ],
   "groups": {

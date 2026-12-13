@@ -238,8 +238,11 @@ def _print_counts():
                            capture_output=True, timeout=180,
                            stdin=subprocess.DEVNULL)
         out = (p.stdout + p.stderr).decode("utf-8", "replace")
-        m = re.search(r"SELFTEST COUNTS\s*(\{[^}]*\})", out)
-        print("%-34s %-4d %s" % (n, p.returncode, m.group(1) if m else "（无）"))
+        # **取最后一个**（R1509）：门自己的输出里可能引用 `SELFTEST COUNTS {...}`
+        # 这句话（例如报错文案），`search` 会匹配到那个占位符，读数就假了。
+        _ms = re.findall(r"SELFTEST COUNTS\s*(\{[^}]*\})", out)
+        _c = _ms[-1] if _ms else "（无）"
+        print("%-34s %-4d %s" % (n, p.returncode, _c))
     return 0
 
 
