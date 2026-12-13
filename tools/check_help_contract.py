@@ -438,7 +438,7 @@ GUARD_CONTRACT = {
         2: "缺输入（缺文档 / 缺 flow/diagrams/ / 一个候选都找不到）",
     },
     "tools/check_flow_figures.py": {
-        0: "flow/index.html ⇄ flow/figures/ ⇄ 各候选三向对齐（FF1–FF7）",
+        0: "flow/index.html ⇄ flow/figures/ ⇄ 各候选三向对齐（FF1–FF8）",
         1: "发现不对齐（索引死链 / 孤儿产物 / 候选推不出产物 / 编号重复 / "
            "索引页含脚本或外链）",
         2: "缺输入（找不到 flow/index.html 或 flow/figures/）",

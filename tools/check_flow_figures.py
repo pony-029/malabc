@@ -53,7 +53,7 @@ import subprocess
 import sys
 import tempfile
 
-ROW_SIGNATURE = "FF1–FF7"
+ROW_SIGNATURE = "FF1–FF8"
 
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
 READS = (
@@ -307,6 +307,23 @@ def audit(root, on_problem, head=None):
     text = read_text(ipath)
     refs = index_refs(text)
     flow_root = os.path.join(root, "flow")
+
+    # **FF8：控制台不许过期**（R1512）：`flow/dashboard.html` 是现产页，它读的是
+    # `flow/*.json`；只要数据比页面新，页面上的数字就已经错了 —— 而这种
+    # "看得见却说谎"的产物比缺失更糟。判据只看 mtime，不解析内容。
+    _dash = os.path.join(flow_root, "dashboard.html")
+    if os.path.isfile(_dash):
+        _dm = os.path.getmtime(_dash)
+        _srcs = [os.path.join(flow_root, f) for f in
+                 # **只比"别的工具产出的数据"**（R1512）：`gates41.json` / `ane.json` 是
+                 # 本 runner 自己每轮重写的，拿它们比 mtime 会让 FF8 永远红。
+                 ("brain-state.json", "failures.json",
+                  "stress-fullflow.json", "completion.json")]
+        _newer = [os.path.basename(s) for s in _srcs
+                  if os.path.isfile(s) and os.path.getmtime(s) > _dm]
+        if _newer:
+            on_problem("FF8 flow/dashboard.html 过期（更新的数据：%s）—— "
+                       "跑 python tools/dashboard.py" % "、".join(_newer))
 
     # FF1：索引里的站内链接必须落地
     for rel in sorted(refs):

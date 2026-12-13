@@ -3682,6 +3682,28 @@
       "symptom": "dashboard 只有能力域，缺'代码在哪、多大、几道门守'",
       "title": "完成度 = 七域能力 + 模块实现度，两部分才完整",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "a0fcc94a",
+      "id": "F336",
+      "root_cause": "只校验产物存在，不校验它是否比数据新",
+      "rule": "FF8：dashboard 必须比 brain-state/failures/stress/completion 新；gates41/ane 是本 runner 自产，不算",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "dashboard.html 读 flow/*.json，数据变了页面还停在旧数",
+      "title": "现产页也要有门：FF8 拿 mtime 判过期",
+      "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "a0fcc94a",
+      "id": "F337",
+      "root_cause": "ROW_SIGNATURE 与两处文档没跟着改",
+      "rule": "新增判据要同时改 ROW_SIGNATURE、契约描述、README 双语表行；否则'隐形判据'连锁红",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "加 FF8 后 help_contract 报 H1/H2a，readme_parity 报 P5",
+      "title": "加判据要同步签名，否则会被同一条链连抓两次",
+      "witness": "tools/check_help_contract.py"
     }
   ],
   "groups": {
