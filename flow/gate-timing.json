@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-13 20:50:58",
- "total_s": 29.3,
+ "ts": "2026-12-13 20:57:29",
+ "total_s": 84.6,
  "gates": [
   {
-   "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "gate": "check_generated_compiles.py",
+   "s": 68.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,7 +25,7 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.7,
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,15 +38,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -66,7 +66,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -95,13 +95,6 @@
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -175,6 +168,20 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_figures.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -262,6 +269,13 @@
    "why": ""
   },
   {
+   "gate": "check_patch_ops.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_portability.py",
    "s": 0.2,
    "ok": true,
@@ -340,20 +354,13 @@
   },
   {
    "gate": "check_unified_graph.py",
-   "s": 0.2,
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_version_scheme.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_patch_ops.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

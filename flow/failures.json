@@ -3561,6 +3561,28 @@
       "symptom": "CONTRIBUTING 目录 33 条链接，换成 _anchor 归一后立刻报出一堆找不到标题",
       "title": "手写目录必然断：锚点要和标题共用同一个函数",
       "witness": "tools/check_doc_flags.py"
+    },
+    {
+      "commit": "b933c379",
+      "id": "F325",
+      "root_cause": "目录是手写产物，标题一改就断",
+      "rule": "目录应由标题 + _anchor 现算；本轮已用同规则重算全部 34 条（--toc 入口仍欠）",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "R1504 首跑 toc_anchor_problems 报出多条找不到标题",
+      "title": "目录要现产：手写的锚点第一次校验就断了一批",
+      "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "b933c379",
+      "id": "F326",
+      "root_cause": "平时只跑 --fast",
+      "rule": "再跑一次真全量：84.6s/52 门全绿，与上轮 127.9s 形成可比序列",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "--scope full 只有 1 行，趋势无对照",
+      "title": "全量口径要有第二行才能比",
+      "witness": "flow/check-all-history.jsonl"
     }
   ],
   "groups": {
