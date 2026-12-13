@@ -1,19 +1,12 @@
 {
- "ts": "2026-12-14 00:10:24",
- "total_s": 27.6,
+ "ts": "2026-12-14 00:12:55",
+ "total_s": 26.2,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 12.8,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 1.8,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -66,10 +59,31 @@
    "why": ""
   },
   {
+   "gate": "check_baseline.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -87,13 +101,6 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_boundary_reverse.py",
    "s": 0.2,
    "ok": true,
@@ -103,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": true,
+   "ok": false,
    "cached": false,
-   "why": ""
+   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -157,20 +164,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
@@ -207,6 +200,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,14 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

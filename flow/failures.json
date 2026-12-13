@@ -4045,6 +4045,28 @@
       "symptom": "数据截至只显示最大值，completion 落后 2 小时没被发现",
       "title": "只给最大值等于没说：四源各报各的时间才看得出谁旧",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "9a2133b9",
+      "id": "F369",
+      "root_cause": "它没进收尾表，只能靠记忆刷新",
+      "rule": "FINALIZE_STEPS 增(完成度, completion_audit)，并给'图'加环境开关默认跳过",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "completion.json 落后 2 小时，靠人看四源时间才发现",
+      "title": "收尾表加'完成度'：滞后是被'读时间'偶然发现的，应常态化",
+      "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "9a2133b9",
+      "id": "F370",
+      "root_cause": "拼接多行时习惯性用元组",
+      "rule": "列表元素必须是一条完整字符串；要两行就写两条 append",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "给行加 title 属性时，把两行合并成元组放进列表",
+      "title": "元组塞进 lines 列表是可复发的错：这轮又犯一次",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

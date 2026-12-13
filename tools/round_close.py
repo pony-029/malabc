@@ -124,19 +124,29 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
 
 #: 收尾动作表（R1525）：**顺序即语义** —— 先定文字（目录），再出页面（控制台）。
 #: 加"刷图"之类只需在这里加一行；每步失败只提示、不判红（收尾不该拦住轮次）。
-FINALIZE_STEPS = (("目录", "check_doc_flags.py", ("--toc",)),
-                  ("控制台", "dashboard.py", ()),)
+#: 收尾动作表（R1525/R1531）：**(名字, 脚本, 参数, 开关环境变量或 None)**。
+#: 顺序即语义：先定数据（完成度）→ 再定文字（目录）→ 最后出页面（控制台）。
+#: 带开关的步骤默认**不跑**（例如刷图要 12 s），设 `=1` 才启用。
+FINALIZE_STEPS = (("完成度", "completion_audit.py", (), None),
+                  ("目录", "check_doc_flags.py", ("--toc",), None),
+                  ("控制台", "dashboard.py", (), None),
+                  ("图", "figures_refresh.py", (), "MLC_FINALIZE_FIGURES"),)
 
 
 def _finalize(argv=None):
     """跑收尾动作（R1519/R1525）。`--dry-run` 只打印表，不执行 —— 便于自证。"""
     here = os.path.dirname(os.path.abspath(__file__))
     dry = "--dry-run" in (argv or [])
-    for name, script, args in FINALIZE_STEPS:
+    for name, script, args, gate in FINALIZE_STEPS:
+        if gate and os.environ.get(gate) != "1":
+            if dry:
+                print("[round] 收尾步骤：%s 默认跳过（设 %s=1 才跑）"
+                      % (name, gate))
+            continue
         path = os.path.join(here, script)
         if dry:
-            # **顺序的理由要打出来**（R1527）：只列步骤名，读者不知道为什么这个次序。
-            print("[round] 收尾步骤：%s ← %s %s ｜ 顺序理由：先定文字再出页面"
+            # 顺序的理由要打出来（R1527）：只列步骤名，读者不知道为什么这个次序。
+            print("[round] 收尾步骤：%s ← %s %s ｜ 先定数据，再定文字，最后出页面"
                   % (name, script, " ".join(args)))
             continue
         if not os.path.isfile(path):
@@ -158,15 +168,15 @@ def _finalize(argv=None):
 def _selftest():
     """自证（R1529）：收尾表**顺序即语义**，且每步都必须存在。"""
     bad = good = 0
-    names = [n for n, _s, _a in FINALIZE_STEPS]
-    if names[:2] == ["目录", "控制台"]:
+    names = [t[0] for t in FINALIZE_STEPS]
+    if names[:3] == ["完成度", "目录", "控制台"]:
         good += 1
     else:
         bad += 1
         print("  [FAIL] 收尾顺序不对：%r" % (names,))
     here = os.path.dirname(os.path.abspath(__file__))
-    miss = [s for _n, s, _a in FINALIZE_STEPS
-            if not os.path.isfile(os.path.join(here, s))]
+    miss = [t[1] for t in FINALIZE_STEPS
+            if not os.path.isfile(os.path.join(here, t[1]))]
     if not miss:
         good += 1
     else:
