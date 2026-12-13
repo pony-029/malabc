@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 22:57:52",
- "total_s": 25.6,
+ "ts": "2026-12-13 23:02:10",
+ "total_s": 25.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -18,27 +18,27 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.7,
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_hir_two_paths.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
@@ -164,13 +164,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
@@ -290,13 +283,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -332,7 +318,21 @@
    "why": ""
   },
   {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

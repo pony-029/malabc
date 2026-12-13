@@ -56,6 +56,16 @@ import tempfile
 ROW_SIGNATURE = "FF1–FF8"
 
 #: 输入面声明（见 `gate_cache` 文档「READS」一节）：指纹由它派生。
+#: 现产页 ⇄ 它们的输入数据（R1515）。只收**"人改了才变"**的数据：
+#: `gates41.json` / `ane.json` 每轮由 runner 重写，`brain-state.json` 每轮由
+#: `brain.py senses` 重写 —— 拿它们比 mtime 会让 FF8 永久红（R1513 实测）。
+DASH_SOURCES = (
+    ("dashboard.html", ("completion.json", "failures.json",
+                        "stress-fullflow.json")),
+    ("fullflow-stress.html", ("stress-fullflow.json",)),
+)
+
+
 READS = (
     "flow/figures/**/*",
     "flow/INDEX*.md",
@@ -66,6 +76,8 @@ READS = (
     "flow/completion.json",
     "flow/failures.json",
     "flow/brain-state.json",
+    "flow/fullflow-stress.html",
+    "flow/stress-fullflow.json",
 )
 
 
@@ -313,22 +325,20 @@ def audit(root, on_problem, head=None):
     refs = index_refs(text)
     flow_root = os.path.join(root, "flow")
 
-    # **FF8：控制台不许过期**（R1512）：`flow/dashboard.html` 是现产页，它读的是
-    # `flow/*.json`；只要数据比页面新，页面上的数字就已经错了 —— 而这种
-    # "看得见却说谎"的产物比缺失更糟。判据只看 mtime，不解析内容。
-    _dash = os.path.join(flow_root, "dashboard.html")
-    if os.path.isfile(_dash):
-        _dm = os.path.getmtime(_dash)
-        _srcs = [os.path.join(flow_root, f) for f in
-                 # **只比"别的工具产出的数据"**（R1512）：`gates41.json` / `ane.json` 是
-                 # 本 runner 自己每轮重写的，拿它们比 mtime 会让 FF8 永远红。
-                 # 会让 FF8 每轮必红，等于噪音；故只比"人改了才算变"的数据（R1513）。
-                 ("failures.json", "stress-fullflow.json", "completion.json")]
-        _newer = [os.path.basename(s) for s in _srcs
-                  if os.path.isfile(s) and os.path.getmtime(s) > _dm]
+    # **FF8：现产页不许过期**（R1512/R1515）：页面上写着"我反映当前数据"，
+    # 而数据比页面新时，它就在说谎 —— 这比缺页更糟。判据只看 mtime。
+    # 数据清单**集中定义**（R1515）：加第七个数据源时只改这里。
+    for _page, _sources in DASH_SOURCES:
+        _pth = os.path.join(flow_root, _page)
+        if not os.path.isfile(_pth):
+            continue
+        _pm = os.path.getmtime(_pth)
+        _newer = [s for s in _sources
+                  if os.path.isfile(os.path.join(flow_root, s))
+                  and os.path.getmtime(os.path.join(flow_root, s)) > _pm]
         if _newer:
-            on_problem("FF8 flow/dashboard.html 过期（更新的数据：%s）—— "
-                       "跑 python tools/dashboard.py" % "、".join(_newer))
+            on_problem("FF8 flow/%s 过期（更新的数据：%s）—— 重跑它的生成器"
+                       % (_page, "、".join(_newer)))
 
     # FF1：索引里的站内链接必须落地
     for rel in sorted(refs):

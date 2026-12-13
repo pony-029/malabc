@@ -3748,6 +3748,28 @@
       "symptom": "轮次结束后 dashboard 必然过期，靠人记得再跑一次",
       "title": "工序该由工具收口：收尾自动刷控制台",
       "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "b0e0927d",
+      "id": "F342",
+      "root_cause": "页⇄数据的关系散在函数体里",
+      "rule": "DASH_SOURCES=(页, (数据…))；判据遍历表，新增页面只加一行",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "FF8 只守 dashboard，fullflow-stress.html 同样会过期却没人管",
+      "title": "现产页清单要成表：加第七个数据源才不用改判据",
+      "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "b0e0927d",
+      "id": "F343",
+      "root_cause": "READS 只有旧的四项，指纹看不见新页/新数据",
+      "rule": "凡是判据会读的文件都写进 READS；本轮补 stress 页与其 JSON",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "把 stress 页调旧后 gate 仍全绿——缓存命中，FF8 根本没跑",
+      "title": "判据覆盖的输入必须进指纹，否则命中缓存等于没写",
+      "witness": "tools/check_flow_figures.py"
     }
   ],
   "groups": {
