@@ -435,8 +435,10 @@ def _mk(root, rel, text):
 HEAD = "a" * 40
 
 
-def _cand(name, locale="zh-CN", rev=HEAD):
+def _cand(name, locale="zh-CN", rev=HEAD, title=None):
     meta = {"output": name, "locale": locale}
+    if title is not None:
+        meta["title"] = title
     if rev is not None:
         meta["repository"] = {"url": "x", "revision": rev}
     return json.dumps({"meta": meta})
@@ -476,6 +478,32 @@ def _selftest():
             bad += 1
             print("  [selftest] FF1 悬空链接未红")
 
+
+        # **标题不一致必须报**（R1504）：`<title>` 与 `meta.title` 是同一句话
+        # 的两个副本；只改 HTML 不刷 candidate 时，FF7 会报字节不符，但若两边
+        # 都被"正常"重写而标题不同，就需要这条语义判据。
+        _mk(root, "flow/index.html", GOOD_INDEX)
+        _mk(root, "flow/figures/d1/f14-a.html", "<html><head><title>甲</title></head></html>\n")
+        _mk(root, "flow/figures/d1/candidate.json", _cand("f14-a.html", title="乙"))
+        _delivery(root, "figures/d1/f14-a.html")
+        probs = []
+        audit(root, probs.append, head=HEAD)
+        if any("meta.title" in x for x in probs):
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] 标题不一致未红：%s" % probs[:2])
+        # 与之一致时不许误伤
+        _mk(root, "flow/figures/d1/f14-a.html", "<html><head><title>甲</title></head></html>\n")
+        _mk(root, "flow/figures/d1/candidate.json", _cand("f14-a.html", title="甲"))
+        _delivery(root, "figures/d1/f14-a.html")
+        probs = []
+        audit(root, probs.append, head=HEAD)
+        if not any("meta.title" in x for x in probs):
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] 标题一致时被误伤：%s" % probs[:2])
         # FF2 孤儿
         _mk(root, "flow/index.html", GOOD_INDEX.replace('<a href="figures/d1/f14-a.html">a</a>', ""))
         probs = []

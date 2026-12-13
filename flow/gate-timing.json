@@ -1,7 +1,21 @@
 {
- "ts": "2026-12-13 20:42:37",
- "total_s": 13.6,
+ "ts": "2026-12-13 20:50:58",
+ "total_s": 29.3,
  "gates": [
+  {
+   "gate": "check_flow_figures.py",
+   "s": 12.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
   {
    "gate": "check_refscan.py",
    "s": 1.0,
@@ -11,27 +25,27 @@
   },
   {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_facts_replay.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
@@ -164,20 +178,6 @@
    "why": ""
   },
   {
-   "gate": "check_flow_figures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -262,13 +262,6 @@
    "why": ""
   },
   {
-   "gate": "check_patch_ops.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_portability.py",
    "s": 0.2,
    "ok": true,
@@ -291,6 +284,13 @@
   },
   {
    "gate": "check_readme_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -353,7 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
+   "gate": "check_patch_ops.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

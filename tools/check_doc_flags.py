@@ -438,6 +438,38 @@ def _docs_key(root):
     return "|docpairs:" + h.hexdigest()[:16]
 
 
+def _anchor(h):
+    """把标题化成锚点：小写、空白转连字符、只留字母数字与 `-_`（R1504）。
+
+    与目录生成器用**同一套规则**：两边都走这个函数，就不会因为标点差异误报。
+    """
+    out = []
+    for ch in h.strip().lower():
+        if ch.isalnum() or ch in "-_":
+            out.append(ch)
+        elif ch.isspace():
+            out.append("-")
+    return "".join(out)
+
+
+def toc_anchor_problems(path):
+    """目录链接必须指向文中真实存在的 `## 标题`（R1504）。
+
+    为什么：目录是手写的，标题一改就断；断链不报错，只会让人点不动。
+    """
+    if not os.path.isfile(path):
+        return []
+    text = open(path, encoding="utf-8", errors="replace").read()
+    heads = set(_anchor(ln[3:]) for ln in text.splitlines()
+                if ln.startswith("## "))
+    bad = []
+    for m in re.finditer(r"\]\(#([^)]+)\)", text):
+        if m.group(1) not in heads:
+            bad.append("%s: 目录锚点 #%s 找不到对应标题"
+                       % (os.path.basename(path), m.group(1)))
+    return bad
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true")
@@ -476,6 +508,7 @@ def main(argv=None):
     for name, txt in _iter_audited_docs(root):
         scanned += 1
         probs += audit_doc(txt, opts, name)
+    probs += toc_anchor_problems(os.path.join(root, "CONTRIBUTING.md"))
     # 缺输入要显式报：三份 markdown 一份都不能少
     for d in DOC_FILES:
         if not os.path.exists(os.path.join(root, d)):

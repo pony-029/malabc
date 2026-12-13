@@ -75,12 +75,17 @@ def median(xs):
 
 
 def report(rows, scope, last):
-    """返回 (摘要 dict, 文本行 list)。"""
+    """返回 (摘要 dict, 文本行 list)。
+
+    输出分三层（R1504）：
+      CT1 时间面：中位 / 最快 / 最慢（最慢那轮带时间戳与"当时是否重算"）；
+      CT2 异常面：**红在哪道门 + 重算由谁触发**合成一行 —— 读"这轮哪里不对劲"只看一处；
+      末行是绿红与重算占比。
+    """
     sel = pick(rows, scope, last)
     if not sel:
         return None, []
     secs = [float(r.get("total_s") or 0.0) for r in sel]
-    # CT2：最慢的一次要能定位到"哪一轮、是否重算"
     slow = max(sel, key=lambda r: float(r.get("total_s") or 0.0))
     out = [
         "CT1 口径 %-5s 近 %d 轮：中位 %.1fs ｜ 最快 %.1fs ｜ 最慢 %.1fs（%s%s）"
@@ -88,15 +93,18 @@ def report(rows, scope, last):
            float(slow.get("total_s") or 0.0), slow.get("ts"),
            "，重算" if slow.get("recount") else ""),
     ]
-    _rc = sorted(set(g for r in sel for g in (r.get("recount_by") or [])))
-    if _rc:
-        out.append("  重算由谁触发：%s" % "、".join(_rc))
-
     red = [r for r in sel if not r.get("ok")]
+    _names = sorted(set(n for r in red for n in (r.get("failed") or [])))
+    _rc = sorted(set(g for r in sel for g in (r.get("recount_by") or [])))
+    _parts = []
     if red:
-        # **红要能点名**（R1498）：只说"红了 3 次"，读者不知道红在哪道门。
-        _names = sorted(set(n for r in red for n in (r.get("failed") or [])))
-        out.append("  红的门：%s" % ("、".join(_names) or "（未记录门名）"))
+        _parts.append("红 %d 次（%s）"
+                      % (len(red), "、".join(_names) if _names else "未记录门名"))
+    if _rc:
+        _parts.append("重算 %d 轮，由 %s 触发"
+                      % (sum(1 for r in sel if r.get("recount")), "、".join(_rc)))
+    if _parts:
+        out.append("CT2 异常：" + "；".join(_parts))
     out.append("CT2 绿 %d / 红 %d ｜ 重算 %d 轮（占比 %.0f%%）"
                % (len(sel) - len(red), len(red),
                   sum(1 for r in sel if r.get("recount")),

@@ -3550,6 +3550,17 @@
       "symptom": "标题只在 figures_refresh 内部判，外部无判据；改 HTML 不刷 candidate 也不会被发现",
       "title": "图里的文本事实也要有人守：<title> 与 meta.title 必须一致",
       "witness": "tools/check_flow_figures.py"
+    },
+    {
+      "commit": "70c62f55",
+      "id": "F324",
+      "root_cause": "生成链接用的规则与校验用的规则不是同一份",
+      "rule": "目录锚点由 _anchor(title) 现算；check_doc_flags 用同一个函数校验",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "CONTRIBUTING 目录 33 条链接，换成 _anchor 归一后立刻报出一堆找不到标题",
+      "title": "手写目录必然断：锚点要和标题共用同一个函数",
+      "witness": "tools/check_doc_flags.py"
     }
   ],
   "groups": {
