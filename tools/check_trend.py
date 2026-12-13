@@ -154,11 +154,12 @@ def report(rows, scope, last):
                   sum(1 for r in sel if r.get("recount")),
                   100.0 * sum(1 for r in sel if r.get("recount")) / len(sel)))
     # **数字只在这里算一次**（R1527）：`json_view` 读这份 summary，不再各算一遍。
+    # **键名与 JSON 输出一致**（R1534）：同名之后 `json_view` 只需加一个 lines。
     return {"scope": scope,
-            "n": len(sel),
-            "median": median(secs),
-            "min": min(secs),
-            "max": max(secs),
+            "rows": len(sel),
+            "median_s": round(median(secs), 1),
+            "min_s": round(min(secs), 1),
+            "max_s": round(max(secs), 1),
             "red": len(red),
             "deprecated_red": sum(1 for r in sel
                                   for n in (r.get("failed") or [])
@@ -169,24 +170,16 @@ def report(rows, scope, last):
 
 
 def json_view(rows, scope, last):
-    """给机器的视图（R1521/R1527）：**只读 report 的 summary**，不自己算数字。
+    """给机器的视图（R1521/R1534）：**summary 键名与 JSON 同名**，所以这里只是加个 lines。
 
-    为什么这样改：`report` 与这里各 sum 一遍同一批数字，改一处必漏另一处；
-    现在 report 的返回值就是唯一来源，两边永远同口径（有夹具守住）。
+    历史：起初这里自己算数字（与 report 各算一遍），后来改成只映射九个 .get，
+    现在键名统一，连映射都不需要 —— 两条路径共享同一个 dict。
     """
     summary, lines_out = report(rows, scope, last)
     if summary is None:
         return None
-    out = {"scope": summary.get("scope"),
-           "rows": summary.get("n"),
-           "median_s": summary.get("median"),
-           "min_s": summary.get("min"),
-           "max_s": summary.get("max"),
-           "red": summary.get("red"),
-           "deprecated_red": summary.get("deprecated_red"),
-           "report_failed": summary.get("report_failed"),
-           "recount": summary.get("recount"),
-           "lines": list(lines_out or [])}
+    out = dict(summary)
+    out["lines"] = list(lines_out or [])
     return out
 
 
@@ -247,7 +240,7 @@ def selftest():
         print("  [FAIL] json_view 与文本口径不一致：%r" % (_jv,))
     # 两条路径的"行数"要对得上：json 没行，但核心数字必须与 report 的摘要一致
     _rep_sum, _rep_lines = report(_rows2, "fast", 10)
-    if _rep_sum and _jv and _rep_sum.get("n") == _jv.get("rows"):
+    if _rep_sum and _jv and _rep_sum.get("rows") == _jv.get("rows"):
         good += 1
     else:
         bad += 1
@@ -259,7 +252,7 @@ def selftest():
         bad += 1
         print("  [FAIL] json.lines 与 report 行不一致")
     # summary 的键集要固定（R1528）：少一个键，json_view 就会静默取到 None。
-    _need = ("scope", "n", "median", "min", "max", "red",
+    _need = ("scope", "rows", "median_s", "min_s", "max_s", "red",
              "deprecated_red", "report_failed", "recount")
     if _rep_sum and all(k in _rep_sum for k in _need):
         good += 1

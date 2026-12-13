@@ -4111,6 +4111,28 @@
       "symptom": "加 title 槽后 _t 位置被 _ttitle_s 挤开，TypeError: %d format",
       "title": "%d 报错多半是参数顺序错了，不是数量错了",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "b09ca7d5",
+      "id": "F375",
+      "root_cause": "summary 用 n/median，JSON 用 rows/median_s",
+      "rule": "summary 直接采用 JSON 键名；json_view = dict(summary) + lines",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "json_view 里九个 .get 只是改名，改一次要同步两处",
+      "title": "键名统一，映射就消失：report 与 JSON 同名",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "b09ca7d5",
+      "id": "F376",
+      "root_cause": "没做展示层取整",
+      "rule": "summary 的三个时长字段 round(·,1)",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "median_s 出现二进制浮点尾巴",
+      "title": "浮点别裸奔：JSON 里 27.200000000000003",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {
