@@ -173,6 +173,25 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] 中位数算错")
+    # 新增的两行要有夹具（R1519）：报告刷新与弃用判据都是新语义，没有夹具等于没人守。
+    _rows2 = [
+        {"ts": "2026-12-12 10:00:00", "ok": 0, "total_s": 9.0, "scope": "fast",
+         "failed": ["check_x.py(counts)"]},
+        {"ts": "2026-12-12 10:05:00", "ok": 1, "total_s": 8.0, "scope": "fast",
+         "failed": [], "report_refreshed": False},
+    ]
+    _s2, _l2 = report(_rows2, "fast", 10)
+    _txt2 = "\n".join(_l2)
+    if "已弃用判据" in _txt2:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 弃用判据没有单独标注")
+    if "报告刷新" in _txt2 and "1/2" in _txt2:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 报告刷新一行不对")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

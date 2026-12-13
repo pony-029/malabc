@@ -122,6 +122,32 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
     return rec
 
 
+def _finalize():
+    """一轮的收尾三件事，**按顺序**：目录 → 控制台（R1519）。
+
+    为什么抽出来：这三步以前散在 main 尾部，失败各打一行、顺序靠读代码。
+    抽出来后：顺序写在这里、可单测、每步失败都不判红（收尾不该拦住轮次）。
+    顺序的理由：**先定文字（目录），再出页面（控制台）** —— 反过来会渲染旧目录。
+    """
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    steps = (("目录", os.path.join(here, "check_doc_flags.py"), ("--toc",)),
+             ("控制台", os.path.join(here, "dashboard.py"), ()),)
+    for name, script, args in steps:
+        if not os.path.isfile(script):
+            print("[round] %s 没刷新（缺 %s）—— 不判红" % (name, script))
+            continue
+        try:
+            r = subprocess.run([sys.executable, script] + list(args),
+                               timeout=60, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+            if r.returncode != 0:
+                print("[round] %s 没刷新（rc=%d）—— 不判红" % (name, r.returncode))
+        except (OSError, subprocess.SubprocessError) as e:
+            print("[round] %s 没刷新（%s）—— 不判红" % (name, e))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="轮次收尾：感知+成长+记录")
     ap.add_argument("--goal", required=True, help="本轮唯一目标")
@@ -165,31 +191,7 @@ def main(argv=None):
         print("[round] 归并索引覆盖 %d/%d 条（groups 只做索引，不改条目）" % (_g, _n))
     except (IOError, OSError, ValueError):
         print("[round] 归并索引读不出来（本轮不报覆盖率）")
-    # **收尾该由工具做**（R1514）：`dashboard.html` 读的是 brain/failures/completion，
-    # 轮次一结束它们就变了；让人记得再跑一次 dashboard，等于把工序挂在记性上。
-    try:
-        import subprocess as _sp
-        # **目录也该现产**（R1516）：`--toc` 会把竖排/横排目录按标题重算，
-        # 而它同样"只有人跑才新"。放在控制台之前：先定文字，再出页面。
-        _docf = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             "check_doc_flags.py")
-        try:
-            import subprocess as _sp0
-            _sp0.run([sys.executable, _docf, "--toc"], timeout=60,
-                     stdin=_sp0.DEVNULL, stdout=_sp0.DEVNULL,
-                     stderr=_sp0.DEVNULL)
-        except (OSError, _sp0.SubprocessError):
-            print("[round] 目录没重算（check_doc_flags --toc 跑不起来）—— 不判红")
-        _dash = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             "dashboard.py")
-        _r = _sp.run([sys.executable, _dash], timeout=60,
-                     stdin=_sp.DEVNULL, stdout=_sp.PIPE,
-                     stderr=_sp.STDOUT)
-        if _r.returncode != 0:
-            print("[round] 控制台没刷新（dashboard rc=%d）—— 不判红"
-                  % _r.returncode)
-    except (OSError, _sp.SubprocessError) as _e:
-        print("[round] 控制台没刷新（%s）—— 不判红" % _e)
+    _finalize()
     return 0
 
 

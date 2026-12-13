@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 23:23:36",
- "total_s": 26.2,
+ "ts": "2026-12-13 23:26:35",
+ "total_s": 25.9,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -11,20 +11,13 @@
   },
   {
    "gate": "check_refscan.py",
-   "s": 1.0,
+   "s": 1.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -38,8 +31,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,24 +59,10 @@
    "why": ""
   },
   {
-   "gate": "check_browse_clean_manifest.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_py36_clean.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -124,6 +110,13 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
+   "ok": false,
+   "cached": false,
+   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
+  },
+  {
+   "gate": "check_browse_clean_manifest.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -168,13 +161,6 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -276,6 +262,13 @@
    "why": ""
   },
   {
+   "gate": "check_py36_clean.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_py_js_frontend_shapes.py",
    "s": 0.2,
    "ok": true,
@@ -318,6 +311,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -346,14 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_legal_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

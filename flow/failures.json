@@ -3836,6 +3836,28 @@
       "symptom": "FAILED_SINCE 单常量，recount_by 也想按日期判时必然各写一个",
       "title": "引入日期要成表：第二个字段迟早出现",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "bad5511f",
+      "id": "F350",
+      "root_cause": "工序代码内联在入口里",
+      "rule": "_finalize() 以 steps 表驱动（目录→控制台），每步失败只打一行",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "目录与控制台的刷新散在 main 尾部，顺序靠读代码",
+      "title": "收尾三步抽成 finalize：顺序写在一处，失败各自可诊断",
+      "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "bad5511f",
+      "id": "F351",
+      "root_cause": "改渲染没加断言",
+      "rule": "自证注入两条 row 夹具，断言'已弃用判据'与'1/2 报告刷新'都出现",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "check_trend 自证 3 条，新增两行零覆盖",
+      "title": "新语义要配夹具：报告刷新与弃用判据两行",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {
