@@ -258,6 +258,15 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] json.lines 与 report 行不一致")
+    # summary 的键集要固定（R1528）：少一个键，json_view 就会静默取到 None。
+    _need = ("scope", "n", "median", "min", "max", "red",
+             "deprecated_red", "report_failed", "recount")
+    if _rep_sum and all(k in _rep_sum for k in _need):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] report summary 缺键：%r"
+              % (sorted(set(_need) - set(_rep_sum or {})),))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
