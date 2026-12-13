@@ -127,8 +127,19 @@ def report(rows, scope, last):
         _extra = ("；其中 %s 属已弃用判据" % "、".join(_deprecated)) if _deprecated else ""
         _parts.append("红 %d 次（%s%s）" % (len(red), _txt, _extra))
     if _rc:
-        _parts.append("重算 %d 轮，由 %s 触发"
-                      % (sum(1 for r in sel if r.get("recount")), "、".join(_rc)))
+        # **`recount_by` 也要按引入日期分新旧**（R1524）：早于 FIELD_SINCE 的行
+        # 缺字段是历史事实，之后缺就是记录坏了 —— 与 `failed` 同一套判据。
+        _rc_no = [r for r in sel if not (r.get("recount_by") or [])
+                  and r.get("recount")]
+        _rc_old = [r for r in _rc_no
+                   if str(r.get("ts") or "") < FIELD_SINCE["recount_by"]]
+        if _rc_no and len(_rc_old) < len(_rc_no):
+            _parts.append("重算 %d 轮（有些重算行缺门名，记录坏了）"
+                          % sum(1 for r in sel if r.get("recount")))
+        else:
+            _parts.append("重算 %d 轮，由 %s 触发"
+                          % (sum(1 for r in sel if r.get("recount")),
+                             "、".join(_rc)))
     if _parts:
         out.append("CT2 异常：" + "；".join(_parts))
     # **报告刷新失败要能被看见**（R1518）：`report_refreshed` 落盘却没人读，

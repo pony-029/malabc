@@ -1,19 +1,12 @@
 {
- "ts": "2026-12-13 23:45:01",
- "total_s": 26.9,
+ "ts": "2026-12-13 23:47:15",
+ "total_s": 25.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.7,
+   "s": 12.8,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 1.6,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -80,6 +73,13 @@
    "why": ""
   },
   {
+   "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_adversarial.py",
    "s": 0.2,
    "ok": true,
@@ -110,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": true,
+   "ok": false,
    "cached": false,
-   "why": ""
+   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -200,13 +200,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -325,6 +318,13 @@
    "why": ""
   },
   {
+   "gate": "check_trend.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -346,14 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_legal_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_trend.py",
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
