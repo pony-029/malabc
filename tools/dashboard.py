@@ -545,6 +545,7 @@ def write(d, out):
         A.append('</table>')
         A.append('<p class="sub">代码统计 .py/.js/.ts/.mjs；门/测试= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
         A.append('<p class="sub">测试套件行是被统计对象、不是守门者，门数 0 不代表没人守；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
+        A.append('<p class="sub">门/测试名单来自**全量扫描** tools/check_*.py 与 tests/（不限于发版清单）；VSIX 的 4 个用例覆盖 provider 注册与 LSP 客户端流程。</p>')
         if _unread:
             # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
             A.append('<p class="bad">有 %d 个文件读不动：%s</p>'

@@ -299,7 +299,9 @@ def main(argv=None):
         if _v is None:
             print("check_trend: 没有可比数据（scope=%s）" % scope)
             return 1
-        print(json.dumps(_v, ensure_ascii=False, indent=1))
+        # 管道里用 compact，人看用 pretty（R1535）：固定缩进两头不讨好。
+        _ind = None if "--compact" in argv else 1
+        print(json.dumps(_v, ensure_ascii=False, indent=_ind))
         return 0
 
     for ln in lines:

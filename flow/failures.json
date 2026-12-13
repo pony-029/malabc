@@ -4133,6 +4133,28 @@
       "symptom": "median_s 出现二进制浮点尾巴",
       "title": "浮点别裸奔：JSON 里 27.200000000000003",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "c6793c5d",
+      "id": "F377",
+      "root_cause": "以为这类错很常见",
+      "rule": "先量：2309 处 \\.join( 中仅 1 处形态特殊且合法 ⇒ 不立判据，只留 CONTRIBUTING 一条写作规矩",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "想立'join 的实参必须是字符串列表'判据",
+      "title": "join 类型判据：量了 2309 处，只有 1 处带元组，不值得立",
+      "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "c6793c5d",
+      "id": "F378",
+      "root_cause": "只在代码里 _gnames = os.listdir(...)",
+      "rule": "脚注写明'全量扫描 check_*.py 与 tests/'，并补 VSIX 4 用例覆盖范围",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "模块表门/测试名单来路不明",
+      "title": "数据来源也要写在报告里：读者不知是全量还是发版清单",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
