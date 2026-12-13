@@ -524,12 +524,19 @@ def write(d, out):
                         _s = open(os.path.join(_r, _f), encoding="utf-8", errors="replace").read()
                     except (IOError, OSError):
                         continue
-                    if any(k.replace("check_", "") in _s for k in _keys):
+                    _hit_t = False
+                    if _mods:
+                        _hit_t = any(re.search(r"^\s*(from|import)\s+%s\b" % _m,
+                                               _s, re.M) for _m in _mods)
+                    if not _hit_t and any(k.replace("check_", "") in _s
+                                          for k in _keys):
+                        _hit_t = True
+                    if _hit_t:
                         _t += 1
             A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td><td>%s</td></tr>'
                      % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t, _gap(_area)))
         A.append('</table>')
-        A.append('<p class="sub">只统计 .py；"门"= 源码里 import 了该模块的 check_*.py（名字命中兜底），是覆盖下限。</p>')
+        A.append('<p class="sub">只统计 .py；"门"/"测试"= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
         if _unread:
             # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
             A.append('<p class="bad">有 %d 个文件读不动：%s</p>'

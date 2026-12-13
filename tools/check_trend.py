@@ -164,6 +164,10 @@ def json_view(rows, scope, last):
             "red": len(red),
             "report_failed": sum(1 for r in sel
                                 if r.get("report_refreshed") is False),
+            # 文本里把"(counts)"单列成"已弃用判据"（R1516），JSON 也要有（R1523）——
+            # 两条路径的口径不一致，机器与人的结论就会不同。
+            "deprecated_red": sum(1 for r in sel for n in (r.get("failed") or [])
+                                  if n.endswith("(counts)")),
             "recount": sum(1 for r in sel if r.get("recount"))}
 
 
@@ -214,6 +218,21 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] 报告刷新一行不对")
+    # json_view 要有夹具（R1523）：它与 report 同口径，两边必须说同一件事。
+    _jv = json_view(_rows2, "fast", 10)
+    if _jv and _jv.get("red") == 1 and _jv.get("deprecated_red") == 1 \
+            and _jv.get("report_failed") == 1:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] json_view 与文本口径不一致：%r" % (_jv,))
+    # 两条路径的"行数"要对得上：json 没行，但核心数字必须与 report 的摘要一致
+    _rep_sum, _rep_lines = report(_rows2, "fast", 10)
+    if _rep_sum and _jv and _rep_sum.get("n") == _jv.get("rows"):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] report 摘要与 json_view 的 rows 不一致")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

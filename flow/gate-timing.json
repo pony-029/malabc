@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-13 23:40:02",
- "total_s": 27.7,
+ "ts": "2026-12-13 23:45:01",
+ "total_s": 26.9,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.5,
+   "s": 12.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 1.5,
+   "s": 1.6,
    "ok": true,
    "cached": true,
    "why": ""
@@ -38,15 +38,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -161,13 +161,6 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -339,6 +332,20 @@
    "why": ""
   },
   {
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
@@ -347,13 +354,6 @@
   },
   {
    "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

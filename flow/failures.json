@@ -3891,6 +3891,17 @@
       "symptom": "模块表的门数按名字前缀匹配，translate 只算 3、binfmt 算 0，而实际有 5/1 道门守着",
       "title": "关系要按'谁 import 谁'算，不要按名字像不像",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "3386a40e",
+      "id": "F355",
+      "root_cause": "两条渲染路径各写各的口径",
+      "rule": "json_view 增 deprecated_red；自证断言 red/deprecated_red/report_failed 三值与夹具一致，且 rows 与 report 摘要相等",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "文本把 counts 红单列成'已弃用判据'，JSON 里没有这个字段",
+      "title": "人读与机器读必须说同一件事：JSON 补 deprecated_red",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {
