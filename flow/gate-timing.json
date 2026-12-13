@@ -1,31 +1,10 @@
 {
- "ts": "2026-12-13 22:56:33",
- "total_s": 34.2,
+ "ts": "2026-12-13 22:57:52",
+ "total_s": 25.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 3.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 2.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_doc_flags.py",
-   "s": 1.8,
+   "s": 12.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,27 +17,6 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
@@ -66,10 +24,10 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.7,
+   "gate": "check_ane.py",
+   "s": 0.6,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -80,10 +38,24 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_binfmt_fixtures.py",
    "s": 0.4,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -98,6 +70,13 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -122,11 +101,18 @@
    "why": ""
   },
   {
+   "gate": "check_boundary_reverse.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
+   "why": ""
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -168,6 +154,27 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -320,13 +327,6 @@
   {
    "gate": "check_unified_graph.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
