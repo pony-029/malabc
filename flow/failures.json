@@ -4089,6 +4089,28 @@
       "symptom": "title 里出现 dual_tr / mir_sp 这种截断名",
       "title": "切片要按真实形状算：名单不带 .py 时 g[6:-3] 会咬掉尾巴",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "cdf594c1",
+      "id": "F373",
+      "root_cause": "只改了一列",
+      "rule": "两列都带 title；自证断言 >=4 个 title 格",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门数带 title，测试数仍是光秃秃数字",
+      "title": "两列要对称：门有名字，测试也该有",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "cdf594c1",
+      "id": "F374",
+      "root_cause": "格式化串与实参顺序靠肉眼对齐",
+      "rule": "改格式串后立刻数槽位数（%s/%d 各几个）并与之对齐",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "加 title 槽后 _t 位置被 _ttitle_s 挤开，TypeError: %d format",
+      "title": "%d 报错多半是参数顺序错了，不是数量错了",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

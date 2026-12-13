@@ -517,6 +517,8 @@ def write(d, out):
                 if _hit:
                     _g.append(_gname)
             _t = 0
+            _tnames = []
+            _ttitle_s = ""
             for _r, _ds, _fs in os.walk(os.path.join(ROOT, "tests")):
                 for _f in _fs:
                     if not _f.endswith(".py"):
@@ -533,11 +535,13 @@ def write(d, out):
                                           for k in _keys):
                         _hit_t = True
                     if _hit_t:
+                        _tnames.append(_f)
                         _t += 1
-            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td title="%s">%d</td><td>%d</td><td>%s</td></tr>'
+            _ttitle_s = _esc("、".join(n[:-3] for n in _tnames)) if _tnames else ""
+            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td title="%s">%d</td><td title="%s">%d</td><td>%s</td></tr>'
                      % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc),
-                        _esc("、".join(g[6:] for g in _g)),
-                        len(_g), _t, _gap(_area)))
+                        _esc("、".join(g[6:] for g in _g)), len(_g),
+                        _ttitle_s, _t, _gap(_area)))
         A.append('</table>')
         A.append('<p class="sub">代码统计 .py/.js/.ts/.mjs；门/测试= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
         A.append('<p class="sub">测试套件行是被统计对象、不是守门者，门数 0 不代表没人守；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
@@ -663,6 +667,12 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 数据截至行没渲染")
+    # 门/测试两列都要带名字（R1533）：光秃秃的数字无法追问'是哪几道'。
+    if _h3.count('<td title="') >= 4:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 门/测试列没有带名字的 title")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
