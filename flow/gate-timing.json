@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-13 20:57:29",
- "total_s": 84.6,
+ "ts": "2026-12-13 21:02:56",
+ "total_s": 19.3,
  "gates": [
   {
-   "gate": "check_generated_compiles.py",
-   "s": 68.0,
+   "gate": "check_help_contract.py",
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
-   "s": 3.6,
+   "gate": "check_boundary_reverse.py",
+   "s": 2.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,8 +24,15 @@
    "why": ""
   },
   {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -66,7 +73,7 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -101,10 +108,10 @@
    "why": ""
   },
   {
-   "gate": "check_boundary_reverse.py",
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -150,28 +157,7 @@
    "why": ""
   },
   {
-   "gate": "check_failures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -332,13 +318,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -354,6 +333,20 @@
   },
   {
    "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_failures.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

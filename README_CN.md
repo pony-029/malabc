@@ -1248,6 +1248,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `flow/gate-count.json` — **门数的唯一真相**：`check_all.MIN_GUARDS`、`docs/PLAN_TRACKER.md` 与测试棘轮都对着它核；`gate_register` 在登记/回滚时同步重写。
 - 性能注记：工具缓存命中时 `check_tool_selftests` 约 1.6 s；图刚重渲染后 `flow_figures` 会升到约 17 s —— 两者都是预期，不是变慢。
 - 性能注记（续）：改产品代码（`translate/*.py`）会让 `check_all` 重跑 `translate_port`（约 24 s）与 `c_frontend_shapes`（约 12 s）—— 那是重算，不是退化。
+- 性能注记（全量）：首次冷跑 52 门用 127.9 s，其后暖跑 84.6 s —— 43 s 的差是缓存复用，不是代码变快。
 - `tools/gate_heatmap.py` — **门的热/冷画像**：读 `flow/gate-timing-history.jsonl`，按累计耗时排门；历史里没有“是否命中缓存”字段时**如实说只能看耗时**，不编造命中率。
 - `tools/refscan.py` — **跨模块引用扫描**：用 AST 顶层名字 + **作用域遮蔽分析**（局部变量 `brain` 不等于 `tools/brain.py`）核对每个 `<模块>.<属性>` 是否真实存在。**绝不 import 模块** —— 实测 import `build_vsix` 会真的构建并安装 VSIX。
 - `tools/demo_chain.py` —— **真实端到端演示**：一个 MATLAB 函数走 MIR / HIR / Rust 发射器 / `gcc` / 二进制，并带夹具让分支真的执行；产出 `flow/demo/`（真实 C 工程）与 `flow/demo.html`。生成的 C 里还有 `TODO(` 时它会**判失败** —— 「编过了」不等于「能跑」。

@@ -3583,6 +3583,17 @@
       "symptom": "--scope full 只有 1 行，趋势无对照",
       "title": "全量口径要有第二行才能比",
       "witness": "flow/check-all-history.jsonl"
+    },
+    {
+      "commit": "a02e8230",
+      "id": "F327",
+      "root_cause": "在既有函数中间插参数声明，锚点与上下文一变就炸",
+      "rule": "整函数重写 main()（含 rebuild_toc + --toc 分支），一次成功；插块三次即换手法",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "两次在 main 里找不到 argparse/root 锚点，第三次 io 未导入",
+      "title": "--toc 三次插块失败后整函数重写就成了",
+      "witness": "tools/check_doc_flags.py"
     }
   ],
   "groups": {

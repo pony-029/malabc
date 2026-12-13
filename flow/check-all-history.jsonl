@@ -67,3 +67,4 @@
 {"ts": "2026-12-13 20:42:37", "ok": 1, "total_s": 13.6, "gates": 51, "scope": "fast", "recount": false, "recount_by": [], "failed": [], "top3": [["check_refscan.py", 1.0], ["check_incremental_parity.py", 0.8], ["check_ane.py", 0.7]]}
 {"ts": "2026-12-13 20:50:58", "ok": 1, "total_s": 29.3, "gates": 51, "scope": "fast", "recount": false, "recount_by": [], "failed": [], "top3": [["check_flow_figures.py", 12.8], ["check_help_contract.py", 3.6], ["check_refscan.py", 1.0]]}
 {"ts": "2026-12-13 20:57:29", "ok": 1, "total_s": 84.6, "gates": 52, "scope": "full", "recount": false, "recount_by": [], "failed": [], "top3": [["check_generated_compiles.py", 68.0], ["check_help_contract.py", 3.6], ["check_refscan.py", 1.0]]}
+{"ts": "2026-12-13 21:02:56", "ok": 1, "total_s": 19.3, "gates": 51, "scope": "fast", "recount": false, "recount_by": [], "failed": [], "top3": [["check_help_contract.py", 3.6], ["check_boundary_reverse.py", 2.6], ["check_refscan.py", 1.0]]}

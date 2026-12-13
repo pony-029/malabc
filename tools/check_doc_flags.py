@@ -470,12 +470,70 @@ def toc_anchor_problems(path):
     return bad
 
 
+TOC_TITLE = "## 目录（按用途分三类）"
+
+
+def _bucket(h):
+    crit = ("判据", "验证命令", "probe", "list-prefixes", "统计行", "两表", "自证")
+    write = ("落盘", "行锚定", "写文件", "模板", "转义", "patch_text",
+             "gates-last-run", "脚本改仓库")
+    if any(k in h for k in write):
+        return 2
+    if any(k in h for k in crit):
+        return 1
+    return 3
+
+
+def rebuild_toc(path):
+    """从 `## ` 标题**现产**目录（R1506）。返回 (是否改过, 条数)。
+
+    为什么现产：手写目录必然断（R1504 首跑抓出一批）。目录的每一行都由标题与
+    `_anchor` 算出 —— **不再有第二个来源**。
+    """
+    if not os.path.isfile(path):
+        return False, 0
+    text = open(path, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in text else "\n"
+    t = text.replace("\r\n", "\n")
+    if TOC_TITLE not in t:
+        return False, 0
+    start = t.index(TOC_TITLE)
+    end = t.index("\n## ", start + len(TOC_TITLE))
+    heads = [ln[3:].strip() for ln in t[end + 1:].split("\n")
+             if ln.startswith("## ")]
+    g = {1: [], 2: [], 3: []}
+    for h in heads:
+        if h.startswith("目录") or h in ("环境", "本地验证三步"):
+            continue
+        g[_bucket(h)].append(h)
+    out = [TOC_TITLE, "", "**① 判据设计**（写什么、怎么判才不假绿）", ""]
+    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[1]] + [""]
+    out += ["**② 写盘与追加**（怎么把改动落到文件里）", ""]
+    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[2]] + [""]
+    out += ["**③ 工序与登记**（谁在什么顺序上跑、要登记哪些地方）", ""]
+    out += ["  - [%s](#%s)" % (h, _anchor(h)) for h in g[3]] + [""]
+    fresh = t[:start] + "\n".join(out) + t[end:]
+    n = sum(len(v) for v in g.values())
+    if fresh == t:
+        return False, n
+    open(path, "w", encoding="utf-8", newline="").write(fresh.replace("\n", nl))
+    return True, n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--toc", action="store_true",
+                    help="按标题重算 CONTRIBUTING 的目录（现产入口）")
     args = ap.parse_args(argv)
     if args.selftest:
         return _selftest()
+    if args.toc:
+        _p = os.path.join(repo_root(), "CONTRIBUTING.md")
+        _changed, _n = rebuild_toc(_p)
+        print("check_doc_flags: 目录%s（%d 条）"
+              % ("已重算" if _changed else "已最新", _n))
+        return 0
     root = repo_root()
     # **门级缓存**（R1414）：1.6 s 全在 5 次 `--help` 子进程上，而它们**确定性**
     # （实测两次输出 sha256 相同）。键里掺**解释器版本**：换 Python 也要重算。
@@ -524,6 +582,8 @@ def main(argv=None):
     gate_cache.save_hit(root, "docflags", _fp, {"line": _line})
     print(_line)
     return 0
+
+
 
 
 if __name__ == "__main__":
