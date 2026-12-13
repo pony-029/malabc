@@ -73,12 +73,13 @@ footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid va
 
 #: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
 MODULES = (
-    ("MATLAB 前端 → MIR", "translate", ("mir", "translate"), "translate"),
-    ("二进制格式层", "binfmt", ("binfmt", "binary"), "runnable"),
-    ("编辑器扩展（VSIX）", "vscode", ("lsp",), "editor"),
-    ("门禁与工具", "tools", ("tool_selftests", "release"), "analysis"),
-    ("测试套件", "tests", ("pytest",), "analysis"),
-    ("大脑 / ANE", "tools/brain.py", ("brain", "ane"), "brain"),
+    ("MATLAB 前端 → MIR", "translate", ("mir", "translate"), "translate",
+     ("translate",)),
+    ("二进制格式层", "binfmt", ("binfmt", "binary"), "runnable", ("binfmt",)),
+    ("编辑器扩展（VSIX）", "vscode", ("lsp",), "editor", ()),
+    ("门禁与工具", "tools", ("tool_selftests", "release"), "analysis", ()),
+    ("测试套件", "tests", ("pytest",), "analysis", ()),
+    ("大脑 / ANE", "tools/brain.py", ("brain", "ane"), "brain", ()),
 )
 
 STAGES = (
@@ -477,9 +478,13 @@ def write(d, out):
             return _esc(_s[:70] + ("…" if len(_s) > 70 else ""))
 
         _gs = open(os.path.join(ROOT, "tools", "release.py"), encoding="utf-8").read()
-        _gnames = re.findall(r'"(check_[a-z0-9_]+)"', _gs)
+        # **扫全部 check_*.py**（R1522）：只扫发版清单会漏掉不在清单里的门
+        # （例如 check_binfmt_fixtures 并不在 GATES 里，但它确实守着 binfmt）。
+        _gnames = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, "tools"))
+                         if f.startswith("check_") and f.endswith(".py")
+                         and f != "check_all.py")
         _unread = []
-        for _t_name, _pth, _keys, _area in MODULES:
+        for _t_name, _pth, _keys, _area, _mods in MODULES:
             _loc, _n = 0, 0
             _full = os.path.join(ROOT, _pth)
             _files = []
@@ -494,7 +499,22 @@ def write(d, out):
                     _loc += sum(1 for _x in open(_f, encoding="utf-8", errors="replace"))
                 except (IOError, OSError):
                     _unread.append(_f)
-            _g = [g for g in _gnames if any(k in g for k in _keys)]
+            # 门的数量按"门源码 import 了这个模块"算（R1522）：名字前缀会低估。
+            _g = []
+            for _gname in _gnames:
+                _gsrc = os.path.join(ROOT, "tools", _gname + ".py")
+                _hit = False
+                try:
+                    _gtxt = open(_gsrc, encoding="utf-8", errors="replace").read()
+                except (IOError, OSError):
+                    _gtxt = ""
+                if _mods:
+                    _hit = any(re.search(r"^\s*(from|import)\s+%s\b" % _m,
+                                         _gtxt, re.M) for _m in _mods)
+                if not _hit and any(kk in _gname for kk in _keys):
+                    _hit = True
+                if _hit:
+                    _g.append(_gname)
             _t = 0
             for _r, _ds, _fs in os.walk(os.path.join(ROOT, "tests")):
                 for _f in _fs:
@@ -509,7 +529,7 @@ def write(d, out):
             A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td><td>%s</td></tr>'
                      % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t, _gap(_area)))
         A.append('</table>')
-        A.append('<p class="sub">只统计 .py；门的数量按名字匹配，是覆盖下限而非替代。</p>')
+        A.append('<p class="sub">只统计 .py；"门"= 源码里 import 了该模块的 check_*.py（名字命中兜底），是覆盖下限。</p>')
         if _unread:
             # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
             A.append('<p class="bad">有 %d 个文件读不动：%s</p>'

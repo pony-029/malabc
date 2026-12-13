@@ -3880,6 +3880,17 @@
       "symptom": "往 report() 内部插三次都失败，改成新函数零接触",
       "title": "加功能就加函数，别动老函数：json_view 一次过",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "27b015f3",
+      "id": "F354",
+      "root_cause": "名字相似 ≠ 依赖关系；且只扫发版清单会漏掉不在清单里的门",
+      "rule": "扫全部 check_*.py，用 ^(from|import) 模块名 判定，名字命中仅作兜底",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "模块表的门数按名字前缀匹配，translate 只算 3、binfmt 算 0，而实际有 5/1 道门守着",
+      "title": "关系要按'谁 import 谁'算，不要按名字像不像",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
