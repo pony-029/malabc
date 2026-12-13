@@ -246,6 +246,12 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] report 摘要与 json_view 的 rows 不一致")
+    # json 的 lines 必须与人读的行**同源同量**（R1526）。
+    if _jv and _rep_lines and _jv.get("lines") == list(_rep_lines):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] json.lines 与 report 行不一致")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

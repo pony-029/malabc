@@ -1,12 +1,19 @@
 {
- "ts": "2026-12-13 23:56:38",
- "total_s": 25.8,
+ "ts": "2026-12-13 23:59:26",
+ "total_s": 27.1,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 12.7,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 1.6,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -24,6 +31,13 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
@@ -32,21 +46,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,6 +56,13 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -70,13 +77,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -110,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_brain_growth: 1 处问题（BG1–BG9）"
+   "why": ""
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -200,6 +200,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -325,6 +332,13 @@
    "why": ""
   },
   {
+   "gate": "check_trend.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -340,20 +354,6 @@
   },
   {
    "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_trend.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

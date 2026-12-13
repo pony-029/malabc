@@ -3946,6 +3946,28 @@
       "symptom": "json 只有数字，调用方要自己拼中文",
       "title": "机器要能复述人的结论：JSON 带 lines",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "040dc55b",
+      "id": "F360",
+      "root_cause": "required=True 在参数层就拦住了一切入口",
+      "rule": "required 去掉，在业务分支里手验；--dry-run 早返回",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "round_close --dry-run 报'缺 --goal'，只读动作跑不了",
+      "title": "只读模式不许被业务参数拦住：--dry-run 先于 required",
+      "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "040dc55b",
+      "id": "F361",
+      "root_cause": "统计只看 .py 扩展名",
+      "rule": "统计 .py/.js/.ts/.mjs；脚注同步",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "vscode 显示 1 文件/77 行，实际是 5 文件/5,015 行（JS）",
+      "title": "代码规模要按语言数：只数 .py 会给出误导数字",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

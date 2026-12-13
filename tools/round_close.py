@@ -156,18 +156,29 @@ def _finalize(argv=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="轮次收尾：感知+成长+记录")
-    ap.add_argument("--goal", required=True, help="本轮唯一目标")
-    ap.add_argument("--result", required=True, help="达成/未达成，一句话")
+    # **只读动作不该被业务参数拦住**（R1526）：`--goal/--result` 只有在真正记录
+    # 轮次时才必需；`--dry-run` 这种只读模式必须能在不给它们的情况下跑通。
+    ap.add_argument("--goal", default=None, help="本轮唯一目标")
+    ap.add_argument("--result", default=None, help="达成/未达成，一句话")
     ap.add_argument("--note", default="")
     ap.add_argument("--evidence", default="",
-                    help="本轮证据（逗号分隔的路径/读数，BG9 要求非空）")
+                    help="本轮证据（逗号分隔的路径/读数）；BG9 要求非空")
     ap.add_argument("--no-lessons", action="store_true",
-                    help="显式声明本轮没有新教训（与「忘了记」区分开）")
+                    help="显式声明本轮没有新教训")
     ap.add_argument("--claim", default="",
-                    help="按内容认领：写下本轮做完的那条「下一步」的片段")
+                    help="按内容认领：写下本轮做完的那条「下一步」")
     ap.add_argument("--step", type=int, default=0,
                     help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="只打印收尾步骤，不记录轮次、不刷新产物")
     ns = ap.parse_args(argv)
+
+    if ns.dry_run:
+        _finalize(["--dry-run"])
+        return 0
+    if not ns.goal or not ns.result:
+        print("round_close: 记录轮次需要 --goal 与 --result（只读可用 --dry-run）")
+        return 2
 
     ev = [x.strip() for x in (ns.evidence or "").split(",") if x.strip()]
     rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim, ev,
