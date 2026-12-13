@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-14 00:07:57",
- "total_s": 27.9,
+ "ts": "2026-12-14 00:10:24",
+ "total_s": 27.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.4,
+   "s": 13.0,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 1.6,
+   "s": 1.8,
    "ok": true,
    "cached": true,
    "why": ""
@@ -24,6 +24,13 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
@@ -31,7 +38,7 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -39,14 +46,14 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,20 +63,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -171,6 +164,13 @@
    "why": ""
   },
   {
+   "gate": "check_flow_diagrams.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
@@ -207,13 +207,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -353,8 +346,15 @@
    "why": ""
   },
   {
+   "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

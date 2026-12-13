@@ -4034,6 +4034,17 @@
       "symptom": "只能从各处 ts 猜页面新旧",
       "title": "报告要写'数据截至'：读者得知道这份页面反映到何时",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "8840ea41",
+      "id": "F368",
+      "root_cause": "汇总掩盖了分布",
+      "rule": "并列列出 gates/ane/brain/completion 各自 ts；发现 stale 就重跑对应生成器",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "数据截至只显示最大值，completion 落后 2 小时没被发现",
+      "title": "只给最大值等于没说：四源各报各的时间才看得出谁旧",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
