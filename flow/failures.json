@@ -3660,6 +3660,28 @@
       "symptom": "提议'每个 check_*.py 的 --x 都要有文档'",
       "title": "工具级开关契约不成立：203 个开关里 147 个按设计不对外",
       "witness": "README.md"
+    },
+    {
+      "commit": "2eae6c29",
+      "id": "F334",
+      "root_cause": "只看了'时而红时而绿'就断定是假红，没读缺口明细（AN4 except:pass 187 > 基线 186）",
+      "rule": "每次新增 except 后必须补一条处理（记录/重抛），不许 pass；看到'时而红'先读明细再下结论",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "连续五轮把 check_ane 的'1 条有缺口'当成半写假红",
+      "title": "'ANE 假红'是我的误判：它抓到的是真的 except:pass 超标",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "2eae6c29",
+      "id": "F335",
+      "root_cause": "报告只回答'能不能'，不回答'有没有、多大'",
+      "rule": "dashboard 增第八节：模块 × (文件数/行数/门数/相关测试数)，全部现算",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "dashboard 只有能力域，缺'代码在哪、多大、几道门守'",
+      "title": "完成度 = 七域能力 + 模块实现度，两部分才完整",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

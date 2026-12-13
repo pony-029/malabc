@@ -12,6 +12,7 @@
     python tools/dashboard.py --selftest
 """
 import argparse
+import re
 import io
 import json
 import os
@@ -69,6 +70,16 @@ border-radius:0 8px 8px 0;color:var(--dim);font-size:13px;margin:10px 0}
 .links a{color:var(--a);text-decoration:none;margin-right:16px;font-size:13.5px}
 footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
 """
+
+#: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
+MODULES = (
+    ("MATLAB 前端 → MIR", "translate", ("mir", "translate")),
+    ("二进制格式层", "binfmt", ("binfmt", "binary")),
+    ("编辑器扩展（VSIX）", "vscode", ("lsp",)),
+    ("门禁与工具", "tools", ("tool_selftests", "release")),
+    ("测试套件", "tests", ("pytest",)),
+    ("大脑 / ANE", "tools/brain.py", ("brain", "ane")),
+)
 
 STAGES = (
     ("\u2460", "\u6e90\u7801\u5f52\u4e00", "mir.to_mir", "lower_s"),
@@ -448,6 +459,51 @@ def write(d, out):
                         "通过" if c.get("ok") else "失败",
                         _esc(c.get("before") or "")))
         A.append('</table>')
+
+    # **模块实现度**（R1511）：七域回答"能力做没做"，这里回答代码在哪/多大/几道门守/测试铺没铺。
+    try:
+        A.append('<h2>八、模块实现度（代码 · 门禁 · 测试，现算）</h2>')
+        A.append('<table><tr><th>模块</th><th>路径</th><th>代码</th><th>门</th><th>测试</th></tr>')
+        _gs = open(os.path.join(ROOT, "tools", "release.py"), encoding="utf-8").read()
+        _gnames = re.findall(r'"(check_[a-z0-9_]+)"', _gs)
+        _unread = []
+        for _t_name, _pth, _keys in MODULES:
+            _loc, _n = 0, 0
+            _full = os.path.join(ROOT, _pth)
+            _files = []
+            if os.path.isdir(_full):
+                for _r, _ds, _fs in os.walk(_full):
+                    _files += [os.path.join(_r, _f) for _f in _fs if _f.endswith(".py")]
+            elif os.path.isfile(_full):
+                _files = [_full]
+            _n = len(_files)
+            for _f in _files:
+                try:
+                    _loc += sum(1 for _x in open(_f, encoding="utf-8", errors="replace"))
+                except (IOError, OSError):
+                    _unread.append(_f)
+            _g = [g for g in _gnames if any(k in g for k in _keys)]
+            _t = 0
+            for _r, _ds, _fs in os.walk(os.path.join(ROOT, "tests")):
+                for _f in _fs:
+                    if not _f.endswith(".py"):
+                        continue
+                    try:
+                        _s = open(os.path.join(_r, _f), encoding="utf-8", errors="replace").read()
+                    except (IOError, OSError):
+                        continue
+                    if any(k.replace("check_", "") in _s for k in _keys):
+                        _t += 1
+            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td>%d</td><td>%d</td></tr>'
+                     % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc), len(_g), _t))
+        A.append('</table>')
+        A.append('<p class="sub">只统计 .py；门的数量按名字匹配，是覆盖下限而非替代。</p>')
+        if _unread:
+            # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
+            A.append('<p class="bad">有 %d 个文件读不动：%s</p>'
+                     % (len(_unread), _esc("、".join(_unread[:3]))))
+    except (IOError, OSError) as _e:
+        A.append('<p class="bad">模块表读不动：%s</p>' % _esc(str(_e)))
 
     A.append('<p class="links">详细报告：<a href="fullflow-stress.html">'
              '全流程压测报告</a><a href="index.html">项目索引</a>'
