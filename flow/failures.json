@@ -3539,6 +3539,17 @@
       "symptom": "按'bad=断言失败数'的猜想加判据，14 道门立即报 bad>0 而 rc=0",
       "title": "判据落地前先量一遍：'bad>0⇒rc≠0' 会让十四道门一起假红",
       "witness": "tools/check_all.py"
+    },
+    {
+      "commit": "81da4595",
+      "id": "F323",
+      "root_cause": "内容事实只放进'刷新器'，没放进'门'",
+      "rule": "check_flow_figures 里加一条 <title> ≡ meta.title；篡改实测能报",
+      "since": "2026-12-13",
+      "status": "fixed",
+      "symptom": "标题只在 figures_refresh 内部判，外部无判据；改 HTML 不刷 candidate 也不会被发现",
+      "title": "图里的文本事实也要有人守：<title> 与 meta.title 必须一致",
+      "witness": "tools/check_flow_figures.py"
     }
   ],
   "groups": {

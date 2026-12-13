@@ -270,6 +270,20 @@ def candidate_outputs(root):
                 continue
             if meta.get("locale") != "zh-CN":
                 bad.append("%s 的 meta.locale 不是 zh-CN：%r" % (rel, meta.get("locale")))
+            # **标题必须与产物一致**（R1503）：`candidate.meta.title` 与 HTML 的
+            # `<title>` 是同一句话的两个副本；这类"文本事实"不会被 revision 覆盖，
+            # 过期了照样报"已现行"（R1490 门数事故的同一类）。
+            _title = (meta.get("title") or "").strip()
+            if _title:
+                try:
+                    _html = read_text(os.path.join(d, os.path.basename(out)))
+                except (IOError, OSError):
+                    _html = ""
+                _m = re.search(r"<title>(.*?)</title>", _html)
+                if _m and _m.group(1).strip() != _title:
+                    bad.append("%s 的 <title>（%r）与 meta.title（%r）不一致"
+                               % (rel, _m.group(1).strip()[:24], _title[:24]))
+
             html_rel = "figures/" + dirname + "/" + os.path.basename(out)
             if html_rel in outs:
                 bad.append("%s 与 %s 推出同一个产物 %s" % (outs[html_rel], rel, html_rel))

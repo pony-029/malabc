@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 20:38:19",
- "total_s": 13.7,
+ "ts": "2026-12-13 20:42:37",
+ "total_s": 13.6,
  "gates": [
   {
    "gate": "check_refscan.py",
@@ -52,14 +52,14 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
+   "gate": "check_flow_diagrams.py",
+   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -220,6 +220,13 @@
    "why": ""
   },
   {
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
@@ -290,13 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -353,7 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
+   "gate": "check_release_gates.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
