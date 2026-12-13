@@ -153,35 +153,41 @@ def report(rows, scope, last):
                % (len(sel) - len(red), len(red),
                   sum(1 for r in sel if r.get("recount")),
                   100.0 * sum(1 for r in sel if r.get("recount")) / len(sel)))
-    return {"scope": scope, "n": len(sel), "median": median(secs)}, out
+    # **数字只在这里算一次**（R1527）：`json_view` 读这份 summary，不再各算一遍。
+    return {"scope": scope,
+            "n": len(sel),
+            "median": median(secs),
+            "min": min(secs),
+            "max": max(secs),
+            "red": len(red),
+            "deprecated_red": sum(1 for r in sel
+                                  for n in (r.get("failed") or [])
+                                  if n.endswith("(counts)")),
+            "report_failed": sum(1 for r in sel
+                                if r.get("report_refreshed") is False),
+            "recount": sum(1 for r in sel if r.get("recount"))}, out
 
 
 def json_view(rows, scope, last):
-    """给机器的视图（R1521）：与 report() 同口径，但不渲染文本。
+    """给机器的视图（R1521/R1527）：**只读 report 的 summary**，不自己算数字。
 
-    为什么单独一个函数而**不去改 report()**：上一轮三次往 report 内部插块，
-    每次都把它的 return 顶掉（R1520）。新功能做成**新函数**，零接触旧逻辑。
+    为什么这样改：`report` 与这里各 sum 一遍同一批数字，改一处必漏另一处；
+    现在 report 的返回值就是唯一来源，两边永远同口径（有夹具守住）。
     """
-    sel = pick(rows, scope, last)
-    if not sel:
+    summary, lines_out = report(rows, scope, last)
+    if summary is None:
         return None
-    secs = [float(r.get("total_s") or 0.0) for r in sel]
-    red = [r for r in sel if not r.get("ok")]
-    return {"scope": scope,
-            "rows": len(sel),
-            "median_s": median(secs),
-            "min_s": min(secs),
-            "max_s": max(secs),
-            "red": len(red),
-            "report_failed": sum(1 for r in sel
-                                if r.get("report_refreshed") is False),
-            # 文本里把"(counts)"单列成"已弃用判据"（R1516），JSON 也要有（R1523）——
-            # 两条路径的口径不一致，机器与人的结论就会不同。
-            "deprecated_red": sum(1 for r in sel for n in (r.get("failed") or [])
-                                  if n.endswith("(counts)")),
-            "recount": sum(1 for r in sel if r.get("recount")),
-            # **机器也要能复述人的结论**（R1525）：只给数字，调用方还得自己拼中文。
-            "lines": report(rows, scope, last)[1] or []}
+    out = {"scope": summary.get("scope"),
+           "rows": summary.get("n"),
+           "median_s": summary.get("median"),
+           "min_s": summary.get("min"),
+           "max_s": summary.get("max"),
+           "red": summary.get("red"),
+           "deprecated_red": summary.get("deprecated_red"),
+           "report_failed": summary.get("report_failed"),
+           "recount": summary.get("recount"),
+           "lines": list(lines_out or [])}
+    return out
 
 
 def selftest():

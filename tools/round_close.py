@@ -135,7 +135,8 @@ def _finalize(argv=None):
     for name, script, args in FINALIZE_STEPS:
         path = os.path.join(here, script)
         if dry:
-            print("[round] 收尾步骤：%s ← %s %s"
+            # **顺序的理由要打出来**（R1527）：只列步骤名，读者不知道为什么这个次序。
+            print("[round] 收尾步骤：%s ← %s %s ｜ 顺序理由：先定文字再出页面"
                   % (name, script, " ".join(args)))
             continue
         if not os.path.isfile(path):
