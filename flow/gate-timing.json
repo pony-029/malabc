@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-13 23:47:15",
- "total_s": 25.7,
+ "ts": "2026-12-13 23:56:38",
+ "total_s": 25.8,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -31,15 +31,15 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -311,17 +311,17 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_trend.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -353,7 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_trend.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

@@ -179,7 +179,9 @@ def json_view(rows, scope, last):
             # 两条路径的口径不一致，机器与人的结论就会不同。
             "deprecated_red": sum(1 for r in sel for n in (r.get("failed") or [])
                                   if n.endswith("(counts)")),
-            "recount": sum(1 for r in sel if r.get("recount"))}
+            "recount": sum(1 for r in sel if r.get("recount")),
+            # **机器也要能复述人的结论**（R1525）：只给数字，调用方还得自己拼中文。
+            "lines": report(rows, scope, last)[1] or []}
 
 
 def selftest():

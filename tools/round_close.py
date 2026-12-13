@@ -122,28 +122,34 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
     return rec
 
 
-def _finalize():
-    """一轮的收尾三件事，**按顺序**：目录 → 控制台（R1519）。
+#: 收尾动作表（R1525）：**顺序即语义** —— 先定文字（目录），再出页面（控制台）。
+#: 加"刷图"之类只需在这里加一行；每步失败只提示、不判红（收尾不该拦住轮次）。
+FINALIZE_STEPS = (("目录", "check_doc_flags.py", ("--toc",)),
+                  ("控制台", "dashboard.py", ()),)
 
-    为什么抽出来：这三步以前散在 main 尾部，失败各打一行、顺序靠读代码。
-    抽出来后：顺序写在这里、可单测、每步失败都不判红（收尾不该拦住轮次）。
-    顺序的理由：**先定文字（目录），再出页面（控制台）** —— 反过来会渲染旧目录。
-    """
-    import subprocess
+
+def _finalize(argv=None):
+    """跑收尾动作（R1519/R1525）。`--dry-run` 只打印表，不执行 —— 便于自证。"""
     here = os.path.dirname(os.path.abspath(__file__))
-    steps = (("目录", os.path.join(here, "check_doc_flags.py"), ("--toc",)),
-             ("控制台", os.path.join(here, "dashboard.py"), ()),)
-    for name, script, args in steps:
-        if not os.path.isfile(script):
+    dry = "--dry-run" in (argv or [])
+    for name, script, args in FINALIZE_STEPS:
+        path = os.path.join(here, script)
+        if dry:
+            print("[round] 收尾步骤：%s ← %s %s"
+                  % (name, script, " ".join(args)))
+            continue
+        if not os.path.isfile(path):
             print("[round] %s 没刷新（缺 %s）—— 不判红" % (name, script))
             continue
         try:
-            r = subprocess.run([sys.executable, script] + list(args),
+            import subprocess
+            r = subprocess.run([sys.executable, path] + list(args),
                                timeout=60, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT)
             if r.returncode != 0:
-                print("[round] %s 没刷新（rc=%d）—— 不判红" % (name, r.returncode))
+                print("[round] %s 没刷新（rc=%d）—— 不判红"
+                      % (name, r.returncode))
         except (OSError, subprocess.SubprocessError) as e:
             print("[round] %s 没刷新（%s）—— 不判红" % (name, e))
 
@@ -191,7 +197,7 @@ def main(argv=None):
         print("[round] 归并索引覆盖 %d/%d 条（groups 只做索引，不改条目）" % (_g, _n))
     except (IOError, OSError, ValueError):
         print("[round] 归并索引读不出来（本轮不报覆盖率）")
-    _finalize()
+    _finalize(argv)
     return 0
 
 
