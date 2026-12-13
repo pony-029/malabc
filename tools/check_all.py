@@ -1758,6 +1758,11 @@ def main(argv):
 
     if bad:
         print("check_all: %d 项失败：%s" % (len(bad), bad))
+        # **ANE 半写假红要提前说明**（R1507）：它读文件判缺口，改到一半就报——
+        # 已连续五轮复现；这句提示比"知道它是假红"更有用。
+        if "check_ane.py" in bad:
+            print("check_all: 提示 —— check_ane 若刚改过 translate/* 可能是半写假红，"
+                  "请单独重跑 python tools/check_ane.py")
     if _guard_prob:
         print("check_all: " + _guard_prob)
     if _plan_prob:

@@ -460,8 +460,13 @@ def toc_anchor_problems(path):
     if not os.path.isfile(path):
         return []
     text = open(path, encoding="utf-8", errors="replace").read()
-    heads = set(_anchor(ln[3:]) for ln in text.splitlines()
-                if ln.startswith("## "))
+    # **标题不分级**（R1507）：README 的锚点指向 `###` 小节，只认 `## ` 会全判死。
+    heads = set()
+    for ln in text.splitlines():
+        if ln.startswith("#"):
+            _h = ln.lstrip("#").strip()
+            if _h:
+                heads.add(_anchor(_h))
     bad = []
     for m in re.finditer(r"\]\(#([^)]+)\)", text):
         if m.group(1) not in heads:
@@ -566,7 +571,14 @@ def main(argv=None):
     for name, txt in _iter_audited_docs(root):
         scanned += 1
         probs += audit_doc(txt, opts, name)
-    probs += toc_anchor_problems(os.path.join(root, "CONTRIBUTING.md"))
+    # **凡是有目录的 md 都要查**（R1507）：只盯 CONTRIBUTING 等于放过了 README。
+    for _n in sorted(os.listdir(root)):
+        if not _n.endswith(".md"):
+            continue
+        _txt = open(os.path.join(root, _n), encoding="utf-8",
+                       errors="replace").read()
+        if TOC_TITLE in _txt or "](#" in _txt:
+            probs += toc_anchor_problems(os.path.join(root, _n))
     # 缺输入要显式报：三份 markdown 一份都不能少
     for d in DOC_FILES:
         if not os.path.exists(os.path.join(root, d)):

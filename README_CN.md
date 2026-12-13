@@ -25,7 +25,7 @@
 ![CI](https://github.com/pony-029/malabc/actions/workflows/ci.yml/badge.svg)
 ![版本](https://img.shields.io/badge/version-1.16.72-informational)
 
-[快速开始](#快速开始) · [核心能力](#核心能力) · [架构](#架构) · [二进制与 GPU](#二进制与-gpu-分析---binary) · [命令速查](#命令速查) · [CI 门禁](#ci-质量门禁) · [自验证质量门](#自验证质量门quality-gates) · [English](README.md) · [许可证](#许可证)
+[快速开始](#快速开始) · [核心能力](#核心能力) · [架构](#架构) · [二进制与 GPU](#二进制与-gpu-分析--binary) · [命令速查](#命令速查) · [CI 门禁](#ci-质量门禁) · [自验证质量门](#自验证质量门quality-gates) · [English](README.md) · [许可证](#许可证)
 
 **作者与版权持有人：冯磊 (Feng Lei)** —— © 2026 冯磊 (Feng Lei)。
 **侵权必究**：**代码**是 MIT，**名称与品牌**不是。详见 [LICENSE](LICENSE) §6。

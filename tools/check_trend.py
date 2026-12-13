@@ -98,8 +98,13 @@ def report(rows, scope, last):
     _rc = sorted(set(g for r in sel for g in (r.get("recount_by") or [])))
     _parts = []
     if red:
-        _parts.append("红 %d 次（%s）"
-                      % (len(red), "、".join(_names) if _names else "未记录门名"))
+        # `(counts)` 来自**已被撤销**的"计数器=判决"判据（R1502 实测否掉 14 道门）；
+        # 它在历史里是事实，但不是当前缺陷 —— 必须标出来，否则后来人会当回事。
+        _deprecated = sorted(n for n in _names if n.endswith("(counts)"))
+        _live = [n for n in _names if not n.endswith("(counts)")]
+        _txt = "、".join(_live) if _live else "无"
+        _extra = ("；其中 %s 属已弃用判据" % "、".join(_deprecated)) if _deprecated else ""
+        _parts.append("红 %d 次（%s%s）" % (len(red), _txt, _extra))
     if _rc:
         _parts.append("重算 %d 轮，由 %s 触发"
                       % (sum(1 for r in sel if r.get("recount")), "、".join(_rc)))
