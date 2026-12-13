@@ -413,9 +413,11 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
     if os.path.isfile(_dash):
         try:
             import subprocess as _sp
-            _sp.run([py, _dash], timeout=60, stdin=_sp.DEVNULL,
-                    stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            _rr = _sp.run([py, _dash], timeout=60, stdin=_sp.DEVNULL,
+                           stdout=_sp.DEVNULL, stderr=_sp.DEVNULL)
+            _dash_ok = (_rr.returncode == 0)
         except (OSError, _sp.SubprocessError):
+            _dash_ok = False
             print("check_all: 报告没刷新（dashboard.py 跑不起来）—— 不判红")
 
     for g in guards:
@@ -582,6 +584,9 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                     "recount": bool(_heavy),
                 # **重算要记名**（R1499）：与 failed 并列，回答"这次慢是因为谁"。
                 "recount_by": [t["gate"] for t in _heavy][:4],
+                # **报告刷新成功与否要入档**（R1517）：事后追"那次为什么报过期"时，
+                # 只看总耗时是查不到的。
+                "report_refreshed": bool(_dash_ok),
                 # **失败要记名**（R1498）：只记 ok=false，事后分不清"我改坏了"
                 # 与"真回归"；带上门名，趋势里就能一眼看出红在哪一道。
                 "failed": [str(x) for x in (bad or [])][:6],

@@ -585,6 +585,25 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 缺计划数据时没有如实说明")
+    # **第八节也要有夹具**（R1517）：模块表是现算的，但"有缺口要说、没缺口要写 —"
+    # 这两条语义必须钉住 —— 否则它改坏了没人会发现。
+    _h3 = io.open(write(d, p), encoding="utf-8").read()
+    if "模块实现度" in _h3 and "已知缺口" in _h3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 第八节（模块实现度/已知缺口）没渲染")
+    # 缺口列必须来自 completion.areas[].missing，不能是空占位
+    _d3 = dict(d)
+    _d3["completion"] = {"areas": [{"id": "translate", "title": "tx",
+                                   "status": "partial", "metric": "1",
+                                   "missing": ["这里是缺口 A"]}]}
+    _h4 = io.open(write(_d3, p), encoding="utf-8").read()
+    if "这里是缺口 A" in _h4:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 缺口列没有取到 completion.areas[].missing")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
