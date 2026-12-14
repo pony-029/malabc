@@ -4265,6 +4265,28 @@
       "symptom": "--no-lines 时 lines 不在输出里，但文本其实渲染过再丢掉",
       "title": "'不渲染'要用调用计数证明，不是看输出里有没有字段",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "271a722c",
+      "id": "F389",
+      "root_cause": "清单在代码里（_gnames），页面没有它",
+      "rule": "加'守门清单'小节（每门一锚点 id=gate-*），模块表门数链到 #gates；自证断言两处都在",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "模块表只给'5 道门'，读者无法知道是哪五道、守什么",
+      "title": "死数字没人追问：门数要能点开清单",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "271a722c",
+      "id": "F390",
+      "root_cause": "按'含关键词的行'定位，而该语句跨 2 行",
+      "rule": "定位后先推进到语句结尾（以 ')' 收束）再插；两次失败即停手",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "往脚注后插清单，插进了 A.append(...) 中间，'( was never closed'",
+      "title": "插块要落在整条语句之后：footnote 是多行 append",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

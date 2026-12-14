@@ -1,33 +1,26 @@
 {
- "ts": "2026-12-14 21:47:25",
- "total_s": 41.4,
+ "ts": "2026-12-14 21:50:44",
+ "total_s": 30.3,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 19.5,
+   "s": 12.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_architecture_docs.py",
-   "s": 6.7,
+   "gate": "check_help_contract.py",
+   "s": 3.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 1.6,
+   "gate": "check_tool_selftests.py",
+   "s": 1.9,
    "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_ane.py",
-   "s": 1.1,
-   "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -38,22 +31,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
+   "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -66,22 +52,22 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
-   "s": 0.3,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 0.4,
    "ok": true,
    "cached": true,
    "why": ""
@@ -94,24 +80,24 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_translate_port.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_adversarial.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -178,7 +164,7 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -221,13 +207,6 @@
   },
   {
    "gate": "check_legal_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_lsp_doc_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -304,13 +283,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -332,28 +304,56 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_translate_port.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_unified_graph.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_trend.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

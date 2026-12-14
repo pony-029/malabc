@@ -538,7 +538,7 @@ def write(d, out):
                         _tnames.append(_f)
                         _t += 1
             _ttitle_s = _esc("、".join(n[:-3] for n in _tnames)) if _tnames else ""
-            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td title="%s">%d</td><td title="%s">%d</td><td>%s</td></tr>'
+            A.append('<tr><td>%s</td><td><code>%s</code></td><td>%d 文件 / %s 行</td><td title="%s"><a href="#gates" title="点开守门清单">%d</a></td><td title="%s">%d</td><td>%s</td></tr>'
                      % (_esc(_t_name), _esc(_pth), _n, "{:,}".format(_loc),
                         _esc("、".join(g[6:] for g in _g)), len(_g),
                         _ttitle_s, _t, _gap(_area)))
@@ -546,6 +546,23 @@ def write(d, out):
         A.append('<p class="sub">代码统计 .py/.js/.ts/.mjs；门/测试= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
         A.append('<p class="sub">测试套件行是被统计对象、不是守门者，门数 0 不代表没人守；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
         A.append('<p class="sub">门/测试名单来自**全量扫描** tools/check_*.py 与 tests/（不限于发版清单）；VSIX 的 4 个用例覆盖 provider 注册与 LSP 客户端流程。</p>')
+        # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
+        # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。
+        A.append('<h3 id="gates">守门的清单（全量 check_*.py）</h3>')
+        A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th></tr>')
+        for _gn in _gnames:
+            _gp = os.path.join(ROOT, "tools", _gn + ".py")
+            _purpose = "（读不到）"
+            try:
+                _src2 = open(_gp, encoding="utf-8", errors="replace").read()
+                _m3 = re.search(r'"""(.*?)"""', _src2, re.S)
+                if _m3 and _m3.group(1).strip():
+                    _purpose = _m3.group(1).strip().splitlines()[0][:60]
+            except (IOError, OSError):
+                _purpose = "（读不到）"
+            A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td></tr>'
+                     % (_esc(_gn), _esc(_gn), _esc(_gn + ".py"), _esc(_purpose)))
+        A.append('</table>')
         if _unread:
             # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
             A.append('<p class="bad">有 %d 个文件读不动：%s</p>'
@@ -674,6 +691,12 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 门/测试列没有带名字的 title")
+    # 门清单要有锚点、门数要能点过去（R1542）：否则"5"仍是死数字。
+    if 'id="gates"' in _h3 and 'href="#gates"' in _h3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 门清单/锚点缺失")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
