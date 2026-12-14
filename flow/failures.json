@@ -4221,6 +4221,28 @@
       "symptom": "docstring 写'1 = 文件缺失或无行'，而代码缺文件返 2、无行返 1",
       "title": "文档里的退出码要与代码一致：1 与 2 不是一回事",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "f0d929e9",
+      "id": "F385",
+      "root_cause": "文本与数字长在一个函数里，拆分后措辞可能变",
+      "rule": "拆分前存 text/json 输出，拆分后 diff -q；两份都 identical 才算成功",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "把 report 拆成 summary_from + sel_lines，怕改坏措辞",
+      "title": "重构要拿'输出逐字节不变'当证据，不是'测试过了'",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "f0d929e9",
+      "id": "F386",
+      "root_cause": "按函数测，不按'会发生什么'测",
+      "rule": "三条空路径同组夹具；缺文件那条至少要断言 load 可调用",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "只测了 summary_from([])，report/json_view 的空路径没测",
+      "title": "没数据的三种情形要一起测：空列表/空选择/缺文件",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

@@ -1246,7 +1246,8 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/check_trend.py` — **读每轮耗时台账**：同口径的中位数/最快/最慢（最慢那轮带时间戳与是否重算）+ 绿红计数。没有读方的历史文件等于没有。
 - `--toc` / `--counts` — `check_doc_flags --toc` 按标题现产 CONTRIBUTING 的目录；`check_tool_selftests --counts` 只打印每个工具的 `bad/good` **读数**（不跑判据、不写缓存）。
 - `MLC_FINALIZE_FIGURES=1` — 让 `round_close` 顺带刷新 `flow/figures`（约 12 s）；默认关闭，保证普通轮次不被拖慢。
-- `check_trend --json [--compact] [--no-lines]` — 机器视图；`--no-lines` 不带渲染文本，只发数字。
+- `check_trend --json --no-lines --compact` — 只发数字、单行，例如
+  `{"scope": "fast", "rows": 10, "median_s": 27.9, …}`，便于脚本与看板消费。
 - `check_trend --json [--compact]` — 机器视图：与文本视图同源同值；`--compact` 单行输出，便于管道。
 - 关于 `tools/` 的开关：其中多数（如 `--by`、`--buckets`、`--c-jobs`）是**内部/调试**开关，**刻意不纳入文档承诺**；这里只列用户可见的开关。
 - `tools/jsonsafe.py` — **JSON 落盘收口**：沿用目标文件原有行尾（CRLF 仍是 CRLF），并用 `.tmp` + `os.replace` 原子替换。`gate_register --revert` 后仍显示 268 行 diff，根因就是四个工具各写一套。

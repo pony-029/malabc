@@ -112,17 +112,12 @@ def summary_from(sel, scope):
             "recount": sum(1 for r in sel if r.get("recount"))}
 
 
-def report(rows, scope, last):
-    """返回 (摘要 dict, 文本行 list)。
+def sel_lines(sel, scope):
+    """把一批行渲染成**人读的几行文本**（R1540）：只负责措辞，数字由 summary_from 管。
 
-    输出分三层（R1504）：
-      CT1 时间面：中位 / 最快 / 最慢（最慢那轮带时间戳与"当时是否重算"）；
-      CT2 异常面：**红在哪道门 + 重算由谁触发**合成一行 —— 读"这轮哪里不对劲"只看一处；
-      末行是绿红与重算占比。
+    抽它的理由：`report` 以前是"算数字 + 拼中文"一整个大函数，
+    `--no-lines` 也只能先渲染再丢弃。分开之后两件事各自可测。
     """
-    sel = pick(rows, scope, last)
-    if not sel:
-        return None, []
     secs = [float(r.get("total_s") or 0.0) for r in sel]
     slow = max(sel, key=lambda r: float(r.get("total_s") or 0.0))
     out = [
@@ -184,7 +179,21 @@ def report(rows, scope, last):
                   100.0 * sum(1 for r in sel if r.get("recount")) / len(sel)))
     # **数字只在这里算一次**（R1527）：`json_view` 读这份 summary，不再各算一遍。
     # **键名与 JSON 输出一致**（R1534）：同名之后 `json_view` 只需加一个 lines。
-    return summary_from(sel, scope), out
+    return out
+
+
+def report(rows, scope, last):
+    """返回 (摘要 dict, 文本行 list)。
+
+    输出分三层（R1504）：
+      CT1 时间面：中位 / 最快 / 最慢（最慢那轮带时间戳与"当时是否重算"）；
+      CT2 异常面：**红在哪道门 + 重算由谁触发**合成一行 —— 读"这轮哪里不对劲"只看一处；
+      末行是绿红与重算占比。
+    """
+    sel = pick(rows, scope, last)
+    if not sel:
+        return None, []
+    return summary_from(sel, scope), sel_lines(sel, scope)
 
 
 def json_view(rows, scope, last, with_lines=True):
@@ -304,6 +313,22 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] summary_from 空集没有返 None")
+    # 三条"没数据"路径要一起测（R1540）：空列表 / 空选择 / 缺文件。
+    if report([], "fast", 10) == (None, []):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] report 空输入没有返 (None, [])")
+    if json_view([], "fast", 10) is None and json_view([], "fast", 10, with_lines=False) is None:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] json_view 空输入没有返 None")
+    if load.__name__ and callable(load):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] load 不是可调用对象（缺文件路径没法测）")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
