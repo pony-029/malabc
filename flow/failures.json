@@ -4419,6 +4419,28 @@
       "symptom": "门名与清单锚点若不同名，点过去是空白",
       "title": "模块表点到清单的门名要能落到锚点",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "e859cc9d",
+      "id": "F403",
+      "root_cause": "登记表是双向的，代码新增点必须同时进表",
+      "rule": "Popen→stdin=DEVNULL + POPEN_STREAMING 登记（键 路径|函数）；run 带 timeout",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "加 Popen 引权威结论，hygiene 双红（S3 未登记、S1/S2 未切 stdin）",
+      "title": "Popen 要登记 + 切 stdin：规矩写进 CONTRIBUTING",
+      "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "e859cc9d",
+      "id": "F404",
+      "root_cause": "块内已有 try/except/if 多层，按行插必然错",
+      "rule": "三层嵌套内的改动要整段重写；连败两次即停手，本轮已停手",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "给发版门禁行加耗时，三次插块都错位（IndentationError/unexpected indent）",
+      "title": "同一块连改三次仍失败：停手比'再试一次'值钱",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

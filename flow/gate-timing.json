@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-14 22:19:01",
- "total_s": 31.1,
+ "ts": "2026-12-14 22:22:12",
+ "total_s": 29.2,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -10,36 +10,15 @@
    "why": ""
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 3.2,
+   "gate": "check_help_contract.py",
+   "s": 3.7,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 2.8,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,8 +31,22 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_ane.py",
    "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -84,6 +77,13 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -171,10 +171,10 @@
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -207,6 +207,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -290,7 +297,21 @@
    "why": ""
   },
   {
+   "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -311,29 +332,15 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_trend.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_release_gates.py",
-   "s": 0.1,
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -346,14 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_version_scheme.py",
+   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
