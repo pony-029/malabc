@@ -1,19 +1,19 @@
 {
- "ts": "2026-12-14 22:22:12",
- "total_s": 29.2,
+ "ts": "2026-12-14 22:24:35",
+ "total_s": 28.3,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 13.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
-   "s": 3.7,
+   "gate": "check_tool_selftests.py",
+   "s": 2.8,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -24,15 +24,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -77,13 +77,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -178,6 +171,13 @@
    "why": ""
   },
   {
+   "gate": "check_help_contract.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -214,20 +214,6 @@
   },
   {
    "gate": "check_legal_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -332,15 +318,22 @@
    "why": ""
   },
   {
-   "gate": "check_trend.py",
+   "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -353,7 +346,14 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_trend.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

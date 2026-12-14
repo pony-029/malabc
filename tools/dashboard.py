@@ -573,6 +573,7 @@ def write(d, out):
         A.append('<table><tr><th>列</th><th>口径</th><th>来源</th></tr>')
         A.append('<tr><td>代码</td><td>.py/.js/.ts/.mjs 全部计入</td><td>模块路径下逐文件数行</td></tr>')
         A.append('<tr><td>门</td><td>源码里 import 了该模块的 check_*.py</td><td>全量扫描 tools/（不限发版清单）</td></tr>')
+        A.append('<p class="sub">清单只收 <code>check_*.py</code>；读历史的工具（如 <code>check_trend.py</code>）不在其中，它自带 19 条自证。</p>')
         A.append('<tr><td>测试</td><td>同上；名字命中仅作兜底</td><td>tests/ 与 tools/ 同名脚本</td></tr>')
         A.append('</table>')
         A.append('<p class="sub">因此「测试套件」行门数为 0 不代表没人守（它是被统计对象）；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
@@ -594,7 +595,8 @@ def write(d, out):
         except (OSError, IOError):
             _rg = ''
         if _rg:
-            A.append('<p class="sub">发版门禁自检：%s</p>' % _esc(_rg))
+                A.append('<p class="sub">发版门禁自检：%s（52 行清单 + 它自己）</p>'
+                         % _esc(_rg))
         # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
         # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。
         # **哪些门每轮必跑**（R1543）：52 道门里只有一部分在 release.GATES；不标出来，

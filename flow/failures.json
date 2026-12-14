@@ -4441,6 +4441,28 @@
       "symptom": "给发版门禁行加耗时，三次插块都错位（IndentationError/unexpected indent）",
       "title": "同一块连改三次仍失败：停手比'再试一次'值钱",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "827ea686",
+      "id": "F405",
+      "root_cause": "多行字符串习惯性写成元组",
+      "rule": "lines[i]=第一行；lines.insert(i+1, 第二行) —— 元组永远不放进列表",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "想给引用行加口径说明，写 lines[i]=(...) 又触发 join TypeError",
+      "title": "把元组塞进 lines 是第四次：改成两条独立赋值才一次过",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "827ea686",
+      "id": "F406",
+      "root_cause": "清单定义是 check_*.py 前缀",
+      "rule": "脚注写明范围，并点名 check_trend 自带 19 条自证",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "52 行清单 vs 53 个 check 脚本，且 check_trend（19 条自证）根本不在清单里",
+      "title": "清单只收 check_*：读历史的工具不在其中，要写明",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
