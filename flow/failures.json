@@ -4243,6 +4243,28 @@
       "symptom": "只测了 summary_from([])，report/json_view 的空路径没测",
       "title": "没数据的三种情形要一起测：空列表/空选择/缺文件",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "4985f501",
+      "id": "F387",
+      "root_cause": "summary_from 加了判空，sel_lines 忘了 —— 两个函数同一形状",
+      "rule": "凡是对一批行做聚合的函数，入口一律先判空并定义空语义（None/[]）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "sel_lines([]) 抛 ValueError: max() arg is an empty sequence",
+      "title": "同一课会连着犯：sel_lines 也在空集上 max([])",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "4985f501",
+      "id": "F388",
+      "root_cause": "断言只看了结果形状",
+      "rule": "把 sel_lines 换成计数 spy 再调 json_view(with_lines=False)，断言调用 0 次",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "--no-lines 时 lines 不在输出里，但文本其实渲染过再丢掉",
+      "title": "'不渲染'要用调用计数证明，不是看输出里有没有字段",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

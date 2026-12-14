@@ -118,6 +118,9 @@ def sel_lines(sel, scope):
     抽它的理由：`report` 以前是"算数字 + 拼中文"一整个大函数，
     `--no-lines` 也只能先渲染再丢弃。分开之后两件事各自可测。
     """
+    # **空集不是零**（R1541）：`max([])` 会崩 —— 与 summary_from 同一课。
+    if not sel:
+        return []
     secs = [float(r.get("total_s") or 0.0) for r in sel]
     slow = max(sel, key=lambda r: float(r.get("total_s") or 0.0))
     out = [
@@ -197,16 +200,21 @@ def report(rows, scope, last):
 
 
 def json_view(rows, scope, last, with_lines=True):
-    """给机器的视图（R1521/R1538）：数字来自 `summary_from`（经 report），文本按需带上。
+    """给机器的视图（R1521/R1541）：要数字走 `summary_from`，要文本才找 `report`。
 
-    `with_lines=False`（`--no-lines`）：只要数字的调用方不该被一段中文绑架。
+    `with_lines=False`（`--no-lines`）时**一次文本渲染都不发生**：
+    以前是让 report 渲染完再把 lines 丢掉，现在直接读数字。
     """
+    sel = pick(rows, scope, last)
+    if not sel:
+        return None
+    if not with_lines:
+        return summary_from(sel, scope)
     summary, lines_out = report(rows, scope, last)
     if summary is None:
         return None
     out = dict(summary)
-    if with_lines:
-        out["lines"] = list(lines_out or [])
+    out["lines"] = list(lines_out or [])
     return out
 
 
@@ -329,6 +337,34 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] load 不是可调用对象（缺文件路径没法测）")
+    # sel_lines 直接测（R1541）：空选择返 []，正常选择至少一行。
+    if sel_lines([], "fast") == []:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] sel_lines 空选择没有返 []")
+    _sl = sel_lines([{"ts": "t", "ok": True, "total_s": 1.0, "scope": "fast"}], "fast")
+    if _sl and any("CT1" in x for x in _sl):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] sel_lines 没渲染出 CT1 行：%r" % (_sl,))
+    # --no-lines 必须不渲染：以"有没有调用过 sel_lines"为准，而不是"lines 在不在"（R1541）。
+    _called = [0]
+    _orig = sel_lines
+    def _spy(sel, scope):
+        _called[0] += 1
+        return _orig(sel, scope)
+    globals()["sel_lines"] = _spy
+    try:
+        json_view(_rows2, "fast", 10, with_lines=False)
+    finally:
+        globals()["sel_lines"] = _orig
+    if _called[0] == 0:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] --no-lines 仍在渲染文本（sel_lines 被调用 %d 次）" % _called[0])
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
