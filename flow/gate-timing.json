@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-14 23:39:37",
- "total_s": 26.0,
+ "ts": "2026-12-14 23:46:06",
+ "total_s": 25.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 12.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -12,13 +12,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,14 +32,14 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,7 +52,7 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,6 +143,13 @@
    "why": ""
   },
   {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
@@ -161,13 +161,6 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -283,13 +276,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_rule_enforcers.py",
    "s": 0.2,
    "ok": true,
@@ -332,8 +318,29 @@
    "why": ""
   },
   {
+   "gate": "check_trend.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -353,14 +360,7 @@
    "why": ""
   },
   {
-   "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_unified_graph.py",
+   "gate": "check_release_gates.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

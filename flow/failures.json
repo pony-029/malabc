@@ -4617,6 +4617,28 @@
       "symptom": "加 _recent_attempts 时 except: pass，ANE AN4 立刻 187>186",
       "title": "第三十次教训同一类：新增读取又写了静默 except",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "8b64e591",
+      "id": "F421",
+      "root_cause": "只看锚点匹配，不看落点所属小节",
+      "rule": "_insert_after 插完向上找最近的 '## '，不在 Quality Gates/质量门 节就 WARNING",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "gate_new 插行时落进工具表，P4 才发现",
+      "title": "插完要核对'落在哪一节'：README 里同形行不止一处",
+      "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "8b64e591",
+      "id": "F422",
+      "root_cause": "context_digest 没跟着跑",
+      "rule": "收尾前跑 context_digest.py；C7 就是这条规矩的哨兵",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "改了几百行后 fix_roundtrip 的 C7 红：上下文快照落后",
+      "title": "改完代码不刷快照，C7 会替你说'上下文过期'",
+      "witness": "tools/fix_roundtrip.py"
     }
   ],
   "groups": {

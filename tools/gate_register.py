@@ -143,6 +143,17 @@ def _insert_after(rel, pattern, block, eof_ok=False):
         _write(rel, nl.join(lines))
         return True
     lines[hit + 1:hit + 1] = block.split("\n")
+    # **插完要核对"落在哪一节"**（R1558）：README 里同形行不止一处（工具表也有），
+    # 锚点一旦变宽，行就会插进错的表 —— 那里离"质量门"这一节很远，肉眼也未必看得出。
+    placed = hit + 1
+    sect = ""
+    for k in range(placed, -1, -1):
+        if lines[k].startswith("## "):
+            sect = lines[k]
+            break
+    if rel.endswith(".md") and ("Quality Gates" not in sect and "质量门" not in sect):
+        WARNINGS.append("%s：新行插在「%s」之下，不像质量门表 —— 请核对锚点"
+                        % (rel, sect.strip()[:40]))
     _write(rel, nl.join(lines))
     return True
 
