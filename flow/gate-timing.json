@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-14 22:24:35",
- "total_s": 28.3,
+ "ts": "2026-12-14 22:29:29",
+ "total_s": 39.9,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
+   "s": 20.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,6 +17,13 @@
    "why": ""
   },
   {
+   "gate": "check_ane.py",
+   "s": 1.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_refscan.py",
    "s": 1.0,
    "ok": true,
@@ -24,7 +31,21 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_facts_replay.py",
+   "s": 0.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -45,28 +66,98 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_baseline.py",
    "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_eol_convention.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
+   "gate": "check_flow_diagrams.py",
+   "s": 0.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_adversarial.py",
    "s": 0.4,
    "ok": true,
    "cached": true,
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_architecture_docs.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_brain_growth.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_c_frontend_shapes.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_cerebellum.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_dual_track.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_browse_clean_manifest.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_failures.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -75,97 +166,6 @@
   {
    "gate": "check_symbol_ranges.py",
    "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_adversarial.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_brain_growth.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_browse_clean_manifest.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_c_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_cerebellum.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_dual_track.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_eol_convention.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_failures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -214,6 +214,20 @@
   },
   {
    "gate": "check_legal_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,22 +332,8 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_version_scheme.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_lsp_doc_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -353,7 +353,7 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

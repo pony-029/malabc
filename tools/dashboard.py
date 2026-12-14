@@ -87,6 +87,19 @@ def _clip(s, n):
     return s[:n].rstrip() + "…"
 
 
+#: 报告的节（R1551）：**id / 导航名 / 完整标题**一处定义，`h2` 与页首导航都读它。
+#: 加一节只改这里 —— 否则"加了节忘了加导航"必然复发。
+SECTIONS = (
+    ('s1', '全链路', '一、全链路（9 个阶段，逐段实测）'),
+    ('s2', 'ANE', '二、ANE 规范对齐'),
+    ('s3', '大脑', '三、大脑（经验 + 记忆护城河）'),
+    ('s4', '计划', '四、计划与带宽'),
+    ('s5', '压测', '五、全流程压测（真链路）'),
+    ('s6', '完成度', '六、完成度（七域，现算）'),
+    ('s7', '修复复现', '七、修复复现（ANE 第八条）'),
+    ('s8', '模块实现度', '八、模块实现度（代码 · 门禁 · 测试，现算）'),
+)
+
 MODULES = (
     ("MATLAB 前端 → MIR", "translate", ("mir", "translate"), "translate",
      ("translate",)),
@@ -271,15 +284,13 @@ def write(d, out):
     _n_gates = len([f for f in os.listdir(os.path.join(ROOT, "tools"))
                     if f.startswith("check_") and f.endswith(".py")
                     and f != "check_all.py"])
-    # **页内导航**（R1547）：九节 + 门清单，全部页内锚点，不引外链。
+    # **页内导航**（R1547/R1551）：名字从 `SECTIONS` 现取，加节只改那张表。
     A.append('<p class="sub nav">'
-             + ' · '.join('<a href="#%s">%s</a>' % (k, t) for k, t in
-                          (('s1', '全链路'), ('s2', 'ANE'), ('s3', '大脑'),
-                           ('s4', '计划'), ('s5', '压测'), ('s6', '完成度'),
-                           ('s7', '修复复现'), ('s8', '模块实现度'), ('gates', '门清单（%d）' % _n_gates)))
+             + ' · '.join('<a href="#%s">%s</a>' % (sid, nm)
+                          for sid, nm, _t in SECTIONS + (("gates", "门清单（%d）" % _n_gates, ""),))
              + '</p>')
 
-    A.append('<h2 id="s1">一、全链路（9 个阶段，逐段实测）</h2>')
+    A.append('<h2 id="%s">%s</h2>' % (SECTIONS[0][0], SECTIONS[0][2]))
     A.append('<div class="flow">')
     stg = big.get("stage_s") or {}
     for num, name, mod, key in STAGES:
@@ -291,7 +302,7 @@ def write(d, out):
              % "{:,}".format(n * len(STAGES)))
 
     # 规范
-    A.append('<h2 id="s2">二、ANE 规范对齐</h2>')
+    A.append('<h2 id="%s">%s</h2>' % (SECTIONS[1][0], SECTIONS[1][2]))
     A.append('<table><tr><th>条款</th><th>要求</th><th>判定</th><th>读数</th></tr>')
     for r in (ane.get("rows") or []):
         A.append('<tr><td class="nw">%s</td><td>%s</td><td class="nw %s">%s</td>'
@@ -306,7 +317,7 @@ def write(d, out):
              '第八条原先也在这里，R1304 用「复现必须此刻仍绿」把它收进了 AN7。</div>')
 
     # 大脑
-    A.append('<h2 id="s3">三、大脑（经验 + 记忆护城河）</h2>')
+    A.append('<h2 id="%s">%s</h2>' % (SECTIONS[2][0], SECTIONS[2][2]))
     bh = br.get("brain") or {}
     A.append('<div class="cards">')
     for k, v in (("经验条数", len(d["entries"])), ("未闭", len(d["open"])),
@@ -322,11 +333,11 @@ def write(d, out):
                  % (e.get("id"), _esc(e.get("title")),
                     "ok" if e.get("status") == "fixed" else "warn",
                     "已修" if e.get("status") == "fixed" else "未闭",
-                    _esc((e.get("rule") or "")[:88])))
+                    _esc(_clip(e.get("rule") or "", 88))))
     A.append('</table>')
 
     # 计划
-    A.append('<h2 id="s4">四、计划与带宽</h2>')
+    A.append('<h2 id="%s">%s</h2>' % (SECTIONS[3][0], SECTIONS[3][2]))
     if plan:
         A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
         for k, lab in (("rows", "计划块数据行"), ("done", "已 accepted"),
@@ -343,7 +354,7 @@ def write(d, out):
         A.append('<p class="sub">计划读数不可用。</p>')
 
     # 压测
-    A.append('<h2 id="s5">五、全流程压测（真链路）</h2>')
+    A.append('<h2 id="%s">%s</h2>' % (SECTIONS[4][0], SECTIONS[4][2]))
     A.append('<div class="grid2"><div>')
     A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
     for lab, v in (("转换次数", "{:,}".format(n)),
@@ -455,7 +466,7 @@ def write(d, out):
     comp = d.get("completion") or {}
     areas = comp.get("areas") or []
     if areas:
-        A.append('<h2 id="s6">六、完成度（七域，现算）</h2>')
+        A.append('<h2 id="%s">%s</h2>' % (SECTIONS[5][0], SECTIONS[5][2]))
         tot = comp.get("totals") or {}
         A.append('<p class="sub">done %d / partial %d / gap %d —— '
                  '每条状态都能指到证据文件；缺什么写在最后一行。</p>'
@@ -474,7 +485,7 @@ def write(d, out):
 
     fixlog = d.get("fixlog") or []
     if fixlog:
-        A.append('<h2 id="s7">七、修复复现（ANE 第八条）</h2>')
+        A.append('<h2 id="%s">%s</h2>' % (SECTIONS[6][0], SECTIONS[6][2]))
         A.append('<p class="sub">每条都是**此刻重跑**的；`before` 是它当初红的样子。</p>')
         A.append('<table><tr><th>案例</th><th>标题</th><th>此刻</th>'
                  '<th>当初</th></tr>')
@@ -489,7 +500,7 @@ def write(d, out):
 
     # **模块实现度**（R1511）：七域回答"能力做没做"，这里回答代码在哪/多大/几道门守/测试铺没铺。
     try:
-        A.append('<h2 id="s8">八、模块实现度（代码 · 门禁 · 测试，现算）</h2>')
+        A.append('<h2 id="%s">%s</h2>' % (SECTIONS[7][0], SECTIONS[7][2]))
         A.append('<table><tr><th>模块</th><th>路径</th><th>代码</th><th>门</th><th>测试</th><th>已知缺口</th></tr>')
         _areas = dict((a.get("id"), a) for a in
                       ((d.get("completion") or {}).get("areas") or []))
@@ -501,7 +512,7 @@ def write(d, out):
             if not _m:
                 return "—"
             _s = "；".join(str(x) for x in _m)
-            return _esc(_s[:70] + ("…" if len(_s) > 70 else ""))
+            return _esc(_clip(_s, 70))
 
         _gs = open(os.path.join(ROOT, "tools", "release.py"), encoding="utf-8").read()
         # **扫全部 check_*.py**（R1522）：只扫发版清单会漏掉不在清单里的门
