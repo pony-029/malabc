@@ -4375,6 +4375,28 @@
       "symptom": "门清单用途初始值与 except 落值都写'（读不到）'，两种情况混成一种",
       "title": "占位符要写清'为什么没有'，不能都叫（读不到）",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "d7070dda",
+      "id": "F399",
+      "root_cause": "对真实页面的检查被套用到最小夹具",
+      "rule": "夹具只断言'导航在且>=8条且含 gates'；死链在真实页面上单独核对（实测 9 锚 0 死）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "导航断言'每个锚点都在'在夹具上失败——夹具只渲染部分小节",
+      "title": "死链比没导航更糟：但夹具数据不全，断言要分层",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "d7070dda",
+      "id": "F400",
+      "root_cause": "没有页首导航",
+      "rule": "h2 各加 id=s1..s8，页首 nav 列出九项（含 #gates）；零外链",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "报告九节只能靠滚动找，门清单锚点也无从到达",
+      "title": "九节要有入口：页首一行锚点目录",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

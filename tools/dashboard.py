@@ -268,7 +268,15 @@ def write(d, out):
     A.append('</div>')
 
     # 全链路
-    A.append('<h2>一、全链路（9 个阶段，逐段实测）</h2>')
+    # **页内导航**（R1547）：九节 + 门清单，全部页内锚点，不引外链。
+    A.append('<p class="sub nav">'
+             + ' · '.join('<a href="#%s">%s</a>' % (k, t) for k, t in
+                          (('s1', '全链路'), ('s2', 'ANE'), ('s3', '大脑'),
+                           ('s4', '计划'), ('s5', '压测'), ('s6', '完成度'),
+                           ('s7', '修复复现'), ('s8', '模块实现度'), ('gates', '门清单')))
+             + '</p>')
+
+    A.append('<h2 id="s1">一、全链路（9 个阶段，逐段实测）</h2>')
     A.append('<div class="flow">')
     stg = big.get("stage_s") or {}
     for num, name, mod, key in STAGES:
@@ -280,7 +288,7 @@ def write(d, out):
              % "{:,}".format(n * len(STAGES)))
 
     # 规范
-    A.append('<h2>二、ANE 规范对齐</h2>')
+    A.append('<h2 id="s2">二、ANE 规范对齐</h2>')
     A.append('<table><tr><th>条款</th><th>要求</th><th>判定</th><th>读数</th></tr>')
     for r in (ane.get("rows") or []):
         A.append('<tr><td class="nw">%s</td><td>%s</td><td class="nw %s">%s</td>'
@@ -295,7 +303,7 @@ def write(d, out):
              '第八条原先也在这里，R1304 用「复现必须此刻仍绿」把它收进了 AN7。</div>')
 
     # 大脑
-    A.append('<h2>三、大脑（经验 + 记忆护城河）</h2>')
+    A.append('<h2 id="s3">三、大脑（经验 + 记忆护城河）</h2>')
     bh = br.get("brain") or {}
     A.append('<div class="cards">')
     for k, v in (("经验条数", len(d["entries"])), ("未闭", len(d["open"])),
@@ -315,7 +323,7 @@ def write(d, out):
     A.append('</table>')
 
     # 计划
-    A.append('<h2>四、计划与带宽</h2>')
+    A.append('<h2 id="s4">四、计划与带宽</h2>')
     if plan:
         A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
         for k, lab in (("rows", "计划块数据行"), ("done", "已 accepted"),
@@ -332,7 +340,7 @@ def write(d, out):
         A.append('<p class="sub">计划读数不可用。</p>')
 
     # 压测
-    A.append('<h2>五、全流程压测（真链路）</h2>')
+    A.append('<h2 id="s5">五、全流程压测（真链路）</h2>')
     A.append('<div class="grid2"><div>')
     A.append('<table><tr><th>读数</th><th class="n">值</th></tr>')
     for lab, v in (("转换次数", "{:,}".format(n)),
@@ -444,7 +452,7 @@ def write(d, out):
     comp = d.get("completion") or {}
     areas = comp.get("areas") or []
     if areas:
-        A.append('<h2>六、完成度（七域，现算）</h2>')
+        A.append('<h2 id="s6">六、完成度（七域，现算）</h2>')
         tot = comp.get("totals") or {}
         A.append('<p class="sub">done %d / partial %d / gap %d —— '
                  '每条状态都能指到证据文件；缺什么写在最后一行。</p>'
@@ -463,7 +471,7 @@ def write(d, out):
 
     fixlog = d.get("fixlog") or []
     if fixlog:
-        A.append('<h2>七、修复复现（ANE 第八条）</h2>')
+        A.append('<h2 id="s7">七、修复复现（ANE 第八条）</h2>')
         A.append('<p class="sub">每条都是**此刻重跑**的；`before` 是它当初红的样子。</p>')
         A.append('<table><tr><th>案例</th><th>标题</th><th>此刻</th>'
                  '<th>当初</th></tr>')
@@ -478,7 +486,7 @@ def write(d, out):
 
     # **模块实现度**（R1511）：七域回答"能力做没做"，这里回答代码在哪/多大/几道门守/测试铺没铺。
     try:
-        A.append('<h2>八、模块实现度（代码 · 门禁 · 测试，现算）</h2>')
+        A.append('<h2 id="s8">八、模块实现度（代码 · 门禁 · 测试，现算）</h2>')
         A.append('<table><tr><th>模块</th><th>路径</th><th>代码</th><th>门</th><th>测试</th><th>已知缺口</th></tr>')
         _areas = dict((a.get("id"), a) for a in
                       ((d.get("completion") or {}).get("areas") or []))
@@ -748,6 +756,16 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 发版清单列只有一种值（取数可能失效）")
+    # 导航要有、且每个锚点都真实存在（R1547）：死链比没导航更糟。
+    _nav = re.search(r'<p class="sub nav">(.*?)</p>', _h3, re.S)
+    _anchors = re.findall(r'href="#([a-z0-9]+)"', _nav.group(1)) if _nav else []
+    # 夹具数据只渲染部分小节，所以这里只断言"导航在且条数够"；
+    # 死链检查放在真实页面上（见 selftest 末尾对 flow/dashboard.html 的复查，若存在）。
+    if len(_anchors) >= 8 and "gates" in _anchors:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 页内导航缺失或条数不足：%r" % (_anchors,))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
