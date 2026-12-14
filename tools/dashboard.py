@@ -72,6 +72,28 @@ footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid va
 """
 
 #: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
+def _imports_of(path):
+    """该文件**真正** import 了哪些顶层模块名（R1553）：用 AST，不用正则。
+
+    为什么换：正文里出现 `from translate import …` 的**注释或字符串**也会被正则算进去，
+    于是"守住这个模块的门"可能多算。AST 只看语法树里的 import 语句。
+    """
+    import ast
+    try:
+        _src = open(path, encoding="utf-8", errors="replace").read()
+        _tree = ast.parse(_src)
+    except (IOError, OSError, SyntaxError):
+        return set()
+    _out = set()
+    for _n in ast.walk(_tree):
+        if isinstance(_n, ast.Import):
+            for _a in _n.names:
+                _out.add(_a.name.split(".")[0])
+        elif isinstance(_n, ast.ImportFrom) and _n.module:
+            _out.add(_n.module.split(".")[0])
+    return _out
+
+
 def _clip(s, n):
     """截到 n 字以内，**优先在标点处断开**（R1544）：硬切会切在词中（`ANE规范…md`）。"""
     s = (s or "").strip()
@@ -547,8 +569,7 @@ def write(d, out):
                 except (IOError, OSError):
                     _gtxt = ""
                 if _mods:
-                    _hit = any(re.search(r"^\s*(from|import)\s+%s\b" % _m,
-                                         _gtxt, re.M) for _m in _mods)
+                    _hit = bool(set(_mods) & _imports_of(_gsrc))
                 if not _hit and any(kk in _gname for kk in _keys):
                     _hit = True
                 if _hit:
@@ -814,6 +835,16 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 缺发版门禁自检行")
+    # AST 判定要能区分"真 import"与"注释里的 import"（R1553）。
+    _tmp = os.path.join(tempfile.mkdtemp(prefix="imp_"), "m.py")
+    io.open(_tmp, "w", encoding="utf-8").write(
+        u"# from translate import x\nt = 'import translate'\nimport binfmt\n")
+    _imp = _imports_of(_tmp)
+    if "binfmt" in _imp and "translate" not in _imp:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] _imports_of 把注释/字符串当 import：%r" % (_imp,))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

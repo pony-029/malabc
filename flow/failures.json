@@ -4485,6 +4485,28 @@
       "symptom": "规则列与缺口列仍在词中硬切，只有门清单用了 _clip",
       "title": "截断要全走一个函数：两处手写 [:88]/[:70] 也是硬切",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "dd5004e3",
+      "id": "F409",
+      "root_cause": "在原始文本上匹配，而不是语法树",
+      "rule": "_imports_of(path) 用 ast.walk 收 Import/ImportFrom，取顶层名；配夹具（注释/字符串不算）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "模块表门数按  正则统计，注释里出现也算",
+      "title": "import 判定要用 AST：正则会把注释与字符串算进去",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "dd5004e3",
+      "id": "F410",
+      "root_cause": "只能按形态匹配，区分不了误用与合法",
+      "rule": "量得 48 处同形态且全合法 ⇒ 不立判据；改为靠写作规矩（两条独立赋值）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "想为'元组误入列表'立静态判据",
+      "title": "先量后立：'元组入列表'在仓库里有 48 处形态，但都是合法元组",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
