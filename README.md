@@ -1331,6 +1331,7 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
 - `tools/check_trend.py` — **reads the per-round timing ledger**: median / fastest / slowest (with timestamp and whether that round was a recount), plus green-red counts for the same `scope`. Without a reader the history file is just dead weight.
 - `--toc` / `--counts` — `check_doc_flags --toc` regenerates CONTRIBUTING's table of contents from its headings; `check_tool_selftests --counts` prints each tool's `bad/good` **reading** only (it runs no judgement and writes no cache).
 - `MLC_FINALIZE_FIGURES=1` — makes `round_close` also refresh `flow/figures` (about 12 s); off by default so a normal round stays fast.
+- `check_trend --json [--compact] [--no-lines]` — machine view; `--no-lines` drops the rendered text so only numbers ship.
 - `check_trend --json [--compact]` — machine view: same numbers as the text view (single source), `--compact` for pipes.
 - `tools/jsonsafe.py` — **one place for JSON writes**: keeps the target file's line endings (CRLF stays CRLF) and writes via `.tmp` + `os.replace`. The 268-line phantom diff after a `gate_register --revert` traced back to four tools each rolling their own JSON writer.
 - `flow/gate-count.json` — **the single source of truth for the gate count**: `check_all.MIN_GUARDS`, `docs/PLAN_TRACKER.md` and the test ratchet all check against it; `gate_register` rewrites it on every register/revert.

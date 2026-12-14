@@ -4177,6 +4177,28 @@
       "symptom": "join 判据量完不值得立，但结论只在对话里",
       "title": "否决也是结论：量完不立要留数字",
       "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "371e80a7",
+      "id": "F381",
+      "root_cause": "计算长在 return 里，与渲染耦合",
+      "rule": "summary_from(sel,scope) 唯一算数字；report=summary+lines；json_view 带 with_lines 开关",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "json_view 想拿数字必须让 report 渲染一遍中文再丢掉",
+      "title": "数字与文本分家：summary_from 一处算，文本按需渲染",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "371e80a7",
+      "id": "F382",
+      "root_cause": "视图把'机器用'与'人读'绑成一个载荷",
+      "rule": "json_view(with_lines=False) 省掉 lines；自证断言 rows 仍在、lines 不在",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "管道要 8 个数字，却拿到带 4 行中文的对象",
+      "title": "只要数字的调用方不该被文本绑架：--no-lines",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

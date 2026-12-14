@@ -83,6 +83,28 @@ def median(xs):
     return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2.0
 
 
+def summary_from(sel, scope):
+    """把一批行算成**一份数字**（R1538）：report 与 json_view 都只读它。
+
+    以前这段计算长在 `report()` 的 return 里，`json_view` 想拿数字只能先渲染文本、
+    再把文本丢掉。抽出来之后：要数字的拿数字，要文本的拿文本。
+    """
+    secs = [float(r.get("total_s") or 0.0) for r in sel]
+    red = [r for r in sel if not r.get("ok")]
+    return {"scope": scope,
+            "rows": len(sel),
+            "median_s": round(median(secs), 1),
+            "min_s": round(min(secs), 1),
+            "max_s": round(max(secs), 1),
+            "red": len(red),
+            "deprecated_red": sum(1 for r in sel
+                                  for n in (r.get("failed") or [])
+                                  if n.endswith("(counts)")),
+            "report_failed": sum(1 for r in sel
+                                if r.get("report_refreshed") is False),
+            "recount": sum(1 for r in sel if r.get("recount"))}
+
+
 def report(rows, scope, last):
     """返回 (摘要 dict, 文本行 list)。
 
@@ -155,31 +177,20 @@ def report(rows, scope, last):
                   100.0 * sum(1 for r in sel if r.get("recount")) / len(sel)))
     # **数字只在这里算一次**（R1527）：`json_view` 读这份 summary，不再各算一遍。
     # **键名与 JSON 输出一致**（R1534）：同名之后 `json_view` 只需加一个 lines。
-    return {"scope": scope,
-            "rows": len(sel),
-            "median_s": round(median(secs), 1),
-            "min_s": round(min(secs), 1),
-            "max_s": round(max(secs), 1),
-            "red": len(red),
-            "deprecated_red": sum(1 for r in sel
-                                  for n in (r.get("failed") or [])
-                                  if n.endswith("(counts)")),
-            "report_failed": sum(1 for r in sel
-                                if r.get("report_refreshed") is False),
-            "recount": sum(1 for r in sel if r.get("recount"))}, out
+    return summary_from(sel, scope), out
 
 
-def json_view(rows, scope, last):
-    """给机器的视图（R1521/R1534）：**summary 键名与 JSON 同名**，所以这里只是加个 lines。
+def json_view(rows, scope, last, with_lines=True):
+    """给机器的视图（R1521/R1538）：数字来自 `summary_from`（经 report），文本按需带上。
 
-    历史：起初这里自己算数字（与 report 各算一遍），后来改成只映射九个 .get，
-    现在键名统一，连映射都不需要 —— 两条路径共享同一个 dict。
+    `with_lines=False`（`--no-lines`）：只要数字的调用方不该被一段中文绑架。
     """
     summary, lines_out = report(rows, scope, last)
     if summary is None:
         return None
     out = dict(summary)
-    out["lines"] = list(lines_out or [])
+    if with_lines:
+        out["lines"] = list(lines_out or [])
     return out
 
 
@@ -260,6 +271,26 @@ def selftest():
         bad += 1
         print("  [FAIL] report summary 缺键：%r"
               % (sorted(set(_need) - set(_rep_sum or {})),))
+    # summary_from 是唯一算数字处（R1538）：键集、取整、以及"空集不崩"三条都要钉住。
+    _sf = summary_from(_rows2, "fast")
+    if _sf.get("rows") == 2 and _sf.get("red") == 1 and _sf.get("deprecated_red") == 1:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] summary_from 数字不对：%r" % (_sf,))
+    if all(isinstance(_sf.get(k), float) and _sf.get(k) == round(_sf.get(k), 1)
+           for k in ("median_s", "min_s", "max_s")):
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] 时长字段没有取到一位小数")
+    # --no-lines 要能省掉文本（R1538）：数字仍在、lines 不在。
+    _nl = json_view(_rows2, "fast", 10, with_lines=False)
+    if _nl and "lines" not in _nl and _nl.get("rows") == 2:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] --no-lines 没省掉 lines：%r" % (_nl,))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
@@ -276,7 +307,7 @@ def main(argv=None):
         print("check_trend: 没有历史文件")
         return 2
     if "--json" in argv:
-        _v = json_view(rows, scope, last)
+        _v = json_view(rows, scope, last, with_lines="--no-lines" not in argv)
         if _v is None:
             print("check_trend: 没有可比数据（scope=%s）" % scope)
             return 1
