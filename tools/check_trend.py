@@ -185,6 +185,22 @@ def sel_lines(sel, scope):
     return out
 
 
+def _recent_attempts(n):
+    """最近 n 轮记下的 `attempts`（R1556）：只取**记得的**那些轮。"""
+    fp = os.path.join(ROOT, "flow", "rounds.jsonl")
+    if not os.path.isfile(fp):
+        return []
+    vals = []
+    try:
+        for ln in io.open(fp, encoding="utf-8", errors="replace").readlines()[-n:]:
+            d = json.loads(ln)
+            if isinstance(d.get("attempts"), int):
+                vals.append(d["attempts"])
+    except (IOError, OSError, ValueError):
+        return vals
+    return vals
+
+
 def report(rows, scope, last):
     """返回 `(summary, lines)` 二元组（R1544）：`summary is None` ⇔ 没有可比数据。
 
@@ -200,7 +216,13 @@ def report(rows, scope, last):
     sel = pick(rows, scope, last)
     if not sel:
         return None, []
-    return summary_from(sel, scope), sel_lines(sel, scope)
+    _lines = sel_lines(sel, scope)
+    # 失败次数要在**轮次**口径里读（R1556）：它记在 flow/rounds.jsonl，不在 check_all 历史里。
+    _att = _recent_attempts(last)
+    if _att:
+        _lines.append("CT2 修复尝试：近 %d 轮共 %d 次（最多 %d 次/轮）"
+                      % (len(_att), sum(_att), max(_att)))
+    return summary_from(sel, scope), _lines
 
 
 def json_view(rows, scope, last, with_lines=True):

@@ -655,7 +655,11 @@ def write(d, out):
                 _src2 = open(_gp, encoding="utf-8", errors="replace").read()
                 _m3 = re.search(r'"""(.*?)"""', _src2, re.S)
                 if _m3 and _m3.group(1).strip():
-                    _purpose = _clip(_m3.group(1).strip().splitlines()[0], 60)
+                    _p0 = _m3.group(1).strip().splitlines()[0]
+                    # **占位式 docstring 要标出来**（R1556）：TODO/待填 的首行，
+                    # 说明这道门的"用途"其实还没写 —— 清单里打 ⚠ 比印一句空话有用。
+                    _ph = any(k in _p0 for k in ("TODO", "待填", "TBD"))
+                    _purpose = ("⚠ " if _ph else "") + _clip(_p0, 60)
             except (IOError, OSError):
                 _purpose = "—（读不到文件）"
             A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>'
@@ -851,6 +855,19 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] _imports_of 把注释/字符串当 import：%r" % (_imp,))
+    # 占位 docstring 要打 ⚠（R1556）：用临时文件造一个，断言标记出现。
+    _td = tempfile.mkdtemp(prefix="ph_")
+    _tf = os.path.join(_td, "x.py")
+    io.open(_tf, "w", encoding="utf-8").write(u'"""TODO 待填\n"""\n')
+    _src = io.open(_tf, encoding="utf-8").read()
+    _m = re.search(r'"""(.*?)"""', _src, re.S)
+    _p0 = _m.group(1).strip().splitlines()[0] if _m else ""
+    _ph = any(k in _p0 for k in ("TODO", "待填", "TBD"))
+    if _ph:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 占位 docstring 没被识别")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

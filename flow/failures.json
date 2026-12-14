@@ -4573,6 +4573,28 @@
       "symptom": "check_rule_enforcers 只在 check_all 跑，release GATES 没有它",
       "title": "新门要进发版清单：不然发版时不核它",
       "witness": "tools/release.py"
+    },
+    {
+      "commit": "b8012eac",
+      "id": "F417",
+      "root_cause": "新字段落在另一份台账，读方找错文件",
+      "rule": "check_trend 加 _recent_attempts() 直接读 rounds.jsonl；输出'近 N 轮共 M 次'",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "attempts 已写入 rounds.jsonl，但 check_trend 读的是 check-all-history，永远看不到",
+      "title": "落盘字段要有读者（第二次）：attempts 进趋势末行",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "b8012eac",
+      "id": "F418",
+      "root_cause": "只看有没有 docstring，不看写了什么",
+      "rule": "首行含 TODO/待填/TBD ⇒ 前置 ⚠；配夹具（临时文件造一个）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门清单的'一行用途'若来自 TODO/待填，读者会以为那已经是用途",
+      "title": "占位式 docstring 要打 ⚠：TODO 比空话更误导",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
