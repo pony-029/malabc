@@ -4331,6 +4331,28 @@
       "symptom": "门清单用途出现 'ANE规范…md'，读者分不清是省略还是原文",
       "title": "硬切会让人以为原文如此：截断要断在标点",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "f19cf2c4",
+      "id": "F395",
+      "root_cause": "GATES 只是发版口径；check_all 的 guards 是全部 check_*.py（另有 check_release_gates 裁决）",
+      "rule": "列名写明（release.py）并加脚注：check_all 跑全部，二者不是一回事",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门清单标'发版清单'列，52 道门只 27 道有✓，看起来像 25 道不跑",
+      "title": "别把'发版清单'读成'每轮跑'：check_all 跑全部",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "f19cf2c4",
+      "id": "F396",
+      "root_cause": "断言写死了整串表头",
+      "rule": "断言用能被这次改动解释的最小片段；改表头时同步夹具",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "表头改成'发版清单（release.py）'后，旧夹具断言'<th>发版清单</th>'立刻报缺列",
+      "title": "改表头会打断旧断言：夹具跟着改才不假红",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

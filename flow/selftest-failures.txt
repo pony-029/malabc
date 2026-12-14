@@ -191,4 +191,10 @@ Traceback (most recent call last):
   File "E:\matlabc\malabc\tools\check_all.py", line 544, in run_guards
     ("fast" if "--fast" in argv else "full")),
 NameError: name 'argv' is not defined
+=== dashboard.py  rc=1  2026-12-14 22:07:33
+  [selftest] 口径表/发版清单列缺失
+SELFTEST COUNTS {"bad": 1, "good": 10}
+=== dashboard.py  rc=1  2026-12-14 22:07:35
+  [selftest] 口径表/发版清单列缺失
+SELFTEST COUNTS {"bad": 1, "good": 10}
 

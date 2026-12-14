@@ -565,6 +565,9 @@ def write(d, out):
         A.append('<tr><td>测试</td><td>同上；名字命中仅作兜底</td><td>tests/ 与 tools/ 同名脚本</td></tr>')
         A.append('</table>')
         A.append('<p class="sub">因此「测试套件」行门数为 0 不代表没人守（它是被统计对象）；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
+        # **别把「发版清单」读成「每轮跑」**（R1545）：check_all 跑全部 check_*.py，
+        # GATES 只决定发版口径；哪些门不跑由 check_release_gates.py 裁决。
+        A.append('<p class="sub">注：<code>check_all</code> 跑全部 check_*.py；本列只表示它在 <code>release.py</code> 的 GATES 里，二者不是一回事。</p>')
         # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
         # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。
         # **哪些门每轮必跑**（R1543）：52 道门里只有一部分在 release.GATES；不标出来，
@@ -577,7 +580,7 @@ def write(d, out):
         except (IOError, OSError):
             _gates_set = set()
         A.append('<h3 id="gates">守门的清单（全量 check_*.py）</h3>')
-        A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th><th>发版清单</th></tr>')
+        A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th><th>发版清单（release.py）</th></tr>')
         for _gn in _gnames:
             _gp = os.path.join(ROOT, "tools", _gn + ".py")
             _purpose = "（读不到）"
@@ -727,7 +730,7 @@ def _selftest():
         bad += 1
         print("  [selftest] 门清单/锚点缺失")
     # 口径表与"发版清单"列都要在（R1543）：散文改表后，读者才对齐得了三列。
-    if '<th>口径</th>' in _h3 and '<th>发版清单</th>' in _h3:
+    if '<th>口径</th>' in _h3 and '发版清单（release.py）</th>' in _h3:
         good += 1
     else:
         bad += 1
@@ -739,6 +742,12 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] _clip 没断在标点：%r" % (_c,))
+    # 发版清单列要有"在"与"不在"两种值（R1545）：全 ✓ 或全 — 都说明取数坏了。
+    if '>✓<' in _h3 and '>—<' in _h3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 发版清单列只有一种值（取数可能失效）")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
