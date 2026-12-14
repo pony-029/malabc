@@ -186,12 +186,16 @@ def sel_lines(sel, scope):
 
 
 def report(rows, scope, last):
-    """返回 (摘要 dict, 文本行 list)。
+    """返回 `(summary, lines)` 二元组（R1544）：`summary is None` ⇔ 没有可比数据。
 
-    输出分三层（R1504）：
-      CT1 时间面：中位 / 最快 / 最慢（最慢那轮带时间戳与"当时是否重算"）；
-      CT2 异常面：**红在哪道门 + 重算由谁触发**合成一行 —— 读"这轮哪里不对劲"只看一处；
-      末行是绿红与重算占比。
+    - `summary`：见 `summary_from`；空选择时是 **`None`**（不是全 0）
+    - `lines`：见 `sel_lines`；空选择时是 **`[]`**（不是空字符串）
+
+    输出分三层（R1504）：CT1 时间面（中位/最快/最慢）、CT2 异常面（红在哪道门 +
+    重算由谁触发）、末行是绿红与重算占比。
+
+    为什么契约写在 docstring 里：调用方原来各自猜"空的时候返回什么"，
+    而 `None` 与 `[]` 正是"没数据"与"没话可说"两件事 —— 不能混成 0。
     """
     sel = pick(rows, scope, last)
     if not sel:

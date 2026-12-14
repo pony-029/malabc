@@ -4309,6 +4309,28 @@
       "symptom": "门清单列出全部 check_*.py，读者以为每道都每轮跑",
       "title": "清单要标'哪些真在跑'：52 道门只有 27 道在发版清单",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "a9220c40",
+      "id": "F393",
+      "root_cause": "契约只存在于代码行为里",
+      "rule": "docstring 写 (summary, lines) 二元组：None=没数据、[]=没话可说",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "report 的空返回没有契约，调用方各自猜；docstring 也没说空是什么",
+      "title": "契约写进 docstring：None 与 [] 是两件事，不是 0",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "a9220c40",
+      "id": "F394",
+      "root_cause": "s[:60] 直接切",
+      "rule": "_clip 先找最后一个标点再省略；配一条夹具断言以…结尾且含标点",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门清单用途出现 'ANE规范…md'，读者分不清是省略还是原文",
+      "title": "硬切会让人以为原文如此：截断要断在标点",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

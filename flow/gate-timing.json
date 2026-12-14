@@ -1,10 +1,17 @@
 {
- "ts": "2026-12-14 22:02:32",
- "total_s": 28.0,
+ "ts": "2026-12-14 22:05:08",
+ "total_s": 31.5,
  "gates": [
   {
    "gate": "check_flow_figures.py",
    "s": 13.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,6 +31,13 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
@@ -32,13 +46,6 @@
   },
   {
    "gate": "check_hir_two_paths.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -171,13 +178,6 @@
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -207,6 +207,13 @@
   },
   {
    "gate": "check_known_red.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -340,13 +347,6 @@
   },
   {
    "gate": "check_unified_graph.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

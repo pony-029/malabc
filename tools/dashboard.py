@@ -72,6 +72,21 @@ footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid va
 """
 
 #: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
+def _clip(s, n):
+    """截到 n 字以内，**优先在标点处断开**（R1544）：硬切会切在词中（`ANE规范…md`）。"""
+    s = (s or "").strip()
+    if len(s) <= n:
+        return s
+    _cut = -1
+    for _p in ("。", "；", "：", "，", ". ", "; ", ": ", ", "):
+        _k = s.rfind(_p, 0, n)
+        if _k > _cut:
+            _cut = _k + (1 if _p[0] in "。；：，" else 1)
+    if _cut > n // 3:
+        return s[:_cut].rstrip() + "…"
+    return s[:n].rstrip() + "…"
+
+
 MODULES = (
     ("MATLAB 前端 → MIR", "translate", ("mir", "translate"), "translate",
      ("translate",)),
@@ -570,7 +585,7 @@ def write(d, out):
                 _src2 = open(_gp, encoding="utf-8", errors="replace").read()
                 _m3 = re.search(r'"""(.*?)"""', _src2, re.S)
                 if _m3 and _m3.group(1).strip():
-                    _purpose = _m3.group(1).strip().splitlines()[0][:60]
+                    _purpose = _clip(_m3.group(1).strip().splitlines()[0], 60)
             except (IOError, OSError):
                 _purpose = "（读不到）"
             A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>'
@@ -717,6 +732,13 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 口径表/发版清单列缺失")
+    # 用途截断要断在标点（R1544）：硬切会切在词中，读者以为原文如此。
+    _c = _clip("ANE 规范对齐门：把条款变成可核对的判据。", 12)
+    if _c.endswith("…") and ("：" in _c or "。" in _c):
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] _clip 没断在标点：%r" % (_c,))
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
