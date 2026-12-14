@@ -75,7 +75,7 @@ def _last_total():
 
 
 def close(goal, result, note="", step=0, claim="", evidence=None,
-          no_lessons=False, attempts=None):
+          no_lessons=False, attempts=None, attempt_in=None):
     st = brain.senses(write=True)          # 感知先刷新
     cur, _prev, _delta = brain.growth()    # 再记快照
     total = cur["total"]
@@ -97,6 +97,9 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
     # **本轮失败次数**（R1555）：用于识别"最易错的文件/区块"；None = 没记。
     if attempts is not None:
         rec["attempts"] = int(attempts)
+    # **失败落在哪个文件**（R1557）：只有次数无法改进，要能指向最易错的块。
+    if attempt_in:
+        rec["attempt_in"] = [x.strip() for x in attempt_in.split(",") if x.strip()]
     if note:
         rec["note"] = note
     # R1319（用户定的规范）：**每轮必须留下证据指针** —— 没有证据的"做完了"等于没说。
@@ -209,6 +212,8 @@ def main(argv=None):
                     help="显式声明本轮没有新教训")
     ap.add_argument("--claim", default="",
                     help="按内容认领：写下本轮做完的那条「下一步」")
+    ap.add_argument("--attempt-in", default="",
+                    help="失败落在哪些文件（逗号分隔）；配合 --attempts 用")
     ap.add_argument("--attempts", type=int, default=None,
                     help="本轮工具调用失败次数（不填就是没记）")
     ap.add_argument("--step", type=int, default=0,
@@ -231,7 +236,8 @@ def main(argv=None):
 
     ev = [x.strip() for x in (ns.evidence or "").split(",") if x.strip()]
     rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim, ev,
-                no_lessons=ns.no_lessons, attempts=ns.attempts)
+                no_lessons=ns.no_lessons, attempts=ns.attempts,
+                attempt_in=ns.attempt_in)
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])

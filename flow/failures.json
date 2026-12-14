@@ -4595,6 +4595,28 @@
       "symptom": "门清单的'一行用途'若来自 TODO/待填，读者会以为那已经是用途",
       "title": "占位式 docstring 要打 ⚠：TODO 比空话更误导",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "dcf065e8",
+      "id": "F419",
+      "root_cause": "台账只有标量",
+      "rule": "round_close --attempt-in 存 attempt_in 列表；趋势末行给 Top3 文件",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "只记 attempts 次数，知道 6 次却不知改哪儿最费劲",
+      "title": "次数要能指向文件：--attempt-in 让'最易错'可追问",
+      "witness": "tools/round_close.py"
+    },
+    {
+      "commit": "dcf065e8",
+      "id": "F420",
+      "root_cause": "读台账失败时想'不影响主流程'",
+      "rule": "读失败要打印一句（ANE 第七条）；已改为明确提示",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "加 _recent_attempts 时 except: pass，ANE AN4 立刻 187>186",
+      "title": "第三十次教训同一类：新增读取又写了静默 except",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

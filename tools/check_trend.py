@@ -186,18 +186,25 @@ def sel_lines(sel, scope):
 
 
 def _recent_attempts(n):
-    """最近 n 轮记下的 `attempts`（R1556）：只取**记得的**那些轮。"""
+    """最近 n 轮记下的 `attempts` 与 `attempt_in`（R1556/R1557）。
+
+    返回 (次数列表, 文件名→次数)。只取**记得的**那些轮 —— 没记就不算 0。
+    """
     fp = os.path.join(ROOT, "flow", "rounds.jsonl")
     if not os.path.isfile(fp):
-        return []
-    vals = []
+        return [], {}
+    vals, where = [], {}
     try:
         for ln in io.open(fp, encoding="utf-8", errors="replace").readlines()[-n:]:
             d = json.loads(ln)
             if isinstance(d.get("attempts"), int):
                 vals.append(d["attempts"])
-    except (IOError, OSError, ValueError):
-        return vals
+            for f in (d.get("attempt_in") or []):
+                where[f] = where.get(f, 0) + 1
+    except (IOError, OSError, ValueError) as e:
+        # **不静默**（ANE 第七条）：读不出就说明白，别让"0 次"看起来像"没失败过"。
+        print("check_trend: rounds.jsonl 读不出（%s）—— 本轮不报修复尝试" % e)
+    return vals, where
     return vals
 
 
@@ -218,10 +225,13 @@ def report(rows, scope, last):
         return None, []
     _lines = sel_lines(sel, scope)
     # 失败次数要在**轮次**口径里读（R1556）：它记在 flow/rounds.jsonl，不在 check_all 历史里。
-    _att = _recent_attempts(last)
+    _att, _where = _recent_attempts(last)
     if _att:
-        _lines.append("CT2 修复尝试：近 %d 轮共 %d 次（最多 %d 次/轮）"
-                      % (len(_att), sum(_att), max(_att)))
+        _top = "、".join("%s×%d" % (f, c) for f, c in
+                         sorted(_where.items(), key=lambda kv: -kv[1])[:3])
+        _lines.append("CT2 修复尝试：近 %d 轮共 %d 次（最多 %d 次/轮）%s"
+                      % (len(_att), sum(_att), max(_att),
+                         ("；最易错：" + _top) if _top else ""))
     return summary_from(sel, scope), _lines
 
 
