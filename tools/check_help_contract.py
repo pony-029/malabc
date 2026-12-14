@@ -549,6 +549,11 @@ GUARD_CONTRACT = {
            "人读表与机器块不一致 / 夹具或 CLI 跑不起来）",
         2: "缺输入（docs/PARITY_MATLAB_C_PY.md 不在，或机器块不可解析）",
     },
+    "tools/check_rule_enforcers.py": {
+        0: "RE1–RE2 全绿",
+        1: "有违规",
+        2: "缺输入",
+    },
 }
 
 GUARD_SCRIPTS = tuple(sorted(GUARD_CONTRACT))

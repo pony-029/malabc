@@ -56,6 +56,7 @@
         ├─▶ check_tool_selftests.py        带自证的工具每次发版都真跑一遍（契约 TS1..TS2）
         ├─▶ check_version_scheme.py       版本号规则：每位 0–9，满 10 进位（契约 VS1..VS2）
         ├─▶ check_trend.py    门禁耗时趋势（近 N 轮中位/最慢/重算占比，按 scope 分口径）（契约 CT1..CT2）
+        ├─▶ check_rule_enforcers.py    （待填）（契约 RE1..RE2）
         └─▶ check_eol_convention.py       行尾约定（EO1–EO4；手写物 CRLF / 生成物 LF / 扫描面下界）
         │
         ├─ 仓级闸门 [R106]：计划块 `action` 必须 ∈ 在册动作 ∪ `-`（在册动作由摘要文件**现算**，
@@ -242,7 +243,7 @@ GUARD_TIMEOUT = 900.0
 #       故 33 → 34。门数只许升（删门/漏登记都会红）。
 # R951：新增 check_failures / check_mir_split / check_brain_growth 三道，42 -> 45。
 # 门数只许升；自证 ⑦ 会核对"这个数 == 本目录真实护栏数"。
-MIN_GUARDS = 52
+MIN_GUARDS = 53
 
 #: **为什么这道门不缓存**（R1401）：它是 runner 本身 —— 跑别的门；
 #: 给自己缓存会变成「用旧结论证明门都跑过」。

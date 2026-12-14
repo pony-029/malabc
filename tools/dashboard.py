@@ -633,7 +633,7 @@ def write(d, out):
         except (OSError, IOError):
             _rg = ''
         if _rg:
-                A.append('<p class="sub">发版门禁自检：%s（52 行清单 + 它自己）</p>'
+                A.append('<p class="sub">发版门禁自检：%s</p>'
                          % _esc(_rg))
         # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
         # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。

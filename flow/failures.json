@@ -4529,6 +4529,28 @@
       "symptom": "CONTRIBUTING 43 条规矩，读者不知哪些真被门/夹具守着",
       "title": "规矩要能指出执行者：一张表比四十条文字有用",
       "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "6ce2adda",
+      "id": "F413",
+      "root_cause": "表是文字，没有门读它",
+      "rule": "RE1 表里点到的门/工具必须存在；RE2 小节被删则报缺输入（码 2）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "CONTRIBUTING 点了 9 条执行者，门改名/删除后表会陈旧且无人发现",
+      "title": "规矩表要有人守：立 check_rule_enforcers（RE1–RE2）",
+      "witness": "tools/check_rule_enforcers.py"
+    },
+    {
+      "commit": "6ce2adda",
+      "id": "F414",
+      "root_cause": "散文数字没人自动改",
+      "rule": "加门后同步所有'N 道门/护栏'散文；dashboard 里会过期的加法说明直接删",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "加了第 53 道门，README/CONTRIBUTING/help 里'52 道门'立刻被 N1 判陈旧",
+      "title": "新门会顺手打破 N1：散文里的门数是活的",
+      "witness": "tools/check_help_contract.py"
     }
   ],
   "groups": {
