@@ -8,6 +8,22 @@
 - **零第三方依赖**：只用标准库，无需 `pip install`（想用 `matlabc` 命令可 `pip install -e .`）。
 - 可选：打包单文件可执行程序见 `build_dist.py` + `build_release.bat/.sh`。
 
+## 规矩与执行者（R1555）
+
+规矩若没有执行者，就只是文字。下表是**已有门禁/夹具**在守的部分；未列出的靠评审。
+
+| 规矩 | 守它的是 |
+|---|---|
+| 新写 `except` 不许裸 `pass` | `check_ane`（AN4 计数） |
+| 每轮 goal/result/evidence | `check_brain_growth`（BG9） |
+| 新增 Popen 要登记、切 stdin | `check_subprocess_hygiene`（S1–S5） |
+| 新增判据要同步签名/契约/README | `check_help_contract`、`check_readme_parity` |
+| 判据覆盖的输入要进指纹 | 各门 `READS` + `gate_cache`（无独立门） |
+| 报告每节必须有自证 | `dashboard --selftest`（每节一条断言） |
+| 截断要断在标点 | `dashboard --selftest`（`_clip` 夹具） |
+| 机器视图不许混散文 | `check_trend --selftest`（`--no-lines` spy） |
+| 门/测试列按 import 关系 | `dashboard --selftest`（`_imports_of` 夹具） |
+
 ## 目录（按用途分三类）
 
 **① 判据设计**（写什么、怎么判才不假绿）

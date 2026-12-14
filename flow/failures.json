@@ -4507,6 +4507,28 @@
       "symptom": "想为'元组误入列表'立静态判据",
       "title": "先量后立：'元组入列表'在仓库里有 48 处形态，但都是合法元组",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "44a49b7e",
+      "id": "F411",
+      "root_cause": "凭印象以为两个工具各写一份",
+      "rule": "量：dashboard 有 _esc/_clip，check_trend 两者都没有 ⇒ 无可抽，建议作废",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "想抽 report_util 共享 _esc/_clip，担心重复",
+      "title": "两工具没有重复的 _esc/_clip：抽公共先量后否",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "44a49b7e",
+      "id": "F412",
+      "root_cause": "规矩与执行者分处两处，无映射",
+      "rule": "增'规矩与执行者'表：9 条已守的逐条点名，未列出的标'靠评审'",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "CONTRIBUTING 43 条规矩，读者不知哪些真被门/夹具守着",
+      "title": "规矩要能指出执行者：一张表比四十条文字有用",
+      "witness": "CONTRIBUTING.md"
     }
   ],
   "groups": {

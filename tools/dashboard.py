@@ -72,12 +72,16 @@ footer{margin-top:44px;color:var(--dim);font-size:12.5px;border-top:1px solid va
 """
 
 #: 模块表（R1511）：(人话名, 路径, 门/测试名关键词)。
+_IMP_CACHE = {}   # path -> set(顶层模块名)：AST 解析有成本，按文件缓存（R1554）
+
 def _imports_of(path):
     """该文件**真正** import 了哪些顶层模块名（R1553）：用 AST，不用正则。
 
     为什么换：正文里出现 `from translate import …` 的**注释或字符串**也会被正则算进去，
     于是"守住这个模块的门"可能多算。AST 只看语法树里的 import 语句。
     """
+    if path in _IMP_CACHE:
+        return _IMP_CACHE[path]
     import ast
     try:
         _src = open(path, encoding="utf-8", errors="replace").read()
@@ -91,6 +95,7 @@ def _imports_of(path):
                 _out.add(_a.name.split(".")[0])
         elif isinstance(_n, ast.ImportFrom) and _n.module:
             _out.add(_n.module.split(".")[0])
+    _IMP_CACHE[path] = _out
     return _out
 
 
@@ -587,8 +592,9 @@ def write(d, out):
                         continue
                     _hit_t = False
                     if _mods:
-                        _hit_t = any(re.search(r"^\s*(from|import)\s+%s\b" % _m,
-                                               _s, re.M) for _m in _mods)
+                        # **测试列也看 import**（R1554）：文件名命中只是兜底，
+                        # 真正"覆盖这个模块"的测试应当 import 它。
+                        _hit_t = bool(set(_mods) & _imports_of(_s))
                     if not _hit_t and any(k.replace("check_", "") in _s
                                           for k in _keys):
                         _hit_t = True
