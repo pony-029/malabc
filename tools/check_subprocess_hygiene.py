@@ -86,6 +86,11 @@ SCAN_DIRS = (".", "tools", "binfmt", "renderers")
 # S3：`Popen` + 捕获输出、但不带 timeout 的合法点（每条必须有理由）。
 # 键 = "<相对路径>|<最内层函数名>"，值 = 为什么这里可以没有 timeout。
 POPEN_STREAMING = {
+    # R1548锛歞ashboard 引用发版门禁的末行（一行），Popen 只收一次 communicate，
+    # 没有流式、没有等待用户；登记在此以免被当成"未登记捕获点"。
+    "tools/dashboard.py|write":
+        "鍙戠増闂ㄧ膦鑷�鏌ワ紙R1548锛夛細鍙�涓€琛岀粨璁猴紝Popen+communicate 鈥斺€� 鎴柇杈撳嚭銆�"
+        "鏃犳祦寮忋€侀暱璺戝彲鑳斤紙闂ㄦ湰韬� <=1s锛夛紝瑕佹眰绔嬪埢杩斿洖銆�",
     # R1359：Popen 从 `_run_all` 抽到了 `_run_segment`（分段跑，每段一个
     # 干净进程）—— 登记键要跟着**现址**走，否则 S3 立刻抓到"未登记 + 陈旧登记"。
     "tools/check_generated_compiles.py|_run_segment":

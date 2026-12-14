@@ -4397,6 +4397,28 @@
       "symptom": "报告九节只能靠滚动找，门清单锚点也无从到达",
       "title": "九节要有入口：页首一行锚点目录",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "0124b59a",
+      "id": "F401",
+      "root_cause": "新捕获点没登记 POPEN_STREAMING，且漏了 stdin=DEVNULL",
+      "rule": "任何 Popen 必须：stdin=DEVNULL + 登记在 POPEN_STREAMING（带理由）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "报告引用 check_release_gates 末行，加 Popen 后 hygiene 双红（未登记 + 未切 stdin）",
+      "title": "引权威结论要比自算强：但 Popen 要登记且切 stdin",
+      "witness": "tools/check_subprocess_hygiene.py"
+    },
+    {
+      "commit": "0124b59a",
+      "id": "F402",
+      "root_cause": "两处各写名字",
+      "rule": "自证断言：title 里每个 check_* 都有 id=gate-*",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门名与清单锚点若不同名，点过去是空白",
+      "title": "模块表点到清单的门名要能落到锚点",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {

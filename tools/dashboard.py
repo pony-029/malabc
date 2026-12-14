@@ -268,12 +268,15 @@ def write(d, out):
     A.append('</div>')
 
     # 全链路
+    _n_gates = len([f for f in os.listdir(os.path.join(ROOT, "tools"))
+                    if f.startswith("check_") and f.endswith(".py")
+                    and f != "check_all.py"])
     # **页内导航**（R1547）：九节 + 门清单，全部页内锚点，不引外链。
     A.append('<p class="sub nav">'
              + ' · '.join('<a href="#%s">%s</a>' % (k, t) for k, t in
                           (('s1', '全链路'), ('s2', 'ANE'), ('s3', '大脑'),
                            ('s4', '计划'), ('s5', '压测'), ('s6', '完成度'),
-                           ('s7', '修复复现'), ('s8', '模块实现度'), ('gates', '门清单')))
+                           ('s7', '修复复现'), ('s8', '模块实现度'), ('gates', '门清单（%d）' % _n_gates)))
              + '</p>')
 
     A.append('<h2 id="s1">一、全链路（9 个阶段，逐段实测）</h2>')
@@ -576,6 +579,22 @@ def write(d, out):
         # **别把「发版清单」读成「每轮跑」**（R1545）：check_all 跑全部 check_*.py，
         # GATES 只决定发版口径；哪些门不跑由 check_release_gates.py 裁决。
         A.append('<p class="sub">注：<code>check_all</code> 跑全部 check_*.py；本列只表示它在 <code>release.py</code> 的 GATES 里，二者不是一回事。</p>')
+        # **让'哪些门没进清单'由那道门自己说**（R1548）：RG 末行是权威，别自算。
+        _rg = ''
+        try:
+            import subprocess
+            _rp = subprocess.Popen([sys.executable, os.path.join(ROOT, 'tools',
+                                    'check_release_gates.py')], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            _ro, _ = _rp.communicate()
+            _rlines = [x for x in (_ro.decode('utf-8', 'replace') if _ro else '').splitlines()
+                       if x.strip()]
+            if _rp.returncode == 0 and _rlines:
+                _rg = _rlines[-1].strip()
+        except (OSError, IOError):
+            _rg = ''
+        if _rg:
+            A.append('<p class="sub">发版门禁自检：%s</p>' % _esc(_rg))
         # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
         # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。
         # **哪些门每轮必跑**（R1543）：52 道门里只有一部分在 release.GATES；不标出来，
@@ -766,6 +785,22 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 页内导航缺失或条数不足：%r" % (_anchors,))
+    # 模块表点到的门名，清单里必须有同名锚点（R1548）：否则点过去是空白。
+    _titled = re.findall(r'<td title="([^"]+)">', _h3)
+    _names = [n for t in _titled for n in t.replace("点开守门清单", "").split("、") if n.strip()]
+    _anch = set(re.findall(r'id="gate-(check_[a-z0-9_]+)"', _h3))
+    _dead = [n for n in _names if n.startswith("check_") and n not in _anch]
+    if _anch and not _dead:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 模块表门名在清单里找不到锚点：%r" % (_dead,))
+    # 发版门禁自检那一行要引用权威末行（R1548）：它是"哪些门没进清单"的裁决者。
+    if "发版门禁自检：" in _h3 and "check_release_gates" in _h3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 缺发版门禁自检行")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
