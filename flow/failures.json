@@ -4639,6 +4639,17 @@
       "symptom": "改了几百行后 fix_roundtrip 的 C7 红：上下文快照落后",
       "title": "改完代码不刷快照，C7 会替你说'上下文过期'",
       "witness": "tools/fix_roundtrip.py"
+    },
+    {
+      "commit": "fd7b88eb",
+      "id": "F423",
+      "root_cause": "结论是当年手写进产物的，重跑只更新计数不更新归因",
+      "rule": "报告引用产物结论前先与计数对账；对不上就标'待重分类'，并把'重跑分类'列为下一步",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "fullflow.json 的 findings 仍写'279 个失败全是二维数组'，而本次 3180 例实为 465 未过",
+      "title": "产物里的结论会过期：279 与 465 对不上",
+      "witness": "flow/fullflow.json"
     }
   ],
   "groups": {

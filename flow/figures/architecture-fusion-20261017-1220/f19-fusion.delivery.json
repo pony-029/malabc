@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "b1c6accc-7186-4d34-88ff-fe687cb44dc9",
+  "receiptId": "b6f83779-2406-4154-b7ff-45d70f8fa227",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
-  "input": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_dg6noe77\\candidate.json",
-  "output": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_dg6noe77\\out.html",
+  "input": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_ob_yl_rq\\candidate.json",
+  "output": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_ob_yl_rq\\out.html",
   "specification": {
-    "sha256": "e160df209abb41e1f7dc390500fac5c465095057240024d6559f83055f15f76e",
+    "sha256": "6783a40cca42cc4cee0f3bcdfd02680c978a4ac231db96022274389a8630cd0a",
     "bytes": 6304
   },
   "artifact": {
-    "sha256": "a5635960a3942e46d0521f4d469f324e37e0c88b4ba478ee0c6e4bc9f6cfd2ce",
+    "sha256": "2e080525d2f5cbac3b3ddb6aba055cad2a9de72ff97d284f9434c5803d3701d8",
     "bytes": 968673
   }
 }

@@ -6,10 +6,10 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "2e9b4251-94b4-412e-a9f9-72f3bdb3a3b9",
+  "deliveryReceiptId": "d08fe1a7-b0cc-4378-b6e1-889a61cd5774",
   "artifact": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_57xbj2sd\\out.html",
-    "sha256": "9b059c3e220780c32bb849cad08178462000a0d2b50f629391f1e4b8d853572f",
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\fig_y52_ev37\\out.html",
+    "sha256": "de0acf91a6e93cf6372ba24fb30239e98a909df2ff0bc2b1713881120ebec028",
     "bytes": 967670
   },
   "state": {

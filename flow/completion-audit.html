@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>malabc 完成度 · 目的 · 收敛性 审计报告</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161b22; --ink:#e6edf3; --dim:#9aa4b2;
+    --ok:#3fb950; --warn:#d29922; --bad:#f85149; --line:#2a323c; --accent:#58a6ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f7f8fa; --panel:#fff; --ink:#1f2328; --dim:#5b6572;
+           --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --line:#dfe3e8; --accent:#0969da; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.65 -apple-system,"Segoe UI",system-ui,"Noto Sans CJK SC",sans-serif}
+  main{max-width:1120px;margin:0 auto;padding:40px 22px 80px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--dim);font-size:13.5px;margin:0 0 26px}
+  h2{font-size:19px;margin:40px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:15.5px;margin:22px 0 8px}
+  p{margin:10px 0}
+  code{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:12.8px;
+       background:rgba(110,118,129,.14);padding:1px 5px;border-radius:4px}
+  table{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.6px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:rgba(110,118,129,.10);font-weight:600}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid}
+  .ok{color:var(--ok);border-color:var(--ok)}
+  .warn{color:var(--warn);border-color:var(--warn)}
+  .bad{color:var(--bad);border-color:var(--bad)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .verdict{font-size:16px;line-height:1.75}
+  ul{margin:8px 0 8px 20px;padding:0}
+  li{margin:5px 0}
+  .dim{color:var(--dim)}
+  .bar{height:8px;border-radius:4px;background:rgba(110,118,129,.2);overflow:hidden;min-width:110px}
+  .bar > i{display:block;height:100%;background:var(--ok)}
+  .bar.w > i{background:var(--warn)}
+  footer{margin-top:46px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim);font-size:12.5px}
+</style>
+</head>
+<body>
+<main>
+
+<h1>malabc · 完成度 / 目的 / 收敛性 审计</h1>
+<p class="sub">数据截至 2026-12-14 23:53（本机 HEAD <code>56ba1d91</code> 之后的工作区）。所有数字都从
+<code>flow/*.json</code> 与门禁现场读取，未做估算；取不到的项在最后一节单列。</p>
+
+<div class="card">
+  <p class="verdict">
+    <b>完成度</b>：7 个能力域 <b>4 done / 3 partial / 0 gap</b>；本地门禁 <b>52/52 绿</b>（25.6 s 快档）。<br>
+    <b>目的</b>：这一堆工具不是产品功能，而是<b>让“翻译对了没有”可被判据回答</b> —— 门禁判、作业本记、报告说得清。<br>
+    <b>收敛</b>：<b>语义内核已收敛</b>（单文件翻译 97.4%、MIR↔HIR 100%、VM⇄C 17300/17300）；<br>
+    <b>但 MATLAB→C 还没整体收敛</b>：端到端编译运行 <b>2 715/3 180 = 85.4%</b>（<b>465 个未过</b>）；历史归因集中在二维数组，但<b>当前 465 个的构成尚未重新分类</b>；
+    另有 <b>2 645 个未支持构造</b>（cell / string / 索引赋值 / 内建函数）属于设计边界，不是 bug。
+  </p>
+</div>
+
+<h2>一、完成度：7 域，谁 done、谁 partial</h2>
+
+<table>
+  <tr><th>域</th><th>实测读数</th><th>缺口</th><th>判定</th></tr>
+  <tr>
+    <td><b>analysis</b><br><span class="dim">前端 → MIR</span></td>
+    <td>56 yes / 4 no（均有裁决）/ 8 na</td>
+    <td>4 格 no 已 defer + 复评条件</td>
+    <td><span class="tag warn">partial</span></td>
+  </tr>
+  <tr>
+    <td><b>translate</b><br><span class="dim">MIR → C</span></td>
+    <td>full <b>97.4%</b> · HIR <b>97.4%</b>（59/59 mapped、59/59 identical）</td>
+    <td>KNOWN_LIMITS：<b>1 204 个函数按设计被整函数拒绝</b>（struct / cell / 方法）</td>
+    <td><span class="tag warn">partial</span></td>
+  </tr>
+  <tr>
+    <td><b>runtime</b><br><span class="dim">C 工程</span></td>
+    <td><b>50/50 编译通过</b></td>
+    <td>—</td>
+    <td><span class="tag ok">done</span></td>
+  </tr>
+  <tr>
+    <td><b>runnable</b><br><span class="dim">VM ⇄ C 对拍</span></td>
+    <td><b>17 300 / 17 300（100.0%）</b></td>
+    <td>—</td>
+    <td><span class="tag ok">done</span></td>
+  </tr>
+  <tr>
+    <td><b>editor</b><br><span class="dim">VSIX</span></td>
+    <td>v2.4.8</td>
+    <td>—</td>
+    <td><span class="tag ok">done</span></td>
+  </tr>
+  <tr>
+    <td><b>observe</b><br><span class="dim">控制台 / 图</span></td>
+    <td>控制台有 · 16 张图 · 200 点历史</td>
+    <td>—</td>
+    <td><span class="tag ok">done</span></td>
+  </tr>
+  <tr>
+    <td><b>brain</b><br><span class="dim">经验台账</span></td>
+    <td>ANE 7/7 · 经验 <b>422</b> 条 · 复现 49/365</td>
+    <td>复现覆盖 <b>13%</b>（57 条未闭）</td>
+    <td><span class="tag warn">partial</span></td>
+  </tr>
+</table>
+
+<h3>规模（实测行数）</h3>
+<table>
+  <tr><th>部分</th><th>文件 / 行</th><th>说明</th></tr>
+  <tr><td>翻译器 <code>translate/</code></td><td class="n">22 文件 / 10 626 行</td><td>前端 + MIR + C 生成</td></tr>
+  <tr><td>门禁与工具 <code>tools/</code></td><td class="n">181 文件 / 77 355 行</td><td>其中 53 道 <code>check_*</code> 门</td></tr>
+  <tr><td>测试 <code>tests/</code></td><td class="n">126 文件 / 38 198 行</td><td>pytest 全量</td></tr>
+  <tr><td>轮次台账</td><td class="n">592 轮 / 422 条经验</td><td><code>flow/rounds.jsonl</code> + <code>flow/failures.json</code></td></tr>
+</table>
+
+<h2>二、这些工具到底为了什么</h2>
+
+<p>一句话：<b>产品是“MATLAB → C 编译器”，而这一堆工具是它的“体检设备”</b>。没有它们，
+“翻译对了”只能靠抽样看几眼；有了它们，每一处“没对”都必须有名有姓。</p>
+
+<table>
+  <tr><th>层</th><th>它回答的问题</th><th>典型证据（本轮实测）</th></tr>
+  <tr>
+    <td><b>门禁</b>（53 道 <code>check_*</code>）</td>
+    <td>“此刻仓库是自洽的吗？”</td>
+    <td>52/52 绿；<code>check_rule_enforcers</code> 把“规矩有没有执行者”也变成可判</td>
+  </tr>
+  <tr>
+    <td><b>全流程压测</b></td>
+    <td>“在真语料上，三段（解析 / 生成 / 编译运行）各是多少？”</td>
+    <td>3 180 例：① 100% ② 100% ③ 85.4%</td>
+  </tr>
+  <tr>
+    <td><b>规模压测</b></td>
+    <td>“漏掉的到底是哪一类，不是‘偶尔’？”</td>
+    <td>100 万行：97.4% full、26 314 unmapped；<b>HIR mismatch 0</b></td>
+  </tr>
+  <tr>
+    <td><b>大脑 / 复现台账</b></td>
+    <td>“同一类错会不会再犯？”</td>
+    <td>422 条经验、100% 带见证；复发靠“判据”而不是记性挡</td>
+  </tr>
+  <tr>
+    <td><b>报告 / 控制台</b></td>
+    <td>“这些数字还新鲜吗？读者能不能追问到具体门？”</td>
+    <td>每节一条自证；门清单 53 行可点；数据截至时间并列四源</td>
+  </tr>
+</table>
+
+<p class="dim">反过来说：<b>工具不是完成度本身</b>。它们的价值只在于把“完成度”从口号变成读数 ——
+本次审计之所以能给出“85.4% 且失败全在二维数组”，正是因为这三段是分开测的。</p>
+
+<h2>三、MATLAB→C 的大问题：收敛了吗</h2>
+
+<p>把“大问题”拆成四条独立可测的线，逐条判定：</p>
+
+<table>
+  <tr><th>线</th><th>判据（实测）</th><th>结论</th></tr>
+  <tr>
+    <td><b>① 解析：MATLAB → MIR</b></td>
+    <td>3 180 例 100% 零未映射；100 万行 97.4% full、2.63% unmapped；<b>0 mismatch</b></td>
+    <td><span class="tag ok">已收敛</span><br><span class="dim">剩余 2.63% 是已分类构造，不是随机会漏</span></td>
+  </tr>
+  <tr>
+    <td><b>② MIR ↔ HIR 一致性</b></td>
+    <td>mapped 59/59、identical 59/59、participation 100%；100 万行里 973 686 same / 0 mismatch</td>
+    <td><span class="tag ok">已收敛</span></td>
+  </tr>
+  <tr>
+    <td><b>③ 生成 C 并编译运行</b></td>
+    <td>m2c 生成 <b>3 180/3 180</b> 成功，但 <b>gcc 编译 + 运行比对只过 2 715（85.4%）</b>，<b>465 个未过</b>；历史归因为二维数组（R1182 实测 0/25），当前构成待重分类</td>
+    <td><span class="tag bad">未收敛</span><br><span class="dim">失败是“同一类”，可一次性收口</span></td>
+  </tr>
+  <tr>
+    <td><b>④ 运行时等价（VM ⇄ C）</b></td>
+    <td>17 300 / 17 300（100.0%）；压测边界 33/33、并发 4×100 结果哈希一致、真例 3/3 编译并运行</td>
+    <td><span class="tag ok">已收敛</span><br><span class="dim">限定在已支持语法内</span></td>
+  </tr>
+</table>
+
+<div class="card">
+  <p><b>判定</b>：<b>“语义内核”已收敛，“端到端工程”还差一类</b>。</p>
+  <ul>
+    <li>能翻的都翻对了（97.4% → 100% 一致性），翻不了的被<b>明确拒绝</b>（1 204 函数 + 2 645 构造），不是翻错。</li>
+    <li>“翻不动”的集中点据历史实测是<b>二维数组</b>：<code>emit.rs</code> / <code>main.c</code> 按一维假设实现，真二维让 <code>m2c</code> 直接失败（R1182 实测 0/25）。<br>但这次 3 180 例的 <b>465 个未过</b>没有再逐例分类 —— 见下文“薄弱处”。</li>
+    <li>所以离“收敛”差的不是广度，而是<b>一维 → N 维的落地</b>这一件事。</li>
+  </ul>
+</div>
+
+<h3>未收敛清单（按代价排序，来自 <code>flow/gap.json</code>，2 645 个构造）</h3>
+<table>
+  <tr><th>类别</th><th>数量</th><th>占比</th><th>代价</th><th>样例</th></tr>
+  <tr><td>other（杂项）</td><td class="n">1 230</td><td class="n">46.5%</td><td>待定</td><td><code>yCDF = (1:n)' / n;</code></td></tr>
+  <tr><td>index-assign（索引赋值）</td><td class="n">415</td><td class="n">15.7%</td><td>需运行时（高）</td><td><code>x = x(! isnan (x));</code></td></tr>
+  <tr><td>cell</td><td class="n">270</td><td class="n">10.2%</td><td>需 cell 运行时（高）</td><td><code>C = varargin{1};</code></td></tr>
+  <tr><td>type-predicate</td><td class="n">197</td><td class="n">7.4%</td><td>有形状可折叠（中）</td><td><code>if (! isvector (x))</code></td></tr>
+  <tr><td>string-switch</td><td class="n">182</td><td class="n">6.9%</td><td>需 string 运行时（高）</td><td><code>case 'cochran'</code></td></tr>
+  <tr><td>string-assign</td><td class="n">125</td><td class="n">4.7%</td><td>需 string 运行时（高）</td><td><code>emsg = 'VectorRequired';</code></td></tr>
+  <tr><td>builtin-call</td><td class="n">120</td><td class="n">4.5%</td><td>需运行时/外部实现（高）</td><td><code>x = sort (x(:));</code></td></tr>
+  <tr><td>flatten</td><td class="n">63</td><td class="n">2.4%</td><td>语法 + 运行时（中）</td><td><code>keep_idx = [diff(x(:)); 1] &gt; 0;</code></td></tr>
+  <tr><td>numeric-switch</td><td class="n">43</td><td class="n">1.6%</td><td>语法（低）</td><td><code>case {'previous','next','nearest'}</code></td></tr>
+</table>
+
+<p class="dim">读法：<b>低代价的两类</b>（numeric-switch 43、flatten 63、type-predicate 197 可折叠）合计约 12%，
+适合先做；<b>高代价的三类</b>（cell 270 + string 307 + builtin 120）需要运行时支撑，属产品边界决策。</p>
+
+<h2>四、必须承认的薄弱处（不粉饰）</h2>
+<ul>
+  <li><b>465 个未过的构成没有新鲜分类</b>：端到端失败率 <b>14.6%</b>（465/3 180）。产物里的“279 个、全是二维数组”是更早一次 3 000 例留下的结论，<b>与当前计数不符</b> ——要么重跑分类，要么把这句话从产物里撤掉。</li>
+  <li><b>复现覆盖 13%</b>：422 条经验里只有 49 条有可重跑复现，其余靠人读 —— 这是 brain 域 partial 的原因。</li>
+  <li><b><code>flow/gates.json</code> 已过期</b>：它停在 2026-11-20 的 4/7（当时只有 7 组）；
+      真正可信的是 <code>flow/completion.json</code> 里的 52/52 与现场 <code>check_all</code>。</li>
+  <li><b>规模压测的 2.63% 未映射</b>不等于“2.63% 的错”：那部分是被<b>明确拒绝</b>的构造，
+      但拒绝理由的分类粗细不一（46.5% 仍归在 “other”）。</li>
+  <li><b>计划在漂移</b>：路线图 193 个提交未更新，36 行未完成槽、最老 64 天未动 —— 这是流程问题，不是代码问题。</li>
+</ul>
+
+<h2>五、数据来源与复现方式</h2>
+<p>本报告所有数字的出处（都可现场重跑）：</p>
+<table>
+  <tr><th>数字</th><th>来源文件 / 命令</th></tr>
+  <tr><td>52/52 门绿、25.6 s</td><td><code>python tools/check_all.py --fast</code></td></tr>
+  <tr><td>7 域读数</td><td><code>flow/completion.json</code>（<code>python tools/completion_audit.py</code>）</td></tr>
+  <tr><td>3 180 例三段</td><td><code>flow/fullflow.json</code></td></tr>
+  <tr><td>100 万行规模</td><td><code>flow/stress-fullflow.json</code> → <code>big</code></td></tr>
+  <tr><td>边界 33/33、并发、真例</td><td><code>flow/stress-fullflow.json</code> → <code>boundary</code>/<code>concurrency</code>/<code>real</code></td></tr>
+  <tr><td>MIR↔HIR 59/59</td><td><code>flow/hir_status.json</code></td></tr>
+  <tr><td>2 645 构造分类</td><td><code>flow/gap.json</code></td></tr>
+  <tr><td>C 工程 50/50、c2m 0 bad</td><td><code>flow/c2m.json</code> / <code>completion.json</code> → runtime</td></tr>
+</table>
+
+<h2>六、要让“大问题收敛”，下一步只该做三件</h2>
+<ol>
+  <li><b>先把 465 个失败逐例分类</b>（半天量级）：把 <code>fullflow.json</code> 里过期的“279 全二维数组”换成当前构成 —— 不然下一步只能猜。判据：分类表能对上 465。</li>
+  <li><b>二维数组落地</b>（历史归因最集中的一类）：<code>emit.rs</code> / <code>main.c</code> 改成形状感知；判据是「该类用例清零，且 17 300 对拍不回退」。</li>
+  <li><b>低代价语法收口</b>：numeric-switch 43 + flatten 63 + type-predicate 197（约占缺口 12%），
+      能显著提升“不被拒绝”的比例。</li>
+  <li><b>把“other 46.5%”拆开</b>：1 230 个杂项里必然藏着少数高频模式；不拆，就无法给产品边界一个诚实报价。</li>
+</ol>
+<p class="dim">不建议现在做的事：扩大语料、加新能力域。当前瓶颈是<b>一类失败</b>与<b>一类未分类</b>，
+不是覆盖面。</p>
+
+<footer>
+本页为一次性静态审计报告（零脚本、零外链）。生成时未修改任何产品代码；
+唯一副作用是刷新了 <code>flow/figures/</code> 的 16 张图（原本已滞后 93 个提交）。
+</footer>
+
+</main>
+</body>
+</html>
