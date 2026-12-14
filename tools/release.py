@@ -45,6 +45,8 @@ GATES = ("check_version_scheme", "check_eol_convention", "check_readme_parity",
          "check_figure_glyphs",
          # 一道门写了却不进发版清单，等于只给自己看的笔记
          "check_release_gates",
+        # 规矩表也要发版前核一遍（R1555）：它守的是"规矩有执行者"
+        "check_rule_enforcers",
          # 对抗探针（R1433）：发版前最该确认"病态输入不会把产品打崩"。冷跑约 5 s。
          "check_adversarial", "check_numeric_adversarial", "check_refscan",
          "check_trend",

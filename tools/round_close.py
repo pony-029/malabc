@@ -75,7 +75,7 @@ def _last_total():
 
 
 def close(goal, result, note="", step=0, claim="", evidence=None,
-          no_lessons=False):
+          no_lessons=False, attempts=None):
     st = brain.senses(write=True)          # 感知先刷新
     cur, _prev, _delta = brain.growth()    # 再记快照
     total = cur["total"]
@@ -94,6 +94,9 @@ def close(goal, result, note="", step=0, claim="", evidence=None,
                   "knowledge": b[1] if len(b) > 1 else "",
                   "growth": b[2] if len(b) > 2 else ""},
     }
+    # **本轮失败次数**（R1555）：用于识别"最易错的文件/区块"；None = 没记。
+    if attempts is not None:
+        rec["attempts"] = int(attempts)
     if note:
         rec["note"] = note
     # R1319（用户定的规范）：**每轮必须留下证据指针** —— 没有证据的"做完了"等于没说。
@@ -206,6 +209,8 @@ def main(argv=None):
                     help="显式声明本轮没有新教训")
     ap.add_argument("--claim", default="",
                     help="按内容认领：写下本轮做完的那条「下一步」")
+    ap.add_argument("--attempts", type=int, default=None,
+                    help="本轮工具调用失败次数（不填就是没记）")
     ap.add_argument("--step", type=int, default=0,
                     help="本轮完成的是 CONTEXT.md 下一步里的第几条（1 起）")
     ap.add_argument("--selftest", action="store_true",
@@ -226,11 +231,7 @@ def main(argv=None):
 
     ev = [x.strip() for x in (ns.evidence or "").split(",") if x.strip()]
     rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim, ev,
-                ns.no_lessons)
-    if isinstance(rec, int):
-        # close() 可以**拒绝**（例如认领片段不在「下一步」里）—— 那是退出码，不是记录。
-        print("[round] 本次未记录（code %d）" % rec)
-        return rec
+                no_lessons=ns.no_lessons, attempts=ns.attempts)
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])

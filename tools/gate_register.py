@@ -72,8 +72,9 @@ ANCHORS = {
              r'^\s*├─▶ check_[a-z0-9_]+\.py'),
     "gates": ("tools/release.py",
               r'^\s*"check_[a-z0-9_]+",$'),
-    "readme": ("README.md", r'^\| `check_[a-z0-9_]+\.py` \|'),
-    "readme_cn": ("README_CN.md", r'^\| `check_[a-z0-9_]+\.py` \|'),
+    # **只认质量门表那一种行**（R1555）：带 `\`SIG\`` 才是门表；工具表里的同名行不算。
+    "readme": ("README.md", r'^\| `check_[a-z0-9_]+\.py` \| `[A-Z][A-Za-z0-9–]*`'),
+    "readme_cn": ("README_CN.md", r'^\| `check_[a-z0-9_]+\.py` \| `[A-Z][A-Za-z0-9–]*`'),
 }
 
 

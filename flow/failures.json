@@ -4551,6 +4551,28 @@
       "symptom": "加了第 53 道门，README/CONTRIBUTING/help 里'52 道门'立刻被 N1 判陈旧",
       "title": "新门会顺手打破 N1：散文里的门数是活的",
       "witness": "tools/check_help_contract.py"
+    },
+    {
+      "commit": "730ec1d8",
+      "id": "F415",
+      "root_cause": "锚点只认 '| `check_*.py` |'，工具表也有同形行",
+      "rule": "锚点加签名列：`[A-Z]…`；实测宽锚点 54 处→紧锚点 45 处，末匹配回到门表",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "gate_new 把新门行插到 README 的'工具表'而不是'质量门表'（P4 抓）",
+      "title": "脚手架也会插错表：锚点太宽，行落进工具表",
+      "witness": "tools/gate_register.py"
+    },
+    {
+      "commit": "730ec1d8",
+      "id": "F416",
+      "root_cause": "gate_new 只登记六处，GATES 是第七处手加",
+      "rule": "新门成功后手动入 release.GATES；RG 实测 29 道门在清单",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "check_rule_enforcers 只在 check_all 跑，release GATES 没有它",
+      "title": "新门要进发版清单：不然发版时不核它",
+      "witness": "tools/release.py"
     }
   ],
   "groups": {
