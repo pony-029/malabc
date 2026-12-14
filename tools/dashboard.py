@@ -583,14 +583,14 @@ def write(d, out):
         A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th><th>发版清单（release.py）</th></tr>')
         for _gn in _gnames:
             _gp = os.path.join(ROOT, "tools", _gn + ".py")
-            _purpose = "（读不到）"
+            _purpose = "—（无 docstring）"
             try:
                 _src2 = open(_gp, encoding="utf-8", errors="replace").read()
                 _m3 = re.search(r'"""(.*?)"""', _src2, re.S)
                 if _m3 and _m3.group(1).strip():
                     _purpose = _clip(_m3.group(1).strip().splitlines()[0], 60)
             except (IOError, OSError):
-                _purpose = "（读不到）"
+                _purpose = "—（读不到文件）"
             A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>'
                      % (_esc(_gn), _esc(_gn), _esc(_gn + ".py"), _esc(_purpose),
                         "✓" if _gn in _gates_set else "—"))

@@ -4353,6 +4353,28 @@
       "symptom": "表头改成'发版清单（release.py）'后，旧夹具断言'<th>发版清单</th>'立刻报缺列",
       "title": "改表头会打断旧断言：夹具跟着改才不假红",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "8edc0894",
+      "id": "F397",
+      "root_cause": "提建议时没先量现状",
+      "rule": "给建议前先查：目录覆盖 45/45 无缺；rfind 取的就是最近的标点",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "建议'CONTRIBUTING 按主题分组'与'_clip 取接近 n 的标点'，其实都已具备",
+      "title": "两条'待办'原来已满足：目录已分组、clip 已取最近标点",
+      "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "8edc0894",
+      "id": "F398",
+      "root_cause": "一个占位符承担两种语义",
+      "rule": "初始=—（无 docstring），异常=—（读不到文件）；按缩进精确替换",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门清单用途初始值与 except 落值都写'（读不到）'，两种情况混成一种",
+      "title": "占位符要写清'为什么没有'，不能都叫（读不到）",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
