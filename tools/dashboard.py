@@ -543,13 +543,26 @@ def write(d, out):
                         _esc("、".join(g[6:] for g in _g)), len(_g),
                         _ttitle_s, _t, _gap(_area)))
         A.append('</table>')
-        A.append('<p class="sub">代码统计 .py/.js/.ts/.mjs；门/测试= 源码里 import 了该模块（名字命中兜底），是覆盖下限。</p>')
-        A.append('<p class="sub">测试套件行是被统计对象、不是守门者，门数 0 不代表没人守；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
-        A.append('<p class="sub">门/测试名单来自**全量扫描** tools/check_*.py 与 tests/（不限于发版清单）；VSIX 的 4 个用例覆盖 provider 注册与 LSP 客户端流程。</p>')
+        # **口径写成一张三行小表**（R1543）：三段散文已到可读性上限，表能一眼对齐。
+        A.append('<table><tr><th>列</th><th>口径</th><th>来源</th></tr>')
+        A.append('<tr><td>代码</td><td>.py/.js/.ts/.mjs 全部计入</td><td>模块路径下逐文件数行</td></tr>')
+        A.append('<tr><td>门</td><td>源码里 import 了该模块的 check_*.py</td><td>全量扫描 tools/（不限发版清单）</td></tr>')
+        A.append('<tr><td>测试</td><td>同上；名字命中仅作兜底</td><td>tests/ 与 tools/ 同名脚本</td></tr>')
+        A.append('</table>')
+        A.append('<p class="sub">因此「测试套件」行门数为 0 不代表没人守（它是被统计对象）；VSIX 的 1 道门是文档一致性（check_lsp_doc_parity）。</p>')
         # **门清单**（R1542）：模块表只给"几道门"，而读者要追问"哪几道、守什么"。
         # 每道门一个锚点，模块表里的名字就能点过去 —— 仍不引任何外链。
+        # **哪些门每轮必跑**（R1543）：52 道门里只有一部分在 release.GATES；不标出来，
+        # 读者会以为清单里每一道都在跑。
+        _gates_set = set()
+        try:
+            _rsrc = open(os.path.join(ROOT, 'tools', 'release.py'), encoding='utf-8',
+                         errors='replace').read()
+            _gates_set = set(re.findall(r'"(check_[a-z0-9_]+)"', _rsrc))
+        except (IOError, OSError):
+            _gates_set = set()
         A.append('<h3 id="gates">守门的清单（全量 check_*.py）</h3>')
-        A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th></tr>')
+        A.append('<table><tr><th>门</th><th>文件</th><th>一行用途</th><th>发版清单</th></tr>')
         for _gn in _gnames:
             _gp = os.path.join(ROOT, "tools", _gn + ".py")
             _purpose = "（读不到）"
@@ -560,8 +573,9 @@ def write(d, out):
                     _purpose = _m3.group(1).strip().splitlines()[0][:60]
             except (IOError, OSError):
                 _purpose = "（读不到）"
-            A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td></tr>'
-                     % (_esc(_gn), _esc(_gn), _esc(_gn + ".py"), _esc(_purpose)))
+            A.append('<tr id="gate-%s"><td><code>%s</code></td><td>%s</td><td>%s</td><td>%s</td></tr>'
+                     % (_esc(_gn), _esc(_gn), _esc(_gn + ".py"), _esc(_purpose),
+                        "✓" if _gn in _gates_set else "—"))
         A.append('</table>')
         if _unread:
             # **读不到要报**（ANE 第七条）：静默跳过会让"0 行"看起来像"没有代码"。
@@ -697,6 +711,12 @@ def _selftest():
     else:
         bad += 1
         print("  [selftest] 门清单/锚点缺失")
+    # 口径表与"发版清单"列都要在（R1543）：散文改表后，读者才对齐得了三列。
+    if '<th>口径</th>' in _h3 and '<th>发版清单</th>' in _h3:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] 口径表/发版清单列缺失")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

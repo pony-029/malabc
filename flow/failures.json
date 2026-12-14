@@ -4287,6 +4287,28 @@
       "symptom": "往脚注后插清单，插进了 A.append(...) 中间，'( was never closed'",
       "title": "插块要落在整条语句之后：footnote 是多行 append",
       "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "9b89770e",
+      "id": "F391",
+      "root_cause": "口径说明用散文堆，已到可读性上限",
+      "rule": "改三行小表（列/口径/来源），余下一句解释'0 不代表没人守'；自证断言两列表头",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "模块表下三条 <p class=sub> 各说一件事，读者对不上哪句讲哪列",
+      "title": "三段散文该变表了：列/口径/来源一眼对齐",
+      "witness": "tools/dashboard.py"
+    },
+    {
+      "commit": "9b89770e",
+      "id": "F392",
+      "root_cause": "没把 release.GATES 与全量扫描分开",
+      "rule": "清单增'发版清单'列，值取自 release.py 的 GATES 名单（注意它不带 .py）",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "门清单列出全部 check_*.py，读者以为每道都每轮跑",
+      "title": "清单要标'哪些真在跑'：52 道门只有 27 道在发版清单",
+      "witness": "tools/dashboard.py"
     }
   ],
   "groups": {
