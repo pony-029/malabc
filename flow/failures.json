@@ -4199,6 +4199,28 @@
       "symptom": "管道要 8 个数字，却拿到带 4 行中文的对象",
       "title": "只要数字的调用方不该被文本绑架：--no-lines",
       "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "3b86d4e8",
+      "id": "F383",
+      "root_cause": "计算前没先判空；且我把守卫插到了 dict 之后",
+      "rule": "summary_from 空集返 None；守卫必须在第一次 min/median 之前",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "summary_from([]) 抛 ValueError: min() arg is an empty sequence",
+      "title": "空集不是零：median([]) 会崩，'没有数据'要单独说",
+      "witness": "tools/check_trend.py"
+    },
+    {
+      "commit": "3b86d4e8",
+      "id": "F384",
+      "root_cause": "码先加了，文档没回头对",
+      "rule": "退出码三分：0 正常 / 1 有文件无同口径行 / 2 文件缺失；docstring 与实测都要对",
+      "since": "2026-12-14",
+      "status": "fixed",
+      "symptom": "docstring 写'1 = 文件缺失或无行'，而代码缺文件返 2、无行返 1",
+      "title": "文档里的退出码要与代码一致：1 与 2 不是一回事",
+      "witness": "tools/check_trend.py"
     }
   ],
   "groups": {

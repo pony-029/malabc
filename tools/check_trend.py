@@ -20,8 +20,12 @@ R1492 起 `check_all` 每轮追加一行（ok / total_s / gates / scope / recoun
 
 退出码
 ------
-    0 = 已输出
-    1 = 没有可比数据（文件缺失或无同口径行）
+    0 = 正常输出（文本或 JSON）
+    1 = 有历史文件，但**没有符合 scope 的行**（换 --scope only/full 试试）
+    2 = **历史文件缺失/读不到**（先跑一次 check_all，别把它当 1）
+
+为什么 1 与 2 要分开（R1539）：调用方对"没数据"要**换口径**，对"没文件"要**先跑门禁** ——
+一个码承担两件事，脚本就只能猜。
     2 = 缺输入
 """
 from __future__ import print_function
@@ -89,6 +93,9 @@ def summary_from(sel, scope):
     以前这段计算长在 `report()` 的 return 里，`json_view` 想拿数字只能先渲染文本、
     再把文本丢掉。抽出来之后：要数字的拿数字，要文本的拿文本。
     """
+    # **空集不是零**（R1539）：`median([])` 会崩，而"没有数据"与"数据是 0"是两件事。
+    if not sel:
+        return None
     secs = [float(r.get("total_s") or 0.0) for r in sel]
     red = [r for r in sel if not r.get("ok")]
     return {"scope": scope,
@@ -291,6 +298,12 @@ def selftest():
     else:
         bad += 1
         print("  [FAIL] --no-lines 没省掉 lines：%r" % (_nl,))
+    # 空集返 None 而不是崩（R1539）：median([]) 会抛 ValueError。
+    if summary_from([], "fast") is None:
+        good += 1
+    else:
+        bad += 1
+        print("  [FAIL] summary_from 空集没有返 None")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 
