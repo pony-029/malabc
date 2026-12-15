@@ -4804,6 +4804,17 @@
       "symptom": "call-unknown 榜首是 load_model×27、print_usage×21 —— 看名字像缺内置，其实是工程内/Octave 函数",
       "title": "call-unknown 里混着“工程内函数”：要与真的未知分开",
       "witness": "tools/gap_attrib.py"
+    },
+    {
+      "commit": "aec8c950",
+      "id": "F438",
+      "root_cause": "mir.rs 给被字面量赋值过的入参按 const 行数补一维 [n]（a 的 4 个常量 → [4]）；resolve_shape 先读 var_shape 就用到了它",
+      "rule": "试过\"重新赋值的入参跳过启发式\"→ 2-D 用例全部 link2 失败（main.c 的入参构造也靠它）；已回退。边界与风险写进 CONTRIBUTING，修复需一并将\"入参形状\"改为由算子现推并同步脚手架",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "a=[1 2;3 4]; b=[5 6]; y=[a b] 输出 1×6 而不是 2×3（且无 TODO(shape)）",
+      "title": "入参形状的常量计数启发式会把 2-D 拉平成 [n]：混合维度拼接静默错的上游",
+      "witness": "CONTRIBUTING.md"
     }
   ],
   "groups": {
