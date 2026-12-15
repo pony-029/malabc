@@ -1,0 +1,215 @@
+# -*- coding: utf-8 -*-
+"""**三段链路失败分类器**：把 3 180 例里没过的那批，逐例说清「卡在哪、为什么」。
+
+    python tools/fullflow_classify.py --corpus <目录> --out flow/fullflow-classify.json
+    python tools/fullflow_classify.py --n 3180 --jobs 12 --out flow/fullflow-classify.json
+    python tools/fullflow_classify.py --selftest
+
+## 它回答什么
+
+`flow/fullflow.json` 只给总数（3180 例里 2715 过 = 85.4%），**没给 465 个失败长什么样**
+（findings 里那句「279 个全是二维数组」是更早一次 3 000 例的旧结论，与当前计数对不上）。
+本工具做两件事：
+
+1. 用 `three_links_report.analyze_one`（同一条三段链路）逐例跑；
+2. 把失败**分成**：解析/未映射 → m2c 生成失败 → gcc 编译失败 → 生成物跑不出数 →
+   算子序列变化，并按文件名里的形状族（mat4x4 / mat2x3 / …）聚合。
+
+## 判定口径
+
+逐例记录 `link1`（MIR 零未映射）· `link2`（m2c→C→gcc→跑出数）· `link3`（C 反推回的算子多重集不变）。
+本工具只**复用** `analyze_one` 的结论并分类，不改它的判定。
+
+## 退出码
+
+    0 = 分类完成（或 --selftest 通过）
+    1 = 自检失败
+    2 = 缺输入（没有语料 / 目录不存在）
+"""
+import argparse
+import io
+import json
+import os
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+ROW_SIGNATURE = "CL1–CL2"
+
+
+def _shape_of(name):
+    """从 gen_cases 的文件名里取形状族：`000000_add_scalar_scalar_v0` → `scalar`。
+
+    取第一次 `_<形状>_` / `_<形状>_v` 的写法：形状名都在 op 后面。取不到就 `?`。
+    """
+    base = name[:-2] if name.endswith(".m") else name
+    parts = base.split("_")
+    for p in parts:
+        if p in ("scalar", "vec1", "vec3", "vec8", "vec16", "vec32", "vec64",
+                 "mat2x3", "mat4x4", "bcast", "row", "col"):
+            return p
+    return "?"
+
+
+def classify(rec):
+    """把一条 analyze_one 的记录归到一个类别（纯函数，可自检）。"""
+    if rec.get("link1") != "ok":
+        return "① 解析/未映射"
+    if rec.get("link2") != "ok":
+        note = rec.get("note") or ""
+        if "gcc 编译失败" in note:
+            return "② m2c→C：gcc 编译失败"
+        if "没生成 .c" in note:
+            return "② m2c→C：没生成 .c"
+        if "m2c build 失败" in note:
+            return "② m2c→C：m2c build 失败"
+        if "跑不出数" in note:
+            return "② m2c→C：生成物跑不出数"
+        return "② m2c→C：其它"
+    if rec.get("link3") != "ok":
+        return "③ C 回推：算子序列变化"
+    return "通过"
+
+
+def classify_run(corpus, jobs=8, limit=0, progress=True):
+    """跑一遍语料并聚合。返回 (summary, rows)。"""
+    import three_links_report as tlr
+
+    names = sorted(f for f in os.listdir(corpus) if f.endswith(".m"))
+    if limit:
+        names = names[:limit]
+    work = tempfile.mkdtemp(prefix="ffc_")
+
+    def _one(fn):
+        try:
+            return tlr.analyze_one(os.path.join(corpus, fn), work)
+        except Exception as e:  # noqa: BLE001 — 逐例失败不许拖垮整轮
+            return {"name": fn, "link1": "fail", "link2": "skip", "link3": "skip",
+                    "note": "例外：%s: %s" % (type(e).__name__, e), "src": ""}
+
+    recs = []
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=max(1, int(jobs))) as ex:
+        for i, r in enumerate(ex.map(_one, names), 1):
+            recs.append(r)
+            if progress and (i % 200 == 0 or i == len(names)):
+                sys.stdout.write("\r[%d/%d] %.0fs   " % (i, len(names), time.time() - t0))
+                sys.stdout.flush()
+    if progress:
+        sys.stdout.write("\n")
+
+    cats = {}
+    by_shape = {}
+    fail_rows = []
+    for r in recs:
+        c = classify(r)
+        cats[c] = cats.get(c, 0) + 1
+        sh = _shape_of(r.get("name") or "")
+        d = by_shape.setdefault(sh, {"pass": 0, "fail": 0})
+        if c == "通过":
+            d["pass"] += 1
+        else:
+            d["fail"] += 1
+            fail_rows.append({"name": r.get("name"), "cat": c,
+                              "note": (r.get("note") or "")[:160],
+                              "shape": sh})
+    total = len(recs)
+    passed = cats.get("通过", 0)
+    summary = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "corpus": os.path.abspath(corpus),
+        "total": total,
+        "pass": passed,
+        "fail": total - passed,
+        "rate": round(100.0 * passed / total, 1) if total else 0.0,
+        "jobs": jobs,
+        "secs": round(time.time() - t0, 1),
+        "cats": dict(sorted(cats.items(), key=lambda kv: -kv[1])),
+        "by_shape": dict(sorted(by_shape.items(), key=lambda kv: -kv[1]["fail"])),
+        "fail_examples": fail_rows[:40],
+    }
+    return summary, recs
+
+
+def _selftest():
+    good = bad = 0
+    # CL1：分类函数把五种失败分开（纯函数，不跑 gcc）
+    cases = [
+        ({"link1": "fail", "note": ""}, "① 解析/未映射"),
+        ({"link1": "ok", "link2": "fail", "note": "gcc 编译失败"}, "② m2c→C：gcc 编译失败"),
+        ({"link1": "ok", "link2": "fail", "note": "生成物跑不出数"}, "② m2c→C：生成物跑不出数"),
+        ({"link1": "ok", "link2": "ok", "link3": "fail", "note": "算子序列变化"},
+         "③ C 回推：算子序列变化"),
+        ({"link1": "ok", "link2": "ok", "link3": "ok"}, "通过"),
+    ]
+    ok = all(classify(r) == want for r, want in cases)
+    if ok:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] CL1 classify 分错类：%r"
+              % ([classify(r) for r, _ in cases],))
+    # CL2：形状解析（文件名里的族）
+    got = [_shape_of(n) for n in ("000028_add_mat4x4_mat4x4_v0.m",
+                                  "000000_add_scalar_scalar_v0.m", "x.m")]
+    if got == ["mat4x4", "scalar", "?"]:
+        good += 1
+    else:
+        bad += 1
+        print("  [selftest] CL2 形状解析错：%r" % (got,))
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return _selftest()
+    ap = argparse.ArgumentParser(description="三段链路失败分类器")
+    ap.add_argument("--corpus", default="", help="已有 .m 语料目录")
+    ap.add_argument("--n", type=int, default=0, help="用 gen_cases 现生成 N 例")
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--limit", type=int, default=0, help="只跑前 K 个（冒烟用；0=全部）")
+    ap.add_argument("--out", default=os.path.join(ROOT, "flow", "fullflow-classify.json"))
+    a = ap.parse_args(argv)
+
+    corpus = a.corpus
+    tmp = None
+    if not corpus:
+        if not a.n:
+            print("缺输入：要给 --corpus 或 --n")
+            return 2
+        import subprocess
+        tmp = tempfile.mkdtemp(prefix="ffc_corpus_")
+        r = subprocess.run([sys.executable, os.path.join(HERE, "gen_cases.py"),
+                            "--n", str(a.n), "--out", tmp],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           stdin=subprocess.DEVNULL, timeout=600)
+        if r.returncode != 0:
+            print("gen_cases 失败：%s" % r.stdout.decode("utf-8", "replace")[-300:])
+            return 2
+        corpus = tmp
+    if not os.path.isdir(corpus):
+        print("缺输入：语料目录不存在：%s" % corpus)
+        return 2
+
+    summary, _recs = classify_run(corpus, jobs=a.jobs, limit=a.limit)
+    io.open(a.out, "w", encoding="utf-8", newline="\n").write(
+        json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+    print("分类：%d 例 → 通过 %d（%.1f%%），未过 %d（%d 例/%.0fs）"
+          % (summary["total"], summary["pass"], summary["rate"],
+             summary["fail"], summary["total"], summary["secs"]))
+    for c, n in summary["cats"].items():
+        print("  %-28s %4d" % (c, n))
+    print("已写出 %s" % a.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

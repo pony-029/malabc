@@ -4650,6 +4650,28 @@
       "symptom": "fullflow.json 的 findings 仍写'279 个失败全是二维数组'，而本次 3180 例实为 465 未过",
       "title": "产物里的结论会过期：279 与 465 对不上",
       "witness": "flow/fullflow.json"
+    },
+    {
+      "commit": "30bba647",
+      "id": "F424",
+      "root_cause": "产物只有聚合计数，没有逐例归类",
+      "rule": "fullflow_classify 复用 analyze_one 逐例跑，按阶段+形状族聚合，写 flow/fullflow-classify.json",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "fullflow 只有 2715/3180 总数与一句过期归因（279 全二维），465 未过没有构成",
+      "title": "总数要说清'失败长什么样'：逐例分类工具",
+      "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "30bba647",
+      "id": "F425",
+      "root_cause": "语料生成是临时脚本",
+      "rule": "分类工具自带 --n：调 gen_cases 现生成，跑完写出源目录与耗时",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "3180 混合语料的生成器不在仓里，fullflow 的数字只能信不能重跑",
+      "title": "复现落盘要带着语料：报告数字的语料没进仓就不可复现",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {

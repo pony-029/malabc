@@ -1214,6 +1214,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 > **门要串行跑。** `check_generated_compiles` 与语料/端到端用例都会通过同一棵临时目录调用 `m2c.exe` 与 `gcc`，所以同时再开一趟 pytest 或编译，会让个别用例**偶发**失败 —— 现象是「全量红、单文件绿、重跑绿」。跑完一趟再起下一趟；GX2 之间由锁互斥，但锁看不见你自己临时起的脚本。
 
 三段链路回归报告：`python tools/three_links_report.py <目录...> -o <输出目录>`（MATLAB→MIR→C→MIR，自包含 HTML）。
+- `tools/fullflow_classify.py` — **三段链路失败分类器**：把 3 180 例语料走同一套 MATLAB→MIR→C→gcc+运行 链路，逐例把失败按阶段（`解析/未映射`、`m2c→C` 的具体原因、`C 回推：算子序列变化`）与形状族（mat4x4 / mat2x3 / scalar / vec*）聚合，写出 `flow/fullflow-classify.json`。
 - `tools/hir_links_report.py` —— 三类转换（MATLAB→MIR / MIR→C / C→MIR）一致性报告，**每类都经 HIR**（MIR ⇄ HIR 往返恒等）
 - `tools/semantics_coverage.py` —— MATLAB 语义完备性核查：真实代码里出现了哪些语义、各自支持到哪一档
 - `tools/flow_catalog.py` —— 生成 `flow/catalog.html`：一处列全所有流程图，并算出「现行 / 近期 / 已过时」状态

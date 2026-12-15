@@ -1298,6 +1298,7 @@ Author and copyright holder: **冯磊 (Feng Lei)** — © 2026 冯磊 (Feng Lei)
 > **Run gates serially.** `check_generated_compiles` and the corpus/e2e tests drive `m2c.exe` and `gcc` through one shared temp tree, so a second pytest or build running at the same time makes single tests fail *intermittently* — the pattern is "full suite red, one file green, rerun green". Finish one run before starting the next; a second GX2 instance is refused by a lock, but the lock cannot see your own ad-hoc script.
 
 Three-link regression report: `python tools/three_links_report.py <dirs> -o <out>` (MATLAB->MIR->C->MIR, self-contained HTML).
+- `tools/fullflow_classify.py` — **three-link failure classifier**: reruns the 3 180-case corpus through the same MATLAB→MIR→C→gcc+run pipeline and groups every failing case by stage (`解析/未映射` · `m2c→C` failure reason · `C 回推：算子序列变化`) and by shape family (mat4x4 / mat2x3 / scalar / vec*), writing `flow/fullflow-classify.json`.
 - `tools/hir_links_report.py` — consistency report for MATLAB→MIR / MIR→C / C→MIR, **each scenario routed through HIR** (MIR ⇄ HIR identity)
 - `tools/semantics_coverage.py` — MATLAB semantics completeness check: which language features appear in real code and how far they are supported
 - `tools/flow_catalog.py` — generates `flow/catalog.html`, the single place listing every flow diagram with a computed staleness badge
