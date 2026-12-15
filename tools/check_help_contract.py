@@ -3308,17 +3308,64 @@ def _list_prefixes(root):
     return 0
 
 
+def _fix_doc_counts(root):
+    """把当前态文档里的「N 道…护栏 / N gates / （N 道，」等 N 刷成真实门数。
+
+    R1571：每加一道门，这个数字散在 5 份文件里（README/CN/matlabc_help/CONTRIBUTING/matlabc.py），
+    以前靠 N1 报红后手改；这里按 N1 同一组正则原地替换 —— 判据不变，只是给它一个修的手。
+    """
+    want = real_guard_count()
+    changed_total = 0
+    for rel, _min_claims in DOC_NUMBER_CLAIM_FILES:
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        with io.open(path, "r", encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        nl = "\r\n" if "\r\n" in text else "\n"
+        lines = text.replace("\r\n", "\n").split("\n")
+        n_here = 0
+        for idx, ln in enumerate(lines):
+            if NUM_EXEMPT_RE.search(ln):
+                continue
+            cur = ln
+            for pat in GUARD_COUNT_PATTERNS:
+                def _cb(m, _want=str(want)):
+                    if m.group(1) == _want:
+                        return m.group(0)
+                    return (m.group(0)[:m.start(1) - m.start(0)]
+                            + _want
+                            + m.group(0)[m.end(1) - m.start(0):])
+                cur2 = pat.sub(_cb, cur)
+                if cur2 != cur:
+                    n_here += 1
+                    cur = cur2
+            lines[idx] = cur
+        if n_here:
+            with io.open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(nl.join(lines))
+            print("  %s：刷新 %d 处 -> 门数 %d" % (rel, n_here, want))
+            changed_total += n_here
+    if not changed_total:
+        print("check_help_contract: 文档门数已与真实门数一致（%d）" % want)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--list-prefixes", dest="list_prefixes",
                     action="store_true",
                     help="打印「判据前缀 -> 主人」，加新门前先查")
+    ap.add_argument("--fix-counts", dest="fix_counts", action="store_true",
+                    help="把当前态文档「N 道…护栏 / N gates」里的 N 刷成真实门数（R1571）")
     args = ap.parse_args(argv)
     if args.selftest:
         return _selftest()
     if args.list_prefixes:
         return _list_prefixes(repo_root())
+    if args.fix_counts:
+        return _fix_doc_counts(repo_root())
 
     root = repo_root()
     if not os.path.isdir(os.path.join(root, "tools")):

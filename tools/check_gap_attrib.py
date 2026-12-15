@@ -29,9 +29,9 @@ ROW_SIGNATURE = "GA1–GA2"
 _DETAIL_KEYS = ("call-unknown", "project-call", "condition-logical")
 
 
-def scan():
-    """返回 (problems, rows)。"""
-    fp = os.path.join(ROOT, "flow", "gap.json")
+def scan(fp=None):
+    """返回 (problems, rows)。`fp` 可传别的路径（自证的反例用）。"""
+    fp = fp or os.path.join(ROOT, "flow", "gap.json")
     if not os.path.isfile(fp):
         return ["缺输入：flow/gap.json 不存在（先跑 tools/gap_attrib.py <语料目录>）"], []
     try:
@@ -55,11 +55,51 @@ def scan():
 
 
 def selftest():
+    """GA1/GA2 的反例自证（R1571）：不止"当前仓库绿"，还要证明"坏数据会被抓"。"""
+    import shutil
+    import tempfile
     good = bad = 0
+
+    def chk(cond, name):
+        nonlocal good, bad
+        if cond:
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] 失败：%s" % name)
+
     if not scan()[0]:
         good += 1
     else:
         bad += 1
+
+    d = tempfile.mkdtemp(prefix="ga_")
+    try:
+        okp = os.path.join(d, "ok.json")
+        io.open(okp, "w", encoding="utf-8").write(json.dumps({
+            "total": 10, "cats": [{"kind": "a", "n": 10}],
+            "details": {"call-unknown": [["x", 1]], "project-call": [["y", 1]],
+                        "condition-logical": [["z", 1]]}}))
+        chk(scan(okp)[0] == [], "合格数据应全绿")
+
+        bad1 = os.path.join(d, "bad1.json")
+        io.open(bad1, "w", encoding="utf-8").write(json.dumps({
+            "total": 10, "cats": [{"kind": "a", "n": 10}],
+            "details": {"call-unknown": [["x", 1]]}}))
+        chk(any("GA2" in p for p in scan(bad1)[0]),
+            "details 缺 project-call/condition-logical 应报 GA2")
+
+        bad2 = os.path.join(d, "bad2.json")
+        io.open(bad2, "w", encoding="utf-8").write(json.dumps({
+            "total": 0, "cats": [], "details": {}}))
+        chk(any("GA1" in p for p in scan(bad2)[0]), "total=0/cats 空应报 GA1")
+
+        miss = os.path.join(d, "nope.json")
+        chk(any(p.startswith("缺输入") for p in scan(miss)[0]),
+            "缺文件应报缺输入（退出码 2）")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 0 if bad == 0 else 1
 

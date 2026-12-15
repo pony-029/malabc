@@ -4859,6 +4859,28 @@
       "symptom": "OP-GT..OP-NE 加完 & mir 降级完，check_translate_port OP3/TP3 报「sample 解析不到」",
       "title": "比较算子：不止 mir 降级，operators.parse_line 的 sample 也要能认",
       "witness": "translate/operators.py"
+    },
+    {
+      "commit": "aebd14d1",
+      "id": "F443",
+      "root_cause": "N1 只有判据没有修复入口",
+      "rule": "check_help_contract 加 --fix-counts：按 DOC_NUMBER_CLAIM_FILES × GUARD_COUNT_PATTERNS 替换数字，跳过豁免行、保留原换行；实测改坏 README 1 处后恢复逐字节一致",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "每加一道门就在 5 份文档里手改 N（README/CN/matlabc_help/CONTRIBUTING/matlabc.py），每次都靠 N1 报红才发现",
+      "title": "门数刷新要有“修的手”：--fix-counts 用同一组正则原地改",
+      "witness": "tools/check_help_contract.py"
+    },
+    {
+      "commit": "aebd14d1",
+      "id": "F444",
+      "root_cause": "scan() 写死仓库路径，无法喂反例",
+      "rule": "scan(fp=None) 可传路径；selftest 造合格/缺details/total0/缺文件四份临时数据分别断言 GA1/GA2/缺输入",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "check_gap_attrib --selftest 原来只断言当前 flow/gap.json 无问题（1 条）——数据坏了未必触发",
+      "title": "自证需要“反例”而不只是“当前仓库绿”：check_gap_attrib 加 4 个反例",
+      "witness": "tools/check_gap_attrib.py"
     }
   ],
   "groups": {
