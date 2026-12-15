@@ -4672,6 +4672,28 @@
       "symptom": "3180 混合语料的生成器不在仓里，fullflow 的数字只能信不能重跑",
       "title": "复现落盘要带着语料：报告数字的语料没进仓就不可复现",
       "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "0fbaaed4",
+      "id": "F426",
+      "root_cause": "emit.rs 的 out_shape / resolved_shape_d 都缺 OP-VCAT 分支，掉进 bcast 兜底推出错误形状或 None",
+      "rule": "补 OP-VCAT：1-D 当 1 行（[4];[4]→[2,4]）、2-D 行相加列不变；与 VM _op_vcat 及 C mlc_op_vcat_alloc 同规则",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "mat4x4 用例 501 失败；表面报'③ C 回推算子序列变化'，实际 C 里是 return MLC_UNIMPLEMENTED 桩",
+      "title": "二维数组卡的不是 C 回推：是 emit 的 TODO(shape) 桩",
+      "witness": "rust/m2c/src/emit.rs"
+    },
+    {
+      "commit": "0fbaaed4",
+      "id": "F427",
+      "root_cause": "判据只看返回码与输出非空，不认 TODO(shape)",
+      "rule": "classifier：C 含 TODO(shape) 或 run 含 unimplemented → 归入桩，先于 link3 判断",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "gcc 编得过、跑出 'f: unimplemented' 且 rc=0，analyze_one 的 link2 记为 ok",
+      "title": "桩会伪装成'通过'：link2 只看退出码 0",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {

@@ -61,6 +61,13 @@ def classify(rec):
     """把一条 analyze_one 的记录归到一个类别（纯函数，可自检）。"""
     if rec.get("link1") != "ok":
         return "① 解析/未映射"
+    # **桩不算通过**（R1558）：C 里写着 `TODO(shape)` 并 `return MLC_UNIMPLEMENTED;`，
+    # gcc 编得过、跑起来只打印 `f: unimplemented` 且退出码 0 —— link2 会当它 ok。
+    # 这时 link3 报"算子序列变化"只是**症状**；真因是形状推不出来（二维数组）。
+    _c = rec.get("c") or ""
+    _run = rec.get("run") or ""
+    if "TODO(shape)" in _c or "unimplemented" in _run.lower():
+        return "② m2c→C：TODO(shape) 桩（形状推不出）"
     if rec.get("link2") != "ok":
         note = rec.get("note") or ""
         if "gcc 编译失败" in note:
@@ -146,6 +153,10 @@ def _selftest():
         ({"link1": "ok", "link2": "fail", "note": "生成物跑不出数"}, "② m2c→C：生成物跑不出数"),
         ({"link1": "ok", "link2": "ok", "link3": "fail", "note": "算子序列变化"},
          "③ C 回推：算子序列变化"),
+        ({"link1": "ok", "link2": "ok", "link3": "fail", "c": "/* TODO(shape): x */"},
+         "② m2c→C：TODO(shape) 桩（形状推不出）"),
+        ({"link1": "ok", "link2": "ok", "link3": "fail", "run": "f: unimplemented"},
+         "② m2c→C：TODO(shape) 桩（形状推不出）"),
         ({"link1": "ok", "link2": "ok", "link3": "ok"}, "通过"),
     ]
     ok = all(classify(r) == want for r, want in cases)
@@ -178,6 +189,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="只跑前 K 个（冒烟用；0=全部）")
     ap.add_argument("--out", default=os.path.join(ROOT, "flow", "fullflow-classify.json"))
     a = ap.parse_args(argv)
+    gen_args = {"n": a.n, "corpus_arg": a.corpus, "jobs": a.jobs, "limit": a.limit}
 
     corpus = a.corpus
     tmp = None
@@ -200,6 +212,7 @@ def main(argv=None):
         return 2
 
     summary, _recs = classify_run(corpus, jobs=a.jobs, limit=a.limit)
+    summary["gen"] = gen_args
     io.open(a.out, "w", encoding="utf-8", newline="\n").write(
         json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
     print("分类：%d 例 → 通过 %d（%.1f%%），未过 %d（%d 例/%.0fs）"

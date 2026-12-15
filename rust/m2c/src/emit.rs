@@ -378,6 +378,22 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                         }
                     }
                 }
+                // 竖直拼接：与 out_shape 的 OP-VCAT 同一规则（1-D 当 1 行；2-D 行相加列不变）
+                "OP-VCAT" if op.args.len() == 2 => {
+                    let sa = resolved_shape_d(f, &op.args[0], depth + 1);
+                    let sb = resolved_shape_d(f, &op.args[1], depth + 1);
+                    if let (Some(x), Some(y)) = (sa, sb) {
+                        let fa = if x.len() == 1 { Some((1i64, x[0])) }
+                                 else if x.len() == 2 { Some((x[0], x[1])) } else { None };
+                        let fb = if y.len() == 1 { Some((1i64, y[0])) }
+                                 else if y.len() == 2 { Some((y[0], y[1])) } else { None };
+                        if let (Some((ra, ca)), Some((rb, cb))) = (fa, fb) {
+                            if ca == cb {
+                                found = Some(vec![ra + rb, ca]);
+                            }
+                        }
+                    }
+                }
                 "OP-SLICE" if op.args.len() == 3 => {
                     let from: Option<i64> = op.args[1].parse().ok();
                     let to: Option<i64> = op.args[2].parse().ok();
@@ -499,6 +515,28 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
     if op.id == "OP-MASK" || op.id == "OP-FIND" {
         return None;   /* 长度数据相关：由算子分配，运行时才知道 */
     }
+    // 竖直拼接 `[a; b]`：**1-D 先当 1 行**（`[n]` → `[1, n]`，`[x; x]` → `[2, n]`），
+    // 2-D 行数相加、列数不变 —— 与 VM `_op_vcat` 和 C `mlc_op_vcat_alloc` 同一规则。
+    // 原先这里没有分支，掉进 bcast 兜底：`[4] ; [4]` → `[4]`，而运行期是 `[2, 4]`，
+    // 于是形状推不出 → 整函数落进 `TODO(shape)` 桩（mat4x4 用例 501 个全卡这里）。
+    if op.id == "OP-VCAT" && op.args.len() == 2 {
+        let sa = resolved_shape(f, &op.args[0])?;
+        let sb = resolved_shape(f, &op.args[1])?;
+        let (ra, ca) = match sa.len() {
+            1 => (1i64, sa[0]),
+            2 => (sa[0], sa[1]),
+            _ => return None,
+        };
+        let (rb, cb) = match sb.len() {
+            1 => (1i64, sb[0]),
+            2 => (sb[0], sb[1]),
+            _ => return None,
+        };
+        if ca != cb {
+            return None;
+        }
+        return Some(vec![ra + rb, ca]);
+    }
     // 水平拼接 `[a b]`：长度 = 两侧之和 —— **不是广播**。
     //
     // 这里原先没有分支，于是掉进函数末尾的广播兜底：`bcast([3],[3]) = [3]`，
@@ -558,6 +596,29 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
 mod tests {
     use super::*;
     use crate::mir::parse;
+
+    #[test]
+    fn vcat_shape_2d_rules() {
+        // `[a; b]`：1-D 先当 1 行（[4];[4] → [2,4]），2-D 行相加列不变（[2,4];[4] → [3,4]）。
+        // 以前没有这个分支，掉进 bcast 兜底 → 形状推不出 → 整函数落成 TODO(shape) 桩
+        // （mat4x4 的 501 个用例全卡在这里）。
+        let f = &parse(concat!(
+            "version 3\nfunc:f\narg:a:f64:4\narg:b:f64:4\n",
+            "ret:y:f64:2,4\nop:OP-VCAT:y:a:b\nend\n"))
+            .unwrap()[0];
+        match &f.body[0] {
+            Stmt::Op(op) => assert_eq!(out_shape(f, op), Some(vec![2, 4])),
+            _ => panic!("expected op"),
+        }
+        let f2 = &parse(concat!(
+            "version 3\nfunc:f\narg:a:f64:2,4\narg:b:f64:4\n",
+            "ret:y:f64:3,4\nop:OP-VCAT:y:a:b\nend\n"))
+            .unwrap()[0];
+        match &f2.body[0] {
+            Stmt::Op(op) => assert_eq!(out_shape(f2, op), Some(vec![3, 4])),
+            _ => panic!("expected op"),
+        }
+    }
 
     #[test]
     fn sum_2d_shape_is_row_vector() {

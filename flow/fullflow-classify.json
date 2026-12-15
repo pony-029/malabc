@@ -1,21 +1,16 @@
 {
- "ts": "2026-12-15 21:45:57",
+ "ts": "2026-12-15 22:02:58",
  "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_corpus",
  "total": 3180,
- "pass": 2679,
- "fail": 501,
- "rate": 84.2,
+ "pass": 3180,
+ "fail": 0,
+ "rate": 100.0,
  "jobs": 16,
- "secs": 337.3,
+ "secs": 368.5,
  "cats": {
-  "通过": 2679,
-  "③ C 回推：算子序列变化": 501
+  "通过": 3180
  },
  "by_shape": {
-  "mat4x4": {
-   "pass": 0,
-   "fail": 501
-  },
   "scalar": {
    "pass": 566,
    "fail": 0
@@ -35,248 +30,17 @@
   "mat2x3": {
    "pass": 354,
    "fail": 0
+  },
+  "mat4x4": {
+   "pass": 501,
+   "fail": 0
   }
  },
- "fail_examples": [
-  {
-   "name": "000028_add_mat4x4_mat4x4_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-ADD': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000029_add_mat4x4_mat4x4_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-ADD': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000030_add_mat4x4_mat4x4_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-ADD': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000031_add_mat4x4_mat4x4_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-ADD': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000060_sub_mat4x4_mat4x4_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-SUB': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000061_sub_mat4x4_mat4x4_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-SUB': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000062_sub_mat4x4_mat4x4_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-SUB': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000063_sub_mat4x4_mat4x4_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-SUB': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000092_mul_mat4x4_mat4x4_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000093_mul_mat4x4_mat4x4_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000094_mul_mat4x4_mat4x4_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000095_mul_mat4x4_mat4x4_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000124_div_mat4x4_mat4x4_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-DIV': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000125_div_mat4x4_mat4x4_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-DIV': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000126_div_mat4x4_mat4x4_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-DIV': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000127_div_mat4x4_mat4x4_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-DIV': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000140_sum_mat4x4_x_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-SUM': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000141_sum_mat4x4_x_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-SUM': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000142_sum_mat4x4_x_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-SUM': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000143_sum_mat4x4_x_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-SUM': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000156_mean_mat4x4_x_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MEAN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000157_mean_mat4x4_x_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MEAN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000158_mean_mat4x4_x_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MEAN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000159_mean_mat4x4_x_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MEAN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000172_max_mat4x4_x_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MAX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000173_max_mat4x4_x_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MAX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000174_max_mat4x4_x_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MAX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000175_max_mat4x4_x_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MAX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000188_min_mat4x4_x_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MIN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000189_min_mat4x4_x_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MIN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000190_min_mat4x4_x_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MIN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000191_min_mat4x4_x_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-MIN': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000228_matmul_mat4x4_mat4x4_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000229_matmul_mat4x4_mat4x4_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000230_matmul_mat4x4_mat4x4_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000231_matmul_mat4x4_mat4x4_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 24, 'OP-VCAT': 6, 'OP-MUL': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000248_index_mat4x4_x_v0",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-INDEX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000249_index_mat4x4_x_v1",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-INDEX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000250_index_mat4x4_x_v2",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-INDEX': 1}, {})",
-   "shape": "mat4x4"
-  },
-  {
-   "name": "000251_index_mat4x4_x_v3",
-   "cat": "③ C 回推：算子序列变化",
-   "note": "算子序列变化：({'OP-HCAT': 12, 'OP-VCAT': 3, 'OP-INDEX': 1}, {})",
-   "shape": "mat4x4"
-  }
- ]
+ "fail_examples": [],
+ "gen": {
+  "n": 0,
+  "corpus_arg": "C:/Users/ponyp/AppData/Local/Temp/ff_corpus",
+  "jobs": 16,
+  "limit": 0
+ }
 }
