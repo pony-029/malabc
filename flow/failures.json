@@ -4881,6 +4881,28 @@
       "symptom": "check_gap_attrib --selftest 原来只断言当前 flow/gap.json 无问题（1 条）——数据坏了未必触发",
       "title": "自证需要“反例”而不只是“当前仓库绿”：check_gap_attrib 加 4 个反例",
       "witness": "tools/check_gap_attrib.py"
+    },
+    {
+      "commit": "0a7a0ee4",
+      "id": "F445",
+      "root_cause": "gen_cases 的 TPL 只有 add/sub/mul/div 等 13 个旧算子",
+      "rule": "TPL 加 pow/gt/le（共用 binary 形状组合）；重生成 3180 并重跑 fullflow_classify：3180/3180（100.0%），corpus_fp 变为 922cf1ab6ebcb4ac",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": ".^ 与比较算子此前只在 numeric 两个例子里出现；gen_cases 模板里没有，3180 主回归测不到",
+      "title": "新算子要进语料才算回归：gen_cases 加 pow/gt/le 并重跑 3180",
+      "witness": "tools/gen_cases.py"
+    },
+    {
+      "commit": "0a7a0ee4",
+      "id": "F446",
+      "root_cause": "_selftest 里没有这项",
+      "rule": "在临时根写 README「99 gates\\nkeep me」→ _fix_doc_counts(tmp) → 断言变成真实门数且 keep me 还在（expect 两条）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "新加的 --fix-counts 只靠手工改 README 验证过一次，没有自动化自证",
+      "title": "--fix-counts 也要有自己的正反例自证：selftest 里写 99 gates 再刷",
+      "witness": "tools/check_help_contract.py"
     }
   ],
   "groups": {

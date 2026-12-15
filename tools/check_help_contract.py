@@ -3267,6 +3267,21 @@ def _selftest():
     else:
         good += 1
 
+    # `--fix-counts` 的反例/正例（R1572）：在临时根写「99 gates」→ 刷成真实门数，其它行不动
+    import shutil as _shutil
+    import tempfile as _tempfile
+    _tmp = _tempfile.mkdtemp(prefix="hc_fix_")
+    try:
+        _rd = os.path.join(_tmp, "README.md")
+        io.open(_rd, "w", encoding="utf-8", newline="").write("99 gates\nkeep me\n")
+        _fix_doc_counts(_tmp)
+        _got = io.open(_rd, encoding="utf-8", newline="").read()
+        expect("--fix-counts 刷成真实门数",
+               ("%d gates" % real_guard_count()) not in _got, False)
+        expect("--fix-counts 不破坏其它行", "keep me" not in _got, False)
+    finally:
+        _shutil.rmtree(_tmp, ignore_errors=True)
+
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     if fails:
         print("SELFTEST FAILED: %s" % fails)

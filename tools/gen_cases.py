@@ -71,6 +71,10 @@ TPL = [
     ("matmul", 2, "y = a * b;", "matmul"),
     ("hcat", 2, "y = [a b];", "concat"),
     ("index", 1, "y = a(1);", "index"),
+    # R1572：新算子入语料 —— 幂与比较（与 binary 共用形状组合：逐元素 + 广播）
+    ("pow", 2, "y = a .^ b;", "binary"),
+    ("gt", 2, "y = a > b;", "binary"),
+    ("le", 2, "y = a <= b;", "binary"),
 ]
 
 #: 场景 -> 允许的形状组合
