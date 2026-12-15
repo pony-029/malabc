@@ -4793,6 +4793,17 @@
       "symptom": "上轮改了 classify 的 other 子类，只在真实语料上抽验；没有单句断言",
       "title": "改了分类器没有夹具：gap_attrib 补 --selftest（13 条）",
       "witness": "tools/gap_attrib.py"
+    },
+    {
+      "commit": "6e91cdcf",
+      "id": "F437",
+      "root_cause": "gap_attrib 的 other 子类不看“这个名字在本目录里有没有 function 定义”",
+      "rule": "scan 预扫全目录 function 名；call-unknown 调用名命中者改判 project-call（ispdmat×5 等 12 条），details 增设 project-call 榜",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "call-unknown 榜首是 load_model×27、print_usage×21 —— 看名字像缺内置，其实是工程内/Octave 函数",
+      "title": "call-unknown 里混着“工程内函数”：要与真的未知分开",
+      "witness": "tools/gap_attrib.py"
     }
   ],
   "groups": {

@@ -130,6 +130,7 @@ COST = {
     "transpose": "转置（中）",
     "colon-range": "区间/冒号（中）",
     "call-unknown": "未知函数/运行时（高）",
+    "project-call": "工程内函数（跨文件/工程映射）",
     "assign-expr": "表达式（中）",
     "bare-ident": "标识符语句（低）",
 }
@@ -138,11 +139,26 @@ COST = {
 def scan(src):
     cat = collections.Counter()
     calltop = collections.Counter()
+    projtop = collections.Counter()
     condtop = collections.Counter()
     ex = {}
-    for f in sorted(os.listdir(src)):
-        if not f.endswith(".m"):
+    files = [f for f in sorted(os.listdir(src)) if f.endswith(".m")]
+    # **工程内定义的函数名**（R1565）：`load_model`、`print_usage` 这种在本目录里有
+    # `function` 定义的调用，不是"缺内置"，而是"跨文件/工程映射"问题 —— 与真正的
+    # 未知内置要分开，否则前者永远挤在未知函数的榜首。
+    _defre = re.compile(
+        r"^\s*function\s+(?:\[[^\]]*\]\s*=\s*|[A-Za-z_]\w*\s*=\s*)?"
+        r"([A-Za-z_]\w*)\s*\(", re.M)
+    defined = set()
+    for f in files:
+        try:
+            _c = io.open(os.path.join(src, f), encoding="utf-8",
+                         errors="replace").read()
+        except (IOError, OSError):
             continue
+        for _m in _defre.finditer(_c):
+            defined.add(_m.group(1))
+    for f in files:
         try:
             code = io.open(os.path.join(src, f), encoding="utf-8",
                            errors="replace").read()
@@ -158,6 +174,15 @@ def scan(src):
             ex.setdefault(k, t[:70])
             # **子类细节**（R1563）：`call-unknown` 要知道是哪些函数名（否则"未知"仍是笼统的），
             # `condition-logical` 要知道是哪种比较/逻辑（解释器已有 vs 语法缺口）。
+            if k == "call-unknown":
+                nm0 = re.findall(r"\b([A-Za-z_]\w*)\s*\(", t)
+                nm0 = nm0[-1] if nm0 else "?"
+                if nm0 in defined:
+                    k = "project-call"
+                    cat[k] += 1
+                    ex.setdefault(k, t[:70])
+                    projtop[nm0] += 1
+                    continue
             if k == "call-unknown":
                 nm = re.findall(r"\b([A-Za-z_]\w*)\s*\(", t)
                 calltop[nm[-1] if nm else "?"] += 1
@@ -182,6 +207,7 @@ def scan(src):
                       "cost": COST.get(k, "待定"), "sample": ex[k]}
                      for k, v in cat.most_common()],
             "details": {"call-unknown": calltop.most_common(20),
+                        "project-call": projtop.most_common(20),
                         "condition-logical": condtop.most_common(10)}}
 
 
@@ -236,7 +262,7 @@ def main(argv=None):
         print("  %5d (%4.1f%%) %-16s %-24s %s"
               % (c["n"], c["pct"], c["kind"], c["cost"], c["sample"]))
     dd = d.get("details") or {}
-    for k in ("call-unknown", "condition-logical"):
+    for k in ("call-unknown", "project-call", "condition-logical"):
         if dd.get(k):
             print("  %s 明细：%s" % (k, "、".join("%s×%d" % (a, b) for a, b in dd[k][:8])))
     print("[gap] -> %s" % os.path.relpath(ns.out, ROOT))
