@@ -739,6 +739,32 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
     //
     // 仍局限：只处理"字面量整体赋给入参"这一种形态；
     // 若入参来自计算而非字面量，shape 仍为空（此时保持空，不瞎猜）。
+    // **先用"算子现推"给入参补形状**（R1567）：
+    // 旧的常量计数启发式只会给一维 `[n]`；当入参其实是被 `a = [1 2; 3 4]`
+    // 这类字面量重写成 2-D（降成 hcat/vcat 链）时，它会给出 `[4]` 而不是 `[2,2]`，
+    // 于是混合维度 `[a b]`（2×2 + 1×2）被误算成 1×6 且**静默给错**。
+    // 现在：能由赋值算子推出形状就用它（hcat/vcat/四则… 与 emit 同一套规则），
+    // 推不出再退回常量计数（保持"字面量整赋值给入参"这一旧形态可用）。
+    let mut inferred: Vec<(usize, String, Vec<i64>)> = Vec::new();
+    for (fi, f) in funcs.iter().enumerate() {
+        for a in f.args.iter() {
+            if a.dtype != "f64" || !a.shape.is_empty() {
+                continue;
+            }
+            if let Some(sh) = crate::emit::out_shape_for(f, &a.name, &funcs) {
+                if !sh.is_empty() {
+                    inferred.push((fi, a.name.clone(), sh));
+                }
+            }
+        }
+    }
+    for (fi, nm, sh) in inferred {
+        for a in funcs[fi].args.iter_mut() {
+            if a.name == nm && a.shape.is_empty() {
+                a.shape = sh.clone();
+            }
+        }
+    }
     for f in funcs.iter_mut() {
         for a in f.args.iter_mut() {
             if a.dtype != "f64" || !a.shape.is_empty() {
@@ -760,4 +786,24 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
     }
 
     Ok(funcs)
+}
+
+#[cfg(test)]
+mod shape_tests {
+    use super::*;
+
+    #[test]
+    fn arg_shape_from_ops_2d() {
+        // R1567：被字面量重写成 2-D 的入参，形状要由赋值算子推出来 [2,2]，
+        // 而不是常量计数启发式的一维 [4]。
+        let src = "version 3\nfunc:f\narg:a:f64\narg:b:f64\nret:y:f64\n\
+const:m2c_a_k1:1\nconst:m2c_a_k2:2\nop:OP-HCAT:m2c_t3:m2c_a_k1:m2c_a_k2\n\
+const:m2c_a_k4:3\nconst:m2c_a_k5:4\nop:OP-HCAT:m2c_t6:m2c_a_k4:m2c_a_k5\n\
+op:OP-VCAT:a:m2c_t3:m2c_t6\n\
+const:m2c_b_k7:5\nconst:m2c_b_k8:6\nop:OP-HCAT:b:m2c_b_k7:m2c_b_k8\n\
+op:OP-HCAT:y:a:b\nend\n";
+        let fs = parse(src).unwrap();
+        assert_eq!(fs[0].args[0].shape, vec![2, 2]);
+        assert_eq!(fs[0].args[1].shape, vec![2]);
+    }
 }

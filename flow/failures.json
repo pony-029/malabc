@@ -4815,6 +4815,17 @@
       "symptom": "a=[1 2;3 4]; b=[5 6]; y=[a b] 输出 1×6 而不是 2×3（且无 TODO(shape)）",
       "title": "入参形状的常量计数启发式会把 2-D 拉平成 [n]：混合维度拼接静默错的上游",
       "witness": "CONTRIBUTING.md"
+    },
+    {
+      "commit": "9442f462",
+      "id": "F439",
+      "root_cause": "mir.rs 仅按常量个数给被字面量赋值过的入参补形状 [n]；emit 的 resolved_shape 先读 var_shape 就采信了 [4]，[2,2] 从未生效",
+      "rule": "mir.rs 先用 crate::emit::out_shape_for 给入参推形状（hcat/vcat/四则），推不出才退回常量计数；加 Rust 单测 arg_shape_from_ops_2d；混合维度现在被 drivable 拒绝（skipped (no shape)）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "a=[1 2;3 4]; b=[5 6]; y=[a b] 曾输出 1×6 而非 2×3（无 TODO）；常量计数启发式只给一维 [n]",
+      "title": "入参形状：先由赋值算子现推、再退回常量计数；混合维度不再静默摊平",
+      "witness": "rust/m2c/src/mir.rs"
     }
   ],
   "groups": {
