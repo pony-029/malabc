@@ -58,7 +58,8 @@ font-size:12.5px;color:var(--ink3)}
 </style></head><body><div class="wrap">
 <div class="cover"><div class="kicker">Full-flow Test Report</div>
 <h1>MATLAB → C 全流程测试报告</h1>
-<p class="sub">**3180 个混合语料**（3000 个单表达式 + 180 个嵌套表达式），完整三段真实执行：MIR 解析（含 hir_gate 的 HIR 往返校验）→ rust m2c 生成 C → gcc 编译 → 可执行文件运行 → 数值比对。并发 8 路。</p></div>
+<p class="sub">**3180 个混合语料**（3000 个单表达式 + 180 个嵌套表达式），完整三段真实执行：MIR 解析（含 hir_gate 的 HIR 往返校验）→ rust m2c 生成 C → gcc 编译 → 可执行文件运行 → 数值比对。并发 8 路。</p>
+<p class="sub">本页三段数是<strong>历史记录</strong>（归因文字仅在 findings 中）；最新逐例读数见 <code>flow/fullflow-classify.json</code>（3180/3180 = 100.0%，0 未过）。</p></div>
 <div class="board">
 <div class="kpi"><div class="v">3,180</div><div class="k">样本文件数</div></div>
 <div class="kpi ok"><div class="v">3,180</div><div class="k">① 解析进 MIR</div></div>

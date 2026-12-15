@@ -4749,6 +4749,28 @@
       "symptom": "flow/fullflow-classify.json 只记 total=3180；gen_cases 名字逐次递增，光看数对不上具体批次",
       "title": "语料要有指纹：只写 total 的产物说不清跑的是哪一批",
       "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "4ebf0526",
+      "id": "F433",
+      "root_cause": "gap.json 只有每类计数与一条样例",
+      "rule": "gap_attrib 增 details：call-unknown 按被调用名聚合（load_model×27、print_usage×21、strcmp×16…），condition-logical 按运算符聚合（比较 70、==/!= 42、|| 38、&& 34）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "call-unknown 237 条只知“未知函数”，condition-logical 227 条只知“逻辑”——仍无法决定先修什么",
+      "title": "未知函数与条件逻辑都要再往下问一层：函数名排行与比较算子分布",
+      "witness": "tools/gap_attrib.py"
+    },
+    {
+      "commit": "4ebf0526",
+      "id": "F434",
+      "root_cause": "只在 findings 里加了一句指针，页面 KPI/漏斗没有任何提示",
+      "rule": "fullflow_report 在封面副标题旁固定一行“本页三段数是历史记录…最新见 fullflow-classify.json”；重生成 html",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "fullflow-report.html 的 85.4% 三段漏斗看起来像当前事实，实际是旧记录",
+      "title": "历史数字要在渲染处就声明“历史”：别等读者自己发现对不上",
+      "witness": "tools/fullflow_report.py"
     }
   ],
   "groups": {

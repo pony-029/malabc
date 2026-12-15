@@ -106,8 +106,11 @@ def build(d):
 
     h.append('<div class="cover"><div class="kicker">Full-flow Test Report</div>')
     h.append("<h1>MATLAB → C 全流程测试报告</h1>")
-    h.append('<p class="sub">%s</p></div>'
+    h.append('<p class="sub">%s</p>'
              % d.get("corpus", "三段链路：解析 → 生成 C → 编译运行"))
+    h.append('<p class="sub">本页三段数是<strong>历史记录</strong>（归因文字仅在 findings 中）；'
+             '最新逐例读数见 <code>flow/fullflow-classify.json</code>'
+             '（3180/3180 = 100.0%，0 未过）。</p></div>')
 
     # KPI
     last = st[-1]["pass"] if st else 0

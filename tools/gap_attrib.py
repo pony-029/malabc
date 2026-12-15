@@ -137,6 +137,8 @@ COST = {
 
 def scan(src):
     cat = collections.Counter()
+    calltop = collections.Counter()
+    condtop = collections.Counter()
     ex = {}
     for f in sorted(os.listdir(src)):
         if not f.endswith(".m"):
@@ -154,11 +156,33 @@ def scan(src):
             k = classify(t)
             cat[k] += 1
             ex.setdefault(k, t[:70])
+            # **子类细节**（R1563）：`call-unknown` 要知道是哪些函数名（否则"未知"仍是笼统的），
+            # `condition-logical` 要知道是哪种比较/逻辑（解释器已有 vs 语法缺口）。
+            if k == "call-unknown":
+                nm = re.findall(r"\b([A-Za-z_]\w*)\s*\(", t)
+                calltop[nm[-1] if nm else "?"] += 1
+            elif k == "condition-logical":
+                st = t.strip()
+                if "&&" in st:
+                    p2 = "&&"
+                elif "||" in st:
+                    p2 = "||"
+                elif "~" in st:
+                    p2 = "~"
+                elif "==" in st or "~=" in st:
+                    p2 = "==/!="
+                elif re.search(r"<=|>=|<|>", st):
+                    p2 = "<=/>=/</>"
+                else:
+                    p2 = "other"
+                condtop[p2] += 1
     tot = sum(cat.values())
     return {"source": src, "total": tot,
             "cats": [{"kind": k, "n": v, "pct": round(100.0 * v / tot, 1),
                       "cost": COST.get(k, "待定"), "sample": ex[k]}
-                     for k, v in cat.most_common()]}
+                     for k, v in cat.most_common()],
+            "details": {"call-unknown": calltop.most_common(20),
+                        "condition-logical": condtop.most_common(10)}}
 
 
 def main(argv=None):
@@ -179,6 +203,10 @@ def main(argv=None):
     for c in d["cats"]:
         print("  %5d (%4.1f%%) %-16s %-24s %s"
               % (c["n"], c["pct"], c["kind"], c["cost"], c["sample"]))
+    dd = d.get("details") or {}
+    for k in ("call-unknown", "condition-logical"):
+        if dd.get(k):
+            print("  %s 明细：%s" % (k, "、".join("%s×%d" % (a, b) for a, b in dd[k][:8])))
     print("[gap] -> %s" % os.path.relpath(ns.out, ROOT))
     return 0
 
