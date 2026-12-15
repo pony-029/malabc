@@ -255,6 +255,19 @@ def _pow_c(x, y):
         return float("inf") if x > 0 else float("-inf")
 
 
+def _cmp_op(oid, a, b):
+    """`OP-GT/GE/LT/LE/EQ/NE`（R1570）：逐元素比较，返回 0.0/1.0 数组（广播同四则）。"""
+    fn = {
+        "OP-GT": lambda x, y: x > y,
+        "OP-GE": lambda x, y: x >= y,
+        "OP-LT": lambda x, y: x < y,
+        "OP-LE": lambda x, y: x <= y,
+        "OP-EQ": lambda x, y: x == y,
+        "OP-NE": lambda x, y: x != y,
+    }[oid]
+    return _binop(a, b, lambda x, y: 1.0 if fn(x, y) else 0.0)
+
+
 def _apply_op(oid, args):
     if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-MOD"):
         # `OP-MOD` 补上（R1330）：MATLAB 的 `mod(a,b) = a - floor(a/b)*b`
@@ -277,6 +290,8 @@ def _apply_op(oid, args):
               # Python 的 `x ** y` 会变复数（对拍时直接不等），所以用 math.pow 并接住 ValueError。
               "OP-POW": _pow_c}[oid]
         return _binop(args[0], args[1], fn)
+    if oid in ("OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE"):
+        return _cmp_op(oid, args[0], args[1])
     if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-PROD"):
         return _reduce(args[0], oid)
     if oid == "OP-IDX2":

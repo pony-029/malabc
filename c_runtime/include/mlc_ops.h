@@ -39,6 +39,12 @@ mlc_status mlc_op_sub(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_mul(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_div(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_pow(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_gt(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_ge(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_lt(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_le(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_ne(const mlc_array *a, const mlc_array *b, mlc_array *out);
 
 mlc_status mlc_op_sum(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_mean(const mlc_array *a, mlc_array *out);

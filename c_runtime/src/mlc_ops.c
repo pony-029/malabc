@@ -17,7 +17,13 @@ enum {
     MLC_BIN_SUB = 1,
     MLC_BIN_MUL = 2,
     MLC_BIN_DIV = 3,
-    MLC_BIN_POW = 4
+    MLC_BIN_POW = 4,
+    MLC_BIN_GT = 5,
+    MLC_BIN_GE = 6,
+    MLC_BIN_LT = 7,
+    MLC_BIN_LE = 8,
+    MLC_BIN_EQ = 9,
+    MLC_BIN_NE = 10
 };
 
 /*
@@ -131,6 +137,25 @@ static mlc_status mlc_binary_f64(const mlc_array *a, const mlc_array *b,
         case MLC_BIN_POW:
             po[k] = pow(va, vb);
             break;
+        /* 比较族（R1570）：逐元素 1.0/0.0（NaN 比较为假，与 MATLAB `NaN > 1 == 0` 一致） */
+        case MLC_BIN_GT:
+            po[k] = va > vb ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_GE:
+            po[k] = va >= vb ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_LT:
+            po[k] = va < vb ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_LE:
+            po[k] = va <= vb ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_EQ:
+            po[k] = va == vb ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_NE:
+            po[k] = va != vb ? 1.0 : 0.0;
+            break;
         default:
             return MLC_ERR;
         }
@@ -182,6 +207,32 @@ mlc_status mlc_op_div(const mlc_array *a, const mlc_array *b, mlc_array *out)
 mlc_status mlc_op_pow(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_POW);
+}
+
+/* 比较族：逐元素 1/0（广播同四则）。R1570 */
+mlc_status mlc_op_gt(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_GT);
+}
+mlc_status mlc_op_ge(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_GE);
+}
+mlc_status mlc_op_lt(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_LT);
+}
+mlc_status mlc_op_le(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_LE);
+}
+mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_EQ);
+}
+mlc_status mlc_op_ne(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_NE);
 }
 
 

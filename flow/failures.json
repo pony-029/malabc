@@ -4848,6 +4848,17 @@
       "symptom": "flow/gap.json 的 details（call-unknown/project-call/condition-logical）只由 tmp 脚本产出，没有任何门验证它非空",
       "title": "明细榜也要有门：gap.json 的 details 没人读就会腐烂",
       "witness": "tools/check_gap_attrib.py"
+    },
+    {
+      "commit": "a4d2446e",
+      "id": "F442",
+      "root_cause": "operators.parse_line 只认 _BIN_RE/_PRED 等，没有比较赋值；而 sample \"y = a > b;\" 要靠它",
+      "rule": "operators.py 加 _CMP_RE/_CMP_OPS 并在 parse_line 里先于 _BIN_RE 匹配；mir.py 另加 _lower_cmp_assign（数字落 const）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "OP-GT..OP-NE 加完 & mir 降级完，check_translate_port OP3/TP3 报「sample 解析不到」",
+      "title": "比较算子：不止 mir 降级，operators.parse_line 的 sample 也要能认",
+      "witness": "translate/operators.py"
     }
   ],
   "groups": {

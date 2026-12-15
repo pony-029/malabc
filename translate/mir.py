@@ -1081,6 +1081,37 @@ def _emit_unmapped(out, kinds, text):
     out.append("unmapped:%s" % shown)
 
 
+#: 比较赋值：`y = a > b` / `y = a >= 2` / `y = 2 == a`（R1570）
+_CMP_ASSIGN_RE = re.compile(
+    r"^\s*([A-Za-z_]\w*)\s*=\s*(\S+?)\s*(==|~=|<=|>=|<|>)\s*(\S+?)\s*;?\s*$")
+_CMP_ASSIGN_OP = {">": "OP-GT", ">=": "OP-GE", "<": "OP-LT", "<=": "OP-LE",
+                  "==": "OP-EQ", "~=": "OP-NE"}
+
+
+def _lower_cmp_assign(out, code, counter):
+    """把 `y = a cmp b` 降成 `op:OP-GT:y:a:b`（两侧是名字或数字）。成功返回 True。"""
+    m = _CMP_ASSIGN_RE.match(code)
+    if not m:
+        return False
+    lhs, a, cmp_, b = m.groups()
+    op = _CMP_ASSIGN_OP.get(cmp_)
+    if op is None:
+        return False
+    if not all(re.match(r"^[A-Za-z_]\w*$|^-?\d+(?:\.\d+)?$", x) for x in (a, b)):
+        return False
+    tmp = []
+    for side in (a, b):
+        if re.match(r"^-?\d+(?:\.\d+)?$", side):
+            counter[0] += 1
+            k = "m2c_k%d" % counter[0]
+            out.append("const:%s:%s" % (k, side))
+            tmp.append(k)
+        else:
+            tmp.append(side)
+    out.append("op:%s:%s:%s:%s" % (op, lhs, tmp[0], tmp[1]))
+    return True
+
+
 #: `A(i,j)`：两维下标（i/j 为字面量或标量名）
 _IDX2_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"
                       r"\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*;?\s*$")
@@ -2749,6 +2780,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     # 必须有 `_is_known_var`：`y = zeros(1,4)` 的形态和 `A(i,j)` 一模一样，
                     # 少了这一层会把 `zeros` 当数组去取下标（实测把 cumsum_loop 变成桩）。
                     continue
+            if _lower_cmp_assign(out, code, idx_counter):
+                continue
             use = operators.parse_line(code)
             if use is not None and use["operator"] == "OP-INDEX":
                 idx = use["args"][1] if len(use["args"]) > 1 else ""
@@ -3033,6 +3066,12 @@ def _selftest(argv=None):
     chk("op:OP-POW:y:a:b" in t5, "a .^ b 应降成 OP-POW")
     t6, _ = to_mir("function y = f(a)\ny = a .^ 2;\nend\n")
     chk("op:OP-POW:y:a:" in t6, "a .^ 2（字面量指数）应降成 OP-POW")
+
+    # 比较赋值（R1570）：`y = a > b` / `y = a > 2` 应降成 OP-GT（对照 `if` 里的比较）
+    t7, _ = to_mir("function y = f(a, b)\ny = a > b;\nend\n")
+    chk("op:OP-GT:y:a:b" in t7, "y = a > b 应降成 OP-GT")
+    t8, _ = to_mir("function y = f(a)\ny = a >= 2;\nend\n")
+    chk("op:OP-GE:y:a:" in t8, "y = a >= 2 应降成 OP-GE（字面量落 const）")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

@@ -22,6 +22,13 @@ HIR_TO_MIR = {
     "ew.mul": "OP-MUL",
     "ew.div": "OP-DIV",
     "ew.pow": "OP-POW",   # R1568：`a .^ b`
+    # R1570：逐元素比较（结果 0/1 数组）
+    "ew.gt": "OP-GT",
+    "ew.ge": "OP-GE",
+    "ew.lt": "OP-LT",
+    "ew.le": "OP-LE",
+    "ew.eq": "OP-EQ",
+    "ew.ne": "OP-NE",
     # 线性代数
     "lin.matmul": "OP-MATMUL",
     # 归约
