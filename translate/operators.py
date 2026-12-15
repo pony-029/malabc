@@ -44,6 +44,10 @@ OPERATORS = (
      "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"),
      "sample": "y = a ./ b;",
      "verified_by": "op_div_elementwise.json"},
+    {"id": "OP-POW", "matlab": "a .^ b", "c": "mlc_op_pow",
+     "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"),
+     "sample": "y = a .^ b;",
+     "verified_by": ""},
     {"id": "OP-HCAT", "matlab": "[a b]", "c": "mlc_op_hcat",
      "kind": "shape", "rules": ("SHAPE-1",),
      "sample": "y = [a b];",
@@ -251,7 +255,7 @@ OPERATORS = (
 #: `OP-MATMUL` 已由 mlc_ops.c 真实现（2-D f64）；
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
-C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-HCAT",
+C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",
                  "OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-INDEX",
                  "OP-MATMUL", "OP-TRANSPOSE", "OP-SLICE",
@@ -342,7 +346,7 @@ _ASSIGN_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*;\s*$")
 _MOD_LINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*mod\s*\(\s*"
                           r"([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\)"
                           r"\s*;?\s*$")
-_BIN_RE = re.compile(r"^([A-Za-z_]\w*)\s*(\.\*|\./|\+|-|\*)\s*([A-Za-z_]\w*)$")
+_BIN_RE = re.compile(r"^([A-Za-z_]\w*)\s*(\.\*|\./|\.\^|\+|-|\*)\s*([A-Za-z_]\w*)$")
 _CALL_RE = re.compile(r"^(sum|mean|max|min)\s*\(\s*([A-Za-z_]\w*)\s*\)$")
 # `x'` 是共轭转置，`x.'` 是普通转置。本目录只处理实数 f64，二者等价，
 # 所以两种写法都收 —— 只收 `.'` 会让真实代码里的 `x'` 全部掉进 unmapped。
@@ -367,7 +371,7 @@ _INDEX_RE = re.compile(r"^([A-Za-z_]\w*)\s*\(\s*(\d+|[A-Za-z_]\w*)\s*\)$")
 _CALL_OPS = {"sum": "OP-SUM", "mean": "OP-MEAN",
              "max": "OP-MAX", "min": "OP-MIN"}
 _BIN_OPS = {"+": "OP-ADD", "-": "OP-SUB", ".*": "OP-MUL",
-            "./": "OP-DIV", "*": "OP-MATMUL"}
+            "./": "OP-DIV", ".^": "OP-POW", "*": "OP-MATMUL"}
 
 
 def operator_ids():

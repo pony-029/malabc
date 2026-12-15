@@ -10,7 +10,7 @@ use crate::mir::{walk_stmts, Cond, Func, Op, Stmt};
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-SUM", "OP-MEAN", "OP-MAX",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
     "OP-MATMUL", "OP-TRANSPOSE", "OP-SLICE", "OP-HCAT",
@@ -114,6 +114,7 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                             | "OP-SUB"
                             | "OP-MUL"
                             | "OP-DIV"
+                            | "OP-POW"
                             | "OP-SUM"
                             | "OP-MAX"
                             | "OP-MIN"
@@ -406,7 +407,7 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                     }
                 }
                 // 二元逐元素：输出形状 = 两侧广播（与 `out_shape` 用**同一个** `bcast_shape`）
-                "OP-ADD" | "OP-SUB" | "OP-MUL" | "OP-DIV" if op.args.len() == 2 => {
+                "OP-ADD" | "OP-SUB" | "OP-MUL" | "OP-DIV" | "OP-POW" if op.args.len() == 2 => {
                     let sa = resolved_shape_d(f, &op.args[0], depth + 1);
                     let sb = resolved_shape_d(f, &op.args[1], depth + 1);
                     if let (Some(a), Some(b)) = (sa, sb) {
@@ -625,6 +626,19 @@ mod tests {
             .unwrap()[0];
         match &f2.body[0] {
             Stmt::Op(op) => assert_eq!(out_shape(f2, op), Some(vec![3, 4])),
+            _ => panic!("expected op"),
+        }
+    }
+
+    #[test]
+    fn pow_shape_is_broadcast() {
+        // `.^` 与四则同属逐元素广播：形状取 bcast（R1568）
+        let f = &parse(concat!(
+            "version 3\nfunc:f\narg:a:f64:2,3\narg:b:f64:2,3\n",
+            "ret:y:f64:2,3\nop:OP-POW:y:a:b\nend\n"))
+            .unwrap()[0];
+        match &f.body[0] {
+            Stmt::Op(op) => assert_eq!(out_shape(f, op), Some(vec![2, 3])),
             _ => panic!("expected op"),
         }
     }
@@ -1952,6 +1966,7 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                                         | "OP-SUB"
                                         | "OP-MUL"
                                         | "OP-DIV"
+                                        | "OP-POW"
                                         | "OP-SUM"
                                         | "OP-MAX"
                                         | "OP-MIN"

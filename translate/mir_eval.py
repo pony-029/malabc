@@ -245,8 +245,18 @@ def apply_op(oid, args):
         return None
 
 
+def _pow_c(x, y):
+    """C `pow((double)x,(double)y)` 的语义：负底非整数指数 → NaN；溢出 → ±inf。"""
+    try:
+        return math.pow(x, y)
+    except ValueError:
+        return float("nan")
+    except OverflowError:
+        return float("inf") if x > 0 else float("-inf")
+
+
 def _apply_op(oid, args):
-    if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-MOD"):
+    if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-MOD"):
         # `OP-MOD` 补上（R1330）：MATLAB 的 `mod(a,b) = a - floor(a/b)*b`
         # —— 与 C 的 **`fmod` 不是一回事**（负数时结果不同），必须按 floor 写。
         # **除零/模零要跟 C 一样"失败"，而不是给 inf**（R1335：变异输入一跑，
@@ -262,7 +272,10 @@ def _apply_op(oid, args):
               # **IEEE 除法**（R1345）：0/0 = NaN、正数/0 = +Inf、负数/0 = -Inf。
               # 早先 `if y else inf` 把 0/0 也当成 +inf，与 C 的 `va/vb` 不一致。
               "OP-DIV": _ieee_div,
-              "OP-MOD": lambda x, y: x - math.floor(x / y) * y if y else x}[oid]
+              "OP-MOD": lambda x, y: x - math.floor(x / y) * y if y else x,
+              # `.^`（R1568）：与 C 的 `pow()` 同口径 —— `pow(负, 非整数)` 是 NaN，
+              # Python 的 `x ** y` 会变复数（对拍时直接不等），所以用 math.pow 并接住 ValueError。
+              "OP-POW": _pow_c}[oid]
         return _binop(args[0], args[1], fn)
     if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-PROD"):
         return _reduce(args[0], oid)

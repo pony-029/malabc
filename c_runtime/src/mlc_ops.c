@@ -16,7 +16,8 @@ enum {
     MLC_BIN_ADD = 0,
     MLC_BIN_SUB = 1,
     MLC_BIN_MUL = 2,
-    MLC_BIN_DIV = 3
+    MLC_BIN_DIV = 3,
+    MLC_BIN_POW = 4
 };
 
 /*
@@ -127,6 +128,9 @@ static mlc_status mlc_binary_f64(const mlc_array *a, const mlc_array *b,
         case MLC_BIN_DIV:
             po[k] = va / vb;
             break;
+        case MLC_BIN_POW:
+            po[k] = pow(va, vb);
+            break;
         default:
             return MLC_ERR;
         }
@@ -172,6 +176,12 @@ mlc_status mlc_op_mul(const mlc_array *a, const mlc_array *b, mlc_array *out)
 mlc_status mlc_op_div(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_DIV);
+}
+
+/* `a .^ b`：逐元素幂（广播同四则）。R1568 */
+mlc_status mlc_op_pow(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_POW);
 }
 
 

@@ -37,6 +37,7 @@ nzcount: 4
 oneslen: 1 1 1
 pickmax: 4
 plus1: 2 3 4
+pow_elem: 1 4
 relu: 1 2 3 4 5
 rootabs: 1 1.4142135623730951 1.7320508075688772
 row1: 3 4

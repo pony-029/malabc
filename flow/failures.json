@@ -4826,6 +4826,17 @@
       "symptom": "a=[1 2;3 4]; b=[5 6]; y=[a b] 曾输出 1×6 而非 2×3（无 TODO）；常量计数启发式只给一维 [n]",
       "title": "入参形状：先由赋值算子现推、再退回常量计数；混合维度不再静默摊平",
       "witness": "rust/m2c/src/mir.rs"
+    },
+    {
+      "commit": "0937456f",
+      "id": "F440",
+      "root_cause": "operators/mir/emit/C/VM 任一处缺都不成",
+      "rule": "operators.py 加 OP-POW 并进 C_IMPLEMENTED/_BIN_RE/_BIN_OPS；mir.py 字面量二则加 .^；mir_eval 用 math.pow 接住 NaN；mlc_ops.c 加 MLC_BIN_POW+mlc_op_pow 与头声明；emit 加 C_IMPLEMENTED 与三处匹配列表；hir_ops 加 ew.pow 并同步 test 规格；numeric 加 pow_elem + Octave 真值 `1 4`",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "y = a .^ b 与 a .^ 2 在 oct_num 共 22 处全 unmapped；表里没有幂算子",
+      "title": "新算子要五处同步：.^ 落成 OP-POW，漏一处就静默/编译失败",
+      "witness": "translate/operators.py"
     }
   ],
   "groups": {

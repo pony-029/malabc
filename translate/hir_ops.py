@@ -21,6 +21,7 @@ HIR_TO_MIR = {
     "ew.sub": "OP-SUB",
     "ew.mul": "OP-MUL",
     "ew.div": "OP-DIV",
+    "ew.pow": "OP-POW",   # R1568：`a .^ b`
     # 线性代数
     "lin.matmul": "OP-MATMUL",
     # 归约

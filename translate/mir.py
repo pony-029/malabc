@@ -93,7 +93,7 @@ _ASSIGN_SPLIT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.+)$")
 _ATOM = re.compile(r"^(\d+|[A-Za-z_]\w*)$")
 #: 标量二元：`a + 1`
 _BIN = re.compile(r"^([A-Za-z_]\d*\w*|\d+)\s*([+\-*/])\s*([A-Za-z_]\w*|\d+)$")
-_BIN_OP = {"+": "add", "-": "sub", "*": "mul", "/": "div"}
+_BIN_OP = {"+": "add", "-": "sub", "*": "mul", "/": "div", ".^": "pow"}
 #: `zeros(3)` / `ones(2,3)` —— 多维常量
 _FILL_RE = re.compile(r"^(zeros|ones)\s*\(\s*([\d,\s]+)\s*\)$")
 _FILL_VAL = {"zeros": "0", "ones": "1"}
@@ -1820,12 +1820,12 @@ _WRAPPED_RHS = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(\(.*\))\s*;?\s*$")
 #: 给它们插 `const:` 会改变形状推断 —— 实测让 `scale2x` 的 `k` 不再被当成
 #: "assumed shape [4]"（`test_nounshaped` 立刻红）。
 _CONST_LEFT_BIN = re.compile(
-    r"^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*(\.\*|\./)\s*"
+    r"^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*(\.\*|\./|\.\^)\s*"
     r"([A-Za-z_]\w*)\s*;?\s*$")
 #: 字面量在右的逐元素：`y = a .* 10;`（回译产出 `m2c_n1 = a .* 10`）。
 #: 同样**只收 `.*` / `./`** —— 标量 `*` 要保留既有的形状推断。
 _CONST_RIGHT_BIN = re.compile(
-    r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*(\.\*|\./)\s*"
+    r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*(\.\*|\./|\.\^)\s*"
     r"(-?\d+(?:\.\d+)?)\s*;?\s*$")
 #: 条件两侧都是字面量：`while 1 == 1`（回译把恒真条件写成这样）
 _LIT_COND = re.compile(
@@ -3027,6 +3027,12 @@ def _selftest(argv=None):
     t4, _ = to_mir("function y = f(a)\ny = a + ...\n  a;\nend\n")
     chk("op:OP-ADD:y:a:a" in t4 and "unmapped:" not in t4,
         "... 续行应接成同一条语句（不再是两行未映射）")
+
+    # `.^` 幂（R1568）：应降成 OP-POW（变量/字面量在右都要能认）
+    t5, _ = to_mir("function y = f(a, b)\ny = a .^ b;\nend\n")
+    chk("op:OP-POW:y:a:b" in t5, "a .^ b 应降成 OP-POW")
+    t6, _ = to_mir("function y = f(a)\ny = a .^ 2;\nend\n")
+    chk("op:OP-POW:y:a:" in t6, "a .^ 2（字面量指数）应降成 OP-POW")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0
