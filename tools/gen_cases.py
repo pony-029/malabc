@@ -81,7 +81,10 @@ COMBOS = {
     "reduce": [("vec3",), ("vec8",), ("vec16",), ("mat4x4",)],
     "unary": [("scalar",), ("vec8",), ("vec16",), ("mat2x3",)],
     "matmul": [("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
-    "concat": [("vec3", "vec3"), ("scalar", "vec8")],
+    "concat": [("vec3", "vec3"), ("scalar", "vec8"),
+               # **2-D 水平拼接**（R1561）：`[A B]` 行数相同、列相加 —— emit 形状规则与
+               # VM/C hcat 都要覆盖到；此前只有 1-D 组合，2-D 从未被测。
+               ("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
     "index": [("vec8",), ("vec16",), ("mat4x4",)],
 }
 

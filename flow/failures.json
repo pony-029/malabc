@@ -4694,6 +4694,28 @@
       "symptom": "gcc 编得过、跑出 'f: unimplemented' 且 rc=0，analyze_one 的 link2 记为 ok",
       "title": "桩会伪装成'通过'：link2 只看退出码 0",
       "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "833dd8e5",
+      "id": "F428",
+      "root_cause": "VM _op_hcat / C mlc_op_hcat / emit out_shape 三处都只认 1-D",
+      "rule": "三层同时加 2-D 分支：行数相同、列数相加、行主序逐行复制；gen_cases concat 加 mat2x3/mat4x4 组合",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "2-D 水平拼接在 gen_cases 没覆盖（concat 只有 1-D 组合），emit 的 out_shape 只写了 1-D HCAT；一旦测到就会落 TODO(shape) 桩",
+      "title": "二维拼接的最后一公里：2-D HCAT 在三层同规则",
+      "witness": "rust/m2c/src/emit.rs"
+    },
+    {
+      "commit": "833dd8e5",
+      "id": "F429",
+      "root_cause": "新增代码没有语料走到",
+      "rule": "加 translate/examples/numeric/hcat2.m 让全覆盖路过去；实测 59.27/47.81 回到阈值上",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "mlc_ops.c 加了 2-D hcat 分支后 RS3 行覆盖 57.72%<59.1%、分支 46.20%<47.5% 回归",
+      "title": "改 C 运行时会掉 RS3 覆盖率：补例子而不是降阈值",
+      "witness": "translate/examples/numeric/hcat2.m"
     }
   ],
   "groups": {

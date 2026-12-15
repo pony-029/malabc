@@ -1578,9 +1578,49 @@ mlc_status mlc_op_hcat(const mlc_array *a, const mlc_array *b, mlc_array *out)
     if (a->dtype != MLC_F64 || b->dtype != MLC_F64 || out->dtype != MLC_F64) {
         return MLC_ERR;
     }
-    /* 只做 1-D：2-D 的 `[a b]` 是"按列拼"，与这里不是一件事 */
+    /* **2-D 水平拼接**（R1561）：行主序、行数必须相同、列数相加 ——
+     * `[A B]` 在 MATLAB 是"把 B 的列接在 A 的列后面"。
+     * 数据按行主序存（`mlc_array_init` 的 strides 是 [cols, 1]），
+     * 所以逐行复制：每行先 A 的 ca 个，再 B 的 cb 个。 */
+    if (a->ndim == 2 && b->ndim == 2) {
+        int64_t ra = a->shape[0], ca = a->shape[1];
+        int64_t rb = b->shape[0], cb = b->shape[1];
+        int64_t sh2[2];
+        int64_t r, c;
+        if (ra != rb || ca < 0 || cb < 0) {
+            return MLC_ERR;
+        }
+        if ((ca > 0 && a->data == NULL) || (cb > 0 && b->data == NULL)) {
+            return MLC_ERR;
+        }
+        sh2[0] = ra;
+        sh2[1] = ca + cb;
+        if (out->ndim == 0 || mlc_array_numel(out) != ra * (ca + cb)) {
+            mlc_array_free(out);
+            out->ndim = 0;
+            out->data = NULL;
+            out->owns_data = 0;
+            if (mlc_array_init(out, MLC_F64, 2, sh2) != MLC_OK) {
+                return MLC_ERR;
+            }
+        }
+        if (out->data == NULL && ra * (ca + cb) > 0) {
+            return MLC_ERR;
+        }
+        for (r = 0; r < ra; ++r) {
+            for (c = 0; c < ca; ++c) {
+                ((double *)out->data)[r * (ca + cb) + c] =
+                    ((const double *)a->data)[r * ca + c];
+            }
+            for (c = 0; c < cb; ++c) {
+                ((double *)out->data)[r * (ca + cb) + ca + c] =
+                    ((const double *)b->data)[r * cb + c];
+            }
+        }
+        return MLC_OK;
+    }
     if (a->ndim != 1 || b->ndim != 1) {
-        return MLC_ERR;
+        return MLC_ERR;      /* 维度混合：不猜 */
     }
     na = a->shape[0];
     nb = b->shape[0];

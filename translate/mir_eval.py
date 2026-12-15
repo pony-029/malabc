@@ -215,10 +215,24 @@ def _op_colrange(a, lo, hi):
 
 
 def _op_hcat(a, b):
-    """水平拼接：仅 1-D，结果长度 = 两者之和（与 C 的 `mlc_op_hcat` 同规则）。"""
-    if len(a.shape) != 1 or len(b.shape) != 1:
-        return None                      # 2-D 的水平拼接不是这件事
-    return Arr(list(a.data) + list(b.data), [len(a.data) + len(b.data)])
+    """水平拼接（与 C 的 `mlc_op_hcat` 同规则）。
+
+    1-D：结果长度 = 两者之和；**2-D（R1561）**：行数必须相同、列数相加 —— 行主序，
+    每一行先放 a 的 ca 个、再放 b 的 cb 个（`[A B]` 的列接在后面）。
+    """
+    if len(a.shape) == 1 and len(b.shape) == 1:
+        return Arr(list(a.data) + list(b.data), [len(a.data) + len(b.data)])
+    if len(a.shape) == 2 and len(b.shape) == 2:
+        ra, ca = a.shape
+        rb, cb = b.shape
+        if ra != rb:
+            return None
+        out = []
+        for i in range(ra):
+            out.extend(a.data[i * ca:(i + 1) * ca])
+            out.extend(b.data[i * cb:(i + 1) * cb])
+        return Arr(out, [ra, ca + cb])
+    return None                          # 维度混合：不猜
 
 
 def apply_op(oid, args):

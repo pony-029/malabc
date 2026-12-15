@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""check_fullflow_classify（QF1–QF2）。
+
+判据
+----
+    QF1 `flow/fullflow-classify.json` 必须是 0 未过（3180 例三段 100%）：
+        形状规则退化（OP-VCAT / 2-D OP-HCAT）会立刻重新冒出 mat4x4 失败。
+    QF2 该文件要写清 total / pass / by_shape，且每个形状族 fail == 0（防数字被改小）。
+
+退出码
+------
+    0 = QF1–QF2 全绿
+    1 = 有问题
+    2 = 缺输入
+"""
+from __future__ import print_function
+
+import os
+import sys
+
+SELFTEST = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+ROW_SIGNATURE = "QF1–QF2"
+
+
+def scan():
+    """返回 (problems, rows)。"""
+    import io as _io
+    import json as _json
+
+    fp = os.path.join(ROOT, "flow", "fullflow-classify.json")
+    if not os.path.isfile(fp):
+        return ["缺输入：flow/fullflow-classify.json 不存在（先跑 fullflow_classify.py）"], []
+    try:
+        d = _json.load(_io.open(fp, encoding="utf-8"))
+    except ValueError as e:
+        return ["QF1 fullflow-classify.json 不是合法 JSON：%s" % e], []
+
+    problems = []
+    total = d.get("total") or 0
+    fail = d.get("fail")
+    passed = d.get("pass")
+    if total <= 0:
+        problems.append("QF2 total 不是正数：%r" % (total,))
+    if fail != 0:
+        problems.append("QF1 回归：%d 个未过（total %d）—— 见 cats %r"
+                        % (fail if fail is not None else -1, total,
+                           d.get("cats")))
+    if passed != total:
+        problems.append("QF1 pass != total：pass=%r total=%r" % (passed, total))
+    shapes = d.get("by_shape") or {}
+    if not shapes:
+        problems.append("QF2 by_shape 为空：无法知道哪个形状族退化了")
+    for k, v in sorted(shapes.items()):
+        if not isinstance(v, dict) or v.get("fail", 0) != 0:
+            problems.append("QF2 形状族 %s 有未过：%r" % (k, v))
+    return problems, [{"total": total, "fail": fail, "shapes": len(shapes)}]
+
+
+def selftest():
+    good = bad = 0
+    if not scan()[0]:
+        good += 1
+    else:
+        bad += 1
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return selftest()
+    problems, _rows = scan()
+    for p in problems:
+        print("  - " + p)
+    # 2 = 缺输入（文件不在 / 读不了）；1 = 基线回归 —— 两者要分开（R1539）。
+    if problems and [x for x in problems if x.startswith("缺输入")]:
+        return 2
+    if problems:
+        return 1
+    print("%s: OK（%s 全绿）" % (os.path.basename(__file__)[:-3], ROW_SIGNATURE))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

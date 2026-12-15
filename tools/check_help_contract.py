@@ -554,6 +554,11 @@ GUARD_CONTRACT = {
         1: "有违规",
         2: "缺输入",
     },
+    "tools/check_fullflow_classify.py": {
+        0: "QF1–QF2 全绿",
+        1: "有违规",
+        2: "缺输入",
+    },
 }
 
 GUARD_SCRIPTS = tuple(sorted(GUARD_CONTRACT))

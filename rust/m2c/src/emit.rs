@@ -375,6 +375,8 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                     if let (Some(x), Some(y)) = (sa, sb) {
                         if x.len() == 1 && y.len() == 1 {
                             found = Some(vec![x[0] + y[0]]);
+                        } else if x.len() == 2 && y.len() == 2 && x[0] == y[0] {
+                            found = Some(vec![x[0], x[1] + y[1]]);
                         }
                     }
                 }
@@ -549,7 +551,14 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
         if sa.len() == 1 && sb.len() == 1 {
             return Some(vec![sa[0] + sb[0]]);
         }
-        return None;          // 2-D 的 `[a b]` 是"按列拼"，与 1-D 不是一件事
+        // **2-D `[a b]`**（R1561）：行数必须相同、列数相加（与 VM/C 的 hcat 同规则）。
+        if sa.len() == 2 && sb.len() == 2 {
+            if sa[0] != sb[0] {
+                return None;
+            }
+            return Some(vec![sa[0], sa[1] + sb[1]]);
+        }
+        return None;          // 维度混合：不猜
     }
     // 切片：1-D，长度 = to - from + 1（边界是字面量才算得出）
     if op.id == "OP-SLICE" && op.args.len() == 3 {
