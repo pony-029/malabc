@@ -1,10 +1,17 @@
 {
- "ts": "2026-12-15 23:00:53",
- "total_s": 26.6,
+ "ts": "2026-12-15 23:06:44",
+ "total_s": 30.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 13.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -12,13 +19,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,8 +38,15 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -171,10 +178,10 @@
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -304,6 +311,13 @@
    "why": ""
   },
   {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -319,6 +333,13 @@
   },
   {
    "gate": "check_tool_discoverability.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -348,27 +369,6 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
