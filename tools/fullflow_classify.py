@@ -89,6 +89,10 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
     import three_links_report as tlr
 
     names = sorted(f for f in os.listdir(corpus) if f.endswith(".m"))
+    # **语料指纹**（R1562）：仅靠 total 说不清"跑的是哪一批"——记文件数与名字哈希，
+    # 让同一份 gen_cases 产物可被复核对上（seed 逐次累加，名字是确定的）。
+    import hashlib
+    _fp = hashlib.sha1("\n".join(names).encode("utf-8")).hexdigest()[:16]
     if limit:
         names = names[:limit]
     work = tempfile.mkdtemp(prefix="ffc_")
@@ -136,6 +140,8 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
         "fail": total - passed,
         "rate": round(100.0 * passed / total, 1) if total else 0.0,
         "jobs": jobs,
+        "corpus_files": len(names),
+        "corpus_fp": _fp,
         "secs": round(time.time() - t0, 1),
         "cats": dict(sorted(cats.items(), key=lambda kv: -kv[1])),
         "by_shape": dict(sorted(by_shape.items(), key=lambda kv: -kv[1]["fail"])),

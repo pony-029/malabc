@@ -72,6 +72,41 @@ def classify(t):
         return "flatten"
     if re.match(r"^[A-Za-z_]\w*\s*=\s*[A-Za-z_]\w*\s*\(", s):
         return "index-assign"
+    return _other_sub(s)
+
+
+def _other_sub(s):
+    """把原来一个 `other` 大桶拆开（R1562）。
+
+    实测 1235 条 other 里：赋值 274 · 杂项 253 · 条件/逻辑 227 · 调用 143 ·
+    区间 135 · 转置 99 · 多返回值 52 · 复合赋值 19 · 续行 19 · 块 14。
+    不拆开，`other` 永远是一个"再说"的垃圾桶，没法排序也没法报价。
+    """
+    # 多返回值 `[a, b] = f(...)`：与单输出是两套降级路径
+    if re.match(r"^\[[^\]]*\]\s*=", s):
+        return "multi-output"
+    # 复合赋值 `+=` / `-=` / ...（不含 `==` / `<=` / `>=`）
+    if re.search(r"(?<![=!<>])[+\-*/]=(?!=)", s):
+        return "compound-assign"
+    # 续行片段：以字符串或右括号/分号收尾的残片（上一条未映射语句的尾巴）
+    if s.startswith(('"', "'")) or s.startswith((')', ';')):
+        return "string-fragment" if s.startswith(('"', "'")) else "expr-continuation"
+    # 条件/逻辑：比较与 && || ~
+    if re.search(r"&&|\|\||[=!<>]=|(?<![=!<>])[<>]", s):
+        return "condition-logical"
+    # 转置 `'`
+    if "'" in s:
+        return "transpose"
+    # 区间 `1:n`（冒号在括号/方括号内）
+    if re.search(r"[(:][^)\]\n]*:[^)\]\n]*[\)\]]", s) or re.search(r"\d\s*:\s*[A-Za-z_(]", s):
+        return "colon-range"
+    # 未知函数调用（名字不在已降级算子里）
+    if re.match(r"^[A-Za-z_]\w*\s*\(", s) or re.search(r"=\s*[^=]*?\b[A-Za-z_]\w*\s*\(", s):
+        return "call-unknown"
+    if "=" in s:
+        return "assign-expr"
+    if re.match(r"^[A-Za-z_]\w*$", s):
+        return "bare-ident"
     return "other"
 
 
@@ -86,6 +121,17 @@ COST = {
     "builtin-call": "需运行时/外部实现（高）",
     "index-assign": "需运行时（高）",
     "other": "待定",
+    # R1562 子类（把 other 拆开后各自标代价）
+    "multi-output": "语法+多返回值（中）",
+    "compound-assign": "语法（低）",
+    "string-fragment": "多行语句拆解（低）",
+    "expr-continuation": "多行语句拆解（低）",
+    "condition-logical": "逻辑运算/比较（中）",
+    "transpose": "转置（中）",
+    "colon-range": "区间/冒号（中）",
+    "call-unknown": "未知函数/运行时（高）",
+    "assign-expr": "表达式（中）",
+    "bare-ident": "标识符语句（低）",
 }
 
 

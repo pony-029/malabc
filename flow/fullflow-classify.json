@@ -1,12 +1,14 @@
 {
- "ts": "2026-12-15 22:20:23",
+ "ts": "2026-12-15 22:41:21",
  "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c3",
  "total": 3180,
  "pass": 3180,
  "fail": 0,
  "rate": 100.0,
  "jobs": 16,
- "secs": 365.3,
+ "corpus_files": 3180,
+ "corpus_fp": "d87561198a6ae73c",
+ "secs": 428.2,
  "cats": {
   "通过": 3180
  },

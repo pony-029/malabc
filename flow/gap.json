@@ -1,18 +1,11 @@
 {
- "source": "E:\\temp\\matlabc\\oct_num",
- "total": 2645,
+ "source": "E:/temp/matlabc/oct_num",
+ "total": 2643,
  "cats": [
   {
-   "kind": "other",
-   "n": 1230,
-   "pct": 46.5,
-   "cost": "待定",
-   "sample": "yCDF = (1:n)' / n;"
-  },
-  {
    "kind": "index-assign",
-   "n": 415,
-   "pct": 15.7,
+   "n": 408,
+   "pct": 15.4,
    "cost": "需运行时（高）",
    "sample": "x = x(! isnan (x));"
   },
@@ -24,11 +17,32 @@
    "sample": "C = varargin{1};"
   },
   {
+   "kind": "call-unknown",
+   "n": 237,
+   "pct": 9.0,
+   "cost": "未知函数/运行时（高）",
+   "sample": "yCDF = [0; yCDF(keep_idx)];"
+  },
+  {
+   "kind": "condition-logical",
+   "n": 227,
+   "pct": 8.6,
+   "cost": "逻辑运算/比较（中）",
+   "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
+  },
+  {
    "kind": "type-predicate",
    "n": 197,
-   "pct": 7.4,
+   "pct": 7.5,
    "cost": "有形状可折叠（中）",
    "sample": "if (! isvector (x))"
+  },
+  {
+   "kind": "assign-expr",
+   "n": 191,
+   "pct": 7.2,
+   "cost": "表达式（中）",
+   "sample": "b=0.02;"
   },
   {
    "kind": "string-switch",
@@ -36,6 +50,20 @@
    "pct": 6.9,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
+  },
+  {
+   "kind": "other",
+   "n": 153,
+   "pct": 5.8,
+   "cost": "待定",
+   "sample": "print_usage;"
+  },
+  {
+   "kind": "string-fragment",
+   "n": 147,
+   "pct": 5.6,
+   "cost": "多行语句拆解（低）",
+   "sample": "\" or a vector of positive numbers.\"));"
   },
   {
    "kind": "string-assign",
@@ -52,6 +80,13 @@
    "sample": "x = sort (x(:));"
   },
   {
+   "kind": "colon-range",
+   "n": 116,
+   "pct": 4.4,
+   "cost": "区间/冒号（中）",
+   "sample": "V(:,neg_idx) = -V(:,neg_idx);"
+  },
+  {
    "kind": "flatten",
    "n": 63,
    "pct": 2.4,
@@ -59,11 +94,46 @@
    "sample": "keep_idx = [diff(x(:)); 1] > 0;"
   },
   {
+   "kind": "transpose",
+   "n": 56,
+   "pct": 2.1,
+   "cost": "转置（中）",
+   "sample": "yCDF = (1:n)' / n;"
+  },
+  {
+   "kind": "multi-output",
+   "n": 52,
+   "pct": 2.0,
+   "cost": "语法+多返回值（中）",
+   "sample": "[col, row] = size (sigma);"
+  },
+  {
    "kind": "numeric-switch",
    "n": 43,
    "pct": 1.6,
    "cost": "语法（低）",
    "sample": "case {'previous', 'next', 'nearest'}"
+  },
+  {
+   "kind": "bare-ident",
+   "n": 36,
+   "pct": 1.4,
+   "cost": "标识符语句（低）",
+   "sample": "try"
+  },
+  {
+   "kind": "compound-assign",
+   "n": 19,
+   "pct": 0.7,
+   "cost": "语法（低）",
+   "sample": "pair_index += 2;"
+  },
+  {
+   "kind": "expr-continuation",
+   "n": 1,
+   "pct": 0.0,
+   "cost": "多行语句拆解（低）",
+   "sample": ";"
   }
  ]
 }

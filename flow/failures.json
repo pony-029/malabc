@@ -4727,6 +4727,28 @@
       "symptom": "flow/fullflow.json findings 仍写“279 个失败全在二维数组、全在 gcc/运行比对”，与实际 465 计数和后来 501 的 TODO(shape) 根因都不符",
       "title": "过期结论文本要改成指针：fullflow.json 的旧归因会一直误导读者",
       "witness": "flow/fullflow.json"
+    },
+    {
+      "commit": "b68b05b6",
+      "id": "F431",
+      "root_cause": "gap_attrib.classify 最后一律 return \"other\"",
+      "rule": "在 other 前加 _other_sub 九个子类（multi-output/compound-assign/string-fragment/expr-continuation/condition-logical/transpose/colon-range/call-unknown/assign-expr），并各自给 COST 档位；实测 other 从 46.5% 降到 5.8%",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "flow/gap.json 里 other 占 46.5%（1230 条）—— 无法排序、无法报价，只能“再说”",
+      "title": "把 other 垃圾桶拆开：otherwise 永远没法报价",
+      "witness": "tools/gap_attrib.py"
+    },
+    {
+      "commit": "b68b05b6",
+      "id": "F432",
+      "root_cause": "产物没记语料指纹",
+      "rule": "加 corpus_files + corpus_fp（排序后文件名 sha1 前 16 位）；新门同时入了 release.GATES（发版前也要跑）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "flow/fullflow-classify.json 只记 total=3180；gen_cases 名字逐次递增，光看数对不上具体批次",
+      "title": "语料要有指纹：只写 total 的产物说不清跑的是哪一批",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {

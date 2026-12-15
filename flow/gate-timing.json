@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-15 22:29:58",
- "total_s": 25.2,
+ "ts": "2026-12-15 22:34:06",
+ "total_s": 26.3,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.3,
+   "s": 12.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,22 +17,22 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.6,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,7 +52,21 @@
    "why": ""
   },
   {
+   "gate": "check_baseline.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_binfmt_fixtures.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -81,13 +95,6 @@
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -143,6 +150,13 @@
    "why": ""
   },
   {
+   "gate": "check_failures.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_figure_glyphs.py",
    "s": 0.2,
    "ok": true,
@@ -150,14 +164,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -214,6 +221,13 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,21 +360,7 @@
    "why": ""
   },
   {
-   "gate": "check_failures.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
+   "gate": "check_fullflow_classify.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
