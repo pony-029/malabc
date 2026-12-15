@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-15 22:26:26",
- "total_s": 25.0,
+ "ts": "2026-12-15 22:29:58",
+ "total_s": 25.2,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 11.5,
+   "s": 12.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,20 +17,6 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_incremental_parity.py",
    "s": 0.7,
    "ok": true,
@@ -38,15 +24,22 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_ane.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_hir_two_paths.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,7 +52,7 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,13 +143,6 @@
    "why": ""
   },
   {
-   "gate": "check_failures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_figure_glyphs.py",
    "s": 0.2,
    "ok": true,
@@ -164,7 +150,14 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_flow_diagrams.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -297,13 +290,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -353,7 +339,21 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_failures.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -367,7 +367,7 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
