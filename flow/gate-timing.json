@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-15 22:59:34",
- "total_s": 27.1,
+ "ts": "2026-12-15 23:00:53",
+ "total_s": 26.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.4,
+   "s": 13.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,6 +17,13 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_ane.py",
    "s": 0.7,
    "ok": true,
@@ -24,7 +31,7 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.7,
    "ok": true,
    "cached": false,
@@ -32,14 +39,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.6,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,6 +56,13 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -94,13 +101,6 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_boundary_reverse.py",
    "s": 0.2,
    "ok": true,
@@ -110,9 +110,9 @@
   {
    "gate": "check_brain_growth.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_brain_growth: 3 处问题（BG1–BG9）"
+   "why": ""
   },
   {
    "gate": "check_browse_clean_manifest.py",
@@ -152,9 +152,9 @@
   {
    "gate": "check_failures.py",
    "s": 0.2,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_failures: 1 处问题"
+   "why": ""
   },
   {
    "gate": "check_figure_glyphs.py",
@@ -165,13 +165,6 @@
   },
   {
    "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -311,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -333,13 +319,6 @@
   },
   {
    "gate": "check_tool_discoverability.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -369,6 +348,27 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
