@@ -97,8 +97,8 @@ def _other_sub(s):
     # 转置 `'`
     if "'" in s:
         return "transpose"
-    # 区间 `1:n`（冒号在括号/方括号内）
-    if re.search(r"[(:][^)\]\n]*:[^)\]\n]*[\)\]]", s) or re.search(r"\d\s*:\s*[A-Za-z_(]", s):
+    # 区间 / 冒号切片（`1:n`、`x(1):x(2)`、`V(:,k)`）—— 按"句子里有冒号"即可
+    if ":" in s:
         return "colon-range"
     # 未知函数调用（名字不在已降级算子里）
     if re.match(r"^[A-Za-z_]\w*\s*\(", s) or re.search(r"=\s*[^=]*?\b[A-Za-z_]\w*\s*\(", s):
@@ -185,7 +185,39 @@ def scan(src):
                         "condition-logical": condtop.most_common(10)}}
 
 
+def _selftest():
+    """GA1：分类器在固定样例上分对（含 R1562 的 other 子类）。"""
+    good = bad = 0
+    cases = [
+        ("case 'a'", "string-switch"),
+        ("case 1", "numeric-switch"),
+        ("x = {1};", "cell"),
+        ("emsg = 'bad';", "string-assign"),
+        ("if (! isvector (x))", "type-predicate"),
+        ("x = sort (x(:));", "builtin-call"),
+        ("y = [a b];", "assign-expr"),
+        ("[a, b] = size (x);", "multi-output"),
+        ("i += 2;", "compound-assign"),
+        ("if (a > 0 && b > 0)", "condition-logical"),
+        ("y = (1:n)';", "transpose"),
+        ("v = [x(1):x(2)];", "colon-range"),
+        ("foo_bar (x);", "call-unknown"),
+    ]
+    for t, want in cases:
+        got = classify(t)
+        if got == want:
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] %-24r 分到 %s，期望 %s" % (t, got, want))
+    print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
+    return 0 if bad == 0 else 1
+
+
 def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if "--selftest" in argv:
+        return _selftest()
     ap = argparse.ArgumentParser(description="缺口归因")
     ap.add_argument("src")
     ap.add_argument("-o", "--out", default=os.path.join(ROOT, "flow", "gap.json"))

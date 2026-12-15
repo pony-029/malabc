@@ -166,7 +166,17 @@ def split_functions(source):
     funcs = []
     cur = None
     depth = 0
+    carry = ""                          # `...` 续行拼接（R1564）
     for raw_no, raw in enumerate((source or "").splitlines(), 1):
+        if carry:
+            raw = carry + " " + raw
+            carry = ""
+        _c0 = _clean(raw).rstrip()
+        if _c0.endswith("..."):
+            # MATLAB 的续行：行尾 `...` 把下一行接成**同一条语句**。
+            # 不接的话每一半都是独立的未映射行（实测 `y = a + ...` 两行全落 unmapped）。
+            carry = _c0[:-3].rstrip()
+            continue
         m = _FUNC_RE.match(raw)
         # **顶格的 `function` 永远是新的函数开头**（R928）。
         #
@@ -3011,6 +3021,12 @@ def _selftest(argv=None):
     chk("OP-INDEX" not in t3, "sqrt(x) 不得被识别成 OP-INDEX")
     chk("op:OP-SQRT:y:x" in t3,
         "sqrt(x) 应识别成 OP-SQRT（这条自证原先守的是「不许静默当索引」）")
+
+    # `...` 续行（R1564）：行尾三个点把下一行接成**同一条语句**；
+    # 不接的话两半各成一条未映射行，整句静默掉。
+    t4, _ = to_mir("function y = f(a)\ny = a + ...\n  a;\nend\n")
+    chk("op:OP-ADD:y:a:a" in t4 and "unmapped:" not in t4,
+        "... 续行应接成同一条语句（不再是两行未映射）")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

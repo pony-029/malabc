@@ -1,132 +1,132 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2643,
+ "total": 2292,
  "cats": [
   {
    "kind": "index-assign",
-   "n": 408,
-   "pct": 15.4,
+   "n": 393,
+   "pct": 17.1,
    "cost": "需运行时（高）",
    "sample": "x = x(! isnan (x));"
   },
   {
    "kind": "cell",
-   "n": 270,
-   "pct": 10.2,
+   "n": 225,
+   "pct": 9.8,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
   {
    "kind": "call-unknown",
-   "n": 237,
-   "pct": 9.0,
+   "n": 222,
+   "pct": 9.7,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
    "kind": "condition-logical",
-   "n": 227,
-   "pct": 8.6,
+   "n": 202,
+   "pct": 8.8,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
   },
   {
    "kind": "type-predicate",
-   "n": 197,
-   "pct": 7.5,
+   "n": 192,
+   "pct": 8.4,
    "cost": "有形状可折叠（中）",
    "sample": "if (! isvector (x))"
   },
   {
-   "kind": "assign-expr",
-   "n": 191,
-   "pct": 7.2,
-   "cost": "表达式（中）",
-   "sample": "b=0.02;"
-  },
-  {
    "kind": "string-switch",
    "n": 182,
-   "pct": 6.9,
+   "pct": 7.9,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
   {
-   "kind": "other",
-   "n": 153,
-   "pct": 5.8,
-   "cost": "待定",
-   "sample": "print_usage;"
-  },
-  {
-   "kind": "string-fragment",
-   "n": 147,
-   "pct": 5.6,
-   "cost": "多行语句拆解（低）",
-   "sample": "\" or a vector of positive numbers.\"));"
+   "kind": "assign-expr",
+   "n": 176,
+   "pct": 7.7,
+   "cost": "表达式（中）",
+   "sample": "b=0.02;"
   },
   {
    "kind": "string-assign",
-   "n": 125,
-   "pct": 4.7,
+   "n": 136,
+   "pct": 5.9,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
   {
-   "kind": "builtin-call",
-   "n": 120,
-   "pct": 4.5,
-   "cost": "需运行时/外部实现（高）",
-   "sample": "x = sort (x(:));"
-  },
-  {
    "kind": "colon-range",
-   "n": 116,
-   "pct": 4.4,
+   "n": 122,
+   "pct": 5.3,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
+   "kind": "builtin-call",
+   "n": 120,
+   "pct": 5.2,
+   "cost": "需运行时/外部实现（高）",
+   "sample": "x = sort (x(:));"
+  },
+  {
+   "kind": "other",
+   "n": 60,
+   "pct": 2.6,
+   "cost": "待定",
+   "sample": "print_usage;"
+  },
+  {
    "kind": "flatten",
-   "n": 63,
+   "n": 56,
    "pct": 2.4,
    "cost": "语法+运行时（中）",
    "sample": "keep_idx = [diff(x(:)); 1] > 0;"
   },
   {
-   "kind": "transpose",
-   "n": 56,
-   "pct": 2.1,
-   "cost": "转置（中）",
-   "sample": "yCDF = (1:n)' / n;"
-  },
-  {
    "kind": "multi-output",
-   "n": 52,
-   "pct": 2.0,
+   "n": 50,
+   "pct": 2.2,
    "cost": "语法+多返回值（中）",
    "sample": "[col, row] = size (sigma);"
   },
   {
    "kind": "numeric-switch",
    "n": 43,
-   "pct": 1.6,
+   "pct": 1.9,
    "cost": "语法（低）",
    "sample": "case {'previous', 'next', 'nearest'}"
   },
   {
+   "kind": "transpose",
+   "n": 39,
+   "pct": 1.7,
+   "cost": "转置（中）",
+   "sample": "yCDF = (1:n)' / n;"
+  },
+  {
    "kind": "bare-ident",
    "n": 36,
-   "pct": 1.4,
+   "pct": 1.6,
    "cost": "标识符语句（低）",
    "sample": "try"
   },
   {
    "kind": "compound-assign",
    "n": 19,
-   "pct": 0.7,
+   "pct": 0.8,
    "cost": "语法（低）",
    "sample": "pair_index += 2;"
+  },
+  {
+   "kind": "string-fragment",
+   "n": 18,
+   "pct": 0.8,
+   "cost": "多行语句拆解（低）",
+   "sample": "\" elements.\"), sz_A_dim);"
   },
   {
    "kind": "expr-continuation",
@@ -151,10 +151,6 @@
     16
    ],
    [
-    "sum",
-    12
-   ],
-   [
     "isnan",
     8
    ],
@@ -167,6 +163,10 @@
     6
    ],
    [
+    "sum",
+    5
+   ],
+   [
     "ispdmat",
     5
    ],
@@ -175,11 +175,7 @@
     4
    ],
    [
-    "cumprod",
-    4
-   ],
-   [
-    "find",
+    "any",
     4
    ],
    [
@@ -191,7 +187,7 @@
     3
    ],
    [
-    "ismember",
+    "find",
     3
    ],
    [
@@ -217,28 +213,32 @@
    [
     "isinf",
     2
+   ],
+   [
+    "size",
+    2
    ]
   ],
   "condition-logical": [
    [
     "<=/>=/</>",
-    70
+    58
    ],
    [
     "other",
-    43
-   ],
-   [
-    "==/!=",
-    42
+    41
    ],
    [
     "||",
-    38
+    37
+   ],
+   [
+    "==/!=",
+    34
    ],
    [
     "&&",
-    34
+    32
    ]
   ]
  }

@@ -4771,6 +4771,28 @@
       "symptom": "fullflow-report.html 的 85.4% 三段漏斗看起来像当前事实，实际是旧记录",
       "title": "历史数字要在渲染处就声明“历史”：别等读者自己发现对不上",
       "witness": "tools/fullflow_report.py"
+    },
+    {
+      "commit": "931b30ca",
+      "id": "F435",
+      "root_cause": "split_functions 逐行处理，没有把行尾 `...` 与下一行拼起来",
+      "rule": "循环开头维护 carry：_clean(raw) 以 ... 结尾就去点存起来，下一行拼上再处理；在 mir.py --selftest 加用例（5/5）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "probe 实测 `y = a + ...\\n  a;` → 两条 unmapped（0 算子）；真实语料里 sum/mean 等已知算子也落在 call-unknown，是因为外层被续行截断",
+      "title": "续行 `...` 不接成一句，两行就各自 unmapped",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "931b30ca",
+      "id": "F436",
+      "root_cause": "gap_attrib 原来没有 selftest 入口",
+      "rule": "加 --selftest：13 个固定句子→子类（含 multi-output/compound-assign/condition-logical/transpose/colon-range/call-unknown）；顺手把 colon-range 规则简化为\"句子含冒号\"（更早 return）",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "上轮改了 classify 的 other 子类，只在真实语料上抽验；没有单句断言",
+      "title": "改了分类器没有夹具：gap_attrib 补 --selftest（13 条）",
+      "witness": "tools/gap_attrib.py"
     }
   ],
   "groups": {
