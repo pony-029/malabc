@@ -38,6 +38,10 @@
   "ms": 464,
   "rc": 0
  },
+ "check_fullflow_classify": {
+  "at": "2026-12-15T22:08:08",
+  "rc": 0
+ },
  "check_generated_compiles": {
   "at": "2026-11-20T19:55:39",
   "ms": 382582,
