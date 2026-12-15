@@ -177,6 +177,15 @@ def _selftest():
             bad += 1
             print("  [selftest] 形状 %s 占位符不匹配" % name)
 
+    # **形状表只允许 ≤2-D**（R1569）：名字里出现两个 `x`（如 mat2x3x4）就是 3-D；
+    # 本仓后端只承诺 ≤2-D（emit 的 3-D+ 归约/切片会返回 None），不能悄悄加进来。
+    for _nm in SHAPES:
+        if _nm.count("x") > 1:
+            bad += 1
+            print("  [selftest] 形状 %s 超过 2-D：本仓只承诺 ≤2-D" % _nm)
+        else:
+            good += 1
+
     # 生成的代码必须能进 MIR（这是"有效 case"的最低要求）
     sys.path.insert(0, os.path.join(ROOT, "translate"))
     import mir as M

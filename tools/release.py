@@ -72,6 +72,7 @@ GATES = ("check_version_scheme", "check_eol_convention", "check_readme_parity",
          # 上面那条只比数值、不编译整工程；「生成的 C 能不能编译」得单独守
          "check_rule_enforcers",
          "check_fullflow_classify",
+         "check_gap_attrib",
          )
 
 

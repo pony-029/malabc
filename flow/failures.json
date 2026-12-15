@@ -4837,6 +4837,17 @@
       "symptom": "y = a .^ b 与 a .^ 2 在 oct_num 共 22 处全 unmapped；表里没有幂算子",
       "title": "新算子要五处同步：.^ 落成 OP-POW，漏一处就静默/编译失败",
       "witness": "translate/operators.py"
+    },
+    {
+      "commit": "56ef63e2",
+      "id": "F441",
+      "root_cause": "gap_attrib 的产物只被 full_report 展示，没有校验",
+      "rule": "新门 check_gap_attrib（GA1–GA2）：total>0 且 cats 非空；details 三榜必须非空；门禁清单 55 道并同步 README/CN/CONTRIBUTING/help 的数目",
+      "since": "2026-12-15",
+      "status": "fixed",
+      "symptom": "flow/gap.json 的 details（call-unknown/project-call/condition-logical）只由 tmp 脚本产出，没有任何门验证它非空",
+      "title": "明细榜也要有门：gap.json 的 details 没人读就会腐烂",
+      "witness": "tools/check_gap_attrib.py"
     }
   ],
   "groups": {

@@ -559,6 +559,11 @@ GUARD_CONTRACT = {
         1: "有违规",
         2: "缺输入",
     },
+    "tools/check_gap_attrib.py": {
+        0: "GA1–GA2 全绿",
+        1: "有违规",
+        2: "缺输入",
+    },
 }
 
 GUARD_SCRIPTS = tuple(sorted(GUARD_CONTRACT))

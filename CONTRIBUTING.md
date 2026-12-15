@@ -74,6 +74,7 @@
   - [改任何 CLI 入口后的全场景扫测（R160 起）](#改任何-cli-入口后的全场景扫测r160-起)
   - [改 `main` / 分析入口后的五条冒烟（R119 起，R147/R164 扩）](#改-main--分析入口后的五条冒烟r119-起r147r164-扩)
   - [形状边界：只承诺 ≤2-D（R1566）](#形状边界只承诺-2-dr1566)
+  - [新增一个算子：六处同步 + 两样证据（R1568）](#新增一个算子六处同步--两样证据r1568)
   - [提交约定](#提交约定)
   - [代码风格](#代码风格)
   - [import 图纪律：模块级 import 必须无环（R52）](#import-图纪律模块级-import-必须无环r52)
@@ -102,7 +103,7 @@ python tests/test_matlabc.py
 # 3) 对示例做静态分析，确认主流程无回归
 python matlabc.py tests/sample_m -o demo.md --html demo.html --browse --offline
 
-# 4) 登记制护栏（54 道，每道都会跑 --selftest；门数少于下限也会红）
+# 4) 登记制护栏（55 道，每道都会跑 --selftest；门数少于下限也会红）
 python tools/check_all.py
 ```
 
@@ -673,6 +674,21 @@ py_compile 或 `node --check`，不通过就回滚。命中数不符也会拒绝
   启发式（`main.c` 的入参构造也读这份形状，所以启发式不能直接删）。
   于是 `a = [1 2; 3 4]` 得到 `[2,2]`；**混合维度拼接 `[a b]`（2×2 + 1×2）不再被静默摊平成 1×6**，
   而是如实拒绝（`drivable` 不成立 → main 打印 `skipped (no shape)`）。
+
+## 新增一个算子：六处同步 + 两样证据（R1568）
+
+| # | 位置 | 改什么 |
+|---|---|---|
+| 1 | `translate/operators.py` | `OPERATORS` 加条目（`id/c/matlab/kind/rules/sample`）；进 `C_IMPLEMENTED`；若是语法糖再加 `_BIN_RE/_BIN_OPS` |
+| 2 | `translate/mir.py` | 解析/降级路径（如 `_CONST_LEFT_BIN` / `_CONST_RIGHT_BIN` / `_lower_binary`）+ `--selftest` 加一例 |
+| 3 | `translate/mir_eval.py` | `_apply_op` 加分支（与 C 同语义：NaN/溢出按 IEEE） |
+| 4 | `c_runtime/src/mlc_ops.c` + `.h` | 实现 `mlc_op_<x>`（可复用 `mlc_binary_f64`）并在头文件声明 |
+| 5 | `rust/m2c/src/emit.rs` | `C_IMPLEMENTED` + 形状相关三处列表（`ret_is_dynamic` / `out_shape` / `resolved_shape_d`）+ 单测 |
+| 6 | `translate/hir_ops.py` + `tests/test_hir_ops.py` | HIR 名映射（如 `ew.pow`）并同步 `SPEC` |
+
+**两样证据**：`translate/examples/numeric/<例>.m` + `numeric.expected` 的 Octave 真值行
+（用 `numeric_expected.compute()` 取，不要手抄）。跑：`mir.py --selftest`、`cargo test --release`、
+`check_translate_port`、`check_runtime_static`（RS3 覆盖率会因新 C 分支掉下来 → 补例子而不是降阈值）。
 
 ## 提交约定
 
