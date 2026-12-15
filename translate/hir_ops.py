@@ -29,6 +29,8 @@ HIR_TO_MIR = {
     "ew.le": "OP-LE",
     "ew.eq": "OP-EQ",
     "ew.ne": "OP-NE",
+    "ew.and": "OP-AND",
+    "ew.or": "OP-OR",
     # 线性代数
     "lin.matmul": "OP-MATMUL",
     # 归约

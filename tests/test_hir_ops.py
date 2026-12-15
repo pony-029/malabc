@@ -25,7 +25,7 @@ from translate import operators as O        # noqa: E402
 #: 规格里要求的 26 个键（顺序无关）
 SPEC = {
     "ew.add", "ew.sub", "ew.mul", "ew.div", "ew.pow",
-    "ew.gt", "ew.ge", "ew.lt", "ew.le", "ew.eq", "ew.ne",
+    "ew.gt", "ew.ge", "ew.lt", "ew.le", "ew.eq", "ew.ne", "ew.and", "ew.or",
     "lin.matmul",
     "red.sum", "red.mean", "red.max", "red.min",
     "un.abs", "un.sqrt", "un.log10", "un.sin", "un.floor",

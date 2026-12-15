@@ -292,6 +292,11 @@ def _apply_op(oid, args):
         return _binop(args[0], args[1], fn)
     if oid in ("OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE"):
         return _cmp_op(oid, args[0], args[1])
+    if oid in ("OP-AND", "OP-OR"):
+        # 逐元素逻辑（0/1 结果；非零即真；NaN 视为真，与 MATLAB 的 logical 一致）
+        fn = (lambda x, y: (x != 0) and (y != 0)) if oid == "OP-AND" \
+            else (lambda x, y: (x != 0) or (y != 0))
+        return _binop(args[0], args[1], lambda x, y: 1.0 if fn(x, y) else 0.0)
     if oid in ("OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-PROD"):
         return _reduce(args[0], oid)
     if oid == "OP-IDX2":

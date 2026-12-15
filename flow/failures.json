@@ -4903,6 +4903,28 @@
       "symptom": "新加的 --fix-counts 只靠手工改 README 验证过一次，没有自动化自证",
       "title": "--fix-counts 也要有自己的正反例自证：selftest 里写 99 gates 再刷",
       "witness": "tools/check_help_contract.py"
+    },
+    {
+      "commit": "88be8c93",
+      "id": "F447",
+      "root_cause": "_IF_RE 只认单比较；复合条件由末尾通用 unmapped 兜底加占位",
+      "rule": "operators 加 OP-AND/OP-OR（& | 进 _BIN_RE/_BIN_OPS）六处同步；mir.py 在 _IF_BARE 前先判 code 以 if 开头且含 &&/|| → _lower_if_logical（原子比较/裸名/~名→0/1，&&→OP-AND，||→OP-OR，发 if:tmp:ne:0）；复杂原子（调用）仍退回占位+unmapped",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "if (a > 2 && a < 5) 落 if:0:eq:1 + unmapped；第一次把 _lower_if_logical 挂在 _IF_RE 分支里根本不触发（_IF_RE 匹配 None → 走末尾通用兜底）",
+      "title": "&& / || 复合条件：先降原子成 0/1 再按优先级合并，hook 要放最前",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "88be8c93",
+      "id": "F448",
+      "root_cause": "只有 mir selftest 的结构断言",
+      "rule": "加 numeric 例 cmp_and.m（真值 0）与 cmp_or.m（真值 1）并插入 numeric.expected；mir --selftest 加 && / || 两断言（11/11）；RS3 60.89%/48.69% OK",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "OP-AND/OP-OR 落地后没有数值验证；RS3 覆盖率需新分支被执行",
+      "title": "逻辑算子的真值与覆盖：标量 && / || 两例走 Octave 真值",
+      "witness": "translate/examples/numeric/cmp_and.m"
     }
   ],
   "groups": {

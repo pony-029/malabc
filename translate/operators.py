@@ -54,6 +54,8 @@ OPERATORS = (
     {"id": "OP-LE", "matlab": "a <= b", "c": "mlc_op_le", "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"), "sample": "y = a <= b;", "verified_by": ""},
     {"id": "OP-EQ", "matlab": "a == b", "c": "mlc_op_eq", "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"), "sample": "y = a == b;", "verified_by": ""},
     {"id": "OP-NE", "matlab": "a ~= b", "c": "mlc_op_ne", "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"), "sample": "y = a ~= b;", "verified_by": ""},
+    {"id": "OP-AND", "matlab": "a & b", "c": "mlc_op_and", "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"), "sample": "y = a & b;", "verified_by": ""},
+    {"id": "OP-OR", "matlab": "a | b", "c": "mlc_op_or", "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"), "sample": "y = a | b;", "verified_by": ""},
     {"id": "OP-HCAT", "matlab": "[a b]", "c": "mlc_op_hcat",
      "kind": "shape", "rules": ("SHAPE-1",),
      "sample": "y = [a b];",
@@ -262,7 +264,8 @@ OPERATORS = (
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
 C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW",
-                  "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-HCAT",
+                  "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
+                  "OP-AND", "OP-OR", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",
                  "OP-SUM", "OP-MEAN", "OP-MAX", "OP-MIN", "OP-INDEX",
                  "OP-MATMUL", "OP-TRANSPOSE", "OP-SLICE",
@@ -353,7 +356,7 @@ _ASSIGN_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*;\s*$")
 _MOD_LINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*mod\s*\(\s*"
                           r"([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\)"
                           r"\s*;?\s*$")
-_BIN_RE = re.compile(r"^([A-Za-z_]\w*)\s*(\.\*|\./|\.\^|\+|-|\*)\s*([A-Za-z_]\w*)$")
+_BIN_RE = re.compile(r"^([A-Za-z_]\w*)\s*(\.\*|\./|\.\^|\+|-|\*|&|\|)\s*([A-Za-z_]\w*)$")
 #: 比较（R1570）：`a > b` 等的独立赋值；与 MIR `_CMP_ASSIGN_RE` 同一张表
 _CMP_RE = re.compile(r"^([A-Za-z_]\w*)\s*(==|~=|<=|>=|<|>)\s*([A-Za-z_]\w*)$")
 _CMP_OPS = {"==": "OP-EQ", "~=": "OP-NE", "<=": "OP-LE", ">=": "OP-GE",
@@ -382,7 +385,8 @@ _INDEX_RE = re.compile(r"^([A-Za-z_]\w*)\s*\(\s*(\d+|[A-Za-z_]\w*)\s*\)$")
 _CALL_OPS = {"sum": "OP-SUM", "mean": "OP-MEAN",
              "max": "OP-MAX", "min": "OP-MIN"}
 _BIN_OPS = {"+": "OP-ADD", "-": "OP-SUB", ".*": "OP-MUL",
-            "./": "OP-DIV", ".^": "OP-POW", "*": "OP-MATMUL"}
+            "./": "OP-DIV", ".^": "OP-POW", "&": "OP-AND", "|": "OP-OR",
+            "*": "OP-MATMUL"}
 
 
 def operator_ids():

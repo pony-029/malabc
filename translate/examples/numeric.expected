@@ -1,8 +1,10 @@
 above: 3 4 5
 anyv: 1
+cmp_and: 0
 cmp_gt: 0 0 1
 cmp_if: 0
 cmp_ops: 1 0 1
+cmp_or: 1
 col1: 2 5
 col2sum: 12
 colmax_loop: 6

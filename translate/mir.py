@@ -462,6 +462,149 @@ def _emit_bare_cond(kw, m, shapes, counter, out):
     return True
 
 
+#: 比较符 -> MIR 算子 id（R1573：条件原子降成 0/1 临时量用）
+_CMP_OP_ID = {"==": "OP-EQ", "~=": "OP-NE", "<": "OP-LT", "<=": "OP-LE",
+              ">": "OP-GT", ">=": "OP-GE"}
+
+
+def _strip_wrapping_parens(t):
+    """剥掉**正好包住整段**的冗余括号；`(a) && (b)` 不会被剥。"""
+    t = (t or "").strip()
+    while len(t) >= 2 and t[0] == "(" and t[-1] == ")":
+        d, ok = 0, True
+        for i, ch in enumerate(t):
+            if ch == "(":
+                d += 1
+            elif ch == ")":
+                d -= 1
+                if d == 0 and i != len(t) - 1:
+                    ok = False
+                    break
+        if not ok or d != 0:
+            break
+        t = t[1:-1].strip()
+    return t
+
+
+def _split_top_logical(cond):
+    """按**顶层**（括号深度 0）的 `&&` / `||` 切成 [(atom, sep_after)]。"""
+    tokens = []
+    d, buf, i, n = 0, [], 0, len(cond)
+    while i < n:
+        ch = cond[i]
+        if ch == "(":
+            d += 1
+        elif ch == ")":
+            d -= 1
+        if d == 0 and cond.startswith(("&&", "||"), i):
+            tokens.append(("".join(buf).strip(), cond[i:i + 2]))
+            buf = []
+            i += 2
+            continue
+        buf.append(ch)
+        i += 1
+    tokens.append(("".join(buf).strip(), None))
+    return tokens
+
+
+def _cond_atom_to_bool(atom, f, counter, out):
+    """条件原子 -> 0/1 临时量名（比较 / 裸名字 / `~名字`）；降不了返回 None。"""
+    a = _strip_wrapping_parens(atom)
+    if not a:
+        return None
+    if a.startswith(("~", "!")):
+        nm = a[1:].strip()
+        if not re.match(r"^[A-Za-z_]\w*$", nm):
+            return None
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        counter[0] += 1
+        t = "m2c_c%d" % counter[0]
+        out.append("const:%s:0" % k)
+        out.append("op:OP-EQ:%s:%s:%s" % (t, nm, k))
+        return t
+    m = re.match(r"^([A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(==|~=|<=|>=|<|>)\s*"
+                 r"([A-Za-z_]\w*|-?\d+(?:\.\d+)?)$", a)
+    if m:
+        lhs, cmp_, rhs = m.groups()
+        toks = []
+        for side in (lhs, rhs):
+            if re.match(r"^-?\d+(?:\.\d+)?$", side):
+                counter[0] += 1
+                k = "m2c_k%d" % counter[0]
+                out.append("const:%s:%s" % (k, side))
+                toks.append(k)
+            else:
+                toks.append(side)
+        counter[0] += 1
+        t = "m2c_c%d" % counter[0]
+        out.append("op:%s:%s:%s:%s" % (_CMP_OP_ID[cmp_], t, toks[0], toks[1]))
+        return t
+    if re.match(r"^[A-Za-z_]\w*$", a):
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        counter[0] += 1
+        t = "m2c_c%d" % counter[0]
+        out.append("const:%s:0" % k)
+        out.append("op:OP-NE:%s:%s:%s" % (t, a, k))
+        return t
+    return None
+
+
+def _lower_if_logical(code, f, counter, out):
+    """`if (a > 2 && a < 5)`：把条件原子降成 0/1、`&&` → OP-AND、`||` → OP-OR，
+    再发 `if:<tmp>:ne:0`（R1573）。
+
+    只认**简单原子**（比较 / 裸名字 / `~名字`）；遇到调用等降不了的原子返回 False，
+    调用方照旧 `if:0:eq:1` + unmapped（保住块平衡、函数不会被驱动）。
+    """
+    m = re.match(r"^if\s+(.+)$", code.strip())
+    if not m:
+        return False
+    cond = _strip_wrapping_parens(m.group(1))
+    if "&&" not in cond and "||" not in cond:
+        return False
+    tokens = _split_top_logical(cond)
+    if any(not atom for atom, _ in tokens):
+        return False
+
+    # 按顶层 `||` 分组；组内都是 `&&`
+    groups = []
+    cur_atoms, cur_ops = [], []
+    for atom, sep in tokens:
+        cur_atoms.append(atom)
+        cur_ops.append(sep)
+        if sep == "||" or sep is None:
+            groups.append((cur_atoms, cur_ops[:-1]))
+            cur_atoms, cur_ops = [], []
+
+    vals = []
+    for g_atoms, g_ops in groups:
+        v = _cond_atom_to_bool(g_atoms[0], f, counter, out)
+        if v is None:
+            return False
+        for op_raw, atom in zip(g_ops, g_atoms[1:]):
+            if op_raw != "&&":
+                return False
+            w = _cond_atom_to_bool(atom, f, counter, out)
+            if w is None:
+                return False
+            counter[0] += 1
+            t = "m2c_c%d" % counter[0]
+            out.append("op:OP-AND:%s:%s:%s" % (t, v, w))
+            v = t
+        vals.append(v)
+
+    v = vals[0]
+    for w in vals[1:]:
+        counter[0] += 1
+        t = "m2c_c%d" % counter[0]
+        out.append("op:OP-OR:%s:%s:%s" % (t, v, w))
+        v = t
+    out.append("if:%s:ne:0" % v)
+    return True
+
+
 def _emit_cond(kw, m, shapes, counter, out, allow_lower=True):
     """`if` / `while` 共用的条件发射；降不了返回 False（调用方记 unmapped）。
 
@@ -2599,6 +2742,13 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                         blocks.append("for")
                         continue
                     idx_counter[0] -= 1
+            # **复合条件 `if (… && …)` / `if (… || …)`**（R1573）：_IF_RE 只认单个比较，
+            # 这类先在这里降成 OP-AND/OP-OR 链再发 `if:<tmp>:ne:0`（否则落到末尾
+            # 通用兜底只留 `if:0:eq:1` + unmapped）。
+            if code.startswith("if ") and ("&&" in code or "||" in code):
+                if _lower_if_logical(code, f, idx_counter, out):
+                    blocks.append("if")
+                    continue
             ib = _IF_BARE.match(code)
             if ib and not _IF_RE.match(code):
                 if _emit_bare_cond("if", ib, f.get("shapes") or {},
@@ -2609,6 +2759,10 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if im:
                 if not _emit_cond("if", im, f.get("shapes") or {},
                                   idx_counter, out):
+                    # **复合条件 `&&`/`||`**（R1573）：先试把原子降成 0/1 再合并
+                    if _lower_if_logical(code, f, idx_counter, out):
+                        blocks.append("if")
+                        continue
                     # 恒假占位：保住块平衡（否则 else/end 变孤儿，整份 MIR 不可解析）
                     out.append("if:0:eq:1")
                     blocks.append("if")
@@ -3072,6 +3226,15 @@ def _selftest(argv=None):
     chk("op:OP-GT:y:a:b" in t7, "y = a > b 应降成 OP-GT")
     t8, _ = to_mir("function y = f(a)\ny = a >= 2;\nend\n")
     chk("op:OP-GE:y:a:" in t8, "y = a >= 2 应降成 OP-GE（字面量落 const）")
+
+    # 复合条件 `&&` / `||`（R1573）：原子比较 → OP-AND/OP-OR 链 → if:<tmp>:ne:0
+    t9, _ = to_mir("function y = f(a)\nif (a > 2 && a < 5)\n  y = 1;\nend\nend\n")
+    chk("op:OP-AND" in t9 and "op:OP-GT" in t9 and "op:OP-LT" in t9
+        and "if:m2c_c" in t9 and "unmapped:" not in t9,
+        "if (a > 2 && a < 5) 应降成 OP-AND 链且无 unmapped")
+    t10, _ = to_mir("function y = f(a, b)\nif (a > 2 || b < 5)\n  y = 1;\nend\nend\n")
+    chk("op:OP-OR" in t10 and "unmapped:" not in t10,
+        "if (a > 2 || b < 5) 应降成 OP-OR")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

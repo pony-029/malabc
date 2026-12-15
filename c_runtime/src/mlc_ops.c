@@ -23,7 +23,9 @@ enum {
     MLC_BIN_LT = 7,
     MLC_BIN_LE = 8,
     MLC_BIN_EQ = 9,
-    MLC_BIN_NE = 10
+    MLC_BIN_NE = 10,
+    MLC_BIN_AND = 11,
+    MLC_BIN_OR = 12
 };
 
 /*
@@ -156,6 +158,13 @@ static mlc_status mlc_binary_f64(const mlc_array *a, const mlc_array *b,
         case MLC_BIN_NE:
             po[k] = va != vb ? 1.0 : 0.0;
             break;
+        /* 逐元素逻辑（R1573）：非零即真（NaN 视为真），结果 1.0/0.0 */
+        case MLC_BIN_AND:
+            po[k] = (va != 0.0 && vb != 0.0) ? 1.0 : 0.0;
+            break;
+        case MLC_BIN_OR:
+            po[k] = (va != 0.0 || vb != 0.0) ? 1.0 : 0.0;
+            break;
         default:
             return MLC_ERR;
         }
@@ -233,6 +242,16 @@ mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
 mlc_status mlc_op_ne(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_NE);
+}
+
+/* 逐元素逻辑与/或（`a & b` / `a | b`）：非零即真，结果 1/0。R1573 */
+mlc_status mlc_op_and(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_AND);
+}
+mlc_status mlc_op_or(const mlc_array *a, const mlc_array *b, mlc_array *out)
+{
+    return mlc_binary_f64(a, b, out, MLC_BIN_OR);
 }
 
 
