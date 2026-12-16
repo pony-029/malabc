@@ -536,6 +536,16 @@ def _cond_operand_tok(text, f, counter, out):
     """
     shapes = f.get("shapes") or {}
     mark = len(out)
+    # 谓词别名作原子（R1580）：`if (isvector(a) && ...)` / `if (rows(a) == 1 || ...)`
+    am = _PRED_CALL_RE.match(text or "")
+    if am:
+        counter[0] += 1
+        tmp = "m2c_r%d" % counter[0]
+        if _lower_pred_alias(out, "%s = %s(%s);" % (tmp, am.group(1), am.group(2)),
+                             counter):
+            return tmp
+        del out[mark:]
+        return None
     tok = _cond_side(text, shapes, counter, out)
     if tok is None:
         del out[mark:]
@@ -1360,17 +1370,31 @@ def _lower_cmp_assign(out, code, counter):
 
 #: 谓词别名（R1579）：`rows/columns/isscalar/isvector/isfinite` → 既有算子的组合，
 #: 不新增算子（复用 OP-SIZE/OP-NUMEL/OP-ISINF/OP-ISNAN/OP-ADD/OP-EQ/OP-OR）。
+_PRED_FNS = ("rows|columns|isscalar|isvector|isfinite"
+             "|ismatrix|isfloat|ndims|ischar|islogical|iscell|isstruct")
 _PRED_ALIAS_RE = re.compile(
-    r"^\s*([A-Za-z_]\w*)\s*=\s*(rows|columns|isscalar|isvector|isfinite)"
+    r"^\s*([A-Za-z_]\w*)\s*=\s*(" + _PRED_FNS + r")"
     r"\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;?\s*$")
+_PRED_CALL_RE = re.compile(
+    r"^\s*(" + _PRED_FNS + r")\s*\(\s*([A-Za-z_]\w*)\s*\)\s*$")
+# 恒值谓词（f64-only 引擎里语义确定；R1580）
+#   ismatrix: 所有形状 ≤2-D（向量按 1×n 行向量）→ 1
+#   isfloat : 只有 f64 → 1        ndims: ≤2-D → 2
+#   ischar / islogical / iscell / isstruct：值都是 double 数组 → 0
+_PRED_CONST = {"ismatrix": "1", "isfloat": "1", "ndims": "2",
+               "ischar": "0", "islogical": "0", "iscell": "0",
+               "isstruct": "0"}
 
 
 def _lower_pred_alias(out, code, counter):
-    """`y = rows(a);` 等五个形状/谓词别名 → 既有算子组合。成功返回 True。"""
+    """`y = rows(a);` 等形状/谓词别名 → 既有算子组合或常量。成功返回 True。"""
     m = _PRED_ALIAS_RE.match(code)
     if not m:
         return False
     lhs, fn, arg = m.groups()
+    if fn in _PRED_CONST:
+        out.append("const:%s:%s" % (lhs, _PRED_CONST[fn]))
+        return True
     if fn == "rows":
         out.append("op:OP-SIZE:%s:%s:1" % (lhs, arg))
     elif fn == "columns":
@@ -3444,6 +3468,21 @@ def _selftest(argv=None):
     t19, _ = to_mir("function y = f(a)\ny = isfinite(a);\nend\n")
     chk("op:OP-ISINF" in t19 and "op:OP-ISNAN" in t19 and "op:OP-EQ" in t19,
         "isfinite(a) 应走 ISINF+ISNAN→ADD→EQ:0")
+    # R1580：恒值谓词（f64-only 语义确定）与条件里的别名调用
+    t20, _ = to_mir("function y = f(a)\ny = ismatrix(a);\nend\n")
+    chk("const:y:1" in t20, "ismatrix(a) → const 1")
+    t21, _ = to_mir("function y = f(a)\ny = ndims(a);\nend\n")
+    chk("const:y:2" in t21, "ndims(a) → const 2（≤2-D 引擎）")
+    t22, _ = to_mir("function y = f(a)\ny = ischar(a);\nend\n")
+    chk("const:y:0" in t22, "ischar(a) → const 0（f64-only）")
+    t23, _ = to_mir("function y = f(a, b)\n"
+                    "if (isvector(a) && isfloat(b))\n  y = 1;\nend\nend\n")
+    chk("op:OP-AND" in t23 and "unmapped:" not in t23,
+        "条件里的谓词调用（isvector/isfloat）应可直接作原子")
+    t24, _ = to_mir("function y = f(a)\n"
+                    "if (rows(a) == 1 || isscalar(a))\n  y = 1;\nend\nend\n")
+    chk("op:OP-OR" in t24 and "op:OP-SIZE" in t24 and "unmapped:" not in t24,
+        "if (rows(a) == 1 || isscalar(a)) 应降成 SIZE/NUMEL + OR")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

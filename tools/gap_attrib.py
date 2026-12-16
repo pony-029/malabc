@@ -70,8 +70,13 @@ def classify(t):
         return "builtin-call"
     if re.search(r"\(:\)", s):
         return "flatten"
-    if re.match(r"^[A-Za-z_]\w*\s*=\s*[A-Za-z_]\w*\s*\(", s):
-        return "index-assign"
+    _m = re.match(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\(", s)
+    if _m:
+        # R1580：区分「对自己取下标/掩码」（`x = x(...)`）与「调用别的函数」
+        # （`T = diag(...)`）—— 原先都塞进 index-assign，391 条里多数其实是调用未知函数。
+        if _m.group(1) == _m.group(2):
+            return "index-assign"
+        return "call-assign"
     return _other_sub(s)
 
 
@@ -120,6 +125,7 @@ COST = {
     "cell": "需 cell 运行时（高）",
     "builtin-call": "需运行时/外部实现（高）",
     "index-assign": "需运行时（高）",
+    "call-assign": "未知函数/调用赋值（高）",
     "other": "待定",
     # R1562 子类（把 other 拆开后各自标代价）
     "multi-output": "语法+多返回值（中）",

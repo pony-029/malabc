@@ -1,45 +1,38 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2244,
+ "total": 2225,
  "cats": [
   {
-   "kind": "index-assign",
-   "n": 393,
-   "pct": 17.5,
-   "cost": "需运行时（高）",
-   "sample": "x = x(! isnan (x));"
+   "kind": "call-assign",
+   "n": 381,
+   "pct": 17.1,
+   "cost": "未知函数/调用赋值（高）",
+   "sample": "neg_idx = V(EIGMAX + (0:row:(col-1)*row)) < 0;"
   },
   {
    "kind": "cell",
    "n": 225,
-   "pct": 10.0,
+   "pct": 10.1,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 9.9,
+   "pct": 10.0,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
-   "kind": "type-predicate",
-   "n": 183,
-   "pct": 8.2,
-   "cost": "有形状可折叠（中）",
-   "sample": "if (! isvector (x))"
-  },
-  {
    "kind": "string-switch",
    "n": 182,
-   "pct": 8.1,
+   "pct": 8.2,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
   {
    "kind": "condition-logical",
-   "n": 177,
+   "n": 176,
    "pct": 7.9,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
@@ -47,9 +40,16 @@
   {
    "kind": "assign-expr",
    "n": 173,
-   "pct": 7.7,
+   "pct": 7.8,
    "cost": "表达式（中）",
    "sample": "b=0.02;"
+  },
+  {
+   "kind": "type-predicate",
+   "n": 167,
+   "pct": 7.5,
+   "cost": "有形状可折叠（中）",
+   "sample": "if (! isvector (x))"
   },
   {
    "kind": "string-assign",
@@ -61,14 +61,14 @@
   {
    "kind": "colon-range",
    "n": 122,
-   "pct": 5.4,
+   "pct": 5.5,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
    "kind": "builtin-call",
    "n": 97,
-   "pct": 4.3,
+   "pct": 4.4,
    "cost": "需运行时/外部实现（高）",
    "sample": "x = sort (x(:));"
   },
@@ -103,7 +103,7 @@
   {
    "kind": "transpose",
    "n": 39,
-   "pct": 1.7,
+   "pct": 1.8,
    "cost": "转置（中）",
    "sample": "yCDF = (1:n)' / n;"
   },
@@ -117,7 +117,7 @@
   {
    "kind": "compound-assign",
    "n": 19,
-   "pct": 0.8,
+   "pct": 0.9,
    "cost": "语法（低）",
    "sample": "pair_index += 2;"
   },
@@ -134,6 +134,13 @@
    "pct": 0.5,
    "cost": "工程内函数（跨文件/工程映射）",
    "sample": "function fill_vals = other_interpolants (data_array, primary_locs,"
+  },
+  {
+   "kind": "index-assign",
+   "n": 10,
+   "pct": 0.4,
+   "cost": "需运行时（高）",
+   "sample": "x = x(! isnan (x));"
   },
   {
    "kind": "expr-continuation",
@@ -276,7 +283,7 @@
    ],
    [
     "&&",
-    28
+    27
    ]
   ]
  }

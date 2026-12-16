@@ -45,6 +45,14 @@ oneslen: 1 1 1
 pickmax: 4
 plus1: 2 3 4
 pow_elem: 1 4
+pred_char: 0
+pred_cols: 3
+pred_finite: 1 1 1
+pred_float: 1
+pred_matrix: 1
+pred_rows: 2
+pred_scalar: 1
+pred_vector: 1
 relu: 1 2 3 4 5
 rootabs: 1 1.4142135623730951 1.7320508075688772
 row1: 3 4

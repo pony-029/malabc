@@ -5035,6 +5035,28 @@
       "symptom": "(vec3,vec8) 混进 binary COMBOS 产生 246 个 MLC_ERR 用例，且长期被当通过",
       "title": "gen_cases selftest 加“二元组合必须可广播”检查：不可广播的用例永远别再进来",
       "witness": "tools/gen_cases.py"
+    },
+    {
+      "commit": "c902808d",
+      "id": "F459",
+      "root_cause": "别名走不经过 _cond_operand_tok；常量谓词没必要造算子",
+      "rule": "_lower_pred_alias 加常量（ismatrix/isfloat=1、ndims=2、ischar/islogical/iscell/isstruct=0，注释写明 f64-only 语义）；_cond_operand_tok 先匹配别名调用 → 分配临时量调 _lower_pred_alias；mir selftest 20→25；加 8 个 numeric 例（pred_*）真值入 numeric.expected，TP7 77 例与 Octave 一致",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "oct_num 里 ismatrix/isfloat/ndims/ischar/islogical/iscell/isstruct 未降；条件里 `if (isvector(a) && isfloat(b))` 的 _cond_side 也认不了别名（parse_line 无此算子）",
+      "title": "恒值谓词与条件里的谓词调用：f64-only 引擎里 ismatrix/isfloat/ndims 等语义确定，可直接 const",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "c902808d",
+      "id": "F460",
+      "root_cause": "classify 的规则 `ident = ident(...)` 把「对自己取下标」与「调用未知函数」混为一类",
+      "rule": "按 lhs 与 rhs 基名是否相同拆：相同→index-assign，不同→call-assign（新类，代价 未知函数/调用赋值（高））；重扫 gap：call-assign 381（17.1%）、total 2225",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "gap.json 最大类 index-assign 393 条，抽查 x = x(...) 只有少数，大多 T = diag (LAMBDA) / b = ones(...) / T = double(T)",
+      "title": "index-assign 桶名不副实：381/391 是「调用别的函数」而不是取下标",
+      "witness": "tools/gap_attrib.py"
     }
   ],
   "groups": {
