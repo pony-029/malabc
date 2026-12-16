@@ -146,6 +146,8 @@ def classify(rec):
             return "② m2c→C：m2c build 失败"
         if "跑不出数" in note:
             return "② m2c→C：生成物跑不出数"
+        if "运行期返回错误" in note:
+            return "② m2c→C：运行期 MLC_ERR（f: error）"
         return "② m2c→C：其它"
     if rec.get("link3") != "ok":
         return "③ C 回推：算子序列变化"
@@ -251,6 +253,8 @@ def _selftest():
         ({"link1": "ok", "link2": "ok", "link3": "ok"}, "通过"),
         ({"link1": "ok", "link2": "ok", "link3": "ok", "vm": "mismatch"},
          "⑦ 数值不一致（VM vs C）"),
+        ({"link1": "ok", "link2": "fail", "note": "运行期返回错误状态（MLC_ERR）"},
+         "② m2c→C：运行期 MLC_ERR（f: error）"),
     ]
     ok = all(classify(r) == want for r, want in cases)
     if ok:

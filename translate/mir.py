@@ -568,6 +568,18 @@ def _cond_atom_to_bool(atom, f, counter, out):
     a = _strip_wrapping_parens(atom)
     if not a:
         return None
+    # 括号里的复合条件（如 `(a > 1 || b > 2) && c > 3` 的原子）：递归降级（R1576）
+    # 注意��只有**顶层**真有 `&&`/`||` 才递归；否则 `x > (a && b)` 里剥括号后
+    # split 不出顶层分隔符，会把同一个串再喂回来 → RecursionError（R1576 踩过）。
+    if ("&&" in a or "||" in a) and not a.startswith(("~", "!")):
+        _tk = _split_top_logical(a)
+        if any(sep is not None for _, sep in _tk):
+            mark = len(out)
+            v = _lower_logical_chain(a, f, counter, out)
+            if v is None:
+                del out[mark:]
+                return None
+            return v
     neg = False
     if a.startswith(("~", "!")):
         neg = True
@@ -618,7 +630,8 @@ def _lower_logical_chain(cond, f, counter, out):
     tokens = _split_top_logical(cond)
     if any(not atom for atom, _ in tokens):
         return None
-    args = [a for a, _ in tokens]
+    if not any(sep is not None for _, sep in tokens):
+        return None            # 顶层没有分隔符：别把原串再当原子递归回来
     # 按顶层 `||` 分组；组内都是 `&&`
     groups = []
     cur_atoms, cur_ops = [], []
@@ -3339,6 +3352,19 @@ def _selftest(argv=None):
     t12, _ = to_mir("function y = f(a)\nif (isempty(a) || a > 0)\n  y = 1;\nend\nend\n")
     chk("op:OP-ISEMPTY" in t12 and "op:OP-OR" in t12 and "unmapped:" not in t12,
         "if (isempty(a) || a > 0) 谓词原子应降成 OP-ISEMPTY → OP-NE → OP-OR")
+    # R1576：优先级 `&&` 高于 `||`（OR 的右操作数应是 AND 的结果）；括号可改分组
+    t13, _ = to_mir("function y = f(a, b, c)\n"
+                    "if (a > 1 || b > 2 && c > 3)\n  y = 1;\nend\nend\n")
+    chk(t13.count("op:OP-AND") == 1 and t13.count("op:OP-OR") == 1
+        and t13.index("op:OP-AND") < t13.index("op:OP-OR")
+        and "unmapped:" not in t13,
+        "a > 1 || b > 2 && c > 3 应先 AND(b,c) 再 OR(a,·)")
+    t14, _ = to_mir("function y = f(a, b, c)\n"
+                    "if ((a > 1 || b > 2) && c > 3)\n  y = 1;\nend\nend\n")
+    chk(t14.count("op:OP-AND") == 1 and t14.count("op:OP-OR") == 1
+        and t14.index("op:OP-OR") < t14.index("op:OP-AND")
+        and "unmapped:" not in t14,
+        "(a > 1 || b > 2) && c > 3 应先 OR(a,b) 再 AND(·,c)")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

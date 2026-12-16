@@ -1,6 +1,6 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2277,
+ "total": 2268,
  "cats": [
   {
    "kind": "index-assign",
@@ -19,14 +19,14 @@
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 9.7,
+   "pct": 9.8,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
    "kind": "type-predicate",
-   "n": 192,
-   "pct": 8.4,
+   "n": 184,
+   "pct": 8.1,
    "cost": "有形状可折叠（中）",
    "sample": "if (! isvector (x))"
   },
@@ -39,7 +39,7 @@
   },
   {
    "kind": "condition-logical",
-   "n": 178,
+   "n": 177,
    "pct": 7.8,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
@@ -266,15 +266,15 @@
     41
    ],
    [
-    "&&",
-    30
-   ],
-   [
     "==/!=",
     29
    ],
    [
     "||",
+    29
+   ],
+   [
+    "&&",
     28
    ]
   ]

@@ -24,6 +24,7 @@ import collections
 import html
 import io
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -124,6 +125,13 @@ def analyze_one(src, d):
     # R1575：完整 stdout（`run` 截 200 字符只为展示；数值对拍要全量）
     rec["run_full"] = _rtxt[:20000]
     rec["link2"] = "ok" if run.returncode == 0 and rec["run"] else "fail"
+    # R1576：`f: error` / `f: unknown` 是 MLC_ERR —— main 退出码仍是 0，别把它当"跑通"。
+    # 实测 gen_cases 的不可广播组合（vec3+vec8）此前一直靠这条被算作"通过"。
+    if rec["link2"] == "ok" and re.search(r"^\S+: (error|unknown)$",
+                                          rec["run"], re.M):
+        rec["link2"] = "fail"
+        rec["note"] = "运行期返回错误状态（MLC_ERR）"
+        return rec
     if rec["link2"] != "ok":
         rec["note"] = "生成物跑不出数"
         return rec

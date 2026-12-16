@@ -79,8 +79,10 @@ TPL = [
 
 #: 场景 -> 允许的形状组合
 COMBOS = {
+    # R1576：删掉 ("vec3","vec8") —— 3 元 vs 8 元**不可广播**（MATLAB 会报错），
+    # 以前生成出来 C 运行返 MLC_ERR（`f: error`）却被三段链路当"通过"（246/3180）。
     "binary": [("scalar", "scalar"), ("vec3", "vec3"), ("vec8", "vec8"),
-               ("vec16", "vec16"), ("scalar", "vec8"), ("vec3", "vec8"),
+               ("vec16", "vec16"), ("scalar", "vec8"),
                ("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
     "reduce": [("vec3",), ("vec8",), ("vec16",), ("mat4x4",)],
     "unary": [("scalar",), ("vec8",), ("vec16",), ("mat2x3",)],
