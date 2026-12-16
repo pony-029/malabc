@@ -1,52 +1,52 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2304,
+ "total": 2277,
  "cats": [
   {
    "kind": "index-assign",
    "n": 393,
-   "pct": 17.1,
+   "pct": 17.3,
    "cost": "需运行时（高）",
    "sample": "x = x(! isnan (x));"
   },
   {
    "kind": "cell",
    "n": 225,
-   "pct": 9.8,
+   "pct": 9.9,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 9.6,
+   "pct": 9.7,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
-   "kind": "condition-logical",
-   "n": 202,
-   "pct": 8.8,
-   "cost": "逻辑运算/比较（中）",
-   "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
-  },
-  {
    "kind": "type-predicate",
    "n": 192,
-   "pct": 8.3,
+   "pct": 8.4,
    "cost": "有形状可折叠（中）",
    "sample": "if (! isvector (x))"
   },
   {
    "kind": "string-switch",
    "n": 182,
-   "pct": 7.9,
+   "pct": 8.0,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
   {
+   "kind": "condition-logical",
+   "n": 178,
+   "pct": 7.8,
+   "cost": "逻辑运算/比较（中）",
+   "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
+  },
+  {
    "kind": "assign-expr",
-   "n": 176,
+   "n": 173,
    "pct": 7.6,
    "cost": "表达式（中）",
    "sample": "b=0.02;"
@@ -54,21 +54,21 @@
   {
    "kind": "string-assign",
    "n": 136,
-   "pct": 5.9,
+   "pct": 6.0,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
   {
    "kind": "colon-range",
    "n": 122,
-   "pct": 5.3,
+   "pct": 5.4,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
    "kind": "builtin-call",
    "n": 120,
-   "pct": 5.2,
+   "pct": 5.3,
    "cost": "需运行时/外部实现（高）",
    "sample": "x = sort (x(:));"
   },
@@ -82,7 +82,7 @@
   {
    "kind": "flatten",
    "n": 56,
-   "pct": 2.4,
+   "pct": 2.5,
    "cost": "语法+运行时（中）",
    "sample": "keep_idx = [diff(x(:)); 1] > 0;"
   },
@@ -259,23 +259,23 @@
   "condition-logical": [
    [
     "<=/>=/</>",
-    58
+    50
    ],
    [
     "other",
     41
    ],
    [
-    "||",
-    37
+    "&&",
+    30
    ],
    [
     "==/!=",
-    34
+    29
    ],
    [
-    "&&",
-    32
+    "||",
+    28
    ]
   ]
  }

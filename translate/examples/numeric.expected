@@ -1,6 +1,8 @@
 above: 3 4 5
 anyv: 1
 cmp_and: 0
+cmp_call: 1
+cmp_empty: 1
 cmp_gt: 0 0 1
 cmp_if: 0
 cmp_ops: 1 0 1

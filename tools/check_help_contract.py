@@ -3374,6 +3374,8 @@ def main(argv=None):
                     help="打印「判据前缀 -> 主人」，加新门前先查")
     ap.add_argument("--fix-counts", dest="fix_counts", action="store_true",
                     help="把当前态文档「N 道…护栏 / N gates」里的 N 刷成真实门数（R1571）")
+    ap.add_argument("--fix", dest="fix", action="store_true",
+                    help="一次做完「刷文档目录（check_doc_flags --toc）+ 刷门数」（R1574）")
     args = ap.parse_args(argv)
     if args.selftest:
         return _selftest()
@@ -3381,6 +3383,12 @@ def main(argv=None):
         return _list_prefixes(repo_root())
     if args.fix_counts:
         return _fix_doc_counts(repo_root())
+    if args.fix:
+        root = repo_root()
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(root, "tools", "check_doc_flags.py"),
+                        "--toc"], stdin=subprocess.DEVNULL)
+        return _fix_doc_counts(root)
 
     root = repo_root()
     if not os.path.isdir(os.path.join(root, "tools")):

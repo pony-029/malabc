@@ -507,67 +507,118 @@ def _split_top_logical(cond):
     return tokens
 
 
+def _split_top_cmp(a):
+    """找**顶层**（括号外）的比较符；返回 (lhs, cmp, rhs) 或 None。"""
+    d, i, n = 0, 0, len(a)
+    while i < n:
+        ch = a[i]
+        if ch == "(":
+            d += 1
+        elif ch == ")":
+            d -= 1
+        elif d == 0:
+            two = a[i:i + 2]
+            if two in ("==", "~=", "<=", ">="):
+                return a[:i].strip(), two, a[i + 2:].strip()
+            if ch in "<>":
+                return a[:i].strip(), ch, a[i + 1:].strip()
+        i += 1
+    return None
+
+
+def _cond_operand_tok(text, f, counter, out):
+    """条件里比较的一侧 → 可作算子实参的 token（数字落 const 临时量）。
+
+    支持名字、数字与 `f(x)`（走 `_cond_side` —— 与单比较条件同一入口）。
+    **i64 标量操作数拒绝**（R1574）：`op:OP-LT` 只收 `mlc_array`，拿 `int64_t`
+    去编 C 会 `gcc` 失败（实测 `while (i < 5 && a < 10)`）；这档如实返回 None
+    让调用方退回 `if:0:eq:1` + unmapped，而不是吐出不编译的 C。
+    """
+    shapes = f.get("shapes") or {}
+    mark = len(out)
+    tok = _cond_side(text, shapes, counter, out)
+    if tok is None:
+        del out[mark:]
+        return None
+    if re.match(r"^-?\d+(?:\.\d+)?$", tok):
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        out.append("const:%s:%s" % (k, tok))
+        return k
+    types = f.get("types") or {}
+    is_i64 = (types.get(tok) == "i64"
+              or tok in (f.get("_scalars") or ())
+              or tok in (f.get("locals") or [])
+              or tok in (f.get("loopvars") or ())
+              or any(re.match(r"^for\s+%s\s*=" % re.escape(tok), ln.strip())
+                     for ln in (f.get("lines") or [])))
+    if is_i64 and not tok.startswith(("__", "m2c_")):
+        del out[mark:]
+        return None
+    return tok
+
+
 def _cond_atom_to_bool(atom, f, counter, out):
-    """条件原子 -> 0/1 临时量名（比较 / 裸名字 / `~名字`）；降不了返回 None。"""
+    """条件原子 -> 0/1 临时量名；降不了返回 None。
+
+    原子可以是：比较（两侧都可含调用，如 `sum(a) > 2`）· 裸表达式（`isempty(x)`）·
+    取反（`~名字` / `~调用`）。R1574：相比 R1573 只认"标识符/数字比较"，扩展为
+    与单比较条件同一套 `_cond_side` 入口。
+    """
     a = _strip_wrapping_parens(atom)
     if not a:
         return None
+    neg = False
     if a.startswith(("~", "!")):
-        nm = a[1:].strip()
-        if not re.match(r"^[A-Za-z_]\w*$", nm):
+        neg = True
+        a = _strip_wrapping_parens(a[1:])
+        if not a:
+            return None
+    sp = _split_top_cmp(a)
+    if sp is not None:
+        lhs, cmp_, rhs = sp
+        op = _CMP_OP_ID[cmp_]
+        lt = _cond_operand_tok(lhs, f, counter, out)
+        if lt is None:
+            return None
+        rt = _cond_operand_tok(rhs, f, counter, out)
+        if rt is None:
+            return None
+        counter[0] += 1
+        t = "m2c_c%d" % counter[0]
+        out.append("op:%s:%s:%s:%s" % (op, t, lt, rt))
+    else:
+        tok = _cond_operand_tok(a, f, counter, out)
+        if tok is None:
             return None
         counter[0] += 1
         k = "m2c_k%d" % counter[0]
         counter[0] += 1
         t = "m2c_c%d" % counter[0]
         out.append("const:%s:0" % k)
-        out.append("op:OP-EQ:%s:%s:%s" % (t, nm, k))
-        return t
-    m = re.match(r"^([A-Za-z_]\w*|-?\d+(?:\.\d+)?)\s*(==|~=|<=|>=|<|>)\s*"
-                 r"([A-Za-z_]\w*|-?\d+(?:\.\d+)?)$", a)
-    if m:
-        lhs, cmp_, rhs = m.groups()
-        toks = []
-        for side in (lhs, rhs):
-            if re.match(r"^-?\d+(?:\.\d+)?$", side):
-                counter[0] += 1
-                k = "m2c_k%d" % counter[0]
-                out.append("const:%s:%s" % (k, side))
-                toks.append(k)
-            else:
-                toks.append(side)
-        counter[0] += 1
-        t = "m2c_c%d" % counter[0]
-        out.append("op:%s:%s:%s:%s" % (_CMP_OP_ID[cmp_], t, toks[0], toks[1]))
-        return t
-    if re.match(r"^[A-Za-z_]\w*$", a):
+        out.append("op:%s:%s:%s:%s"
+                   % ("OP-EQ" if neg else "OP-NE", t, tok, k))
+        neg = False
+    if neg:
         counter[0] += 1
         k = "m2c_k%d" % counter[0]
         counter[0] += 1
-        t = "m2c_c%d" % counter[0]
+        t2 = "m2c_c%d" % counter[0]
         out.append("const:%s:0" % k)
-        out.append("op:OP-NE:%s:%s:%s" % (t, a, k))
-        return t
-    return None
+        out.append("op:OP-EQ:%s:%s:%s" % (t2, t, k))
+        t = t2
+    return t
 
 
-def _lower_if_logical(code, f, counter, out):
-    """`if (a > 2 && a < 5)`：把条件原子降成 0/1、`&&` → OP-AND、`||` → OP-OR，
-    再发 `if:<tmp>:ne:0`（R1573）。
-
-    只认**简单原子**（比较 / 裸名字 / `~名字`）；遇到调用等降不了的原子返回 False，
-    调用方照旧 `if:0:eq:1` + unmapped（保住块平衡、函数不会被驱动）。
-    """
-    m = re.match(r"^if\s+(.+)$", code.strip())
-    if not m:
-        return False
-    cond = _strip_wrapping_parens(m.group(1))
+def _lower_logical_chain(cond, f, counter, out):
+    """把含 `&&` / `||` 的条件表达式降成 0/1 临时量；降不了返回 None。"""
+    cond = _strip_wrapping_parens(cond)
     if "&&" not in cond and "||" not in cond:
-        return False
+        return None
     tokens = _split_top_logical(cond)
     if any(not atom for atom, _ in tokens):
-        return False
-
+        return None
+    args = [a for a, _ in tokens]
     # 按顶层 `||` 分组；组内都是 `&&`
     groups = []
     cur_atoms, cur_ops = [], []
@@ -582,13 +633,13 @@ def _lower_if_logical(code, f, counter, out):
     for g_atoms, g_ops in groups:
         v = _cond_atom_to_bool(g_atoms[0], f, counter, out)
         if v is None:
-            return False
+            return None
         for op_raw, atom in zip(g_ops, g_atoms[1:]):
             if op_raw != "&&":
-                return False
+                return None
             w = _cond_atom_to_bool(atom, f, counter, out)
             if w is None:
-                return False
+                return None
             counter[0] += 1
             t = "m2c_c%d" % counter[0]
             out.append("op:OP-AND:%s:%s:%s" % (t, v, w))
@@ -601,7 +652,46 @@ def _lower_if_logical(code, f, counter, out):
         t = "m2c_c%d" % counter[0]
         out.append("op:OP-OR:%s:%s:%s" % (t, v, w))
         v = t
+    return v
+
+
+def _lower_if_logical(code, f, counter, out):
+    """`if (a > 2 && sum(a) < 5)` → 0/1 链 + `if:<tmp>:ne:0`（R1573/R1574）。"""
+    m = re.match(r"^if\s+(.+)$", code.strip())
+    if not m:
+        return False
+    mark = len(out)
+    v = _lower_logical_chain(m.group(1), f, counter, out)
+    if v is None:
+        del out[mark:]          # 失败不留半截条件码
+        return False
     out.append("if:%s:ne:0" % v)
+    return True
+
+
+def _lower_while_logical(code, f, counter, out):
+    """`while (<含 && / ||>)` → `while:1:eq:1` + 循环体首行重算条件 + 假则 break。
+
+    与单比较 while 的 `_while_with_expr` 同一形态：条件每轮在循环体内重算，
+    不能在循环外只算一次（否则是旧值）。失败返回 False（调用方走占位 + unmapped）。
+    """
+    m = re.match(r"^while\s+(.+)$", code.strip())
+    if not m:
+        return False
+    cond = _strip_wrapping_parens(m.group(1))
+    if "&&" not in cond and "||" not in cond:
+        return False
+    mark = len(out)
+    v = _lower_logical_chain(cond, f, counter, out)
+    if v is None:
+        del out[mark:]
+        return False
+    counter[0] += 1
+    k = "m2c_k%d" % counter[0]
+    out.append("const:%s:0" % k)
+    out.append("if:%s:eq:%s" % (v, k))
+    out.append("break")
+    out.append("end")          # 收束上面这个 if（它不进 blocks，故不 pop）
     return True
 
 
@@ -2535,6 +2625,7 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if _t == "i64":
                 scalar_names.add(_n)
         scalars = scalar_names        # 同一个集合的别名，不再维护两份
+        f["_scalars"] = scalars       # 条件降级（R1574）要能知道谁是 i64 标量
         blocks = []                    # 块栈："for" / "if"
         n_noop = [0]                   # 被安全丢弃的空操作条数（R969）
         # elseif 去糖后多压的 if 层数：{块深度: 层数}，由 `end` 处补弹（R877）
@@ -2749,6 +2840,12 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 if _lower_if_logical(code, f, idx_counter, out):
                     blocks.append("if")
                     continue
+            if code.startswith("while ") and ("&&" in code or "||" in code):
+                out.append("while:1:eq:1")
+                if _lower_while_logical(code, f, idx_counter, out):
+                    blocks.append("while")
+                    continue
+                out.pop()          # 条件降不了：撤掉 while 行，交给兜底占位 + unmapped
             ib = _IF_BARE.match(code)
             if ib and not _IF_RE.match(code):
                 if _emit_bare_cond("if", ib, f.get("shapes") or {},
@@ -3235,6 +3332,13 @@ def _selftest(argv=None):
     t10, _ = to_mir("function y = f(a, b)\nif (a > 2 || b < 5)\n  y = 1;\nend\nend\n")
     chk("op:OP-OR" in t10 and "unmapped:" not in t10,
         "if (a > 2 || b < 5) 应降成 OP-OR")
+    # R1574：调用原子（`sum(a) > 0` / `isempty(a)`）走 _cond_side
+    t11, _ = to_mir("function y = f(a)\nif (sum(a) > 0 && a > 0)\n  y = 1;\nend\nend\n")
+    chk("op:OP-SUM" in t11 and "op:OP-AND" in t11 and "unmapped:" not in t11,
+        "if (sum(a) > 0 && a > 0) 调用原子应降成 OP-SUM → OP-GT → OP-AND")
+    t12, _ = to_mir("function y = f(a)\nif (isempty(a) || a > 0)\n  y = 1;\nend\nend\n")
+    chk("op:OP-ISEMPTY" in t12 and "op:OP-OR" in t12 and "unmapped:" not in t12,
+        "if (isempty(a) || a > 0) 谓词原子应降成 OP-ISEMPTY → OP-NE → OP-OR")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

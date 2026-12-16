@@ -417,7 +417,12 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                         found = bcast_shape(&a, &b);
                     }
                 }
-                "OP-SUM" | "OP-MEAN" | "OP-MAX" | "OP-MIN" | "OP-INDEX" => {
+                "OP-SUM" | "OP-MEAN" | "OP-MAX" | "OP-MIN" | "OP-INDEX"
+                // 标量结果算子（R1574）：`resolved_shape_d` 原先缺这族 →
+                // `isempty(a) || a > 1` 的中间结果 `m2c_c3` 推不出形状 → TODO(shape) 桩
+                | "OP-ISEMPTY" | "OP-NUMEL" | "OP-LENGTH" | "OP-SIZE"
+                | "OP-ANY" | "OP-ALL" | "OP-NNZ" | "OP-ISREAL" | "OP-ISNUMERIC"
+                | "OP-ISEQUAL" | "OP-ISEQUALK" => {
                     found = Some(vec![1]);
                 }
                 _ => {}

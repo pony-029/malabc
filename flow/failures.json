@@ -4925,6 +4925,28 @@
       "symptom": "OP-AND/OP-OR 落地后没有数值验证；RS3 覆盖率需新分支被执行",
       "title": "逻辑算子的真值与覆盖：标量 && / || 两例走 Octave 真值",
       "witness": "translate/examples/numeric/cmp_and.m"
+    },
+    {
+      "commit": "49609d99",
+      "id": "F449",
+      "root_cause": "_cond_operand_tok 不看 f 的标量集合；而 scalars 是 to_mir 局部 set，f 上没暴露",
+      "rule": "在 to_mir 里 f[\"_scalars\"]=scalars；_cond_operand_tok 对 i64 标量回滚 out 并返 None；_lower_if_logical 失败时也按 mark 回滚，让调用方退回 if:0:eq:1 + unmapped（诚实拒绝，不出编译不过的 C）",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "while (i < 5 && a < 10) 生成 op:OP-LT:m2c_c2:i:m2c_k1，gcc 编译失败（int64_t 传给 mlc_array 形参）",
+      "title": "复合条件里不能拿 i64 标量直接进 OP-LT：要查同一次 to_mir 的 scalars 集合并回滚",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "49609d99",
+      "id": "F450",
+      "root_cause": "emit.rs 的 resolved_shape_d 的标量结果分支只有 SUM/MEAN/MAX/MIN/INDEX，缺 ISEMPTY/NUMEL/LENGTH/SIZE/ANY/ALL/NNZ/ISREAL/ISNUMERIC/ISEQUAL/ISEQUALK（out_shape 里有）",
+      "rule": "resolved_shape_d 补全与 out_shape 同一张标量结果清单；重探针 isempty_or link1/2/3 ok 输出 0；另扩展复合条件原子经 _cond_side 支持调用（sum(a) > 0 等）",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "isempty_or 探针 link2 ok 但 C 里 TODO(shape): m2c_c3 形状推不出",
+      "title": "out_shape 有的形状，resolved_shape_d 也要有：isempty(a) || a>1 卡在缺标量结果算子",
+      "witness": "rust/m2c/src/emit.rs"
     }
   ],
   "groups": {
