@@ -4980,6 +4980,28 @@
       "symptom": "gap_attrib 重扫 oct_num 未映射从 2277 骤降到 1209；排查 40 个文件里 10 个 to_mir 抛 RecursionError（被 except 静默跳过）",
       "title": "嵌套逻辑递归要限定“顶层有分隔符”，否则 x > (a && b) 直接 RecursionError",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "11ec578e",
+      "id": "F454",
+      "root_cause": "gen_cases TPL/COMBOS 无逻辑与条件场景；门没查 skip 数",
+      "rule": "TPL 加 and(y=a & b)/or(y=a | b)（binary 组合）与 ifc（if (a > 2 && a < 5) 多行模板，scene cond: scalar/vec3/vec8/vec16/mat2x3/mat4x4），先逐形探针通过再重生成 ff_c6 重跑：3180/3180 通过、vm checked 3180 ok 3180 mismatch 0 skip 0、fp 5031b61b735fbe5b；check_fullflow_classify QF2 加 vm.skip==0",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "OP-AND/OP-OR 与 if 复合条件此前只在 numeric 例子/探针里，3180 主回归测不到；QF2 只要求 vm.checked>0（全 skip 也能过）",
+      "title": "逻辑与复合条件进主回归语料：先验证形状组合合法，再重生成 3180；QF2 收紧 vm.skip==0",
+      "witness": "tools/gen_cases.py"
+    },
+    {
+      "commit": "11ec578e",
+      "id": "F455",
+      "root_cause": "分类器不直接看 run 文本；gap_attrib 不记录异常",
+      "rule": "classify 增正则 `^\\S+: (error|unknown)$` → 运行期 MLC_ERR 类别 + selftest；gap_attrib 记录 parse_errors 写进 json 并在输出打印（本轮 0 个）",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "classify 只看 link2 != ok+note，若上游没把 f: error 判 fail 就会漏；gap_attrib 的 except 静默跳过文件曾让重扫虚降（1209）",
+      "title": "分类器再补一道防线：即使 link2 被误记 ok，run 里 f: error 也归失败；gap_attrib 记录解析异常",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {

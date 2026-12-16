@@ -141,6 +141,7 @@ def scan(src):
     calltop = collections.Counter()
     projtop = collections.Counter()
     condtop = collections.Counter()
+    perr = []                                  # 解析抛异常的文件（不得静默跳过）
     ex = {}
     files = [f for f in sorted(os.listdir(src)) if f.endswith(".m")]
     # **工程内定义的函数名**（R1565）：`load_model`、`print_usage` 这种在本目录里有
@@ -163,7 +164,8 @@ def scan(src):
             code = io.open(os.path.join(src, f), encoding="utf-8",
                            errors="replace").read()
             txt, _st = M.to_mir(code)
-        except Exception:                  # noqa: BLE001
+        except Exception as _e:            # noqa: BLE001 - 记录，不要静默吞（R1577）
+            perr.append("%s: %s" % (f, type(_e).__name__))
             continue
         for ln in txt.splitlines():
             if not ln.startswith("unmapped:"):
@@ -206,6 +208,7 @@ def scan(src):
             "cats": [{"kind": k, "n": v, "pct": round(100.0 * v / tot, 1),
                       "cost": COST.get(k, "待定"), "sample": ex[k]}
                      for k, v in cat.most_common()],
+            "parse_errors": perr,
             "details": {"call-unknown": calltop.most_common(20),
                         "project-call": projtop.most_common(20),
                         "condition-logical": condtop.most_common(10)}}
@@ -261,6 +264,9 @@ def main(argv=None):
     for c in d["cats"]:
         print("  %5d (%4.1f%%) %-16s %-24s %s"
               % (c["n"], c["pct"], c["kind"], c["cost"], c["sample"]))
+    if d.get("parse_errors"):
+        print("  ⚠ 解析抛异常 %d 个文件：%s"
+              % (len(d["parse_errors"]), d["parse_errors"][:5]))
     dd = d.get("details") or {}
     for k in ("call-unknown", "project-call", "condition-logical"):
         if dd.get(k):

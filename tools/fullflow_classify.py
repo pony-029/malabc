@@ -136,6 +136,9 @@ def classify(rec):
     _run = rec.get("run") or ""
     if "TODO(shape)" in _c or "unimplemented" in _run.lower():
         return "② m2c→C：TODO(shape) 桩（形状推不出）"
+    # R1577：即使 link2 被误记 ok，`f: error` / `f: unknown`（MLC_ERR）也不许算通过
+    if re.search(r"(?m)^\S+:\s*(error|unknown)\s*$", _run):
+        return "② m2c→C：运行期 MLC_ERR（f: error）"
     if rec.get("link2") != "ok":
         note = rec.get("note") or ""
         if "gcc 编译失败" in note:
@@ -254,6 +257,8 @@ def _selftest():
         ({"link1": "ok", "link2": "ok", "link3": "ok", "vm": "mismatch"},
          "⑦ 数值不一致（VM vs C）"),
         ({"link1": "ok", "link2": "fail", "note": "运行期返回错误状态（MLC_ERR）"},
+         "② m2c→C：运行期 MLC_ERR（f: error）"),
+        ({"link1": "ok", "link2": "ok", "link3": "ok", "run": "f: error"},
          "② m2c→C：运行期 MLC_ERR（f: error）"),
     ]
     ok = all(classify(r) == want for r, want in cases)

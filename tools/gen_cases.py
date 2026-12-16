@@ -75,6 +75,10 @@ TPL = [
     ("pow", 2, "y = a .^ b;", "binary"),
     ("gt", 2, "y = a > b;", "binary"),
     ("le", 2, "y = a <= b;", "binary"),
+    # R1577：逻辑与 / 或 与 复合条件 if（进主回归；形状组合全部可广播/标量条件）
+    ("and", 2, "y = a & b;", "binary"),
+    ("or", 2, "y = a | b;", "binary"),
+    ("ifc", 1, "if (a > 2 && a < 5)\n  y = 1;\nelse\n  y = 0;\nend", "cond"),
 ]
 
 #: 场景 -> 允许的形状组合
@@ -92,6 +96,9 @@ COMBOS = {
                # VM/C hcat 都要覆盖到；此前只有 1-D 组合，2-D 从未被测。
                ("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
     "index": [("vec8",), ("vec16",), ("mat4x4",)],
+    # 复合条件 `if (a > 2 && a < 5)`：单输入，覆盖标量到 2-D（条件取首元素两侧一致）
+    "cond": [("scalar",), ("vec3",), ("vec8",), ("vec16",),
+             ("mat2x3",), ("mat4x4",)],
 }
 
 
