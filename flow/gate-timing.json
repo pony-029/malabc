@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-16 23:46:31",
- "total_s": 33.9,
+ "ts": "2026-12-16 23:52:36",
+ "total_s": 34.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 13.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -18,7 +18,7 @@
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.7,
+   "s": 3.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,6 +59,13 @@
    "why": ""
   },
   {
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
@@ -66,15 +73,8 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_doc_flags.py",
-   "s": 0.4,
+   "s": 0.5,
    "ok": true,
    "cached": true,
    "why": ""
@@ -172,6 +172,13 @@
   },
   {
    "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -311,13 +318,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -374,7 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

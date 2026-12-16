@@ -60,6 +60,11 @@ def _ops(text):
     return c
 
 
+def run_is_error(run_text):
+    """C main 的 stdout 里是否有 `<name>: error|unknown`（MLC_ERR / 未知；R1578 抽出供单测）。"""
+    return bool(re.search(r"^\S+: (error|unknown)$", run_text or "", re.M))
+
+
 def analyze_one(src, d):
     """跑三段，返回一行记录。"""
     stem = os.path.splitext(os.path.basename(src))[0]
@@ -127,8 +132,7 @@ def analyze_one(src, d):
     rec["link2"] = "ok" if run.returncode == 0 and rec["run"] else "fail"
     # R1576：`f: error` / `f: unknown` 是 MLC_ERR —— main 退出码仍是 0，别把它当"跑通"。
     # 实测 gen_cases 的不可广播组合（vec3+vec8）此前一直靠这条被算作"通过"。
-    if rec["link2"] == "ok" and re.search(r"^\S+: (error|unknown)$",
-                                          rec["run"], re.M):
+    if rec["link2"] == "ok" and run_is_error(rec["run"]):
         rec["link2"] = "fail"
         rec["note"] = "运行期返回错误状态（MLC_ERR）"
         return rec

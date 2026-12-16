@@ -45,6 +45,13 @@ def scan(fp=None):
     if total <= 0 or not cats:
         problems.append("GA1 total=%r cats=%d：缺总数或分类为空"
                         % (d.get("total"), len(cats)))
+    # R1578：解析抛异常不得静默跳过 —— 记录在 parse_errors，必须为空（R1576 的 1209 虚降教训）
+    if "parse_errors" not in d:
+        problems.append("GA1 缺 parse_errors 字段（旧产物？重跑 gap_attrib）")
+    elif d.get("parse_errors"):
+        pe = d.get("parse_errors")
+        problems.append("GA1 parse_errors 非空：%d 个文件解析抛异常（%r）"
+                        % (len(pe), pe[:3]))
     details = d.get("details") or {}
     for k in _DETAIL_KEYS:
         if not details.get(k):
@@ -77,7 +84,7 @@ def selftest():
     try:
         okp = os.path.join(d, "ok.json")
         io.open(okp, "w", encoding="utf-8").write(json.dumps({
-            "total": 10, "cats": [{"kind": "a", "n": 10}],
+            "total": 10, "cats": [{"kind": "a", "n": 10}], "parse_errors": [],
             "details": {"call-unknown": [["x", 1]], "project-call": [["y", 1]],
                         "condition-logical": [["z", 1]]}}))
         chk(scan(okp)[0] == [], "合格数据应全绿")
@@ -93,6 +100,15 @@ def selftest():
         io.open(bad2, "w", encoding="utf-8").write(json.dumps({
             "total": 0, "cats": [], "details": {}}))
         chk(any("GA1" in p for p in scan(bad2)[0]), "total=0/cats 空应报 GA1")
+
+        bad3 = os.path.join(d, "bad3.json")
+        io.open(bad3, "w", encoding="utf-8").write(json.dumps({
+            "total": 10, "cats": [{"kind": "a", "n": 10}],
+            "parse_errors": ["x.m: RecursionError"],
+            "details": {"call-unknown": [["x", 1]], "project-call": [["y", 1]],
+                        "condition-logical": [["z", 1]]}}))
+        chk(any("parse_errors 非空" in p for p in scan(bad3)[0]),
+            "parse_errors 非空应报 GA1")
 
         miss = os.path.join(d, "nope.json")
         chk(any(p.startswith("缺输入") for p in scan(miss)[0]),

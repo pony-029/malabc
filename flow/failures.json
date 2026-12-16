@@ -5002,6 +5002,17 @@
       "symptom": "classify 只看 link2 != ok+note，若上游没把 f: error 判 fail 就会漏；gap_attrib 的 except 静默跳过文件曾让重扫虚降（1209）",
       "title": "分类器再补一道防线：即使 link2 被误记 ok，run 里 f: error 也归失败；gap_attrib 记录解析异常",
       "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "5c0a8e20",
+      "id": "F456",
+      "root_cause": "判据分散在集成路径 / 无自证",
+      "rule": "check_gap_attrib GA1 要求 parse_errors 字段存在且为空（+反例字符串）；check_help_contract 抽出 _fix_all(root,_run) 并用假 runner 自证两步（toc+门数）；three_links_report 抽 run_is_error(text) 纯函数，classifier --selftest 加 5 条正反例",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "gap 的 parse_errors 字段没门守（曾经静默跳过文件虚降）；--fix（toc+门数）没有 selftest；f:error 判定嵌在 analyze_one 里没法单测",
+      "title": "把判据抽成纯函数并各自带反例：gap parse_errors 进门、--fix 自证、run_is_error 单测",
+      "witness": "tools/check_gap_attrib.py"
     }
   ],
   "groups": {

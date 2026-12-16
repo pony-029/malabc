@@ -261,7 +261,17 @@ def _selftest():
         ({"link1": "ok", "link2": "ok", "link3": "ok", "run": "f: error"},
          "② m2c→C：运行期 MLC_ERR（f: error）"),
     ]
-    ok = all(classify(r) == want for r, want in cases)
+    ok_cls = all(classify(r) == want for r, want in cases)
+    # R1578：run_is_error（three_links_report 判 link2 用的纯函数）正反例
+    ok_run = True
+    import three_links_report as _tlr
+    for s_txt, want in (("f: 1 2 3", False), ("f: error", True),
+                        ("a: assumed shape [4]\r\nf: error", True),
+                        ("f: unimplemented", False), ("f: unknown", True)):
+        if _tlr.run_is_error(s_txt) != want:
+            ok_run = False
+            print("  [selftest] run_is_error(%r) != %r" % (s_txt, want))
+    ok = ok_cls and ok_run
     if ok:
         good += 1
     else:

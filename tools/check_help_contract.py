@@ -3279,6 +3279,22 @@ def _selftest():
         expect("--fix-counts 刷成真实门数",
                ("%d gates" % real_guard_count()) not in _got, False)
         expect("--fix-counts 不破坏其它行", "keep me" not in _got, False)
+        # R1578：`--fix` = toc 步骤 + 刷门数；用假 runner 验证两步都发生（不碰真仓库）
+        _calls = []
+
+        def _fake_run(argv, **kw):
+            _calls.append(list(argv))
+
+        _rd2 = os.path.join(_tmp, "README.md")
+        io.open(_rd2, "w", encoding="utf-8", newline="").write("99 gates\n")
+        _fix_all(_tmp, _run=_fake_run)
+        _got2 = io.open(_rd2, encoding="utf-8", newline="").read()
+        expect("--fix 先调 check_doc_flags.py --toc",
+               not (_calls and "check_doc_flags.py" in " ".join(_calls[0])
+                    and "--toc" in _calls[0]),
+               False)
+        expect("--fix 顺带刷门数",
+               ("%d gates" % real_guard_count()) not in _got2, False)
     finally:
         _shutil.rmtree(_tmp, ignore_errors=True)
 
@@ -3321,6 +3337,18 @@ def _list_prefixes(root):
     print("\n%d 个门声明了前缀；加新门前先在这里查一遍，"
           "撞了就走 PREFIX_OWNERSHIP_* 或换字母。" % len(rows))
     return 0
+
+
+def _fix_all(root, _run=None):
+    """`--fix`：先把文档目录刷到最新（check_doc_flags --toc），再刷门数（R1578）。
+
+    `_run` 仅供 selftest 注入假 runner（避免在自证里真改仓库）。
+    """
+    import subprocess
+    run = _run or subprocess.run
+    run([sys.executable, os.path.join(root, "tools", "check_doc_flags.py"),
+         "--toc"], stdin=subprocess.DEVNULL)
+    return _fix_doc_counts(root)
 
 
 def _fix_doc_counts(root):
@@ -3384,11 +3412,7 @@ def main(argv=None):
     if args.fix_counts:
         return _fix_doc_counts(repo_root())
     if args.fix:
-        root = repo_root()
-        import subprocess
-        subprocess.run([sys.executable, os.path.join(root, "tools", "check_doc_flags.py"),
-                        "--toc"], stdin=subprocess.DEVNULL)
-        return _fix_doc_counts(root)
+        return _fix_all(repo_root())
 
     root = repo_root()
     if not os.path.isdir(os.path.join(root, "tools")):
