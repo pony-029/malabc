@@ -1,6 +1,6 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2155,
+ "total": 2153,
  "cats": [
   {
    "kind": "call-assign",
@@ -12,7 +12,7 @@
   {
    "kind": "cell",
    "n": 225,
-   "pct": 10.4,
+   "pct": 10.5,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
@@ -26,7 +26,7 @@
   {
    "kind": "string-switch",
    "n": 182,
-   "pct": 8.4,
+   "pct": 8.5,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
@@ -60,8 +60,8 @@
   },
   {
    "kind": "type-predicate",
-   "n": 116,
-   "pct": 5.4,
+   "n": 114,
+   "pct": 5.3,
    "cost": "有形状可折叠（中）",
    "sample": "is_sparse = issparse (sigma);"
   },

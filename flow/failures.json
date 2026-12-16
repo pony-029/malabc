@@ -5090,6 +5090,17 @@
       "symptom": "assign-expr 173 条里大量 `b=0.02;`、`window_size = ...`；实测 b = 0.02/0.5/-0.02/1e-3/.5 全部 unmapped，而 b = 5 可降成 var:i64+set",
       "title": "浮点字面量赋值 `b = 0.02` / `1e-3` 整类 unmapped：_ATOM 只认整数与名字",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "43bd68c7",
+      "id": "F464",
+      "root_cause": "_lower_logical_chain 只在 if/while 用，且总产出临时量，不会写回左值",
+      "rule": "_lower_logical_chain 加 final_lhs：最后一次 AND/OR 直接写 lhs（不建临时量、不用 OP-COPY）；新增 _lower_logical_assign 匹配 `lhs = <含 &&/||>` 并拒绝 i64 标量左值，失败按 mark 回滚；mir --selftest 28→30；端到端 istab_vec=0/istab_mat=1/flag_cmp=[0 0 1]/or3=1 全 link+vm ok；gap 2155→2153（该写法本身少）",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "`istab = isnumeric(T) && ~ isvector(T);` 与 `flag = a > 2 && b < 5;` 是赋值不是 if 条件，整行 unmapped",
+      "title": "赋值右侧的逻辑组合：把条件链降级复用到赋值，末次合并直接写左值",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {

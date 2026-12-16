@@ -647,8 +647,12 @@ def _cond_atom_to_bool(atom, f, counter, out):
     return t
 
 
-def _lower_logical_chain(cond, f, counter, out):
-    """把含 `&&` / `||` 的条件表达式降成 0/1 临时量；降不了返回 None。"""
+def _lower_logical_chain(cond, f, counter, out, final_lhs=None):
+    """把含 `&&` / `||` 的条件表达式降成 0/1 临时量；降不了返回 None。
+
+    `final_lhs`（R1583）：最后一次合并的结果直接写进这个名字（赋值右侧用），
+    不再建临时量 —— 也就不用再补一条 OP-COPY/set。
+    """
     cond = _strip_wrapping_parens(cond)
     if "&&" not in cond and "||" not in cond:
         return None
@@ -667,6 +671,16 @@ def _lower_logical_chain(cond, f, counter, out):
             groups.append((cur_atoms, cur_ops[:-1]))
             cur_atoms, cur_ops = [], []
 
+    total_combines = sum(len(g_ops) for _, g_ops in groups) + (len(groups) - 1)
+    done = [0]
+
+    def _dst():
+        done[0] += 1
+        if final_lhs is not None and done[0] == total_combines:
+            return final_lhs
+        counter[0] += 1
+        return "m2c_c%d" % counter[0]
+
     vals = []
     for g_atoms, g_ops in groups:
         v = _cond_atom_to_bool(g_atoms[0], f, counter, out)
@@ -678,19 +692,39 @@ def _lower_logical_chain(cond, f, counter, out):
             w = _cond_atom_to_bool(atom, f, counter, out)
             if w is None:
                 return None
-            counter[0] += 1
-            t = "m2c_c%d" % counter[0]
+            t = _dst()
             out.append("op:OP-AND:%s:%s:%s" % (t, v, w))
             v = t
         vals.append(v)
 
     v = vals[0]
     for w in vals[1:]:
-        counter[0] += 1
-        t = "m2c_c%d" % counter[0]
+        t = _dst()
         out.append("op:OP-OR:%s:%s:%s" % (t, v, w))
         v = t
     return v
+
+
+#: `lhs = <含 && / || 的表达式>`（R1583）：赋值右侧的逻辑组合
+_LOGICAL_ASSIGN_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*;?\s*$")
+
+
+def _lower_logical_assign(out, code, f, counter):
+    """`istab = isnumeric(T) && ~ isvector(T);` → 与条件同一套原子降级，结果直接写 lhs。"""
+    m = _LOGICAL_ASSIGN_RE.match(code)
+    if not m:
+        return False
+    lhs, rhs = m.group(1), m.group(2).strip().rstrip(";").strip()
+    if "&&" not in rhs and "||" not in rhs:
+        return False
+    if lhs in (f.get("_scalars") or ()):      # i64 标量左值不走 0/1 数组链
+        return False
+    mark = len(out)
+    v = _lower_logical_chain(rhs, f, counter, out, final_lhs=lhs)
+    if v is None:
+        del out[mark:]
+        return False
+    return True
 
 
 def _lower_if_logical(code, f, counter, out):
@@ -3144,6 +3178,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     # 必须有 `_is_known_var`：`y = zeros(1,4)` 的形态和 `A(i,j)` 一模一样，
                     # 少了这一层会把 `zeros` 当数组去取下标（实测把 cumsum_loop 变成桩）。
                     continue
+            if _lower_logical_assign(out, code, f, idx_counter):
+                continue
             if _lower_cmp_assign(out, code, idx_counter):
                 continue
             if _lower_pred_alias(out, code, idx_counter):
@@ -3523,6 +3559,14 @@ def _selftest(argv=None):
     t27, _ = to_mir("function y = f(a)\nb = 1e-3;\ny = a;\nend\n")
     chk("const:b:1e-3" in t27 and "unmapped:" not in t27,
         "b = 1e-3 应降成 const:b:1e-3")
+    # R1583：赋值右侧的逻辑组合（结果直接写左值）
+    t28, _ = to_mir("function y = f(a, b)\nflag = a > 2 && b < 5;\ny = flag;\nend\n")
+    chk("op:OP-AND:flag:" in t28 and "unmapped:" not in t28,
+        "flag = a > 2 && b < 5 应直接 AND 到 flag")
+    t29, _ = to_mir("function y = f(T)\n"
+                    "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
+    chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,
+        "istab = isnumeric(T) && ~isvector(T) 应降成 AND 到 istab")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0
