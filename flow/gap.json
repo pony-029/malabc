@@ -1,11 +1,11 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2170,
+ "total": 2155,
  "cats": [
   {
    "kind": "call-assign",
    "n": 381,
-   "pct": 17.6,
+   "pct": 17.7,
    "cost": "未知函数/调用赋值（高）",
    "sample": "neg_idx = V(EIGMAX + (0:row:(col-1)*row)) < 0;"
   },
@@ -19,7 +19,7 @@
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 10.2,
+   "pct": 10.3,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
@@ -31,18 +31,18 @@
    "sample": "case 'cochran'"
   },
   {
-   "kind": "assign-expr",
-   "n": 173,
-   "pct": 8.0,
-   "cost": "表达式（中）",
-   "sample": "b=0.02;"
-  },
-  {
    "kind": "condition-logical",
    "n": 172,
-   "pct": 7.9,
+   "pct": 8.0,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
+  },
+  {
+   "kind": "assign-expr",
+   "n": 158,
+   "pct": 7.3,
+   "cost": "表达式（中）",
+   "sample": "beta = p .* (1 - p);"
   },
   {
    "kind": "string-assign",
@@ -54,14 +54,14 @@
   {
    "kind": "colon-range",
    "n": 122,
-   "pct": 5.6,
+   "pct": 5.7,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
    "kind": "type-predicate",
    "n": 116,
-   "pct": 5.3,
+   "pct": 5.4,
    "cost": "有形状可折叠（中）",
    "sample": "is_sparse = issparse (sigma);"
   },

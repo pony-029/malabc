@@ -91,6 +91,10 @@ _LOCAL_RE = re.compile(r"^\s*%\s*@m2c\s+local\s+(?P<name>[A-Za-z_]\w*)\s+i64$")
 _ASSIGN_SPLIT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.+)$")
 #: 纯整数或纯名字
 _ATOM = re.compile(r"^(\d+|[A-Za-z_]\w*)$")
+#: 浮点字面量（R1582）：`0.02` / `.5` / `1e-3` / `-2.5e4` 赋值此前全部 unmapped
+#: （`_ATOM` 只认整数与名字）。
+_FLOAT_LIT = re.compile(
+    r"^-?(?:(?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+)$")
 #: 标量二元：`a + 1`
 _BIN = re.compile(r"^([A-Za-z_]\d*\w*|\d+)\s*([+\-*/])\s*([A-Za-z_]\w*|\d+)$")
 _BIN_OP = {"+": "add", "-": "sub", "*": "mul", "/": "div", ".^": "pow"}
@@ -3249,6 +3253,20 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                             scalar_names.add(lhs)
                             out.append("set:%s:%s" % (lhs, rhs))
                         continue
+                    # R1582：浮点字面量赋值 `b = 0.02` / `x = 1e-3` → const/mov（1x1 数组）。
+                    # 不能进 i64 标量路径；若左值已经是 i64 标量则如实放弃。
+                    if _FLOAT_LIT.match(rhs) and lhs not in scalar_names:
+                        _produced = any(
+                            (ln.startswith("op:") and len(ln.split(":")) > 2
+                             and ln.split(":")[2] == lhs)
+                            or ln.startswith(("const:%s:" % lhs, "mov:%s:" % lhs,
+                                              "fill:%s:" % lhs, "set:%s:" % lhs))
+                            for ln in out)
+                        if _produced:
+                            out.append("mov:%s:%s" % (lhs, rhs))
+                        else:
+                            out.append("const:%s:%s" % (lhs, rhs))
+                        continue
                     fm0 = _FILL_RE.match(rhs)
                     if fm0:
                         dims = [d.strip() for d in fm0.group(2).split(",")
@@ -3498,6 +3516,13 @@ def _selftest(argv=None):
     t25, _ = to_mir("function y = f(a)\nif (! isvector(a))\n  y = 1;\nend\nend\n")
     chk("unmapped:" not in t25 and "op:OP-SIZE" in t25 and "if:" in t25,
         "if (! isvector(a)) 应降成 SIZE/EQ/OR 后作 if 条件")
+    # R1582：浮点字面量赋值（0.02 / 1e-3 / .5）此前整类 unmapped
+    t26, _ = to_mir("function y = f(a)\nb = 0.02;\ny = a;\nend\n")
+    chk("const:b:0.02" in t26 and "unmapped:" not in t26,
+        "b = 0.02 应降成 const:b:0.02")
+    t27, _ = to_mir("function y = f(a)\nb = 1e-3;\ny = a;\nend\n")
+    chk("const:b:1e-3" in t27 and "unmapped:" not in t27,
+        "b = 1e-3 应降成 const:b:1e-3")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

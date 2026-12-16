@@ -5079,6 +5079,17 @@
       "symptom": "改 ifc 阈值后重跑 ff_c7，corpus_fp 仍是 5031b61b735fbe5b（与 ff_c6 相同）；check_ane 报 except:pass 186→187",
       "title": "语料指纹只哈希文件名会撞：ff_c6 与 ff_c7 内容不同却同 fp；AN4 还抓到新增 except:pass",
       "witness": "tools/fullflow_classify.py"
+    },
+    {
+      "commit": "d0c9d5b9",
+      "id": "F463",
+      "root_cause": "_ATOM = ^(\\d+|[A-Za-z_]\\w*)$ 不认小数点/指数；浮点字面量落到后面的表达式降级链全失败",
+      "rule": "加 _FLOAT_LIT 正则；赋值时若 rhs 是浮点字面量且 lhs 不是 i64 标量 → const:lhs:lit（已产出过则 mov:lhs:lit），不进 i64 标量路径；mir --selftest 26→28；端到端 a*b(b=0.02)/1e-3/重复赋值/ret=0.5 全 link+vm ok；numeric 加 flit_scale（真值 0.02 0.040000000000000001 0.059999999999999998），TP7 78 例一致；gap 2170→2155",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "assign-expr 173 条里大量 `b=0.02;`、`window_size = ...`；实测 b = 0.02/0.5/-0.02/1e-3/.5 全部 unmapped，而 b = 5 可降成 var:i64+set",
+      "title": "浮点字面量赋值 `b = 0.02` / `1e-3` 整类 unmapped：_ATOM 只认整数与名字",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {
