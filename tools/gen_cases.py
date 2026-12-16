@@ -199,6 +199,40 @@ def _selftest():
         else:
             good += 1
 
+    # **二元组合必须可广播**（R1579）：曾经混进 (vec3, vec8) —— 3 vs 8 不可广播，
+    # 生成 246 个 MLC_ERR 用例（`f: error`）却被三段链路当"通过"（R1576 才抓出）。
+    def _bdims(nm):
+        if nm in ("scalar", "bcast"):
+            return (1,)
+        if nm.startswith("vec"):
+            return (int(nm[3:]),)
+        if nm.startswith("mat"):
+            _r, _c = nm[3:].split("x")
+            return (int(_r), int(_c))
+        return None
+
+    def _bcast_ok(a, b):
+        if a is None or b is None:
+            return False
+        n = max(len(a), len(b))
+        for i in range(n):
+            da = a[i - (n - len(a))] if i >= (n - len(a)) else 1
+            db = b[i - (n - len(b))] if i >= (n - len(b)) else 1
+            if da != db and da != 1 and db != 1:
+                return False
+        return True
+
+    for _combo in COMBOS.get("binary", []):
+        if len(_combo) != 2:
+            bad += 1
+            print("  [selftest] binary 组合不是二元：%r" % (_combo,))
+            continue
+        if _bcast_ok(_bdims(_combo[0]), _bdims(_combo[1])):
+            good += 1
+        else:
+            bad += 1
+            print("  [selftest] binary 组合不可广播：%r" % (_combo,))
+
     # 生成的代码必须能进 MIR（这是"有效 case"的最低要求）
     sys.path.insert(0, os.path.join(ROOT, "translate"))
     import mir as M

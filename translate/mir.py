@@ -1358,6 +1358,67 @@ def _lower_cmp_assign(out, code, counter):
     return True
 
 
+#: 谓词别名（R1579）：`rows/columns/isscalar/isvector/isfinite` → 既有算子的组合，
+#: 不新增算子（复用 OP-SIZE/OP-NUMEL/OP-ISINF/OP-ISNAN/OP-ADD/OP-EQ/OP-OR）。
+_PRED_ALIAS_RE = re.compile(
+    r"^\s*([A-Za-z_]\w*)\s*=\s*(rows|columns|isscalar|isvector|isfinite)"
+    r"\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;?\s*$")
+
+
+def _lower_pred_alias(out, code, counter):
+    """`y = rows(a);` 等五个形状/谓词别名 → 既有算子组合。成功返回 True。"""
+    m = _PRED_ALIAS_RE.match(code)
+    if not m:
+        return False
+    lhs, fn, arg = m.groups()
+    if fn == "rows":
+        out.append("op:OP-SIZE:%s:%s:1" % (lhs, arg))
+    elif fn == "columns":
+        out.append("op:OP-SIZE:%s:%s:2" % (lhs, arg))
+    elif fn == "isscalar":
+        counter[0] += 1
+        t = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        out.append("op:OP-NUMEL:%s:%s" % (t, arg))
+        out.append("const:%s:1" % k)
+        out.append("op:OP-EQ:%s:%s:%s" % (lhs, t, k))
+    elif fn == "isvector":
+        counter[0] += 1
+        t1 = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        t2 = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        counter[0] += 1
+        b1 = "m2c_q%d" % counter[0]
+        counter[0] += 1
+        b2 = "m2c_q%d" % counter[0]
+        out.append("op:OP-SIZE:%s:%s:1" % (t1, arg))
+        out.append("op:OP-SIZE:%s:%s:2" % (t2, arg))
+        out.append("const:%s:1" % k)
+        out.append("op:OP-EQ:%s:%s:%s" % (b1, t1, k))
+        out.append("op:OP-EQ:%s:%s:%s" % (b2, t2, k))
+        out.append("op:OP-OR:%s:%s:%s" % (lhs, b1, b2))
+    elif fn == "isfinite":
+        counter[0] += 1
+        t1 = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        t2 = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        t3 = "m2c_p%d" % counter[0]
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        out.append("op:OP-ISINF:%s:%s" % (t1, arg))
+        out.append("op:OP-ISNAN:%s:%s" % (t2, arg))
+        out.append("op:OP-ADD:%s:%s:%s" % (t3, t1, t2))
+        out.append("const:%s:0" % k)
+        out.append("op:OP-EQ:%s:%s:%s" % (lhs, t3, k))
+    else:
+        return False
+    return True
+
+
 #: `A(i,j)`：两维下标（i/j 为字面量或标量名）
 _IDX2_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"
                       r"\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*;?\s*$")
@@ -3046,6 +3107,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     continue
             if _lower_cmp_assign(out, code, idx_counter):
                 continue
+            if _lower_pred_alias(out, code, idx_counter):
+                continue
             use = operators.parse_line(code)
             if use is not None and use["operator"] == "OP-INDEX":
                 idx = use["args"][1] if len(use["args"]) > 1 else ""
@@ -3365,6 +3428,22 @@ def _selftest(argv=None):
         and t14.index("op:OP-OR") < t14.index("op:OP-AND")
         and "unmapped:" not in t14,
         "(a > 1 || b > 2) && c > 3 应先 OR(a,b) 再 AND(·,c)")
+    # R1579：嵌套括号原子 + `~` 取反原子
+    t15, _ = to_mir("function y = f(a, b)\n"
+                    "if ((a > 2) && (~(b > 5)))\n  y = 1;\nend\nend\n")
+    chk("op:OP-AND" in t15 and "op:OP-EQ" in t15 and "unmapped:" not in t15,
+        "if ((a > 2) && (~(b > 5))) 应降成 OP-AND（取反走 OP-EQ:0）")
+    # R1579：谓词别名 → 既有算子组合
+    t16, _ = to_mir("function y = f(a)\ny = rows(a);\nend\n")
+    chk("op:OP-SIZE:y:a:1" in t16, "rows(a) 应降成 OP-SIZE:a:1")
+    t17, _ = to_mir("function y = f(a)\ny = isscalar(a);\nend\n")
+    chk("op:OP-NUMEL" in t17 and "op:OP-EQ" in t17, "isscalar(a) 应走 NUMEL→EQ")
+    t18, _ = to_mir("function y = f(a)\ny = isvector(a);\nend\n")
+    chk(t18.count("op:OP-SIZE") == 2 and "op:OP-OR" in t18 and "unmapped:" not in t18,
+        "isvector(a) 应走 两次 SIZE→EQ→OR")
+    t19, _ = to_mir("function y = f(a)\ny = isfinite(a);\nend\n")
+    chk("op:OP-ISINF" in t19 and "op:OP-ISNAN" in t19 and "op:OP-EQ" in t19,
+        "isfinite(a) 应走 ISINF+ISNAN→ADD→EQ:0")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

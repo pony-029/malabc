@@ -5013,6 +5013,28 @@
       "symptom": "gap 的 parse_errors 字段没门守（曾经静默跳过文件虚降）；--fix（toc+门数）没有 selftest；f:error 判定嵌在 analyze_one 里没法单测",
       "title": "把判据抽成纯函数并各自带反例：gap parse_errors 进门、--fix 自证、run_is_error 单测",
       "witness": "tools/check_gap_attrib.py"
+    },
+    {
+      "commit": "115df8e0",
+      "id": "F457",
+      "root_cause": "它们本质是 SIZE/NUMEL/ISINF/ISNAN/比较/逻辑 的组合，已有算子足够",
+      "rule": "mir.py 加 _lower_pred_alias：rows→OP-SIZE:1、columns→OP-SIZE:2、isscalar→NUMEL+EQ:1、isvector→两次SIZE+EQ:1+OR、isfinite→ISINF+ISNAN+ADD+EQ:0；emit resolved_shape_d 的一元同形列表补 ISINF/ISNAN（否则中间量形状 None→TODO(shape)）；mir --selftest 20/20；端到端抽查 15 个形/谓词组合全真",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "oct_num 里 isscalar 68 次、isvector 47、rows 50、columns 20、isfinite 12 都 unmapped；按新算子六处清单要改很多处",
+      "title": "谓词别名不必新增算子：rows/columns/isscalar/isvector/isfinite 用既有算子拼",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "115df8e0",
+      "id": "F458",
+      "root_cause": "自检只验形状≤2-D 与 MIR 可解析，不验组合是否可广播",
+      "rule": "selftest 解析形状名维度（scalar/vecN/matRxC），按尾对齐规则检查 COMBOS[\"binary\"] 每个组合可广播；19→26 条；重扫 gap 2244（-24）",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "(vec3,vec8) 混进 binary COMBOS 产生 246 个 MLC_ERR 用例，且长期被当通过",
+      "title": "gen_cases selftest 加“二元组合必须可广播”检查：不可广播的用例永远别再进来",
+      "witness": "tools/gen_cases.py"
     }
   ],
   "groups": {

@@ -1,60 +1,60 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2268,
+ "total": 2244,
  "cats": [
   {
    "kind": "index-assign",
    "n": 393,
-   "pct": 17.3,
+   "pct": 17.5,
    "cost": "需运行时（高）",
    "sample": "x = x(! isnan (x));"
   },
   {
    "kind": "cell",
    "n": 225,
-   "pct": 9.9,
+   "pct": 10.0,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 9.8,
+   "pct": 9.9,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
    "kind": "type-predicate",
-   "n": 184,
-   "pct": 8.1,
+   "n": 183,
+   "pct": 8.2,
    "cost": "有形状可折叠（中）",
    "sample": "if (! isvector (x))"
   },
   {
    "kind": "string-switch",
    "n": 182,
-   "pct": 8.0,
+   "pct": 8.1,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
   {
    "kind": "condition-logical",
    "n": 177,
-   "pct": 7.8,
+   "pct": 7.9,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
   },
   {
    "kind": "assign-expr",
    "n": 173,
-   "pct": 7.6,
+   "pct": 7.7,
    "cost": "表达式（中）",
    "sample": "b=0.02;"
   },
   {
    "kind": "string-assign",
    "n": 136,
-   "pct": 6.0,
+   "pct": 6.1,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
@@ -67,15 +67,15 @@
   },
   {
    "kind": "builtin-call",
-   "n": 120,
-   "pct": 5.3,
+   "n": 97,
+   "pct": 4.3,
    "cost": "需运行时/外部实现（高）",
    "sample": "x = sort (x(:));"
   },
   {
    "kind": "other",
    "n": 60,
-   "pct": 2.6,
+   "pct": 2.7,
    "cost": "待定",
    "sample": "print_usage;"
   },
