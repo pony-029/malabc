@@ -64,7 +64,7 @@ def analyze_one(src, d):
     stem = os.path.splitext(os.path.basename(src))[0]
     rec = {"name": stem, "src": src, "link1": "skip", "link2": "skip",
            "link3": "skip", "mir": "", "c": "", "back": "", "run": "",
-           "unmapped": 0, "ops": 0, "note": ""}
+           "run_full": "", "unmapped": 0, "ops": 0, "note": ""}
 
     mir = os.path.join(d, stem + ".mir")
     r = _run([sys.executable, MIR_PY, src, "-o", mir])
@@ -119,7 +119,10 @@ def analyze_one(src, d):
         return rec
 
     run = _run([exe], timeout=30)
-    rec["run"] = run.stdout.decode("utf-8", "replace").strip()[:200]
+    _rtxt = run.stdout.decode("utf-8", "replace").strip()
+    rec["run"] = _rtxt[:200]
+    # R1575：完整 stdout（`run` 截 200 字符只为展示；数值对拍要全量）
+    rec["run_full"] = _rtxt[:20000]
     rec["link2"] = "ok" if run.returncode == 0 and rec["run"] else "fail"
     if rec["link2"] != "ok":
         rec["note"] = "生成物跑不出数"

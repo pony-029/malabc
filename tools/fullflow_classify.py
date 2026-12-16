@@ -29,7 +29,9 @@
 import argparse
 import io
 import json
+import math
 import os
+import re
 import sys
 import tempfile
 import time
@@ -39,6 +41,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 ROW_SIGNATURE = "CL1–CL2"
 
@@ -55,6 +59,70 @@ def _shape_of(name):
                  "mat2x3", "mat4x4", "bcast", "row", "col"):
             return p
     return "?"
+
+
+def _vm_values(mir_text):
+    """R1575：用参考解释器 `mir_eval` 跑一遍 MIR，返回第一函数返回数组的扁平值；算不了 None。"""
+    try:
+        from translate import mir_eval as E
+        funcs = E.parse(mir_text)
+        if not funcs:
+            return None
+        out = E.run_all(funcs).get(funcs[0].name)
+        if not out:
+            return None
+        vals = []
+        for arr in out:
+            if arr is None or not hasattr(arr, "data"):
+                return None
+            vals.extend(arr.data)
+        return vals
+    except Exception:        # noqa: BLE001 - VM 算不了就 skip，不影响三段判定
+        return None
+
+
+def _c_values(run_full):
+    """从 C main 的 stdout 里取 `f: <数值…>`；跳过/unimplemented 返回 None。"""
+    for ln in (run_full or "").replace("\r\n", "\n").splitlines():
+        m = re.match(r"^([A-Za-z_]\w*):\s*(.+)$", ln.strip())
+        if not m or m.group(1) != "f":
+            continue
+        body = m.group(2).strip()
+        low = body.lower()
+        if "unimplemented" in low or "skipped" in low:
+            return None
+        try:
+            return [float(tok) for tok in body.split()]
+        except ValueError:
+            return None
+    return None
+
+
+def _vm_compare(rec):
+    """VM（mir_eval）与 C 输出逐值比对：ok / mismatch / skip。
+
+    只有 link1+link2 都 ok 才比；VM 算不了（缺算子实现/不可驱动）标 skip。
+    数值不一致会把该例归入失败类「⑦ 数值不一致（VM vs C）」——三段链路"能跑"
+    不等于"跑对"，这是 R1575 补的那道数值关。
+    """
+    if rec.get("link1") != "ok" or rec.get("link2") != "ok":
+        return "skip"
+    cvals = _c_values(rec.get("run_full") or rec.get("run") or "")
+    vvals = _vm_values(rec.get("mir") or "")
+    if cvals is None or vvals is None:
+        return "skip"
+    if len(cvals) != len(vvals):
+        return "mismatch"
+    for x, y in zip(cvals, vvals):
+        if math.isnan(x) and math.isnan(y):
+            continue
+        if math.isinf(x) or math.isinf(y):
+            if x != y:
+                return "mismatch"
+            continue
+        if not math.isclose(x, y, rel_tol=1e-9, abs_tol=1e-12):
+            return "mismatch"
+    return "ok"
 
 
 def classify(rec):
@@ -81,6 +149,8 @@ def classify(rec):
         return "② m2c→C：其它"
     if rec.get("link3") != "ok":
         return "③ C 回推：算子序列变化"
+    if rec.get("vm") == "mismatch":
+        return "⑦ 数值不一致（VM vs C）"
     return "通过"
 
 
@@ -99,10 +169,13 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
 
     def _one(fn):
         try:
-            return tlr.analyze_one(os.path.join(corpus, fn), work)
+            rec = tlr.analyze_one(os.path.join(corpus, fn), work)
         except Exception as e:  # noqa: BLE001 — 逐例失败不许拖垮整轮
             return {"name": fn, "link1": "fail", "link2": "skip", "link3": "skip",
-                    "note": "例外：%s: %s" % (type(e).__name__, e), "src": ""}
+                    "note": "例外：%s: %s" % (type(e).__name__, e), "src": "",
+                    "vm": "skip"}
+        rec["vm"] = _vm_compare(rec)
+        return rec
 
     recs = []
     t0 = time.time()
@@ -130,6 +203,17 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
             fail_rows.append({"name": r.get("name"), "cat": c,
                               "note": (r.get("note") or "")[:160],
                               "shape": sh})
+    vm = {"checked": 0, "ok": 0, "mismatch": 0, "skip": 0}
+    for r in recs:
+        v = r.get("vm") or "skip"
+        if v == "ok":
+            vm["checked"] += 1
+            vm["ok"] += 1
+        elif v == "mismatch":
+            vm["checked"] += 1
+            vm["mismatch"] += 1
+        else:
+            vm["skip"] += 1
     total = len(recs)
     passed = cats.get("通过", 0)
     summary = {
@@ -144,6 +228,7 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
         "corpus_fp": _fp,
         "secs": round(time.time() - t0, 1),
         "cats": dict(sorted(cats.items(), key=lambda kv: -kv[1])),
+        "vm": vm,
         "by_shape": dict(sorted(by_shape.items(), key=lambda kv: -kv[1]["fail"])),
         "fail_examples": fail_rows[:40],
     }
@@ -164,6 +249,8 @@ def _selftest():
         ({"link1": "ok", "link2": "ok", "link3": "fail", "run": "f: unimplemented"},
          "② m2c→C：TODO(shape) 桩（形状推不出）"),
         ({"link1": "ok", "link2": "ok", "link3": "ok"}, "通过"),
+        ({"link1": "ok", "link2": "ok", "link3": "ok", "vm": "mismatch"},
+         "⑦ 数值不一致（VM vs C）"),
     ]
     ok = all(classify(r) == want for r, want in cases)
     if ok:

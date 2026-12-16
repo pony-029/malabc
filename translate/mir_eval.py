@@ -176,18 +176,24 @@ def _op_vcat(a, b):
 
     1 维向量先看成 **1 行**（`[n]` -> `[1,n]`），所以 `[x; x]` 得到 `[2,n]`。
     """
-    if len(a.shape) == 1 and len(b.shape) == 1:
-        if len(a.data) != len(b.data):
-            return None
-        cols = len(a.data)
-        return Arr(list(a.data) + list(b.data), [2, cols])
-    if len(a.shape) == 2 and len(b.shape) == 2:
+    # 1-D 视为 **1 行** `[n] -> [1,n]`，2-D 按行列；行数相加、列数必须相同。
+    # 三种组合（1-D+1-D / 2-D+2-D / 2-D+1-D）同一公式 —— 与 C `mlc_op_vcat_alloc`
+    # 一致（R1575：混合 `[2,4] ; [4]` 以前 VM 返回 None，C 却得出 [3,4]）。
+    if len(a.shape) == 1:
+        ra, ca = 1, a.shape[0]
+    elif len(a.shape) == 2:
         ra, ca = a.shape
+    else:
+        return None
+    if len(b.shape) == 1:
+        rb, cb = 1, b.shape[0]
+    elif len(b.shape) == 2:
         rb, cb = b.shape
-        if ca != cb:
-            return None
-        return Arr(list(a.data) + list(b.data), [ra + rb, ca])
-    return None
+    else:
+        return None
+    if ca != cb:
+        return None
+    return Arr(list(a.data) + list(b.data), [ra + rb, ca])
 
 
 def _op_setdiff(a, b):

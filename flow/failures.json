@@ -4947,6 +4947,17 @@
       "symptom": "isempty_or 探针 link2 ok 但 C 里 TODO(shape): m2c_c3 形状推不出",
       "title": "out_shape 有的形状，resolved_shape_d 也要有：isempty(a) || a>1 卡在缺标量结果算子",
       "witness": "rust/m2c/src/emit.rs"
+    },
+    {
+      "commit": "775b4818",
+      "id": "F451",
+      "root_cause": "① mir_eval._op_vcat 只支持 1-D+1-D / 2-D+2-D，混合 2-D+1-D 返回 None（C mlc_op_vcat_alloc 返回 [3,4]）；② analyze_one 把 run 截断到 200 字符，比较拿到截断值",
+      "rule": "_op_vcat 统一按「1-D=[1,n] 行数相加、列数同」三组合；analyze_one 增 run_full（完整 stdout）；classifier 增 _vm_compare（ok/mismatch/skip）并入失败类「⑦ 数值不一致（VM vs C）」，summary 加 vm 统计；QF1 查 mismatch==0、QF2 查 checked>0",
+      "since": "2026-12-16",
+      "status": "fixed",
+      "symptom": "fullflow_classify 只看「跑得出数 + 算子多重集」，不比较数值；接 mir_eval 后发现 hcat_mat4x4 的 VM 返回 None，pow_mat4x4 数值比对长度 10 vs 16",
+      "title": "分类器补数值对拍：VM 与 C 逐值比较，抓出 VM 混合 vcat 与 run 截断两个坑",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {

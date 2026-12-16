@@ -5,7 +5,9 @@
 ----
     QF1 `flow/fullflow-classify.json` 必须是 0 未过（3180 例三段 100%）：
         形状规则退化（OP-VCAT / 2-D OP-HCAT）会立刻重新冒出 mat4x4 失败。
-    QF2 该文件要写清 total / pass / by_shape，且每个形状族 fail == 0（防数字被改小）。
+    QF2 该文件要写清 total / pass / by_shape，且每个形状族 fail == 0（防数字被改小）；
+        并带 `vm.checked > 0`（VM↔C 数值对拍真跑过，而不是全 skip）。
+    QF1 另外要求 `vm.mismatch == 0`（R1575 补的数值关：能跑不等于跑对）。
 
 退出码
 ------
@@ -57,7 +59,18 @@ def scan():
     for k, v in sorted(shapes.items()):
         if not isinstance(v, dict) or v.get("fail", 0) != 0:
             problems.append("QF2 形状族 %s 有未过：%r" % (k, v))
-    return problems, [{"total": total, "fail": fail, "shapes": len(shapes)}]
+    # R1575：VM↔C 数值对拍也进门 —— mismatch 已在总 fail 里；这里还防"全 skip"假绿
+    vm = d.get("vm")
+    if not isinstance(vm, dict):
+        problems.append("QF1 缺 vm 字段：数值对拍没跑（旧产物？）")
+    else:
+        if vm.get("mismatch") != 0:
+            problems.append("QF1 VM/C 数值不一致：%r" % (vm,))
+        if not vm.get("checked"):
+            problems.append("QF2 vm.checked == 0：数值对拍全是 skip（VM 没真跑）")
+    return problems, [{"total": total, "fail": fail, "shapes": len(shapes),
+                       "vm_checked": (vm or {}).get("checked", 0)
+                       if isinstance(vm, dict) else 0}]
 
 
 def selftest():
