@@ -167,7 +167,18 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
     # **语料指纹**（R1562）：仅靠 total 说不清"跑的是哪一批"——记文件数与名字哈希，
     # 让同一份 gen_cases 产物可被复核对上（seed 逐次累加，名字是确定的）。
     import hashlib
-    _fp = hashlib.sha1("\n".join(names).encode("utf-8")).hexdigest()[:16]
+    # R1581：指纹要覆盖**内容**，不能只哈希文件名 —— 改模板阈值后名字没变、
+    # 旧指纹一字不差（实测 ff_c6/ff_c7 撞了同一个 5031b61b735fbe5b）。
+    _h = hashlib.sha1()
+    for _nm in names:
+        _h.update(_nm.encode("utf-8"))
+        _h.update(b"\0")
+        try:
+            _h.update(hashlib.sha1(io.open(os.path.join(corpus, _nm), "rb")
+                                   .read()).digest())
+        except (IOError, OSError):
+            _h.update(b"!unreadable")   # 不静默：不可读也要进入指纹（AN4 不许 except:pass）
+    _fp = _h.hexdigest()[:16]
     if limit:
         names = names[:limit]
     work = tempfile.mkdtemp(prefix="ffc_")

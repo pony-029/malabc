@@ -1,102 +1,102 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2225,
+ "total": 2170,
  "cats": [
   {
    "kind": "call-assign",
    "n": 381,
-   "pct": 17.1,
+   "pct": 17.6,
    "cost": "未知函数/调用赋值（高）",
    "sample": "neg_idx = V(EIGMAX + (0:row:(col-1)*row)) < 0;"
   },
   {
    "kind": "cell",
    "n": 225,
-   "pct": 10.1,
+   "pct": 10.4,
    "cost": "需 cell 运行时（高）",
    "sample": "C = varargin{1};"
   },
   {
    "kind": "call-unknown",
    "n": 222,
-   "pct": 10.0,
+   "pct": 10.2,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
    "kind": "string-switch",
    "n": 182,
-   "pct": 8.2,
+   "pct": 8.4,
    "cost": "需 string 运行时（高）",
    "sample": "case 'cochran'"
   },
   {
+   "kind": "assign-expr",
+   "n": 173,
+   "pct": 8.0,
+   "cost": "表达式（中）",
+   "sample": "b=0.02;"
+  },
+  {
    "kind": "condition-logical",
-   "n": 176,
+   "n": 172,
    "pct": 7.9,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
   },
   {
-   "kind": "assign-expr",
-   "n": 173,
-   "pct": 7.8,
-   "cost": "表达式（中）",
-   "sample": "b=0.02;"
-  },
-  {
-   "kind": "type-predicate",
-   "n": 167,
-   "pct": 7.5,
-   "cost": "有形状可折叠（中）",
-   "sample": "if (! isvector (x))"
-  },
-  {
    "kind": "string-assign",
    "n": 136,
-   "pct": 6.1,
+   "pct": 6.3,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
   {
    "kind": "colon-range",
    "n": 122,
-   "pct": 5.5,
+   "pct": 5.6,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
+   "kind": "type-predicate",
+   "n": 116,
+   "pct": 5.3,
+   "cost": "有形状可折叠（中）",
+   "sample": "is_sparse = issparse (sigma);"
+  },
+  {
    "kind": "builtin-call",
    "n": 97,
-   "pct": 4.4,
+   "pct": 4.5,
    "cost": "需运行时/外部实现（高）",
    "sample": "x = sort (x(:));"
   },
   {
    "kind": "other",
    "n": 60,
-   "pct": 2.7,
+   "pct": 2.8,
    "cost": "待定",
    "sample": "print_usage;"
   },
   {
    "kind": "flatten",
    "n": 56,
-   "pct": 2.5,
+   "pct": 2.6,
    "cost": "语法+运行时（中）",
    "sample": "keep_idx = [diff(x(:)); 1] > 0;"
   },
   {
    "kind": "multi-output",
    "n": 50,
-   "pct": 2.2,
+   "pct": 2.3,
    "cost": "语法+多返回值（中）",
    "sample": "[col, row] = size (sigma);"
   },
   {
    "kind": "numeric-switch",
    "n": 43,
-   "pct": 1.9,
+   "pct": 2.0,
    "cost": "语法（低）",
    "sample": "case {'previous', 'next', 'nearest'}"
   },
@@ -110,7 +110,7 @@
   {
    "kind": "bare-ident",
    "n": 36,
-   "pct": 1.6,
+   "pct": 1.7,
    "cost": "标识符语句（低）",
    "sample": "try"
   },
@@ -131,14 +131,14 @@
   {
    "kind": "project-call",
    "n": 12,
-   "pct": 0.5,
+   "pct": 0.6,
    "cost": "工程内函数（跨文件/工程映射）",
    "sample": "function fill_vals = other_interpolants (data_array, primary_locs,"
   },
   {
    "kind": "index-assign",
    "n": 10,
-   "pct": 0.4,
+   "pct": 0.5,
    "cost": "需运行时（高）",
    "sample": "x = x(! isnan (x));"
   },
@@ -267,15 +267,11 @@
   "condition-logical": [
    [
     "<=/>=/</>",
-    50
+    48
    ],
    [
     "other",
     41
-   ],
-   [
-    "==/!=",
-    29
    ],
    [
     "||",
@@ -283,6 +279,10 @@
    ],
    [
     "&&",
+    27
+   ],
+   [
+    "==/!=",
     27
    ]
   ]

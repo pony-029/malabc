@@ -346,6 +346,17 @@ def _cond_side(text, shapes, counter, out):
     m = _CALL_TOK.match(t)
     if not m:
         return t if _ATOM_TOK.match(t) else None
+    # R1581：谓词别名调用（isvector/isscalar/rows/isscalar/isfinite/...）可作条件一侧 ——
+    # 单条件 `if (! isvector(x))` / `while (isscalar(a))` 原先走 parse_line 找不到算子。
+    if (re.match(r"^(?:%s)$" % _PRED_FNS, m.group(1))
+            and re.match(r"^\s*[A-Za-z_]\w*\s*$", m.group(2))):
+        counter[0] += 1
+        tmp = "__c%d" % counter[0]
+        if _lower_pred_alias(
+                out, "%s = %s(%s);" % (tmp, m.group(1), m.group(2).strip()),
+                counter):
+            return tmp
+        counter[0] -= 1
     # **实参里的子调用先降级**（自底向上）：
     # `if prod(size(value)) == 1` 的内层 `size(value)` 必须先变临时量，
     # 否则整个条件降不了 —— 这类形态占 `cond` 的 1/3。
@@ -3483,6 +3494,10 @@ def _selftest(argv=None):
                     "if (rows(a) == 1 || isscalar(a))\n  y = 1;\nend\nend\n")
     chk("op:OP-OR" in t24 and "op:OP-SIZE" in t24 and "unmapped:" not in t24,
         "if (rows(a) == 1 || isscalar(a)) 应降成 SIZE/NUMEL + OR")
+    # R1581：单条件里的谓词别名（`if (! isvector(x))` 曾整句 unmapped）
+    t25, _ = to_mir("function y = f(a)\nif (! isvector(a))\n  y = 1;\nend\nend\n")
+    chk("unmapped:" not in t25 and "op:OP-SIZE" in t25 and "if:" in t25,
+        "if (! isvector(a)) 应降成 SIZE/EQ/OR 后作 if 条件")
 
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0

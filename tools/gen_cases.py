@@ -78,7 +78,7 @@ TPL = [
     # R1577：逻辑与 / 或 与 复合条件 if（进主回归；形状组合全部可广播/标量条件）
     ("and", 2, "y = a & b;", "binary"),
     ("or", 2, "y = a | b;", "binary"),
-    ("ifc", 1, "if (a > 2 && a < 5)\n  y = 1;\nelse\n  y = 0;\nend", "cond"),
+    ("ifc", 1, "if (a > %d && a < %d)\n  y = 1;\nelse\n  y = 0;\nend", "cond"),
 ]
 
 #: 场景 -> 允许的形状组合
@@ -123,7 +123,13 @@ def build_case(op, sa, sb, seed):
     # 它会让解析在这里断掉，后续 `y = ...` 整行消失——
     # 实测导致 300 个合成 case 三段全 0，而根因是生成器自己。
     # 直接让模板里的赋值成为首次定义即可。
-    lines.append(TPL_DICT[op][2])
+    _body = TPL_DICT[op][2]
+    if op == "ifc":
+        # R1581：阈值随 seed 变，让 0/1 两个分支都真正跑到（固定在 2/5 时绝大多数例走 0）
+        _lo = 1 + (seed * 7) % 60
+        _hi = _lo + 5 + (seed * 3) % 30
+        _body = _body % (_lo, _hi)
+    lines.append(_body)
     lines.append("end")
     return "\n".join(lines) + "\n"
 

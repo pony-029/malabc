@@ -5057,6 +5057,28 @@
       "symptom": "gap.json 最大类 index-assign 393 条，抽查 x = x(...) 只有少数，大多 T = diag (LAMBDA) / b = ones(...) / T = double(T)",
       "title": "index-assign 桶名不副实：381/391 是「调用别的函数」而不是取下标",
       "witness": "tools/gap_attrib.py"
+    },
+    {
+      "commit": "bde3aadf",
+      "id": "F461",
+      "root_cause": "_cond_side 只走 operators.parse_line，而别名是多算子组合不是单算子",
+      "rule": "_cond_side 识别 _PRED_FNS 单参调用 → 分配 __cN 临时量调 _lower_pred_alias；mir selftest 25→26；端到端 if (!isvector(vec))=0/if(rows(a)==2)=1 等 4 例 link+vm ok；gap 2225→2170",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "type-predicate 仍有 167 条；`if (! isvector (x))`、`if (isscalar (b))` 单条件 unmapped（虽然复合条件原子已支持）",
+      "title": "谓词别名也要进 _cond_side：`if (! isvector(x))` 单条件里 parse_line 找不到算子",
+      "witness": "translate/mir.py"
+    },
+    {
+      "commit": "bde3aadf",
+      "id": "F462",
+      "root_cause": "指纹只合文件名；新写的指纹函数用了 except (IOError,OSError): pass 撞 AN4 棘轮",
+      "rule": "指纹改为 sha1(每个文件名 + sha1(内容))；json 的 fp 更新为 71816fe4c225c611；except 分支改为显式 _h.update(b\"!unreadable\")（不静默）；ifc 阈值随 seed 变（true 25 / false 155），3180 重跑仍 100%（vm 3180/3180 skip 0）",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "改 ifc 阈值后重跑 ff_c7，corpus_fp 仍是 5031b61b735fbe5b（与 ff_c6 相同）；check_ane 报 except:pass 186→187",
+      "title": "语料指纹只哈希文件名会撞：ff_c6 与 ff_c7 内容不同却同 fp；AN4 还抓到新增 except:pass",
+      "witness": "tools/fullflow_classify.py"
     }
   ],
   "groups": {
