@@ -10,7 +10,7 @@ use crate::mir::{walk_stmts, Cond, Func, Op, Stmt};
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-GT", "OP-GE",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-GT", "OP-GE",
     "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-AND", "OP-OR", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
@@ -371,6 +371,19 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                         found = Some(vec![n]);
                     }
                 }
+                // 一阶差分（R1585）：沿首个非单维。1-D → [n-1]；2-D r>1 → [r-1,c]；
+                // 1×c → [1,c-1]；1×1 拒绝（不造 0 维数组）—— 与 C/VM 同规则。
+                "OP-DIFF" if op.args.len() == 1 => {
+                    if let Some(src) = resolved_shape_d(f, &op.args[0], depth + 1) {
+                        if src.len() == 1 && src[0] >= 1 {
+                            found = Some(vec![src[0] - 1]);
+                        } else if src.len() == 2 && src[0] > 1 {
+                            found = Some(vec![src[0] - 1, src[1]]);
+                        } else if src.len() == 2 && src[1] > 1 {
+                            found = Some(vec![1, src[1] - 1]);
+                        }
+                    }
+                }
                 // 水平拼接：输出长度 = 两侧长度之和（**不是**广播）
                 "OP-HCAT" if op.args.len() == 2 => {
                     let sa = resolved_shape_d(f, &op.args[0], depth + 1);
@@ -514,6 +527,20 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
 
     if REDUCTIONS.contains(&op.id.as_str()) || op.id == "OP-INDEX" {
         return Some(vec![1]);
+    }
+    // 一阶差分（R1585）：形状规则与 resolved_shape_d 同
+    if op.id == "OP-DIFF" && op.args.len() == 1 {
+        let sa = resolved_shape(f, &op.args[0])?;
+        if sa.len() == 1 && sa[0] >= 1 {
+            return Some(vec![sa[0] - 1]);
+        }
+        if sa.len() == 2 && sa[0] > 1 {
+            return Some(vec![sa[0] - 1, sa[1]]);
+        }
+        if sa.len() == 2 && sa[1] > 1 {
+            return Some(vec![1, sa[1] - 1]);
+        }
+        return None;
     }
     // A(:)：展平成 numel，确定
     if op.id == "OP-FLATTEN" && op.args.len() == 1 {

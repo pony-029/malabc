@@ -239,6 +239,106 @@ mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_EQ);
 }
+/* 一阶差分 diff(x)（R1585）：沿首个非单维；1-D → [n-1]；2-D r>1 → [r-1,c]；
+ * 1×c → [1,c-1]；1×1 返回 MLC_ERR（本仓不造 0 维数组）。 */
+mlc_status mlc_op_diff(const mlc_array *a, mlc_array *out)
+{
+    int64_t i, j, n, on;
+    const double *pa;
+    double *po;
+    if (a == NULL || out == NULL) {
+        return MLC_ERR;
+    }
+    if (a->dtype != MLC_F64 || out->dtype != MLC_F64) {
+        return MLC_ERR;
+    }
+    if (a->ndim == 1) {
+        n = a->shape[0];
+        if (n < 1) {
+            return MLC_ERR;
+        }
+        on = n - 1;
+        if (mlc_array_numel(out) == 0) {
+            int64_t shp1[1];
+            shp1[0] = on;
+            if (mlc_array_init(out, MLC_F64, 1, shp1) != MLC_OK) {
+                return MLC_ERR;
+            }
+        }
+        if (out->ndim != 1 || out->shape[0] != on) {
+            return MLC_ERR;
+        }
+        if (on == 0) {
+            return MLC_OK;
+        }
+        pa = (const double *)a->data;
+        po = (double *)out->data;
+        if (pa == NULL || po == NULL) {
+            return MLC_ERR;
+        }
+        for (i = 0; i < on; ++i) {
+            po[i] = pa[i + 1] - pa[i];
+        }
+        return MLC_OK;
+    }
+    if (a->ndim == 2) {
+        int64_t r = a->shape[0], c = a->shape[1];
+        if (r < 1 || c < 1) {
+            return MLC_ERR;
+        }
+        if (r > 1) {
+            on = r - 1;
+            if (mlc_array_numel(out) == 0) {
+                int64_t shp2[2];
+                shp2[0] = on;
+                shp2[1] = c;
+                if (mlc_array_init(out, MLC_F64, 2, shp2) != MLC_OK) {
+                    return MLC_ERR;
+                }
+            }
+            if (out->ndim != 2 || out->shape[0] != on || out->shape[1] != c) {
+                return MLC_ERR;
+            }
+            pa = (const double *)a->data;
+            po = (double *)out->data;
+            if (pa == NULL || po == NULL) {
+                return MLC_ERR;
+            }
+            for (i = 0; i < on; ++i) {
+                for (j = 0; j < c; ++j) {
+                    po[i * c + j] = pa[(i + 1) * c + j] - pa[i * c + j];
+                }
+            }
+            return MLC_OK;
+        }
+        if (c > 1) {
+            on = c - 1;
+            if (mlc_array_numel(out) == 0) {
+                int64_t shp2[2];
+                shp2[0] = 1;
+                shp2[1] = on;
+                if (mlc_array_init(out, MLC_F64, 2, shp2) != MLC_OK) {
+                    return MLC_ERR;
+                }
+            }
+            if (out->ndim != 2 || out->shape[0] != 1 || out->shape[1] != on) {
+                return MLC_ERR;
+            }
+            pa = (const double *)a->data;
+            po = (double *)out->data;
+            if (pa == NULL || po == NULL) {
+                return MLC_ERR;
+            }
+            for (j = 0; j < on; ++j) {
+                po[j] = pa[j + 1] - pa[j];
+            }
+            return MLC_OK;
+        }
+        return MLC_ERR;
+    }
+    return MLC_ERR;
+}
+
 mlc_status mlc_op_ne(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_NE);

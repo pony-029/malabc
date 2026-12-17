@@ -437,6 +437,27 @@ def _apply_op(oid, args):
         else:
             out = [1.0 if v != v else 0.0 for v in d]
         return Arr(out, list(args[0].shape))
+    if oid == "OP-DIFF":
+        # R1585：一阶差分（沿首个非单维）；与 C mlc_op_diff 同规则
+        a = args[0]
+        sh = list(a.shape) or [len(a.data)]
+        d = a.data
+        if len(sh) == 1:
+            n = sh[0]
+            if n < 1:
+                return None
+            return Arr([d[i + 1] - d[i] for i in range(n - 1)], [n - 1])
+        if len(sh) == 2:
+            r, c = sh
+            if r > 1:
+                out = []
+                for i in range(r - 1):
+                    for j in range(c):
+                        out.append(d[(i + 1) * c + j] - d[i * c + j])
+                return Arr(out, [r - 1, c])
+            if c > 1:
+                return Arr([d[j + 1] - d[j] for j in range(c - 1)], [1, c - 1])
+        return None
     if oid in ("OP-ANY", "OP-ALL", "OP-NNZ", "OP-ISREAL", "OP-ISNUMERIC"):
         d = list(args[0].data)
         if oid == "OP-ISREAL" or oid == "OP-ISNUMERIC":

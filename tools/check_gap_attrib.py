@@ -45,6 +45,13 @@ def scan(fp=None):
     if total <= 0 or not cats:
         problems.append("GA1 total=%r cats=%d：缺总数或分类为空"
                         % (d.get("total"), len(cats)))
+    # R1585：reject 函数内的 unmapped 必须单独计数（否则 1858 噪声混进真缺口，R1584 实测）
+    if "rejected_unmapped" not in d:
+        problems.append("GA1 缺 rejected_unmapped 字段（旧产物？重跑 gap_attrib）")
+    elif not isinstance(d.get("rejected_unmapped"), int) \
+            or d.get("rejected_unmapped") < 0:
+        problems.append("GA1 rejected_unmapped 不是非负整数：%r"
+                        % (d.get("rejected_unmapped"),))
     # R1578：解析抛异常不得静默跳过 —— 记录在 parse_errors，必须为空（R1576 的 1209 虚降教训）
     if "parse_errors" not in d:
         problems.append("GA1 缺 parse_errors 字段（旧产物？重跑 gap_attrib）")
@@ -85,6 +92,7 @@ def selftest():
         okp = os.path.join(d, "ok.json")
         io.open(okp, "w", encoding="utf-8").write(json.dumps({
             "total": 10, "cats": [{"kind": "a", "n": 10}], "parse_errors": [],
+            "rejected_unmapped": 0,
             "details": {"call-unknown": [["x", 1]], "project-call": [["y", 1]],
                         "condition-logical": [["z", 1]]}}))
         chk(scan(okp)[0] == [], "合格数据应全绿")

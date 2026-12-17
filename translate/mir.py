@@ -3563,6 +3563,9 @@ def _selftest(argv=None):
     t28, _ = to_mir("function y = f(a, b)\nflag = a > 2 && b < 5;\ny = flag;\nend\n")
     chk("op:OP-AND:flag:" in t28 and "unmapped:" not in t28,
         "flag = a > 2 && b < 5 应直接 AND 到 flag")
+    t28d, _ = to_mir("function y = f(x)\ny = diff(x);\nend\n")
+    chk("op:OP-DIFF:y:x" in t28d and "unmapped:" not in t28d,
+        "y = diff(x) 应降成 OP-DIFF（R1585 真算子，不走 end 切片）")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

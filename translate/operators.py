@@ -44,6 +44,10 @@ OPERATORS = (
      "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"),
      "sample": "y = a ./ b;",
      "verified_by": "op_div_elementwise.json"},
+    {"id": "OP-DIFF", "matlab": "diff(x)", "c": "mlc_op_diff",
+     "kind": "shape", "rules": ("SHAPE-1",),
+     "sample": "y = diff(x);",
+     "verified_by": ""},
     {"id": "OP-POW", "matlab": "a .^ b", "c": "mlc_op_pow",
      "kind": "elementwise", "rules": ("EXPAND-1", "INT-1"),
      "sample": "y = a .^ b;",
@@ -263,7 +267,7 @@ OPERATORS = (
 #: `OP-MATMUL` 已由 mlc_ops.c 真实现（2-D f64）；
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
-C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW",
+C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF",
                   "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
                   "OP-AND", "OP-OR", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",
@@ -320,7 +324,7 @@ _PRED_IDS = {"any": "OP-ANY", "all": "OP-ALL", "nnz": "OP-NNZ",
 #: 逐元素标量函数（sqrt/abs/exp/log）
 _UNARY_LINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*"
                          r"(sqrt|abs|exp|log|sin|cos|tan|floor|ceil|round|log2|log10"
-                            r"|isinf|isnan|prod)"
+                            r"|isinf|isnan|prod|diff)"
                          r"\s*\(\s*"
                          r"([A-Za-z_]\w*)\s*\)\s*;?\s*$")
 _UNARY_IDS = {"sqrt": "OP-SQRT", "abs": "OP-ABS",
@@ -330,7 +334,7 @@ _UNARY_IDS = {"sqrt": "OP-SQRT", "abs": "OP-ABS",
               "round": "OP-ROUND", "log2": "OP-LOG2",
               "log10": "OP-LOG10",
                  "isinf": "OP-ISINF", "isnan": "OP-ISNAN",
-                 "prod": "OP-PROD"}
+                 "prod": "OP-PROD", "diff": "OP-DIFF"}
 #: `y = A(:, lo:hi)` —— hi 可为 `end`
 _COLRANGE_LINE = re.compile(
     r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"

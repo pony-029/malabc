@@ -16,6 +16,7 @@ condsize: 1
 copyarr: 1 2 3
 countel: 4
 cumsum_loop: 1 2 3 4
+diff_basic: 1 1 1
 dotp: 30
 dynshape: 2 4 6
 dynsum: 10

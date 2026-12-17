@@ -45,6 +45,7 @@ mlc_status mlc_op_lt(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_le(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_ne(const mlc_array *a, const mlc_array *b, mlc_array *out);
+mlc_status mlc_op_diff(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_and(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_or(const mlc_array *a, const mlc_array *b, mlc_array *out);
 

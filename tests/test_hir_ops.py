@@ -28,7 +28,7 @@ SPEC = {
     "ew.gt", "ew.ge", "ew.lt", "ew.le", "ew.eq", "ew.ne", "ew.and", "ew.or",
     "lin.matmul",
     "red.sum", "red.mean", "red.max", "red.min",
-    "un.abs", "un.sqrt", "un.log10", "un.sin", "un.floor",
+    "un.abs", "un.sqrt", "un.log10", "un.sin", "un.floor", "un.diff",
     "shape.transpose",
     "cat.hcat", "cat.vcat",
     "idx.slice", "idx.get",

@@ -40,6 +40,7 @@ HIR_TO_MIR = {
     "red.min": "OP-MIN",
     # 一元
     "un.abs": "OP-ABS",
+    "un.diff": "OP-DIFF",   # R1585：一阶差分
     "un.sqrt": "OP-SQRT",
     "un.log10": "OP-LOG10",
     "un.sin": "OP-SIN",
