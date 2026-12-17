@@ -112,6 +112,10 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                 if op.id == "OP-SLICE" && out_shape(f, op).is_none() {
                     dyn_out = true;
                 }
+                // R1590：`A(:,end)` 无形状注解时列数运行期才知道（OP-COL 输出自分配）
+                if op.id == "OP-COL" && out_shape(f, op).is_none() {
+                    dyn_out = true;
+                }
                 // 四则/归约/转置族：输出为空时按结果形状就地分配
                 if unshaped
                     && matches!(
@@ -939,7 +943,8 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         let lit = is_int_literal(a);
         // R1587：OP-SLICE 的边界位（args[1]/args[2]）允许 `end` / `end±k` 哨兵
         // —— 它们不是变量名，由下方 bound() 按 `mlc_array_numel(arg0)` 求值。
-        let end_tok = op.id == "OP-SLICE" && ai >= 1 && {
+        let end_tok = (matches!(op.id.as_str(), "OP-SLICE" | "OP-INDEX" | "OP-COL")
+                       && ai >= 1) && {
             let t = a.trim();
             t == "end" || t.strip_prefix("end-").map(|d| d.trim().parse::<i64>().is_ok()).unwrap_or(false)
                 || t.strip_prefix("end+").map(|d| d.trim().parse::<i64>().is_ok()).unwrap_or(false)
@@ -1047,7 +1052,23 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         // （R1320：`k = lo` 之后 `x(k)` —— moving_avg 的 while 体就是这个形态，
         //  早先直接退化成 TODO(OP-INDEX)，整函数变桩）。
         let dt = f.var_dtype(idx).unwrap_or_default();
-        let idx_c = if is_int_literal(idx) {
+        let _end_idx: Option<String> = idx.trim().strip_prefix("end").and_then(|rest| {
+            let base = format!("(int64_t)mlc_array_numel({})", arg0);
+            let r = rest.trim();
+            if r.is_empty() {
+                return Some(base);
+            }
+            if let Some(d) = r.strip_prefix('-') {
+                return d.trim().parse::<i64>().ok().map(|n| format!("({} - {})", base, n));
+            }
+            if let Some(d) = r.strip_prefix('+') {
+                return d.trim().parse::<i64>().ok().map(|n| format!("({} + {})", base, n));
+            }
+            None
+        });
+        let idx_c = if let Some(ec) = _end_idx {
+            ec
+        } else if is_int_literal(idx) {
             format!("(int64_t){}", idx)
         } else if is_scalar_dt(&dt) || f.is_loop_var(idx) {
             ident(idx)
@@ -1072,7 +1093,25 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         ));
     } else if op.id == "OP-COL" && op.args.len() == 2 {
         let j = &op.args[1];
-        let jc = if is_int_literal(j) {
+        let _end_col: Option<String> = j.trim().strip_prefix("end").and_then(|rest| {
+            let base = format!(
+                "(int64_t)(({0})->ndim == 2 ? ({0})->shape[1] : (({0})->ndim == 1 ? ({0})->shape[0] : 0))",
+                arg0);
+            let r = rest.trim();
+            if r.is_empty() {
+                return Some(base);
+            }
+            if let Some(d) = r.strip_prefix('-') {
+                return d.trim().parse::<i64>().ok().map(|n| format!("({} - {})", base, n));
+            }
+            if let Some(d) = r.strip_prefix('+') {
+                return d.trim().parse::<i64>().ok().map(|n| format!("({} + {})", base, n));
+            }
+            None
+        });
+        let jc = if let Some(ec) = _end_col {
+            ec
+        } else if is_int_literal(j) {
             format!("(int64_t){}", j)
         } else {
             ident(j)
@@ -2171,7 +2210,8 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                 // `OP-SLICE` 也在此列：变量边界（`x(i:i+2)`）时长度只能在运行期知道，
                 // 由算子里就地分配 —— 静态推形状是不可能的，硬猜会写越界。
                 let dynamic = op.id == "OP-MASK" || op.id == "OP-FIND"
-            || op.id == "OP-FIND2" || op.id == "OP-SLICE";
+            || op.id == "OP-FIND2" || op.id == "OP-SLICE"
+            || op.id == "OP-COL";
                 let sh = if sh.is_none() && dynamic {
                     None
                 } else {

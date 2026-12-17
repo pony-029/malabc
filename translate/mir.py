@@ -1824,7 +1824,7 @@ def _lower_reduce_compare(out, code, counter, known_ops):
 
 #: `y = A(:, j)` —— 取第 j 列（j 为字面量或标量名）
 _COL_SLICE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\(\s*"
-                        r":\s*,\s*([A-Za-z_]\w*|\d+)\s*\)\s*;?\s*$")
+                        r":\s*,\s*([A-Za-z_]\w*(?:\s*[+-]\s*\d+)?|\d+)\s*\)\s*;?\s*$")
 
 
 def _lower_col_slice(out, code, shapes, counter, known_ops):
@@ -1839,21 +1839,22 @@ def _lower_col_slice(out, code, shapes, counter, known_ops):
     if not shp or len(shp) != 2:
         return False          # 没有二维形状就算不出列边界，如实放弃
     rows = int(shp[0])
+    cols = int(shp[1])
     if j.isdigit():
         jj = int(j)
-        if jj < 1 or jj > int(shp[1]):
-            return False
-        lo, hi = (jj - 1) * rows + 1, jj * rows
-        lo_s, hi_s = str(lo), str(hi)
     else:
-        # __a = (j-1)*rows ; lo = __a+1 ; hi = __a+rows
-        counter[0] += 1
-        a = "__c%d" % counter[0]
-        out.append("var:%s:i64" % a)
-        out.append("setb:%s:sub:%s:1" % (a, j))
-        out.append("setb:%s:mul:%s:%d" % (a, a, rows))
-        lo_s, hi_s = "%s + 1" % a, None      # 占位：变量列暂不支持，见下
+        # R1590：`A(:, end)` / `A(:, end-k)` 形状已知时折成列号；
+        # 其它变量列**先校验、后发射**（早前在 return False 前先 append 了
+        # var/setb 三条，留下半截语句 —— 与 R896 同一类泄漏）。
+        me = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", j)
+        if me is None:
+            return False
+        k = int(me.group(2) or 0)
+        jj = cols - k if me.group(1) == "-" else cols + k
+    if jj < 1 or jj > cols:
         return False
+    lo, hi = (jj - 1) * rows + 1, jj * rows
+    lo_s, hi_s = str(lo), str(hi)
     counter[0] += 1
     flat = "__f%d" % counter[0]
     out.append("op:OP-FLATTEN:%s:%s" % (flat, arr))
@@ -2387,6 +2388,17 @@ def _lower_index_arith(code, out, counter, shapes=None):
                     parts.append(tmp)
                     changed = True
             newargs.append("%s:%s" % (parts[0], parts[1]))
+            continue
+        # R1590：单个实参位置上的 `end` / `end±k`（如 `A(:, end-1)`）——
+        # 形状已知折字面量；未知保持哨兵（交给 OP-COL 的 end 支持），别折 setb(end)
+        fe_single = _fold_end(t, host)
+        if fe_single is not None:
+            newargs.append(fe_single)
+            changed = True
+            continue
+        if re.match(r"^end(?:\s*[+-]\s*\d+)?$", t.strip()):
+            newargs.append(re.sub(r"\s+", "", t))
+            changed = True
             continue
         tmp = _compile_arith(t, out, counter)
         if tmp is None:
@@ -3265,7 +3277,26 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     known_arr = (callee in (f.get("shapes") or {})
                                  or callee in (f.get("args") or [])
                                  or callee in (f.get("rets") or []))
-                    if known_arr and re.match(r"^[A-Za-z_]\w*$", idx):
+                    me_end = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", idx)
+                    if known_arr and me_end is not None:
+                        # R1590：`x(end)` / `x(end-k)` —— 形知折字面量；形未知发 end 哨兵
+                        shp = (f.get("shapes") or {}).get(callee)
+                        if shp:
+                            n = 1
+                            for _d in shp:
+                                n *= int(_d)
+                            k = int(me_end.group(2) or 0)
+                            v = n - k if me_end.group(1) == "-" else n + k
+                            if v >= 1:
+                                use = dict(use)
+                                use["args"] = [callee, str(v)]
+                                idx = str(v)
+                            else:
+                                use = None
+                        else:
+                            use = dict(use)
+                            use["args"] = [callee, re.sub(r"\s+", "", idx)]
+                    elif known_arr and re.match(r"^[A-Za-z_]\w*$", idx):
                         idx_counter[0] += 1
                         ti = "__i%d" % idx_counter[0]
                         out.append("var:%s:i64" % ti)
@@ -3658,6 +3689,17 @@ def _selftest(argv=None):
     chk("op:OP-SIZE:" in t28j and "op:OP-FILLA:y" in t28j
         and "unmapped:" not in t28j,
         "zeros(1, rows(Z)) 应走 OP-SIZE→OP-FILLA")
+    # R1590：x(end) / A(:, end) / A(:, end-1)
+    t28k, _ = to_mir("function y = f(x)\n% @m2c shape x 4\ny = x(end);\nend\n")
+    chk("op:OP-INDEX:y:x:4" in t28k and "unmapped:" not in t28k,
+        "x(end)（形状 4）应折成 OP-INDEX:y:x:4")
+    t28l, _ = to_mir("function y = f(x)\ny = x(end);\nend\n")
+    chk("op:OP-INDEX:y:x:end" in t28l and "unmapped:" not in t28l,
+        "未知形状 x(end) 应发 OP-INDEX:y:x:end 哨兵")
+    t28m, _ = to_mir("function y = f(A)\n% @m2c shape A 2,3\n"
+                     "y = A(:, end-1);\nend\n")
+    chk("op:OP-SLICE:y:" in t28m and ":3:4" in t28m and "unmapped:" not in t28m,
+        "A(:, end-1)（2×3）应走 FLATTEN+SLICE:3:4")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

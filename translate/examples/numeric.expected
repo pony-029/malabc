@@ -22,6 +22,7 @@ dynshape: 2 4 6
 dynsum: 10
 earlyret: 7
 emptychk: 1
+end_index: 4
 endsemi: 7
 filla: 1 1
 findeq: 1 2 3 4

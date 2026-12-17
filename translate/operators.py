@@ -345,7 +345,7 @@ _COLRANGE_LINE = re.compile(
     r"\(\s*:\s*,\s*(\d+|end)\s*:\s*(\d+|end)\s*\)\s*;?\s*$")
 #: `y = A(:, k)` —— 取单列（k 字面量或变量）
 _COL_LINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"
-                       r"\(\s*:\s*,\s*([A-Za-z_]\w*|\d+)\s*\)\s*;?\s*$")
+                       r"\(\s*:\s*,\s*([A-Za-z_]\w*(?:\s*[+-]\s*\d+)?|\d+)\s*\)\s*;?\s*$")
 #: `y = size(x, N)` —— 第二参数必须是**数字字面量**
 _SIZE_LINE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*size\s*\(\s*"
                         r"([A-Za-z_]\w*)\s*,\s*(\d+)\s*\)\s*;?\s*$")

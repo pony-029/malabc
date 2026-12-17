@@ -386,6 +386,11 @@ def _apply_op(oid, args):
         a = args[0]
         j = int(args[1]) if isinstance(args[1], int) else int(args[1].data[0])
         sh = a.shape or [len(a.data)]
+        if len(sh) == 1:
+            # 1-D 视作 1×n 行向量（与 C 同规则，R1590）
+            if j < 1 or j > sh[0]:
+                raise ValueError("col 越界")
+            return Arr([a.data[j - 1]], [1])
         if len(sh) < 2 or j < 1 or j > sh[1]:
             raise ValueError("col 越界")
         rows = sh[0]
@@ -746,6 +751,28 @@ def exec_block(stmts, env, by_name, depth=0):
                 if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
                     return False
                 dst.data[_off(dst.shape, int(i), int(j))] = float(v.data[0])
+                continue
+            if oid in ("OP-INDEX", "OP-COL") and len(args) == 2 \
+                    and re.match(r"^end(?:\s*([+-])\s*(\d+))?$", args[1]):
+                base = env.get(args[0])
+                if base is None:
+                    return False
+                _mb = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", args[1])
+                _k = int(_mb.group(2) or 0)
+                if oid == "OP-INDEX":
+                    _n = len(base.data)
+                else:
+                    if len(base.shape) >= 2:
+                        _n = base.shape[1]
+                    elif base.shape:
+                        _n = base.shape[0]     # 1-D 视作 1×n 行向量（R1590）
+                    else:
+                        _n = len(base.data)
+                _j = _n - _k if _mb.group(1) == "-" else _n + _k
+                _out = apply_op(oid, [base, Arr([float(_j)], [1])])
+                if _out is None:
+                    return False
+                env[lhs] = _out
                 continue
             if oid == "OP-SLICE" and len(args) == 3:
                 # R1587：边界可为 `end` / `end±k` 哨兵（未知形状的 `x(2:end)`）

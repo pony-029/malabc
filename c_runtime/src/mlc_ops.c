@@ -1154,21 +1154,46 @@ mlc_status mlc_op_col(const mlc_array *a, int64_t j, mlc_array *out)
 {
     int64_t i, rows;
 
-    if (a == NULL || out == NULL || out->data == NULL) {
+    if (a == NULL || out == NULL) {
         return MLC_ERR;
     }
-    if (a->dtype != MLC_F64 || out->dtype != MLC_F64) {
+    if (a->dtype != MLC_F64) {
         return MLC_ERR;
     }
-    if (a->ndim != 2) {
-        return MLC_ERR;              /* 只对 2-D 取列 */
+    /* `out` 未定形（ndim==0）：按 [rows] 就地分配（R1590 `A(:,end)` 无形状注解时） */
+    if (out->ndim != 0 && out->dtype != MLC_F64) {
+        return MLC_ERR;
     }
-    rows = a->shape[0];
-    if (j < 1 || j > a->shape[1]) {
-        return MLC_ERR;              /* 越界：不猜 */
+    if (a->ndim == 2) {
+        rows = a->shape[0];
+        if (j < 1 || j > a->shape[1]) {
+            return MLC_ERR;          /* 越界：不猜 */
+        }
+    } else if (a->ndim == 1) {
+        /* 1-D 视作 1×n 行向量：`A(:, end)` 取最后一个元素（R1590） */
+        rows = 1;
+        if (j < 1 || j > a->shape[0]) {
+            return MLC_ERR;
+        }
+    } else {
+        return MLC_ERR;              /* 只对 ≤2-D 取列 */
+    }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        int64_t shp1[1];
+        shp1[0] = rows;
+        if (mlc_array_init(out, MLC_F64, 1, shp1) != MLC_OK) {
+            return MLC_ERR;
+        }
+    }
+    if (out->data == NULL) {
+        return MLC_ERR;
     }
     if (mlc_array_numel(out) != rows) {
         return MLC_ERR;
+    }
+    if (a->ndim == 1) {
+        ((double *)out->data)[0] = ((const double *)a->data)[j - 1];
+        return MLC_OK;
     }
     for (i = 0; i < rows; ++i) {
         ((double *)out->data)[i] =

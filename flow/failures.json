@@ -5189,6 +5189,17 @@
       "symptom": "OP-DIFF 只有 numeric 一个例子与手测；3180 主回归未覆盖形状改变型算子；另扫真实缺口尾部（287 条）全是统计/未知函数：cov 7、mean(X(idx,:)) 5、szx 4、median/chi2inv 3…",
       "title": "新算子要进 3180 主回归：diff 模板（不含 scalar，1 元 diff 得空）+ 重跑更新 corpus_fp",
       "witness": "tools/gen_cases.py"
+    },
+    {
+      "commit": "12e27c43",
+      "id": "F473",
+      "root_cause": "① end 折叠/哨兵只做在 OP-SLICE；② _lower_col_slice 非数字分支先 append 后 return False（同 R896 泄漏）；③ C/VM OP-COL 只支持 2-D，无注解入参 assumed [4] 是 1-D",
+      "rule": "① main OP-INDEX：end/end±k 形知折字面量、形未知发 OP-INDEX:...:end 哨兵；② _lower_col_slice 改成先校验后发射（修泄漏），end/end±k 形知折列号；_COL_SLICE/_COL_LINE 放宽 end-k；③ _lower_index_arith 单实参位也折 end/哨兵；④ emit：作用域放行 INDEX/COL 的 end 位、OP-INDEX 用 numel(arg0)、OP-COL 用 ndim==2?shape[1]:ndim==1?shape[0]; ret_is_dynamic+dynamic init 含 OP-COL；⑤ VM exec_block 处理 INDEX/COL 的 end 哨兵，_apply_op OP-COL 支持 1-D 视作 1×n；⑥ C mlc_op_col 支持 out 未定形自分配 + 1-D；mir selftest 37→40；numeric 加 end_index（真值 4），TP7 84 例；端到端 x(end)=4/end-1=3、A(:,end)=3 6、A(:,end-1)=2 5、无注解 A(:,end)=4 link+vm ok；RS3 59.55%/47.90% 过",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "x(end) 产 var+setb:add:end:0（TODO(setb)）；A(:,end) 先被 _lower_col_slice 写 3 条 var/setb 再 return False 泄漏，再落 OP-COL:end；A(:,end-1) 被 _lower_index_arith 的 _compile_arith 拆成 setb(sub end 1)；无注解 A(:,end) 还 skipped/error",
+      "title": "end 不只是切片：x(end)/A(:,end) 的边界位要在 index/col 也折+哨兵；还挖出 col 降级半截输出泄漏",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {
