@@ -1,14 +1,14 @@
 {
- "ts": "2026-12-17 00:12:06",
- "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c7",
+ "ts": "2026-12-17 22:38:05",
+ "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c8",
  "total": 3180,
  "pass": 3180,
  "fail": 0,
  "rate": 100.0,
  "jobs": 16,
  "corpus_files": 3180,
- "corpus_fp": "71816fe4c225c611",
- "secs": 393.0,
+ "corpus_fp": "647fb11a1f82b6b7",
+ "secs": 405.7,
  "cats": {
   "通过": 3180
  },
@@ -20,34 +20,34 @@
  },
  "by_shape": {
   "scalar": {
-   "pass": 696,
+   "pass": 660,
    "fail": 0
   },
   "vec3": {
-   "pass": 468,
+   "pass": 480,
    "fail": 0
   },
   "vec8": {
-   "pass": 528,
+   "pass": 534,
    "fail": 0
   },
   "vec16": {
-   "pass": 528,
+   "pass": 532,
    "fail": 0
   },
   "mat2x3": {
-   "pass": 438,
+   "pass": 442,
    "fail": 0
   },
   "mat4x4": {
-   "pass": 522,
+   "pass": 532,
    "fail": 0
   }
  },
  "fail_examples": [],
  "gen": {
   "n": 0,
-  "corpus_arg": "C:/Users/ponyp/AppData/Local/Temp/ff_c7",
+  "corpus_arg": "C:/Users/ponyp/AppData/Local/Temp/ff_c8",
   "jobs": 16,
   "limit": 0
  }

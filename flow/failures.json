@@ -5178,6 +5178,17 @@
       "symptom": "zeros(1, rows(Z)) unmapped，而 zeros(1, size(Z,2)) / zeros(1,length(Z)) 早已能降到 OP-SIZE/LENGTH→OP-FILLA",
       "title": "zeros/ones 动态维度已支持 size/length/numel：补 rows/columns 两种别名即可",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "13ab231f",
+      "id": "F472",
+      "root_cause": "gen_cases TPL/COMBOS 无 diff 场景",
+      "rule": "TPL 加 diff（y = diff(a)），COMBOS[\"diff\"]=[vec3,vec8,vec16,mat2x3,mat4x4]（避开 1 元素 scalar）；重生成 ff_c8 3180（diff 120 例）并重跑 classify：**3180/3180 通过、vm 3180 ok / skip 0**，corpus_fp=647fb11a1f82b6b7；抽查 diff_vec3=3 3、mat4x4=… 全 link1/2/3 ok",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "OP-DIFF 只有 numeric 一个例子与手测；3180 主回归未覆盖形状改变型算子；另扫真实缺口尾部（287 条）全是统计/未知函数：cov 7、mean(X(idx,:)) 5、szx 4、median/chi2inv 3…",
+      "title": "新算子要进 3180 主回归：diff 模板（不含 scalar，1 元 diff 得空）+ 重跑更新 corpus_fp",
+      "witness": "tools/gen_cases.py"
     }
   ],
   "groups": {

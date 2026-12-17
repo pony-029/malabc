@@ -79,6 +79,8 @@ TPL = [
     ("and", 2, "y = a & b;", "binary"),
     ("or", 2, "y = a | b;", "binary"),
     ("ifc", 1, "if (a > %d && a < %d)\n  y = 1;\nelse\n  y = 0;\nend", "cond"),
+    # R1589：形状改变型算子 diff(a)（1-D n→n-1；2-D r>1→r-1×c）
+    ("diff", 1, "y = diff(a);", "diff"),
 ]
 
 #: 场景 -> 允许的形状组合
@@ -99,6 +101,8 @@ COMBOS = {
     # 复合条件 `if (a > 2 && a < 5)`：单输入，覆盖标量到 2-D（条件取首元素两侧一致）
     "cond": [("scalar",), ("vec3",), ("vec8",), ("vec16",),
              ("mat2x3",), ("mat4x4",)],
+    # diff 需要至少 2 个元素（scalar 1 元素 diff 得空，按边界拒绝）
+    "diff": [("vec3",), ("vec8",), ("vec16",), ("mat2x3",), ("mat4x4",)],
 }
 
 
