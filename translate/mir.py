@@ -2304,8 +2304,24 @@ def _pre_lower(code, out, counter):
     return None
 
 
-def _lower_index_arith(code, out, counter):
-    """下标位置含算术时降成临时量并返回改写后的语句；否则 None。"""
+def _lower_index_arith(code, out, counter, shapes=None):
+    """下标位置含算术时降成临时量并返回改写后的语句；否则 None。
+
+    R1586：`end` / `end±k` 若宿主是已标注形状的 1-D 数组 → 直接折成字面量
+    （与 `_lower_slice_var` 的 `_resolve_end` 同一规则），否则才走 `_compile_arith`。
+    """
+    def _fold_end(e, host):
+        if not shapes:
+            return None
+        _shp = shapes.get(host)
+        if not _shp or len(_shp) != 1:
+            return None
+        me = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", (e or "").strip())
+        if me is None:
+            return None
+        k = int(me.group(2) or 0)
+        v = int(_shp[0]) - k if me.group(1) == "-" else int(_shp[0]) + k
+        return str(v) if v >= 0 else None
     m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\((.*)\)\s*;?\s*$", code)
     if m:
         lhs, host, inside = m.group(1), m.group(2), m.group(3)
@@ -2336,6 +2352,11 @@ def _lower_index_arith(code, out, counter):
                 if not e or _SIMPLE_IDX.match(e):
                     parts.append(e)
                 else:
+                    fe = _fold_end(e, host)
+                    if fe is not None:
+                        parts.append(fe)
+                        changed = True
+                        continue
                     tmp = _compile_arith(e, out, counter)
                     if tmp is None:
                         return None
@@ -2370,10 +2391,12 @@ def _lower_setdiff(out, code):
     return True
 
 
-def _lower_slice_var(out, code, idx_counter):
+def _lower_slice_var(out, code, idx_counter, shapes=None):
     """`seg = x(i:j)`（边界含变量）-> i64 临时量 -> `OP-SLICE`。
 
     **先校验、后发射**：只要有一个边界不认识就整体返回 False，不留半截语句。
+    `end` / `end±k`（R1586）：若 `x` 的形状已知且为 1-D，直接折成字面量
+    （`x(2:end)` → `OP-SLICE:y:x:2:4`），否则照旧走 i64 临时量（发射器会 TODO）。
     """
     mm = _SLICE_VAR_RE.match(code)
     if mm is None:
@@ -2385,10 +2408,25 @@ def _lower_slice_var(out, code, idx_counter):
     if all(re.match(r"^-?\d+$", b) for b in bounds):
         return False                     # 全字面量：交给原来的路径
 
+    _shp = (shapes or {}).get(src)
+    _n = int(_shp[0]) if (_shp and len(_shp) == 1) else None
+
+    def _resolve_end(b):
+        me = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", b)
+        if me is None or _n is None:
+            return None
+        k = int(me.group(2) or 0)
+        v = _n - k if me.group(1) == "-" else _n + k
+        return str(v) if v >= 0 else None
+
     toks = []
     for b in bounds:
         if re.match(r"^-?\d+$", b):
             toks.append(b)
+            continue
+        rb = _resolve_end(b)
+        if rb is not None:
+            toks.append(rb)
             continue
         idx_counter[0] += 1
         t = "__i%d" % idx_counter[0]
@@ -2840,7 +2878,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if code.strip() == "break":
                 out.append("break")
                 continue
-            _ia = _lower_index_arith(code, out, idx_counter)
+            _ia = _lower_index_arith(code, out, idx_counter,
+                                     f.get("shapes") or {})
             if _ia is not None:
                 code = _ia
             if struct_hosts:
@@ -3153,7 +3192,7 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 continue
             if _lower_ctor_dims(out, code, idx_counter):
                 continue
-            if _lower_slice_var(out, code, idx_counter):
+            if _lower_slice_var(out, code, idx_counter, f.get("shapes") or {}):
                 continue
             if _lower_vcat(out, code, idx_counter):
                 continue
@@ -3566,6 +3605,12 @@ def _selftest(argv=None):
     t28d, _ = to_mir("function y = f(x)\ny = diff(x);\nend\n")
     chk("op:OP-DIFF:y:x" in t28d and "unmapped:" not in t28d,
         "y = diff(x) 应降成 OP-DIFF（R1585 真算子，不走 end 切片）")
+    t28e, _ = to_mir("function y = f(x)\n% @m2c shape x 4\ny = x(2:end);\nend\n")
+    chk("op:OP-SLICE:y:x:2:4" in t28e and "unmapped:" not in t28e,
+        "x(2:end)（形状 4）应折成 OP-SLICE:y:x:2:4")
+    t28f, _ = to_mir("function y = f(x)\n% @m2c shape x 4\ny = x(1:end-1);\nend\n")
+    chk("op:OP-SLICE:y:x:1:3" in t28f and "unmapped:" not in t28f,
+        "x(1:end-1)（形状 4）应折成 OP-SLICE:y:x:1:3")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

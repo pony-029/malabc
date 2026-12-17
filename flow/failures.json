@@ -5134,6 +5134,17 @@
       "symptom": "gap 归因 R1584 刚把 reject 函数内 unmapped 单列，但门没查这个字段是否还在",
       "title": "check_gap_attrib 把 rejected_unmapped 也收进 GA1（防口径回退）",
       "witness": "tools/check_gap_attrib.py"
+    },
+    {
+      "commit": "8731b007",
+      "id": "F468",
+      "root_cause": "`end` 裸名走 slice_var 可折；`end-1` 不匹配 _SIMPLE_* 先被 _lower_index_arith 的 `:` 分支 `_compile_arith` 截走生成 const/var/setb(end-1)",
+      "rule": "_lower_slice_var 与 _lower_index_arith 都吃 shapes：宿主 1-D 已标注形状时把 end/end±k 折成字面量（v>=0）；两处同规则；mir selftest 31→33；端到端 x(2:end)=2 3 4、x(1:end-1)=1 2 3 link+vm 全 ok；未知形状仍照旧（诚实 TODO）",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "x(2:end)/x(1:end-1) 都产 var+setb:...:end 链，emit TODO(setb) 桩；只在 _lower_slice_var 折 end 后 2:end 通过但 1:end-1 仍挂",
+      "title": "end 切片：形状已知就折字面量；`end-1` 还会被 index_arith 先截走，两处都要折",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {
