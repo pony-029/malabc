@@ -5211,6 +5211,17 @@
       "symptom": "`x([1 end])` / `x([1 2])` 此前 unmapped；`gap` 尾部反复出现 cov/mean(X(idx,:))/median/chi2inv 等统计/私有函数没有定性",
       "title": "下标列表 x([1 end]) 用 INDEX×N + HCAT 拼；尾部的统计函数归入诚实边界（KNOWN_LIMITS）",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "0f0610de",
+      "id": "F475",
+      "root_cause": "gen_cases TPL/COMBOS 无 end 场景",
+      "rule": "TPL 加 slc_end(y = a(2:end)) 与 idx_end(y = a(end))；新 scene slice_end/idx_end = [vec3,vec8,vec16]（避开 1 元 scalar 与 2-D 线性歧义）；重生成 ff_c9（3180：slc_end 66、idx_end 66）并重跑 fullflow_classify：**3180/3180 通过、vm 3180 ok / skip 0**，corpus_fp=760dc70c6ed89edd；抽查 4 例 link1/2/3 ok（vec3→97 3、idx_end vec3→87 等）",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "R1586/R1587/R1590 的 end 路径只有 numeric end_index/slice_end 手测；3180 主回归未覆盖 OP-SLICE end 哨兵与 OP-INDEX end",
+      "title": "end 切片/end 下标进 3180 主回归：slc_end/idx_end 两模板（只收 1-D 向量）重跑更新 corpus_fp",
+      "witness": "tools/gen_cases.py"
     }
   ],
   "groups": {

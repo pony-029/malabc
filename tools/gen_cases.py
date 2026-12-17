@@ -81,6 +81,9 @@ TPL = [
     ("ifc", 1, "if (a > %d && a < %d)\n  y = 1;\nelse\n  y = 0;\nend", "cond"),
     # R1589：形状改变型算子 diff(a)（1-D n→n-1；2-D r>1→r-1×c）
     ("diff", 1, "y = diff(a);", "diff"),
+    # R1592：end 切片与 end 下标（1-D 向量档）
+    ("slc_end", 1, "y = a(2:end);", "slice_end"),
+    ("idx_end", 1, "y = a(end);", "idx_end"),
 ]
 
 #: 场景 -> 允许的形状组合
@@ -103,6 +106,9 @@ COMBOS = {
              ("mat2x3",), ("mat4x4",)],
     # diff 需要至少 2 个元素（scalar 1 元素 diff 得空，按边界拒绝）
     "diff": [("vec3",), ("vec8",), ("vec16",), ("mat2x3",), ("mat4x4",)],
+    # end 切片/end 下标：1-D 向量（>=2 元素）
+    "slice_end": [("vec3",), ("vec8",), ("vec16",)],
+    "idx_end": [("vec3",), ("vec8",), ("vec16",)],
 }
 
 
