@@ -1793,6 +1793,19 @@ def _lower_sum_dim1(out, code, known_ops):
     return True
 
 
+#: `y = sum(A, 2)` —— 按行求和（R1588）：输出 r×1（2-D rows>1）；1-D/1×c 同全和标量。
+_SUM_DIM2 = re.compile(r"^([A-Za-z_]\w*)\s*=\s*sum\s*\(\s*"
+                       r"([A-Za-z_]\w*)\s*,\s*2\s*\)\s*;?\s*$")
+
+
+def _lower_sum_dim2(out, code, known_ops):
+    m = _SUM_DIM2.match(code)
+    if not m or "OP-SUM2" not in known_ops:
+        return False
+    out.append("op:OP-SUM2:%s:%s" % (m.group(1), m.group(2)))
+    return True
+
+
 def _lower_reduce_compare(out, code, counter, known_ops):
     """`sum(x > k)` -> `find` + `numel`；成功返回 True。"""
     m = _REDUCE_CMP.match(code)
@@ -1959,6 +1972,8 @@ def _lower_ctor_dims(out, code, idx_counter):
     # 这些算子本来就有，缺的只是"在维度位置也认它"。
     _q = re.compile(r"^(length|numel)\s*\(\s*([A-Za-z_]\w*)\s*\)$")
     _q2 = re.compile(r"^size\s*\(\s*([A-Za-z_]\w*)\s*,\s*(\d)\s*\)$")
+    # R1588：`zeros(1, rows(Z))` / `columns` 与 length/numel/size 同档（形状查询作维度）
+    _q3 = re.compile(r"^(rows|columns)\s*\(\s*([A-Za-z_]\w*)\s*\)$")
 
     toks = []
     for d in dims:
@@ -1972,15 +1987,19 @@ def _lower_ctor_dims(out, code, idx_counter):
             continue
         qm = _q.match(d)
         q2 = _q2.match(d)
-        if qm or q2:
+        q3 = _q3.match(d)
+        if qm or q2 or q3:
             idx_counter[0] += 1
             t = "__s%d" % idx_counter[0]
             if qm:
                 out.append("op:OP-%s:%s:%s"
                            % (qm.group(1).upper(), t, qm.group(2)))
-            else:
+            elif q2:
                 out.append("op:OP-SIZE:%s:%s:%s"
                            % (t, q2.group(1), q2.group(2)))
+            else:
+                out.append("op:OP-SIZE:%s:%s:%s"
+                           % (t, q3.group(2), "1" if q3.group(1) == "rows" else "2"))
             toks.append(t)
             continue
         if not _tok.match(d):
@@ -3180,6 +3199,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 continue
             if _lower_sum_dim1(out, code, known_ops):
                 continue
+            if _lower_sum_dim2(out, code, known_ops):
+                continue
             if _lower_col_slice(out, code, f.get("shapes") or {}, idx_counter,
                                 known_ops):
                 continue
@@ -3628,6 +3649,15 @@ def _selftest(argv=None):
     t28h, _ = to_mir("function y = f(x)\ny = x(1:end-1);\nend\n")
     chk("op:OP-SLICE:y:x:1:end-1" in t28h and "unmapped:" not in t28h,
         "未知形状 x(1:end-1) 应发 OP-SLICE:y:x:1:end-1 哨兵")
+    # R1588：sum(A,2) 真算子 + zeros(1, rows(Z)) 动态维度
+    t28i, _ = to_mir("function y = f(A)\ny = sum(A, 2);\nend\n")
+    chk("op:OP-SUM2:y:A" in t28i and "unmapped:" not in t28i,
+        "y = sum(A, 2) 应降成 OP-SUM2")
+    t28j, _ = to_mir("function y = f(Z)\n% @m2c shape Z 2,3\n"
+                     "y = zeros(1, rows(Z));\nend\n")
+    chk("op:OP-SIZE:" in t28j and "op:OP-FILLA:y" in t28j
+        and "unmapped:" not in t28j,
+        "zeros(1, rows(Z)) 应走 OP-SIZE→OP-FILLA")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

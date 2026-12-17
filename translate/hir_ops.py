@@ -35,6 +35,7 @@ HIR_TO_MIR = {
     "lin.matmul": "OP-MATMUL",
     # 归约
     "red.sum": "OP-SUM",
+    "red.sum2": "OP-SUM2",   # R1588：sum(x, 2)
     "red.mean": "OP-MEAN",
     "red.max": "OP-MAX",
     "red.min": "OP-MIN",

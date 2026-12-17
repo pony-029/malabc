@@ -66,6 +66,9 @@ sizeall: 1 4
 sizerow1d: 3
 slice_end: 2 3 4
 snr: 0
+sum_by_row: 6 15
+sum_by_row_1xn: 6
+sum_by_row_vec: 6
 sumcols: 5 7 9
 sumsq: 30
 tailcols: 2 3 5 6

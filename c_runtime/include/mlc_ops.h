@@ -49,6 +49,7 @@ mlc_status mlc_op_diff(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_and(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_or(const mlc_array *a, const mlc_array *b, mlc_array *out);
 
+mlc_status mlc_op_sum2(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_sum(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_mean(const mlc_array *a, mlc_array *out);
 mlc_status mlc_op_max(const mlc_array *a, mlc_array *out);

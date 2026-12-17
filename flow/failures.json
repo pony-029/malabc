@@ -5156,6 +5156,28 @@
       "symptom": "无形状注解的 x(2:end)/x(1:end-1) 折不出字面量，退回 setb:...:end 桩（TODO(setb)）；接哨兵后又遇 TODO(arg) 作用域检查、ret skipped (no shape)、VM skip",
       "title": "未知形状的 end 切片：哨兵直写 OP-SLICE，emit 用 numel(arg0)，还要三处配套",
       "witness": "rust/m2c/src/emit.rs"
+    },
+    {
+      "commit": "df8ebed9",
+      "id": "F470",
+      "root_cause": "OP-SUM 沿首个非单例维（2-D rows>1 → 1×c 列和）；sum(A,2) 是按行（r×1）完全不同",
+      "rule": "新增 OP-SUM2（operators 条目 + sum(x,2) 解析 + C_IMPLEMENTED）：C mlc_op_sum2（1-D→1x1；2-D r>1→r×1；1×c→1x1；out ndim0 自分配）；VM 同规则；emit C_IMPLEMENTED/out_shape/resolved_shape_d/ret_is_dynamic；mir _lower_sum_dim2；hir red.sum2 + SPEC；numeric 加 sum_by_row(2x3→2×1 真值 6 15)/sum_by_row_vec(1-D 6)/sum_by_row_1xn(1×3 6)，TP7 83 例一致；端到端 link+vm 全 ok；fix_roundtrip C48 改为验「sum(A,2) 走 OP-SUM2 且不以 OP-SUM 出现，mean(A,dim) 仍 unmapped」",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "`y = sum(P,2)` 直接 unmapped（旧契约 C48 还专门断言它必须被拒）；而 `sum(P,1)` 复用 OP-SUM 恰好同义（列和）",
+      "title": "sum(A,2) 是转置语义：复用 OP-SUM 会静默算错，必须做白 OP-SUM2（六处同步）",
+      "witness": "c_runtime/src/mlc_ops.c"
+    },
+    {
+      "commit": "df8ebed9",
+      "id": "F471",
+      "root_cause": "_lower_ctor_dims 的维度查询正则只认 length|numel 与 size(x,k)",
+      "rule": "加 _q3 (rows|columns)(x) → OP-SIZE:t:x:1/2 复用同一路径；mir selftest 35→37（含 zeros(1,rows(Z)) 断言）；端到端 zeros_rows 输出 0 0 link+vm ok；mir --selftest 37/37",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "zeros(1, rows(Z)) unmapped，而 zeros(1, size(Z,2)) / zeros(1,length(Z)) 早已能降到 OP-SIZE/LENGTH→OP-FILLA",
+      "title": "zeros/ones 动态维度已支持 size/length/numel：补 rows/columns 两种别名即可",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {

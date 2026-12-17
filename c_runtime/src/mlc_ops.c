@@ -239,6 +239,83 @@ mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_EQ);
 }
+/* 按行求和 sum(A, 2)（R1588）：2-D rows>1 → r×1；1-D / 1×c → 1x1；ndim 0 自分配。 */
+mlc_status mlc_op_sum2(const mlc_array *a, mlc_array *out)
+{
+    int64_t rows, cols, i, j;
+    const double *pa;
+    double *po;
+    double acc;
+    if (a == NULL || out == NULL) {
+        return MLC_ERR;
+    }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        int64_t rsh[2];
+        int32_t rnd = 1;
+        rsh[0] = 1;
+        rsh[1] = 1;
+        if (a->ndim == 2 && a->shape[0] > 1 && a->shape[1] > 0) {
+            rnd = 2;
+            rsh[0] = a->shape[0];
+            rsh[1] = 1;
+        }
+        if (mlc_array_init(out, MLC_F64, rnd, rsh) != MLC_OK) {
+            return MLC_ERR;
+        }
+    }
+    if (a->dtype != MLC_F64 || out->dtype != MLC_F64) {
+        return MLC_ERR;
+    }
+    pa = (const double *)a->data;
+    po = (double *)out->data;
+    if (pa == NULL || po == NULL) {
+        return MLC_ERR;
+    }
+    if (a->ndim == 1) {
+        int64_t n = mlc_array_numel(a);
+        if (n <= 0 || mlc_array_numel(out) != 1) {
+            return MLC_ERR;
+        }
+        acc = 0.0;
+        for (i = 0; i < n; ++i) {
+            acc += pa[i];
+        }
+        po[0] = acc;
+        return MLC_OK;
+    }
+    if (a->ndim == 2) {
+        rows = a->shape[0];
+        cols = a->shape[1];
+        if (rows <= 0 || cols <= 0) {
+            return MLC_ERR;
+        }
+        if (rows > 1) {
+            if (out->ndim != 2 || out->shape[0] != rows
+                    || out->shape[1] != 1) {
+                return MLC_ERR;
+            }
+            for (i = 0; i < rows; ++i) {
+                acc = 0.0;
+                for (j = 0; j < cols; ++j) {
+                    acc += pa[i * cols + j];
+                }
+                po[i] = acc;
+            }
+            return MLC_OK;
+        }
+        if (mlc_array_numel(out) != 1) {
+            return MLC_ERR;
+        }
+        acc = 0.0;
+        for (j = 0; j < cols; ++j) {
+            acc += pa[j];
+        }
+        po[0] = acc;
+        return MLC_OK;
+    }
+    return MLC_ERR;
+}
+
 /* 一阶差分 diff(x)（R1585）：沿首个非单维；1-D → [n-1]；2-D r>1 → [r-1,c]；
  * 1×c → [1,c-1]；1×1 返回 MLC_ERR（本仓不造 0 维数组）。 */
 mlc_status mlc_op_diff(const mlc_array *a, mlc_array *out)

@@ -831,10 +831,12 @@ def case_2d_layout_consistency():
 
 
 def case_reduce_dim_boundaries():
-    """R1344：`sum(A,1)` 支持；`sum(A,2)` / `mean(A,dim)` **必须仍然拒绝**。
+    """R1344/R1588：`sum(A,1)` 复用 OP-SUM；`sum(A,2)` 走真算子 OP-SUM2（按行）；`mean(A,dim)` 仍拒绝。
 
     `sum(A,1)` 与 `sum(A)` 是同一件事（沿第一个非单例维），所以能复用 OP-SUM。
-    `sum(A,2)` 是**按行**求和 —— 复用 OP-SUM 会得到转置过的结果，静默算错。
+    `sum(A,2)` 是**按行**求和 —— R1344 时还没有 OP-SUM2，必须拒绝；
+    R1588 新增 OP-SUM2（C/VM/emit 三处同规则）后放行，但绝不许再偷偷复用 OP-SUM。
+    `mean(A,dim)` 仍未实现，必须继续 unmapped。
     """
     import stress_fullflow as S
 
@@ -844,11 +846,17 @@ def case_reduce_dim_boundaries():
     ok = S.convert(head.format("y = sum(A, 1);"))
     assert ok[0] == "full", "sum(A,1) 应为 full：%r" % (ok[0],)
 
-    for body in ("y = sum(A, 2);", "y = mean(A, 1);", "y = mean(A, 2);"):
+    head2 = ("function y = f(A)\n% @m2c shape A 2,3\n"
+             "% @m2c shape y 2,1\n{}\nend\n")
+    row = S.convert(head2.format("y = sum(A, 2);"))
+    assert row[0] == "full", "sum(A,2) 应走 OP-SUM2 为 full：%r" % (row[0],)
+    assert "OP-SUM2" in (row[1] or {}) and "OP-SUM" not in (row[1] or {}), (
+        "sum(A,2) 必须用 OP-SUM2，不能复用 OP-SUM（会给出转置结果）：%r" % (row[1],))
+
+    for body in ("y = mean(A, 1);", "y = mean(A, 2);"):
         bad = S.convert(head.format(body))
         assert bad[0] == "unmapped", (
-            "%s 必须 unmapped（维度参数语义不同，硬套会算错），实际 %r"
-            % (body, bad[0]))
+            "%s 必须 unmapped（mean 尚无 dim 算子），实际 %r" % (body, bad[0]))
 
 
 def case_non_number_values():
@@ -1465,7 +1473,7 @@ CASES = (
     ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
     ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
     ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
-    ("C48", "R1344 sum(A,1) 放行、sum(A,2)/mean(A,dim) 必须拒绝", case_reduce_dim_boundaries),
+    ("C48", "R1344/R1588 sum(A,1) 复用 SUM、sum(A,2) 走 OP-SUM2、mean(A,dim) 仍拒绝", case_reduce_dim_boundaries),
     ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
     ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
     ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),

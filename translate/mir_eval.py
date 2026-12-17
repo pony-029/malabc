@@ -438,6 +438,22 @@ def _apply_op(oid, args):
         else:
             out = [1.0 if v != v else 0.0 for v in d]
         return Arr(out, list(args[0].shape))
+    if oid == "OP-SUM2":
+        # R1588：按行求和（2-D rows>1 → [rows,1]；1-D 或 1×c → [1]）
+        a = args[0]
+        d = a.data
+        if not d:
+            return None
+        sh = list(a.shape) or [len(d)]
+        if len(sh) == 1:
+            return Arr([sum(d)], [1])
+        if len(sh) == 2:
+            r, c = sh
+            if r > 1:
+                return Arr([sum(d[i * c:(i + 1) * c]) for i in range(r)], [r, 1])
+            if r == 1:
+                return Arr([sum(d)], [1])
+        return None
     if oid == "OP-DIFF":
         # R1585：一阶差分（沿首个非单维）；与 C mlc_op_diff 同规则
         a = args[0]

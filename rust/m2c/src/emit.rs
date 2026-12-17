@@ -10,7 +10,7 @@ use crate::mir::{walk_stmts, Cond, Func, Op, Stmt};
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-GT", "OP-GE",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-GT", "OP-GE",
     "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-AND", "OP-OR", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
@@ -123,6 +123,7 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                             | "OP-POW"
                             | "OP-GT" | "OP-GE" | "OP-LT" | "OP-LE" | "OP-EQ" | "OP-NE" | "OP-AND" | "OP-OR"
                             | "OP-SUM"
+                            | "OP-SUM2"
                             | "OP-MAX"
                             | "OP-MIN"
                             | "OP-MEAN"
@@ -435,6 +436,15 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                         found = bcast_shape(&a, &b);
                     }
                 }
+                "OP-SUM2" if op.args.len() == 1 => {
+                    if let Some(sh) = resolved_shape_d(f, &op.args[0], depth + 1) {
+                        if sh.len() == 2 && sh[0] > 1 {
+                            found = Some(vec![sh[0], 1]);
+                        } else if sh.len() == 1 || sh.len() == 2 {
+                            found = Some(vec![1]);
+                        }
+                    }
+                }
                 "OP-SUM" | "OP-MEAN" | "OP-MAX" | "OP-MIN" | "OP-INDEX"
                 // 标量结果算子（R1574）：`resolved_shape_d` 原先缺这族 →
                 // `isempty(a) || a > 1` 的中间结果 `m2c_c3` 推不出形状 → TODO(shape) 桩
@@ -530,6 +540,20 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
         return f.var_shape(&op.lhs);
     }
 
+    // 按行求和 sum(A,2)（R1588）：2-D rows>1 → [rows,1]；1-D / 1×c → [1]
+    if op.id == "OP-SUM2" && op.args.len() == 1 {
+        let sa = resolved_shape(f, &op.args[0])?;
+        if sa.len() == 1 {
+            return Some(vec![1]);
+        }
+        if sa.len() == 2 {
+            if sa[0] > 1 {
+                return Some(vec![sa[0], 1]);
+            }
+            return Some(vec![1]);
+        }
+        return None;
+    }
     if REDUCTIONS.contains(&op.id.as_str()) || op.id == "OP-INDEX" {
         return Some(vec![1]);
     }

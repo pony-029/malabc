@@ -1,25 +1,25 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 289,
+ "total": 287,
  "cats": [
   {
    "kind": "call-assign",
-   "n": 80,
-   "pct": 27.7,
+   "n": 78,
+   "pct": 27.2,
    "cost": "未知函数/调用赋值（高）",
    "sample": "neg_idx = V(EIGMAX + (0:row:(col-1)*row)) < 0;"
   },
   {
    "kind": "call-unknown",
    "n": 42,
-   "pct": 14.5,
+   "pct": 14.6,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
    "kind": "builtin-call",
    "n": 28,
-   "pct": 9.7,
+   "pct": 9.8,
    "cost": "需运行时/外部实现（高）",
    "sample": "x = sort (x(:));"
   },
@@ -33,21 +33,21 @@
   {
    "kind": "string-assign",
    "n": 24,
-   "pct": 8.3,
+   "pct": 8.4,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
   {
    "kind": "colon-range",
    "n": 22,
-   "pct": 7.6,
+   "pct": 7.7,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
    "kind": "multi-output",
    "n": 16,
-   "pct": 5.5,
+   "pct": 5.6,
    "cost": "语法+多返回值（中）",
    "sample": "[col, row] = size (sigma);"
   },
@@ -123,7 +123,7 @@
   }
  ],
  "parse_errors": [],
- "rejected_unmapped": 1856,
+ "rejected_unmapped": 1854,
  "details": {
   "call-unknown": [
    [
