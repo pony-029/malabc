@@ -22,6 +22,7 @@ dynshape: 2 4 6
 dynsum: 10
 earlyret: 7
 emptychk: 1
+end_col: 3 6
 end_index: 4
 endsemi: 7
 filla: 1 1
@@ -38,6 +39,7 @@ hcat: 1 2 1 2 3
 hcat2: 1 2 1 2 3 3 4 4 5 6
 head2: 1 2
 idx2var: 1
+index_list: 1 4
 iseqtest: 1
 meancols: 2.5 3.5 4.5
 mmul: 22 28 49 64

@@ -5200,6 +5200,17 @@
       "symptom": "x(end) 产 var+setb:add:end:0（TODO(setb)）；A(:,end) 先被 _lower_col_slice 写 3 条 var/setb 再 return False 泄漏，再落 OP-COL:end；A(:,end-1) 被 _lower_index_arith 的 _compile_arith 拆成 setb(sub end 1)；无注解 A(:,end) 还 skipped/error",
       "title": "end 不只是切片：x(end)/A(:,end) 的边界位要在 index/col 也折+哨兵；还挖出 col 降级半截输出泄漏",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "a3f58a92",
+      "id": "F474",
+      "root_cause": "下标列表没有降级路径；统计/私有函数属能力边界但未写进文档",
+      "rule": "mir.py 加 _lower_index_list：每个下标项（整数字面量 / end±k，形知折/形未知哨兵）发 OP-INDEX 临时量，左结合 OP-HCAT 拼回 lhs；mir selftest 40→42；端到端 il_a=x([1 2])=1 2、il_end_a=1 4、il_end_u=1 4 全 link+vm ok；numeric 加 index_list(真值 1 4) 与 end_col(真值 3 6)，TP7 86 例一致；docs/KNOWN_LIMITS.md 增「统计/私有函数（真实缺口尾部）」节列名与计数",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "`x([1 end])` / `x([1 2])` 此前 unmapped；`gap` 尾部反复出现 cov/mean(X(idx,:))/median/chi2inv 等统计/私有函数没有定性",
+      "title": "下标列表 x([1 end]) 用 INDEX×N + HCAT 拼；尾部的统计函数归入诚实边界（KNOWN_LIMITS）",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {

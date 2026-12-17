@@ -1492,6 +1492,57 @@ def _lower_pred_alias(out, code, counter):
     return True
 
 
+#: 下标列表 `y = x([1 end])` / `x([1 2])`（R1591）：逐项 OP-INDEX + OP-HCAT；
+#: 只收整数字面量与 end/end±k（形知折字面量，形未知走 OP-INDEX 的 end 哨兵）。
+_INDEX_LIST_RE = re.compile(
+    r"^\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\(\s*\[([^\]]+)\]\s*\)\s*;?\s*$")
+
+
+def _lower_index_list(out, code, counter, shapes=None):
+    m = _INDEX_LIST_RE.match(code)
+    if not m:
+        return False
+    lhs, arr, inside = m.groups()
+    parts = [p for p in re.split(r"[\s,]+", inside.strip()) if p]
+    if len(parts) < 2:
+        return False
+    shp = (shapes or {}).get(arr)
+    toks = []
+    for p in parts:
+        me = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", p)
+        if me is not None:
+            if shp:
+                n = 1
+                for _d in shp:
+                    n *= int(_d)
+                k = int(me.group(2) or 0)
+                v = n - k if me.group(1) == "-" else n + k
+                if v < 1:
+                    return False
+                tok = str(v)
+            else:
+                tok = re.sub(r"\s+", "", p)
+        elif re.match(r"^-?\d+$", p):
+            tok = p
+        else:
+            return False          # 变量/表达式下标列表暂不收（不猜）
+        counter[0] += 1
+        t = "m2c_il%d" % counter[0]
+        out.append("op:OP-INDEX:%s:%s:%s" % (t, arr, tok))
+        toks.append(t)
+    cur = toks[0]
+    for i, t in enumerate(toks[1:]):
+        last = (i == len(toks) - 2)
+        if last:
+            dst = lhs
+        else:
+            counter[0] += 1
+            dst = "m2c_ih%d" % counter[0]
+        out.append("op:OP-HCAT:%s:%s:%s" % (dst, cur, t))
+        cur = dst
+    return True
+
+
 #: `A(i,j)`：两维下标（i/j 为字面量或标量名）
 _IDX2_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"
                       r"\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*;?\s*$")
@@ -3262,6 +3313,9 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     continue
             if _lower_logical_assign(out, code, f, idx_counter):
                 continue
+            if _lower_index_list(out, code, idx_counter,
+                                 f.get("shapes") or {}):
+                continue
             if _lower_cmp_assign(out, code, idx_counter):
                 continue
             if _lower_pred_alias(out, code, idx_counter):
@@ -3700,6 +3754,16 @@ def _selftest(argv=None):
                      "y = A(:, end-1);\nend\n")
     chk("op:OP-SLICE:y:" in t28m and ":3:4" in t28m and "unmapped:" not in t28m,
         "A(:, end-1)（2×3）应走 FLATTEN+SLICE:3:4")
+    # R1591：下标列表 `x([1 end])` → INDEX×2 + HCAT
+    t28n, _ = to_mir("function y = f(x)\n% @m2c shape x 4\n"
+                     "y = x([1 end]);\nend\n")
+    chk(t28n.count("op:OP-INDEX") == 2 and "op:OP-HCAT:y:" in t28n
+        and ":4" in t28n and "unmapped:" not in t28n,
+        "x([1 end])（形状 4）应降成 OP-INDEX:1 + OP-INDEX:4 + OP-HCAT")
+    t28o, _ = to_mir("function y = f(x)\ny = x([1 end]);\nend\n")
+    chk(t28o.count("op:OP-INDEX") == 2 and "op:OP-HCAT:y:" in t28o
+        and ":end" in t28o and "unmapped:" not in t28o,
+        "未知形状 x([1 end]) 应发 INDEX end 哨兵 + HCAT")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

@@ -142,3 +142,16 @@ y = max(x > 0);      % ❌ 同上
 * **要真正补全**，得给 MIR 加布尔值类型（或把比较结果物化成 0/1 的 f64 数组），
   再把 `mean/max/min` 接上 —— 那是值类型的事，不是算子的数量问题。
 
+## 统计/私有函数（真实缺口尾部，R1591 抽样）
+
+`gap_attrib.py` 过滤被 `reject:` 的函数后（oct_num 真缺口 289 条、reject 函数内 1854 条单独计），
+剩余尾部的 `call-assign` / `call-unknown` 主要是**统计函数与工程私有函数**，不是语法/算子级缺口：
+
+```text
+call-assign  : cov(7) mean(X(idx,:))(5) szx(4) prod(4) zeros(4) length(4) sqrt/median/chi2inv/false(3)
+call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
+```
+
+这些属于**诚实边界**：统计分布（chi2inv/chi2cdf）、工程私有函数（ispdmat/szx/print_usage）以及
+带逻辑索引/逗号切片的复合实参（`mean(X(idx,:))`），不靠猜实现；若后续要补，应一次补一个
+带真值与对拍的完整算子族。
