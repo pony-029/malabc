@@ -107,6 +107,11 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                 if op_is_dynamic(&op.id) {
                     dyn_out = true;
                 }
+                // R1587：边界含 `end` 哨兵/变量时切片长度运行期才知（out_shape=None）——
+                // 与 OP-MASK/FIND 同类：由算子就地分配返回值，而不是整函数 skipped。
+                if op.id == "OP-SLICE" && out_shape(f, op).is_none() {
+                    dyn_out = true;
+                }
                 // 四则/归约/转置族：输出为空时按结果形状就地分配
                 if unshaped
                     && matches!(
@@ -905,13 +910,20 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         return out;
     }
 
-    for a in &op.args {
+    for (ai, a) in op.args.iter().enumerate() {
         let declared = f.declared().iter().any(|d| d == a);
         let lit = is_int_literal(a);
+        // R1587：OP-SLICE 的边界位（args[1]/args[2]）允许 `end` / `end±k` 哨兵
+        // —— 它们不是变量名，由下方 bound() 按 `mlc_array_numel(arg0)` 求值。
+        let end_tok = op.id == "OP-SLICE" && ai >= 1 && {
+            let t = a.trim();
+            t == "end" || t.strip_prefix("end-").map(|d| d.trim().parse::<i64>().is_ok()).unwrap_or(false)
+                || t.strip_prefix("end+").map(|d| d.trim().parse::<i64>().is_ok()).unwrap_or(false)
+        };
         // 作用域检查针对的是**名字**：数值字面量没有作用域可言，
         // 任何算子位置都放行。早先按算子白名单（先 OP-INDEX、后补 OP-SLICE），
         // 每加一个带常量的算子就要再补一次 —— 那是把原则写成了特例。
-        if !declared && !lit {
+        if !declared && !lit && !end_tok {
             out.push(format!(
                 "{}/* TODO(arg): {} 不在作用域内（参数/返回值/已映射输出里都没有）*/",
                 pad,
@@ -1127,9 +1139,30 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
     } else if op.id == "OP-SLICE" && op.args.len() == 3 {
         let from = &op.args[1];
         let to = &op.args[2];
-        // 边界可以是字面量，也可以是 i64 变量（`x(i:i+2)`）——
-        // 后者用 `idx_operand` 取值；长度运行期才知道，算子内部就地定形。
-        let (fc, tc) = match (idx_operand(f, from), idx_operand(f, to)) {
+        // 边界可以是字面量 / i64 已知标量 / `end`、`end±k` 哨兵（R1587，未知形状时
+        // 由 mir.py 直接写哨兵；这里用 `mlc_array_numel(arg0)` 求基址数组长度）。
+        let _bound = |tok: &str| -> Option<String> {
+            if let Some(v) = idx_operand(f, tok) {
+                return Some(v);
+            }
+            let t = tok.trim();
+            let rest = t.strip_prefix("end")?;
+            let base = format!("(int64_t)mlc_array_numel({})", arg0);
+            let rest = rest.trim();
+            if rest.is_empty() {
+                return Some(base);
+            }
+            if let Some(d) = rest.strip_prefix('-') {
+                let n: i64 = d.trim().parse().ok()?;
+                return Some(format!("({} - {})", base, n));
+            }
+            if let Some(d) = rest.strip_prefix('+') {
+                let n: i64 = d.trim().parse().ok()?;
+                return Some(format!("({} + {})", base, n));
+            }
+            None
+        };
+        let (fc, tc) = match (_bound(from), _bound(to)) {
             (Some(a), Some(b)) => (a, b),
             _ => {
                 out.push(format!(

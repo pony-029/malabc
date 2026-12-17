@@ -2357,6 +2357,11 @@ def _lower_index_arith(code, out, counter, shapes=None):
                         parts.append(fe)
                         changed = True
                         continue
+                    if re.match(r"^end(?:\s*[+-]\s*\d+)?$", e.strip()):
+                        # 形状未知：保持哨兵（去空格）交给 OP-SLICE，别折成 setb(end)
+                        parts.append(re.sub(r"\s+", "", e))
+                        changed = True
+                        continue
                     tmp = _compile_arith(e, out, counter)
                     if tmp is None:
                         return None
@@ -2427,6 +2432,11 @@ def _lower_slice_var(out, code, idx_counter, shapes=None):
         rb = _resolve_end(b)
         if rb is not None:
             toks.append(rb)
+            continue
+        if re.match(r"^end(?:\s*[+-]\s*\d+)?$", b):
+            # 形状未知（R1587）：把 end/end±k 作为哨兵直接写进 OP-SLICE，
+            # 由 emit/VM 按运行期数组长度求值 —— 不再产 setb:...:end 死链。
+            toks.append(re.sub(r"\s+", "", b))
             continue
         idx_counter[0] += 1
         t = "__i%d" % idx_counter[0]
@@ -3611,6 +3621,13 @@ def _selftest(argv=None):
     t28f, _ = to_mir("function y = f(x)\n% @m2c shape x 4\ny = x(1:end-1);\nend\n")
     chk("op:OP-SLICE:y:x:1:3" in t28f and "unmapped:" not in t28f,
         "x(1:end-1)（形状 4）应折成 OP-SLICE:y:x:1:3")
+    # R1587：形状未知 → end 哨兵直写 OP-SLICE（由 emit/VM 按运行期长度求值）
+    t28g, _ = to_mir("function y = f(x)\ny = x(2:end);\nend\n")
+    chk("op:OP-SLICE:y:x:2:end" in t28g and "unmapped:" not in t28g,
+        "未知形状 x(2:end) 应发 OP-SLICE:y:x:2:end 哨兵")
+    t28h, _ = to_mir("function y = f(x)\ny = x(1:end-1);\nend\n")
+    chk("op:OP-SLICE:y:x:1:end-1" in t28h and "unmapped:" not in t28h,
+        "未知形状 x(1:end-1) 应发 OP-SLICE:y:x:1:end-1 哨兵")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

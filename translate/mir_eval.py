@@ -17,6 +17,7 @@ MIR 参考解释器（Python）—— 用于"两边一致"的对拍。
 （= 无法对拍），不猜。
 """
 import math
+import re
 
 
 # --- 数组：扁平 + 形状（行主序，与 mlc_array 一致） ----------------------
@@ -729,6 +730,30 @@ def exec_block(stmts, env, by_name, depth=0):
                 if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
                     return False
                 dst.data[_off(dst.shape, int(i), int(j))] = float(v.data[0])
+                continue
+            if oid == "OP-SLICE" and len(args) == 3:
+                # R1587：边界可为 `end` / `end±k` 哨兵（未知形状的 `x(2:end)`）
+                base = env.get(args[0])
+                if base is None:
+                    return False
+                _n = base.shape[0] if base.shape else len(base.data)
+
+                def _bnd(tok):
+                    mb = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", tok)
+                    if mb is not None:
+                        k = int(mb.group(2) or 0)
+                        return float(_n - k if mb.group(1) == "-" else _n + k)
+                    return _num(tok, env)
+
+                _lo = _bnd(args[1])
+                _hi = _bnd(args[2])
+                if _lo is None or _hi is None:
+                    return False
+                _out = apply_op("OP-SLICE", [base, Arr([_lo], [1]),
+                                             Arr([_hi], [1])])
+                if _out is None:
+                    return False
+                env[lhs] = _out
                 continue
             vals = []
             for a in args:

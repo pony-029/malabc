@@ -5145,6 +5145,17 @@
       "symptom": "x(2:end)/x(1:end-1) 都产 var+setb:...:end 链，emit TODO(setb) 桩；只在 _lower_slice_var 折 end 后 2:end 通过但 1:end-1 仍挂",
       "title": "end 切片：形状已知就折字面量；`end-1` 还会被 index_arith 先截走，两处都要折",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "81595117",
+      "id": "F469",
+      "root_cause": "① emit 的作用域检查把 end/end±k 当未声明名字；② 返回值的 out_shape=None 时 ret_is_dynamic 未含 OP-SLICE → main 判 skipped；③ VM exec_block 特判用了 re 但 mir_eval 没 import re；④ run_all 默认对无注解入参给标量 2，而 C main 给 assumed [4]",
+      "rule": "mir.py 未知形状把 end 哨兵直写 op:OP-SLICE（去空格）；emit.rs OP-SLICE bound 支持 end/end±k→mlc_array_numel(arg0)，作用域检查放行边界位；ret_is_dynamic 对 out_shape=None 的 OP-SLICE 置真；mir_eval 加 import re 并在 exec_block 特判 OP-SLICE 解析 end 边界；fullflow _vm_values 与 C main 同口径 shapeless=Arr([1,2,3,4],[4])；mir selftest 33→35；端到端 u_end=2 3 4 / u_end1=1 2 3 / a_end 全 link+vm ok；numeric 加 slice_end（真值 2 3 4，TP7 80 例）",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "无形状注解的 x(2:end)/x(1:end-1) 折不出字面量，退回 setb:...:end 桩（TODO(setb)）；接哨兵后又遇 TODO(arg) 作用域检查、ret skipped (no shape)、VM skip",
+      "title": "未知形状的 end 切片：哨兵直写 OP-SLICE，emit 用 numel(arg0)，还要三处配套",
+      "witness": "rust/m2c/src/emit.rs"
     }
   ],
   "groups": {

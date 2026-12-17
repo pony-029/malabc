@@ -68,7 +68,9 @@ def _vm_values(mir_text):
         funcs = E.parse(mir_text)
         if not funcs:
             return None
-        out = E.run_all(funcs).get(funcs[0].name)
+        # 无形状注解入参与 C main 的 `assumed shape [4]`（1..4）同口径（R1587）
+        out = E.run_all(funcs, shapeless=E.Arr([1.0, 2.0, 3.0, 4.0],
+                                                [4])).get(funcs[0].name)
         if not out:
             return None
         vals = []
