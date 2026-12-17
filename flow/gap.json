@@ -1,289 +1,242 @@
 {
  "source": "E:/temp/matlabc/oct_num",
- "total": 2153,
+ "total": 289,
  "cats": [
   {
    "kind": "call-assign",
-   "n": 381,
-   "pct": 17.7,
+   "n": 80,
+   "pct": 27.7,
    "cost": "未知函数/调用赋值（高）",
    "sample": "neg_idx = V(EIGMAX + (0:row:(col-1)*row)) < 0;"
   },
   {
-   "kind": "cell",
-   "n": 225,
-   "pct": 10.5,
-   "cost": "需 cell 运行时（高）",
-   "sample": "C = varargin{1};"
-  },
-  {
    "kind": "call-unknown",
-   "n": 222,
-   "pct": 10.3,
+   "n": 42,
+   "pct": 14.5,
    "cost": "未知函数/运行时（高）",
    "sample": "yCDF = [0; yCDF(keep_idx)];"
   },
   {
-   "kind": "string-switch",
-   "n": 182,
-   "pct": 8.5,
-   "cost": "需 string 运行时（高）",
-   "sample": "case 'cochran'"
+   "kind": "builtin-call",
+   "n": 28,
+   "pct": 9.7,
+   "cost": "需运行时/外部实现（高）",
+   "sample": "x = sort (x(:));"
   },
   {
    "kind": "condition-logical",
-   "n": 172,
-   "pct": 8.0,
+   "n": 25,
+   "pct": 8.7,
    "cost": "逻辑运算/比较（中）",
    "sample": "if ((row == col) && all (all (abs (sigma - sigma') < col * Tol)))"
   },
   {
-   "kind": "assign-expr",
-   "n": 158,
-   "pct": 7.3,
-   "cost": "表达式（中）",
-   "sample": "beta = p .* (1 - p);"
-  },
-  {
    "kind": "string-assign",
-   "n": 136,
-   "pct": 6.3,
+   "n": 24,
+   "pct": 8.3,
    "cost": "需 string 运行时（高）",
    "sample": "emsg = 'VectorRequired';"
   },
   {
    "kind": "colon-range",
-   "n": 122,
-   "pct": 5.7,
+   "n": 22,
+   "pct": 7.6,
    "cost": "区间/冒号（中）",
    "sample": "V(:,neg_idx) = -V(:,neg_idx);"
   },
   {
+   "kind": "multi-output",
+   "n": 16,
+   "pct": 5.5,
+   "cost": "语法+多返回值（中）",
+   "sample": "[col, row] = size (sigma);"
+  },
+  {
+   "kind": "string-switch",
+   "n": 13,
+   "pct": 4.5,
+   "cost": "需 string 运行时（高）",
+   "sample": "case 'cochran'"
+  },
+  {
    "kind": "type-predicate",
-   "n": 114,
-   "pct": 5.3,
+   "n": 7,
+   "pct": 2.4,
    "cost": "有形状可折叠（中）",
    "sample": "is_sparse = issparse (sigma);"
   },
   {
-   "kind": "builtin-call",
-   "n": 97,
-   "pct": 4.5,
-   "cost": "需运行时/外部实现（高）",
-   "sample": "x = sort (x(:));"
-  },
-  {
    "kind": "other",
-   "n": 60,
-   "pct": 2.8,
+   "n": 7,
+   "pct": 2.4,
    "cost": "待定",
    "sample": "print_usage;"
   },
   {
    "kind": "flatten",
-   "n": 56,
-   "pct": 2.6,
+   "n": 6,
+   "pct": 2.1,
    "cost": "语法+运行时（中）",
    "sample": "keep_idx = [diff(x(:)); 1] > 0;"
   },
   {
-   "kind": "multi-output",
-   "n": 50,
-   "pct": 2.3,
-   "cost": "语法+多返回值（中）",
-   "sample": "[col, row] = size (sigma);"
+   "kind": "assign-expr",
+   "n": 6,
+   "pct": 2.1,
+   "cost": "表达式（中）",
+   "sample": "beta = p .* (1 - p);"
   },
   {
-   "kind": "numeric-switch",
-   "n": 43,
-   "pct": 2.0,
+   "kind": "project-call",
+   "n": 6,
+   "pct": 2.1,
+   "cost": "工程内函数（跨文件/工程映射）",
+   "sample": "function v = inconsistent_recursion (index, depth)"
+  },
+  {
+   "kind": "compound-assign",
+   "n": 3,
+   "pct": 1.0,
    "cost": "语法（低）",
-   "sample": "case {'previous', 'next', 'nearest'}"
+   "sample": "iter    += 1;"
+  },
+  {
+   "kind": "index-assign",
+   "n": 2,
+   "pct": 0.7,
+   "cost": "需运行时（高）",
+   "sample": "x = x(! isnan (x));"
   },
   {
    "kind": "transpose",
-   "n": 39,
-   "pct": 1.8,
+   "n": 1,
+   "pct": 0.3,
    "cost": "转置（中）",
    "sample": "yCDF = (1:n)' / n;"
   },
   {
    "kind": "bare-ident",
-   "n": 36,
-   "pct": 1.7,
-   "cost": "标识符语句（低）",
-   "sample": "try"
-  },
-  {
-   "kind": "compound-assign",
-   "n": 19,
-   "pct": 0.9,
-   "cost": "语法（低）",
-   "sample": "pair_index += 2;"
-  },
-  {
-   "kind": "string-fragment",
-   "n": 18,
-   "pct": 0.8,
-   "cost": "多行语句拆解（低）",
-   "sample": "\" elements.\"), sz_A_dim);"
-  },
-  {
-   "kind": "project-call",
-   "n": 12,
-   "pct": 0.6,
-   "cost": "工程内函数（跨文件/工程映射）",
-   "sample": "function fill_vals = other_interpolants (data_array, primary_locs,"
-  },
-  {
-   "kind": "index-assign",
-   "n": 10,
-   "pct": 0.5,
-   "cost": "需运行时（高）",
-   "sample": "x = x(! isnan (x));"
-  },
-  {
-   "kind": "expr-continuation",
    "n": 1,
-   "pct": 0.0,
-   "cost": "多行语句拆解（低）",
-   "sample": ";"
+   "pct": 0.3,
+   "cost": "标识符语句（低）",
+   "sample": "continue"
   }
  ],
  "parse_errors": [],
+ "rejected_unmapped": 1858,
  "details": {
   "call-unknown": [
    [
-    "load_model",
-    27
-   ],
-   [
     "print_usage",
-    21
-   ],
-   [
-    "strcmp",
-    16
+    4
    ],
    [
     "isnan",
-    8
-   ],
-   [
-    "rethrow",
-    7
-   ],
-   [
-    "mean",
-    6
-   ],
-   [
-    "sum",
-    5
-   ],
-   [
-    "is_function_handle",
-    4
-   ],
-   [
-    "any",
-    4
-   ],
-   [
-    "iscolumn",
     4
    ],
    [
     "max",
-    3
-   ],
-   [
-    "find",
-    3
-   ],
-   [
-    "x",
-    3
-   ],
-   [
-    "bsxfun",
-    3
-   ],
-   [
-    "r",
-    3
+    2
    ],
    [
     "chi2cdf",
     2
    ],
    [
-    "iscategorical",
+    "mean",
     2
    ],
    [
-    "isinf",
+    "length",
     2
    ],
    [
-    "size",
+    "mad",
     2
    ],
    [
-    "prod",
+    "sqrt",
     2
+   ],
+   [
+    "sum",
+    2
+   ],
+   [
+    "strcmp",
+    2
+   ],
+   [
+    "yCDF",
+    1
+   ],
+   [
+    "diag",
+    1
+   ],
+   [
+    "std",
+    1
+   ],
+   [
+    "Y",
+    1
+   ],
+   [
+    "TFvec",
+    1
+   ],
+   [
+    "tmp_x",
+    1
+   ],
+   [
+    "ismed",
+    1
+   ],
+   [
+    "iscolumn",
+    1
+   ],
+   [
+    "dim",
+    1
+   ],
+   [
+    "c",
+    1
    ]
   ],
   "project-call": [
    [
     "ispdmat",
-    5
+    4
    ],
    [
     "inconsistent_recursion",
     2
-   ],
-   [
-    "other_interpolants",
-    1
-   ],
-   [
-    "rec",
-    1
-   ],
-   [
-    "optimalleaforder_getLeafList",
-    1
-   ],
-   [
-    "isposint",
-    1
-   ],
-   [
-    "default_tune",
-    1
    ]
   ],
   "condition-logical": [
    [
-    "<=/>=/</>",
-    48
-   ],
-   [
     "other",
-    41
+    7
    ],
    [
-    "||",
-    29
-   ],
-   [
-    "&&",
-    27
+    "<=/>=/</>",
+    7
    ],
    [
     "==/!=",
-    27
+    5
+   ],
+   [
+    "&&",
+    4
+   ],
+   [
+    "||",
+    2
    ]
   ]
  }

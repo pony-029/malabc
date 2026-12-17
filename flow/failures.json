@@ -5101,6 +5101,17 @@
       "symptom": "`istab = isnumeric(T) && ~ isvector(T);` 与 `flag = a > 2 && b < 5;` 是赋值不是 if 条件，整行 unmapped",
       "title": "赋值右侧的逻辑组合：把条件链降级复用到赋值，末次合并直接写左值",
       "witness": "translate/mir.py"
+    },
+    {
+      "commit": "22d99d1d",
+      "id": "F465",
+      "root_cause": "gap_attrib.scan 只看 unmapped: 行，不看所在函数有没有 reject:",
+      "rule": "按 func:/reject: 跟踪当前函数拒绝态：被拒函数内的 unmapped 计入 rejected_unmapped（不分类、不进 total）；oct_num 重扫：真缺口 2153→289（call-assign 80/call-unknown 42/builtin-call 28/condition-logical 25），另有 1858 在 reject 函数内；输出文案同时标出两者",
+      "since": "2026-12-17",
+      "status": "fixed",
+      "symptom": "gap.json 2153 条看似还很大（call-assign 381/cell 225/…）；但抽 varargin 样本发现带 reject: 的函数（varargin/cell/struct 形参）体内所有 unmapped 都被计入",
+      "title": "gap 统计混进了 reject 函数：1858/2153 条 unmapped 根本不会进翻译",
+      "witness": "tools/gap_attrib.py"
     }
   ],
   "groups": {

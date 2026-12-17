@@ -148,6 +148,8 @@ def scan(src):
     projtop = collections.Counter()
     condtop = collections.Counter()
     perr = []                                  # 解析抛异常的文件（不得静默跳过）
+    rej_um = 0                                 # 被 reject 的函数里的 unmapped（非真缺口）
+    cur_rej = False
     ex = {}
     files = [f for f in sorted(os.listdir(src)) if f.endswith(".m")]
     # **工程内定义的函数名**（R1565）：`load_model`、`print_usage` 这种在本目录里有
@@ -174,7 +176,18 @@ def scan(src):
             perr.append("%s: %s" % (f, type(_e).__name__))
             continue
         for ln in txt.splitlines():
+            # R1584：`reject:` 的函数根本没有进翻译（形参/结构/cell 天生不支持）——
+            # 它体内的 unmapped 不是"可补缺口"，单独计数，不混进分类榜。
+            if ln.startswith("func:"):
+                cur_rej = False
+                continue
+            if ln.startswith("reject:"):
+                cur_rej = True
+                continue
             if not ln.startswith("unmapped:"):
+                continue
+            if cur_rej:
+                rej_um += 1
                 continue
             t = ln[len("unmapped:"):].strip()
             k = classify(t)
@@ -215,6 +228,7 @@ def scan(src):
                       "cost": COST.get(k, "待定"), "sample": ex[k]}
                      for k, v in cat.most_common()],
             "parse_errors": perr,
+            "rejected_unmapped": rej_um,
             "details": {"call-unknown": calltop.most_common(20),
                         "project-call": projtop.most_common(20),
                         "condition-logical": condtop.most_common(10)}}
@@ -266,7 +280,8 @@ def main(argv=None):
         return 2
     io.open(ns.out, "w", encoding="utf-8", newline="\n").write(
         json.dumps(d, ensure_ascii=False, indent=1) + "\n")
-    print("[gap] %s ｜ 未映射 %d 条" % (ns.src, d["total"]))
+    print("[gap] %s ｜ 未映射 %d 条（另有 %d 条在 reject 函数内，不计）"
+          % (ns.src, d["total"], d.get("rejected_unmapped", 0)))
     for c in d["cats"]:
         print("  %5d (%4.1f%%) %-16s %-24s %s"
               % (c["n"], c["pct"], c["kind"], c["cost"], c["sample"]))
