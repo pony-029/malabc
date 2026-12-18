@@ -1,7 +1,11 @@
 {
-  "ts": "2026-12-18 22:36:51",
+  "ts": "2026-12-18 23:04:17",
   "total": 54,
-  "failed": [],
-  "passed": 54,
+  "failed": [
+    "check_ane.py",
+    "check_fullflow_classify.py",
+    "check_fullflow_classify.py(selftest)"
+  ],
+  "passed": 51,
   "skipped": []
 }

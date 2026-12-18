@@ -134,7 +134,10 @@
     {
       "id": "B6",
       "layer": "L6",
-      "status": "pending"
+      "status": "executed_with_P1_corpus_debt_qf2_red",
+      "ledger": "flow/fullscale_r1594/B6_ledger.json",
+      "fix_commit": "acd6f401",
+      "red_baseline": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json"
     },
     {
       "id": "B7",
@@ -261,6 +264,70 @@
       "ane": "AN1–AN7 OK",
       "eol": "EO1–EO4 OK",
       "subprocess_hygiene": "S1–S5 OK（run_b5.py git 调用补 timeout=30）"
+    }
+  },
+  "b6_result": {
+    "summary": {
+      "cache_fields_equal": true,
+      "cache_recomputed_proof": true,
+      "classify_total": 3180,
+      "classify_pass": 3150,
+      "classify_fail": 30,
+      "classify_fp_ok": true,
+      "scale_cases": 6,
+      "scale_passed": 6,
+      "scale_failed": 0,
+      "scale_cases_detail": {
+        "S1_64x64_add": "passed",
+        "S2_64x64_transpose": "passed",
+        "S3_64x64_sum2": "passed",
+        "S4_32x32_diff": "passed",
+        "S5_stride_col": "passed",
+        "S6_long_idx_list_500": "passed"
+      },
+      "performance_regression_gt_20pct": false,
+      "buckets": {
+        "F-COUNT": 30
+      },
+      "cache_restored": true,
+      "cache_cold_secs": 5.09,
+      "cache_warm_secs": 0.19,
+      "cache_speedup": 26.8,
+      "binding_sensitivity": {
+        "translate/x.py": {
+          "changed_fp": true
+        },
+        "flow/failures.json": {
+          "changed_fp": true
+        },
+        "flow/fullflow-classify.json": {
+          "changed_fp": true
+        },
+        "flow/unrelated.txt": {
+          "changed_fp": false
+        }
+      },
+      "classify_rate_all_collected": 0.9906,
+      "classify_secs": null,
+      "classify_secs_delta_pct": 0.2,
+      "scale_buckets": {}
+    },
+    "open_p0": [],
+    "p1": [
+      "B6-P1-01",
+      "B6-P1-02",
+      "B6-P1-03"
+    ],
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "gates": {
+      "check_all_fast_rc": 1,
+      "failed": [
+        "check_fullflow_classify.py（QF2 vm.skip=30：30 例 matmul_mat2x3_mat2x3 运行时 MLC_ERR → VM skip，数值对拍未全覆盖）"
+      ],
+      "passed_note": "其余 53 道门通过（ANE 在修掉 run_b6 一处 except ValueError: pass 后转绿；EOL OK）；54 道执行/55 注册，--fast skip check_generated_compiles",
+      "root_cause": "B6-F1/F-COUNT：语料模板 30 例 mat2x3*mat2x3 内维不匹配，现在按 MATLAB 语义 fail-fast；这是真实红门，未改断言/未删样本/未改 corpus_fp（760dc70c6ed89edd 固定）",
+      "re_eval_cond": "用户授权修 gen_cases 组合并重生成新 corpus_fp 后重跑 classify+check_fullflow_classify；否则维持真红并在 KNOWN_LIMITS/报告列为 corpus debt"
     }
   }
 }

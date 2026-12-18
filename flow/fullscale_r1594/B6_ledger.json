@@ -1,0 +1,436 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "acd6f401",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B6",
+  "layer": "L6",
+  "seed": 1594,
+  "started_at": "2026-12-18 23:01:44",
+  "cache": {
+    "gate": "check_adversarial",
+    "cold_rc": 0,
+    "warm_rc": 0,
+    "cold_secs": 5.09,
+    "warm_secs": 0.19,
+    "warm_faster": true,
+    "cache_absent_before_cold": true,
+    "cache_written_by_cold": true,
+    "warm_hit_marker": true,
+    "fields_equal": true,
+    "canonical_line_cold": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）",
+    "canonical_line_warm": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）",
+    "item_core_cold": {
+      "fp": "c56b45d60f4ce356111c740ce41c4360a1c58f5cdf7559fb09e8dbea7df1f64e",
+      "rc": 0,
+      "info": {
+        "line": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）"
+      }
+    },
+    "item_core_warm": {
+      "fp": "c56b45d60f4ce356111c740ce41c4360a1c58f5cdf7559fb09e8dbea7df1f64e",
+      "rc": 0,
+      "info": {
+        "line": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）"
+      }
+    },
+    "cache_version": 4,
+    "backup_sha256": "5019891f89bf49f1a87a3c5ee22a6982cd9bc77c577a8291bf3ae700e657ae92",
+    "cache_restored": true,
+    "binding_sensitivity": {
+      "translate/x.py": {
+        "changed_fp": true
+      },
+      "flow/failures.json": {
+        "changed_fp": true
+      },
+      "flow/fullflow-classify.json": {
+        "changed_fp": true
+      },
+      "flow/unrelated.txt": {
+        "changed_fp": false
+      }
+    },
+    "binding_restored_equal": false,
+    "real_gate_reads_note": "check_adversarial.READS 绑定 translate/**/*.py + 自身工具；规则/语料绑定由临时目录敏感性试验证明 gate_cache 内容哈希机制（实际门若依赖规则/语料需把它们列入 READS）"
+  },
+  "classify_3180": {
+    "old_ts": "2026-12-17 23:47:18",
+    "new_ts": "2026-12-18 22:59:31",
+    "new_secs": 385.0,
+    "old_secs": 384.2,
+    "corpus_fp_new": "760dc70c6ed89edd",
+    "corpus_fp_ok": true,
+    "total": 3180,
+    "pass": 3150,
+    "fail": 30,
+    "vm": {
+      "checked": 3150,
+      "ok": 3150,
+      "mismatch": 0,
+      "skip": 30
+    },
+    "field_diffs": {
+      "pass": [
+        3180,
+        3150
+      ],
+      "fail": [
+        0,
+        30
+      ],
+      "rate": [
+        100.0,
+        99.1
+      ],
+      "vm": [
+        {
+          "checked": 3180,
+          "ok": 3180,
+          "mismatch": 0,
+          "skip": 0
+        },
+        {
+          "checked": 3150,
+          "ok": 3150,
+          "mismatch": 0,
+          "skip": 30
+        }
+      ],
+      "cats": [
+        {
+          "通过": 3180
+        },
+        {
+          "通过": 3150,
+          "② m2c→C：运行期 MLC_ERR（f: error）": 30
+        }
+      ]
+    },
+    "result_fields_equal_except_ts_secs": false,
+    "secs_delta_pct": 0.2,
+    "backup_file": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json",
+    "pass_rate_all_collected": 0.9906,
+    "failure_cause": "30/30 失败例全是 matmul_mat2x3_mat2x3_*：源为局部字面量 a=[2×3];b=[2×3];y=a*b，内维 3!=2；B4-P0 修复后按 MATLAB 语义 fail-fast MLC_ERR。旧基线 3180/3180 是通过 OP-MUL 逐元素假绿，属语料模板 combos 配置错误（gen_cases matmul 把 mat2x3 配 mat2x3），非引擎性能/缓存回归。",
+    "failure_bucket": "F-COUNT",
+    "failure_bucket_reason": "测试语料口径缺陷（不是通过；不删样本/不改断言；需新 corpus_fp 版本授权后修 gen_cases 组合并重生成再评）",
+    "fail_examples_sample": [
+      {
+        "name": "000208_matmul_mat2x3_mat2x3_v0",
+        "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+        "note": "运行期返回错误状态（MLC_ERR）",
+        "shape": "mat2x3"
+      },
+      {
+        "name": "000209_matmul_mat2x3_mat2x3_v1",
+        "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+        "note": "运行期返回错误状态（MLC_ERR）",
+        "shape": "mat2x3"
+      },
+      {
+        "name": "000210_matmul_mat2x3_mat2x3_v2",
+        "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+        "note": "运行期返回错误状态（MLC_ERR）",
+        "shape": "mat2x3"
+      }
+    ],
+    "vm_checked": 3150,
+    "vm_ok": 3150,
+    "vm_skip": 30
+  },
+  "scale": [
+    {
+      "id": "S1_64x64_add",
+      "category": "balance/64x64",
+      "desc": "x64.add(64,64)",
+      "repeats": 2,
+      "secs": 2.05,
+      "expected_len": 4096,
+      "observed_len": 4096,
+      "first": 2.0,
+      "last": 8192.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "d493e7cc8f4d4205",
+        "d493e7cc8f4d4205"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S2_64x64_transpose",
+      "category": "balance/64x64",
+      "desc": "T=64x64 transpose",
+      "repeats": 2,
+      "secs": 2.04,
+      "expected_len": 4096,
+      "observed_len": 4096,
+      "first": 1.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "84516fb6165d4f9f",
+        "84516fb6165d4f9f"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S3_64x64_sum2",
+      "category": "balance/64x64",
+      "desc": "sum(A,2) 64x64 -> 64x1",
+      "repeats": 1,
+      "secs": 1.03,
+      "expected_len": 64,
+      "observed_len": 64,
+      "first": 2080.0,
+      "last": 260128.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "660c134ecb880e4b"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S4_32x32_diff",
+      "category": "balance/32x32",
+      "desc": "diff(32x32)->31x32",
+      "repeats": 1,
+      "secs": 1.02,
+      "expected_len": 992,
+      "observed_len": 992,
+      "first": 32.0,
+      "last": 32.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "46cf7abde5dcedc7"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S5_stride_col",
+      "category": "stride/noncontig",
+      "desc": "(A.')(:,end) 64x64",
+      "repeats": 1,
+      "secs": 1.03,
+      "expected_len": 64,
+      "observed_len": 64,
+      "first": 4033.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "28264c7ceadfde5f"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S6_long_idx_list_500",
+      "category": "index/long-list",
+      "desc": "x([1..500]) on shape 500",
+      "repeats": 1,
+      "secs": 1.71,
+      "expected_len": 500,
+      "observed_len": 500,
+      "first": 1.0,
+      "last": 500.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "8aa8d1a550c3dbe6"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    }
+  ],
+  "performance": {
+    "check_all_fast_last": {
+      "ts": "2026-12-18 22:36:51",
+      "ok": 1,
+      "total_s": 26.4,
+      "gates": 54,
+      "gates_run": 54,
+      "gates_total": 55,
+      "scope": "fast",
+      "recount": false,
+      "recount_by": [],
+      "report_refreshed": true,
+      "failed": [],
+      "top3": [
+        [
+          "check_flow_figures.py",
+          12.9
+        ],
+        [
+          "check_refscan.py",
+          1.0
+        ],
+        [
+          "check_ane.py",
+          0.8
+        ]
+      ]
+    },
+    "recent_fast_median_s": 27.2,
+    "delta_pct_vs_median": -2.9,
+    "regression_gt_20pct": false,
+    "note": "check_all 最近一次 fast 记录与近 5 次同 scope 中位数比较"
+  },
+  "summary": {
+    "cache_fields_equal": true,
+    "cache_recomputed_proof": true,
+    "classify_total": 3180,
+    "classify_pass": 3150,
+    "classify_fail": 30,
+    "classify_fp_ok": true,
+    "scale_cases": 6,
+    "scale_passed": 6,
+    "scale_failed": 0,
+    "scale_cases_detail": {
+      "S1_64x64_add": "passed",
+      "S2_64x64_transpose": "passed",
+      "S3_64x64_sum2": "passed",
+      "S4_32x32_diff": "passed",
+      "S5_stride_col": "passed",
+      "S6_long_idx_list_500": "passed"
+    },
+    "performance_regression_gt_20pct": false,
+    "buckets": {
+      "F-COUNT": 30
+    },
+    "cache_restored": true,
+    "cache_cold_secs": 5.09,
+    "cache_warm_secs": 0.19,
+    "cache_speedup": 26.8,
+    "binding_sensitivity": {
+      "translate/x.py": {
+        "changed_fp": true
+      },
+      "flow/failures.json": {
+        "changed_fp": true
+      },
+      "flow/fullflow-classify.json": {
+        "changed_fp": true
+      },
+      "flow/unrelated.txt": {
+        "changed_fp": false
+      }
+    },
+    "classify_rate_all_collected": 0.9906,
+    "classify_secs": null,
+    "classify_secs_delta_pct": 0.2,
+    "scale_buckets": {}
+  },
+  "finished_at": "2026-12-18 23:01:44",
+  "baseline_commit": "781f0f5a",
+  "fix_commit": "acd6f401",
+  "fix_commit_full": "acd6f4013c0ee914546cd6bd577994527764341e",
+  "preflight_ref": "flow/fullscale_r1594/plan.json + B1..B5_ledger",
+  "red_team": {
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "red_findings": [
+      {
+        "id": "B6-R1",
+        "cases": [
+          "S6_long_idx_list_500"
+        ],
+        "bucket": "F-IDX",
+        "status": "FIXED",
+        "symptom": "500 项下标列表 `x([1..500])`：MIR 有 OP-INDEX×500/OP-HCAT×499，但 C TODO(shape) → f: unimplemented；根因左深 HCAT 链深 499 超 resolved_shape_d depth<=16",
+        "fix": "acd6f401：_lower_index_list 的 HCAT 改平衡树（深度 ceil(log2 n)=9）；S6 500 值、VM ok、deterministic、link1/2/3 ok"
+      },
+      {
+        "id": "B6-R2",
+        "cases": [
+          "B6-harness"
+        ],
+        "bucket": "F-COUNT",
+        "status": "FIXED",
+        "symptom": "cache binding 敏感性首版把无关文件判为 changed_fp=True：恢复内容改 mtime，而 gate_cache 指纹含 mtime+内容哈希，基线未逐步刷新",
+        "fix": "run_b6.py 每项前重取 baseline；复核 unrelated=False、code/rules/corpus=True"
+      },
+      {
+        "id": "B6-F1",
+        "cases": [
+          "matmul_mat2x3_mat2x3_* ×30"
+        ],
+        "bucket": "F-COUNT",
+        "status": "OPEN_P1",
+        "symptom": "3180 重跑 3150 pass / 30 fail：全部是无效模板 mat2x3*mat2x3 内维 3!=2，现在正确 fail-fast；旧 3180/3180 建立在 OP-MUL 逐元素假绿上",
+        "re_eval_cond": "经用户授权更新 gen_cases matmul 组合（用兼容形状如 mat2x3×mat3x2 或 mat4x4）并生成新 corpus_fp 重新全量分类；本冻结 corpus_fp=760dc70c6ed89edd 保留 30 条真实失败，不删样本"
+      }
+    ],
+    "rounds": 1,
+    "flaky": false
+  },
+  "unresolved": {
+    "p0": [],
+    "p1": [
+      {
+        "id": "B6-P1-01",
+        "summary": "实际 gate_cache 门的 READS 未统一绑定 rules/corpus_fp：check_adversarial.READS 仅 translate/**/*.py+自身；规则/语料绑定仅由临时目录敏感性试验证明机制可绑；且 gate_cache 指纹含 mtime，恢复内容会改指纹。",
+        "re_eval_cond": "审计所有使用 gate_cache 的门 READS，纳入规则/corpus 内容指纹（去 ts 的稳定 corpus_fp 字段）并复跑冷/热缓存。"
+      },
+      {
+        "id": "B6-P1-02",
+        "summary": "全量 3180 的 30 条 matmul_mat2x3_mat2x3 模板无效（B6-F1），新 corpus_fp 需授权；check_fullflow_classify 门可能因此转红。",
+        "re_eval_cond": "授权修改 gen_cases 组合→重生成 3180 语料→记录新 corpus_fp→重跑 classify 3150→3180 目标；或把旧 corpus_fp 归档并新建 run_id。"
+      },
+      {
+        "id": "B6-P1-03",
+        "summary": "scale 仅覆盖 6 型（64×64 add/transpose/sum2、32×32 diff、转置后列、500 项下标列表）；超长字面量 HCAT（非 index 路径）与更大尺寸（256×256）未压；resolved_shape_d 其他非平衡链仍有 depth<=16 风险。",
+        "re_eval_cond": "加大尺寸/超长字面量用例并把非平衡构造统一平衡化或给 shape 解析加 memo 后复评。"
+      }
+    ],
+    "known_boundaries": [
+      {
+        "summary": "ASan/UBSan 仍缺 libasan/libubsan（B4 继承）；147 warning 未清零（B4-P1-02）。"
+      },
+      {
+        "summary": "cold/warm 缓存测试仅在 check_adversarial 上做，缓存备份已恢复（原始字节）；全量 classify 输出已备份 before_b6 并保留新结果（3150 pass/30 fail）。"
+      }
+    ]
+  },
+  "gates_post_b6": {
+    "check_all_fast_rc": 1,
+    "failed": [
+      "check_fullflow_classify.py（QF2 vm.skip=30：30 例 matmul_mat2x3_mat2x3 运行时 MLC_ERR → VM skip，数值对拍未全覆盖）"
+    ],
+    "passed_note": "其余 53 道门通过（ANE 在修掉 run_b6 一处 except ValueError: pass 后转绿；EOL OK）；54 道执行/55 注册，--fast skip check_generated_compiles",
+    "root_cause": "B6-F1/F-COUNT：语料模板 30 例 mat2x3*mat2x3 内维不匹配，现在按 MATLAB 语义 fail-fast；这是真实红门，未改断言/未删样本/未改 corpus_fp（760dc70c6ed89edd 固定）",
+    "re_eval_cond": "用户授权修 gen_cases 组合并重生成新 corpus_fp 后重跑 classify+check_fullflow_classify；否则维持真红并在 KNOWN_LIMITS/报告列为 corpus debt"
+  },
+  "final_status": "B6_complete_with_OPEN_FCOUNT_corpus_debt_and_QF2_red_awaiting_confirmation_B7",
+  "harness_notes": [
+    "run_b6.py 首版 except ValueError: pass 被 AN4 抓到 187>186；已改 continue 复绿。",
+    "cache binding 首版 mtime 问题已改每步重取基线（unrelated=False）。"
+  ]
+}

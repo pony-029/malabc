@@ -1,10 +1,59 @@
 {
- "ts": "2026-12-18 22:36:51",
- "total_s": 26.4,
+ "ts": "2026-12-18 23:04:17",
+ "total_s": 94.6,
  "gates": [
   {
+   "gate": "check_translate_port.py",
+   "s": 22.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 21.0,
+   "ok": false,
+   "cached": false,
+   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
+  },
+  {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 13.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_c_frontend_shapes.py",
+   "s": 11.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_adversarial.py",
+   "s": 5.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_parity_registry.py",
+   "s": 5.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 2.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_py_js_frontend_shapes.py",
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,7 +66,7 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_incremental_parity.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
@@ -31,22 +80,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -80,13 +122,6 @@
    "why": ""
   },
   {
-   "gate": "check_adversarial.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_architecture_docs.py",
    "s": 0.2,
    "ok": true,
@@ -101,13 +136,6 @@
    "why": ""
   },
   {
-   "gate": "check_boundary_reverse.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_brain_growth.py",
    "s": 0.2,
    "ok": true,
@@ -119,13 +147,6 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_c_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -171,6 +192,13 @@
    "why": ""
   },
   {
+   "gate": "check_fullflow_classify.py",
+   "s": 0.2,
+   "ok": false,
+   "cached": false,
+   "why": "  - QF2 vm.skip=30：有 VM 算不了的用例（数值对拍没全覆盖）"
+  },
+  {
    "gate": "check_help_contract.py",
    "s": 0.2,
    "ok": true,
@@ -213,6 +241,13 @@
    "why": ""
   },
   {
+   "gate": "check_legal_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_lsp_doc_parity.py",
    "s": 0.2,
    "ok": true,
@@ -248,13 +283,6 @@
    "why": ""
   },
   {
-   "gate": "check_parity_registry.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_patch_ops.py",
    "s": 0.2,
    "ok": true,
@@ -276,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_py_js_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true,
@@ -291,6 +312,13 @@
   },
   {
    "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,10 +346,10 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
+   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -346,35 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_gap_attrib.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
