@@ -118,7 +118,11 @@
     {
       "id": "B4",
       "layer": "L4",
-      "status": "pending"
+      "status": "executed_with_1_p0_debt",
+      "ledger": "flow/fullscale_r1594/B4_ledger.json",
+      "red_baseline": null,
+      "fix_commit": null,
+      "gates": "54/54 executed（总55，skip check_generated_compiles --fast）；ANE/EOL OK"
     },
     {
       "id": "B5",
@@ -204,5 +208,46 @@
       "B3-P1-03",
       "B3-P1-04"
     ]
+  },
+  "b4_result": {
+    "summary": {
+      "collected": 51,
+      "executed": 51,
+      "passed": 50,
+      "failed": 1,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate_executed": 0.9804,
+      "compile_warnings": 147,
+      "vm_err_expected_cases": 4,
+      "buckets": {
+        "F-SEM": 1
+      },
+      "exact_expected_pass_fail": {
+        "passed": 50,
+        "failed": 1
+      },
+      "vm_c_parity_mismatch": 0,
+      "semantic_oracle_fail": 1
+    },
+    "open_p0": [
+      "B4-P0-01"
+    ],
+    "p1": [
+      "B4-P1-02",
+      "B4-P1-03",
+      "B4-P1-04"
+    ],
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "gates": {
+      "check_all_fast": "rc=0; 54/54 executed 全绿（注册 55，skipped=check_generated_compiles.py，原因 --fast 非完整门禁）",
+      "check_translate_port": "TP1–TP11 全绿",
+      "ane": "AN1–AN7 OK（修掉 run_b4.py 初版一处 except Exception: pass 触发 AN4 187>186 棘轮后复绿）",
+      "eol": "EO1–EO4 OK（856 个文本文件）",
+      "note": "B4 未改产品代码（fix_commit=None）；产品基线 9a3cff4c/cb07f436"
+    }
   }
 }
