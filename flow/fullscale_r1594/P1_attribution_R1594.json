@@ -1,11 +1,11 @@
 {
   "schema": "p1-attribution/v1",
-  "generated_at": "2026-12-19 01:10:04",
+  "generated_at": "2026-12-19 01:16:43",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
-  "head_commit": "ee124eea",
-  "working_tree_dirty_before_commit": false,
+  "head_commit": "a9185a88",
+  "working_tree_dirty_before_commit": true,
   "discrepancy_note": "用户背景写 3150/3180、30 failed、corpus_fp=760dc70c6ed89edd 且 3 改动未提交：那是 C1 快照；当前实际已将 gen_cases/gate_cache 提交为 b26cbb29，C2 新语料 ff_c10=3180/3180 corpus_fp=8a1289387318441d，旧 C1 归档在 backup/。本轮继续按 C1 30 例做归因并把非法形状改前端拒收。",
   "old_30": {
     "count": 30,
@@ -286,10 +286,7 @@
       "bucket": "D 不支持特性登记",
       "count": 0,
       "cases": [
-        "multi-output [r,c]=size(A)",
-        "recursion",
-        "method",
-        "conditional a(i+1)"
+        "recursion n*f(n-1)"
       ],
       "truth": "B3/B2 的 unmapped fail-fast 不是 MLC_ERR；已登记 KNOWN_LIMITS，不计通过",
       "status": "registered_p1"
@@ -354,11 +351,11 @@
       "reject_trace": true
     },
     {
-      "tag": "unsupported_method",
+      "tag": "unsupported_recursion",
       "expect": "unsupported syntax -> front-end unmapped; registered P1",
       "mir_reject": [],
       "unmapped": [
-        "unmapped:y = obj_method(x);"
+        "unmapped:y = n * f(n - 1);"
       ],
       "links": [
         "fail",
@@ -438,8 +435,8 @@
       "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
     },
     "B2": {
-      "collected": 46,
-      "passed": 46,
+      "collected": 47,
+      "passed": 47,
       "failed": 0,
       "rate": 1.0,
       "vm_skip": 0,
@@ -447,11 +444,11 @@
       "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
     },
     "B3": {
-      "collected": 22,
-      "passed": 22,
+      "collected": 23,
+      "passed": 23,
       "failed": 0,
       "rate": 1.0,
-      "vm_skip": 5,
+      "vm_skip": 4,
       "warnings": null,
       "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
     },

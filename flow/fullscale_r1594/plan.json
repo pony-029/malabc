@@ -406,13 +406,13 @@
         "unmapped": []
       },
       {
-        "tag": "unsupported_method",
+        "tag": "unsupported_recursion",
         "class": "① 解析/未映射",
         "pass": false,
         "mlc_err": false,
         "reject": [],
         "unmapped": [
-          "unmapped:y = obj_method(x);"
+          "unmapped:y = n * f(n - 1);"
         ]
       }
     ],
@@ -449,7 +449,7 @@
       "new_secs": 408.8,
       "parent_classify_backup_secs": 384.2
     },
-    "source_commit": "ee124eea",
+    "source_commit": "a9185a88",
     "revalidation": {
       "B1": {
         "collected": 57,
@@ -461,8 +461,8 @@
         "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
       },
       "B2": {
-        "collected": 46,
-        "passed": 46,
+        "collected": 47,
+        "passed": 47,
         "failed": 0,
         "rate": 1.0,
         "vm_skip": 0,
@@ -470,11 +470,11 @@
         "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
       },
       "B3": {
-        "collected": 22,
-        "passed": 22,
+        "collected": 23,
+        "passed": 23,
         "failed": 0,
         "rate": 1.0,
-        "vm_skip": 5,
+        "vm_skip": 4,
         "warnings": null,
         "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
       },
@@ -497,7 +497,7 @@
     "residual_p1": [
       "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
       "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
-      "B3/B2 语法边界仍 fail-fast unmapped：多输出 [r,c]=size(A)、递归、obj.method(x)、条件算术下标 a(i+1)"
+      "递归自调用 n*f(n-1) 仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
     ],
     "checks": {
       "old30_all_inner_mismatch": true,
@@ -513,6 +513,11 @@
     "p1_5_implemented": {
       "continue": "for/while continue 实现并 VM ok（B3 22/22，join 语义 8）",
       "float_literal_binary": "a+0.5 / 0.5*a 实现并 VM ok（B2 46/46，1.5 2.5 3.5 / 0.5 1 1.5）"
+    },
+    "p1_6_implemented": {
+      "multi_output_size": "[r,c]=size(A) → OP-SIZE(A,1/2) 两输出（2x3→23；B3 23/23）",
+      "arith_subscript": "条件/表达式算术下标 a(i+1) → _compile_arith i64 临时量 + OP-INDEX（B2 SC-08 47/47）",
+      "method_reject": "obj.method(x) → reject:method（④ 策略拒收，B3 reject/method）"
     }
   },
   "gates_latest": {
@@ -646,7 +651,7 @@
   "final_report_c2": {
     "json": "flow/fullscale_r1594/final-report-c2.json",
     "html": "flow/fullscale_r1594/final-report-c2.html",
-    "source_commit": "ee124eea",
+    "source_commit": "a9185a88",
     "run_id": "FS-R1594-C2-20261218-b26cbb29",
     "corpus_fp": "8a1289387318441d"
   }

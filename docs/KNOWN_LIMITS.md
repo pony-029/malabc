@@ -197,4 +197,5 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 - P1-4 已闭环（commit c303ed17）：生成 `main.c` 的 151 条 unused-function/variable/parameter 已清零（`B4_warnings_zero.json` total 0），B4 严格编译在 `-Werror=unused-function/-variable/-parameter` 下 **51/51 passed、warnings=0**。
 
 - P1-5 已实现（commit ee124eea）：`continue`（for/while；Rust mir/emit/vm + Python mir/mir_eval/C `continue;`；VM 与 C 同值 8，B3 复验 22/22、vm_skip=5）；浮点/科学计数字面量二元表达式（`a + 0.5` → 1.5 2.5 3.5、`0.5 * a` → 0.5 1 1.5、`1.5 / 0.5` → 3，B2 复验 46/46、vm_skip=0）。旧 `B3-UNSUP-01` 由期望失败升级为值测试并补 while continue；历史 ledger 保留，新结果见 `reval_c2_b2.json` / `reval_c2_b3.json`。
-- 残余 P1：ASan/UBSan 环境仍缺 libasan/libubsan（探针 rc=1，环境级 skipped + 复评条件）；B5 12/12 非全 R1–R12 穷举/随机变异；B2/B3 语法边界仍 fail-fast unmapped：多输出 `[r,c]=size(A)`、递归自调用、`obj.method(x)`、条件算术下标 `a(i+1)`；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。
+- P1-6 已实现（commit a9185a88）：`[r,c]=size(A)` 多输出复用 OP-SIZE 两维（2×3→23，B3 23/23）；条件/表达式算术下标 `a(i+1)` 经 `_compile_arith` i64 临时量 + OP-INDEX（B2 SC-08 47/47，VM ok）；`obj.method(x)` 进入 `reject:method`（④ 策略拒收，B3 reject/method）；旧 B3-UNSUP-02/04 期望同步升级，审计 `unsupported_*` 探针改为递归。
+- 残余 P1：ASan/UBSan 环境仍缺 libasan/libubsan（探针 rc=1，环境级 skipped + 复评条件）；B5 12/12 非全 R1–R12 穷举/随机变异；递归自调用 `n*f(n-1)` 仍 fail-fast unmapped（已登记）；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。
