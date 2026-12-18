@@ -344,9 +344,14 @@
       }
     },
     "classify_rate_all_collected": 0.9906,
-    "classify_secs": null,
+    "classify_secs": 385.0,
     "classify_secs_delta_pct": 0.2,
-    "scale_buckets": {}
+    "scale_buckets": {},
+    "classify_old_secs": 384.2,
+    "check_all_fast_rc": 1,
+    "gates_failed": [
+      "check_fullflow_classify.py: QF2 vm.skip=30 (30 invalid matmul corpus cases)"
+    ]
   },
   "finished_at": "2026-12-18 23:01:44",
   "baseline_commit": "781f0f5a",
