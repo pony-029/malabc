@@ -731,13 +731,131 @@ def _lower_logical_assign(out, code, f, counter):
     return True
 
 
+_SAFE_CALLS = frozenset((
+    "rows", "columns", "isscalar", "isvector", "ismatrix", "isfloat",
+    "islogical", "isnumeric", "ischar", "isreal", "isfinite", "isempty",
+    "isinf", "isnan", "numel", "length", "size", "sum", "mean", "max",
+    "min", "prod", "any", "all", "nnz"))
+
+
+def _has_risky_rhs(cond):
+    """R1594/B3：短路只对「后续原子含调用/下标」这类可能运行期出错的 RHS 做惰性块；
+    纯比较/取反（无调用或只含安全谓词/归约）继续走既有 OP-AND/OR 化简 ——
+    无副作用，语义等价，同时保持既有 MIR 形状（自证/夹具稳定）。"""
+    toks = _split_top_logical(_strip_wrapping_parens(cond))
+    atoms = [a for a, _ in toks]
+    for a in atoms[1:]:
+        for m in re.finditer(r"([A-Za-z_]\w*)\s*\(", a):
+            if m.group(1) not in _SAFE_CALLS:
+                return True
+    return False
+
+
+def _lazy_atom_truth(atom, f, counter, out):
+    """原子 → i64 0/1 标量临时量（若原子本身是括号内复合逻辑则递归惰性求值）。"""
+    inner = _strip_wrapping_parens(atom)
+    tk = _split_top_logical(inner)
+    if any(sep is not None for _, sep in tk):
+        return _lazy_eval_expr(inner, f, counter, out)
+    v = _cond_atom_to_bool(atom, f, counter, out)
+    if v is None:
+        return None
+    counter[0] += 1
+    r = "m2c_l%d" % counter[0]
+    out.append("var:%s:i64" % r)
+    out.append("set:%s:0" % r)
+    out.append("if:%s:ne:0" % v)
+    out.append("set:%s:1" % r)
+    out.append("end")
+    return r
+
+
+def _lazy_and_group(atoms, f, counter, out):
+    """AND 组惰性求值：前一个原子为假时，后续原子的 `op:` 被包在 if 块内不执行。"""
+    counter[0] += 1
+    r = "m2c_l%d" % counter[0]
+    out.append("var:%s:i64" % r)
+    out.append("set:%s:0" % r)
+
+    def chain(i):
+        v = _lazy_atom_truth(atoms[i], f, counter, out)
+        if v is None:
+            return False
+        out.append("if:%s:ne:0" % v)
+        if i + 1 < len(atoms):
+            if not chain(i + 1):
+                return False
+        else:
+            out.append("set:%s:1" % r)
+        out.append("end")
+        return True
+
+    return r if chain(0) else None
+
+
+def _lazy_eval_expr(expr, f, counter, out):
+    """惰性短路条件求值：`A && B || C` 按优先级/括号尽量从左到右短路。"""
+    e = _strip_wrapping_parens(expr)
+    tks = _split_top_logical(e)
+    if not any(sep is not None for _, sep in tks):
+        return _lazy_atom_truth(e, f, counter, out)
+    atoms = [a for a, _ in tks]
+    seps = [s for _, s in tks[:-1]]
+    groups = []
+    cur = [atoms[0]]
+    for i, sep in enumerate(seps):
+        if sep == "&&":
+            cur.append(atoms[i + 1])
+        else:
+            groups.append(cur)
+            cur = [atoms[i + 1]]
+    groups.append(cur)
+    buf = []
+    if len(groups) == 1:
+        rr = _lazy_and_group(groups[0], f, counter, buf)
+        if rr is not None:
+            out.extend(buf)
+        return rr
+    first = _lazy_and_group(groups[0], f, counter, buf)
+    if first is None:
+        return None
+    counter[0] += 1
+    r = "m2c_l%d" % counter[0]
+    buf.append("var:%s:i64" % r)
+    buf.append("set:%s:0" % r)
+    buf.append("if:%s:ne:0" % first)
+    buf.append("set:%s:1" % r)
+    buf.append("end")
+    for g in groups[1:]:
+        buf.append("if:%s:eq:0" % r)
+        gg = _lazy_and_group(g, f, counter, buf)
+        if gg is None:
+            return None
+        buf.append("if:%s:ne:0" % gg)
+        buf.append("set:%s:1" % r)
+        buf.append("end")
+        buf.append("end")
+    out.extend(buf)
+    return r
+
+
 def _lower_if_logical(code, f, counter, out):
     """`if (a > 2 && sum(a) < 5)` → 0/1 链 + `if:<tmp>:ne:0`（R1573/R1574）。"""
     m = re.match(r"^if\s+(.+)$", code.strip())
     if not m:
         return False
+    raw_cond = m.group(1)
+    cond = _strip_wrapping_parens(raw_cond)
     mark = len(out)
-    v = _lower_logical_chain(m.group(1), f, counter, out)
+    if _has_risky_rhs(cond):
+        buf = []
+        v = _lazy_eval_expr(cond, f, counter, buf)
+        if v is not None:
+            out.extend(buf)
+            out.append("if:%s:ne:0" % v)
+            return True
+        # 惰性路径失败：退回既有 eager 链（可能也失败，保持原行为）
+    v = _lower_logical_chain(raw_cond, f, counter, out)
     if v is None:
         del out[mark:]          # 失败不留半截条件码
         return False
@@ -758,6 +876,18 @@ def _lower_while_logical(code, f, counter, out):
     if "&&" not in cond and "||" not in cond:
         return False
     mark = len(out)
+    if _has_risky_rhs(cond):
+        buf = []
+        v = _lazy_eval_expr(cond, f, counter, buf)
+        if v is not None:
+            out.extend(buf)
+            counter[0] += 1
+            k = "m2c_k%d" % counter[0]
+            out.append("const:%s:0" % k)
+            out.append("if:%s:eq:%s" % (v, k))
+            out.append("break")
+            out.append("end")
+            return True
     v = _lower_logical_chain(cond, f, counter, out)
     if v is None:
         del out[mark:]

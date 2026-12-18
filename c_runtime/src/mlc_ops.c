@@ -272,6 +272,65 @@ int mlc_cond_cmp(const mlc_array *a, int cmp, double k)
     return 1;
 }
 
+/* 数组 vs 数组条件真值（R1594/B2）：标量广播或等长逐元素，全部满足才真；
+ * 空数组/形状不支持返回假。cmp 同 mlc_cond_cmp。 */
+static int _m2c_cmp_ok(double v, int cmp, double k)
+{
+    switch (cmp) {
+    case 0: return v == k;
+    case 1: return v != k;
+    case 2: return v < k;
+    case 3: return v <= k;
+    case 4: return v > k;
+    default: return v >= k;
+    }
+}
+
+int mlc_cond_cmp_arr(const mlc_array *a, const mlc_array *b, int cmp)
+{
+    int64_t na, nb, i;
+    const double *pa, *pb;
+    if (a == NULL || b == NULL || a->dtype != MLC_F64 || b->dtype != MLC_F64
+            || a->data == NULL || b->data == NULL) {
+        return 0;
+    }
+    na = mlc_array_numel(a);
+    nb = mlc_array_numel(b);
+    if (na <= 0 || nb <= 0) {
+        return 0;
+    }
+    pa = (const double *)a->data;
+    pb = (const double *)b->data;
+    if (na == 1 && nb == 1) {
+        return _m2c_cmp_ok(pa[0], cmp, pb[0]) ? 1 : 0;
+    }
+    if (na == 1) {
+        for (i = 0; i < nb; ++i) {
+            if (!_m2c_cmp_ok(pb[i], cmp, pa[0])) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    if (nb == 1) {
+        for (i = 0; i < na; ++i) {
+            if (!_m2c_cmp_ok(pa[i], cmp, pb[0])) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    if (na != nb) {
+        return 0;
+    }
+    for (i = 0; i < na; ++i) {
+        if (!_m2c_cmp_ok(pa[i], cmp, pb[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* i64 标量 → 1×1 f64 数组（R1593：复合条件里标量操作数与算子数组操作数统一） */
 mlc_status mlc_op_scalar(int64_t v, mlc_array *out)
 {

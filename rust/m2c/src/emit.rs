@@ -1538,6 +1538,10 @@ fn cond_expr(f: &Func, c: &Cond) -> Option<String> {
     // R1594/B2：数组 vs 标量比较 → mlc_cond_cmp 全元素判定（空数组假）
     let la = cond_array_ref(f, &c.var);
     let ra = cond_array_ref(f, &c.rhs);
+    if let (Some(pa), Some(pb)) = (&la, &ra) {
+        return Some(format!("mlc_cond_cmp_arr({}, {}, {})", pa, pb,
+                            cmp_code(&c.cmp)));
+    }
     if let (Some(pa), None) = (&la, &ra) {
         if let Some(k) = cond_scalar_double(f, &c.rhs) {
             return Some(format!("mlc_cond_cmp({}, {}, {})", pa, cmp_code(&c.cmp), k));
@@ -1629,6 +1633,10 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
             }
         }
     });
+    // R1594/B3：同名 const 多次出现时，顶层**第一条**由函数头初始化（跳过），
+    // 之后的顶层重复（如 `y=1; if...return; end; y=2;`）必须在语句位置发射；
+    // 早先 top_level 一律跳过，导致 `y=2` 丢失。
+    let mut top_const_seen: Vec<String> = Vec::new();
     for s in stmts {
         if terminated {
             break;
@@ -1720,7 +1728,19 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
             // 否则那一支等于没执行（R547 用手写 MIR 隔离证明过）。
             Stmt::Const { name, value, src } => {
                 let top_level = std::ptr::eq(stmts, &f.body[..]);
-                if !top_level && const_counts.iter().any(|(n, c)| n == name && *c > 1) {
+                let total = const_counts.iter()
+                    .find(|(n, _)| n == name).map(|(_, c)| *c).unwrap_or(1);
+                let emit_it = if top_level && total > 1 {
+                    if top_const_seen.iter().any(|n| n == name) {
+                        true
+                    } else {
+                        top_const_seen.push(name.clone());
+                        false
+                    }
+                } else {
+                    !top_level && total > 1
+                };
+                if emit_it {
                     if let Some(c) = src_comment(*src, indent) { out.push(c); }
                     let bound = bind_target(f, name);
                     let ptr = bound.as_ref().map(|(_, p)| *p).unwrap_or(false);
@@ -2075,7 +2095,10 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                         out.extend(b);
                         terminated = t1 && t2;
                     } else {
-                        terminated = t1;
+                        // R1594/B3：无 else 的 if 里 `return` 只在条件为真时发生；
+                        // 条件为假时 if 之后的语句仍可达，不能把外层标记 terminated
+                        //（早先 `y=1; if(a>0) return; end; y=2;` 的 y=2 被整块丢弃）。
+                        terminated = false;
                     }
                     out.push(format!("{}}}", indent));
                 }

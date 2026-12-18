@@ -694,6 +694,10 @@ def parse(text):
                           "body": []})
         elif ln == "break":
             emit(("break", None, None))
+        elif ln == "return":
+            emit(("return", None, None))
+        elif ln == "fail":
+            emit(("fail", None, None))
         elif ln.startswith("reject:"):
             cur.reject = ln[7:].strip()
         elif ln.startswith("unmapped:"):
@@ -748,6 +752,10 @@ def _cond(env, cond):
     return {"eq": left == right, "ne": left != right, "lt": left < right,
             "le": left <= right, "gt": left > right,
             "ge": left >= right}[cond[1]]
+
+
+class _ReturnSignal(Exception):
+    """R1594/B3：MIR `return` 提前返回（VM 早前把它当未知语句忽略 → y=1;return;y=2 得 2）。"""
 
 
 def exec_block(stmts, env, by_name, depth=0):
@@ -944,6 +952,10 @@ def exec_block(stmts, env, by_name, depth=0):
                 env[data["var"]] = k
                 if not exec_block(body, env, by_name, depth + 1):
                     return False
+                # R1594/B3：for 循环体里的 break 要停循环（早先 __break__ 不消费，
+                # 循环继续跑完导致 VM 结果不等，break 用例全被 skip）。
+                if env.pop("__break__", None):
+                    break
         elif kind == "if":
             c = _cond(env, data)
             if c is None:
@@ -953,6 +965,10 @@ def exec_block(stmts, env, by_name, depth=0):
                 return False
         elif kind == "break":
             env["__break__"] = True
+        elif kind == "return":
+            raise _ReturnSignal()
+        elif kind == "fail":
+            return False
         elif kind == "while":
             for _ in range(100000):
                 c = _cond(env, data["cond"])
@@ -984,6 +1000,8 @@ def call(func, arg_vals, by_name, depth=0):
         env[name] = val
     try:
         ok = exec_block(func.body, env, by_name, depth)
+    except _ReturnSignal:
+        ok = True
     except Exception:        # noqa: BLE001
         return None
     if not ok:
