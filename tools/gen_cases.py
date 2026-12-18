@@ -50,6 +50,7 @@ SHAPES = {
     "vec8": ("[%d %d %d %d %d %d %d %d]", "8 元向量"),
     "vec16": ("[" + " ".join(["%d"] * 16) + "]", "16 元向量"),
     "mat2x3": ("[%d %d %d; %d %d %d]", "2x3 矩阵"),
+    "mat3x2": ("[%d %d; %d %d; %d %d]", "3x2 矩阵"),
     "mat4x4": ("[" + " ".join(["%d"] * 4) + "; " + " ".join(["%d"] * 4) +
                "; " + " ".join(["%d"] * 4) + "; " + " ".join(["%d"] * 4) + "]",
                "4x4 矩阵"),
@@ -95,7 +96,9 @@ COMBOS = {
                ("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
     "reduce": [("vec3",), ("vec8",), ("vec16",), ("mat4x4",)],
     "unary": [("scalar",), ("vec8",), ("vec16",), ("mat2x3",)],
-    "matmul": [("mat2x3", "mat2x3"), ("mat4x4", "mat4x4")],
+    # R1594/B6-F1：mat2x3×mat2x3 内维 3!=2（无效 MATLAB 矩阵乘，旧语料靠
+    # 无注解 OP-MUL 逐元素假绿）；改为兼容的内维：mat2x3 × mat3x2。
+    "matmul": [("mat2x3", "mat3x2"), ("mat4x4", "mat4x4")],
     "concat": [("vec3", "vec3"), ("scalar", "vec8"),
                # **2-D 水平拼接**（R1561）：`[A B]` 行数相同、列相加 —— emit 形状规则与
                # VM/C hcat 都要覆盖到；此前只有 1-D 组合，2-D 从未被测。

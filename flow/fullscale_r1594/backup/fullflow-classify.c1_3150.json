@@ -1,0 +1,236 @@
+{
+ "ts": "2026-12-18 22:59:31",
+ "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c9",
+ "total": 3180,
+ "pass": 3150,
+ "fail": 30,
+ "rate": 99.1,
+ "jobs": 16,
+ "corpus_files": 3180,
+ "corpus_fp": "760dc70c6ed89edd",
+ "secs": 385.0,
+ "cats": {
+  "通过": 3150,
+  "② m2c→C：运行期 MLC_ERR（f: error）": 30
+ },
+ "vm": {
+  "checked": 3150,
+  "ok": 3150,
+  "mismatch": 0,
+  "skip": 30
+ },
+ "by_shape": {
+  "mat2x3": {
+   "pass": 388,
+   "fail": 30
+  },
+  "scalar": {
+   "pass": 634,
+   "fail": 0
+  },
+  "vec3": {
+   "pass": 500,
+   "fail": 0
+  },
+  "vec8": {
+   "pass": 560,
+   "fail": 0
+  },
+  "vec16": {
+   "pass": 560,
+   "fail": 0
+  },
+  "mat4x4": {
+   "pass": 508,
+   "fail": 0
+  }
+ },
+ "fail_examples": [
+  {
+   "name": "000208_matmul_mat2x3_mat2x3_v0",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000209_matmul_mat2x3_mat2x3_v1",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000210_matmul_mat2x3_mat2x3_v2",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000211_matmul_mat2x3_mat2x3_v3",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000712_matmul_mat2x3_mat2x3_v0",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000713_matmul_mat2x3_mat2x3_v1",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000714_matmul_mat2x3_mat2x3_v2",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000715_matmul_mat2x3_mat2x3_v3",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "000716_matmul_mat2x3_mat2x3_v4",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001329_matmul_mat2x3_mat2x3_v0",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001330_matmul_mat2x3_mat2x3_v1",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001331_matmul_mat2x3_mat2x3_v2",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001332_matmul_mat2x3_mat2x3_v3",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001333_matmul_mat2x3_mat2x3_v4",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "001334_matmul_mat2x3_mat2x3_v5",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002059_matmul_mat2x3_mat2x3_v0",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002060_matmul_mat2x3_mat2x3_v1",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002061_matmul_mat2x3_mat2x3_v2",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002062_matmul_mat2x3_mat2x3_v3",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002063_matmul_mat2x3_mat2x3_v4",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002064_matmul_mat2x3_mat2x3_v5",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002065_matmul_mat2x3_mat2x3_v6",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002902_matmul_mat2x3_mat2x3_v0",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002903_matmul_mat2x3_mat2x3_v1",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002904_matmul_mat2x3_mat2x3_v2",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002905_matmul_mat2x3_mat2x3_v3",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002906_matmul_mat2x3_mat2x3_v4",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002907_matmul_mat2x3_mat2x3_v5",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002908_matmul_mat2x3_mat2x3_v6",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  },
+  {
+   "name": "002909_matmul_mat2x3_mat2x3_v7",
+   "cat": "② m2c→C：运行期 MLC_ERR（f: error）",
+   "note": "运行期返回错误状态（MLC_ERR）",
+   "shape": "mat2x3"
+  }
+ ],
+ "gen": {
+  "n": 0,
+  "corpus_arg": "C:/Users/ponyp/AppData/Local/Temp/ff_c9",
+  "jobs": 16,
+  "limit": 0
+ }
+}

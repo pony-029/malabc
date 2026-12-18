@@ -55,7 +55,7 @@ import os
 #: 声明本工具支持 --selftest（`check_tool_selftests` 据此纳入发版跑）
 SELFTEST = True
 
-CACHE_VERSION = 4
+CACHE_VERSION = 5   # R1594/B7：新增 rules+corpus_fp 全局绑定盐（v4 缓存全部失效重算）
 
 #: 命中标记**只有一个事实源**（R1407）：runner 在门的输出里找它，门在
 #: `hit_output` 里打它。以前是两处各写一份字符串，改一处文案就让统计全线误报
@@ -183,10 +183,32 @@ def selftest():
     return 1 if bad else 0
 
 
+def _binding_salt(root):
+    """全局绑定盐（R1594/B7，P1-B6-01）：缓存键必须同时绑定
+    - 规则/大脑台账：flow/failures.json 内容哈希；
+    - 语料口径：flow/fullflow-classify.json 的稳定 corpus_fp 字段（不含 ts/耗时）。
+    缺文件时用 "missing" 占位（临时夹具 selftest 仍可复现）；存在即内容变化就得失效。
+    """
+    b = []
+    try:
+        blob = io.open(os.path.join(root, "flow", "failures.json"), "rb").read()
+        b.append("rules=" + hashlib.sha256(blob).hexdigest()[:16])
+    except (IOError, OSError):
+        b.append("rules=missing")
+    try:
+        obj = json.load(io.open(os.path.join(root, "flow", "fullflow-classify.json"),
+                                encoding="utf-8"))
+        b.append("corpus=" + str(obj.get("corpus_fp") or "missing"))
+    except (IOError, OSError, ValueError, TypeError):
+        b.append("corpus=missing")
+    return "|".join(b).encode("utf-8")
+
+
 def fingerprint(root, patterns, own_file=None):
     """返回 (指纹, 文件数)。`own_file` 一般是调用方的 `__file__`。"""
     h = hashlib.sha256()
     h.update(("v%d|" % CACHE_VERSION).encode())
+    h.update(b"|binding|" + _binding_salt(root) + b"|")
     for p in [own_file] if own_file else []:
         try:
             st = os.stat(p)
