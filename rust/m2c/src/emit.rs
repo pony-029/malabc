@@ -1484,7 +1484,71 @@ fn value_expr(f: &Func, tok: &str) -> Option<String> {
 /// 最热的 10% 函数 —— 不是拍的，是可复算的分位点。
 const HOT_THRESHOLD: i64 = 30;
 
+fn cmp_code(op: &str) -> i32 {
+    match op {
+        "eq" => 0, "ne" => 1, "lt" => 2, "le" => 3, "gt" => 4, _ => 5,
+    }
+}
+
+fn cmp_inv(op: &str) -> &'static str {
+    match op {
+        "eq" => "eq", "ne" => "ne", "lt" => "gt", "le" => "ge", "gt" => "lt", _ => "le",
+    }
+}
+
+/// 条件操作数若是**数组变量**（非标量），返回其 `mlc_array*` C 表达式。
+/// R1594/B2：`if (a < 10)` 必须按 MATLAB 语义检查**所有元素**，不能只看 data[0]。
+fn cond_array_ref(f: &Func, tok: &str) -> Option<String> {
+    if is_int_literal(tok) || tok.parse::<f64>().is_ok() {
+        return None;
+    }
+    if f.is_loop_var(tok) {
+        return None;
+    }
+    if f.var_dtype(tok).map(|d| is_scalar_dt(&d)).unwrap_or(false) {
+        return None;
+    }
+    let known = f.args.iter().any(|a| a.name == tok)
+        || f.rets.iter().any(|r| r.name == tok)
+        || f.declared().iter().any(|d| d == tok);
+    if !known {
+        return None;
+    }
+    // 标量临时量（setb/for 变量）不是 mlc_array：排除 var_dtype 里的 i64
+    if f.var_dtype(tok).is_some()
+        && !f.var_dtype(tok).map(|d| is_scalar_dt(&d)).unwrap_or(false)
+    {
+        return Some(arg_ref(f, tok));
+    }
+    // 无 dtype 记录：const/fill/op 产物是 mlc_array；`set:` 的 i64 标量不在此列
+    if f.var_dtype(tok).is_none() {
+        return Some(arg_ref(f, tok));
+    }
+    None
+}
+
+fn cond_scalar_double(f: &Func, tok: &str) -> Option<String> {
+    if tok.parse::<f64>().is_ok() {
+        return Some(format!("((double)({}))", tok));
+    }
+    value_expr(f, tok).map(|e| format!("((double)({}))", e))
+}
+
 fn cond_expr(f: &Func, c: &Cond) -> Option<String> {
+    // R1594/B2：数组 vs 标量比较 → mlc_cond_cmp 全元素判定（空数组假）
+    let la = cond_array_ref(f, &c.var);
+    let ra = cond_array_ref(f, &c.rhs);
+    if let (Some(pa), None) = (&la, &ra) {
+        if let Some(k) = cond_scalar_double(f, &c.rhs) {
+            return Some(format!("mlc_cond_cmp({}, {}, {})", pa, cmp_code(&c.cmp), k));
+        }
+    }
+    if let (None, Some(pb)) = (&la, &ra) {
+        if let Some(k) = cond_scalar_double(f, &c.var) {
+            return Some(format!("mlc_cond_cmp({}, {}, {})", pb,
+                                cmp_code(cmp_inv(&c.cmp)), k));
+        }
+    }
     let lhs = value_expr(f, &c.var)?;
     let rhs = value_expr(f, &c.rhs)?;
     Some(format!("{} {} {}", lhs, cmp_c(&c.cmp), rhs))

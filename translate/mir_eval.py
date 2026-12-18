@@ -714,6 +714,33 @@ def _num(s, env):
 
 
 def _cond(env, cond):
+    # R1594/B2：数组条件按 MATLAB「所有元素满足才为真」；空数组为假。
+    lv = env.get(cond[0]) if cond[0] in env else None
+    rv = env.get(cond[2]) if cond[2] in env else None
+    if isinstance(lv, Arr) or isinstance(rv, Arr):
+        def _to_arr(tok, v):
+            if isinstance(v, Arr):
+                return v
+            if v is not None and isinstance(v, (int, float)):
+                return Arr([float(v)], [1])
+            n = _num(tok, env)
+            if n is None:
+                return None
+            return Arr([float(n)], [1])
+
+        la, ra = _to_arr(cond[0], lv), _to_arr(cond[2], rv)
+        if la is None or ra is None:
+            return None
+        fn = {"eq": lambda x, y: x == y, "ne": lambda x, y: x != y,
+              "lt": lambda x, y: x < y, "le": lambda x, y: x <= y,
+              "gt": lambda x, y: x > y, "ge": lambda x, y: x >= y}[cond[1]]
+        try:
+            res = _binop(la, ra, lambda x, y: 1.0 if fn(x, y) else 0.0)
+        except Exception:
+            return None
+        if res is None or not res.data:
+            return False
+        return all(v != 0 for v in res.data)
     left = _num(cond[0], env)
     right = _num(cond[2], env)
     if left is None or right is None:

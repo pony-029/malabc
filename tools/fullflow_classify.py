@@ -93,10 +93,18 @@ def _c_values(run_full):
         low = body.lower()
         if "unimplemented" in low or "skipped" in low:
             return None
-        try:
-            return [float(tok) for tok in body.split()]
-        except ValueError:
-            return None
+        # R1594/B2：MinGW `printf("%.17g", NaN)` 输出 `-nan(ind)` / `nan` 等平台写法；
+        # 归一并接受为 float('nan')，否则 VM 对拍会把 0/0 这类 NaN 结果错判成 skip。
+        vals = []
+        for tok in body.split():
+            if re.match(r"^[-+]?nan(\(.*\))?$", tok, re.I):
+                vals.append(float("nan"))
+                continue
+            try:
+                vals.append(float(tok))
+            except ValueError:
+                return None
+        return vals
     return None
 
 

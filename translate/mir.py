@@ -2925,6 +2925,7 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
         # **一个**标量集合：i64 标注过 + 局部标量 + 后续标量赋值/循环变量。
         # 早先有两份（scalar_names 与 scalars），加一处漏一处 ——
         # 结果 `i = i + 1` 里的 i 被当成数组。
+        local_arrays = set()      # R1594/B2：本地数组名（copy 链不再误判成 i64 标量）
         scalar_names = set(n for n in f["args"]
                            if (_types.get(n) or "") == "i64")
         for a in f["args"]:
@@ -3489,6 +3490,20 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                             _rhs_scalar = (rhs in scalar_names
                                            or rhs in (f.get("_scalars") or ())
                                            or (f.get("types") or {}).get(rhs) == "i64")
+                            _rhs_array = (rhs != lhs and (
+                                rhs in (f.get("args") or ())
+                                or rhs in (f.get("rets") or ())
+                                or rhs in (f.get("shapes") or {})
+                                or rhs in local_arrays))
+                            if _rhs_array:
+                                # R1594/B2：数组拷贝 `b = A; c = b; y = c` ——
+                                # 早先把 `b = A` 也记进 scalar_names（随后 conflict
+                                # 后处理删了 var:i64 但集合没删），于是 `y = b` 被
+                                # 误降成 OP-SCALAR，2×3 拷贝只剩 1 个元素。
+                                local_arrays.add(lhs)
+                                scalar_names.discard(lhs)
+                                out.append("set:%s:%s" % (lhs, rhs))
+                                continue
                             if _arr_lhs and rhs != lhs and _rhs_scalar:
                                 out.append("op:OP-SCALAR:%s:%s" % (lhs, rhs))
                                 continue
@@ -3498,6 +3513,22 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                                 out.append("var:%s:i64" % lhs)
                             scalar_names.add(lhs)
                             out.append("set:%s:%s" % (lhs, rhs))
+                        continue
+                    # R1594/B2：负数整数字面量赋值 `y = -1`（数组/返回值左值）
+                    if re.match(r"^-\d+$", rhs) and lhs not in scalar_names and (
+                            lhs in (f.get("rets") or ())
+                            or lhs in (f.get("args") or ())
+                            or (f.get("shapes") or {}).get(lhs)):
+                        _produced = any(
+                            (ln.startswith("op:") and len(ln.split(":")) > 2
+                             and ln.split(":")[2] == lhs)
+                            or ln.startswith(("const:%s:" % lhs, "mov:%s:" % lhs,
+                                              "fill:%s:" % lhs, "set:%s:" % lhs))
+                            for ln in out)
+                        if _produced:
+                            out.append("mov:%s:%s" % (lhs, rhs))
+                        else:
+                            out.append("const:%s:%s" % (lhs, rhs))
                         continue
                     # R1582：浮点字面量赋值 `b = 0.02` / `x = 1e-3` → const/mov（1x1 数组）。
                     # 不能进 i64 标量路径；若左值已经是 i64 标量则如实放弃。

@@ -239,6 +239,39 @@ mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_EQ);
 }
+/* 数组条件真值：MATLAB `if (A < k)` 当且仅当**所有元素**满足比较才为真
+ * （空数组为假）。R1594/B2：早前 cond_expr 只取 data[0]，`[1 20] < 10` 判真。
+ * cmp: 0 eq, 1 ne, 2 lt, 3 le, 4 gt, 5 ge。 */
+int mlc_cond_cmp(const mlc_array *a, int cmp, double k)
+{
+    int64_t n, i;
+    const double *p;
+    if (a == NULL || a->dtype != MLC_F64 || a->data == NULL) {
+        return 0;
+    }
+    n = mlc_array_numel(a);
+    if (n <= 0) {
+        return 0;
+    }
+    p = (const double *)a->data;
+    for (i = 0; i < n; ++i) {
+        double v = p[i];
+        int ok = 0;
+        switch (cmp) {
+        case 0: ok = (v == k); break;
+        case 1: ok = (v != k); break;
+        case 2: ok = (v < k); break;
+        case 3: ok = (v <= k); break;
+        case 4: ok = (v > k); break;
+        default: ok = (v >= k); break;
+        }
+        if (!ok) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* i64 标量 → 1×1 f64 数组（R1593：复合条件里标量操作数与算子数组操作数统一） */
 mlc_status mlc_op_scalar(int64_t v, mlc_array *out)
 {
