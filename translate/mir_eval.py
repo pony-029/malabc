@@ -760,6 +760,33 @@ def exec_block(stmts, env, by_name, depth=0):
                     return False
                 dst.data[_off(dst.shape, int(i), int(j))] = float(v.data[0])
                 continue
+            if oid == "OP-IDX2" and len(args) == 3 \
+                    and any(re.match(r"^end(?:\s*([+-])\s*(\d+))?$", a)
+                            for a in args[1:]):
+                base = env.get(args[0])
+                if base is None:
+                    return False
+
+                def _ivb(tok, dim):
+                    mb = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", tok)
+                    if mb is not None:
+                        k = int(mb.group(2) or 0)
+                        if len(base.shape) <= dim:
+                            return None
+                        n = base.shape[dim]
+                        return n - k if mb.group(1) == "-" else n + k
+                    return _num(tok, env)
+
+                _ri = _ivb(args[1], 0)
+                _ci = _ivb(args[2], 1)
+                if _ri is None or _ci is None:
+                    return False
+                _out = apply_op("OP-IDX2", [base, Arr([float(_ri)], [1]),
+                                           Arr([float(_ci)], [1])])
+                if _out is None:
+                    return False
+                env[lhs] = _out
+                continue
             if oid in ("OP-INDEX", "OP-COL") and len(args) == 2 \
                     and re.match(r"^end(?:\s*([+-])\s*(\d+))?$", args[1]):
                 base = env.get(args[0])
@@ -968,7 +995,9 @@ def drivable(func):
     否则会对同一个函数一边判"可跑"、一边判"跳过"，产生**假不一致**
     （YALMIP 的 `isnan` 就是这么被误报的）。
     """
-    if func.unmapped or not func.args or not func.rets:
+    # R1594/B1：无入参函数也可驱动（与 C 侧 project.rs drivable 对齐）——
+    # `a=[1 2 3 4]; y=a(2:end)` 这类动态返回在 C 侧已能自分配，VM 不再一律拒。
+    if func.unmapped or not func.rets:
         return False
     for _name, shape in func.args:
         if shape is not None and not shape:

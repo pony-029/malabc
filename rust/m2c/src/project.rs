@@ -56,9 +56,11 @@ fn drivable(f: &Func, known: &[Func]) -> bool {
     // **无入参也可以驱动**（R907）：`y(2) = 3` 这类函数没有任何形参，而它们
     // 照样能跑 —— 生成物里函数自己会 `mlc_array_init(y, …)`。前提是每个返回
     // 都**声明了形状**，否则连"结果多大"都不知道，那才是真的没法驱动。
-    (!arrays.is_empty()
-        || (!f.rets.is_empty() && f.rets.iter().all(|r| !r.shape.is_empty())))
-        && scalars.len() == f.args.len() - arrays.len()
+    // R1594/B1：无入参函数也可以靠**动态/可推形状**的返回值驱动。
+    // 早先额外要求「无入参 ⇒ 全部 ret 必须有形状注解」，于是
+    // `a=[1 2 3 4]; y=a(2:end)`（OP-SLICE end 哨兵运行期定长）被误判
+    // skipped (no shape)，从未参与比对。
+    scalars.len() == f.args.len() - arrays.len()
         && !f.rets.is_empty()
         && f.rets.iter().all(|r| {
             r.dtype == "f64"

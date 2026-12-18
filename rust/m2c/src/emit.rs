@@ -443,6 +443,9 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                 "OP-SCALAR" if op.args.len() == 1 => {
                     found = Some(vec![1]);
                 }
+                "OP-IDX2" if op.args.len() == 3 => {
+                    found = Some(vec![1]);
+                }
                 "OP-SUM2" if op.args.len() == 1 => {
                     if let Some(sh) = resolved_shape_d(f, &op.args[0], depth + 1) {
                         if sh.len() == 2 && sh[0] > 1 {
@@ -549,6 +552,11 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
 
     // i64 标量 → 1×1 数组（R1593）
     if op.id == "OP-SCALAR" && op.args.len() == 1 {
+        return Some(vec![1]);
+    }
+    // 二维下标读取 A(i,j) → 1×1（R1594/B1：早先缺这条，known shape 下
+    // out_shape 落到 s0=shape(A)，把返回数组错初始化成 2×3 → mlc_op_idx2 报错）
+    if op.id == "OP-IDX2" && op.args.len() == 3 {
         return Some(vec![1]);
     }
     // 按行求和 sum(A,2)（R1588）：2-D rows>1 → [rows,1]；1-D / 1×c → [1]
@@ -924,12 +932,15 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
             _ => false, // 形状/边界不全是字面量：交给 out_shape 发 TODO
         };
         if bad {
+            // R1594/B1：越界切片是**错误**（fail-fast），不是"未实现桩"。
+            // 早先返回 MLC_UNIMPLEMENTED，输出只写 f: unimplemented、link2 还当 OK；
+            // 改为 MLC_ERR 使主程序打印 f: error 且分析器按失败记录（越界不截断）。
             out.push(format!(
-                "    /* TODO(OP-SLICE): 边界 {}:{} 与形状 {:?} 不匹配 */",
+                "    /* OP-SLICE: 边界 {}:{} 与形状 {:?} 不匹配 -> MLC_ERR（R1594/B1） */",
                 op.args[1], op.args[2],
                 f.var_shape(&op.args[0]).unwrap_or_default()
             ));
-            out.push("    return MLC_UNIMPLEMENTED;".to_string());
+            out.push("    return MLC_ERR;".to_string());
             return out;
         }
     }
@@ -950,7 +961,8 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         let lit = is_int_literal(a);
         // R1587：OP-SLICE 的边界位（args[1]/args[2]）允许 `end` / `end±k` 哨兵
         // —— 它们不是变量名，由下方 bound() 按 `mlc_array_numel(arg0)` 求值。
-        let end_tok = (matches!(op.id.as_str(), "OP-SLICE" | "OP-INDEX" | "OP-COL")
+        let end_tok = (matches!(op.id.as_str(),
+                                 "OP-SLICE" | "OP-INDEX" | "OP-COL" | "OP-IDX2")
                        && ai >= 1) && {
             let t = a.trim();
             t == "end" || t.strip_prefix("end-").map(|d| d.trim().parse::<i64>().is_ok()).unwrap_or(false)
@@ -1034,7 +1046,33 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
     }
     // 二维下标（形状未知）：两个下标都交给运行时，由 C 用 a->shape[0] 自己算
     if op.id == "OP-IDX2" && op.args.len() == 3 {
-        match (idx_operand(f, &op.args[1]), idx_operand(f, &op.args[2])) {
+        // R1594：未知形状的 `A(end, 2)` / `A(2, end-1)` —— `end` 按维度取
+        // `shape[0]`（行）或 `shape[1]`（列）；变量/字面量走 idx_operand。
+        let _bnd_i = |tok: &str, dim: usize| -> Option<String> {
+            if let Some(v) = idx_operand(f, tok) {
+                return Some(v);
+            }
+            let t = tok.trim();
+            let rest = t.strip_prefix("end")?;
+            let base = format!(
+                "(int64_t)(({})->ndim >= {} ? ({})->shape[{}] : 0)",
+                arg0, dim + 1, arg0, dim
+            );
+            let r = rest.trim();
+            if r.is_empty() {
+                return Some(base);
+            }
+            if let Some(d) = r.strip_prefix('-') {
+                return d.trim().parse::<i64>().ok()
+                    .map(|n| format!("({} - {})", base, n));
+            }
+            if let Some(d) = r.strip_prefix('+') {
+                return d.trim().parse::<i64>().ok()
+                    .map(|n| format!("({} + {})", base, n));
+            }
+            None
+        };
+        match (_bnd_i(&op.args[1], 0), _bnd_i(&op.args[2], 1)) {
             (Some(ri), Some(ci)) => out.push(format!(
                 "{}st = mlc_op_idx2({}, {}, {}, {});",
                 pad, arg0, ri, ci, dst)),

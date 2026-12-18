@@ -579,7 +579,14 @@ def run_guards(tools_dir, python_exe=None, timeout=GUARD_TIMEOUT,
                     "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
                     "ok": 0 if bad else 1,
                     "total_s": round(_tot, 1),
+                    # R1594/B1（L0-F2 口径对齐）：历史行必须同时记
+                    # `gates_run`（本次真跑几道）与 `gates_total`（注册总数，
+                    # 来自 gate-count 同一真相 MIN_GUARDS）。--fast 跳
+                    # check_generated_compiles 时 run=54 / total=55；旧字段
+                    # `gates` 保留为兼容 = gates_run，禁止再拿它与 55 混比。
                     "gates": len(TIMING),
+                    "gates_run": len(TIMING),
+                    "gates_total": MIN_GUARDS,
                     # **口径要入档**（R1493）：`--only` 只跑几道门，与全量不可比；
                     # 不带 scope 的话，读者会拿 4 门那行去算中位数。
                     "scope": ("only" if _only_scope else

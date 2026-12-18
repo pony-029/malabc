@@ -11,7 +11,7 @@ zerosum: 60
 mm: 22 28 49 64
 pair: 22 28 49 64 | 2 4 6 8 10 12
 pick2: 5
-pick2v: 3
+pick2v: error
 repeater: 20 40 60
 fancy: 10 20 30
 slicer: 10 20

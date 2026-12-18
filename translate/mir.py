@@ -1552,12 +1552,47 @@ _IDX2_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*"
                       r"\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*;?\s*$")
 
 
-def _lower_index2(out, lhs, arr, ia, ib, m, counter, unmapped_kinds, code):
-    """把 `A(i,j)` 降成线性下标；返回 True 表示已处理。"""
-    lin = _lin_token(ia, ib, int(m), counter, out.append)
-    if lin is None:
+def _lower_index2(out, lhs, arr, ia, ib, rows, cols, counter,
+                  unmapped_kinds, code):
+    """`A(i,j)`（形状已知）→ `OP-IDX2`（R1594/B1 修复）。
+
+    R1594 前这里折成**列优先线性下标** + OP-INDEX：`OP-INDEX` 只校验
+    `1<=lin<=numel`，于是 `A(3,1)`（2×3）算出线性 3 静默返回错值 2 ——
+    越界行/列没有按维校验。改用 `OP-IDX2`：C/VM 都按 `shape[0]/shape[1]`
+    逐维校验（越界 → MLC_ERR / None）。`end` / `end±k` 按各自维折叠
+    （i 用 rows、j 用 cols）；变量下标降成 i64 临时量（setb）再传。
+    """
+    def _fold(tok, n):
+        t = (tok or "").strip()
+        me = re.match(r"^end(?:\s*([+-])\s*(\d+))?$", t)
+        if me is None:
+            return t
+        k = int(me.group(2) or 0)
+        v = n - k if me.group(1) == "-" else n + k
+        return str(v)
+
+    ia2 = _fold(ia, int(rows))
+    ib2 = _fold(ib, int(cols))
+    toks = []
+    for tok in (ia2, ib2):
+        if re.match(r"^-?\d+$", tok):
+            toks.append(tok)
+            continue
+        if re.match(r"^[A-Za-z_]\w*(?:\s*[+-]\s*\d+)?$", tok):
+            counter[0] += 1
+            t = "__j%d" % counter[0]
+            out.append("var:%s:i64" % t)
+            m2 = re.match(r"^([A-Za-z_]\w*)\s*([+-])\s*(\d+)$", tok)
+            if m2 is None:
+                out.append("setb:%s:add:%s:0" % (t, tok))
+            else:
+                out.append("setb:%s:%s:%s:%s"
+                           % (t, "add" if m2.group(2) == "+" else "sub",
+                              m2.group(1), m2.group(3)))
+            toks.append(t)
+            continue
         return False
-    out.append("op:OP-INDEX:%s:%s:%s" % (lhs, arr, lin))
+    out.append("op:OP-IDX2:%s:%s:%s:%s" % (lhs, arr, toks[0], toks[1]))
     return True
 
 
@@ -1966,6 +2001,10 @@ def _lower_index2_runtime(out, lhs, name, ri, ci, idx_counter):
     for tok in (ri, ci):
         if re.match(r"^-?\d+$", tok):
             toks.append(tok)
+            continue
+        if re.match(r"^end(?:\s*[+-]\s*\d+)?$", tok.strip()):
+            # R1594：未知形状的 end/end±k 直接当哨兵交给 OP-IDX2（emit/VM 求值）
+            toks.append(re.sub(r"\s+", "", tok))
             continue
         idx_counter[0] += 1
         t = "__j%d" % idx_counter[0]
@@ -3304,8 +3343,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 if _shp and len(_shp) == 2:
                     if _lower_index2(out, _m2.group(1), _m2.group(2),
                                      _m2.group(3).strip(),
-                                     _m2.group(4).strip(), _shp[0], idx_counter,
-                                     unmapped_kinds, code):
+                                     _m2.group(4).strip(), _shp[0], _shp[1],
+                                     idx_counter, unmapped_kinds, code):
                         continue
                 elif (_shp is None and _is_known_var(f, _m2.group(2))
                       and _lower_index2_runtime(
@@ -3478,6 +3517,12 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     if fm0:
                         dims = [d.strip() for d in fm0.group(2).split(",")
                                 if d.strip()]
+                        if len(dims) > 2:
+                            # R1594/B1：本仓只承诺 ≤2-D；`zeros(2,2,2)` 等 ND 构造
+                            # 必须 fail-fast（早先直接发 fill:…:2,2,2 生成 8 元素）。
+                            _emit_unmapped(out, unmapped_kinds, code)
+                            n_unmapped += 1
+                            continue
                         out.append("fill:%s:%s:%s"
                                    % (lhs, ",".join(dims),
                                       _FILL_VAL[fm0.group(1)]))
