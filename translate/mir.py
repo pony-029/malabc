@@ -3067,6 +3067,32 @@ def _infer_local_shape(out, name, cache=None, depth=0):
     return res
 
 
+
+
+def _bcast_ok(a, b):
+    """形状 a/b 是否可广播（与 emit/VM 同 trailing 对齐规则）。None=未知不判。
+
+    形状可能来自 AST 注解（字符串列表）或 _infer_local_shape（int 列表）——统一 int。
+    """
+    if not a or not b:
+        return True
+    a = [int(x) for x in a]
+    b = [int(x) for x in b]
+    n = max(len(a), len(b))
+    for i in range(n):
+        da = a[i - (n - len(a))] if i >= n - len(a) else 1
+        db = b[i - (n - len(b))] if i >= n - len(b) else 1
+        if da != db and da != 1 and db != 1:
+            return False
+    return True
+
+
+def _dims_txt(sh):
+    if not sh:
+        return "?"
+    return "x".join(str(x) for x in sh)
+
+
 def to_mir(source, extra_names=None, header=True, skip_names=None,
            srcfile=None, external_calls=False):
     """返回 (mir_text, stats)。
@@ -3862,14 +3888,14 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 sb = (f.get("shapes") or {}).get(args[1]) or \
                     _infer_local_shape(out, args[1], _lm_cache)
                 if sa and sb and len(sa) == 2 and len(sb) == 2:
-                    if sa[1] == sb[0]:
+                    if int(sa[1]) == int(sb[0]):
                         oid = "OP-MATMUL"
                     else:
                         # R1594/C2+：形状已知且内维不匹配的 `*` 是**非法形状**：
                         # 前端/形状门禁 fail-fast（MIR reject，带维数留痕），不再发
                         # const+fail 流入运行时 MLC_ERR（那会让 VM skip 掩盖数值对拍）。
-                        out.append("reject:matmul-shape-mismatch(%dx%d*%dx%d)"
-                                   % (sa[0], sa[1], sb[0], sb[1]))
+                        out.append("reject:matmul-shape-mismatch(%s*%s)"
+                                   % (_dims_txt(sa), _dims_txt(sb)))
                         continue
             # `*` 文本层即 MATMUL（`operators.parse_line` 的初值）；
             # 但在**知道形状之后**必须纠正（R1198）：
@@ -3887,9 +3913,24 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 _both_2d = bool(_sa and _sb and len(_sa) == 2 and len(_sb) == 2)
                 if any(a in scalar_names for a in args) or not _both_2d:
                     oid = "OP-MUL"
-                elif _sa[1] != _sb[0]:
-                    out.append("reject:matmul-shape-mismatch(%dx%d*%dx%d)"
-                               % (_sa[0], _sa[1], _sb[0], _sb[1]))
+                elif int(_sa[1]) != int(_sb[0]):
+                    out.append("reject:matmul-shape-mismatch(%s*%s)"
+                               % (_dims_txt(_sa), _dims_txt(_sb)))
+                    continue
+            # R1594/P1-1：已知形状的逐元素二元运算若**不可广播**（如 vec3 + vec2），
+            # 是非法形状：前端/形状门禁 fail-fast reject 留痕，不再流入运行时 MLC_ERR
+            # （MLC_ERR 无对照值会被 VM skip 掩盖；B5 探针 nonbroadcast_add 抓出）。
+            _EW_BIN = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW",
+                       "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
+                       "OP-AND", "OP-OR")
+            if oid in _EW_BIN and len(args) == 2:
+                _sa = (f.get("shapes") or {}).get(args[0]) or \
+                    _infer_local_shape(out, args[0], _lm_cache)
+                _sb = (f.get("shapes") or {}).get(args[1]) or \
+                    _infer_local_shape(out, args[1], _lm_cache)
+                if _sa and _sb and not _bcast_ok(_sa, _sb):
+                    out.append("reject:shape-mismatch(%s*%s)"
+                               % (_dims_txt(_sa), _dims_txt(_sb)))
                     continue
             out.append("op:%s:%s:%s" % (oid, use["lhs"], ":".join(args)))
             n_ops += 1

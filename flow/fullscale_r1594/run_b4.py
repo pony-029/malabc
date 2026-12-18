@@ -74,7 +74,8 @@ V("B4-MX-15","mask",[5.0,8.0],"x=[1 5 2 8];\ny=x(x>2);\n")
 V("B4-MX-16","prefix-size",[6.0],"A=[1 2 3;4 5 6];\ny=numel(A);\n")
 
 # ---- 错误语义（VM 应报错且 C 应 runtime error，不得给值/桩） ----
-E("B4-ERR-01","nonbroadcast","a=[1 2 3];\nb=[1 2];\ny=a+b;\n")
+C("B4-ERR-01","nonbroadcast",("reject","shape-mismatch"),
+  "a=[1 2 3];\nb=[1 2];\ny=a+b;\n")
 C("B4-ERR-02","matmul-shape",("reject","matmul-shape-mismatch"),
   "a=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\n")
 E("B4-ERR-03","idx2-oob","y=A(3,1);\n","function y = f(A)\n",

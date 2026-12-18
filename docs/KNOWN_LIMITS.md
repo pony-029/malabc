@@ -192,4 +192,5 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 - 现行为：已知形状内维不匹配的 `*` 由 `mir.py` 发 `reject:matmul-shape-mismatch(RxC*CxR)`，C 桩输出 `skipped (reject:...)`，**不再发 `const+fail` 流入运行时 MLC_ERR**；`mir_eval.drivable` 对 `func.reject` 返回 False；`fullflow_classify` 单列 `④ 策略拒收（前端拒绝/不支持特性）`（未过、不计 pass，不混 ②）。
 - VM skip 门禁：`fullflow_classify` 在 `vm.skip_details` 逐条记录 `{name,bucket,reason,re_eval_cond}`；`check_fullflow_classify QF2` 对 `skip>0` 直接判红，并要求 details 数量/字段齐全；**skip 永不算通过**。当前 C2 语料 `vm.skip=0`、`skip_details=[]`、QF1–QF2 OK。
 - 归档：旧 C1（`corpus_fp=760dc70c6ed89edd`，3150/3180）与 `backup/fullflow-classify.c1_3150.json` 保留；C2 新语料 `corpus_fp=8a1289387318441d`，3180/3180、VM skip=0；`run_id=FS-R1594-C2-20261218-b26cbb29`（P1 后续提交 `011d12e9`）。
-- 残余 P1：非矩阵乘的非法广播（如 `a+b` 形状 3 vs 2）目前仍是运行期 `MLC_ERR`（归因探针 `nonbroadcast_add`，尚待前置形状看门）；147 条严格编译 warning 未清零、ASan/UBSan 库缺失、B5 变异仅 6 点、B6 更大规模/非平衡长链、B2/B3 语法边界继续保留。
+- P1-1 追加：已知形状的不可广播逐元素二元运算（如 `a+b` 形状 3 vs 2、`A+v` 2x3 vs 1x2）也改为前端 `reject:shape-mismatch(RxC*CxD)`，C 桩 `skipped (reject:...)`，不再流入运行时 MLC_ERR；B4-ERR-01/02 期望同步为 reject，B1 reval 57/57、B4 reval 51/51（warning 151 条）。
+- 残余 P1：151 条严格编译 warning 未清零、ASan/UBSan 库缺失（环境级 skipped）、B5 变异仅 6 点、B6 更大规模/非平衡长链、B2/B3 语法边界继续保留；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。

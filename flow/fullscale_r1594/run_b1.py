@@ -326,7 +326,9 @@ def main(argv=None):
                 reason = "expect empty values got %s=%r link3=%s" % (
                     kind, vals, rec.get("link3"))
         elif exp_kind == "fail":
-            if kind in ("unmapped", "runtime-error"):
+            _reject_fast = (kind == "skipped" and "skipped (reject:" in (rec.get("run_full") or "")
+                            and "reject:" in (rec.get("mir") or ""))
+            if kind in ("unmapped", "runtime-error") or _reject_fast:
                 ok = True
             else:
                 bucket = "F-REJECT"

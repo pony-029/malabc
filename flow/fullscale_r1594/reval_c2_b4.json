@@ -1,0 +1,1894 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B4",
+  "layer": "L4",
+  "label": "c2-reval",
+  "seed": 1594,
+  "started_at": "2026-12-18 23:44:53",
+  "env": {
+    "asan": {
+      "available": false,
+      "probe_rc": 1,
+      "reason": "D:/project/MinGW-w64/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot find -lasan: No such file or directory\r\ncollect2.exe: error: ld returned 1 exit status\n"
+    },
+    "ubsan": {
+      "available": false,
+      "probe_rc": 1,
+      "reason": "D:/project/MinGW-w64/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot find -lubsan: No such file or directory\r\ncollect2.exe: error: ld returned 1 exit status\n"
+    },
+    "strict_flags": "-std=c99 -O1 -Wall -Wextra -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=int-conversion -Werror=return-type"
+  },
+  "summary": {
+    "collected": 51,
+    "executed": 51,
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 1.0,
+    "compile_warnings": 151,
+    "vm_err_expected_cases": 2,
+    "buckets": {}
+  },
+  "cases": [
+    {
+      "id": "B4-UN-01",
+      "category": "sqrt",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          2.0,
+          3.0,
+          4.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ],
+        "run": "f: 2 3 4\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "8ae7da9a0ce5ee4d"
+    },
+    {
+      "id": "B4-UN-02",
+      "category": "abs",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          2.0,
+          3.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ],
+        "run": "f: 1 2 3\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "5cec437f2262a3f9"
+    },
+    {
+      "id": "B4-UN-03",
+      "category": "exp",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          2.718281828459045
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          2.718281828459045
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.718281828459045
+        ],
+        "run": "f: 1 2.7182818284590451\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "988dad3a60a53432"
+    },
+    {
+      "id": "B4-UN-04",
+      "category": "log",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.6931471805599453
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.6931471805599453
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.6931471805599453
+        ],
+        "run": "f: 0 0.69314718055994529\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "2aaec00465bf9850"
+    },
+    {
+      "id": "B4-UN-05",
+      "category": "sin",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.8414709848078965
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.8414709848078965
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.8414709848078965
+        ],
+        "run": "f: 0 0.8414709848078965\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "54a89793a31f4926"
+    },
+    {
+      "id": "B4-UN-06",
+      "category": "cos",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "9ddd0ee9295dbdd0"
+    },
+    {
+      "id": "B4-UN-07",
+      "category": "tan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.0
+        ],
+        "run": "f: 0 0\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "d5193eda43c20ce6"
+    },
+    {
+      "id": "B4-UN-08",
+      "category": "floor",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          -2.0,
+          2.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          -2.0,
+          2.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          -2.0,
+          2.0
+        ],
+        "run": "f: -2 2\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "cf3dd7c7aa97e7c2"
+    },
+    {
+      "id": "B4-UN-09",
+      "category": "ceil",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          -1.0,
+          3.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          -1.0,
+          3.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          -1.0,
+          3.0
+        ],
+        "run": "f: -1 3\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "afc4d901b5224689"
+    },
+    {
+      "id": "B4-UN-10",
+      "category": "round",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          -2.0,
+          3.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          -2.0,
+          3.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          -2.0,
+          3.0
+        ],
+        "run": "f: -2 3\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "d3a8902377bcd5a8"
+    },
+    {
+      "id": "B4-UN-11",
+      "category": "log2",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          2.0,
+          3.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          2.0,
+          3.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          2.0,
+          3.0
+        ],
+        "run": "f: 0 2 3\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "7e1b81cdea0ce0fa"
+    },
+    {
+      "id": "B4-UN-12",
+      "category": "log10",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          1.0,
+          2.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "run": "f: 0 1 2\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "2c3b421ff616ec7c"
+    },
+    {
+      "id": "B4-UN-13",
+      "category": "isinf",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "5821cc366b4b8387"
+    },
+    {
+      "id": "B4-UN-14",
+      "category": "isnan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0
+        ],
+        "run": "f: 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "f3bd79814fc2ea27"
+    },
+    {
+      "id": "B4-UN-15",
+      "category": "prod",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          24.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          24.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          24.0
+        ],
+        "run": "f: 24\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "3c71faa129303847"
+    },
+    {
+      "id": "B4-BI-01",
+      "category": "add",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          5.0,
+          7.0,
+          9.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          5.0,
+          7.0,
+          9.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          5.0,
+          7.0,
+          9.0
+        ],
+        "run": "f: 5 7 9\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "597dfe323081959b"
+    },
+    {
+      "id": "B4-BI-02",
+      "category": "sub",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          -3.0,
+          -3.0,
+          -3.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          -3.0,
+          -3.0,
+          -3.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          -3.0,
+          -3.0,
+          -3.0
+        ],
+        "run": "f: -3 -3 -3\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "c677072a1e066eb9"
+    },
+    {
+      "id": "B4-BI-03",
+      "category": "mul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          4.0,
+          10.0,
+          18.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          4.0,
+          10.0,
+          18.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          4.0,
+          10.0,
+          18.0
+        ],
+        "run": "f: 4 10 18\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "b7f637bf485f5de8"
+    },
+    {
+      "id": "B4-BI-04",
+      "category": "div",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.25,
+          0.4,
+          0.5
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.25,
+          0.4,
+          0.5
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.25,
+          0.4,
+          0.5
+        ],
+        "run": "f: 0.25 0.40000000000000002 0.5\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "e5ca8e59ab3a6cf0"
+    },
+    {
+      "id": "B4-BI-05",
+      "category": "pow",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          32.0,
+          729.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          32.0,
+          729.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          32.0,
+          729.0
+        ],
+        "run": "f: 1 32 729\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "636d9a5484ebdea6"
+    },
+    {
+      "id": "B4-BI-06",
+      "category": "gt",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "run": "f: 0 0 0\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "815da920f93e9b52"
+    },
+    {
+      "id": "B4-BI-07",
+      "category": "ge",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "run": "f: 0 0 0\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "e6733286ec7e280e"
+    },
+    {
+      "id": "B4-BI-08",
+      "category": "lt",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "06604ee3b0049593"
+    },
+    {
+      "id": "B4-BI-09",
+      "category": "le",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "3e20f018aeaffe9a"
+    },
+    {
+      "id": "B4-BI-10",
+      "category": "eq",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "run": "f: 0 0 0\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "f9d7dd941b279e8f"
+    },
+    {
+      "id": "B4-BI-11",
+      "category": "ne",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "d6d65aea27395a73"
+    },
+    {
+      "id": "B4-BI-12",
+      "category": "and",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "run": "f: 0 0 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "5397b5d12abf835e"
+    },
+    {
+      "id": "B4-BI-13",
+      "category": "or",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "run": "f: 1 1 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "7e7a66243a876e85"
+    },
+    {
+      "id": "B4-BI-14",
+      "category": "scalar-add",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          3.0,
+          4.0,
+          5.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          3.0,
+          4.0,
+          5.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          3.0,
+          4.0,
+          5.0
+        ],
+        "run": "f: 3 4 5\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "bcd2cf6786dab158"
+    },
+    {
+      "id": "B4-BI-15",
+      "category": "scalar-mul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          2.0,
+          4.0,
+          6.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ],
+        "run": "f: 2 4 6\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "f077ea1f2949e589"
+    },
+    {
+      "id": "B4-MX-01",
+      "category": "matmul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ],
+        "run": "f: 19 22 43 50\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "872aa870393087f6"
+    },
+    {
+      "id": "B4-SEM-01",
+      "category": "matmul-unannotated",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          19.0,
+          22.0,
+          43.0,
+          50.0
+        ],
+        "run": "f: 19 22 43 50\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "239dd347900d30ba"
+    },
+    {
+      "id": "B4-MX-02",
+      "category": "transpose",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          3.0,
+          2.0,
+          4.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          3.0,
+          2.0,
+          4.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          3.0,
+          2.0,
+          4.0
+        ],
+        "run": "f: 1 3 2 4\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "a79d6e000a2acc31"
+    },
+    {
+      "id": "B4-MX-03",
+      "category": "hcat2d",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          2.0,
+          5.0,
+          6.0,
+          3.0,
+          4.0,
+          7.0,
+          8.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          2.0,
+          5.0,
+          6.0,
+          3.0,
+          4.0,
+          7.0,
+          8.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          5.0,
+          6.0,
+          3.0,
+          4.0,
+          7.0,
+          8.0
+        ],
+        "run": "f: 1 2 5 6 3 4 7 8\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "4903e3488f503ba4"
+    },
+    {
+      "id": "B4-MX-04",
+      "category": "vcat2d",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "run": "f: 1 2 3 4 5 6 7 8\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "e60738ee201778b9"
+    },
+    {
+      "id": "B4-MX-05",
+      "category": "sum-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          10.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          10.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          10.0
+        ],
+        "run": "f: 10\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "cacdddd5fb99d645"
+    },
+    {
+      "id": "B4-MX-06",
+      "category": "mean-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          2.5
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          2.5
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          2.5
+        ],
+        "run": "f: 2.5\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "c92ce71dfbbb7ad4"
+    },
+    {
+      "id": "B4-MX-07",
+      "category": "max-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          4.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          4.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          4.0
+        ],
+        "run": "f: 4\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "7879c11a825821b8"
+    },
+    {
+      "id": "B4-MX-08",
+      "category": "min-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0
+        ],
+        "run": "f: 1\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "26c8b09cbb4d9816"
+    },
+    {
+      "id": "B4-MX-09",
+      "category": "sum2",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          6.0,
+          15.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          6.0,
+          15.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          6.0,
+          15.0
+        ],
+        "run": "f: 6 15\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "f8e265ed819d3be1"
+    },
+    {
+      "id": "B4-MX-10",
+      "category": "diff",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          2.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0
+        ],
+        "run": "f: 1 2\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "06d7da488bde8681"
+    },
+    {
+      "id": "B4-MX-11",
+      "category": "col",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          2.0,
+          5.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          2.0,
+          5.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          2.0,
+          5.0
+        ],
+        "run": "f: 2 5\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "384ea078a80147d7"
+    },
+    {
+      "id": "B4-MX-12",
+      "category": "row",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          4.0,
+          5.0,
+          6.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          4.0,
+          5.0,
+          6.0
+        ],
+        "run": "f: 4 5 6\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "1048ab9d2c47bcad"
+    },
+    {
+      "id": "B4-MX-13",
+      "category": "flatten",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          1.0,
+          4.0,
+          2.0,
+          5.0,
+          3.0,
+          6.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          1.0,
+          4.0,
+          2.0,
+          5.0,
+          3.0,
+          6.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          1.0,
+          4.0,
+          2.0,
+          5.0,
+          3.0,
+          6.0
+        ],
+        "run": "f: 1 4 2 5 3 6\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "3a2c6d540b485a68"
+    },
+    {
+      "id": "B4-MX-14",
+      "category": "idx2",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          6.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          6.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          6.0
+        ],
+        "run": "f: 6\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 0
+      },
+      "link1_ok": true,
+      "src_sha1": "a891647c22771d51"
+    },
+    {
+      "id": "B4-MX-15",
+      "category": "mask",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          5.0,
+          8.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          5.0,
+          8.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          5.0,
+          8.0
+        ],
+        "run": "f: 5 8\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "effcdd6c1cd4980a"
+    },
+    {
+      "id": "B4-MX-16",
+      "category": "prefix-size",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "values",
+        [
+          6.0
+        ]
+      ],
+      "vm": {
+        "ok": true,
+        "values": [
+          6.0
+        ]
+      },
+      "c": {
+        "kind": "values",
+        "values": [
+          6.0
+        ],
+        "run": "f: 6\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "a9a046411133c25c"
+    },
+    {
+      "id": "B4-ERR-01",
+      "category": "nonbroadcast",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "reject",
+        "shape-mismatch"
+      ],
+      "vm": {
+        "ok": false,
+        "values": null
+      },
+      "c": {
+        "kind": "other",
+        "values": null,
+        "run": "f: skipped (reject:shape-mismatch(3*2))\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 5
+      },
+      "link1_ok": true,
+      "src_sha1": "9d77de3ccf2e0531"
+    },
+    {
+      "id": "B4-ERR-02",
+      "category": "matmul-shape",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "reject",
+        "matmul-shape-mismatch"
+      ],
+      "vm": {
+        "ok": false,
+        "values": null
+      },
+      "c": {
+        "kind": "other",
+        "values": null,
+        "run": "f: skipped (reject:matmul-shape-mismatch(2x3*2x2))\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 5
+      },
+      "link1_ok": true,
+      "src_sha1": "7e42646897ba210a"
+    },
+    {
+      "id": "B4-ERR-03",
+      "category": "idx2-oob",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "error",
+        null
+      ],
+      "vm": {
+        "ok": false,
+        "values": null
+      },
+      "c": {
+        "kind": "error",
+        "values": null,
+        "run": "f: error\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 0
+      },
+      "link1_ok": true,
+      "src_sha1": "fcdf2eb0ced5f56d"
+    },
+    {
+      "id": "B4-ERR-04",
+      "category": "slice-oob",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": [
+        "error",
+        null
+      ],
+      "vm": {
+        "ok": false,
+        "values": null
+      },
+      "c": {
+        "kind": "error",
+        "values": null,
+        "run": "f: error\r\n"
+      },
+      "compile": {
+        "strict_ok": true,
+        "warnings": 3
+      },
+      "link1_ok": true,
+      "src_sha1": "454697daf1b82fa0"
+    }
+  ],
+  "finished_at": "2026-12-18 23:44:53"
+}

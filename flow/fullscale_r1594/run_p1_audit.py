@@ -55,7 +55,7 @@ def main(argv=None):
     probes=[
       probe("invalid_matmul_literal","function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","illegal shape -> front-end reject, no MLC_ERR, not pass"),
       probe("old_sample_rerun",old_sample_src or "function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","old C1 invalid matmul now front-end reject"),
-      probe("nonbroadcast_add","function y = f()\na=[1 2 3];\nb=[1 2];\ny=a+b;\nend\n","invalid broadcast -> runtime MLC_ERR (P1 residual)"),
+      probe("nonbroadcast_add","function y = f()\na=[1 2 3];\nb=[1 2];\ny=a+b;\nend\n","illegal broadcast shape -> front-end reject:shape-mismatch(3*2), not MLC_ERR"),
       probe("unsupported_continue","function y = f()\ns=0;\nfor i=1:3\n  if (i==2)\n    continue;\n  end\n  s=s+i;\nend\ny=s;\nend\n","unsupported syntax -> front-end unmapped; registered P1"),
     ]
     # --- synthetic classifier corpus for skip attribution (front-end reject) ---
@@ -66,10 +66,10 @@ def main(argv=None):
     skip_gate={"cats":summ.get("cats"),"vm":summ.get("vm"),"skip_detail_valid":bool(summ.get("vm",{}).get("skip_details"))}
     # --- attribution buckets ---
     n=len(samples); buckets=[
-      {"bucket":"A 非法形状拒绝（前端/形状门禁）","count":n,"cases":names,
+      {"bucket":"A 非法形状拒绝（前端/形状门禁；含 30 legacy matmul + 非广播/2-D 探针）","count":n,"cases":names,
        "truth":"MATLAB * 为矩阵乘，2x3 * 2x3 内维 3 != 2 → 非法形状；必须前端 fail-fast reject 并留痕；不得通过/不得流入运行时 MLC_ERR/不得以 VM skip 充数",
-       "current_behavior":"MIR 发 reject:matmul-shape-mismatch(2x3*2x3) → C 桩 skipped (reject:...)，fullflow_classify 归 ④ 策略拒收（未过，不计 pass）；旧 C1 的 30 个运行时 MLC_ERR 不再产生",
-       "status":"fixed_frontend_reject"},
+       "current_behavior":"MIR 发 reject:matmul-shape-mismatch(RxC*CxR)（非广播发 reject:shape-mismatch(RxC*CxD)）→ C 桩 skipped (reject:...)，fullflow_classify 归 ④ 策略拒收（未过，不计 pass）；旧 C1 的 30 个运行时 MLC_ERR 与 nonbroadcast_add 的 MLC_ERR 均不再产生",
+       "status":"fixed_frontend_reject","note":"nonbroadcast_add 由 P1 探针复验：现 ④ 策略拒收、mlc_err=False；B4-ERR-01/02 期望同步 reject，B4 reval 51/51"},
       {"bucket":"B 生成 C 错","count":0,"cases":[],
        "truth":"gcc 严格编译/三端对拍（B4 51/51）当前 0 例；守卫样本 B4-MX-14 + B5 注入 M2 可检出",
        "status":"none_open"},
@@ -93,6 +93,14 @@ def main(argv=None):
     import subprocess
     head=subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=root).decode().strip()
     status=subprocess.check_output(["git","status","--porcelain"],cwd=root).decode("utf-8","replace")
+    reval={}
+    for tag,fn in (("B1","reval_c2_b1.json"),("B4","reval_c2_b4.json")):
+        fp=os.path.join(base,fn)
+        if os.path.isfile(fp):
+            rr=load(fp); reval[tag]={"collected":rr["summary"].get("collected"),"passed":rr["summary"].get("passed"),
+                                     "failed":rr["summary"].get("failed"),"rate":rr["summary"].get("pass_rate_executed"),
+                                     "vm_skip":rr["summary"].get("vm_skipped_subchecks"),
+                                     "warnings":rr["summary"].get("compile_warnings"),"legacy_note":"B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化"}
     report={"schema":"p1-attribution/v1","generated_at":time.strftime("%Y-%m-%d %H:%M:%S"),
             "run_id_c2":c2led.get("run_id"),"parent_run_id":c2led.get("parent_run_id"),
             "corpus_fp":c2.get("corpus_fp"),"head_commit":head,"working_tree_dirty_before_commit":bool(status.strip()),
@@ -104,7 +112,7 @@ def main(argv=None):
             "buckets":buckets,"probes":probes,"skip_gate_probe":skip_gate,
             "gate":{"QF_scan_problems":qprobs,"QF_selfcheck":"OK" if not qprobs else "FAIL",
                     "QFl_rule":"QF2: vm.skip>0 即红；skip_details 必须逐条 reason+bucket+re_eval_cond；skip 永不算通过"},
-            "binding":binding,
+            "binding":binding,"revalidation":reval,
             "acceptance_next":["30/30 旧例有归因并归档旧 MLC_ERR 为历史证据",
                                "非法 matmul 形状前端 reject 留痕（MIR reject + skipped reject），不走运行时 MLC_ERR/VM skip 充数",
                                "合法语料 3180/3180、VM skip=0、QF1-QF2 绿；其余 VM skip 必须有 reason/bucket/re_eval_cond",
@@ -129,6 +137,7 @@ def main(argv=None):
 <p><code>check_fullflow_classify QF2</code>：skip&gt;0 即红；且要求 <code>vm.skip_details</code> 逐条含 <code>reason / bucket / re_eval_cond</code>，缺失再追加红项；skip 永不算通过。当前 <code>QF.scan()</code> problems = <code>{e(str(qprobs))}</code>。</p>
 <h2>4. 口径对齐：check_all rc=1 与 30 failed 同源</h2><p>旧 C1 的 <code>check_all --fast rc=1</code> 唯一红门是 <code>check_fullflow_classify QF2 vm.skip=30</code>；这 30 个 skip 与 <code>matmul_mat2x3_mat2x3</code> 30 个 <code>f: error</code> 完全同源（运行时 MLC_ERR 无 C 数值 → VM 对拍 skip，QF2 禁止 skip 当通过）。C2 修复后新语料 3180/3180、vm.skip=0，<code>check_fullflow_classify</code> QF1–QF2 全绿，<code>check_all --fast</code> 54/54 rc=0（注册 55，skip check_generated_compiles --fast）。</p>
 <h2>5. 当前绑定与归档</h2>{table(["项","值"],[[e(k),e(str(v))] for k,v in binding.items()])}
+<h2>5b. 复验（B1/B4 回归；reject 期望同步）</h2><pre>{e(json.dumps(reval,ensure_ascii=False,indent=2))}</pre>
 <h2>6. 下一步验收标准</h2><ul>{''.join('<li>%s</li>'%e(x) for x in report['acceptance_next'])}</ul>
 <p class="sub">说明：{e(report['discrepancy_note'])}</p></main>"""
     io.open(a.out_html,"w",encoding="utf-8",newline="\n").write("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>P1 Attribution R1594</title><style>"+css+"</style></head><body>"+body+"</body></html>\n")

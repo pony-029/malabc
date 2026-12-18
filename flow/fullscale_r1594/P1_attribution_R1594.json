@@ -1,10 +1,10 @@
 {
   "schema": "p1-attribution/v1",
-  "generated_at": "2026-12-18 23:35:42",
+  "generated_at": "2026-12-18 23:45:38",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
-  "head_commit": "011d12e9",
+  "head_commit": "358bb9f6",
   "working_tree_dirty_before_commit": true,
   "discrepancy_note": "用户背景写 3150/3180、30 failed、corpus_fp=760dc70c6ed89edd 且 3 改动未提交：那是 C1 快照；当前实际已将 gen_cases/gate_cache 提交为 b26cbb29，C2 新语料 ff_c10=3180/3180 corpus_fp=8a1289387318441d，旧 C1 归档在 backup/。本轮继续按 C1 30 例做归因并把非法形状改前端拒收。",
   "old_30": {
@@ -229,7 +229,7 @@
   },
   "buckets": [
     {
-      "bucket": "A 非法形状拒绝（前端/形状门禁）",
+      "bucket": "A 非法形状拒绝（前端/形状门禁；含 30 legacy matmul + 非广播/2-D 探针）",
       "count": 30,
       "cases": [
         "000208_matmul_mat2x3_mat2x3_v0",
@@ -264,8 +264,9 @@
         "002909_matmul_mat2x3_mat2x3_v7"
       ],
       "truth": "MATLAB * 为矩阵乘，2x3 * 2x3 内维 3 != 2 → 非法形状；必须前端 fail-fast reject 并留痕；不得通过/不得流入运行时 MLC_ERR/不得以 VM skip 充数",
-      "current_behavior": "MIR 发 reject:matmul-shape-mismatch(2x3*2x3) → C 桩 skipped (reject:...)，fullflow_classify 归 ④ 策略拒收（未过，不计 pass）；旧 C1 的 30 个运行时 MLC_ERR 不再产生",
-      "status": "fixed_frontend_reject"
+      "current_behavior": "MIR 发 reject:matmul-shape-mismatch(RxC*CxR)（非广播发 reject:shape-mismatch(RxC*CxD)）→ C 桩 skipped (reject:...)，fullflow_classify 归 ④ 策略拒收（未过，不计 pass）；旧 C1 的 30 个运行时 MLC_ERR 与 nonbroadcast_add 的 MLC_ERR 均不再产生",
+      "status": "fixed_frontend_reject",
+      "note": "nonbroadcast_add 由 P1 探针复验：现 ④ 策略拒收、mlc_err=False；B4-ERR-01/02 期望同步 reject，B4 reval 51/51"
     },
     {
       "bucket": "B 生成 C 错",
@@ -337,20 +338,22 @@
     },
     {
       "tag": "nonbroadcast_add",
-      "expect": "invalid broadcast -> runtime MLC_ERR (P1 residual)",
-      "mir_reject": [],
+      "expect": "illegal broadcast shape -> front-end reject:shape-mismatch(3*2), not MLC_ERR",
+      "mir_reject": [
+        "reject:shape-mismatch(3*2)"
+      ],
       "unmapped": [],
       "links": [
         "ok",
-        "fail",
-        "skip"
+        "ok",
+        "fail"
       ],
-      "run": "f: error",
+      "run": "f: skipped (reject:shape-mismatch(3*2))",
       "vm": "skip",
-      "class": "② m2c→C：运行期 MLC_ERR（f: error）",
+      "class": "④ 策略拒收（前端拒绝/不支持特性）",
       "pass": false,
-      "mlc_err": true,
-      "reject_trace": false
+      "mlc_err": false,
+      "reject_trace": true
     },
     {
       "tag": "unsupported_continue",
@@ -425,6 +428,26 @@
     },
     "new_secs": 408.8,
     "parent_classify_backup_secs": 384.2
+  },
+  "revalidation": {
+    "B1": {
+      "collected": 57,
+      "passed": 57,
+      "failed": 0,
+      "rate": 1.0,
+      "vm_skip": 21,
+      "warnings": null,
+      "legacy_note": "B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化"
+    },
+    "B4": {
+      "collected": 51,
+      "passed": 51,
+      "failed": 0,
+      "rate": 1.0,
+      "vm_skip": null,
+      "warnings": 151,
+      "legacy_note": "B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化"
+    }
   },
   "acceptance_next": [
     "30/30 旧例有归因并归档旧 MLC_ERR 为历史证据",
