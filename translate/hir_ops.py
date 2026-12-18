@@ -36,6 +36,7 @@ HIR_TO_MIR = {
     # 归约
     "red.sum": "OP-SUM",
     "red.sum2": "OP-SUM2",   # R1588：sum(x, 2)
+    "ew.scalar": "OP-SCALAR",  # R1593：i64 标量 → 1×1 f64 数组
     "red.mean": "OP-MEAN",
     "red.max": "OP-MAX",
     "red.min": "OP-MIN",

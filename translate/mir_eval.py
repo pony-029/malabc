@@ -443,6 +443,14 @@ def _apply_op(oid, args):
         else:
             out = [1.0 if v != v else 0.0 for v in d]
         return Arr(out, list(args[0].shape))
+    if oid == "OP-SCALAR":
+        # R1593：1 元素数组包装（exec_block 已把 env 标量包成 Arr，这里取 [0]）
+        a = args[0]
+        if isinstance(a, Arr):
+            if not a.data:
+                return None
+            return Arr([float(a.data[0])], [1])
+        return Arr([float(a)], [1])
     if oid == "OP-SUM2":
         # R1588：按行求和（2-D rows>1 → [rows,1]；1-D 或 1×c → [1]）
         a = args[0]

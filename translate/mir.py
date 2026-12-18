@@ -578,8 +578,12 @@ def _cond_operand_tok(text, f, counter, out):
               or any(re.match(r"^for\s+%s\s*=" % re.escape(tok), ln.strip())
                      for ln in (f.get("lines") or [])))
     if is_i64 and not tok.startswith(("__", "m2c_")):
-        del out[mark:]
-        return None
+        # R1593：`while (i < 5 && a < 10)` —— i64 标量操作数经 OP-SCALAR 包成
+        # 1×1 f64 数组，就能走既有 OP-LT/OP-AND 链（此前整句拒成 unmapped）。
+        counter[0] += 1
+        w = "m2c_w%d" % counter[0]
+        out.append("op:OP-SCALAR:%s:%s" % (w, tok))
+        return w
     return tok
 
 
@@ -3437,6 +3441,18 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                             else:
                                 out.append("const:%s:%s" % (lhs, rhs))
                         else:
+                            # R1593：数组左值（返回值/形参/已标注形状） = i64 标量名
+                            # → OP-SCALAR 包成 1×1 f64 数组（早先误走 var:y:i64 + set，
+                            # emit 会生成 mlc_op_copy(&i, y) 与 C 类型不符）。
+                            _arr_lhs = (lhs in (f.get("rets") or [])
+                                        or lhs in (f.get("args") or [])
+                                        or (f.get("shapes") or {}).get(lhs))
+                            _rhs_scalar = (rhs in scalar_names
+                                           or rhs in (f.get("_scalars") or ())
+                                           or (f.get("types") or {}).get(rhs) == "i64")
+                            if _arr_lhs and rhs != lhs and _rhs_scalar:
+                                out.append("op:OP-SCALAR:%s:%s" % (lhs, rhs))
+                                continue
                             if lhs not in scalar_names:
                                 # 首次出现的标量：声明必须先于赋值，
                                 # 否则发射器不知道它是 int64_t 还是 mlc_array
@@ -3764,6 +3780,13 @@ def _selftest(argv=None):
     chk(t28o.count("op:OP-INDEX") == 2 and "op:OP-HCAT:y:" in t28o
         and ":end" in t28o and "unmapped:" not in t28o,
         "未知形状 x([1 end]) 应发 INDEX end 哨兵 + HCAT")
+    # R1593：复合条件里的 i64 标量（OP-SCALAR 包装）
+    t28p, _ = to_mir("function y = f(a)\ni = 0;\n"
+                     "while (i < 5 && a < 10)\n  i = i + 1;\nend\n"
+                     "y = i;\nend\n")
+    chk(t28p.count("op:OP-SCALAR") >= 1 and "op:OP-LT" in t28p
+        and "op:OP-AND" in t28p and "unmapped:" not in t28p,
+        "while (i < 5 && a < 10) 应把 i 包 OP-SCALAR 后走 LT/AND")
     t29, _ = to_mir("function y = f(T)\n"
                     "istab = isnumeric (T) && ~ isvector (T);\ny = istab;\nend\n")
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,

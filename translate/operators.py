@@ -90,6 +90,12 @@ OPERATORS = (
      "sample": "A(i, j) = v;",
      "trigger": "syntax",
      "verified_by": ""},
+    {"id": "OP-SCALAR", "matlab": "scalar_to_1x1(i64)", "c": "mlc_op_scalar",
+     "kind": "shape", "rules": ("SHAPE-1",),
+     "sample": "y = i;",
+     # R1593：条件复合里把 i64 标量包成 1×1 f64 数组（内部算子，mir.py 发射）
+     "trigger": "syntax",
+     "verified_by": ""},
     {"id": "OP-COPY", "matlab": "y = A", "c": "mlc_op_copy",
      "kind": "shape", "rules": ("SHAPE-1",),
      "sample": "y = A;",
@@ -271,7 +277,7 @@ OPERATORS = (
 #: `OP-MATMUL` 已由 mlc_ops.c 真实现（2-D f64）；
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
-C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2",
+C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-SCALAR",
                   "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
                   "OP-AND", "OP-OR", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",

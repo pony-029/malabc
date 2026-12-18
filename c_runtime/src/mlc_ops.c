@@ -239,6 +239,26 @@ mlc_status mlc_op_eq(const mlc_array *a, const mlc_array *b, mlc_array *out)
 {
     return mlc_binary_f64(a, b, out, MLC_BIN_EQ);
 }
+/* i64 标量 → 1×1 f64 数组（R1593：复合条件里标量操作数与算子数组操作数统一） */
+mlc_status mlc_op_scalar(int64_t v, mlc_array *out)
+{
+    if (out == NULL) {
+        return MLC_ERR;
+    }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        int64_t shp1[1] = {1};
+        if (mlc_array_init(out, MLC_F64, 1, shp1) != MLC_OK) {
+            return MLC_ERR;
+        }
+    }
+    if (out->dtype != MLC_F64 || mlc_array_numel(out) != 1
+            || out->data == NULL) {
+        return MLC_ERR;
+    }
+    ((double *)out->data)[0] = (double)v;
+    return MLC_OK;
+}
+
 /* 按行求和 sum(A, 2)（R1588）：2-D rows>1 → r×1；1-D / 1×c → 1x1；ndim 0 自分配。 */
 mlc_status mlc_op_sum2(const mlc_array *a, mlc_array *out)
 {

@@ -5222,6 +5222,17 @@
       "symptom": "R1586/R1587/R1590 的 end 路径只有 numeric end_index/slice_end 手测；3180 主回归未覆盖 OP-SLICE end 哨兵与 OP-INDEX end",
       "title": "end 切片/end 下标进 3180 主回归：slc_end/idx_end 两模板（只收 1-D 向量）重跑更新 corpus_fp",
       "witness": "tools/gen_cases.py"
+    },
+    {
+      "commit": "df3c698e",
+      "id": "F476",
+      "root_cause": "① 算子实参要 mlc_array，i64 标量没有包装算子；② 赋值 `数组左值 = i64 标量名` 在 _ATOM 分支误判成「新 i64 标量」声明 var:y:i64 后 set:y:i，emit 的 Stmt::Set 走 rhs_is_array（declared 含 i）→ OP-COPY(&i)",
+      "rule": "operators 加内部 OP-SCALAR（trigger:syntax，C_IMPLEMENTED）；C mlc_op_scalar(int64_t v, out)（ndim0/空自 init [1]）；VM _apply_op 同语义；emit C_IMPLEMENTED/out_shape [1]/resolved_shape_d/特殊发射走 idx_operand→mlc_op_scalar；hir ew.scalar+SPEC；mir _cond_operand_tok 把 i64 标量包 op:OP-SCALAR:tmp:i；赋值分支识别数组左值+标量名 → op:OP-SCALAR:lhs:rhs；emit Stmt::Set 兜底 (false, Some(v)) 也走 mlc_op_scalar；mir selftest 42→43；端到端 scalar_loop=3 / mixed_loop=3 / assign_scalar=2 link+vm ok；numeric scalar_cond（真值 3），TP7 87 例；RS3 59.54%/47.93%；gap 真缺口 289→291（reject 1854→1847：净 unmapped 2143→2138）",
+      "since": "2026-12-18",
+      "status": "fixed",
+      "symptom": "`while (i < 3 && i >= 0)` 整句 unmapped（_cond_operand_tok 拒 i64 标量）；补 OP-SCALAR 后 gcc 编译失败于 `set:y:i` → mlc_op_copy(&i, y)（int64_t* vs mlc_array*），link3 还差一个 OP-SCALAR",
+      "title": "i64 标量进复合条件：新增内部算子 OP-SCALAR 包 1×1 数组；顺带修 `y = i` 数组左值误走 OP-COPY",
+      "witness": "translate/mir.py"
     }
   ],
   "groups": {

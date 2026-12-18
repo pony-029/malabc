@@ -10,7 +10,7 @@ use crate::mir::{walk_stmts, Cond, Func, Op, Stmt};
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-GT", "OP-GE",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-SCALAR", "OP-GT", "OP-GE",
     "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-AND", "OP-OR", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
@@ -440,6 +440,9 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
                         found = bcast_shape(&a, &b);
                     }
                 }
+                "OP-SCALAR" if op.args.len() == 1 => {
+                    found = Some(vec![1]);
+                }
                 "OP-SUM2" if op.args.len() == 1 => {
                     if let Some(sh) = resolved_shape_d(f, &op.args[0], depth + 1) {
                         if sh.len() == 2 && sh[0] > 1 {
@@ -544,6 +547,10 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
         return f.var_shape(&op.lhs);
     }
 
+    // i64 标量 → 1×1 数组（R1593）
+    if op.id == "OP-SCALAR" && op.args.len() == 1 {
+        return Some(vec![1]);
+    }
     // 按行求和 sum(A,2)（R1588）：2-D rows>1 → [rows,1]；1-D / 1×c → [1]
     if op.id == "OP-SUM2" && op.args.len() == 1 {
         let sa = resolved_shape(f, &op.args[0])?;
@@ -1040,7 +1047,20 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         }
         return out;
     }
-    if op.id == "OP-INDEX" {
+    if op.id == "OP-SCALAR" && op.args.len() == 1 {
+        // R1593：arg 是 i64 标量名（或字面量）→ mlc_op_scalar(int64_t v, mlc_array *out)
+        let v = match idx_operand(f, &op.args[0]) {
+            Some(x) => x,
+            None => {
+                out.push(format!(
+                    "{}/* TODO(OP-SCALAR): 实参 {} 不是 i64 标量 */",
+                    pad, sanitize_comment(&op.args[0])));
+                out.push(format!("{}return MLC_UNIMPLEMENTED;", pad));
+                return out;
+            }
+        };
+        out.push(format!("{}st = mlc_op_scalar({}, {});", pad, v, dst));
+    } else if op.id == "OP-INDEX" {
         if op.args.len() != 2 {
             out.push(format!("{}/* TODO(OP-INDEX): 需要 2 个参数，实际 {} */",
                              pad, op.args.len()));
@@ -1631,6 +1651,27 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                 match (ok_lhs, scalar_expr(f, value)) {
                     (true, Some(v)) => {
                         out.push(format!("{}{} = {};", indent, ident(lhs), v))
+                    }
+                    // R1593：数组左值 = i64 标量（`y = i` / `b = i`）——
+                    // 早先落到 OP-COPY(&i, dst)，gcc 报 int64_t* 与 mlc_array* 不兼容。
+                    // 用 OP-SCALAR 同款 mlc_op_scalar 包成 1×1 f64 数组再写。
+                    (false, Some(v))
+                        if f.rets.iter().any(|r| &r.name == lhs)
+                            || f.args.iter().any(|a| &a.name == lhs)
+                            || f.declared().iter().any(|d| d == lhs) =>
+                    {
+                        let dst = if f.rets.iter().any(|r| &r.name == lhs) {
+                            ident(lhs)
+                        } else {
+                            format!("&{}", ident(lhs))
+                        };
+                        out.push(format!(
+                            "{}st = mlc_op_scalar((int64_t)({}), {});",
+                            indent, v, dst
+                        ));
+                        out.push(format!(
+                            "{}if (st != MLC_OK) {{ return st; }}", indent
+                        ));
                     }
                     _ => {
                         // `y = A`（A 是**数组**）：整体拷贝。
