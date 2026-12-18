@@ -1,0 +1,1269 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B2",
+  "layer": "L2",
+  "label": "green-post-fix",
+  "seed": 1594,
+  "started_at": "2026-12-18 21:27:06",
+  "summary": {
+    "collected": 40,
+    "executed": 40,
+    "passed": 38,
+    "failed": 2,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 0.95,
+    "vm_skipped_subchecks": 2,
+    "buckets": {
+      "F-SEM": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "B2-SC-01",
+      "category": "cond/short-circuit-and",
+      "status": "failed",
+      "bucket": "F-SEM",
+      "reason": "expect [0.0] got runtime-error=None link=ok/fail/skip note='运行期返回错误状态（MLC_ERR）'",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "runtime-error",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "fail",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "f: error",
+      "note": "运行期返回错误状态（MLC_ERR）",
+      "src_sha1": "6395a8e4ce5822e0"
+    },
+    {
+      "id": "B2-SC-02",
+      "category": "cond/short-circuit-or",
+      "status": "failed",
+      "bucket": "F-SEM",
+      "reason": "expect [1.0] got runtime-error=None link=ok/fail/skip note='运行期返回错误状态（MLC_ERR）'",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "runtime-error",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "fail",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "f: error",
+      "note": "运行期返回错误状态（MLC_ERR）",
+      "src_sha1": "01d162bf6ab0a3db"
+    },
+    {
+      "id": "B2-SC-03",
+      "category": "cond/scalar-loop",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 3",
+      "note": "",
+      "src_sha1": "4d300fe4f4fb03a1"
+    },
+    {
+      "id": "B2-SC-04",
+      "category": "cond/mixed-loop",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "6fa088581b1f253d"
+    },
+    {
+      "id": "B2-SC-05",
+      "category": "cond/mixed-if",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "d64085c076aea344"
+    },
+    {
+      "id": "B2-TR-01",
+      "category": "cond/vector-all-false",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "de44e14aa6cf6a44"
+    },
+    {
+      "id": "B2-TR-02",
+      "category": "cond/vector-all-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "09970b74977efc27"
+    },
+    {
+      "id": "B2-TR-03",
+      "category": "cond/vector-bare-zero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "5f1fe6f5184169d7"
+    },
+    {
+      "id": "B2-SCL-01",
+      "category": "scalar/add-int",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2 3 4",
+      "note": "",
+      "src_sha1": "4782b6aca72a44fc"
+    },
+    {
+      "id": "B2-SCL-02",
+      "category": "scalar/mul-int",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2 4 6",
+      "note": "",
+      "src_sha1": "c81db8c2aa62a912"
+    },
+    {
+      "id": "B2-SCL-03",
+      "category": "scalar/div-left",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          0.5,
+          0.3333333333333333
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          0.5,
+          0.3333333333333333
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 0.5 0.33333333333333331",
+      "note": "",
+      "src_sha1": "00bad29af22b0e1c"
+    },
+    {
+      "id": "B2-SCL-04",
+      "category": "scalar/float-var-add",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1.5 2.5 3.5",
+      "note": "",
+      "src_sha1": "5aad941f994a5724"
+    },
+    {
+      "id": "B2-SCL-05",
+      "category": "scalar/float-var-mul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0.5 1 1.5",
+      "note": "",
+      "src_sha1": "dc2694dbc1607eb6"
+    },
+    {
+      "id": "B2-SCL-06",
+      "category": "scalar/array-lhs-i64",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "06f686bbbfe36def"
+    },
+    {
+      "id": "B2-SCL-07",
+      "category": "scalar/neg-literal",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          -1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -1",
+      "note": "",
+      "src_sha1": "ee3f59aa6e16b99f"
+    },
+    {
+      "id": "B2-SCL-08",
+      "category": "scalar/ret-300",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          300.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          300.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 300",
+      "note": "",
+      "src_sha1": "f5543d57e6a947c1"
+    },
+    {
+      "id": "B2-SCL-09",
+      "category": "scalar/ret-257",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          257.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          257.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 257",
+      "note": "",
+      "src_sha1": "3d5cdb7df0219a12"
+    },
+    {
+      "id": "B2-SCL-10",
+      "category": "scalar/big-round",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          9007199254740992.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          9007199254740992.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 9007199254740992",
+      "note": "",
+      "src_sha1": "44c8a09c060f93bb"
+    },
+    {
+      "id": "B2-NUM-01",
+      "category": "num/inf",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          Infinity
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          Infinity
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: inf",
+      "note": "",
+      "src_sha1": "b4ab8cba1ed25b1a"
+    },
+    {
+      "id": "B2-NUM-02",
+      "category": "num/ninf",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          -Infinity
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -Infinity
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -inf",
+      "note": "",
+      "src_sha1": "7ae99196baa58370"
+    },
+    {
+      "id": "B2-NUM-03",
+      "category": "num/nan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          NaN
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          NaN
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -nan(ind)",
+      "note": "",
+      "src_sha1": "6b434cfd3026720b"
+    },
+    {
+      "id": "B2-NUM-04",
+      "category": "num/neg-zero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -0",
+      "note": "",
+      "src_sha1": "2d8c3bf04894b68c"
+    },
+    {
+      "id": "B2-NUM-05",
+      "category": "num/subnormal",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5e-324
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          5e-324
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 4.9406564584124654e-324",
+      "note": "",
+      "src_sha1": "f48dbd991640f551"
+    },
+    {
+      "id": "B2-NUM-06",
+      "category": "num/nan-eq-false",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "90474a75cbf729a5"
+    },
+    {
+      "id": "B2-NUM-07",
+      "category": "num/nan-ne-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e7ed94967b1b7b07"
+    },
+    {
+      "id": "B2-NUM-08",
+      "category": "num/isfinite-nan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "b9dc0a4b8e44160b"
+    },
+    {
+      "id": "B2-NUM-09",
+      "category": "num/isinf-divzero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e37fce12a27dd920"
+    },
+    {
+      "id": "B2-NUM-10",
+      "category": "num/isfinite-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 1 1",
+      "note": "",
+      "src_sha1": "2fe03fd22fecd635"
+    },
+    {
+      "id": "B2-PRD-01",
+      "category": "pred/isscalar-1",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "f8ee8765b06577f0"
+    },
+    {
+      "id": "B2-PRD-02",
+      "category": "pred/isvector-row",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e517ccf55c37e382"
+    },
+    {
+      "id": "B2-PRD-03",
+      "category": "pred/isvector-mat",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "e1fd70b655720c39"
+    },
+    {
+      "id": "B2-PRD-04",
+      "category": "pred/ismatrix",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e04097f91624f41d"
+    },
+    {
+      "id": "B2-PRD-05",
+      "category": "pred/isnumeric",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "67d31d2746212a4b"
+    },
+    {
+      "id": "B2-PRD-06",
+      "category": "pred/ischar",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "bb27775c69bc1db1"
+    },
+    {
+      "id": "B2-PRD-07",
+      "category": "pred/islogical",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "3e1c2232a79fffa4"
+    },
+    {
+      "id": "B2-PRD-08",
+      "category": "pred/multi",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "194ed93c2f1da6c6"
+    },
+    {
+      "id": "B2-CPY-01",
+      "category": "copy/2d-local",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "a41b7202c4d62cda"
+    },
+    {
+      "id": "B2-CPY-02",
+      "category": "copy/2d-chain",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "bddd931962687405"
+    },
+    {
+      "id": "B2-CPY-03",
+      "category": "copy/direct",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "1b6aa7785e9c0c3a"
+    },
+    {
+      "id": "B2-CPY-04",
+      "category": "copy/vector",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3",
+      "note": "",
+      "src_sha1": "4192d391f55e73fc"
+    }
+  ],
+  "finished_at": "2026-12-18 21:27:06",
+  "baseline_commit": "ff109e7e74a22bbe57df40061ff803db3b30ef13",
+  "fix_commit": "b51b6894",
+  "fix_commit_full": "b51b689464e2d7063db1816934dbc29c0c04f777",
+  "red_baseline_file": "flow/fullscale_r1594/b2_red_baseline.json",
+  "fix_diff_stat": "b51b6894 fix(B2/L2)：数组拷贝/负数字面量降级；条件数组全元素真值（C mlc_cond_cmp + VM _cond）；NaN(-nan(ind)) 输出可解析对拍\n c_runtime/include/mlc_ops.h |  1 +\n c_runtime/src/mlc_ops.c     | 33 +++++++++++++++++++++++\n rust/m2c/src/emit.rs        | 64 +++++++++++++++++++++++++++++++++++++++++++++\n tools/fullflow_classify.py  | 16 +++++++++---\n translate/mir.py            | 31 ++++++++++++++++++++++\n translate/mir_eval.py       | 27 +++++++++++++++++++\n 6 files changed, 168 insertions(+), 4 deletions(-)",
+  "preflight_ref": "flow/fullscale_r1594/B1_ledger.json (L0-F1/L0-F2 已对齐并记 F-COUNT；本批沿用同一 run_id/绑定)",
+  "expectation_breakdown": {
+    "values": 40,
+    "empty": 0,
+    "fail_fast": 0,
+    "value_cases_vm_ok": 38,
+    "vm_skip_total": 2,
+    "vm_skip_reason": "仅 2 个失败用例（B2-SC-01/02 短路）为 runtime-error 无 C 数值可对照；其余 38 个执行成功用例（含 B2-NUM-03 0/0=NaN）VM↔C 对拍全部 ok。",
+    "nan_platform_note": "MinGW printf(\"%.17g\", NaN) 输出 -nan(ind)；语义是 IEEE NaN，不是 -Inf；B2 运行器与 fullflow_classify._c_values 现均归一化 nan 并做 NaN==NaN 的语义比较（不比较 NaN 符号/载荷位）。"
+  },
+  "red_team": {
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "cases": 40,
+    "baseline_passed": 32,
+    "baseline_failed": 8,
+    "baseline_buckets": {
+      "F-SEM": 4,
+      "F-TYPE": 4
+    },
+    "red_findings": [
+      {
+        "id": "B2-R1",
+        "cases": [
+          "B2-SC-01",
+          "B2-SC-02"
+        ],
+        "bucket": "F-SEM",
+        "symptom": "`if (i > 0 && a(i) > 0)`（i=0）与 `if (i == 0 || a(i) > 0)` 返回 runtime-error：条件按 eager 求值，右侧 a(0) 必然先发射并越界，未短路由",
+        "status": "OPEN_P0",
+        "fix": "未修复（需 MIR 条件块级惰性求值/短路控制流改造，属高风险结构性改动）；详见 unresolved.p0"
+      },
+      {
+        "id": "B2-R2",
+        "cases": [
+          "B2-TR-01",
+          "B2-TR-03"
+        ],
+        "bucket": "F-SEM",
+        "symptom": "`a=[1 20]; if (a < 10)` 返回 1（期望 0）；`a=[1 0]; if (a)` 返回 1（期望 0）——条件只取数组 data[0]，不按 MATLAB 全元素真值",
+        "status": "FIXED",
+        "fix": "FIX-B2-03：C mlc_cond_cmp 全元素/空数组假 + emit cond_expr 数组-标量路径；VM _cond 用 _binop 广播后 all 非零"
+      },
+      {
+        "id": "B2-R3",
+        "cases": [
+          "B2-SCL-07",
+          "B2-CPY-01",
+          "B2-CPY-02",
+          "B2-CPY-04"
+        ],
+        "bucket": "F-TYPE",
+        "symptom": "`y = -1`（数组左值负整数）unmapped；`b=A; y=b` / `b=A; c=b; y=c` / 向量拷贝 输出仅 1 个元素（数组局部量被 scalar_names 误收，y=b 误降成 OP-SCALAR）",
+        "status": "FIXED",
+        "fix": "FIX-B2-01（local_arrays 跟踪数组拷贝链，不再误标 i64 标量）+ FIX-B2-02（数组左值负数整数字面量 const/mov）"
+      }
+    ],
+    "rounds": 1,
+    "flaky": false
+  },
+  "fixes": [
+    {
+      "id": "FIX-B2-01",
+      "finding": "B2-R3(copy)",
+      "files": [
+        "translate/mir.py"
+      ],
+      "summary": "_ATOM 赋值分支增 local_arrays：`b = A` / `c = b` 等数组拷贝链不入 scalar_names、不误发 OP-SCALAR；CPY-01/02/04 输出恢复完整 2×3/向量"
+    },
+    {
+      "id": "FIX-B2-02",
+      "finding": "B2-R3(neg literal)",
+      "files": [
+        "translate/mir.py"
+      ],
+      "summary": "数组/返回值左值的负整数字面量 `y = -1` 走 const/mov；SCL-07 由 unmapped → [-1]"
+    },
+    {
+      "id": "FIX-B2-03",
+      "finding": "B2-R2",
+      "files": [
+        "c_runtime/src/mlc_ops.c",
+        "c_runtime/include/mlc_ops.h",
+        "rust/m2c/src/emit.rs",
+        "translate/mir_eval.py"
+      ],
+      "summary": "条件数组真值按 MATLAB 全元素：新增 mlc_cond_cmp（cmp 0..5，空数组假）；emit cond_expr 对数组-标量及反向比较走该 helper；VM _cond 对 Arr 操作数用 _binop 广播后 all(v!=0)；TR-01/03 修复"
+    },
+    {
+      "id": "FIX-B2-04",
+      "finding": "B2-NUM-03 vm skip（非产品语义变更）",
+      "files": [
+        "tools/fullflow_classify.py"
+      ],
+      "summary": "_c_values 归一化平台 NaN 输出（-nan(ind)）→ float nan，使 0/0 能进入 VM↔C 比较；B2-NUM-03 vm=ok；不影响 exit-code/真值口径"
+    }
+  ],
+  "unresolved": {
+    "p0": [
+      {
+        "id": "B2-P0-01",
+        "cases": [
+          "B2-SC-01",
+          "B2-SC-02"
+        ],
+        "bucket": "F-SEM",
+        "summary": "&& / || 未短路：右侧原子始终先求值；i=0 时 `i > 0 && a(i) > 0` 与 `i == 0 || a(i) > 0` 仍因 a(0) 越界而 runtime-error（MATLAB 应短路由得 0 与 1）。",
+        "repro": "flow/fullscale_r1594/run_b2.py 的 B2-SC-01/B2-SC-02；或手工 MIR：a shape4，i=0，if (i > 0 && a(i) > 0)",
+        "why_not_fixed": "flat MIR 算子先求值后条件；修复需为条件表达式引入惰性/块级求值（或带条件保护的条件分支 lowering），并同步 C/VM；改动面大，按红线未用改断言或不完整半修求绿。",
+        "re_eval_cond": "下一批次设计并实现 MIR 级短路条件（块/条件 op），补 4 类用例：&& false 跳 RHS、|| true 跳 RHS、嵌套括号短路、短路不改变数值；通过后本 P0 关闭。"
+      }
+    ],
+    "p1": [
+      {
+        "id": "B2-P1-01",
+        "summary": "浮点字面量直接参与二元运算（如 `a + 0.5`）仍 unmapped；需先经变量 `x = 0.5; y = a + x`。属既有语法边界，本批未改。",
+        "re_eval_cond": "若 L2 要求直接字面量算术，补 _CONST_LEFT/RIGHT 二元路径并回归全部 golden/TP5。"
+      },
+      {
+        "id": "B2-P1-02",
+        "summary": "数组 vs 数组比较条件（如 if (a < b) 两者都是数组）未纳入本批条件真值 helper（只实现数组-标量/标量-数组全元素路径）；保持既有行为，未作为失败伪装。",
+        "re_eval_cond": "如需要，按广播语义扩展 mlc_cond_cmp / VM；加入 B2 下一轮用例并先红后绿。"
+      }
+    ],
+    "known_boundaries": [
+      {
+        "summary": "NaN 的符号位/载荷在 C(MinGW) 与 VM 间不保证一致；本轮按 IEEE「是 NaN」语义比对，不比较 NaN 位模式。0/0 原样输出为 -nan(ind) 但语义为 NaN。"
+      },
+      {
+        "summary": "B2 40 例全为「期望数值」型；2 失败为 F-SEM 短路 P0。skipped/known/rejected/unrun 均为 0；pass_rate=38/40=0.9500（仅 passed/(passed+failed)）。"
+      }
+    ]
+  },
+  "gates_post_fix": {
+    "check_all_fast": "rc=0; 54/54 executed 全绿（总注册 55，skip check_generated_compiles.py 原因 --fast，非完整门禁）；history 含 gates_run=54,gates_total=55",
+    "check_translate_port": "TP1–TP11 全绿（B1/B2 改动后）",
+    "eol": "OK"
+  },
+  "final_status": "B2_executed_with_2_F_SEM_P0_open_awaiting_confirmation"
+}
