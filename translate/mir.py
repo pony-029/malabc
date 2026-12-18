@@ -2974,6 +2974,89 @@ def _rewrite_struct_fields(code, hosts):
     return _DOT_FIELD_RE.sub(rep, code)
 
 
+
+def _infer_local_shape(out, name, cache=None, depth=0):
+    """R1594/B5（先关 B4-P0-01）：从已发射 MIR 行推导局部数组形状（只做常见构造）。
+
+    Rust emit 的 `resolved_shape_d` 能从 OP-HCAT/OP-VCAT 链推局部字面量形状；
+    但 matmul 升级发生在 mir.py（按 OP-MUL vs OP-MATMUL 区分 `*` 与 `.*`），
+    它此前只看注解 shapes，导致 `a=[1 2;3 4]; b=[5 6;7 8]; y=a*b` 静默逐元素。
+    这里做同一套最小推导（const/hcat/vcat/一元/逐元素广播/matmul），仅用于 matmul 判定。
+    """
+    if cache is None:
+        cache = {}
+    if name in cache:
+        return cache[name]
+    if depth > 16:
+        return None
+    res = None
+    for ln in reversed(out):
+        parts = ln.split(":")
+        if len(parts) < 2:
+            continue
+        head = parts[0]
+        if head == "const" and len(parts) >= 3 and parts[1] == name:
+            res = [1]
+            break
+        if head in ("set", "setb", "mov") and parts[1] == name:
+            res = [1]
+            break
+        if head == "fill" and len(parts) >= 4 and parts[1] == name:
+            try:
+                res = [int(x) for x in parts[2].split(",") if x.strip()]
+            except ValueError:
+                res = None
+            break
+        if head == "op" and len(parts) >= 3 and parts[2] == name:
+            op = parts[1]
+            args = parts[3:]
+            if op in ("OP-SQRT", "OP-ABS", "OP-EXP", "OP-LOG", "OP-SIN", "OP-COS",
+                      "OP-TAN", "OP-FLOOR", "OP-CEIL", "OP-ROUND", "OP-LOG2",
+                      "OP-LOG10", "OP-ISINF", "OP-ISNAN") and len(args) == 1:
+                res = _infer_local_shape(out, args[0], cache, depth + 1)
+            elif op == "OP-HCAT" and len(args) == 2:
+                a = _infer_local_shape(out, args[0], cache, depth + 1)
+                b = _infer_local_shape(out, args[1], cache, depth + 1)
+                if a and b:
+                    if len(a) == 1 and len(b) == 1:
+                        res = [a[0] + b[0]]
+                    elif len(a) == 2 and len(b) == 2 and a[0] == b[0]:
+                        res = [a[0], a[1] + b[1]]
+            elif op == "OP-VCAT" and len(args) == 2:
+                a = _infer_local_shape(out, args[0], cache, depth + 1)
+                b = _infer_local_shape(out, args[1], cache, depth + 1)
+                fa = ((1, a[0]) if len(a) == 1 else (a[0], a[1])) if a and len(a) <= 2 else None
+                fb = ((1, b[0]) if len(b) == 1 else (b[0], b[1])) if b and len(b) <= 2 else None
+                if fa and fb and fa[1] == fb[1]:
+                    res = [fa[0] + fb[0], fa[1]]
+            elif op in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW",
+                        "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
+                        "OP-AND", "OP-OR") and len(args) == 2:
+                a = _infer_local_shape(out, args[0], cache, depth + 1)
+                b = _infer_local_shape(out, args[1], cache, depth + 1)
+                if a and b:
+                    n = max(len(a), len(b))
+                    sh = []
+                    for i in range(n):
+                        da = a[i - (n - len(a))] if i - (n - len(a)) >= 0 else 1
+                        db = b[i - (n - len(b))] if i - (n - len(b)) >= 0 else 1
+                        if da == db or da == 1 or db == 1:
+                            sh.append(max(da, db))
+                        else:
+                            sh = None
+                            break
+                    if sh is not None:
+                        res = sh
+            elif op == "OP-MATMUL" and len(args) == 2:
+                a = _infer_local_shape(out, args[0], cache, depth + 1)
+                b = _infer_local_shape(out, args[1], cache, depth + 1)
+                if a and b and len(a) == 2 and len(b) == 2 and a[1] == b[0]:
+                    res = [a[0], b[1]]
+            break
+    cache[name] = res
+    return res
+
+
 def to_mir(source, extra_names=None, header=True, skip_names=None,
            srcfile=None, external_calls=False):
     """返回 (mir_text, stats)。
@@ -3762,12 +3845,22 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             # MATLAB 的 `*` 是**矩阵乘**，`.*` 才是元素级。文本层两者都映射到
             # OP-MUL（因为不认识形状），这里在**知道形状之后**才升级：
             # 两个操作数都是 2-D 且内维匹配 -> OP-MATMUL；写了 `.*` -> 保持元素级。
+            _lm_cache = {}
             if oid == "OP-MUL" and len(args) == 2 and ".*" not in code:
-                sa = (f.get("shapes") or {}).get(args[0])
-                sb = (f.get("shapes") or {}).get(args[1])
-                if sa and sb and len(sa) == 2 and len(sb) == 2 \
-                        and sa[1] == sb[0]:
-                    oid = "OP-MATMUL"
+                sa = (f.get("shapes") or {}).get(args[0]) or \
+                    _infer_local_shape(out, args[0], _lm_cache)
+                sb = (f.get("shapes") or {}).get(args[1]) or \
+                    _infer_local_shape(out, args[1], _lm_cache)
+                if sa and sb and len(sa) == 2 and len(sb) == 2:
+                    if sa[1] == sb[0]:
+                        oid = "OP-MATMUL"
+                    else:
+                        # B4-P0 后续：形状已知且内维不匹配的 `*` 必须明确失败
+                        # （fail → C MLC_ERR / VM None），不能静默 skipped 或逐元素。
+                        # 先给 lhs 1 个 const 形状证据，否则无注解返回会被 project 判 skipped(no shape)。
+                        out.append("const:%s:0" % use["lhs"])
+                        out.append("fail")
+                        continue
             # `*` 文本层即 MATMUL（`operators.parse_line` 的初值）；
             # 但在**知道形状之后**必须纠正（R1198）：
             #   * 有一侧是标量 -> 元素级（MATLAB 语义）；
@@ -3777,11 +3870,17 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             # 于是 `t1 * t2` 一直保持 MATMUL，emit 直接返回 MLC_UNIMPLEMENTED。
             # 现在只有"拿到两个操作数都是 2-D 的证据"时才保留 MATMUL。
             if oid == "OP-MATMUL" and len(args) == 2:
-                _sa = (f.get("shapes") or {}).get(args[0])
-                _sb = (f.get("shapes") or {}).get(args[1])
-                _both_2d = (_sa and _sb and len(_sa) == 2 and len(_sb) == 2)
+                _sa = (f.get("shapes") or {}).get(args[0]) or \
+                    _infer_local_shape(out, args[0], _lm_cache)
+                _sb = (f.get("shapes") or {}).get(args[1]) or \
+                    _infer_local_shape(out, args[1], _lm_cache)
+                _both_2d = bool(_sa and _sb and len(_sa) == 2 and len(_sb) == 2)
                 if any(a in scalar_names for a in args) or not _both_2d:
                     oid = "OP-MUL"
+                elif _sa[1] != _sb[0]:
+                    out.append("const:%s:0" % use["lhs"])
+                    out.append("fail")
+                    continue
             out.append("op:%s:%s:%s" % (oid, use["lhs"], ":".join(args)))
             n_ops += 1
             per_op[use["operator"]] = per_op.get(use["operator"], 0) + 1
