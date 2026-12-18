@@ -449,7 +449,7 @@
       "new_secs": 408.8,
       "parent_classify_backup_secs": 384.2
     },
-    "source_commit": "011d12e9",
+    "source_commit": "7815cc2a",
     "revalidation": {
       "B1": {
         "collected": 57,
@@ -477,12 +477,21 @@
       "probe_nonbroadcast_mlc_err": false
     },
     "residual_p1": [
-      "B4 151 warnings",
-      "ASan/UBSan env skipped",
-      "B5 mutations only 6",
-      "B6 larger scale/non-balanced chain",
-      "B2/B3 syntax boundaries"
-    ]
+      "B4 151 warning 已建分类基线（unused-function 100/unused-variable 49/unused-parameter 2），待清零或升 Werror",
+      "ASan/UBSan 仍不可用（gcc 探针 ld cannot find -lasan/-lubsan）",
+      "B5 已 12/12 killed（M1–M12；仍非全 R1–R12 穷举）",
+      "B2/B3 语法边界（a+0.5/条件算术下标/continue/多输出/递归/method）仍 fail-fast unmapped 登记"
+    ],
+    "checks": {
+      "old30_all_inner_mismatch": true,
+      "invalid_matmul_frontend_reject": true,
+      "old_sample_frontend_reject": true,
+      "nonbroadcast_frontend_reject": true,
+      "unsupported_unmapped": true,
+      "skip_detail_valid": true,
+      "QF_ok": true,
+      "binding_ok": true
+    }
   },
   "gates_latest": {
     "check_all_fast_rc": 0,
@@ -492,5 +501,102 @@
       "check_generated_compiles.py (--fast)"
     ],
     "QF": "QF1–QF2 OK"
+  },
+  "b4_warnings_baseline": {
+    "file": "flow/fullscale_r1594/B4_warnings.json",
+    "total": 151,
+    "categories": {
+      "'X' defined but not used [-Wunused-function]": 100,
+      "'X' defined but not used [-Wunused-variable]": 49,
+      "unused parameter 'X' [-Wunused-parameter]": 2
+    }
+  },
+  "b5_expanded": {
+    "ledger": "flow/fullscale_r1594/B5_ledger_expanded.json",
+    "extra": {
+      "injections": 6,
+      "killed": 6,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "baseline_green": true,
+      "rollback_clean_all": true,
+      "post_rollback_green": true
+    },
+    "historical_6_killed": 6,
+    "total_injections": 12,
+    "total_killed": 12,
+    "residual": "未穷举 R1–R12 全笛卡尔表/随机变异"
+  },
+  "b6_expanded": {
+    "ledger": "flow/fullscale_r1594/B6_expanded_ledger.json",
+    "summary": {
+      "cache_fields_equal": true,
+      "cache_recomputed_proof": true,
+      "classify_total": 3180,
+      "classify_pass": 3180,
+      "classify_fail": 0,
+      "classify_fp_ok": true,
+      "scale_cases": 9,
+      "scale_passed": 9,
+      "scale_failed": 0,
+      "scale_cases_detail": {
+        "S1_64x64_add": "passed",
+        "S2_64x64_transpose": "passed",
+        "S3_64x64_sum2": "passed",
+        "S4_32x32_diff": "passed",
+        "S5_stride_col": "passed",
+        "S6_long_idx_list_500": "passed",
+        "S7_256x256_add": "passed",
+        "S8_literal24": "passed",
+        "S9_literal_mat17x2": "passed"
+      },
+      "performance_regression_gt_20pct": false,
+      "buckets": {}
+    },
+    "perf": {
+      "check_all_fast_last": {
+        "ts": "2026-12-18 23:47:54",
+        "ok": 1,
+        "total_s": 92.6,
+        "gates": 54,
+        "gates_run": 54,
+        "gates_total": 55,
+        "scope": "fast",
+        "recount": false,
+        "recount_by": [],
+        "report_refreshed": true,
+        "failed": [],
+        "top3": [
+          [
+            "check_translate_port.py",
+            22.5
+          ],
+          [
+            "check_ane.py",
+            20.5
+          ],
+          [
+            "check_flow_figures.py",
+            12.8
+          ]
+        ]
+      },
+      "recent_fast_median_s": 94.6,
+      "delta_pct_vs_median": -2.1,
+      "regression_gt_20pct": false,
+      "note": "check_all 最近一次 fast 记录与近 5 次同 scope 中位数比较"
+    }
+  },
+  "sanitizer_recheck": {
+    "asan": {
+      "rc": 1,
+      "available": false,
+      "output_tail": "4/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot find -lasan: No such file or directory\r\ncollect2.exe: error: ld returned 1 exit status\n"
+    },
+    "ubsan": {
+      "rc": 1,
+      "available": false,
+      "output_tail": "/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot find -lubsan: No such file or directory\r\ncollect2.exe: error: ld returned 1 exit status\n"
+    }
   }
 }

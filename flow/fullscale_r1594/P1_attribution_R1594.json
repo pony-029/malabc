@@ -1,11 +1,11 @@
 {
   "schema": "p1-attribution/v1",
-  "generated_at": "2026-12-18 23:45:38",
+  "generated_at": "2026-12-18 23:55:33",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
-  "head_commit": "358bb9f6",
-  "working_tree_dirty_before_commit": true,
+  "head_commit": "7815cc2a",
+  "working_tree_dirty_before_commit": false,
   "discrepancy_note": "用户背景写 3150/3180、30 failed、corpus_fp=760dc70c6ed89edd 且 3 改动未提交：那是 C1 快照；当前实际已将 gen_cases/gate_cache 提交为 b26cbb29，C2 新语料 ff_c10=3180/3180 corpus_fp=8a1289387318441d，旧 C1 归档在 backup/。本轮继续按 C1 30 例做归因并把非法形状改前端拒收。",
   "old_30": {
     "count": 30,
@@ -454,5 +454,15 @@
     "非法 matmul 形状前端 reject 留痕（MIR reject + skipped reject），不走运行时 MLC_ERR/VM skip 充数",
     "合法语料 3180/3180、VM skip=0、QF1-QF2 绿；其余 VM skip 必须有 reason/bucket/re_eval_cond",
     "残余 P1：非法广播仍 runtime MLC_ERR（待前置）、warnings/sanitizer/变异覆盖/规模/语法边界"
-  ]
+  ],
+  "checks": {
+    "old30_all_inner_mismatch": true,
+    "invalid_matmul_frontend_reject": true,
+    "old_sample_frontend_reject": true,
+    "nonbroadcast_frontend_reject": true,
+    "unsupported_unmapped": true,
+    "skip_detail_valid": true,
+    "QF_ok": true,
+    "binding_ok": true
+  }
 }
