@@ -181,6 +181,9 @@ fn emit_main(funcs: &[Func], name: &str) -> String {
     out.push("static double vals[M2C_MAX_VALS];".to_string());
     out.push(String::new());
     out.push("static int m2c_rt_run_all(void) {".to_string());
+    // R1594/P1-4：固定夹具辅助函数/数组在无参/无夹具用例里会被 -Wunused-* 报 151 条；
+    // 这里显式引用一次（不改变行为），使 -Wall -Wextra 零警告并可升 -Werror。
+    out.push("    (void)m2c_rt_print; (void)m2c_rt_default; (void)m2c_rt_get; (void)vals;".to_string());
 
     for f in funcs {
         if !drivable(f, funcs) {

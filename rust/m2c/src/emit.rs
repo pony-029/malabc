@@ -2124,6 +2124,13 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
         out.push(format!("/* 由 m2c 从 MIR 生成 —— 来源函数：{} */", f.name));
         out.push(proto(f).replace(';', " {"));
         out.push(format!("    /* TODO(reject): {} 无法用固定签名表达 */", reason));
+        // R1594/P1-4：拒收桩也必须在 -Werror=unused-parameter 下零警告
+        for r in &f.rets {
+            out.push(format!("    (void){};", ret_cname(f, &r.name)));
+        }
+        for a in &f.args {
+            out.push(format!("    (void){};", ident(&a.name)));
+        }
         out.push("    return MLC_UNIMPLEMENTED;".to_string());
         out.push("}".to_string());
         return Ok(out.join("\n"));

@@ -85,7 +85,8 @@ E("B4-ERR-04","slice-oob","a=[1 2 3 4];\ny=a(2:5);\n")
 # strict compile flags
 STRICT = ["-std=c99", "-O1", "-Wall", "-Wextra",
           "-Werror=implicit-function-declaration", "-Werror=incompatible-pointer-types",
-          "-Werror=int-conversion", "-Werror=return-type"]
+          "-Werror=int-conversion", "-Werror=return-type",
+          "-Werror=unused-function", "-Werror=unused-variable", "-Werror=unused-parameter"]
 
 def _sha(s): return hashlib.sha1(s.encode("utf-8")).hexdigest()[:16]
 def _close(a,b):
