@@ -1956,18 +1956,13 @@
     "p1": [
       {
         "id": "B4-P1-02",
-        "summary": "严格编译（-Wall -Wextra + 类型类 Werror）51/51 成功，但累计 147 条 warning（非致命，未逐类清零）。",
+        "summary": "严格编译（-Wall -Wextra + 类型类 Werror）51/51 成功，但累计 147 条 warning（非致命，未逐类清零）。（严格编译与 Werror 同时作用于 gen.c/main.c 与 c_runtime 两源文件；警告归类仍待清理）",
         "re_eval_cond": "做 warning 分类/清零基线（记录在 flow/fullscale_r1594/B4_warnings.json），或把选定 warning 升为 Werror 重跑 B4。"
       },
       {
         "id": "B4-P1-03",
         "summary": "ASan/UBSan 在本机 MinGW 工具链不可用（缺 libasan/libubsan）；以严格编译 + 边界错误语义替代，未实际跑 sanitizer。",
         "re_eval_cond": "安装 sanitizer 运行库或切 Linux/Clang 后重跑 B4 探针并跑 51 例，记录替代检查是否被覆盖。"
-      },
-      {
-        "id": "B4-P1-04",
-        "summary": "STrict 编译只对 gen.c/main.c 生效，未对 c_runtime/*.c 逐文件开同一组 Werror（虽已一并编译）。",
-        "re_eval_cond": "下一轮把 c_runtime 源也纳入严格 warning 基线。"
       }
     ],
     "known_boundaries": [
