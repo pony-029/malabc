@@ -342,5 +342,114 @@
     "gates_rc": 0,
     "cache_binding_ok": true
   },
-  "c2_fix_commit": "b26cbb29"
+  "c2_fix_commit": "b26cbb29",
+  "p1_attribution": {
+    "report": "flow/fullscale_r1594/P1_attribution_R1594.json",
+    "html": "flow/fullscale_r1594/P1_attribution_R1594.html",
+    "old_30": {
+      "count": 30,
+      "all_inner_mismatch": true,
+      "shape_pair": "2x3*2x3",
+      "semantics": "standard matrix multiply; illegal inner 3!=2"
+    },
+    "buckets": [
+      {
+        "bucket": "A 非法形状拒绝（前端/形状门禁）",
+        "count": 30,
+        "status": "fixed_frontend_reject"
+      },
+      {
+        "bucket": "B 生成 C 错",
+        "count": 0,
+        "status": "none_open"
+      },
+      {
+        "bucket": "C VM infra/不可驱动",
+        "count": 0,
+        "status": "gate_enforced"
+      },
+      {
+        "bucket": "D 不支持特性登记",
+        "count": 0,
+        "status": "registered_p1"
+      }
+    ],
+    "probes": [
+      {
+        "tag": "invalid_matmul_literal",
+        "class": "④ 策略拒收（前端拒绝/不支持特性）",
+        "pass": false,
+        "mlc_err": false,
+        "reject": [
+          "reject:matmul-shape-mismatch(2x3*2x2)"
+        ]
+      },
+      {
+        "tag": "old_sample_rerun",
+        "class": "④ 策略拒收（前端拒绝/不支持特性）",
+        "pass": false,
+        "mlc_err": false,
+        "reject": [
+          "reject:matmul-shape-mismatch(2x3*2x3)"
+        ]
+      },
+      {
+        "tag": "nonbroadcast_add",
+        "class": "② m2c→C：运行期 MLC_ERR（f: error）",
+        "pass": false,
+        "mlc_err": true,
+        "reject": []
+      },
+      {
+        "tag": "unsupported_continue",
+        "class": "① 解析/未映射",
+        "pass": false,
+        "mlc_err": false,
+        "reject": []
+      }
+    ],
+    "skip_gate": {
+      "QF_scan_problems": [],
+      "skip_detail_valid": true
+    },
+    "binding": {
+      "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
+      "corpus_fp_c2": "8a1289387318441d",
+      "flow_corpus_fp": "8a1289387318441d",
+      "parent_run_id": "FS-R1594-20261218-b5fd16b2",
+      "parent_corpus_fp": "760dc70c6ed89edd",
+      "corpus_fp_match": true,
+      "old_c1_fp": "760dc70c6ed89edd",
+      "old_c1_pass": 3150,
+      "old_c1_fail": 30,
+      "old_c1_vm": {
+        "checked": 3150,
+        "ok": 3150,
+        "mismatch": 0,
+        "skip": 30
+      },
+      "new_pass": 3180,
+      "new_total": 3180,
+      "new_fail": 0,
+      "new_vm": {
+        "checked": 3180,
+        "ok": 3180,
+        "mismatch": 0,
+        "skip": 0,
+        "skip_details": []
+      },
+      "new_secs": 408.8,
+      "parent_classify_backup_secs": 384.2
+    },
+    "source_commit": "011d12e9"
+  },
+  "gates_latest": {
+    "check_all_fast_rc": 0,
+    "executed": "54/54",
+    "registered": 55,
+    "skipped": [
+      "check_generated_compiles.py (--fast)"
+    ],
+    "QF": "QF1–QF2 OK"
+  }
 }

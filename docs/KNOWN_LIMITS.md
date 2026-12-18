@@ -184,3 +184,12 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
   冷/热 test 通过；仅 ts 变化不使语料指纹变，corpus_fp/rules 变即失效。
 - 仍遗留（P1 未闭）：B4 147 warning 基线、ASan/UBSan 不可用、B5 变异仅 6 点、B6 更大规模/非平衡长链、B2/B3 语法边界；
   详见 `flow/fullscale_r1594/C2_ledger.json`。
+
+
+## P1/30 例 matmul_mat2x3_mat2x3 归因与前端拒绝（R1594/P1 审计）
+
+- 旧 C1 的 30 个失败例全是 `a=[2×3]; b=[2×3]; y=a*b`：MATLAB `*` 是**标准矩阵乘**，内维 `3 != 2` 属**非法形状**；旧 C1 30 failed 与 `check_fullflow_classify QF2 vm.skip=30` **同源**（无形状推导→逐元素假绿，B4-P0 后→运行时 MLC_ERR→VM 无对照 skip）。
+- 现行为：已知形状内维不匹配的 `*` 由 `mir.py` 发 `reject:matmul-shape-mismatch(RxC*CxR)`，C 桩输出 `skipped (reject:...)`，**不再发 `const+fail` 流入运行时 MLC_ERR**；`mir_eval.drivable` 对 `func.reject` 返回 False；`fullflow_classify` 单列 `④ 策略拒收（前端拒绝/不支持特性）`（未过、不计 pass，不混 ②）。
+- VM skip 门禁：`fullflow_classify` 在 `vm.skip_details` 逐条记录 `{name,bucket,reason,re_eval_cond}`；`check_fullflow_classify QF2` 对 `skip>0` 直接判红，并要求 details 数量/字段齐全；**skip 永不算通过**。当前 C2 语料 `vm.skip=0`、`skip_details=[]`、QF1–QF2 OK。
+- 归档：旧 C1（`corpus_fp=760dc70c6ed89edd`，3150/3180）与 `backup/fullflow-classify.c1_3150.json` 保留；C2 新语料 `corpus_fp=8a1289387318441d`，3180/3180、VM skip=0；`run_id=FS-R1594-C2-20261218-b26cbb29`（P1 后续提交 `011d12e9`）。
+- 残余 P1：非矩阵乘的非法广播（如 `a+b` 形状 3 vs 2）目前仍是运行期 `MLC_ERR`（归因探针 `nonbroadcast_add`，尚待前置形状看门）；147 条严格编译 warning 未清零、ASan/UBSan 库缺失、B5 变异仅 6 点、B6 更大规模/非平衡长链、B2/B3 语法边界继续保留。

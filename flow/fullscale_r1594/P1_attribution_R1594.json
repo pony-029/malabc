@@ -1,0 +1,435 @@
+{
+  "schema": "p1-attribution/v1",
+  "generated_at": "2026-12-18 23:35:42",
+  "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
+  "parent_run_id": "FS-R1594-20261218-b5fd16b2",
+  "corpus_fp": "8a1289387318441d",
+  "head_commit": "011d12e9",
+  "working_tree_dirty_before_commit": true,
+  "discrepancy_note": "用户背景写 3150/3180、30 failed、corpus_fp=760dc70c6ed89edd 且 3 改动未提交：那是 C1 快照；当前实际已将 gen_cases/gate_cache 提交为 b26cbb29，C2 新语料 ff_c10=3180/3180 corpus_fp=8a1289387318441d，旧 C1 归档在 backup/。本轮继续按 C1 30 例做归因并把非法形状改前端拒收。",
+  "old_30": {
+    "count": 30,
+    "all_inner_mismatch": true,
+    "shape_pair": "2x3 * 2x3",
+    "semantics": "standard matrix multiply; inner 3 != 2 => illegal shape",
+    "samples": [
+      {
+        "name": "000208_matmul_mat2x3_mat2x3_v0",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000209_matmul_mat2x3_mat2x3_v1",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000210_matmul_mat2x3_mat2x3_v2",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000211_matmul_mat2x3_mat2x3_v3",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000712_matmul_mat2x3_mat2x3_v0",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000713_matmul_mat2x3_mat2x3_v1",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000714_matmul_mat2x3_mat2x3_v2",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000715_matmul_mat2x3_mat2x3_v3",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "000716_matmul_mat2x3_mat2x3_v4",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001329_matmul_mat2x3_mat2x3_v0",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001330_matmul_mat2x3_mat2x3_v1",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001331_matmul_mat2x3_mat2x3_v2",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001332_matmul_mat2x3_mat2x3_v3",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001333_matmul_mat2x3_mat2x3_v4",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "001334_matmul_mat2x3_mat2x3_v5",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002059_matmul_mat2x3_mat2x3_v0",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002060_matmul_mat2x3_mat2x3_v1",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002061_matmul_mat2x3_mat2x3_v2",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002062_matmul_mat2x3_mat2x3_v3",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002063_matmul_mat2x3_mat2x3_v4",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002064_matmul_mat2x3_mat2x3_v5",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002065_matmul_mat2x3_mat2x3_v6",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002902_matmul_mat2x3_mat2x3_v0",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002903_matmul_mat2x3_mat2x3_v1",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002904_matmul_mat2x3_mat2x3_v2",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002905_matmul_mat2x3_mat2x3_v3",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002906_matmul_mat2x3_mat2x3_v4",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002907_matmul_mat2x3_mat2x3_v5",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002908_matmul_mat2x3_mat2x3_v6",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      },
+      {
+        "name": "002909_matmul_mat2x3_mat2x3_v7",
+        "a_shape": "2x3",
+        "b_shape": "2x3",
+        "inner_match": false,
+        "semantics": "MATLAB * = matrix multiply"
+      }
+    ],
+    "old_bucket": "F-COUNT/②运行时 MLC_ERR（C1 假路径）",
+    "truth": "非法形状不得通过；不得流入运行时 MLC_ERR；VM skip 必须归因"
+  },
+  "buckets": [
+    {
+      "bucket": "A 非法形状拒绝（前端/形状门禁）",
+      "count": 30,
+      "cases": [
+        "000208_matmul_mat2x3_mat2x3_v0",
+        "000209_matmul_mat2x3_mat2x3_v1",
+        "000210_matmul_mat2x3_mat2x3_v2",
+        "000211_matmul_mat2x3_mat2x3_v3",
+        "000712_matmul_mat2x3_mat2x3_v0",
+        "000713_matmul_mat2x3_mat2x3_v1",
+        "000714_matmul_mat2x3_mat2x3_v2",
+        "000715_matmul_mat2x3_mat2x3_v3",
+        "000716_matmul_mat2x3_mat2x3_v4",
+        "001329_matmul_mat2x3_mat2x3_v0",
+        "001330_matmul_mat2x3_mat2x3_v1",
+        "001331_matmul_mat2x3_mat2x3_v2",
+        "001332_matmul_mat2x3_mat2x3_v3",
+        "001333_matmul_mat2x3_mat2x3_v4",
+        "001334_matmul_mat2x3_mat2x3_v5",
+        "002059_matmul_mat2x3_mat2x3_v0",
+        "002060_matmul_mat2x3_mat2x3_v1",
+        "002061_matmul_mat2x3_mat2x3_v2",
+        "002062_matmul_mat2x3_mat2x3_v3",
+        "002063_matmul_mat2x3_mat2x3_v4",
+        "002064_matmul_mat2x3_mat2x3_v5",
+        "002065_matmul_mat2x3_mat2x3_v6",
+        "002902_matmul_mat2x3_mat2x3_v0",
+        "002903_matmul_mat2x3_mat2x3_v1",
+        "002904_matmul_mat2x3_mat2x3_v2",
+        "002905_matmul_mat2x3_mat2x3_v3",
+        "002906_matmul_mat2x3_mat2x3_v4",
+        "002907_matmul_mat2x3_mat2x3_v5",
+        "002908_matmul_mat2x3_mat2x3_v6",
+        "002909_matmul_mat2x3_mat2x3_v7"
+      ],
+      "truth": "MATLAB * 为矩阵乘，2x3 * 2x3 内维 3 != 2 → 非法形状；必须前端 fail-fast reject 并留痕；不得通过/不得流入运行时 MLC_ERR/不得以 VM skip 充数",
+      "current_behavior": "MIR 发 reject:matmul-shape-mismatch(2x3*2x3) → C 桩 skipped (reject:...)，fullflow_classify 归 ④ 策略拒收（未过，不计 pass）；旧 C1 的 30 个运行时 MLC_ERR 不再产生",
+      "status": "fixed_frontend_reject"
+    },
+    {
+      "bucket": "B 生成 C 错",
+      "count": 0,
+      "cases": [],
+      "truth": "gcc 严格编译/三端对拍（B4 51/51）当前 0 例；守卫样本 B4-MX-14 + B5 注入 M2 可检出",
+      "status": "none_open"
+    },
+    {
+      "bucket": "C VM infra/不可驱动",
+      "count": 0,
+      "cases": [],
+      "truth": "当前 3180 语料 vm.skip=0；旧 C1 的 30 vm.skip 根因是 ② MLC_ERR 无对照值而非 VM 数值错；非法形状改前端拒收后 VM skip 记录为 ④ 策略拒收带 reason/bucket/re_eval_cond",
+      "status": "gate_enforced"
+    },
+    {
+      "bucket": "D 不支持特性登记",
+      "count": 0,
+      "cases": [
+        "continue",
+        "multi-output",
+        "recursion",
+        "method",
+        "a+0.5",
+        "conditional a(i+1)"
+      ],
+      "truth": "B3/B2 的 unmapped fail-fast 不是 MLC_ERR；已登记 KNOWN_LIMITS，不计通过",
+      "status": "registered_p1"
+    }
+  ],
+  "probes": [
+    {
+      "tag": "invalid_matmul_literal",
+      "expect": "illegal shape -> front-end reject, no MLC_ERR, not pass",
+      "mir_reject": [
+        "reject:matmul-shape-mismatch(2x3*2x2)"
+      ],
+      "unmapped": [],
+      "links": [
+        "ok",
+        "ok",
+        "fail"
+      ],
+      "run": "f: skipped (reject:matmul-shape-mismatch(2x3*2x2))",
+      "vm": "skip",
+      "class": "④ 策略拒收（前端拒绝/不支持特性）",
+      "pass": false,
+      "mlc_err": false,
+      "reject_trace": true
+    },
+    {
+      "tag": "old_sample_rerun",
+      "expect": "old C1 invalid matmul now front-end reject",
+      "mir_reject": [
+        "reject:matmul-shape-mismatch(2x3*2x3)"
+      ],
+      "unmapped": [],
+      "links": [
+        "ok",
+        "ok",
+        "fail"
+      ],
+      "run": "f: skipped (reject:matmul-shape-mismatch(2x3*2x3))",
+      "vm": "skip",
+      "class": "④ 策略拒收（前端拒绝/不支持特性）",
+      "pass": false,
+      "mlc_err": false,
+      "reject_trace": true
+    },
+    {
+      "tag": "nonbroadcast_add",
+      "expect": "invalid broadcast -> runtime MLC_ERR (P1 residual)",
+      "mir_reject": [],
+      "unmapped": [],
+      "links": [
+        "ok",
+        "fail",
+        "skip"
+      ],
+      "run": "f: error",
+      "vm": "skip",
+      "class": "② m2c→C：运行期 MLC_ERR（f: error）",
+      "pass": false,
+      "mlc_err": true,
+      "reject_trace": false
+    },
+    {
+      "tag": "unsupported_continue",
+      "expect": "unsupported syntax -> front-end unmapped; registered P1",
+      "mir_reject": [],
+      "unmapped": [
+        "unmapped:continue;"
+      ],
+      "links": [
+        "fail",
+        "skip",
+        "skip"
+      ],
+      "run": "",
+      "vm": "skip",
+      "class": "① 解析/未映射",
+      "pass": false,
+      "mlc_err": false,
+      "reject_trace": false
+    }
+  ],
+  "skip_gate_probe": {
+    "cats": {
+      "④ 策略拒收（前端拒绝/不支持特性）": 1
+    },
+    "vm": {
+      "checked": 0,
+      "ok": 0,
+      "mismatch": 0,
+      "skip": 1,
+      "skip_details": [
+        {
+          "name": "000_bad_mat2x3_mat2x3_v0",
+          "bucket": "④ 策略拒收",
+          "reason": "reject:matmul-shape-mismatch(2x3*2x2)",
+          "re_eval_cond": "策略拒收类：前端应保留 reject 原因与维数；需要支持/改写合法形状后再用合法样本复评，不计通过"
+        }
+      ]
+    },
+    "skip_detail_valid": true
+  },
+  "gate": {
+    "QF_scan_problems": [],
+    "QF_selfcheck": "OK",
+    "QFl_rule": "QF2: vm.skip>0 即红；skip_details 必须逐条 reason+bucket+re_eval_cond；skip 永不算通过"
+  },
+  "binding": {
+    "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
+    "corpus_fp_c2": "8a1289387318441d",
+    "flow_corpus_fp": "8a1289387318441d",
+    "parent_run_id": "FS-R1594-20261218-b5fd16b2",
+    "parent_corpus_fp": "760dc70c6ed89edd",
+    "corpus_fp_match": true,
+    "old_c1_fp": "760dc70c6ed89edd",
+    "old_c1_pass": 3150,
+    "old_c1_fail": 30,
+    "old_c1_vm": {
+      "checked": 3150,
+      "ok": 3150,
+      "mismatch": 0,
+      "skip": 30
+    },
+    "new_pass": 3180,
+    "new_total": 3180,
+    "new_fail": 0,
+    "new_vm": {
+      "checked": 3180,
+      "ok": 3180,
+      "mismatch": 0,
+      "skip": 0,
+      "skip_details": []
+    },
+    "new_secs": 408.8,
+    "parent_classify_backup_secs": 384.2
+  },
+  "acceptance_next": [
+    "30/30 旧例有归因并归档旧 MLC_ERR 为历史证据",
+    "非法 matmul 形状前端 reject 留痕（MIR reject + skipped reject），不走运行时 MLC_ERR/VM skip 充数",
+    "合法语料 3180/3180、VM skip=0、QF1-QF2 绿；其余 VM skip 必须有 reason/bucket/re_eval_cond",
+    "残余 P1：非法广播仍 runtime MLC_ERR（待前置）、warnings/sanitizer/变异覆盖/规模/语法边界"
+  ]
+}
