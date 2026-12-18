@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matlabc 大规模全流程测试方案 · R1594</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#0f1730; --card:#111b36; --card2:#0e1830; --fg:#e8eefc; --mut:#93a4c8;
+  --line:#22335c; --line2:#2e4378; --cyan:#37d3ff; --blue:#5b8cff; --green:#2ee6a6;
+  --amber:#ffbf47; --red:#ff5d73; --purple:#b58cff; --shadow:0 18px 40px rgba(0,0,0,.35);
+  --mono:ui-monospace,"Cascadia Code",Consolas,"SF Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --bg2:#e9effa; --card:#ffffff; --card2:#f6f9ff; --fg:#0e1a33; --mut:#5a6b8c;
+  --line:#d9e2f2; --line2:#b9c9e6; --cyan:#007ea8; --blue:#2458d6; --green:#05875f;
+  --amber:#a86800; --red:#c6283f; --purple:#6d3fd1; --shadow:0 12px 30px rgba(30,50,90,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1100px 520px at 85% -10%, rgba(55,211,255,.12), transparent 60%),
+  radial-gradient(900px 480px at -5% 0%, rgba(181,140,255,.12), transparent 55%),
+  var(--bg);
+  color:var(--fg);font:14px/1.7 var(--sans);}
+a{color:var(--cyan);text-decoration:none}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:12.5px;background:rgba(100,150,255,.13);padding:1px 6px;border-radius:6px;border:1px solid var(--line)}
+pre{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.65}
+.wrap{max-width:1500px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:22px 16px 18px 22px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.4px}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--blue) 55%,var(--purple));display:grid;place-items:center;color:#06101f;font-weight:900;font-size:14px;box-shadow:0 0 22px rgba(55,211,255,.45)}
+.brand small{display:block;color:var(--mut);font-weight:500;font-size:11px;letter-spacing:.3px}
+nav{display:flex;flex-direction:column;gap:2px;overflow:auto;padding-right:4px}
+nav a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;color:var(--mut);font-size:12.8px;border:1px solid transparent}
+nav a .n{font:600 10.5px var(--mono);color:var(--cyan);min-width:22px}
+nav a:hover{color:var(--fg);background:rgba(90,140,255,.10)}
+nav a.on{color:var(--fg);background:rgba(55,211,255,.12);border-color:rgba(55,211,255,.28)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:var(--mut)}
+.btn{appearance:none;border:1px solid var(--line2);background:var(--card);color:var(--fg);border-radius:9px;padding:7px 11px;cursor:pointer;font:600 12px var(--sans)}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+main{padding:30px 38px 70px;min-width:0}
+header.hero{padding:26px 28px 24px;border:1px solid var(--line);border-radius:20px;background:
+  linear-gradient(140deg, rgba(55,211,255,.10), transparent 45%),
+  linear-gradient(320deg, rgba(181,140,255,.10), transparent 45%), var(--card);
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.hero:after{content:"";position:absolute;inset:auto -80px -120px auto;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle, rgba(55,211,255,.18), transparent 65%);pointer-events:none}
+.kicker{font:700 11px var(--mono);letter-spacing:.16em;color:var(--cyan);text-transform:uppercase;margin-bottom:8px}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:.2px;line-height:1.25}
+.sub{color:var(--mut);max-width:1020px;margin:0 0 16px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card2) 80%,transparent);font:600 11.5px var(--mono);color:var(--fg)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.badge.warn i{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.badge.red i{background:var(--red);box-shadow:0 0 10px var(--red)}
+.badge.plan i{background:var(--purple);box-shadow:0 0 10px var(--purple)}
+section{margin-top:26px;scroll-margin-top:18px}
+h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .idx{font:800 11px var(--mono);color:var(--bg);background:linear-gradient(135deg,var(--cyan),var(--blue));padding:3px 8px;border-radius:7px}
+h3{font-size:15px;margin:18px 0 8px}
+p{margin:6px 0 10px}
+.muted{color:var(--mut)}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.kpi{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:15px}
+.kpi .v{font:700 23px/1.2 var(--mono);color:var(--fg);letter-spacing:.2px}
+.kpi .k{font-size:11.5px;color:var(--mut);margin-top:4px}
+.kpi .s{font-size:11px;color:var(--cyan);margin-top:2px}
+.kpi.ok .v{color:var(--green)} .kpi.warn .v{color:var(--amber)} .kpi.red .v{color:var(--red)} .kpi.plan .v{color:var(--purple)}
+.card{padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.callout{border-left:4px solid var(--cyan);background:linear-gradient(90deg, rgba(55,211,255,.10), transparent 70%);padding:12px 16px;border-radius:10px;margin:12px 0;font-size:13px}
+.callout.warn{border-left-color:var(--amber);background:linear-gradient(90deg, rgba(255,191,71,.11), transparent 70%)}
+.callout.red{border-left-color:var(--red);background:linear-gradient(90deg, rgba(255,93,115,.11), transparent 70%)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:12.8px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:color-mix(in srgb,var(--card2) 88%,transparent);font-weight:700}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(90,140,255,.06)}
+.tablewrap{overflow:auto;border-radius:14px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);font:600 11px var(--mono);white-space:nowrap}
+.pill.cyan{color:var(--cyan);border-color:rgba(55,211,255,.4);background:rgba(55,211,255,.08)}
+.pill.green{color:var(--green);border-color:rgba(46,230,166,.4);background:rgba(46,230,166,.08)}
+.pill.amber{color:var(--amber);border-color:rgba(255,191,71,.4);background:rgba(255,191,71,.08)}
+.pill.red{color:var(--red);border-color:rgba(255,93,115,.4);background:rgba(255,93,115,.08)}
+.pill.purple{color:var(--purple);border-color:rgba(181,140,255,.4);background:rgba(181,140,255,.08)}
+.pill.gray{color:var(--mut);border-color:var(--line2);background:rgba(140,160,200,.08)}
+.layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.layer{position:relative;padding:14px 14px 12px;background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.layer:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--cyan),var(--blue))}
+.layer .lid{font:800 11px var(--mono);color:var(--cyan);letter-spacing:.1em}
+.layer h4{margin:4px 0 4px;font-size:13.5px}
+.layer p{margin:0;font-size:11.8px;color:var(--mut);line-height:1.55}
+.layer.plan:before{background:linear-gradient(180deg,var(--purple),var(--blue))}
+.layer.plan .lid{color:var(--purple)}
+.batch{display:grid;grid-template-columns:110px 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-bottom:10px}
+.batch .bid{padding:14px;background:color-mix(in srgb,var(--card2) 92%,transparent);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.batch .bid b{font:800 14px var(--mono);color:var(--cyan)}
+.batch .bid small{color:var(--mut);font:600 10.5px var(--mono)}
+.batch .bbody{padding:12px 16px}
+.batch .bbody h4{margin:0 0 4px;font-size:14px}
+.batch .bbody p{margin:0 0 6px;color:var(--mut);font-size:12.6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bar{height:8px;border-radius:99px;background:rgba(140,160,200,.16);overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.bar.amber i{background:linear-gradient(90deg,var(--amber),#ff8a4c)}
+.bar.green i{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.list{margin:6px 0 0;padding-left:18px}
+.list li{margin:4px 0;font-size:12.8px}
+.list li::marker{color:var(--cyan)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{padding:6px 11px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--mut);cursor:pointer;font:600 12px var(--sans)}
+.tab.on{color:var(--fg);border-color:var(--cyan);background:rgba(55,211,255,.10)}
+.panel{display:none} .panel.on{display:block}
+.diagram{display:grid;gap:10px}
+.flowrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.flowbox{padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card2);font-size:12px;text-align:center}
+.flowbox b{display:block;color:var(--cyan);font:700 11px var(--mono);margin-bottom:2px}
+.flowbox.red b{color:var(--red)} .flowbox.green b{color:var(--green)} .flowbox.amber b{color:var(--amber)}
+.arrow{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.3em}
+.footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.tag{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(140,160,200,.12);border:1px solid var(--line);font:600 10.5px var(--mono);color:var(--mut)}
+kbd{font:600 11px var(--mono);border:1px solid var(--line2);border-bottom-width:2px;padding:1px 5px;border-radius:5px;background:var(--card2)}
+.right{text-align:right}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}aside{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--line)}nav{flex-direction:row;flex-wrap:wrap}.side-foot{margin:0}main{padding:18px 16px 50px}.layers{grid-template-columns:repeat(2,1fr)}.cols3{grid-template-columns:1fr}.cols2{grid-template-columns:1fr}.flowrow{grid-template-columns:repeat(2,1fr)}}
+@media print{aside{display:none}.wrap{display:block}body{background:#fff;color:#111}header.hero,.card,.kpi,.batch,table{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <div class="brand"><div class="logo">M</div><div>Matlabc 测试总指挥<small>ANE 红蓝裁判 · 方案 R1594</small></div></div>
+  <nav id="nav">
+    <a href="#s0"><span class="n">00</span>裁判声明与口径</a>
+    <a href="#s1"><span class="n">01</span>L0 冻结与差异审计</a>
+    <a href="#s2"><span class="n">02</span>测试架构 L0–L7</a>
+    <a href="#s3"><span class="n">03</span>分批计划与预算</a>
+    <a href="#s4"><span class="n">04</span>失败分桶与状态字典</a>
+    <a href="#s5"><span class="n">05</span>账本契约与单源报告</a>
+    <a href="#s6"><span class="n">06</span>红蓝对抗手册</a>
+    <a href="#s7"><span class="n">07</span>缓存 / 规模 / 性能</a>
+    <a href="#s8"><span class="n">08</span>熔断与红线</a>
+    <a href="#s9"><span class="n">09</span>确认清单与下一步</a>
+  </nav>
+  <div class="side-foot">
+    <button class="btn" onclick="toggleTheme()">切换浅色 / 深色</button>
+    <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+    <div>run_id<br><span class="mono" style="color:var(--cyan)">FS-R1594-20261218-b5fd16b2</span></div>
+  </div>
+</aside>
+
+<main>
+<header class="hero">
+  <div class="kicker">Matlabc · Full-Scale Forensic Test Plan · R1594</div>
+  <h1>大规模全流程测试方案 <span style="color:var(--cyan)">L0–L7</span><br>红蓝对抗 · 三端对拍 · 单源报告</h1>
+  <p class="sub">目标：在“宁可真红，不要假绿”的前提下，对 Matlabc 的索引/切片/形状、类型/标量/复合条件、控制流/ABI、<strong>Python VM ↔ C ↔ Rust emit.rs</strong> 三端一致性、缓存与规模健壮性做一次可追溯、可复现、可分桶的全流程审计。本页为<strong>方案与预算</strong>，并附带已完成的 <strong>L0 只读预检</strong>；L1–L7 待你确认后分批执行。</p>
+  <div class="badges">
+    <span class="badge"><i></i>L0 只读预检完成</span>
+    <span class="badge plan"><i></i>L1–L7 待确认（unrun）</span>
+    <span class="badge"><i></i>HEAD b5fd16b2</span>
+    <span class="badge"><i></i>corpus_fp 760dc70c6ed89edd</span>
+    <span class="badge warn"><i></i>406 dirty 声明未复现（实际 0）</span>
+    <span class="badge red"><i></i>rejected/unmapped/known/unrun 永不计入通过率</span>
+  </div>
+</header>
+
+<!-- 00 -->
+<section id="s0">
+  <h2><span class="idx">00</span>裁判声明与口径（红线前置）</h2>
+  <div class="cols2">
+    <div class="card">
+      <h3 style="margin-top:0">通过率公式（唯一口径）</h3>
+      <pre>executed   = passed + failed
+pass_rate  = passed / executed            <span class="muted">// 只统计真正执行且可裁决的用例</span>
+collected  = passed + failed + skipped + known + rejected + unrun
+<span class="muted">// skipped / known / rejected / unrun 必须各自带 reason + re_eval_cond</span>
+<span class="muted">// 任何报告不得把 rejected/unmapped/known/未跑混入 pass_rate</span></pre>
+      <div class="callout red"><strong>假绿判定：</strong>任何把 <code>rejected</code>、<code>unmapped</code>、<code>known</code>、<code>skipped</code>、<code>unrun</code> 并入 <code>passed</code>，或修改断言/删除失败样本/标 flaky 以求绿，整轮判定 <strong>假绿 → 本轮作废</strong>。</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">本轮冻结标识（所有数字必须绑定）</h3>
+      <div class="tablewrap"><table>
+        <tr><th>字段</th><th>值</th></tr>
+        <tr><td><code>run_id</code></td><td><code>FS-R1594-20261218-b5fd16b2</code></td></tr>
+        <tr><td><code>git_commit</code></td><td><code>b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3</code></td></tr>
+        <tr><td><code>git_branch</code></td><td><code>main</code></td></tr>
+        <tr><td><code>corpus_fp</code></td><td><code>760dc70c6ed89edd</code>（内容哈希，见 fullflow-classify.json）</td></tr>
+        <tr><td><code>rules_version</code></td><td>brain 台账 476 条 / 已修 419 / 未闭 57；本次以 <code>flow/failures.json</code> 内容哈希为锚（实现见 L0 快照）</td></tr>
+        <tr><td><code>cache_version</code></td><td>执行前以 <code>flow/*.json</code> SHA 与文件 mtime 清单生成；冷/热缓存测试逐字段比对</td></tr>
+        <tr><td><code>gate_count</code></td><td>基线读数 <strong>54/54 全绿</strong>；但 <code>flow/gate-count.json</code> 记 <code>55</code> → <span class="pill amber">口径差异，见 L0</span></td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section id="s1">
+  <h2><span class="idx">01</span>L0 冻结与差异审计（只读快照）</h2>
+  <div class="grid kpis">
+    <div class="kpi ok"><div class="v">0</div><div class="k">git 修改项（实际）</div><div class="s">提示声称 406 → 未复现</div></div>
+    <div class="kpi"><div class="v">760dc70c</div><div class="k">corpus_fp（ff_c9）</div><div class="s">3180 例 · 内容哈希</div></div>
+    <div class="kpi ok"><div class="v">3180/3180</div><div class="k">fullflow 分类通过</div><div class="s">fail 0 · vm skip 0</div></div>
+    <div class="kpi ok"><div class="v">3180/3180</div><div class="k">VM↔C 数值对拍</div><div class="s">checked 3180 · mismatch 0</div></div>
+    <div class="kpi warn"><div class="v">291</div><div class="k">gap 真缺口</div><div class="s">另有 1847 rejected 单列</div></div>
+    <div class="kpi"><div class="v">87</div><div class="k">numeric 真值函数</div><div class="s">TP7 与 Octave 一致</div></div>
+    <div class="kpi"><div class="v">476</div><div class="k">brain 知识条目</div><div class="s">已修 419 · 未闭 57</div></div>
+    <div class="kpi warn"><div class="v">54 vs 55</div><div class="k">门禁数口径</div><div class="s">check_all 54 / gate-count 55</div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin-top:0">L0 已执行的只读审计结果</h3>
+    <ul class="list">
+      <li><strong>工作区冻结：</strong><code>git status --porcelain</code> 为 <strong>0 行</strong>（含 untracked），不是提示中的 406 个修改项。处理方式：记录为 <span class="pill amber">L0-F1 基线差异</span>；若确认执行阶段出现 406 修改，先按下方分类规则归档再继续，禁止直接跑测试。<span class="muted">（本方案交付后工作区仅新增 1 个未跟踪文件 <code>docs/FULLSCALE_TEST_PLAN_R1594.html</code>，属方案文档，不是测试对象；冻结的代码提交仍为 b5fd16b2。）</span></li>
+      <li><strong>HEAD：</strong><code>b5fd16b2</code>（提交时间 2026-12-18 20:36:38 +08:00），分支 <code>main</code>；本文档若入档，其提交将成为 doc-only 后续提交，测试冻结以代码树为准并记录两者关系。</li>
+      <li><strong>全流程基线：</strong><code>flow/fullflow-classify.json</code>：total 3180 / pass 3180 / fail 0 / vm checked 3180 ok 3180 mismatch 0 skip 0；corpus_fp <code>760dc70c6ed89edd</code>。</li>
+      <li><strong>缺口口径：</strong><code>flow/gap.json</code>：真缺口 <strong>291</strong>、<code>rejected_unmapped=1847</code>、<code>parse_errors=[]</code>；头部 bucket：<code>call-assign 78</code>、<code>call-unknown 44</code>（尾部为统计/私有函数，见 KNOWN_LIMITS）。</li>
+      <li><strong>真值语料：</strong><code>translate/examples/numeric.expected</code> 共 <strong>87</strong> 个函数；上次 TP7 复核 87/87 与 Octave 一致。</li>
+      <li><strong>门禁：</strong><code>flow/check-all-history.jsonl</code> 最后一条 fast：ok=1, total_s=169.0, gates=54, failed=[]；但 <code>flow/gate-count.json.gates=55</code> → <span class="pill amber">L0-F2 口径差异</span>，在 B1 开始前先对齐（gate-count 可能含派生/自身计数）。</li>
+      <li><strong>声明差异：</strong>提示中 “QP-DIFF/QP-SUM2/QP-SCALAR” 对应仓内实际 ID 为 <code>OP-DIFF</code> / <code>OP-SUM2</code> / <code>OP-SCALAR</code>；提示中 “TFP 87” 对应本文档的 numeric truth <strong>87</strong>。</li>
+      <li><strong>未跑项：</strong>L1–L7 全部 <code>unrun</code>（原因：等待你确认方案与预算）；ASan/UBSan 是否可用需在 B4 现场检测，不可用则标 <code>skipped</code> 且写明环境重评条件，绝不静默省略。</li>
+    </ul>
+  </div>
+
+  <h3>若执行时出现 406 个修改项：文件分类与处置规则（禁止脏生成物进主干）</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>类别</th><th>识别规则（示例）</th><th>处置</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill green">源码</span></td><td><code>translate/**</code> <code>tools/**</code> <code>rust/**</code> <code>c_runtime/**</code> <code>tests/**</code></td><td>纳入冻结；<code>git diff</code> 审计后才允许进入测试；有未审计改动 → 停测</td></tr>
+      <tr><td><span class="pill cyan">生成用例</span></td><td>临时目录 <code>ff_c*</code> / <code>*.m</code> 未跟踪生成物</td><td>不入库；记录 corpus_fp；测试结束清理临时目录或写入 <code>_r*</code></td></tr>
+      <tr><td><span class="pill amber">缓存</span></td><td><code>flow/*.json</code>（含历史、timing、cache）</td><td>属于可删缓存；冷/热测试时备份—删除—重算—逐字段比对</td></tr>
+      <tr><td><span class="pill purple">报告</span></td><td><code>flow/*.html</code> <code>flow/*.md</code> <code>flow/*-report.html</code></td><td>由工具现产；只允许与本期 run_id 同源；旧报告只作对照</td></tr>
+      <tr><td><span class="pill gray">文档</span></td><td><code>docs/**</code> <code>README*.md</code> <code>CONTRIBUTING.md</code></td><td>方案/口径类改动须单独 commit，不改断言/阈值</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02 -->
+<section id="s2">
+  <h2><span class="idx">02</span>测试架构：8 层纵切 + 三端同源</h2>
+  <div class="flowrow">
+    <div class="flowbox"><b>L0</b>冻结 / 账本 / run_id</div>
+    <div class="flowbox"><b>L1</b>索引 · 切片 · 形状</div>
+    <div class="flowbox"><b>L2</b>类型 · 标量 · 复合条件 · 数值</div>
+    <div class="flowbox red"><b>L5</b>红蓝对抗 · 属性/变异</div>
+  </div>
+  <div class="arrow">▼ &nbsp; ▼ &nbsp; ▼ &nbsp; ▼</div>
+  <div class="flowrow">
+    <div class="flowbox"><b>L3</b>控制流 · 函数/ABI/CALL</div>
+    <div class="flowbox"><b>L4</b>VM ↔ C ↔ Rust 三端对拍</div>
+    <div class="flowbox green"><b>L6</b>规模 · 缓存 · 性能</div>
+    <div class="flowbox amber"><b>L7</b>单源报告 · P0/P1 欠账</div>
+  </div>
+
+  <div class="layers" style="margin-top:14px">
+    <div class="layer"><div class="lid">L0 · FREEZE</div><h4>只读冻结与口径</h4><p>git/untracked 分类、corpus_fp、规则与缓存版本、run_id；对齐检查数与通过公式。</p></div>
+    <div class="layer"><div class="lid">L1 · INDEX/SHAPE</div><h4>索引 · 切片 · 形状雷区</h4><p>1-based、列主序、线性 vs 下标、A(:)、end/end-k、动态 end、zeros 动态维度、diff/sum dim、空/单元素/混合维、越界与不可广播。</p></div>
+    <div class="layer"><div class="lid">L2 · TYPE/NUM</div><h4>标量 · 条件 · 数值</h4><p>f64/i64、标量提升、OP-SCALAR 复合条件、短路真值、类型谓词、OP-COPY 类型、NaN/Inf/-0/次正规/舍入；exit code 禁作浮点真值。</p></div>
+    <div class="layer"><div class="lid">L3 · CONTROL/ABI</div><h4>控制流 · ABI/调用</h4><p>if/for/while/switch/break/continue、嵌套/递归、return 槽位、多输出；varargin/struct/cell/method 必须快速拒绝并留 <code>reject:</code>。</p></div>
+    <div class="layer"><div class="lid">L4 · 3-WAY</div><h4>Python VM ↔ C ↔ Rust</h4><p>同一算子真值表、形状规则、错误语义；gcc 严格编译；ASan/UBSan/对齐（环境允许时）；禁止任一端静默跳过。</p></div>
+    <div class="layer plan"><div class="lid">L5 · RED/BLUE</div><h4>红蓝对抗 · 属性变异</h4><p>红队攻击 end/动态形状/混合维/标量条件/类型桥；蓝队修复；裁判 3 轮熔断；注入必须证明生效。</p></div>
+    <div class="layer"><div class="lid">L6 · SCALE/CACHE</div><h4>规模 · 缓存 · 性能</h4><p>分批防 OOM；冷/热缓存逐字段相等且证明重算；大矩阵/长下标/非连续切片；性能回归 +20% 熔断。</p></div>
+    <div class="layer plan"><div class="lid">L7 · REPORT</div><h4>单源 HTML + JSON</h4><p>同一 run_id/commit/corpus_fp；七类状态与失败分桶；P0/P1 欠账与复评条件；下一轮验收标准。</p></div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="s3">
+  <h2><span class="idx">03</span>分批执行计划（B0–B7）与耗时 / Token 预算</h2>
+  <div class="callout warn"><strong>当前状态：</strong>B0（L0 只读预检）已完成并写入本页；B1–B7 均为 <span class="pill gray">unrun</span>，等你确认后按批次执行，每批结束交“真账 + 下一步建议”。</div>
+
+  <div class="batch"><div class="bid"><b>B0</b><small>L0 · 只读</small><span class="pill green">done</span></div><div class="bbody"><h4>冻结 · 基线盘点 · 差异登记</h4><p>git 清洁度、文件分类、run_id/corpus_fp/rules/cache 版本、基线 JSON 只读复核、口径差异登记（本轮发现 dirty 406→0、gate 54 vs 55）。</p><div class="meta"><span class="tag">耗时 ~1–2 min</span><span class="tag">token ~6–10k</span><span class="tag">只读</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B1</b><small>L1 · 形状</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>索引 / 切片 / 形状语义定向用例</h4><p>构造 200–300 例：1-based→0-based、列主序线性/下标、A(:)、end/end-k/动态 end、x([1 end])、A(:,end±k)、zeros 动态维度、diff/sum 维度、标量/行/列/矩阵/单元素/空、越界、不可广播、混合维度；每类先给出失败样本（先红），再验证修后转绿。</p><div class="meta"><span class="tag">est 4–6 min</span><span class="tag">token 15–25k</span><span class="tag">证据：JSON per-case + stdout/bitpattern</span><span class="tag">门禁联跑：translate_port / runtime_static</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B2</b><small>L2 · 类型/数</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>类型 / 标量 / 复合条件 / 数值边界</h4><p>150–250 例：i64 OP-SCALAR 进 &&/|| 与 while/if、短路与标量化真值、`y=i` 数组左值、类型谓词、OP-COPY 类型；NaN/±Inf/-0/次正规/2^53 舍入/1÷0/0÷0 及位模式 JSON；验证 f32 若未支持必须显式拒绝（不静默降精度）；<strong>禁止用进程 exit code 断言浮点值</strong>。</p><div class="meta"><span class="tag">est 3–5 min</span><span class="tag">token 15–20k</span><span class="tag">位模式：float.hex / struct.pack</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B3</b><small>L3 · 控制/ABI</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>控制流 / 函数 / return 槽位 / 拒收策略</h4><p>150–200 例：if/for/while/switch/break/continue、嵌套与递归深度限制、return 槽位、多输出；varargin/struct/cell/method 必须 <code>reject:</code> 快速拒绝且诊断含原因；parse_errors/run_is_error 单调不回退；失败带文件/行号/指纹。</p><div class="meta"><span class="tag">est 3–5 min</span><span class="tag">token 12–18k</span><span class="tag">拒收样本必需</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B4</b><small>L4 · 三端</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>VM ↔ C ↔ Rust(emit.rs) 三端对拍</h4><p>同一 MIR 算子真值表（现有约 69 个算子）+ 形状/错误语义；gcc 严格编译（<code>-Wall -Wextra</code>；若可加 <code>-Werror</code> 单列）；尝试 ASan/UBSan/对齐检查，不支持则 <code>skipped</code> + 复评条件；核对 diff/sum/动态临时量边界与 ALLOCA/GEP 类风险（仓内实际实现按代码证据审）。</p><div class="meta"><span class="tag">est 8–12 min</span><span class="tag">token 18–28k</span><span class="tag">三端同源：同输入同输出</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B5</b><small>L5 · 红蓝</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>红队注入 · 蓝队修复 · 裁判 3 轮</h4><p>按“红蓝攻击矩阵”（§06）注入并先证明注入生效（否则记为无效注入，不算修复）；区分假阳性/假阴性/infra/语义失败；每轮红队 → 蓝队 → 裁判复核；最多 3 轮，未闭项转 P0/P1 欠账（带复评条件），禁止为绿改断言。</p><div class="meta"><span class="tag">est 10–15 min</span><span class="tag">token 20–30k</span><span class="tag">3 轮熔断</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B6</b><small>L6 · 规模/缓存</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>冷/热缓存逐字段相等 + 规模/性能健壮性</h4><p>全量 3180 重跑（约 6.5 min）与分批小跑对照；删除缓存后冷跑 vs 热跑：JSON 逐字段相等且能证明“确实重算”（耗时/日志/mtime/cache miss 计数）；绑定 code/rules/corpus_fp；大矩阵、非连续切片、长下标列表稳定性；性能回归 >20% 熔断。</p><div class="meta"><span class="tag">est 15–22 min</span><span class="tag">token 15–20k</span><span class="tag">需授权重跑全量</span></div></div></div>
+
+  <div class="batch"><div class="bid"><b>B7</b><small>L7 · 单源</small><span class="pill purple">待确认</span></div><div class="bbody"><h4>单源 HTML+JSON 报告 · 欠账 · 验收</h4><p>输出总收集/通过/失败/skipped/known/rejected/unrun；全部数字绑定 run_id/commit/corpus_fp；失败分桶；P0/P1 欠账、复评条件、下一轮验收标准；报告与门禁同源（同 JSON 派生，不手写数字）。</p><div class="meta"><span class="tag">est 2–4 min</span><span class="tag">token 8–12k</span><span class="tag">单源双格式</span></div></div></div>
+
+  <div class="cols2" style="margin-top:14px">
+    <div class="card">
+      <h3 style="margin-top:0">耗时预算（wall clock，估算）</h3>
+      <div class="muted" style="font-size:12px">按已验证过的仓内实测外推（fullflow 3180 ≈ 6.5 min；check_all fast ≈ 1.5–3 min）</div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>B0–B3 定向用例</span><span class="mono">11–18 min</span></div><div class="bar green"><i style="width:26%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B4–B5 三端对拍 + 红蓝 3 轮</span><span class="mono">18–27 min</span></div><div class="bar"><i style="width:38%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B6 全量重跑 + 冷/热缓存</span><span class="mono">15–22 min</span></div><div class="bar amber"><i style="width:30%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B7 报告与收尾</span><span class="mono">2–4 min</span></div><div class="bar green"><i style="width:6%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px;color:var(--amber)"><span><strong>合计（含 20–30% 修复/回炉缓冲）</strong></span><span class="mono">55–85 min</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Token / 轮次预算（估算）</h3>
+      <div class="muted" style="font-size:12px">以“单批输出紧凑真账、细节落 JSON 文件”为原则；上限用于熔断</div>
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span>B0 L0 + 方案固化</span><span class="mono">10–15k</span></div><div class="bar green"><i style="width:8%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B1–B3 定向 + 修复</span><span class="mono">45–65k</span></div><div class="bar"><i style="width:33%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B4–B5 对拍 + 红蓝</span><span class="mono">40–60k</span></div><div class="bar"><i style="width:30%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>B6–B7 缓存/规模 + 报告</span><span class="mono">25–35k</span></div><div class="bar amber"><i style="width:18%"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:10px;color:var(--amber)"><span><strong>预算上限（超限即停）</strong></span><span class="mono">180k tokens</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="s4">
+  <h2><span class="idx">04</span>失败分桶与状态字典</h2>
+  <div class="callout"><strong>状态（case.status）与失败桶（case.bucket）分离：</strong>状态回答“发生了什么”，桶回答“问题归谁”。<code>skipped/known/rejected/unrun</code> 不是失败，也不是通过，必须带 <code>reason</code> 与 <code>re_eval_cond</code>。</div>
+  <div class="cols2">
+    <div class="card">
+      <h3 style="margin-top:0">状态字典</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>状态</th><th>含义</th><th>是否进 pass_rate</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill green">passed</span></td><td>执行成功且与真值一致（stdout/位模式/JSON）</td><td>分子分母都进</td></tr>
+          <tr><td><span class="pill red">failed</span></td><td>执行但结果错 / 编译错 / 崩溃 / 超时（按桶分）</td><td>分母进，分子不进</td></tr>
+          <tr><td><span class="pill gray">skipped</span></td><td>环境不支持（如 ASan），需 reason + 复评条件</td><td>不进</td></tr>
+          <tr><td><span class="pill amber">known</span></td><td>已知边界（如 KNOWN_LIMITS 统计函数），带条目链接</td><td>不进</td></tr>
+          <tr><td><span class="pill purple">rejected</span></td><td>按策略快速拒绝（reject: varargin/cell/struct/…），不算失败也不算通过</td><td>不进</td></tr>
+          <tr><td><span class="pill gray">unrun</span></td><td>计划中但未执行，必须带原因（如等待确认）</td><td>不进</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">失败分桶（八类）</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>桶</th><th>判据示例</th><th>优先级</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill red">F-SEM 语义</span></td><td>数值/布尔与 Octave 真值不符（NaN、-0、舍入、维度归约语义）</td><td>P0</td></tr>
+          <tr><td><span class="pill red">F-IDX 形状索引</span></td><td>1-based/列主序/线性 vs 下标、end、动态形状、越界截断</td><td>P0</td></tr>
+          <tr><td><span class="pill red">F-TYPE 类型 ABI</span></td><td>i64/f64 桥接、OP-COPY 类型、标量提升、f32 截断</td><td>P0</td></tr>
+          <tr><td><span class="pill amber">F-CODEGEN 后端</span></td><td>gcc 严格编译失败、Rust panic、TODO(shape) 桩</td><td>P0/P1</td></tr>
+          <tr><td><span class="pill amber">F-INFRA 环境</span></td><td>工具缺失、进程被杀、超时、路径问题（可重试但记录重试）</td><td>P1</td></tr>
+          <tr><td><span class="pill amber">F-REJECT 拒收策略</span></td><td>应快速拒绝却静默降级、或拒绝原因/行号/指纹缺失</td><td>P0</td></tr>
+          <tr><td><span class="pill cyan">F-CACHE 缓存口径</span></td><td>冷/热不等、过期命中、fp 未绑定内容</td><td>P1</td></tr>
+          <tr><td><span class="pill purple">F-COUNT 账本口径</span></td><td>把 rejected/known/unrun 混入通过率、数字无 run_id</td><td>P0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">不设 “flaky” 豁免桶：若证明非确定性，记 F-INFRA 并保留失败样本与随机种子，禁止用重跑吞掉首次失败。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="s5">
+  <h2><span class="idx">05</span>账本契约与单源报告（报告 = 门禁同源派生）</h2>
+  <div class="cols2">
+    <div class="card">
+      <h3 style="margin-top:0">最小账本 JSON 契约（每个 batch 落一个文件）</h3>
+<pre>{
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=&lt;hex&gt;",
+  "cache_version": "flow-cache.sha1=&lt;hex&gt;",
+  "batch_id": "B1",
+  "layer": "L1",
+  "started_at": "2026-12-18T…",
+  "finished_at": "2026-12-18T…",
+  "summary": {
+    "collected": 0, "executed": 0, "passed": 0, "failed": 0,
+    "skipped": 0, "known": 0, "rejected": 0, "unrun": 0,
+    "pass_rate_executed": 0.0,
+    "buckets": { "F-SEM": 0, "F-IDX": 0, "F-TYPE": 0, "F-CODEGEN": 0,
+                 "F-INFRA": 0, "F-REJECT": 0, "F-CACHE": 0, "F-COUNT": 0 }
+  },
+  "cases": [
+    { "id": "L1-END-001", "status": "passed", "bucket": null,
+      "value_source": "stdout|bitpattern|json", "stdout_sha256": "…",
+      "evidence": "flow/fullscale_r1594/B1/L1-END-001.json",
+      "fingerprint": "…", "repro": "python tools/… --case L1-END-001" }
+  ],
+  "unrun": [ { "id": "L6-FULL-3180", "reason": "等待确认", "re_eval_cond": "用户确认 B6" } ]
+}</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">单源与证据规则</h3>
+      <ul class="list">
+        <li><strong>报告与门禁同源：</strong>HTML 数字仅从同一份 <code>flow/fullscale_r1594/ledger.json</code> 渲染；禁止手写任何统计数字（包括本页 L0 快照，必须标注来源文件与字段）。</li>
+        <li><strong>数字绑定：</strong>每个表格/图表脚注含 <code>run_id · commit · corpus_fp · rules_version · cache_version</code>；缺任一项该数字无效。</li>
+        <li><strong>真值来源：</strong>浮点/数组值一律从 <code>stdout</code>（机器可读格式）、位模式（<code>float.hex</code>/<code>struct.pack</code>）或 JSON 读取；<strong>不把进程 exit code 当真值</strong>（0–255 截断/取模陷阱）。</li>
+        <li><strong>可追溯拒收：</strong>每个 rejected 函数保留 <code>reject:</code> 原因、文件名、行号、指纹（与 <code>gap_attrib</code> 的 <code>rejected_unmapped</code> 单列口径一致）。</li>
+        <li><strong>单调审计：</strong><code>parse_errors</code> / <code>run_is_error</code> / <code>unmapped</code> 数量与本轮开始前基线比较，出现回退即 F-COUNT/P0；禁止新增 <code>except: pass</code>（ANE AN4 棘轮）。</li>
+        <li><strong>失败留痕：</strong>任何 failed 必须保存最小复现输入、期望值、实得值、MIR/C 关键片段、stderr 前 2KB、耗时与指纹；不允许只留一句“失败”。</li>
+        <li><strong>未跑明示：</strong>未跑项写入 <code>unrun[]</code> 并在报告首屏计数显示；不得藏到脚注。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="s6">
+  <h2><span class="idx">06</span>红蓝对抗手册（红队先打、蓝队再修、裁判 3 轮）</h2>
+  <div class="callout red"><strong>红队铁律：</strong>每次注入必须先证明“注入生效”（例如临时改一个期望值/规则，观察对应检查从绿变红）；若注入后检查仍绿 → 记为 <strong>无效注入（假阴性风险）</strong>，不算蓝队修复成功。区分四类：假阳性 / 假阴性 / infra 失败 / 语义失败。</div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>红队攻击点</th><th>构造样例（MATLAB / MIR / 注入）</th><th>期望（先红后绿依据）</th><th>目标层</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>静态 / 动态 <code>end</code> 边界</td><td><code>x(2:end)</code>、<code>x(1:end-1)</code>、<code>x(end)</code>、<code>A(:,end-1)</code>、<code>x([1 end])</code>；带注解 / 无注解；越界 <code>end+1</code>/<code>end-5</code></td><td>形知折字面量、形未知 <code>end</code> 哨兵；越界必须 ERR，禁止截断</td><td>L1/L4</td></tr>
+      <tr><td>R2</td><td>1-based vs 0-based、列主序 vs 行主序</td><td>2×3 矩阵 <code>A(2)</code>、<code>A(:)</code>、<code>A(:,2)</code>、<code>transpose</code> 后再切片</td><td>C/VM 同为列主序线性化；越界拒绝</td><td>L1/L4</td></tr>
+      <tr><td>R3</td><td>混合维度 / 不可广播</td><td><code>[1 2 3] + [1…8]</code>；标量+向量 OK；<code>vec3</code> 与 <code>vec8</code> 必须 error</td><td>可广播通过，不可广播 ERR（不得静默拉平）</td><td>L1</td></tr>
+      <tr><td>R4</td><td>动态维度 <code>zeros</code>/<code>ones</code>/<code>diff</code>/<code>sum</code></td><td><code>zeros(1, rows(Z))</code>、<code>sum(A,2)</code>、<code>sum(A,1)</code>、<code>diff</code> 1-D/2-D/1×c/1×1、3-D 维度</td><td>形状按规则（<code>r×1</code> vs <code>1×c</code>）；1×1 diff 明确拒绝；3-D 明确拒绝</td><td>L1/L4</td></tr>
+      <tr><td>R5</td><td>i64 标量进复合条件 / OP-SCALAR</td><td><code>while (i &lt; 3 &amp;&amp; i &gt;= 0)</code>、<code>while (i &lt; 3 &amp;&amp; a &lt; 10)</code>、<code>y = i</code></td><td>OP-SCALAR 包 1×1；不得出现 <code>mlc_op_copy(&amp;i, y)</code> 类型错</td><td>L2/L4</td></tr>
+      <tr><td>R6</td><td><code>OP-COPY</code> 类型 / 标量提升</td><td>标量赋值给数组、数组拷贝、ret 槽位赋值、标量进矩阵运算</td><td>gcc 严格编译通过；三端一致</td><td>L2/L4</td></tr>
+      <tr><td>R7</td><td>浮点边界 / 退出码陷阱</td><td><code>NaN</code>、<code>±Inf</code>、<code>-0</code>、<code>2^53</code>、次正规、<code>1/0</code>、<code>0/0</code>；构造某个浮点结果使程序 exit code 非 0 或截断</td><td>只比对 stdout/位模式/JSON；NaN 按语义相等；-0 保留符号位</td><td>L2</td></tr>
+      <tr><td>R8</td><td>类型谓词 / 逻辑真值</td><td><code>isscalar/isvector/ismatrix/isnumeric/ischar/isfinite/islogical</code>；<code>||</code>/<code>&amp;&amp;</code> 标量化；<code>~</code> 取反原子</td><td>f64-only 语义与文档一致；不静默猜</td><td>L2</td></tr>
+      <tr><td>R9</td><td>拒收策略（fail-fast）</td><td><code>varargin</code>/<code>struct</code>/<code>cell</code>/method/3-D/多行复合；注入“应该 reject 却生成桩”</td><td>必须带 <code>reject:</code> 原因与行号；禁止静默降级成错代码</td><td>L3</td></tr>
+      <tr><td>R10</td><td>控制流 / 递归 / return 槽位</td><td>嵌套 if/for/while、break/continue、递归深度、多输出 <code>[a,b]=size(X)</code></td><td>不崩溃、不静默错值；深度上限有明确 ERR</td><td>L3</td></tr>
+      <tr><td>R11</td><td>缓存 / 指纹</td><td>同名语料改内容（模板阈值）、改规则后旧缓存、冷/热跑逐字段比</td><td>corpus_fp/内容变 → 必须 miss 重算；冷热 JSON 逐字段相等</td><td>L6</td></tr>
+      <tr><td>R12</td><td>账本口径 / 假绿</td><td>把 rejected/known/unrun 计入 passed；删失败样本；改断言；标 flaky</td><td>公式拒绝；本轮判假绿作废并记 F-COUNT</td><td>L7</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols3" style="margin-top:12px">
+    <div class="card"><h4 style="margin:0 0 4px">红队（注入）</h4><p class="muted" style="font-size:12.4px;margin:0">按 R1–R12 及现场发现扩展；每轮最多 6 个注入（先证明生效）；保存注入 diff 与前后输出。</p></div>
+    <div class="card"><h4 style="margin:0 0 4px">蓝队（修复）</h4><p class="muted" style="font-size:12.4px;margin:0">最小根因修复，六处同步（operators / VM / C / emit / HIR / 文档）；禁止改断言求绿；新增回归用例与真值。</p></div>
+    <div class="card"><h4 style="margin:0 0 4px">裁判（3 轮熔断）</h4><p class="muted" style="font-size:12.4px;margin:0">每轮复核注入是否被修复 + 假阳/假阴/infra/语义分类；3 轮后仍未闭 → P0/P1 欠账（复评条件）并停手。</p></div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="s7">
+  <h2><span class="idx">07</span>缓存 / 规模 / 性能健壮性（L6）</h2>
+  <div class="cols2">
+    <div class="card">
+      <h3 style="margin-top:0">冷缓存 vs 热缓存：必须“逐字段相等且确实重算”</h3>
+      <ul class="list">
+        <li><strong>冷跑：</strong>备份并移走相关缓存（<code>flow/*.json</code> 的缓存类文件，先列表确认）；记录起止时间、cache miss 计数、产物 SHA。</li>
+        <li><strong>热跑：</strong>不删缓存再跑一次；记录耗时与命中计数。</li>
+        <li><strong>判据：</strong>两次产出的 JSON 去掉 <code>ts</code>/<code>elapsed</code>/<code>run_id</code> 等易变字段后<strong>逐字段深度相等</strong>；冷跑耗时显著大于热跑或日志/mtime 证明发生重算；缓存键绑定 code_hash / rules_hash / corpus_fp / cache_version。</li>
+        <li><strong>反例注入（红队）：</strong>同名改 corpus 内容但保留文件名 → 指纹必须变化（历史 R1582 撞 fp 教训）；只改规则不刷缓存 → 必须 miss。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">规模 / 稳定性 / 确定性</h3>
+      <ul class="list">
+        <li><strong>分子批防 OOM：</strong>3180 例按 200–400/批执行并记录每批耗时/失败/skip；单命令超时 480s；总批次内存监控（若可用）。</li>
+        <li><strong>大尺寸：</strong>e.g. 64×64 / 256×256 的 <code>diff</code>、<code>sum(A,2)</code>、<code>zeros(r,c)</code>、<code>A(:,end)</code>、<code>A(2:end)</code> 的 VM↔C 对拍与耗时上界。</li>
+        <li><strong>长下标列表：</strong><code>x([1 end 5 9 …])</code> 500–1000 项：不 OOM、不超时、结果确定（重复 3 次输出位模式一致）。</li>
+        <li><strong>非连续切片：</strong>切片后再切片、转置后取列、拷贝语义（修改副本不影响原数组，若语言语义要求值拷贝）。</li>
+        <li><strong>性能回归门：</strong>与 <code>flow/check-all-history.jsonl</code> 基线比较：单门禁/总耗时增幅 &gt;20% 触发熔断并定位；修复引入回归则回滚或列 P0。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="s8">
+  <h2><span class="idx">08</span>熔断规则 / 硬红线 / 确认清单</h2>
+  <div class="cols2">
+    <div class="card">
+      <h3 style="margin-top:0">熔断规则（触发即停，保留现场）</h3>
+      <ul class="list">
+        <li><strong>时间 / token 熔断：</strong>总 wall 超过 <strong>85 min</strong>（含缓冲）或 token 超过 <strong>180k</strong>：停止新开批次，只交已跑真账与未跑清单。</li>
+        <li><strong>命令超时：</strong>默认 120s；全量分类 480s；check_all 300s；超时 → F-INFRA 记录，ite 重试 ≤2 次且原始失败保留。</li>
+        <li><strong>同桶连续失败：</strong>同一 bucket 连续 3 个 failed，或单批失败率 &gt;10% → 停批，先根因再继续。</li>
+        <li><strong>P0 立即停：</strong>gcc 严格编译失败（若启用 -Werror）、段错误/断言崩溃、生成代码类型错误、静默把语义错误降级成桩、<code>except: pass</code> 新增、把 reject 计入 pass → 立刻停并回报。</li>
+        <li><strong>红蓝 3 轮：</strong>R1–R12 每项最多 3 轮；仍不绿转 P0/P1 欠账，不无限重试。</li>
+        <li><strong>缓存不等即停：</strong>冷/热逐字段不一致或无法证明重算 → 停 B6，先修缓存口径。</li>
+        <li><strong>性能回归即停：</strong>任一阶段耗时相对历史基线 +20% 且非首次冷跑 → 停并分析。</li>
+        <li><strong>假绿最高熔断：</strong>任何统计口径违规（含修改断言/删除样本/标 flaky）→ 本批作废并记 F-COUNT。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">六条硬红线（逐条落账本）</h3>
+      <ol class="list">
+        <li>不改断言求绿；不删失败样本；不把失败标 flaky。</li>
+        <li>不把 rejected / unmapped / known / unrun 算进通过率。</li>
+        <li>不支持构造必须 fail-fast + 清晰诊断，禁止静默降级成错误代码。</li>
+        <li>不许静默 <code>except</code>；不许跳过 OP-COPY / 对齐 / 返回槽位 / 动态形状检查。</li>
+        <li>exit code 不能当浮点真值；必须走 stdout / 位模式 / JSON。</li>
+        <li>先方案与预算、确认后分批执行；每批给真账与下一步建议。</li>
+      </ol>
+      <div class="callout warn" style="margin-top:10px"><strong>已知不跑 / 环境待定：</strong>ASan/UBSan 在 Windows/MinGW 环境是否可用未知（B4 现场探测；不可用则 skipped + 复评条件 “Linux/Clang 或 MSVC ASan 环境”）；3-D 数组与 cell/struct/varargin 属 KNOWN_LIMITS 边界，仅测“快速拒绝 + 诊断”，不要求实现。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section id="s9">
+  <h2><span class="idx">09</span>确认清单与下一步</h2>
+  <div class="callout"><strong>等待你确认以下 5 项后再开始 B1–B7（当前全部 unrun）：</strong></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>确认项</th><th>默认建议</th></tr></thead>
+    <tbody>
+      <tr><td>Q1</td><td>是否授权按 B1→B7 顺序分批执行？中途每批结束停一次交真账，还是一次批到 B7？</td><td>分批停：每批结束给真账，预计 55–85 min / 180k token 上限</td></tr>
+      <tr><td>Q2</td><td>“406 个修改项”与实际干净工作区（0 项）不一致，如何处理？</td><td>以当前 <code>b5fd16b2</code> 为冻结基线；若测试时出现 406 项先按 §01 分类冻结，不混入</td></tr>
+      <tr><td>Q3</td><td>是否允许 B6 重生成/重跑 3180 语料（约 7 min）与清理临时缓存？</td><td>允许：冷/热缓存测试必须先有真实重算对照</td></tr>
+      <tr><td>Q4</td><td>是否允许 B5 对仓内临时注入变异并回滚（在独立分支/工作树或临时副本上）？</td><td>建议在工作树外临时副本注入，避免污染主干；所有注入带 diff 证据</td></tr>
+      <tr><td>Q5</td><td>ASan/UBSan 不可用时是否接受 skipped（不阻塞验收）？</td><td>接受 skipped + 写明复评条件；不伪造“已跑”</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin-top:12px">确认后第一步：把本页计划固化为 <code>flow/fullscale_r1594/plan.json</code> 与 <code>run_id</code>，再从 B1 开始逐批执行并落盘 <code>ledger.json</code>；最终 B7 生成单源 HTML+JSON 报告（与本页同源）。</p>
+</section>
+
+<div class="footer">
+  <div>Matlabc · Full-Scale Test Plan R1594 · 本页为方案与 L0 只读预检，L1–L7 尚未执行（unrun）</div>
+  <div class="mono">run_id FS-R1594-20261218-b5fd16b2 · HEAD b5fd16b2 · corpus_fp 760dc70c6ed89edd</div>
+</div>
+</main>
+</div>
+
+<script>
+function toggleTheme(){
+  var r=document.documentElement;
+  var t=r.dataset.theme==='dark'?'light':'dark';
+  r.dataset.theme=t;
+  try{localStorage.setItem('m2c-plan-theme',t)}catch(e){}
+}
+try{var saved=localStorage.getItem('m2c-plan-theme'); if(saved){document.documentElement.dataset.theme=saved;}}catch(e){}
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+function spy(){
+  var cur=null;
+  links.forEach(function(a){
+    var el=document.querySelector(a.getAttribute('href'));
+    if(el && el.getBoundingClientRect().top<140) cur=a;
+  });
+  links.forEach(function(a){a.classList.toggle('on', a===cur);});
+}
+window.addEventListener('scroll',spy,{passive:true});
+spy();
+</script>
+</body>
+</html>

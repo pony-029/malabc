@@ -1,0 +1,159 @@
+{
+  "schema": "fullscale-plan/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "git_branch": "main",
+  "corpus_fp": "760dc70c6ed89edd",
+  "corpus_note": "ff_c9 3180 cases (content hash)",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "frozen_at": "2026-12-18 20:57:12",
+  "pass_rate_formula": "passed / (passed + failed)",
+  "statuses": [
+    "passed",
+    "failed",
+    "skipped",
+    "known",
+    "rejected",
+    "unrun"
+  ],
+  "not_counted_in_pass_rate": [
+    "skipped",
+    "known",
+    "rejected",
+    "unrun"
+  ],
+  "buckets": [
+    "F-SEM",
+    "F-IDX",
+    "F-TYPE",
+    "F-CODEGEN",
+    "F-INFRA",
+    "F-REJECT",
+    "F-CACHE",
+    "F-COUNT"
+  ],
+  "flaky_bucket": false,
+  "confirmations": {
+    "Q1": "按 B1→B7 分批执行；每批停下交真账+下一步建议；未经确认不得自动开下一批。一次只跑当前批。",
+    "Q2": "以 b5fd16b2 为冻结基线，不按 406 处理；L0-F1 写入账本并说明 406 与实际 0 的可能来源；后续若再现 406 项先冻结分类。",
+    "Q3": "授权 B6 重生成/重跑 3180 并清理临时缓存，但必须先备份/可回滚；冷/热缓存逐字段相等且证明重算；禁止覆盖唯一证据。",
+    "Q4": "允许 B5 在工作树外临时副本注入变异并回滚，保留注入 diff、种子、首次失败与回滚证据。",
+    "Q5": "ASan/UBSan 在 Windows/MinGW 不可用则 skipped + 明确理由 + 复评条件，不阻塞；报告明示不可用原因和替代检查（严格编译/对齐/边界断言）。"
+  },
+  "l0_findings": [
+    {
+      "id": "L0-F1",
+      "bucket": "F-COUNT",
+      "status": "recorded",
+      "claim": "提示称工作区 406 个修改项",
+      "observed": "git status --porcelain (含 untracked) = 0 行 @ b5fd16b2",
+      "possible_sources": [
+        "旧 checkout/分支不同：406 项来自另一提交或别人工作区，已在 b5fd16b2 前提交或清理",
+        "生成物/缓存被清理：临时语料/flow 缓存已随上轮清理或 .gitignore 排除，不计入 git status",
+        "IDE 统计差异：IDE 面板统计的是『未提交/含忽略/含生成产物』而非 git porcelain 真实数，或统计的是历史变更",
+        "误把 flow/*.html 或临时目录当成已跟踪修改"
+      ],
+      "handling": "以 b5fd16b2 冻结；若后续再出现 406 项，先按源码/生成物/缓存/报告/文档五类冻结分类，禁止脏生成物污染主干"
+    }
+  ],
+  "l0_f2_alignment": {
+    "id": "L0-F2",
+    "bucket": "F-COUNT",
+    "status": "fixed_verified",
+    "symptom": "flow/gate-count.json gates=55 与最后 fast 历史 gates=54 看似矛盾",
+    "root_cause": "--fast 默认 --skip check_generated_compiles.py（官方提示：快速档非完整门禁）；check-all-history 只写 gates=len(TIMING)=实际运行数，未写注册总数；gate-count.json=注册总数（MIN_GUARDS=55，check_help_contract 守）。",
+    "fix": "check_all.py 历史行新增 gates_run 与 gates_total（保留 gates=gates_run 兼容）；报告口径改为『本次跑 54 / 注册 55（skipped=check_generated_compiles，原因 --fast/--skip）』；不得再写『55/55 全绿』当 fast 结果。",
+    "alignment": "gate-count.json.gates=55 仍为唯一注册真相；fast 结果=54/54 executed + 1 skipped；full 结果=55/55。",
+    "re_eval_cond": "任何报告若使用 gates 数必须同时带 gates_run/gates_total/skip 原因；缺一即 F-COUNT",
+    "evidence": "check_all --fast 重跑 rc=0，54/54 executed 全绿，last history: gates=54,gates_run=54,gates_total=55,scope=fast,failed=[]；未覆盖 1 道=check_generated_compiles.py（--fast）。"
+  },
+  "batches": [
+    {
+      "id": "B0",
+      "layer": "L0",
+      "status": "done"
+    },
+    {
+      "id": "B1",
+      "layer": "L1",
+      "status": "done",
+      "scope": [
+        "1-based→0-based/列主序/线性 vs 下标/A(:)/end±k/动态 end/多下标列表",
+        "标量/空数组/单元素/行向量/列向量/矩阵/ND/混合维度；hcat/vcat/INDEX+N+HCAT",
+        "zeros 动态维度、diff/sum dim、OP-DIFF/OP-SUM2、OP-SLICE 视图/拷贝/stride",
+        "越界/非法广播/混合维度不得静默拉平；不支持构造须 fail-fast+清晰诊断",
+        "每类先红后绿；记录红队条数/种子/corpus_fp"
+      ],
+      "budget": {
+        "wall_min": [
+          4,
+          6
+        ],
+        "tokens_k": [
+          15,
+          25
+        ]
+      },
+      "ledger": "flow/fullscale_r1594/B1_ledger.json",
+      "fix_commit": "02e41aaa0603e8f356f6dd1e70b7410eda7813dc",
+      "red_baseline": "flow/fullscale_r1594/b1_red_baseline.json"
+    },
+    {
+      "id": "B2",
+      "layer": "L2",
+      "status": "pending"
+    },
+    {
+      "id": "B3",
+      "layer": "L3",
+      "status": "pending"
+    },
+    {
+      "id": "B4",
+      "layer": "L4",
+      "status": "pending"
+    },
+    {
+      "id": "B5",
+      "layer": "L5",
+      "status": "pending"
+    },
+    {
+      "id": "B6",
+      "layer": "L6",
+      "status": "pending"
+    },
+    {
+      "id": "B7",
+      "layer": "L7",
+      "status": "pending"
+    }
+  ],
+  "budget": {
+    "wall_min": [
+      55,
+      85
+    ],
+    "tokens_k_max": 180
+  },
+  "circuit_breakers": [
+    "wall>85min 或 token>180k → 停止新批，交已跑真账与未跑清单",
+    "命令超时：默认120s/全量分类480s/check_all 300s；infra重试<=2，保留原失败",
+    "同桶连续3失败或单批失败率>10% → 停批定位",
+    "P0立即停：严格编译失败、崩溃/断言、类型错、静默降级成桩、新增except:pass、reject计入通过",
+    "红蓝每项<=3轮，未闭转P0/P1欠账",
+    "冷/热缓存不一致或无法证明重算 → 停B6",
+    "任一阶段耗时相对历史基线+20% → 性能熔断定位",
+    "修改断言/删失败样本/标flaky/口径污染 → 本批作废并记F-COUNT"
+  ],
+  "red_lines": [
+    "不改断言求绿；不删失败样本；不标flaky",
+    "rejected/unmapped/known/unrun永不计入通过率也不称通过",
+    "不支持构造fail-fast+清晰诊断，禁止静默降级成错代码",
+    "禁止静默except；禁止跳过OP-COPY/对齐/返回槽位/动态形状检查",
+    "exit code不能当浮点真值；必须stdout/位模式/JSON",
+    "先方案与预算、确认后分批；每批真账+下一步建议"
+  ],
+  "l0_f1_note": "406 vs actual 0 recorded in B1_ledger.preflight.L0-F1; baseline frozen b5fd16b2"
+}
