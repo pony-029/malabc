@@ -1664,16 +1664,26 @@ def _lower_index_list(out, code, counter, shapes=None):
         t = "m2c_il%d" % counter[0]
         out.append("op:OP-INDEX:%s:%s:%s" % (t, arr, tok))
         toks.append(t)
-    cur = toks[0]
-    for i, t in enumerate(toks[1:]):
-        last = (i == len(toks) - 2)
-        if last:
-            dst = lhs
-        else:
-            counter[0] += 1
-            dst = "m2c_ih%d" % counter[0]
-        out.append("op:OP-HCAT:%s:%s:%s" % (dst, cur, t))
-        cur = dst
+    # R1594/B6：下标列表的 OP-HCAT 用**平衡树**归并，不用左深链。
+    # 左深 500 项 → resolved_shape_d 的 depth<=16 保护推不出形状 → TODO(shape) 桩
+    # （S6_long_idx_list_500 实测 f: unimplemented）；平衡后深度 ceil(log2 n)<=9。
+    level = toks
+    while len(level) > 1:
+        nxt = []
+        for i in range(0, len(level), 2):
+            if i + 1 >= len(level):
+                nxt.append(level[i])
+                continue
+            a, b = level[i], level[i + 1]
+            final_pair = (len(level) == 2 and i == 0)
+            if final_pair:
+                dst = lhs
+            else:
+                counter[0] += 1
+                dst = "m2c_ih%d" % counter[0]
+            out.append("op:OP-HCAT:%s:%s:%s" % (dst, a, b))
+            nxt.append(dst)
+        level = nxt
     return True
 
 
