@@ -146,6 +146,7 @@ def main(argv=None):
     ap.add_argument("--rules-version", default="failures.sha1=e2bc2b873d253015")
     ap.add_argument("--cache-version", default="flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac")
     ap.add_argument("--label", default="")
+    ap.add_argument("--warnings-out", default="")
     a=ap.parse_args(argv)
     root=os.path.abspath(a.root)
     for p in (os.path.join(root,"tools"), root, os.path.join(root,"translate")):
@@ -164,7 +165,7 @@ def main(argv=None):
     env["ubsan"]={"available": ubsan.returncode==0, "probe_rc": ubsan.returncode,
                   "reason": None if ubsan.returncode==0 else ubsan.stdout.decode("utf-8","replace")[-200:]}
     env["strict_flags"]=" ".join(STRICT)
-    cases_out=[]; buckets={}
+    cases_out=[]; buckets={}; warn_baseline=[]; warn_cat={}
     sumc={"collected":0,"passed":0,"failed":0,"vm_err_expected":0,"warnings":0,"bit_exact":0}
     for c in CASES:
         src=c["src"]; stem=c["id"].replace("/","_"); mfile=os.path.join(work,stem+".m")
@@ -183,7 +184,7 @@ def main(argv=None):
                     if f.endswith(".c") and f not in ("main.c","selftest.c"):
                         cpath=os.path.join(dp,f); break
                 if cpath: break
-        exe=os.path.join(work,"exe_"+stem+".exe"); compile_ok=False; compile_out=""; warn=0
+        exe=os.path.join(work,"exe_"+stem+".exe"); compile_ok=False; compile_out=""; warn=0; warn_lines=[]
         if cpath:
             cmd=["gcc"]+STRICT+["-I",os.path.join(gen,"include"),"-I",os.path.join(root,"c_runtime","include"),
                  os.path.join(gen,"src","gen.c"),os.path.join(gen,"src","main.c"),
@@ -191,6 +192,12 @@ def main(argv=None):
                  os.path.join(root,"c_runtime","src","mlc_ops.c"),"-o",exe,"-lm"]
             rc=_run(cmd, cwd=root, timeout=120)
             compile_out=rc.stdout.decode("utf-8","replace"); warn=compile_out.lower().count("warning:")
+            warn_lines=[l.strip() for l in compile_out.splitlines() if "warning:" in l.lower()]
+            for wl in warn_lines:
+                mw=re.search(r"warning://s*(.*)", wl, re.I)
+                msg=(mw.group(1) if mw else wl).strip()
+                msg=re.sub(r"[‘'`][^’'`]*[’'`]", "'X'", msg)[:140]
+                warn_cat[msg]=warn_cat.get(msg,0)+1
             compile_ok=(rc.returncode==0)
         kind, cvals=("missing",None); run_out=""
         if compile_ok and os.path.isfile(exe):
@@ -239,6 +246,8 @@ def main(argv=None):
                 reason="expect both error; C run=%r vm_ok=%r" % ((run_out[:80],), (vm_vals is not None))
         if not ok: buckets[bucket]=buckets.get(bucket,0)+1
         sumc["collected"]+=1; sumc["passed" if ok else "failed"]+=1; sumc["warnings"]+=warn
+        if warn_lines:
+            warn_baseline.append({"id":c["id"],"warnings":warn_lines[:20]})
         cases_out.append({"id":c["id"],"category":c["category"],"status":"passed" if ok else "failed",
                           "bucket":bucket,"reason":reason,"expect":c["expect"],
                           "vm":{"ok": vm_vals is not None, "values": vm_vals},
@@ -258,6 +267,11 @@ def main(argv=None):
          "cases":cases_out}
     led["finished_at"]=time.strftime("%Y-%m-%d %H:%M:%S")
     io.open(a.out,"w",encoding="utf-8",newline="\n").write(json.dumps(led,ensure_ascii=False,indent=2)+"\n")
+    if a.warnings_out:
+        wb={"ts":time.strftime("%Y-%m-%d %H:%M:%S"),"git_commit":a.git_commit,"total":sumc["warnings"],
+            "cases_with_warnings":len(warn_baseline),"categories":dict(sorted(warn_cat.items(),key=lambda kv:-kv[1])[:20]),
+            "cases":warn_baseline}
+        io.open(a.warnings_out,"w",encoding="utf-8",newline="\n").write(json.dumps(wb,ensure_ascii=False,indent=2)+"\n")
     print("B4 %s: collected=%d passed=%d failed=%d rate=%.4f warnings=%d buckets=%r asan=%s ubsan=%s" % (
         a.label or os.path.basename(a.out), sumc["collected"], sumc["passed"], sumc["failed"],
         led["summary"]["pass_rate_executed"], sumc["warnings"], buckets,

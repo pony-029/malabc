@@ -5,7 +5,8 @@ import argparse, io, json, os, re, sys, tempfile, time, html, hashlib
 def load(p): return json.load(io.open(p, encoding="utf-8"))
 
 def main(argv=None):
-    ap=argparse.ArgumentParser(); ap.add_argument("--root",required=True); ap.add_argument("--out-json",required=True); ap.add_argument("--out-html",required=True)
+    ap=argparse.ArgumentParser(); ap.add_argument("--root",required=True)
+    ap.add_argument("--out-json","--out",dest="out_json",default=""); ap.add_argument("--out-html",default=""); ap.add_argument("--label",default="")
     a=ap.parse_args(argv); root=os.path.abspath(a.root)
     for p in (os.path.join(root,"tools"), root, os.path.join(root,"translate")):
         if p not in sys.path: sys.path.insert(0,p)
@@ -52,6 +53,9 @@ def main(argv=None):
     if names:
         fp=os.path.join(old_dir,names[0]+".m")
         if os.path.isfile(fp): old_sample_src=io.open(fp,encoding="utf-8").read()
+    if not old_sample_src:
+        fb=os.path.join(base,"backup","old_c1_matmul_mat2x3_mat2x3_v0.m")
+        if os.path.isfile(fb): old_sample_src=io.open(fb,encoding="utf-8").read()
     probes=[
       probe("invalid_matmul_literal","function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","illegal shape -> front-end reject, no MLC_ERR, not pass"),
       probe("old_sample_rerun",old_sample_src or "function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","old C1 invalid matmul now front-end reject"),
@@ -117,7 +121,19 @@ def main(argv=None):
                                "非法 matmul 形状前端 reject 留痕（MIR reject + skipped reject），不走运行时 MLC_ERR/VM skip 充数",
                                "合法语料 3180/3180、VM skip=0、QF1-QF2 绿；其余 VM skip 必须有 reason/bucket/re_eval_cond",
                                "残余 P1：非法广播仍 runtime MLC_ERR（待前置）、warnings/sanitizer/变异覆盖/规模/语法边界"]}
-    io.open(a.out_json,"w",encoding="utf-8",newline="\n").write(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+    checks={
+      "old30_all_inner_mismatch":bool(report["old_30"]["all_inner_mismatch"]),
+      "invalid_matmul_frontend_reject":bool(probes[0]["class"].startswith("④") and not probes[0]["mlc_err"] and probes[0]["mir_reject"]),
+      "old_sample_frontend_reject":bool(probes[1]["class"].startswith("④") and not probes[1]["mlc_err"] and probes[1]["mir_reject"]),
+      "nonbroadcast_frontend_reject":bool(probes[2]["class"].startswith("④") and not probes[2]["mlc_err"] and probes[2]["mir_reject"]),
+      "unsupported_unmapped":bool(probes[3]["class"].startswith("①") and not probes[3]["mlc_err"]),
+      "skip_detail_valid":bool(skip_gate["skip_detail_valid"]),
+      "QF_ok":not qprobs,
+      "binding_ok":bool(binding["corpus_fp_match"]),
+    }
+    report["checks"]=checks
+    if a.out_json:
+        io.open(a.out_json,"w",encoding="utf-8",newline="\n").write(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     # HTML
     e=html.escape; css="""body{margin:0;background:#0b1020;color:#e8eefc;font:14px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}main{max-width:1150px;margin:0 auto;padding:26px 30px 60px}h1{font-size:26px}h2{font-size:17px;border-left:4px solid #37d3ff;padding-left:10px;margin-top:24px}code{font-family:ui-monospace,Consolas,monospace}.hero{background:linear-gradient(135deg,rgba(55,211,255,.12),rgba(181,140,255,.08)),#111b36;border:1px solid #22335c;border-radius:16px;padding:18px 22px}.sub{color:#93a4c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}.kpi{background:#111b36;border:1px solid #22335c;border-radius:14px;padding:12px 14px}.kpi .v{font:700 21px ui-monospace,Consolas,monospace;color:#2ee6a6}.kpi .k{font-size:12px;color:#93a4c8}.warn .v{color:#ffbf47}table{width:100%;border-collapse:collapse;background:#111b36;border:1px solid #22335c;border-radius:12px;margin:8px 0 14px}th,td{padding:8px 10px;border-bottom:1px solid #22335c;text-align:left;font-size:12.4px;vertical-align:top}th{background:#0e1830;color:#93a4c8;font-size:11px;text-transform:uppercase}pre{background:#0e1830;border:1px solid #22335c;border-radius:10px;padding:11px;overflow:auto;font-size:12px}.badge{display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:999px;border:1px solid #2e4378;font:11.5px ui-monospace,Consolas,monospace}.green{border-color:#2ee6a6;color:#81f5ce}.amber{border-color:#ffbf47;color:#ffd27a}"""
     def table(hd, rows): return "<table><thead><tr>"+"".join("<th>%s</th>"%e(x) for x in hd)+"</tr></thead><tbody>"+"".join("<tr>"+"".join("<td>%s</td>"%x for x in r)+"</tr>" for r in rows)+"</tbody></table>"
@@ -140,9 +156,11 @@ def main(argv=None):
 <h2>5b. 复验（B1/B4 回归；reject 期望同步）</h2><pre>{e(json.dumps(reval,ensure_ascii=False,indent=2))}</pre>
 <h2>6. 下一步验收标准</h2><ul>{''.join('<li>%s</li>'%e(x) for x in report['acceptance_next'])}</ul>
 <p class="sub">说明：{e(report['discrepancy_note'])}</p></main>"""
-    io.open(a.out_html,"w",encoding="utf-8",newline="\n").write("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>P1 Attribution R1594</title><style>"+css+"</style></head><body>"+body+"</body></html>\n")
+    if a.out_html:
+        io.open(a.out_html,"w",encoding="utf-8",newline="\n").write("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>P1 Attribution R1594</title><style>"+css+"</style></head><body>"+body+"</body></html>\n")
     print("P1 audit:", "old_30",len(samples),"all_inner_mismatch",report['old_30']['all_inner_mismatch'],
-          "QF_probs",len(qprobs),"probes",[(p['tag'],p['class'],p['pass'],p['mlc_err']) for p in probes])
-    return 0
+          "QF_probs",len(qprobs),"probes",[(p['tag'],p['class'],p['pass'],p['mlc_err']) for p in probes],
+          "checks",checks)
+    return 0 if all(checks.values()) else 1
 if __name__=="__main__":
     raise SystemExit(main())

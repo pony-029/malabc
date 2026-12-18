@@ -2720,7 +2720,35 @@ def _lower_slice_var(out, code, idx_counter, shapes=None):
 _VCAT_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*\[([^\]]*)\]\s*;?\s*$")
 
 
+
+
+def _emit_balanced_join(out, toks, op, final_dst, prefix, counter):
+    """R1594/B6-P1-03：把 n 元拼接（HCAT/VCAT）按平衡树发射，深度 ceil(log2 n)。
+
+    左深链 >16 会撞 resolved_shape_d depth<=16 → TODO(shape) 桩（500 项下标列表已证）。
+    op 保持结合顺序（相邻配对），结果顺序与左结合一致；Single final 输出用 final_dst。
+    """
+    level = list(toks)
+    while len(level) > 1:
+        nxt = []
+        for i in range(0, len(level), 2):
+            if i + 1 >= len(level):
+                nxt.append(level[i])
+                continue
+            a, b = level[i], level[i + 1]
+            if final_dst is not None and len(level) == 2 and i == 0:
+                dst = final_dst
+            else:
+                counter[0] += 1
+                dst = "%s%d" % (prefix, counter[0])
+            out.append("op:%s:%s:%s:%s" % (op, dst, a, b))
+            nxt.append(dst)
+        level = nxt
+    return level[0]
+
+
 def _lower_vcat(out, code, idx_counter):
+
     """`y = [a; b]` -> `OP-VCAT` 链（竖直拼接）。
 
     只接**纯名字**用分号分隔的形态（真实工程里最常见的 `ph = [ph; h]` 那种别名形式
@@ -2757,29 +2785,12 @@ def _lower_vcat(out, code, idx_counter):
             nm = "m2c_%s_k%d" % (lhs, idx_counter[0])
             out.append("const:%s:%s" % (nm, x))
             row.append(nm)
-        cur_row = row[0]
-        for x in row[1:]:
-            idx_counter[0] += 1
-            dst = "m2c_t%d" % idx_counter[0]
-            out.append("op:OP-HCAT:%s:%s:%s" % (dst, cur_row, x))
-            cur_row = dst
+        cur_row = row[0] if len(row) == 1 else _emit_balanced_join(
+            out, row, "OP-HCAT", None, "m2c_t", idx_counter)
         toks.append(cur_row)
     if lhs in toks:
         return False                     # `x = [x; v]` 自累积：需 realloc，拒绝
-    cur = toks[0]
-    for i, t in enumerate(toks[1:]):
-        last = (i == len(toks) - 2)
-        if last:
-            dst = lhs
-        else:
-            idx_counter[0] += 1
-            # `__v%d` 与 `__k%d` 同类风险（双下划线是保留区），换普通前缀
-            dst = "m2c_v%d" % idx_counter[0]
-        out.append("op:OP-VCAT:%s:%s:%s" % (dst, cur, t))
-        # **`cur = dst` 不能丢**（R1180）：R1175 插入 shape 输出时把这一行
-        # 吞掉了，于是 VCAT 链的每一步都用同一个 `cur`，
-        # 多段拼接（4x4 = 4 段）会生成一条错链——② 从 200 掉到 176 就是它。
-        cur = dst
+    _emit_balanced_join(out, toks, "OP-VCAT", lhs, "m2c_v", idx_counter)
     # **输出真形状**（R1175）：`parts` 是按 `;` 切的段，
     # 所以行数 = len(parts)、列数 = 每段的数。
     # 这一行是 numel 无法提供的信息——`[16]` 既可能是 16 个数，
@@ -2819,16 +2830,7 @@ def _lower_hcat(out, code, idx_counter):
             return False                 # 嵌套拼接/调用：不猜
     if lhs in toks:
         return False                     # 输出与输入别名，需重分配路径
-    cur = toks[0]
-    for i, t in enumerate(toks[1:]):
-        last = (i == len(toks) - 2)
-        if last:
-            dst = lhs
-        else:
-            idx_counter[0] += 1
-            dst = "__h%d" % idx_counter[0]
-        out.append("op:OP-HCAT:%s:%s:%s" % (dst, cur, t))
-        cur = dst
+    _emit_balanced_join(out, toks, "OP-HCAT", lhs, "__h", idx_counter)
     return True
 
 
