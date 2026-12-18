@@ -1,6 +1,6 @@
 {
   "schema": "fullscale-report-c2/v2",
-  "generated_at": "2026-12-19 01:16:43",
+  "generated_at": "2026-12-19 07:35:32",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
@@ -11,7 +11,7 @@
     "fail": 0,
     "rate": 100.0,
     "corpus_fp": "8a1289387318441d",
-    "secs": 408.8,
+    "secs": 364.0,
     "vm": {
       "checked": 3180,
       "ok": 3180,
@@ -174,7 +174,7 @@
   "remaining_p1": [
     "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
     "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
-    "递归自调用 n*f(n-1) 仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
+    "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
   ],
   "archives": [
     "backup/fullflow-classify.c1_3150.json",
@@ -183,7 +183,7 @@
   ],
   "evidence": {
     "C2_ledger.json": 2916,
-    "P1_attribution_R1594.json": 15457,
+    "P1_attribution_R1594.json": 15473,
     "B4_warnings.json": 13205,
     "B4_warnings_zero.json": 171,
     "B5_ledger_expanded.json": 9454,

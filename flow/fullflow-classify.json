@@ -1,5 +1,5 @@
 {
- "ts": "2026-12-18 23:32:09",
+ "ts": "2026-12-19 07:35:19",
  "corpus": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c10",
  "total": 3180,
  "pass": 3180,
@@ -8,7 +8,7 @@
  "jobs": 16,
  "corpus_files": 3180,
  "corpus_fp": "8a1289387318441d",
- "secs": 408.8,
+ "secs": 364.0,
  "cats": {
   "通过": 3180
  },

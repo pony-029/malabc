@@ -406,13 +406,13 @@
         "unmapped": []
       },
       {
-        "tag": "unsupported_recursion",
+        "tag": "unsupported_unknown_call",
         "class": "① 解析/未映射",
         "pass": false,
         "mlc_err": false,
         "reject": [],
         "unmapped": [
-          "unmapped:y = n * f(n - 1);"
+          "unmapped:op:OP-INDEX:y:foo:1"
         ]
       }
     ],
@@ -449,7 +449,7 @@
       "new_secs": 408.8,
       "parent_classify_backup_secs": 384.2
     },
-    "source_commit": "a9185a88",
+    "source_commit": "21b6798c",
     "revalidation": {
       "B1": {
         "collected": 57,
@@ -470,11 +470,11 @@
         "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
       },
       "B3": {
-        "collected": 23,
-        "passed": 23,
+        "collected": 24,
+        "passed": 24,
         "failed": 0,
         "rate": 1.0,
-        "vm_skip": 4,
+        "vm_skip": 3,
         "warnings": null,
         "legacy_note": "期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"
       },
@@ -497,7 +497,7 @@
     "residual_p1": [
       "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
       "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
-      "递归自调用 n*f(n-1) 仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
+      "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
     ],
     "checks": {
       "old30_all_inner_mismatch": true,
@@ -518,6 +518,9 @@
       "multi_output_size": "[r,c]=size(A) → OP-SIZE(A,1/2) 两输出（2x3→23；B3 23/23）",
       "arith_subscript": "条件/表达式算术下标 a(i+1) → _compile_arith i64 临时量 + OP-INDEX（B2 SC-08 47/47）",
       "method_reject": "obj.method(x) → reject:method（④ 策略拒收，B3 reject/method）"
+    },
+    "p1_7_implemented": {
+      "recursion": "rec(5)=120，B3 24/24、vm_skip=3；VM call/call2 字面量实参支持；多函数 call"
     }
   },
   "gates_latest": {
@@ -651,8 +654,25 @@
   "final_report_c2": {
     "json": "flow/fullscale_r1594/final-report-c2.json",
     "html": "flow/fullscale_r1594/final-report-c2.html",
-    "source_commit": "a9185a88",
+    "source_commit": "21b6798c",
     "run_id": "FS-R1594-C2-20261218-b26cbb29",
     "corpus_fp": "8a1289387318441d"
+  },
+  "full_classify_rerun_p17": {
+    "ts": "2026-12-19 07:35:19",
+    "total": 3180,
+    "pass": 3180,
+    "fail": 0,
+    "corpus_fp": "8a1289387318441d",
+    "secs": 364.0,
+    "vm": {
+      "checked": 3180,
+      "ok": 3180,
+      "mismatch": 0,
+      "skip": 0,
+      "skip_details": []
+    },
+    "commit": "21b6798c",
+    "corpus": "C:/Users/ponyp/AppData/Local/Temp/ff_c10"
   }
 }
