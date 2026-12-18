@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>P1 Attribution R1594</title><style>body{margin:0;background:#0b1020;color:#e8eefc;font:14px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}main{max-width:1150px;margin:0 auto;padding:26px 30px 60px}h1{font-size:26px}h2{font-size:17px;border-left:4px solid #37d3ff;padding-left:10px;margin-top:24px}code{font-family:ui-monospace,Consolas,monospace}.hero{background:linear-gradient(135deg,rgba(55,211,255,.12),rgba(181,140,255,.08)),#111b36;border:1px solid #22335c;border-radius:16px;padding:18px 22px}.sub{color:#93a4c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}.kpi{background:#111b36;border:1px solid #22335c;border-radius:14px;padding:12px 14px}.kpi .v{font:700 21px ui-monospace,Consolas,monospace;color:#2ee6a6}.kpi .k{font-size:12px;color:#93a4c8}.warn .v{color:#ffbf47}table{width:100%;border-collapse:collapse;background:#111b36;border:1px solid #22335c;border-radius:12px;margin:8px 0 14px}th,td{padding:8px 10px;border-bottom:1px solid #22335c;text-align:left;font-size:12.4px;vertical-align:top}th{background:#0e1830;color:#93a4c8;font-size:11px;text-transform:uppercase}pre{background:#0e1830;border:1px solid #22335c;border-radius:10px;padding:11px;overflow:auto;font-size:12px}.badge{display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:999px;border:1px solid #2e4378;font:11.5px ui-monospace,Consolas,monospace}.green{border-color:#2ee6a6;color:#81f5ce}.amber{border-color:#ffbf47;color:#ffd27a}</style></head><body><main><div class="hero"><h1>P1 真红归因审计 · 30 例 matmul_mat2x3_mat2x3</h1>
-<div class="sub">run_id <code>FS-R1594-C2-20261218-b26cbb29</code>（parent <code>FS-R1594-20261218-b5fd16b2</code>）· corpus_fp <code>8a1289387318441d</code> · head <code>c303ed17</code> · 生成 2026-12-19 00:37:42</div>
+<div class="sub">run_id <code>FS-R1594-C2-20261218-b26cbb29</code>（parent <code>FS-R1594-20261218-b5fd16b2</code>）· corpus_fp <code>8a1289387318441d</code> · head <code>ee124eea</code> · 生成 2026-12-19 01:10:04</div>
 <div><span class="badge green">非法形状：前端 reject 留痕</span><span class="badge green">C2 3180/3180 · VM skip=0</span><span class="badge amber">残余 P1 保留</span><span class="badge">旧 C1 3150/3180 归档</span></div></div>
 <div class="grid"><div class="kpi "><div class="v">30/30</div><div class="k">旧 C1 matmul 例全部归因（非法形状）</div></div><div class="kpi "><div class="v">3180/3180</div><div class="k">C2 新语料通过</div></div><div class="kpi "><div class="v">0</div><div class="k">VM skip（C2 当前）</div></div><div class="kpi warn"><div class="v">reject</div><div class="k">非法 matmul 已前端拒收（非 MLC_ERR）</div></div><div class="kpi warn"><div class="v">P1</div><div class="k">残余：非广播运行时 MLC_ERR / warnings / sanitizer 等</div></div></div>
 <h2>1. 语义核查与 30 例归因</h2><p>旧 C1 30 例全是 <code>a=[2×3]; b=[2×3]; y=a*b</code>：MATLAB <code>*</code> 是<strong>标准矩阵乘</strong>，内维 3≠2 属<strong>非法形状</strong>；旧路径因无形状注解把 <code>*</code> 降级 OP-MUL 逐元素假绿（旧 C1 之前），B4-P0 形状推导后变成运行时 <code>MLC_ERR</code>（旧 C1 30 failed + vm.skip=30 同源），并非合法数值差异。C2 已将模板改成兼容的 <code>mat2x3 × mat3x2</code> 并重生成 ff_c10，当前 3180/3180、vm.skip=0。</p>
 <table><thead><tr><th>桶</th><th>数量</th><th>状态</th><th>真值/口径</th></tr></thead><tbody><tr><td>A 非法形状拒绝（前端/形状门禁；含 30 legacy matmul + 非广播/2-D 探针）</td><td>30</td><td>fixed_frontend_reject</td><td>MATLAB * 为矩阵乘，2x3 * 2x3 内维 3 != 2 → 非法形状；必须前端 fail-fast reject 并留痕；不得通过/不得流入运行时 MLC_ERR/不得以 VM skip 充数</td></tr><tr><td>B 生成 C 错</td><td>0</td><td>none_open</td><td>gcc 严格编译/三端对拍（B4 51/51）当前 0 例；守卫样本 B4-MX-14 + B5 注入 M2 可检出</td></tr><tr><td>C VM infra/不可驱动</td><td>0</td><td>gate_enforced</td><td>当前 3180 语料 vm.skip=0；旧 C1 的 30 vm.skip 根因是 ② MLC_ERR 无对照值而非 VM 数值错；非法形状改前端拒收后 VM skip 记录为 ④ 策略拒收带 reason/bucket/re_eval_cond</td></tr><tr><td>D 不支持特性登记</td><td>0</td><td>registered_p1</td><td>B3/B2 的 unmapped fail-fast 不是 MLC_ERR；已登记 KNOWN_LIMITS，不计通过</td></tr></tbody></table>
-<h2>2. 当前代码探针（先红后绿结果）</h2><table><thead><tr><th>探针</th><th>期望语义</th><th>MIR reject/unmapped</th><th>分类</th><th>pass?</th><th>MLC_ERR?</th><th>run 输出</th></tr></thead><tbody><tr><td>invalid_matmul_literal</td><td>illegal shape -&gt; front-end reject, no MLC_ERR, not pass</td><td>[&#x27;reject:matmul-shape-mismatch(2x3*2x2)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:matmul-shape-mismatch(2x3*2x2))</td></tr><tr><td>old_sample_rerun</td><td>old C1 invalid matmul now front-end reject</td><td>[&#x27;reject:matmul-shape-mismatch(2x3*2x3)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:matmul-shape-mismatch(2x3*2x3))</td></tr><tr><td>nonbroadcast_add</td><td>illegal broadcast shape -&gt; front-end reject:shape-mismatch(3*2), not MLC_ERR</td><td>[&#x27;reject:shape-mismatch(3*2)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:shape-mismatch(3*2))</td></tr><tr><td>unsupported_continue</td><td>unsupported syntax -&gt; front-end unmapped; registered P1</td><td>[&#x27;unmapped:continue;&#x27;]</td><td>① 解析/未映射</td><td>False</td><td>False</td><td></td></tr></tbody></table>
+<h2>2. 当前代码探针（先红后绿结果）</h2><table><thead><tr><th>探针</th><th>期望语义</th><th>MIR reject/unmapped</th><th>分类</th><th>pass?</th><th>MLC_ERR?</th><th>run 输出</th></tr></thead><tbody><tr><td>invalid_matmul_literal</td><td>illegal shape -&gt; front-end reject, no MLC_ERR, not pass</td><td>[&#x27;reject:matmul-shape-mismatch(2x3*2x2)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:matmul-shape-mismatch(2x3*2x2))</td></tr><tr><td>old_sample_rerun</td><td>old C1 invalid matmul now front-end reject</td><td>[&#x27;reject:matmul-shape-mismatch(2x3*2x3)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:matmul-shape-mismatch(2x3*2x3))</td></tr><tr><td>nonbroadcast_add</td><td>illegal broadcast shape -&gt; front-end reject:shape-mismatch(3*2), not MLC_ERR</td><td>[&#x27;reject:shape-mismatch(3*2)&#x27;]</td><td>④ 策略拒收（前端拒绝/不支持特性）</td><td>False</td><td>False</td><td>f: skipped (reject:shape-mismatch(3*2))</td></tr><tr><td>unsupported_method</td><td>unsupported syntax -&gt; front-end unmapped; registered P1</td><td>[&#x27;unmapped:y = obj_method(x);&#x27;]</td><td>① 解析/未映射</td><td>False</td><td>False</td><td></td></tr></tbody></table>
 <h2>3. VM skip 归因门禁</h2><p>合成非法 matmul 语料经 <code>fullflow_classify.classify_run</code>：</p><pre>{
   &quot;cats&quot;: {
     &quot;④ 策略拒收（前端拒绝/不支持特性）&quot;: 1
@@ -36,7 +36,25 @@
     &quot;rate&quot;: 1.0,
     &quot;vm_skip&quot;: 21,
     &quot;warnings&quot;: null,
-    &quot;legacy_note&quot;: &quot;B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化&quot;
+    &quot;legacy_note&quot;: &quot;期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖&quot;
+  },
+  &quot;B2&quot;: {
+    &quot;collected&quot;: 46,
+    &quot;passed&quot;: 46,
+    &quot;failed&quot;: 0,
+    &quot;rate&quot;: 1.0,
+    &quot;vm_skip&quot;: 0,
+    &quot;warnings&quot;: null,
+    &quot;legacy_note&quot;: &quot;期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖&quot;
+  },
+  &quot;B3&quot;: {
+    &quot;collected&quot;: 22,
+    &quot;passed&quot;: 22,
+    &quot;failed&quot;: 0,
+    &quot;rate&quot;: 1.0,
+    &quot;vm_skip&quot;: 5,
+    &quot;warnings&quot;: null,
+    &quot;legacy_note&quot;: &quot;期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖&quot;
   },
   &quot;B4&quot;: {
     &quot;collected&quot;: 51,
@@ -44,8 +62,8 @@
     &quot;failed&quot;: 0,
     &quot;rate&quot;: 1.0,
     &quot;vm_skip&quot;: null,
-    &quot;warnings&quot;: 151,
-    &quot;legacy_note&quot;: &quot;B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化&quot;
+    &quot;warnings&quot;: 0,
+    &quot;legacy_note&quot;: &quot;期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖&quot;
   }
 }</pre>
 <h2>6. 下一步验收标准</h2><ul><li>30/30 旧例有归因并归档旧 MLC_ERR 为历史证据</li><li>非法 matmul 形状前端 reject 留痕（MIR reject + skipped reject），不走运行时 MLC_ERR/VM skip 充数</li><li>合法语料 3180/3180、VM skip=0、QF1-QF2 绿；其余 VM skip 必须有 reason/bucket/re_eval_cond</li><li>残余 P1：非法广播仍 runtime MLC_ERR（待前置）、warnings/sanitizer/变异覆盖/规模/语法边界</li></ul>
