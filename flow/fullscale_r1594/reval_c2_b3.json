@@ -7,20 +7,20 @@
   "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
   "batch_id": "B3",
   "layer": "L3",
-  "label": "c2-p1-6",
+  "label": "c2-p1-7",
   "seed": 1594,
-  "started_at": "2026-12-19 01:16:16",
+  "started_at": "2026-12-19 07:28:55",
   "summary": {
-    "collected": 23,
-    "executed": 23,
-    "passed": 23,
+    "collected": 24,
+    "executed": 24,
+    "passed": 24,
     "failed": 0,
     "skipped": 0,
     "known": 0,
     "rejected": 0,
     "unrun": 0,
     "pass_rate_executed": 1.0,
-    "vm_skipped_subchecks": 4,
+    "vm_skipped_subchecks": 3,
     "buckets": {}
   },
   "cases": [
@@ -538,24 +538,28 @@
     },
     {
       "id": "B3-UNSUP-03",
-      "category": "unsupported/recursion",
+      "category": "call/recursion-base",
       "status": "passed",
       "bucket": null,
       "reason": "",
       "expect": {
-        "kind": "fail",
-        "values": null
+        "kind": "values",
+        "values": [
+          1.0
+        ]
       },
       "observed": {
-        "kind": "unmapped",
-        "values": null
+        "kind": "values",
+        "values": [
+          1.0
+        ]
       },
-      "link1": "fail",
-      "link2": "skip",
-      "link3": "skip",
-      "vm": "skip",
-      "run": "",
-      "note": "1 条未映射",
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
       "src_sha1": "b22e8a1f6e25f649"
     },
     {
@@ -579,6 +583,32 @@
       "run": "",
       "note": "1 条未映射",
       "src_sha1": "7dbd22c805318b2e"
+    },
+    {
+      "id": "B3-REC-01",
+      "category": "call/recursion",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          120.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          120.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 120\r\nrec: 1",
+      "note": "",
+      "src_sha1": "5dd68808a70f39e4"
     },
     {
       "id": "B3-MOUT-01",
@@ -607,5 +637,5 @@
       "src_sha1": "e67a2bdf2044a9ed"
     }
   ],
-  "finished_at": "2026-12-19 01:16:16"
+  "finished_at": "2026-12-19 07:28:55"
 }

@@ -60,7 +60,7 @@ def main(argv=None):
       probe("invalid_matmul_literal","function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","illegal shape -> front-end reject, no MLC_ERR, not pass"),
       probe("old_sample_rerun",old_sample_src or "function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","old C1 invalid matmul now front-end reject"),
       probe("nonbroadcast_add","function y = f()\na=[1 2 3];\nb=[1 2];\ny=a+b;\nend\n","illegal broadcast shape -> front-end reject:shape-mismatch(3*2), not MLC_ERR"),
-      probe("unsupported_recursion","function y = f(n)\nif (n <= 1)\n  y = 1;\nelse\n  y = n * f(n - 1);\nend\nend\n","unsupported syntax -> front-end unmapped; registered P1"),
+      probe("unsupported_unknown_call","function y = f()\ny = foo(1);\nend\n","unknown library call -> front-end unmapped; registered P1"),
     ]
     # --- synthetic classifier corpus for skip attribution (front-end reject) ---
     W2=tempfile.mkdtemp(prefix="p1_corp_"); os.makedirs(os.path.join(W2,"corp"))
@@ -80,7 +80,7 @@ def main(argv=None):
       {"bucket":"C VM infra/不可驱动","count":0,"cases":[],
        "truth":"当前 3180 语料 vm.skip=0；旧 C1 的 30 vm.skip 根因是 ② MLC_ERR 无对照值而非 VM 数值错；非法形状改前端拒收后 VM skip 记录为 ④ 策略拒收带 reason/bucket/re_eval_cond",
        "status":"gate_enforced"},
-      {"bucket":"D 不支持特性登记","count":0,"cases":["recursion n*f(n-1)"],
+      {"bucket":"D 不支持特性登记","count":0,"cases":["unknown library call foo(1)"],
        "truth":"B3/B2 的 unmapped fail-fast 不是 MLC_ERR；已登记 KNOWN_LIMITS，不计通过",
        "status":"registered_p1"}]
     # --- current corpus & gate/binding ---

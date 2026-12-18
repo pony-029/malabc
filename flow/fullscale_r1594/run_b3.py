@@ -56,11 +56,14 @@ C("B3-CONT-02", "control/continue-while", ("values", [8.0]),
 C("B3-UNSUP-02", "multi-output/size-sum", ("values", [5.0]),
   "y = 1;\n[r, c] = size(A);\ny = r + c;\n", "function y = f(A)\n",
   "% @m2c shape A 2,3\n% @m2c shape y 1\n")
-C("B3-UNSUP-03", "unsupported/recursion", ("fail", None),
+C("B3-UNSUP-03", "call/recursion-base", ("values", [1.0]),
   "if (n <= 1)\n  y = 1;\nelse\n  y = n * f(n - 1);\nend\n",
   "function y = f(n)\n", "% @m2c shape n 1\n% @m2c shape y 1\n")
 C("B3-UNSUP-04", "reject/method", ("reject", "method"),
   "y = obj.method(x);\n", "function y = f(x)\n")
+C("B3-REC-01", "call/recursion", ("values", [120.0]),
+  "y = rec(5);\nend\nfunction z = rec(n)\n% @m2c shape n 1\n% @m2c shape z 1\nif (n <= 1)\n  z = 1;\nelse\n  z = n * rec(n - 1);\nend\n",
+  "function y = f()\n", "% @m2c shape y 1\n")
 C("B3-MOUT-01", "multi-output/size", ("values", [23.0]),
   "[r, c] = size(A);\ny = r * 10 + c;\n", "function y = f(A)\n",
   "% @m2c shape A 2,3\n% @m2c shape y 1\n")

@@ -926,9 +926,17 @@ def exec_block(stmts, env, by_name, depth=0):
             callee = by_name.get(fname)
             if callee is None or len(callee.rets) != len(names):
                 return False
-            avals = [env.get(a) for a in args]
-            if any(v is None for v in avals):
-                return False
+            # R1594/P1-7：调用实参可以是字面量（如 f(5)）或临时量；字面量未在
+            # env 时按数值常量 1×1 Arr 传入（早前 env.get("5") None → 递归/调用 skip）。
+            avals = []
+            for a in args:
+                v = env.get(a)
+                if v is None:
+                    n = _num(a, env)
+                    if n is None:
+                        return False
+                    v = Arr([float(n)], [1])
+                avals.append(v)
             res = call(callee, avals, by_name, depth + 1)
             if res is None or len(res) != len(names):
                 return False
@@ -939,9 +947,15 @@ def exec_block(stmts, env, by_name, depth=0):
             callee = by_name.get(fname)
             if callee is None or len(callee.rets) != 1:
                 return False
-            avals = [env.get(a) for a in args]
-            if any(v is None for v in avals):
-                return False
+            avals = []
+            for a in args:
+                v = env.get(a)
+                if v is None:
+                    n = _num(a, env)
+                    if n is None:
+                        return False
+                    v = Arr([float(n)], [1])
+                avals.append(v)
             res = call(callee, avals, by_name, depth + 1)
             if res is None:
                 return False

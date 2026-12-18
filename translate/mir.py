@@ -324,6 +324,12 @@ def _side_atom(text):
     """把表达式的一侧解析成 ('call', fname, arg) / ('num', n) / ('name', n)。"""
     m = _EXPR_SIDE.match(text.strip())
     if not m:
+        # R1594/P1-7：递归/调用实参可以是算术表达式 `f(n - 1)`（原 regex 只认名字/数字，
+        # 于是递归自调用整句 unmapped）。单实参在这里保留原表达式，由 _lower_binary
+        # 在调用前先降成临时量；双参下标仍走 _EXPR_SIDE。
+        _mc = re.match(r"^([A-Za-z_]\w*)\s*\((.*)\)$", text.strip())
+        if _mc and "," not in _mc.group(2) and _mc.group(2).strip():
+            return ("call", _mc.group(1), _mc.group(2).strip(), None)
         return None
     if m.group(1):
         # 第三组是**第二个下标**（2-D 下标 `A(i,j)`）；没有就是 None
@@ -1245,6 +1251,13 @@ def _lower_binary(lhs, left, op, right, fnames, emit, counter, src_line=0,
     for side in sides:
         if side[0] == "call":
             _, fname, arg, arg2 = side
+            if arg2 is None and not re.match(r"^(?:[A-Za-z_]\w*|-?\d+(?:\.\d+)?)$", (arg or "").strip()):
+                counter[0] += 1
+                _at = "__arg%d" % counter[0]
+                if not _lower_expr(_at, (arg or "").strip(), fnames, _emit,
+                                   counter, src_line, shapes):
+                    return False
+                arg = _at
             if arg2 is not None:
                 # `A(i,j)` 当操作数：先降成线性下标的临时量
                 shp = (shapes or {}).get(fname)
