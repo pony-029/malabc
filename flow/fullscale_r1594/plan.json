@@ -134,10 +134,12 @@
     {
       "id": "B6",
       "layer": "L6",
-      "status": "executed_with_P1_corpus_debt_qf2_red",
+      "status": "done_closed_by_c2",
       "ledger": "flow/fullscale_r1594/B6_ledger.json",
       "fix_commit": "acd6f401",
-      "red_baseline": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json"
+      "red_baseline": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json",
+      "c2_ledger": "flow/fullscale_r1594/C2_ledger.json",
+      "fix_commit_c2": "b26cbb29"
     },
     {
       "id": "B7",
@@ -329,5 +331,16 @@
       "root_cause": "B6-F1/F-COUNT：语料模板 30 例 mat2x3*mat2x3 内维不匹配，现在按 MATLAB 语义 fail-fast；这是真实红门，未改断言/未删样本/未改 corpus_fp（760dc70c6ed89edd 固定）",
       "re_eval_cond": "用户授权修 gen_cases 组合并重生成新 corpus_fp 后重跑 classify+check_fullflow_classify；否则维持真红并在 KNOWN_LIMITS/报告列为 corpus debt"
     }
-  }
+  },
+  "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
+  "corpus_fp_c2": "8a1289387318441d",
+  "c2_result": {
+    "new_corpus_pass": 3180,
+    "new_corpus_total": 3180,
+    "new_corpus_fail": 0,
+    "vm_skip": 0,
+    "gates_rc": 0,
+    "cache_binding_ok": true
+  },
+  "c2_fix_commit": "b26cbb29"
 }

@@ -1,0 +1,116 @@
+{
+  "schema": "fullscale-report-c2/v1",
+  "generated_at": "2026-12-18 23:20:40",
+  "run_id": "FS-R1594-C2-20261218-b26cbb29",
+  "parent_run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b26cbb290a4084f2827f813da3ee1c224781f67f",
+  "corpus_fp": "8a1289387318441d",
+  "corpus_fp_parent": "760dc70c6ed89edd",
+  "new_corpus": {
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c10",
+    "corpus_fp": "8a1289387318441d",
+    "total": 3180,
+    "pass": 3180,
+    "fail": 0,
+    "rate": 100.0,
+    "vm": {
+      "checked": 3180,
+      "ok": 3180,
+      "mismatch": 0,
+      "skip": 0
+    },
+    "cats": {
+      "通过": 3180
+    },
+    "secs": 396.1,
+    "secs_delta_pct": 3.1
+  },
+  "old_corpus": {
+    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c9",
+    "corpus_fp": "760dc70c6ed89edd",
+    "total": 3180,
+    "pass": 3150,
+    "fail": 30,
+    "vm": {
+      "checked": 3150,
+      "ok": 3150,
+      "mismatch": 0,
+      "skip": 30
+    },
+    "secs": 385.0,
+    "backup": "flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json"
+  },
+  "gates": {
+    "check_all_fast": "rc=0；54/54 executed 全绿（注册 55，skip check_generated_compiles --fast）；check_fullflow_classify QF1–QF2 OK（含新 3180/3180、vm.skip=0）"
+  },
+  "cache_v5_test": {
+    "cold_rc": 0,
+    "warm_rc": 0,
+    "cold_secs": 5.24,
+    "warm_secs": 0.2,
+    "warm_hit": true,
+    "fields_equal": true,
+    "cache_written_by_cold": true,
+    "cache_version": 5,
+    "cache_restored": true
+  },
+  "binding_test": {
+    "cache_version": 5,
+    "corpus_fp_change_changes_fp": true,
+    "rules_change_changes_fp": true,
+    "ts_only_same_corpus_fp_keeps_fp": true
+  },
+  "fixes": [
+    {
+      "id": "C2-FIX-01",
+      "file": "tools/gen_cases.py",
+      "summary": "新增 mat3x2 形状；matmul 组合 mat2x3×mat2x3 → mat2x3×mat3x2；重生成 ff_c10 3180"
+    },
+    {
+      "id": "C2-FIX-02",
+      "file": "tools/gate_cache.py",
+      "summary": "CACHE_VERSION 4→5；fingerprint 增 _binding_salt：rules=failures.json 内容哈希 + corpus=fullflow-classify.json 的 corpus_fp（去 ts）"
+    }
+  ],
+  "debt_update": {
+    "resolved": [
+      "B6-F1",
+      "B6-GATE-QF2",
+      "B6-P1-01（cache binding 已全局绑定 rules+corpus_fp）",
+      "B6-P1-02"
+    ],
+    "remaining_p1": [
+      "B4-P1-02 (147 warnings baseline pending)",
+      "B4-P1-03 (ASan/UBSan unavailable)",
+      "B5-P1-01 (mutations only 6 not full R1–R12)",
+      "B6-P1-03 (larger scale/non-balanced chains)",
+      "B2-P1-01/02",
+      "B3-P1-01..04"
+    ]
+  },
+  "historical_suites": {
+    "collected": 179,
+    "executed": 179,
+    "passed": 179,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 1.0
+  },
+  "historical_mutation": {
+    "injections": 6,
+    "killed": 6,
+    "killed_target": 6,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "rounds": 2,
+    "baseline_all_green": true,
+    "rollback_clean_all": true,
+    "post_rollback_main_green": true
+  },
+  "historical_open_debt_count": 16,
+  "run_id_historical": "FS-R1594-20261218-b5fd16b2",
+  "note": "C2 修复后新语料与缓存绑定单源报告；B1–B6 历史账本保留原 run_id/binding；旧 C1 3150/3180 归档。"
+}

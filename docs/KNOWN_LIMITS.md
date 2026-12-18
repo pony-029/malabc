@@ -173,3 +173,14 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
   `continue`、多输出 `[r,c]=size(A)`、自递归调用、对象方法 `obj.method(x)`（B2/B3 的 P1 清单）。
 - 单源报告：`flow/fullscale_r1594/final-report.html` / `final-report.json`；绑定 run_id=`FS-R1594-20261218-b5fd16b2`、
   corpus_fp=`760dc70c6ed89edd`。
+
+
+### C2 复议结果（R1594/B7 后续，run_id `FS-R1594-C2-20261218-b26cbb29`）
+
+- 3180 语料模板已修：`gen_cases.matmul` 组合 `mat2x3×mat2x3` → `mat2x3×mat3x2`（新增 `mat3x2` 形状），重生成 `ff_c10`：
+  **3180/3180 通过、VM 3180 ok / skip 0，corpus_fp=`8a1289387318441d`**；旧 `ff_c9`（3150/3180，30 F-COUNT）与
+  `flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json` 归档。`check_fullflow_classify QF2` 转绿，`check_all --fast` 54/54 rc=0。
+- 缓存绑定已闭环：`gate_cache` v5 指纹新增 `_binding_salt`（`flow/failures.json` 内容哈希 + `flow/fullflow-classify.json` 稳定 `corpus_fp`），
+  冷/热 test 通过；仅 ts 变化不使语料指纹变，corpus_fp/rules 变即失效。
+- 仍遗留（P1 未闭）：B4 147 warning 基线、ASan/UBSan 不可用、B5 变异仅 6 点、B6 更大规模/非平衡长链、B2/B3 语法边界；
+  详见 `flow/fullscale_r1594/C2_ledger.json`。
