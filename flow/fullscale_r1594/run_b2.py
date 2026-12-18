@@ -14,6 +14,10 @@ def C(cid, cat, expect, body, header="function y = f()\n", ann="", special=None)
                   "src": header + ann + body + "end\n", "special": special})
 
 # ---- A. 复合条件/短路/标量真值 ----
+C("B2-SCL-11", "scalar/float-literal-add", ("values", [1.5, 2.5, 3.5]),
+  "y = a + 0.5;\n", "function y = f(a)\n", "% @m2c shape a 3\n% @m2c shape y 3\n")
+C("B2-SCL-12", "scalar/float-literal-mul", ("values", [0.5, 1.0, 1.5]),
+  "y = 0.5 * a;\n", "function y = f(a)\n", "% @m2c shape a 3\n% @m2c shape y 3\n")
 C("B2-SC-01", "cond/short-circuit-and", ("values", [0.0]),
   "i = 0;\ny = 0;\nif (i > 0 && a(i) > 0)\n  y = 1;\nend\n",
   "function y = f(a)\n", "% @m2c shape a 4\n% @m2c shape y 1\n")

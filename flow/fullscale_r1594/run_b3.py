@@ -47,8 +47,11 @@ C("B3-REJ-01", "reject/varargin", ("reject", "varargin"),
   "y = 1;\n", "function y = f(varargin)\n", "% @m2c shape y 1\n")
 C("B3-REJ-02", "reject/cell", ("reject", "cell"),
   "c = {x};\ny = c{1};\n", "function y = f(x)\n")
-C("B3-UNSUP-01", "unsupported/continue", ("fail", None),
+C("B3-UNSUP-01", "control/continue-for", ("values", [8.0]),
   "s = 0;\nfor i = 1:4\n  if (i == 2)\n    continue;\n  end\n  s = s + i;\nend\ny = s;\n",
+  ann="% @m2c shape y 1\n")
+C("B3-CONT-02", "control/continue-while", ("values", [8.0]),
+  "i = 0;\ns = 0;\nwhile (i < 4)\n  i = i + 1;\n  if (i == 2)\n    continue;\n  end\n  s = s + i;\nend\ny = s;\n",
   ann="% @m2c shape y 1\n")
 C("B3-UNSUP-02", "unsupported/multi-output", ("fail", None),
   "y = 1;\n[r, c] = size(A);\ny = r + c;\n", "function y = f(A)\n",

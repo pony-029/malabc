@@ -60,7 +60,7 @@ def main(argv=None):
       probe("invalid_matmul_literal","function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","illegal shape -> front-end reject, no MLC_ERR, not pass"),
       probe("old_sample_rerun",old_sample_src or "function y = f()\na=[1 2 3;4 5 6];\nb=[1 2;3 4];\ny=a*b;\nend\n","old C1 invalid matmul now front-end reject"),
       probe("nonbroadcast_add","function y = f()\na=[1 2 3];\nb=[1 2];\ny=a+b;\nend\n","illegal broadcast shape -> front-end reject:shape-mismatch(3*2), not MLC_ERR"),
-      probe("unsupported_continue","function y = f()\ns=0;\nfor i=1:3\n  if (i==2)\n    continue;\n  end\n  s=s+i;\nend\ny=s;\nend\n","unsupported syntax -> front-end unmapped; registered P1"),
+      probe("unsupported_method","function y = f(x)\ny = obj.method(x);\nend\n","unsupported syntax -> front-end unmapped; registered P1"),
     ]
     # --- synthetic classifier corpus for skip attribution (front-end reject) ---
     W2=tempfile.mkdtemp(prefix="p1_corp_"); os.makedirs(os.path.join(W2,"corp"))
@@ -80,7 +80,7 @@ def main(argv=None):
       {"bucket":"C VM infra/不可驱动","count":0,"cases":[],
        "truth":"当前 3180 语料 vm.skip=0；旧 C1 的 30 vm.skip 根因是 ② MLC_ERR 无对照值而非 VM 数值错；非法形状改前端拒收后 VM skip 记录为 ④ 策略拒收带 reason/bucket/re_eval_cond",
        "status":"gate_enforced"},
-      {"bucket":"D 不支持特性登记","count":0,"cases":["continue","multi-output","recursion","method","a+0.5","conditional a(i+1)"],
+      {"bucket":"D 不支持特性登记","count":0,"cases":["multi-output [r,c]=size(A)","recursion","method","conditional a(i+1)"],
        "truth":"B3/B2 的 unmapped fail-fast 不是 MLC_ERR；已登记 KNOWN_LIMITS，不计通过",
        "status":"registered_p1"}]
     # --- current corpus & gate/binding ---
@@ -98,13 +98,14 @@ def main(argv=None):
     head=subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=root).decode().strip()
     status=subprocess.check_output(["git","status","--porcelain"],cwd=root).decode("utf-8","replace")
     reval={}
-    for tag,fn in (("B1","reval_c2_b1.json"),("B4","reval_c2_b4.json")):
+    for tag,fn in (("B1","reval_c2_b1.json"),("B2","reval_c2_b2.json"),("B3","reval_c2_b3.json"),("B4","reval_c2_b4_warnzero.json")):
         fp=os.path.join(base,fn)
         if os.path.isfile(fp):
             rr=load(fp); reval[tag]={"collected":rr["summary"].get("collected"),"passed":rr["summary"].get("passed"),
                                      "failed":rr["summary"].get("failed"),"rate":rr["summary"].get("pass_rate_executed"),
                                      "vm_skip":rr["summary"].get("vm_skipped_subchecks"),
-                                     "warnings":rr["summary"].get("compile_warnings"),"legacy_note":"B1/B4 只更新拒绝期望（非法形状改前端 reject）；真实断言未弱化"}
+                                     "warnings":rr["summary"].get("compile_warnings"),
+                                     "legacy_note":"期望随功能升级同步（非法形状前端 reject / continue / 浮点字面量二元）；未弱化断言；旧 ledger 只追加不覆盖"}
     report={"schema":"p1-attribution/v1","generated_at":time.strftime("%Y-%m-%d %H:%M:%S"),
             "run_id_c2":c2led.get("run_id"),"parent_run_id":c2led.get("parent_run_id"),
             "corpus_fp":c2.get("corpus_fp"),"head_commit":head,"working_tree_dirty_before_commit":bool(status.strip()),

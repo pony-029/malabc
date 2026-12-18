@@ -315,7 +315,9 @@ def _var_line(kind, name, f):
 _EXPR_SIDE = re.compile(
     r"^(?:([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*|\d+)\s*"
     r"(?:,\s*([A-Za-z_]\w*|\d+)\s*)?\)"
-    r"|(\d+)|([A-Za-z_]\w*))$")
+    # R1594/P1-5：浮点/负/科学计数法字面量可作二元表达式的一侧
+    # （早前只有 `\d+`，`a + 0.5` 落到 unmapped）。
+    r"|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([A-Za-z_]\w*))$")
 
 
 def _side_atom(text):
@@ -3262,8 +3264,12 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 code = _pl
             # `break` —— MIR 有该语句（发射器 `Stmt::Break`），但前端此前没接。
             # 回译产物里 `while 1 == 1` 循环必然带它，所以往返闭环需要这一步。
-            if code.strip() == "break":
+            _kwstmt = code.strip().rstrip(";").strip()
+            if _kwstmt == "break":
                 out.append("break")
+                continue
+            if _kwstmt == "continue":
+                out.append("continue")
                 continue
             _ia = _lower_index_arith(code, out, idx_counter,
                                      f.get("shapes") or {})

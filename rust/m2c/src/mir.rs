@@ -66,6 +66,8 @@ pub enum Stmt {
     /// 为什么需要：`while` 的条件若需要降级（语句只能写在循环体内），
     /// 就得写成 `while (1) { <降级>; if (!cond) break; ... }`。
     Break { src: i64 },
+    /// `continue` —— 跳过本轮剩余语句（R1594/P1-5）。
+    Continue { src: i64 },
     /// `fail` —— `error(...)` 的端口：以 MLC_ERR 退出（跳到清理段）。
     Fail { src: i64 },
     /// `return` —— 提前结束本函数（跳到清理段，先释放临时量）。
@@ -202,7 +204,7 @@ pub fn walk_stmts<F: FnMut(&Stmt)>(stmts: &[Stmt], f: &mut F) {
             Stmt::Op(_) | Stmt::Set { .. } | Stmt::SetBin { .. } | Stmt::Call { .. }
             | Stmt::Mov { .. }
             | Stmt::Call2 { .. }
-            | Stmt::Const { .. } | Stmt::Fill { .. } | Stmt::Break { .. }
+            | Stmt::Const { .. } | Stmt::Fill { .. } | Stmt::Break { .. } | Stmt::Continue { .. }
             | Stmt::Return { .. } | Stmt::Fail { .. } => {}
             Stmt::For { body, .. } => walk_stmts(body, f),
             Stmt::If { then_body, else_body, .. } => {
@@ -497,6 +499,11 @@ pub fn parse(text: &str) -> Result<Vec<Func>, String> {
         }
         if line == "break" {
             push_stmt!(Stmt::Break { src: pending_src });
+            pending_src = 0;
+            continue;
+        }
+        if line == "continue" {
+            push_stmt!(Stmt::Continue { src: pending_src });
             pending_src = 0;
             continue;
         }

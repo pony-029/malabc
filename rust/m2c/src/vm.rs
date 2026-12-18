@@ -332,6 +332,7 @@ impl Vm {
                     }
                     match self.exec_block(body)? {
                         Flow::Break => break,
+                        Flow::Continue => continue,
                         Flow::Return => return Ok(Flow::Return),
                         Flow::Next => {}
                     }
@@ -357,6 +358,7 @@ impl Vm {
                     self.env.insert(var.clone(), Val::scalar(k));
                     match self.exec_block(body)? {
                         Flow::Break => break,
+                        Flow::Continue => { k += 1.0; continue; }
                         Flow::Return => return Ok(Flow::Return),
                         Flow::Next => {}
                     }
@@ -365,6 +367,7 @@ impl Vm {
                 Ok(Flow::Next)
             }
             Stmt::Break { .. } => Ok(Flow::Break),
+            Stmt::Continue { .. } => Ok(Flow::Continue),
             Stmt::Return { .. } => Ok(Flow::Return),
             Stmt::Fail { .. } => Err("MIR 里显式标记了 Fail（该路径不支持）".into()),
             Stmt::Call { lhs, func, args, .. } => {
@@ -927,6 +930,7 @@ impl Vm {
 enum Flow {
     Next,
     Break,
+    Continue,
     Return,
 }
 

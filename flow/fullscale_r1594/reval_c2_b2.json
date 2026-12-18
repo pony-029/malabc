@@ -1,0 +1,1291 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B2",
+  "layer": "L2",
+  "label": "c2-p1-5",
+  "seed": 1594,
+  "started_at": "2026-12-19 01:09:15",
+  "summary": {
+    "collected": 46,
+    "executed": 46,
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 1.0,
+    "vm_skipped_subchecks": 0,
+    "buckets": {}
+  },
+  "cases": [
+    {
+      "id": "B2-SCL-11",
+      "category": "scalar/float-literal-add",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1.5 2.5 3.5",
+      "note": "",
+      "src_sha1": "a8aef6eeebfe4a9b"
+    },
+    {
+      "id": "B2-SCL-12",
+      "category": "scalar/float-literal-mul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0.5 1 1.5",
+      "note": "",
+      "src_sha1": "271d68ffcc5ca514"
+    },
+    {
+      "id": "B2-SC-01",
+      "category": "cond/short-circuit-and",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "6395a8e4ce5822e0"
+    },
+    {
+      "id": "B2-SC-02",
+      "category": "cond/short-circuit-or",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "01d162bf6ab0a3db"
+    },
+    {
+      "id": "B2-SC-03",
+      "category": "cond/scalar-loop",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 3",
+      "note": "",
+      "src_sha1": "4d300fe4f4fb03a1"
+    },
+    {
+      "id": "B2-SC-04",
+      "category": "cond/mixed-loop",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "6fa088581b1f253d"
+    },
+    {
+      "id": "B2-SC-05",
+      "category": "cond/mixed-if",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "d64085c076aea344"
+    },
+    {
+      "id": "B2-TR-01",
+      "category": "cond/vector-all-false",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "de44e14aa6cf6a44"
+    },
+    {
+      "id": "B2-TR-02",
+      "category": "cond/vector-all-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "09970b74977efc27"
+    },
+    {
+      "id": "B2-TR-03",
+      "category": "cond/vector-bare-zero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "5f1fe6f5184169d7"
+    },
+    {
+      "id": "B2-TR-05",
+      "category": "cond/vector-scalar-left-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "822048f70c527217"
+    },
+    {
+      "id": "B2-SC-06",
+      "category": "cond/short-circuit-while",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 5",
+      "note": "",
+      "src_sha1": "eb59ff11126906b2"
+    },
+    {
+      "id": "B2-SC-07",
+      "category": "cond/short-circuit-paren",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "69d45972445e58b7"
+    },
+    {
+      "id": "B2-TR-04",
+      "category": "cond/vector-scalar-left",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "154a7c8e6d37bdf4"
+    },
+    {
+      "id": "B2-SCL-01",
+      "category": "scalar/add-int",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2 3 4",
+      "note": "",
+      "src_sha1": "4782b6aca72a44fc"
+    },
+    {
+      "id": "B2-SCL-02",
+      "category": "scalar/mul-int",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0,
+          4.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2 4 6",
+      "note": "",
+      "src_sha1": "c81db8c2aa62a912"
+    },
+    {
+      "id": "B2-SCL-03",
+      "category": "scalar/div-left",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          0.5,
+          0.3333333333333333
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          0.5,
+          0.3333333333333333
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 0.5 0.33333333333333331",
+      "note": "",
+      "src_sha1": "00bad29af22b0e1c"
+    },
+    {
+      "id": "B2-SCL-04",
+      "category": "scalar/float-var-add",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.5,
+          2.5,
+          3.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1.5 2.5 3.5",
+      "note": "",
+      "src_sha1": "5aad941f994a5724"
+    },
+    {
+      "id": "B2-SCL-05",
+      "category": "scalar/float-var-mul",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0.5 1 1.5",
+      "note": "",
+      "src_sha1": "dc2694dbc1607eb6"
+    },
+    {
+      "id": "B2-SCL-06",
+      "category": "scalar/array-lhs-i64",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "06f686bbbfe36def"
+    },
+    {
+      "id": "B2-SCL-07",
+      "category": "scalar/neg-literal",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          -1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -1",
+      "note": "",
+      "src_sha1": "ee3f59aa6e16b99f"
+    },
+    {
+      "id": "B2-SCL-08",
+      "category": "scalar/ret-300",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          300.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          300.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 300",
+      "note": "",
+      "src_sha1": "f5543d57e6a947c1"
+    },
+    {
+      "id": "B2-SCL-09",
+      "category": "scalar/ret-257",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          257.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          257.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 257",
+      "note": "",
+      "src_sha1": "3d5cdb7df0219a12"
+    },
+    {
+      "id": "B2-SCL-10",
+      "category": "scalar/big-round",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          9007199254740992.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          9007199254740992.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 9007199254740992",
+      "note": "",
+      "src_sha1": "44c8a09c060f93bb"
+    },
+    {
+      "id": "B2-NUM-01",
+      "category": "num/inf",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          Infinity
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          Infinity
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: inf",
+      "note": "",
+      "src_sha1": "b4ab8cba1ed25b1a"
+    },
+    {
+      "id": "B2-NUM-02",
+      "category": "num/ninf",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          -Infinity
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -Infinity
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -inf",
+      "note": "",
+      "src_sha1": "7ae99196baa58370"
+    },
+    {
+      "id": "B2-NUM-03",
+      "category": "num/nan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          NaN
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          NaN
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -nan(ind)",
+      "note": "",
+      "src_sha1": "6b434cfd3026720b"
+    },
+    {
+      "id": "B2-NUM-04",
+      "category": "num/neg-zero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          -0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: -0",
+      "note": "",
+      "src_sha1": "2d8c3bf04894b68c"
+    },
+    {
+      "id": "B2-NUM-05",
+      "category": "num/subnormal",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5e-324
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          5e-324
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 4.9406564584124654e-324",
+      "note": "",
+      "src_sha1": "f48dbd991640f551"
+    },
+    {
+      "id": "B2-NUM-06",
+      "category": "num/nan-eq-false",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "90474a75cbf729a5"
+    },
+    {
+      "id": "B2-NUM-07",
+      "category": "num/nan-ne-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e7ed94967b1b7b07"
+    },
+    {
+      "id": "B2-NUM-08",
+      "category": "num/isfinite-nan",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "b9dc0a4b8e44160b"
+    },
+    {
+      "id": "B2-NUM-09",
+      "category": "num/isinf-divzero",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e37fce12a27dd920"
+    },
+    {
+      "id": "B2-NUM-10",
+      "category": "num/isfinite-vec",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 1 1",
+      "note": "",
+      "src_sha1": "2fe03fd22fecd635"
+    },
+    {
+      "id": "B2-PRD-01",
+      "category": "pred/isscalar-1",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "f8ee8765b06577f0"
+    },
+    {
+      "id": "B2-PRD-02",
+      "category": "pred/isvector-row",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e517ccf55c37e382"
+    },
+    {
+      "id": "B2-PRD-03",
+      "category": "pred/isvector-mat",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "e1fd70b655720c39"
+    },
+    {
+      "id": "B2-PRD-04",
+      "category": "pred/ismatrix",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "e04097f91624f41d"
+    },
+    {
+      "id": "B2-PRD-05",
+      "category": "pred/isnumeric",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "67d31d2746212a4b"
+    },
+    {
+      "id": "B2-PRD-06",
+      "category": "pred/ischar",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "bb27775c69bc1db1"
+    },
+    {
+      "id": "B2-PRD-07",
+      "category": "pred/islogical",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "3e1c2232a79fffa4"
+    },
+    {
+      "id": "B2-PRD-08",
+      "category": "pred/multi",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 0",
+      "note": "",
+      "src_sha1": "194ed93c2f1da6c6"
+    },
+    {
+      "id": "B2-CPY-01",
+      "category": "copy/2d-local",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "a41b7202c4d62cda"
+    },
+    {
+      "id": "B2-CPY-02",
+      "category": "copy/2d-chain",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "bddd931962687405"
+    },
+    {
+      "id": "B2-CPY-03",
+      "category": "copy/direct",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3 4 5 6",
+      "note": "",
+      "src_sha1": "1b6aa7785e9c0c3a"
+    },
+    {
+      "id": "B2-CPY-04",
+      "category": "copy/vector",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1 2 3",
+      "note": "",
+      "src_sha1": "4192d391f55e73fc"
+    }
+  ],
+  "finished_at": "2026-12-19 01:09:15"
+}

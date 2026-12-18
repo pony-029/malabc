@@ -1847,6 +1847,10 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                 if let Some(c) = src_comment(*src, indent) { out.push(c); }
                 out.push(format!("{}break;", indent));
             }
+            Stmt::Continue { src } => {
+                if let Some(c) = src_comment(*src, indent) { out.push(c); }
+                out.push(format!("{}continue;", indent));
+            }
             Stmt::SetBin { lhs, op, a, b, src } => {
                 if let Some(c) = src_comment(*src, indent) { out.push(c); }
                 // 左值可能是 **i64 标量**（`var:x:i64`），也可能是 `set:` 出来的

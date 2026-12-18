@@ -694,6 +694,8 @@ def parse(text):
                           "body": []})
         elif ln == "break":
             emit(("break", None, None))
+        elif ln == "continue":
+            emit(("continue", None, None))
         elif ln == "return":
             emit(("return", None, None))
         elif ln == "fail":
@@ -956,6 +958,9 @@ def exec_block(stmts, env, by_name, depth=0):
                 # 循环继续跑完导致 VM 结果不等，break 用例全被 skip）。
                 if env.pop("__break__", None):
                     break
+                # R1594/P1-5：continue 清标志后进入下一轮，不能把标志漏到循环外。
+                if env.pop("__continue__", None):
+                    continue
         elif kind == "if":
             c = _cond(env, data)
             if c is None:
@@ -965,6 +970,8 @@ def exec_block(stmts, env, by_name, depth=0):
                 return False
         elif kind == "break":
             env["__break__"] = True
+        elif kind == "continue":
+            env["__continue__"] = True
         elif kind == "return":
             raise _ReturnSignal()
         elif kind == "fail":
@@ -977,14 +984,17 @@ def exec_block(stmts, env, by_name, depth=0):
                 if not c:
                     break
                 env.pop("__break__", None)
+                env.pop("__continue__", None)
                 if not exec_block(body, env, by_name, depth + 1):
                     return False
                 if env.pop("__break__", None):
                     break
+                if env.pop("__continue__", None):
+                    continue
             else:
                 return False
         # break 要立刻停止本轮剩余语句，否则后面的赋值还会执行（差一轮）
-        if env.get("__break__"):
+        if env.get("__break__") or env.get("__continue__"):
             return True
     return True
 
