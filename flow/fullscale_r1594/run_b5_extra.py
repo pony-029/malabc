@@ -16,7 +16,7 @@ MUT=[
  {"id":"M10","seed":15950,"suite":"P1","target":"nonbroadcast_frontend_reject","file":"translate/mir.py",
   "desc":"关闭不可广播前端 reject（退回运行时错误）",
   "old":"        if da != db and da != 1 and db != 1:\n            return False",
-  "new":"        if False://n            return False"},
+  "new":"        if False:\n            return False"},
  {"id":"M11","seed":15951,"suite":"P1","target":"invalid_matmul_frontend_reject","file":"tools/fullflow_classify.py",
   "desc":"策略拒收被误归为通过（口径污染）",
   "old":'        return "④ 策略拒收（前端拒绝/不支持特性）"',"new":'        return "通过"'},
