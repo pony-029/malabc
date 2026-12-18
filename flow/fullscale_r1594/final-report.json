@@ -1,0 +1,513 @@
+{
+  "schema": "fullscale-report/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "corpus_fp": "760dc70c6ed89edd",
+  "generated_at": "2026-12-18 23:08:11",
+  "source_commits": {
+    "baseline": "b5fd16b2",
+    "latest_product_fix": "acd6f401",
+    "report_input_head": "d9696ba6"
+  },
+  "binding_ok": true,
+  "binding_checks": {
+    "B1_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    },
+    "B2_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    },
+    "B3_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    },
+    "B4_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    },
+    "B5_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    },
+    "B6_ledger.json": {
+      "run_id": "FS-R1594-20261218-b5fd16b2",
+      "corpus_fp": "760dc70c6ed89edd",
+      "rules_version": "failures.sha1=e2bc2b873d253015",
+      "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac"
+    }
+  },
+  "suites": [
+    {
+      "batch": "B1 / L1 索引·切片·形状",
+      "collected": 57,
+      "executed": 57,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate": 1.0,
+      "buckets": {},
+      "note_extra": ""
+    },
+    {
+      "batch": "B2 / L2 类型·标量·条件·数值",
+      "collected": 44,
+      "executed": 44,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate": 1.0,
+      "buckets": {},
+      "note_extra": ""
+    },
+    {
+      "batch": "B3 / L3 控制流·函数·ABI/CALL",
+      "collected": 21,
+      "executed": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate": 1.0,
+      "buckets": {},
+      "note_extra": ""
+    },
+    {
+      "batch": "B4 / L4 三端对拍 VM↔C↔Rust",
+      "collected": 51,
+      "executed": 51,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate": 1.0,
+      "buckets": {},
+      "note_extra": "warnings=147"
+    },
+    {
+      "batch": "B6 / L6 规模（6 用例）",
+      "collected": 6,
+      "executed": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate": 1.0,
+      "buckets": {},
+      "note_extra": "含 500 项下标列表平衡树修复后复验"
+    }
+  ],
+  "cases_total": {
+    "collected": 179,
+    "executed": 179,
+    "passed": 179,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 1.0
+  },
+  "mutation": {
+    "injections": 6,
+    "killed": 6,
+    "killed_target": 6,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "rounds": 2,
+    "baseline_all_green": true,
+    "rollback_clean_all": true,
+    "post_rollback_main_green": true
+  },
+  "corpus": {
+    "total": 3180,
+    "passed": 3150,
+    "failed": 30,
+    "pass_rate_all_collected": 0.9906,
+    "corpus_fp": "760dc70c6ed89edd",
+    "corpus_fp_ok": true,
+    "secs": 385.0,
+    "old_secs": 384.2,
+    "secs_delta_pct": 0.2,
+    "vm": {
+      "checked": 3150,
+      "ok": 3150,
+      "mismatch": 0,
+      "skip": 30
+    },
+    "failure_bucket": "F-COUNT",
+    "failure_cause": "30/30 失败例全是 matmul_mat2x3_mat2x3_*：源为局部字面量 a=[2×3];b=[2×3];y=a*b，内维 3!=2；B4-P0 修复后按 MATLAB 语义 fail-fast MLC_ERR。旧基线 3180/3180 是通过 OP-MUL 逐元素假绿，属语料模板 combos 配置错误（gen_cases matmul 把 mat2x3 配 mat2x3），非引擎性能/缓存回归。",
+    "failure_bucket_reason": "测试语料口径缺陷（不是通过；不删样本/不改断言；需新 corpus_fp 版本授权后修 gen_cases 组合并重生成再评）",
+    "backup": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json"
+  },
+  "cache": {
+    "gate": "check_adversarial",
+    "cold_secs": 5.09,
+    "warm_secs": 0.19,
+    "warm_faster": true,
+    "fields_equal": true,
+    "cache_written_by_cold": true,
+    "warm_hit_marker": true,
+    "cache_restored": true,
+    "binding_sensitivity": {
+      "translate/x.py": {
+        "changed_fp": true
+      },
+      "flow/failures.json": {
+        "changed_fp": true
+      },
+      "flow/fullflow-classify.json": {
+        "changed_fp": true
+      },
+      "flow/unrelated.txt": {
+        "changed_fp": false
+      }
+    },
+    "real_gate_reads_note": "check_adversarial.READS 绑定 translate/**/*.py + 自身工具；规则/语料绑定由临时目录敏感性试验证明 gate_cache 内容哈希机制（实际门若依赖规则/语料需把它们列入 READS）"
+  },
+  "gates": {
+    "check_all_fast_rc": 1,
+    "failed": [
+      "check_fullflow_classify.py（QF2 vm.skip=30：30 例 matmul_mat2x3_mat2x3 运行时 MLC_ERR → VM skip，数值对拍未全覆盖）"
+    ],
+    "passed_note": "其余 53 道门通过（ANE 在修掉 run_b6 一处 except ValueError: pass 后转绿；EOL OK）；54 道执行/55 注册，--fast skip check_generated_compiles",
+    "root_cause": "B6-F1/F-COUNT：语料模板 30 例 mat2x3*mat2x3 内维不匹配，现在按 MATLAB 语义 fail-fast；这是真实红门，未改断言/未删样本/未改 corpus_fp（760dc70c6ed89edd 固定）",
+    "re_eval_cond": "用户授权修 gen_cases 组合并重生成新 corpus_fp 后重跑 classify+check_fullflow_classify；否则维持真红并在 KNOWN_LIMITS/报告列为 corpus debt"
+  },
+  "env_skips": {
+    "ASan": {
+      "available": false,
+      "reason": "MinGW gcc 16.2.0 链接失败：ld: cannot find -lasan（未安装 libasan）",
+      "re_eval_cond": "在具备 libasan 的工具链（Linux/Clang 或安装 MinGW sanitizer 运行库）重跑同一 B4 套件并记录探针 rc=0"
+    },
+    "UBSan": {
+      "available": false,
+      "reason": "MinGW gcc 16.2.0 链接失败：ld: cannot find -lubsan（未安装 libubsan）",
+      "re_eval_cond": "在具备 libubsan 的工具链重跑并记录探针 rc=0"
+    }
+  },
+  "red_history": [
+    {
+      "batch": "B1",
+      "id": "B1-R1",
+      "bucket": "F-IDX",
+      "status": "FIXED",
+      "summary": "A(end,end)/A(2,end) 走 setb:end → TODO(setb) 桩 f: unimplemented；A(2,end-1) unmapped"
+    },
+    {
+      "batch": "B1",
+      "id": "B1-R2",
+      "bucket": "F-REJECT",
+      "status": "FIXED",
+      "summary": "2×3 上 A(3,1) / 变量 i=3; A(i,1) 折成列优先线性下标 3，越界行静默返回错值 2"
+    },
+    {
+      "batch": "B1",
+      "id": "B1-R3",
+      "bucket": "F-REJECT",
+      "status": "FIXED",
+      "summary": "zeros(2,2,2)/ones(2,2,2)（3-D ND）产生 fill:…:2,2,2 并输出 8 个 0/1，违反 ≤2-D 承诺"
+    },
+    {
+      "batch": "B1",
+      "id": "B1-R4",
+      "bucket": "F-REJECT",
+      "status": "FIXED",
+      "summary": "a(2:99) 越界切片发射 MLC_UNIMPLEMENTED 桩（f: unimplemented）而非错误"
+    },
+    {
+      "batch": "B1",
+      "id": "B1-R5",
+      "bucket": "F-IDX",
+      "status": "FIXED",
+      "summary": "无参函数 a=[1 2 3 4]; y=a(2:end)（OP-SLICE end 运行期定长）被判 skipped (no shape)"
+    },
+    {
+      "batch": "B2",
+      "id": "B2-R1",
+      "bucket": "F-SEM",
+      "status": "FIXED",
+      "summary": "&&/|| 未短路：RHS a(i) 被 eager 求值 → runtime-error"
+    },
+    {
+      "batch": "B2",
+      "id": "B2-R2",
+      "bucket": "F-SEM",
+      "status": "FIXED",
+      "summary": "数组条件只取 data[0]"
+    },
+    {
+      "batch": "B2",
+      "id": "B2-R3",
+      "bucket": "F-SEM",
+      "status": "FIXED",
+      "summary": "标量在左/双边数组条件语义（且 mlc_cond_cmp_arr na==1 方向反了，B5 变异 M6 暴露）"
+    },
+    {
+      "batch": "B2",
+      "id": "B2-R4",
+      "bucket": "F-TYPE",
+      "status": "FIXED",
+      "summary": "数组局部量误收 scalar_names 导致拷贝只剩 1 元素；y=-1 unmapped"
+    },
+    {
+      "batch": "B3",
+      "id": "B3-R1",
+      "bucket": "F-CODEGEN",
+      "status": "FIXED",
+      "summary": "for 循环里的 break：VM 不消费 __break__，继续累加导致 VM 结果不等/对拍 skip（基线 rate 0.8571，F-CODEGEN 3）"
+    },
+    {
+      "batch": "B3",
+      "id": "B3-R2",
+      "bucket": "F-CODEGEN",
+      "status": "FIXED",
+      "summary": "提前 return：MIR 解析器不识别 `return`（VM 忽略 → y=1;return;y=2 得 2，与 C=1 mismatch）；C 端 if 无 else 时把外层 terminated 误置真，且同名顶层重复 const:y:2 被丢弃 → ret_false 得 1 而非 2"
+    },
+    {
+      "batch": "B4",
+      "id": "B4-R1",
+      "bucket": "F-SEM",
+      "status": "FIXED",
+      "summary": "无注解局部字面量矩阵 `a=[1 2;3 4]; b=[5 6;7 8]; y=a*b` 被降成 OP-MUL 逐元素 [5,12,21,32]（MATLAB 应 [19,22,43,50]）"
+    },
+    {
+      "batch": "B4",
+      "id": "B4-H1",
+      "bucket": "F-COUNT",
+      "status": "FIXED",
+      "summary": "B4 初版 run_b4.py 含 except Exception: pass，触发 AN4 187 vs 基线186"
+    },
+    {
+      "batch": "B6",
+      "id": "B6-R1",
+      "bucket": "F-IDX",
+      "status": "FIXED",
+      "summary": "500 项下标列表 `x([1..500])`：MIR 有 OP-INDEX×500/OP-HCAT×499，但 C TODO(shape) → f: unimplemented；根因左深 HCAT 链深 499 超 resolved_shape_d depth<=16"
+    },
+    {
+      "batch": "B6",
+      "id": "B6-R2",
+      "bucket": "F-COUNT",
+      "status": "FIXED",
+      "summary": "cache binding 敏感性首版把无关文件判为 changed_fp=True：恢复内容改 mtime，而 gate_cache 指纹含 mtime+内容哈希，基线未逐步刷新"
+    },
+    {
+      "batch": "B6",
+      "id": "B6-F1",
+      "bucket": "F-COUNT",
+      "status": "OPEN_P1",
+      "summary": "3180 重跑 3150 pass / 30 fail：全部是无效模板 mat2x3*mat2x3 内维 3!=2，现在正确 fail-fast；旧 3180/3180 建立在 OP-MUL 逐元素假绿上"
+    }
+  ],
+  "open_debt": [
+    {
+      "batch": "B1",
+      "priority": "P1",
+      "id": "B1-P1-01",
+      "summary": "A(2:end,:) 行范围、A(:,[1 3]) 列列表、a(end:-1:1) 步进切片仍 fail-fast unmapped（不支持但已明确诊断，非静默错）",
+      "re_eval_cond": "若 B1 后主线要支持矩阵行切片/列列表/步进，需先设计 OP-ROWRANGE/OP-COLLIST/负步长语义并补三端真值",
+      "source": "B1_ledger.json"
+    },
+    {
+      "batch": "B2",
+      "priority": "P1",
+      "id": "B2-P1-01",
+      "summary": "浮点字面量直接进二元运算（a + 0.5）仍 unmapped；可用 x=0.5 变量。",
+      "re_eval_cond": "若 L2 要求直接字面量算术，补 const 二元路径并回归 golden/TP5。",
+      "source": "B2_ledger.json"
+    },
+    {
+      "batch": "B2",
+      "priority": "P1",
+      "id": "B2-P1-02",
+      "summary": "条件里的算术下标（if (... && a(i+1)>0)）会生成 OP-INDEX 裸 token i+1 → TODO(arg)。",
+      "re_eval_cond": "在 _cond_side/_index_operand 复用 _lower_index_arith 的 setb 降级后加用例转正。",
+      "source": "B2_ledger.json"
+    },
+    {
+      "batch": "B3",
+      "priority": "P1",
+      "id": "B3-P1-01",
+      "summary": "continue 仍未支持：整句 unmapped（fail-fast 清晰，不是静默错）；用例 B3-UNSUP-01。",
+      "re_eval_cond": "实现 continue 需循环体控制流（类似 break 的 skip 语义）+ VM/C 同步后转正。",
+      "source": "B3_ledger.json"
+    },
+    {
+      "batch": "B3",
+      "priority": "P1",
+      "id": "B3-P1-02",
+      "summary": "多输出 `[r, c] = size(A)` 仍 unmapped fail-fast；用例 B3-UNSUP-02。",
+      "re_eval_cond": "支持多返回 call2/size 双输出后加 B3 用例验证并回归 golden。",
+      "source": "B3_ledger.json"
+    },
+    {
+      "batch": "B3",
+      "priority": "P1",
+      "id": "B3-P1-03",
+      "summary": "递归自调用 `n * f(n-1)` 仍 unmapped fail-fast；用例 B3-UNSUP-03。",
+      "re_eval_cond": "允许同函数递归调用（原型/栈深度/VM 递归上限）后复评。",
+      "source": "B3_ledger.json"
+    },
+    {
+      "batch": "B3",
+      "priority": "P1",
+      "id": "B3-P1-04",
+      "summary": "method 调用 `obj.method(x)` 未打 reject: 标签，仅 unmapped fail-fast；用例 B3-UNSUP-04。",
+      "re_eval_cond": "在 reject_reason 中把未声明对象方法调用明确标 reject:method 或保留 fail-fast 并记录在 KNOWN_LIMITS。",
+      "source": "B3_ledger.json"
+    },
+    {
+      "batch": "B4",
+      "priority": "P1",
+      "id": "B4-P1-02",
+      "summary": "严格编译 51/51 成功，但 -Wall -Wextra 累计 147 条 warning 未清零（gen.c/main.c 与 c_runtime 同享类型类 Werror；警告归类待清理）。",
+      "re_eval_cond": "做 warning 分类/清零基线（flow/fullscale_r1594/B4_warnings.json）或把选定 warning 升为 Werror 重跑 B4。",
+      "source": "B4_ledger.json"
+    },
+    {
+      "batch": "B4",
+      "priority": "P1",
+      "id": "B4-P1-03",
+      "summary": "ASan/UBSan 在本机 MinGW 工具链不可用（缺 libasan/libubsan）；以严格编译+边界错误语义替代，未实际跑 sanitizer。",
+      "re_eval_cond": "安装 sanitizer 运行库或切 Linux/Clang 后重跑 B4 探针与 51 例。",
+      "source": "B4_ledger.json"
+    },
+    {
+      "batch": "B5",
+      "priority": "P1",
+      "id": "B5-P1-01",
+      "summary": "B5 变异仅 6 个（覆盖 cond 真值×2、短路、数组拷贝、VM return、idx2），尚未做随机/系统变异扫描；未覆盖 cache fingerprint/账本口径变异。",
+      "re_eval_cond": "若继续 L5，扩到计划 R1–R12 全表（尤其缓存/账本）并做多轮随机注入。",
+      "source": "B5_ledger.json"
+    },
+    {
+      "batch": "B5",
+      "priority": "P1",
+      "id": "B5-P1-02",
+      "summary": "A5 首轮 harness 自身缺陷（runner rc 方向、diff 行尾噪声）已修；临时副本使用 detached git worktree，非独立文件系统副本。",
+      "re_eval_cond": "后续可在完全独立目录副本复跑，并保留首轮失败账本文件作为原始证据。",
+      "source": "B5_ledger.json"
+    },
+    {
+      "batch": "B6",
+      "priority": "P1",
+      "id": "B6-P1-01",
+      "summary": "实际 gate_cache 门的 READS 未统一绑定 rules/corpus_fp：check_adversarial.READS 仅 translate/**/*.py+自身；规则/语料绑定仅由临时目录敏感性试验证明机制可绑；且 gate_cache 指纹含 mtime，恢复内容会改指纹。",
+      "re_eval_cond": "审计所有使用 gate_cache 的门 READS，纳入规则/corpus 内容指纹（去 ts 的稳定 corpus_fp 字段）并复跑冷/热缓存。",
+      "source": "B6_ledger.json"
+    },
+    {
+      "batch": "B6",
+      "priority": "P1",
+      "id": "B6-P1-02",
+      "summary": "全量 3180 的 30 条 matmul_mat2x3_mat2x3 模板无效（B6-F1），新 corpus_fp 需授权；check_fullflow_classify 门可能因此转红。",
+      "re_eval_cond": "授权修改 gen_cases 组合→重生成 3180 语料→记录新 corpus_fp→重跑 classify 3150→3180 目标；或把旧 corpus_fp 归档并新建 run_id。",
+      "source": "B6_ledger.json"
+    },
+    {
+      "batch": "B6",
+      "priority": "P1",
+      "id": "B6-P1-03",
+      "summary": "scale 仅覆盖 6 型（64×64 add/transpose/sum2、32×32 diff、转置后列、500 项下标列表）；超长字面量 HCAT（非 index 路径）与更大尺寸（256×256）未压；resolved_shape_d 其他非平衡链仍有 depth<=16 风险。",
+      "re_eval_cond": "加大尺寸/超长字面量用例并把非平衡构造统一平衡化或给 shape 解析加 memo 后复评。",
+      "source": "B6_ledger.json"
+    },
+    {
+      "batch": "B6",
+      "priority": "P1",
+      "id": "B6-F1",
+      "summary": "3180 重跑 3150 pass / 30 fail：全部是无效模板 mat2x3*mat2x3 内维 3!=2，现在正确 fail-fast；旧 3180/3180 建立在 OP-MUL 逐元素假绿上",
+      "re_eval_cond": "经用户授权更新 gen_cases matmul 组合（用兼容形状如 mat2x3×mat3x2 或 mat4x4）并生成新 corpus_fp 重新全量分类；本冻结 corpus_fp=760dc70c6ed89edd 保留 30 条真实失败，不删样本",
+      "source": "B6_ledger.json"
+    },
+    {
+      "batch": "B6-gate",
+      "priority": "P1",
+      "id": "B6-GATE-QF2",
+      "summary": [
+        "check_fullflow_classify.py（QF2 vm.skip=30：30 例 matmul_mat2x3_mat2x3 运行时 MLC_ERR → VM skip，数值对拍未全覆盖）"
+      ],
+      "re_eval_cond": "用户授权修 gen_cases 组合并重生成新 corpus_fp 后重跑 classify+check_fullflow_classify；否则维持真红并在 KNOWN_LIMITS/报告列为 corpus debt",
+      "source": "B6_ledger.json.gates_post_b6"
+    }
+  ],
+  "evidence": {
+    "B1_ledger.json": {
+      "bytes": 39539,
+      "sha256_16": "1d89ac7136eef1ae"
+    },
+    "B2_ledger.json": {
+      "bytes": 29044,
+      "sha256_16": "cab7e08b5a649390"
+    },
+    "B3_ledger.json": {
+      "bytes": 15786,
+      "sha256_16": "075469df425a1f73"
+    },
+    "B4_ledger.json": {
+      "bytes": 37403,
+      "sha256_16": "2b422bdf5b7f8566"
+    },
+    "B5_ledger.json": {
+      "bytes": 18114,
+      "sha256_16": "dcf72c33783e7160"
+    },
+    "B6_ledger.json": {
+      "bytes": 14531,
+      "sha256_16": "c41f23b6b6fd44e3"
+    },
+    "plan.json": {
+      "bytes": 12202,
+      "sha256_16": "e34c94d229bce2cb"
+    },
+    "b1_red_baseline.json": {
+      "bytes": 32179,
+      "sha256_16": "216f43f96790b5f0"
+    },
+    "b2_red_baseline.json": {
+      "bytes": 24062,
+      "sha256_16": "b150be6acfb01038"
+    },
+    "b3_red_baseline.json": {
+      "bytes": 11240,
+      "sha256_16": "e6af79117403fd4d"
+    },
+    "backup/fullflow-classify.before_b6.json": {
+      "bytes": 778,
+      "sha256_16": "28239cd8bb66d193"
+    }
+  },
+  "status_legend": {
+    "passed": "执行且与真值/对拍一致（进 pass_rate 分子分母）",
+    "failed": "执行但失败（进分母不进分子）",
+    "skipped": "未执行/环境跳过（不进 pass_rate，需 reason+复评条件）",
+    "known": "已知边界（不进 pass_rate）",
+    "rejected": "策略拒收（不进 pass_rate）",
+    "unrun": "未跑（不进 pass_rate）"
+  },
+  "truth_source": "VM/C 数值经 stdout + JSON ledger；NaN 归一化语义比较；exit code 不作浮点真值",
+  "report_note": "本报告只从 B1..B6_ledger.json + plan.json 派生；所有数字绑定 run_id/commit/corpus_fp/rules_version/cache_version"
+}

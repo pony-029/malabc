@@ -155,3 +155,21 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 这些属于**诚实边界**：统计分布（chi2inv/chi2cdf）、工程私有函数（ispdmat/szx/print_usage）以及
 带逻辑索引/逗号切片的复合实参（`mean(X(idx,:))`），不靠猜实现；若后续要补，应一次补一个
 带真值与对拍的完整算子族。
+
+
+## 全流程测试 R1594 遗留边界（B6 后登记）
+
+- **3180 语料模板缺陷（B6-F1，F-COUNT，30 条）**：`gen_cases` 的 `matmul` 组合含 `mat2x3` × `mat2x3`（内维 3≠2），
+  按 MATLAB 语义现为正确 fail-fast `MLC_ERR`；旧 3180/3180 依赖无注解 `*` 降级 OP-MUL 逐元素假绿。
+  冻结 `corpus_fp=760dc70c6ed89edd` 不删样本；修模板并生成新 corpus_fp 需用户授权后复评（`check_fullflow_classify` QF2 真红留档）。
+- **无注解局部矩阵 `*`**：已在 `c330fe13` 由 `mir.py::_infer_local_shape` 支持 HCAT/VCAT/一元/广播链推导并升级 OP-MATMUL，
+  内维不匹配发 `fail`（C `MLC_ERR` / VM None）；未注解且非字面量构造链仍按旧规则处理。
+- **长链形状深度**：下标列表 OP-HCAT 已改平衡树（`acd6f401`，500 项通过）；其它非平衡构造链或超长字面量仍受
+  `resolved_shape_d depth<=16` 保护，超出会 TODO(shape) 桩（见 B6-P1-03）。
+- **缓存键**：`gate_cache` 指纹含文件 mtime+内容哈希；实际门 READS 未统一绑定 rules/corpus_fp（见 B6-P1-01）。
+- **严格编译与 sanitizer**：严格编译 51/51 成功但 147 条 `-Wall -Wextra` warning 未清零（B4-P1-02）；
+  Windows/MinGW 缺 libasan/libubsan，ASan/UBSan 为环境级 skipped（B4-P1-03，含复评条件）。
+- **尚未支持的语法边界（fail-fast unmapped）**：浮点字面量直接二元运算（`a + 0.5`）、条件里的算术下标（`a(i+1)`）、
+  `continue`、多输出 `[r,c]=size(A)`、自递归调用、对象方法 `obj.method(x)`（B2/B3 的 P1 清单）。
+- 单源报告：`flow/fullscale_r1594/final-report.html` / `final-report.json`；绑定 run_id=`FS-R1594-20261218-b5fd16b2`、
+  corpus_fp=`760dc70c6ed89edd`。
