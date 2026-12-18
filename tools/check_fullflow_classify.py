@@ -71,6 +71,18 @@ def scan():
         if vm.get("skip", 0) != 0:
             problems.append("QF2 vm.skip=%r：有 VM 算不了的用例（数值对拍没全覆盖）"
                             % (vm.get("skip"),))
+            # R1594/C2：skip 不能只是一个数——必须逐条有理由/桶别/复评条件；
+            # QF2 永不以 skip 视为通过（skip>0 即红；细节缺失再追加红项）。
+            det = vm.get("skip_details")
+            if not isinstance(det, list) or len(det) != vm.get("skip"):
+                problems.append("QF2 vm.skip_details 缺失或数量不符（skip=%r details=%r）"
+                                % (vm.get("skip"), len(det) if isinstance(det, list) else None))
+            else:
+                for d in det:
+                    if not isinstance(d, dict) or not (d.get("reason") and d.get("bucket")
+                                                       and d.get("re_eval_cond")):
+                        problems.append("QF2 vm.skip 条目缺 reason/bucket/re_eval_cond：%r" % (d,))
+                        break
     return problems, [{"total": total, "fail": fail, "shapes": len(shapes),
                        "vm_checked": (vm or {}).get("checked", 0)
                        if isinstance(vm, dict) else 0}]

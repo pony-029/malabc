@@ -137,6 +137,9 @@ def _vm_compare(rec):
 
 def classify(rec):
     """把一条 analyze_one 的记录归到一个类别（纯函数，可自检）。"""
+    # R1594/C2：前端形状/策略拒收要单列为 ④，不算通过，也不混进 ② MLC_ERR。
+    if "reject:" in (rec.get("mir") or "") or "skipped (reject:" in (rec.get("run") or ""):
+        return "④ 策略拒收（前端拒绝/不支持特性）"
     if rec.get("link1") != "ok":
         return "① 解析/未映射"
     # **桩不算通过**（R1558）：C 里写着 `TODO(shape)` 并 `return MLC_UNIMPLEMENTED;`，
@@ -229,7 +232,7 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
             fail_rows.append({"name": r.get("name"), "cat": c,
                               "note": (r.get("note") or "")[:160],
                               "shape": sh})
-    vm = {"checked": 0, "ok": 0, "mismatch": 0, "skip": 0}
+    vm = {"checked": 0, "ok": 0, "mismatch": 0, "skip": 0, "skip_details": []}
     for r in recs:
         v = r.get("vm") or "skip"
         if v == "ok":
@@ -240,6 +243,29 @@ def classify_run(corpus, jobs=8, limit=0, progress=True):
             vm["mismatch"] += 1
         else:
             vm["skip"] += 1
+            cat = classify(r)
+            mir = r.get("mir") or ""
+            run = r.get("run") or ""
+            reason = (r.get("note") or "")[:160]
+            if cat.startswith("④"):
+                m = [x.strip() for x in mir.splitlines() if x.startswith("reject:")]
+                bucket = "④ 策略拒收"
+                reason = (m[0] if m else "reject")[:160]
+                re_eval = "策略拒收类：前端应保留 reject 原因与维数；需要支持/改写合法形状后再用合法样本复评，不计通过"
+            elif cat.startswith("①"):
+                bucket = "① 解析/未映射"
+                reason = reason or "MIR unmapped / parse fail"
+                re_eval = "补前端降级或登记 KNOWN_LIMITS；复评须有真值与三端对拍"
+            elif cat.startswith("②"):
+                bucket = "② 生成 C 错/运行期 MLC_ERR"
+                reason = reason or (run[:120] or "runtime error")
+                re_eval = "定位 C 生成或运行期错误；修后 vm.skip 必须下降且数值对拍 ok"
+            else:
+                bucket = "VM-infra/不可驱动"
+                reason = reason or "VM cannot drive/compare"
+                re_eval = "修 VM 驱动或算子实现；人工复核前不得视为通过"
+            vm["skip_details"].append({"name": r.get("name"), "bucket": bucket,
+                                       "reason": reason, "re_eval_cond": re_eval})
     total = len(recs)
     passed = cats.get("通过", 0)
     summary = {

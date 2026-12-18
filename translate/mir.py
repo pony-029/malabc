@@ -3865,11 +3865,11 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                     if sa[1] == sb[0]:
                         oid = "OP-MATMUL"
                     else:
-                        # B4-P0 后续：形状已知且内维不匹配的 `*` 必须明确失败
-                        # （fail → C MLC_ERR / VM None），不能静默 skipped 或逐元素。
-                        # 先给 lhs 1 个 const 形状证据，否则无注解返回会被 project 判 skipped(no shape)。
-                        out.append("const:%s:0" % use["lhs"])
-                        out.append("fail")
+                        # R1594/C2+：形状已知且内维不匹配的 `*` 是**非法形状**：
+                        # 前端/形状门禁 fail-fast（MIR reject，带维数留痕），不再发
+                        # const+fail 流入运行时 MLC_ERR（那会让 VM skip 掩盖数值对拍）。
+                        out.append("reject:matmul-shape-mismatch(%dx%d*%dx%d)"
+                                   % (sa[0], sa[1], sb[0], sb[1]))
                         continue
             # `*` 文本层即 MATMUL（`operators.parse_line` 的初值）；
             # 但在**知道形状之后**必须纠正（R1198）：
@@ -3888,8 +3888,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 if any(a in scalar_names for a in args) or not _both_2d:
                     oid = "OP-MUL"
                 elif _sa[1] != _sb[0]:
-                    out.append("const:%s:0" % use["lhs"])
-                    out.append("fail")
+                    out.append("reject:matmul-shape-mismatch(%dx%d*%dx%d)"
+                               % (_sa[0], _sa[1], _sb[0], _sb[1]))
                     continue
             out.append("op:%s:%s:%s" % (oid, use["lhs"], ":".join(args)))
             n_ops += 1

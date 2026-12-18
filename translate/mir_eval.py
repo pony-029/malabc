@@ -1042,7 +1042,7 @@ def drivable(func):
     """
     # R1594/B1：无入参函数也可驱动（与 C 侧 project.rs drivable 对齐）——
     # `a=[1 2 3 4]; y=a(2:end)` 这类动态返回在 C 侧已能自分配，VM 不再一律拒。
-    if func.unmapped or not func.rets:
+    if func.unmapped or func.reject or not func.rets:
         return False
     for _name, shape in func.args:
         if shape is not None and not shape:
