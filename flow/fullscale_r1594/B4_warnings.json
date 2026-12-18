@@ -4,413 +4,405 @@
   "total": 151,
   "cases_with_warnings": 49,
   "categories": {
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-function]": 30,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-function]": 30,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-function]": 30,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-variable]": 15,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-variable]": 15,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-variable]": 15,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-function]": 8,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-variable]": 3,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-SEM-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-function]": 2,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-N\\src\\gen.c:N:N: warning: unused parameter 'X' [-Wunused-parameter]": 2,
-    "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-SEM-N\\src\\main.c:N:N: warning: 'X' defined but not used [-Wunused-variable]": 1
+    "'X' defined but not used [-Wunused-function]": 100,
+    "'X' defined but not used [-Wunused-variable]": 49,
+    "unused parameter 'X' [-Wunused-parameter]": 2
   },
   "cases": [
     {
       "id": "B4-UN-01",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-01\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-01\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-01\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-02",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-02\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-02\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-02\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-03",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-03\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-03\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-03\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-04",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-04\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-04\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-04\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-05",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-05\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-05\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-05\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-06",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-06\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-06\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-06\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-07",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-07\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-07\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-07\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-08",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-08\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-08\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-08\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-09",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-09\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-09\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-09\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-10",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-10\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-10\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-10\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-11",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-11\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-11\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-11\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-12",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-12\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-12\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-12\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-13",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-13\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-13\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-13\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-14",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-14\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-14\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-14\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-UN-15",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-15\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-15\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-UN-15\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-01",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-01\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-01\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-01\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-02",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-02\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-02\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-02\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-03",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-03\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-03\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-03\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-04",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-04\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-04\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-04\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-05",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-05\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-05\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-05\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-06",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-06\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-06\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-06\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-07",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-07\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-07\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-07\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-08",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-08\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-08\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-08\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-09",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-09\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-09\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-09\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-10",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-10\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-10\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-10\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-11",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-11\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-11\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-11\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-12",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-12\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-12\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-12\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-13",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-13\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-13\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-13\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-14",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-14\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-14\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-14\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-BI-15",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-15\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-15\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-BI-15\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-01",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-01\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-01\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-01\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-SEM-01",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-SEM-01\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-SEM-01\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-SEM-01\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-02",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-02\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-02\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-02\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-03",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-03\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-03\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-03\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-04",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-04\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-04\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-04\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-05",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-05\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-05\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-05\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-06",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-06\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-06\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-06\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-07",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-07\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-07\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-07\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-08",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-08\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-08\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-08\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-09",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-09\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-09\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-09\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-10",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-10\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-10\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-10\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-11",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-11\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-11\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-11\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-12",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-12\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-12\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-12\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-13",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-13\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-13\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-13\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-15",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-15\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-15\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-15\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-MX-16",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-16\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-16\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-MX-16\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-ERR-01",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-01\\src\\gen.c:5:29: warning: unused parameter 'y' [-Wunused-parameter]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-01\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-01\\src\\main.c:92:13: warning: 'm2c_rt_print' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-01\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-01\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "unused parameter 'y' [-Wunused-parameter]",
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_print' defined but not used [-Wunused-function]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-ERR-02",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-02\\src\\gen.c:5:29: warning: unused parameter 'y' [-Wunused-parameter]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-02\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-02\\src\\main.c:92:13: warning: 'm2c_rt_print' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-02\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-02\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "unused parameter 'y' [-Wunused-parameter]",
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_print' defined but not used [-Wunused-function]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     },
     {
       "id": "B4-ERR-04",
       "warnings": [
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-04\\src\\main.c:99:15: warning: 'vals' defined but not used [-Wunused-variable]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-04\\src\\main.c:81:12: warning: 'm2c_rt_get' defined but not used [-Wunused-function]",
-        "C:\\Users\\ponyp\\AppData\\Local\\Temp\\b4_4s0job3x\\g_B4-ERR-04\\src\\main.c:18:15: warning: 'm2c_rt_default' defined but not used [-Wunused-function]"
+        "'vals' defined but not used [-Wunused-variable]",
+        "'m2c_rt_get' defined but not used [-Wunused-function]",
+        "'m2c_rt_default' defined but not used [-Wunused-function]"
       ]
     }
   ],

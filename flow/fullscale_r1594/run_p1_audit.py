@@ -123,9 +123,9 @@ def main(argv=None):
                                "残余 P1：非法广播仍 runtime MLC_ERR（待前置）、warnings/sanitizer/变异覆盖/规模/语法边界"]}
     checks={
       "old30_all_inner_mismatch":bool(report["old_30"]["all_inner_mismatch"]),
-      "invalid_matmul_frontend_reject":bool(probes[0]["class"].startswith("④") and not probes[0]["mlc_err"] and probes[0]["mir_reject"]),
-      "old_sample_frontend_reject":bool(probes[1]["class"].startswith("④") and not probes[1]["mlc_err"] and probes[1]["mir_reject"]),
-      "nonbroadcast_frontend_reject":bool(probes[2]["class"].startswith("④") and not probes[2]["mlc_err"] and probes[2]["mir_reject"]),
+      "invalid_matmul_frontend_reject":bool(probes[0]["class"].startswith("④") and not probes[0]["mlc_err"] and any("reject:matmul-shape-mismatch" in r for r in probes[0]["mir_reject"])),
+      "old_sample_frontend_reject":bool(probes[1]["class"].startswith("④") and not probes[1]["mlc_err"] and any("reject:matmul-shape-mismatch" in r for r in probes[1]["mir_reject"])),
+      "nonbroadcast_frontend_reject":bool(probes[2]["class"].startswith("④") and not probes[2]["mlc_err"] and any("reject:shape-mismatch" in r for r in probes[2]["mir_reject"])),
       "unsupported_unmapped":bool(probes[3]["class"].startswith("①") and not probes[3]["mlc_err"]),
       "skip_detail_valid":bool(skip_gate["skip_detail_valid"]),
       "QF_ok":not qprobs,
