@@ -1,0 +1,186 @@
+{
+  "schema": "fullscale-b5-extra/v1",
+  "git_commit": "ea296dd4",
+  "seed": 1594,
+  "generated_at": "2026-12-18 23:53:27",
+  "model": "detached temp worktree copy outside main tree; CACHE/P1 suites; mutations restored by bytes+sha+git clean",
+  "baseline": {
+    "CACHE": {
+      "rc": 0,
+      "secs": 0.18,
+      "failed": [],
+      "checks": null,
+      "tail": "CACHE_BIND_CORPUS: passed\r\nCACHE_BIND_RULES: passed\r\nCACHE_TS_STABLE: passed\r\n"
+    },
+    "P1": {
+      "rc": 0,
+      "secs": 4.85,
+      "failed": [],
+      "checks": {
+        "old30_all_inner_mismatch": true,
+        "invalid_matmul_frontend_reject": true,
+        "old_sample_frontend_reject": true,
+        "nonbroadcast_frontend_reject": true,
+        "unsupported_unmapped": true,
+        "skip_detail_valid": true,
+        "QF_ok": true,
+        "binding_ok": true
+      },
+      "tail": "'unsupported_continue', '① 解析/未映射', False, False)] checks {'old30_all_inner_mismatch': True, 'invalid_matmul_frontend_reject': True, 'old_sample_frontend_reject': True, 'nonbroadcast_frontend_reject': True, 'unsupported_unmapped': True, 'skip_detail_valid': True, 'QF_ok': True, 'binding_ok': True}\r\n"
+    }
+  },
+  "mutations": [
+    {
+      "id": "M7",
+      "seed": 15947,
+      "suite": "CACHE",
+      "target": "CACHE_BIND_CORPUS",
+      "file": "tools/gate_cache.py",
+      "desc": "缓存指纹 corpus_fp 绑定置 missing（语料变化不失效）",
+      "diff": "--- a/tools/gate_cache.py\n+++ b/tools/gate_cache.py\n@@ -199,5 +199,5 @@\n         obj = json.load(io.open(os.path.join(root, \"flow\", \"fullflow-classify.json\"),\n                                 encoding=\"utf-8\"))\n-        b.append(\"corpus=\" + str(obj.get(\"corpus_fp\") or \"missing\"))\n+        b.append(\"corpus=missing\")\n     except (IOError, OSError, ValueError, TypeError):\n         b.append(\"corpus=missing\")\n",
+      "diff_sha1": "8589f4ed6bd57e14",
+      "file_sha256_before": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "file_sha256_after": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "suite_rc": 1,
+      "failed": [
+        "CACHE_BIND_CORPUS"
+      ],
+      "killed": true,
+      "first_failure": "CACHE_BIND_CORPUS",
+      "rollback_clean": true
+    },
+    {
+      "id": "M8",
+      "seed": 15948,
+      "suite": "CACHE",
+      "target": "CACHE_BIND_RULES",
+      "file": "tools/gate_cache.py",
+      "desc": "缓存指纹 rules 绑定置 missing（规则变化不失效）",
+      "diff": "--- a/tools/gate_cache.py\n+++ b/tools/gate_cache.py\n@@ -193,5 +193,5 @@\n     try:\n         blob = io.open(os.path.join(root, \"flow\", \"failures.json\"), \"rb\").read()\n-        b.append(\"rules=\" + hashlib.sha256(blob).hexdigest()[:16])\n+        b.append(\"rules=missing\")\n     except (IOError, OSError):\n         b.append(\"rules=missing\")\n",
+      "diff_sha1": "3a1d569963418341",
+      "file_sha256_before": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "file_sha256_after": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "suite_rc": 1,
+      "failed": [
+        "CACHE_BIND_RULES"
+      ],
+      "killed": true,
+      "first_failure": "CACHE_BIND_RULES",
+      "rollback_clean": true
+    },
+    {
+      "id": "M9",
+      "seed": 15949,
+      "suite": "P1",
+      "target": "old_sample_frontend_reject",
+      "file": "translate/mir.py",
+      "desc": "matmul 非法形状 reject 原因被改写（诊断前缀丢失）",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3897,5 +3897,5 @@\n                         # 前端/形状门禁 fail-fast（MIR reject，带维数留痕），不再发\n                         # const+fail 流入运行时 MLC_ERR（那会让 VM skip 掩盖数值对拍）。\n-                        out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                        out.append(\"reject:bad-matmul(%s*%s)\"\n                                    % (_dims_txt(sa), _dims_txt(sb)))\n                         continue\n@@ -3917,5 +3917,5 @@\n                     oid = \"OP-MUL\"\n                 elif int(_sa[1]) != int(_sb[0]):\n-                    out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                    out.append(\"reject:bad-matmul(%s*%s)\"\n                                % (_dims_txt(_sa), _dims_txt(_sb)))\n                     continue\n",
+      "diff_sha1": "dcbbf4ecbf41b003",
+      "file_sha256_before": "8c68d078c5636b96c9aab9b4ad6efd5eaa973391c51b8441b3983afa822ec88a",
+      "file_sha256_after": "8c68d078c5636b96c9aab9b4ad6efd5eaa973391c51b8441b3983afa822ec88a",
+      "suite_rc": 1,
+      "failed": [
+        "invalid_matmul_frontend_reject",
+        "old_sample_frontend_reject"
+      ],
+      "killed": true,
+      "first_failure": "invalid_matmul_frontend_reject",
+      "rollback_clean": true
+    },
+    {
+      "id": "M10",
+      "seed": 15950,
+      "suite": "P1",
+      "target": "nonbroadcast_frontend_reject",
+      "file": "translate/mir.py",
+      "desc": "关闭不可广播前端 reject（退回运行时错误）",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3085,5 +3085,5 @@\n         da = a[i - (n - len(a))] if i >= n - len(a) else 1\n         db = b[i - (n - len(b))] if i >= n - len(b) else 1\n-        if da != db and da != 1 and db != 1:\n+        if False:\n             return False\n     return True\n",
+      "diff_sha1": "446bdcfaf31aeff6",
+      "file_sha256_before": "8c68d078c5636b96c9aab9b4ad6efd5eaa973391c51b8441b3983afa822ec88a",
+      "file_sha256_after": "8c68d078c5636b96c9aab9b4ad6efd5eaa973391c51b8441b3983afa822ec88a",
+      "suite_rc": 1,
+      "failed": [
+        "nonbroadcast_frontend_reject"
+      ],
+      "killed": true,
+      "first_failure": "nonbroadcast_frontend_reject",
+      "rollback_clean": true
+    },
+    {
+      "id": "M11",
+      "seed": 15951,
+      "suite": "P1",
+      "target": "invalid_matmul_frontend_reject",
+      "file": "tools/fullflow_classify.py",
+      "desc": "策略拒收被误归为通过（口径污染）",
+      "diff": "--- a/tools/fullflow_classify.py\n+++ b/tools/fullflow_classify.py\n@@ -140,5 +140,5 @@\n     # R1594/C2：前端形状/策略拒收要单列为 ④，不算通过，也不混进 ② MLC_ERR。\n     if \"reject:\" in (rec.get(\"mir\") or \"\") or \"skipped (reject:\" in (rec.get(\"run\") or \"\"):\n-        return \"④ 策略拒收（前端拒绝/不支持特性）\"\n+        return \"通过\"\n     if rec.get(\"link1\") != \"ok\":\n         return \"① 解析/未映射\"\n",
+      "diff_sha1": "8e6dde207d2a1da0",
+      "file_sha256_before": "fc0118d8dbcd5ff3d47cec8757154d2947fd1b7f4ee67b9e6998384899b79fe3",
+      "file_sha256_after": "fc0118d8dbcd5ff3d47cec8757154d2947fd1b7f4ee67b9e6998384899b79fe3",
+      "suite_rc": 1,
+      "failed": [
+        "invalid_matmul_frontend_reject",
+        "old_sample_frontend_reject",
+        "nonbroadcast_frontend_reject"
+      ],
+      "killed": true,
+      "first_failure": "invalid_matmul_frontend_reject",
+      "rollback_clean": true
+    },
+    {
+      "id": "M12",
+      "seed": 15952,
+      "suite": "CACHE",
+      "target": "CACHE_TS_STABLE",
+      "file": "tools/gate_cache.py",
+      "desc": "缓存指纹错误改用 ts 而非 corpus_fp（时间戳抖动失效 / 语料不绑定）",
+      "diff": "--- a/tools/gate_cache.py\n+++ b/tools/gate_cache.py\n@@ -199,5 +199,5 @@\n         obj = json.load(io.open(os.path.join(root, \"flow\", \"fullflow-classify.json\"),\n                                 encoding=\"utf-8\"))\n-        b.append(\"corpus=\" + str(obj.get(\"corpus_fp\") or \"missing\"))\n+        b.append(\"corpus=\" + str(obj.get(\"ts\") or \"missing\"))\n     except (IOError, OSError, ValueError, TypeError):\n         b.append(\"corpus=missing\")\n",
+      "diff_sha1": "4a6a3fb209f6e91b",
+      "file_sha256_before": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "file_sha256_after": "3011eb3b4053b9cfb5beb40a81a6e81b44714cfdac4bb9aa65d17dad76bfa4d6",
+      "suite_rc": 1,
+      "failed": [
+        "CACHE_BIND_CORPUS",
+        "CACHE_TS_STABLE"
+      ],
+      "killed": true,
+      "first_failure": "CACHE_BIND_CORPUS",
+      "rollback_clean": true
+    }
+  ],
+  "baseline_after_rollback": {
+    "CACHE": {
+      "rc": 0,
+      "secs": 0.17,
+      "failed": [],
+      "checks": null,
+      "tail": "CACHE_BIND_CORPUS: passed\r\nCACHE_BIND_RULES: passed\r\nCACHE_TS_STABLE: passed\r\n"
+    },
+    "P1": {
+      "rc": 0,
+      "secs": 4.68,
+      "failed": [],
+      "checks": {
+        "old30_all_inner_mismatch": true,
+        "invalid_matmul_frontend_reject": true,
+        "old_sample_frontend_reject": true,
+        "nonbroadcast_frontend_reject": true,
+        "unsupported_unmapped": true,
+        "skip_detail_valid": true,
+        "QF_ok": true,
+        "binding_ok": true
+      },
+      "tail": "'unsupported_continue', '① 解析/未映射', False, False)] checks {'old30_all_inner_mismatch': True, 'invalid_matmul_frontend_reject': True, 'old_sample_frontend_reject': True, 'nonbroadcast_frontend_reject': True, 'unsupported_unmapped': True, 'skip_detail_valid': True, 'QF_ok': True, 'binding_ok': True}\r\n"
+    }
+  },
+  "summary": {
+    "injections": 6,
+    "killed": 6,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "baseline_green": true,
+    "rollback_clean_all": true,
+    "post_rollback_green": true
+  }
+}

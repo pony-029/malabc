@@ -93,9 +93,12 @@ def classify_compare(root):
     old=json.load(io.open(oldp,encoding="utf-8")) if os.path.isfile(oldp) else {}
     keys=["total","pass","fail","rate","corpus_files","corpus_fp","vm","cats"]
     diffs={k:[old.get(k),new.get(k)] for k in keys if old.get(k)!=new.get(k)}
+    c2p=os.path.join(root,"flow","fullscale_r1594","C2_ledger.json")
+    exp_fp=json.load(io.open(c2p,encoding="utf-8")).get("corpus_fp") if os.path.isfile(c2p) else "760dc70c6ed89edd"
     return {"old_ts":old.get("ts"),"new_ts":new.get("ts"),"new_secs":new.get("secs"),
             "old_secs":old.get("secs"),"corpus_fp_new":new.get("corpus_fp"),
-            "corpus_fp_ok":new.get("corpus_fp")=="760dc70c6ed89edd",
+            "expected_corpus_fp":exp_fp,
+            "corpus_fp_ok":new.get("corpus_fp")==exp_fp,
             "total":new.get("total"),"pass":new.get("pass"),"fail":new.get("fail"),
             "vm":new.get("vm"),"field_diffs":diffs,
             "result_fields_equal_except_ts_secs": (all(k in ("total","pass","fail","rate","corpus_files","corpus_fp","vm","cats") for k in keys) and not any(k in diffs for k in ("total","pass","fail","rate","corpus_files","corpus_fp","vm","cats"))),
@@ -133,6 +136,12 @@ def scale_test(root, work):
        "function y = f(A)\n% @m2c shape A 64,64\n% @m2c shape y 64,1\nB = A.';\ny = B(:, end);\nend\n",1),
       ("S6_long_idx_list_500","index/long-list","x([1..500]) on shape 500",500,1.0,500.0,
        "function y = f(x)\n% @m2c shape x 500\n% @m2c shape y 500\ny = x(["+" ".join(str(i) for i in range(1,501))+"]);\nend\n",1),
+      ("S7_256x256_add","scale/256","256x256 + 256x256 -> 256x256",65536,2.0,131072.0,
+       "function y = f(A,B)\n% @m2c shape A 256,256\n% @m2c shape B 256,256\n% @m2c shape y 256,256\ny = A + B;\nend\n",1),
+      ("S8_literal24","scale/long-literal","x=[1..24] shape y 24（平衡 HCAT 后 >16 深可推）",24,1.0,24.0,
+       "function y = f()\n% @m2c shape y 24\nx = ["+" ".join(str(i) for i in range(1,25))+"];\ny = x;\nend\n",2),
+      ("S9_literal_mat17x2","scale/long-literal","a=[17 行×2 列]（平衡 VCAT/HCAT）",34,1.0,34.0,
+       "function y = f()\n% @m2c shape y 17,2\na = ["+"; ".join("%d %d"%(2*i+1,2*i+2) for i in range(17))+"];\ny = a;\nend\n",1),
     ]
     out=[]; wd=tempfile.mkdtemp(prefix="b6scale_")
     for cid,cat,desc,explen,expfirst,explast,src,repeats in cases:

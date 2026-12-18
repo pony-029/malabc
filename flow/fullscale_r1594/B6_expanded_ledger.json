@@ -1,0 +1,354 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "ea296dd4",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B6",
+  "layer": "L6",
+  "seed": 1594,
+  "started_at": "2026-12-18 23:54:56",
+  "cache": {
+    "gate": "check_adversarial",
+    "cold_rc": 0,
+    "warm_rc": 0,
+    "cold_secs": 5.03,
+    "warm_secs": 0.19,
+    "warm_faster": true,
+    "cache_absent_before_cold": true,
+    "cache_written_by_cold": true,
+    "warm_hit_marker": true,
+    "fields_equal": true,
+    "canonical_line_cold": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）",
+    "canonical_line_warm": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）",
+    "item_core_cold": {
+      "fp": "9c419db424f10fb446a1e2b5241f9afb1e90c5829d74ab5c60043015ec637b4e",
+      "rc": 0,
+      "info": {
+        "line": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）"
+      }
+    },
+    "item_core_warm": {
+      "fp": "9c419db424f10fb446a1e2b5241f9afb1e90c5829d74ab5c60043015ec637b4e",
+      "rc": 0,
+      "info": {
+        "line": "check_adversarial: OK（AV1–AV4 全绿：19 条探针 —— 空/坏/深/长/多/怪输入都不崩、不挂、不撒谎、可复现）"
+      }
+    },
+    "cache_version": 5,
+    "backup_sha256": "91d590b1fbec9faec6b9536b401fd886e7d610c07e06d34231d62d964cf5a054",
+    "cache_restored": true,
+    "binding_sensitivity": {
+      "translate/x.py": {
+        "changed_fp": true
+      },
+      "flow/failures.json": {
+        "changed_fp": true
+      },
+      "flow/fullflow-classify.json": {
+        "changed_fp": true
+      },
+      "flow/unrelated.txt": {
+        "changed_fp": false
+      }
+    },
+    "binding_restored_equal": false,
+    "real_gate_reads_note": "check_adversarial.READS 绑定 translate/**/*.py + 自身工具；规则/语料绑定由临时目录敏感性试验证明 gate_cache 内容哈希机制（实际门若依赖规则/语料需把它们列入 READS）"
+  },
+  "classify_3180": {
+    "old_ts": "2026-12-17 23:47:18",
+    "new_ts": "2026-12-18 23:32:09",
+    "new_secs": 408.8,
+    "old_secs": 384.2,
+    "corpus_fp_new": "8a1289387318441d",
+    "expected_corpus_fp": "8a1289387318441d",
+    "corpus_fp_ok": true,
+    "total": 3180,
+    "pass": 3180,
+    "fail": 0,
+    "vm": {
+      "checked": 3180,
+      "ok": 3180,
+      "mismatch": 0,
+      "skip": 0,
+      "skip_details": []
+    },
+    "field_diffs": {
+      "corpus_fp": [
+        "760dc70c6ed89edd",
+        "8a1289387318441d"
+      ],
+      "vm": [
+        {
+          "checked": 3180,
+          "ok": 3180,
+          "mismatch": 0,
+          "skip": 0
+        },
+        {
+          "checked": 3180,
+          "ok": 3180,
+          "mismatch": 0,
+          "skip": 0,
+          "skip_details": []
+        }
+      ]
+    },
+    "result_fields_equal_except_ts_secs": false,
+    "secs_delta_pct": 6.4,
+    "backup_file": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json"
+  },
+  "scale": [
+    {
+      "id": "S1_64x64_add",
+      "category": "balance/64x64",
+      "desc": "x64.add(64,64)",
+      "repeats": 2,
+      "secs": 2.02,
+      "expected_len": 4096,
+      "observed_len": 4096,
+      "first": 2.0,
+      "last": 8192.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "d493e7cc8f4d4205",
+        "d493e7cc8f4d4205"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S2_64x64_transpose",
+      "category": "balance/64x64",
+      "desc": "T=64x64 transpose",
+      "repeats": 2,
+      "secs": 2.02,
+      "expected_len": 4096,
+      "observed_len": 4096,
+      "first": 1.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "84516fb6165d4f9f",
+        "84516fb6165d4f9f"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S3_64x64_sum2",
+      "category": "balance/64x64",
+      "desc": "sum(A,2) 64x64 -> 64x1",
+      "repeats": 1,
+      "secs": 1.03,
+      "expected_len": 64,
+      "observed_len": 64,
+      "first": 2080.0,
+      "last": 260128.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "660c134ecb880e4b"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S4_32x32_diff",
+      "category": "balance/32x32",
+      "desc": "diff(32x32)->31x32",
+      "repeats": 1,
+      "secs": 1.03,
+      "expected_len": 992,
+      "observed_len": 992,
+      "first": 32.0,
+      "last": 32.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "46cf7abde5dcedc7"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S5_stride_col",
+      "category": "stride/noncontig",
+      "desc": "(A.')(:,end) 64x64",
+      "repeats": 1,
+      "secs": 1.0,
+      "expected_len": 64,
+      "observed_len": 64,
+      "first": 4033.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "28264c7ceadfde5f"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S6_long_idx_list_500",
+      "category": "index/long-list",
+      "desc": "x([1..500]) on shape 500",
+      "repeats": 1,
+      "secs": 1.7,
+      "expected_len": 500,
+      "observed_len": 500,
+      "first": 1.0,
+      "last": 500.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "8aa8d1a550c3dbe6"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S7_256x256_add",
+      "category": "scale/256",
+      "desc": "256x256 + 256x256 -> 256x256",
+      "repeats": 1,
+      "secs": 1.01,
+      "expected_len": 65536,
+      "observed_len": 65536,
+      "first": 2.0,
+      "last": 131072.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "666af12aa523e330"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S8_literal24",
+      "category": "scale/long-literal",
+      "desc": "x=[1..24] shape y 24（平衡 HCAT 后 >16 深可推）",
+      "repeats": 2,
+      "secs": 2.1,
+      "expected_len": 24,
+      "observed_len": 24,
+      "first": 1.0,
+      "last": 24.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "7b896e66cb671cb0",
+        "7b896e66cb671cb0"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    },
+    {
+      "id": "S9_literal_mat17x2",
+      "category": "scale/long-literal",
+      "desc": "a=[17 行×2 列]（平衡 VCAT/HCAT）",
+      "repeats": 1,
+      "secs": 1.03,
+      "expected_len": 34,
+      "observed_len": 34,
+      "first": 1.0,
+      "last": 34.0,
+      "vm": "ok",
+      "deterministic": true,
+      "output_sha1": [
+        "9601aec5e2d2f1c4"
+      ],
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "status": "passed",
+      "note": ""
+    }
+  ],
+  "performance": {
+    "check_all_fast_last": {
+      "ts": "2026-12-18 23:47:54",
+      "ok": 1,
+      "total_s": 92.6,
+      "gates": 54,
+      "gates_run": 54,
+      "gates_total": 55,
+      "scope": "fast",
+      "recount": false,
+      "recount_by": [],
+      "report_refreshed": true,
+      "failed": [],
+      "top3": [
+        [
+          "check_translate_port.py",
+          22.5
+        ],
+        [
+          "check_ane.py",
+          20.5
+        ],
+        [
+          "check_flow_figures.py",
+          12.8
+        ]
+      ]
+    },
+    "recent_fast_median_s": 94.6,
+    "delta_pct_vs_median": -2.1,
+    "regression_gt_20pct": false,
+    "note": "check_all 最近一次 fast 记录与近 5 次同 scope 中位数比较"
+  },
+  "summary": {
+    "cache_fields_equal": true,
+    "cache_recomputed_proof": true,
+    "classify_total": 3180,
+    "classify_pass": 3180,
+    "classify_fail": 0,
+    "classify_fp_ok": true,
+    "scale_cases": 9,
+    "scale_passed": 9,
+    "scale_failed": 0,
+    "scale_cases_detail": {
+      "S1_64x64_add": "passed",
+      "S2_64x64_transpose": "passed",
+      "S3_64x64_sum2": "passed",
+      "S4_32x32_diff": "passed",
+      "S5_stride_col": "passed",
+      "S6_long_idx_list_500": "passed",
+      "S7_256x256_add": "passed",
+      "S8_literal24": "passed",
+      "S9_literal_mat17x2": "passed"
+    },
+    "performance_regression_gt_20pct": false,
+    "buckets": {}
+  },
+  "finished_at": "2026-12-18 23:54:56"
+}

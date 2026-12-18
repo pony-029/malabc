@@ -128,7 +128,9 @@ def analyze_one(src, d):
     _rtxt = run.stdout.decode("utf-8", "replace").strip()
     rec["run"] = _rtxt[:200]
     # R1575：完整 stdout（`run` 截 200 字符只为展示；数值对拍要全量）
-    rec["run_full"] = _rtxt[:20000]
+    # R1594/B6-P1-03：256×256 对拍 stdout 约 65k 值（>20000 字符会被截断→假 mismatch）；
+    # 保留至 2MB（仅报告/对拍使用；run 展示仍是前 200 字符）。
+    rec["run_full"] = _rtxt[:2000000]
     rec["link2"] = "ok" if run.returncode == 0 and rec["run"] else "fail"
     # R1576：`f: error` / `f: unknown` 是 MLC_ERR —— main 退出码仍是 0，别把它当"跑通"。
     # 实测 gen_cases 的不可广播组合（vec3+vec8）此前一直靠这条被算作"通过"。
