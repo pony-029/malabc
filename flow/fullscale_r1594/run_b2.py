@@ -39,6 +39,9 @@ C("B2-TR-03", "cond/vector-bare-zero", ("values", [0.0]),
   "a = [1 0];\ny = 0;\nif (a)\n  y = 1;\nend\n",
   "function y = f()\n", "% @m2c shape y 1\n")
 
+C("B2-TR-05", "cond/vector-scalar-left-true", ("values", [1.0]),
+  "a = [20 30];\ny = 0;\nif (10 < a)\n  y = 1;\nend\n",
+  "function y = f()\n", "% @m2c shape y 1\n")
 C("B2-SC-06", "cond/short-circuit-while", ("values", [5.0]),
   "i = 1;\nwhile (i <= 4 && a(i) > 0)\n  i = i + 1;\nend\ny = i;\n",
   "function y = f(a)\n", "% @m2c shape a 4\n% @m2c shape y 1\n")
@@ -233,7 +236,7 @@ def main(argv=None):
         led["summary"]["pass_rate_executed"], sumc["vm_skip"], buckets))
     for c in cases_out:
         if c["status"] == "failed": print("  FAIL %-12s [%s] %s" % (c["id"], c["bucket"], c["reason"][:150]))
-    return 0 if buckets else 1
+    return 0 if not buckets else 1
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -191,7 +191,7 @@ def main(argv=None):
         led["summary"]["pass_rate_executed"], sumc["vm_skip"], buckets))
     for c in cases_out:
         if c["status"] == "failed": print("  FAIL %-12s [%s] %s" % (c["id"], c["bucket"], c["reason"][:150]))
-    return 0 if buckets else 1
+    return 0 if not buckets else 1
 
 if __name__ == "__main__":
     sys.exit(main())

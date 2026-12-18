@@ -306,7 +306,9 @@ int mlc_cond_cmp_arr(const mlc_array *a, const mlc_array *b, int cmp)
     }
     if (na == 1) {
         for (i = 0; i < nb; ++i) {
-            if (!_m2c_cmp_ok(pb[i], cmp, pa[0])) {
+            /* 标量在左：a[0] cmp b[i]；早先写成 pb[i] cmp pa[0] 把方向反了
+             * （B5 变异 M6 逃逸暴露：10 < [20 10] 碰巧同为假才没在 B2-TR-04 露头）。 */
+            if (!_m2c_cmp_ok(pa[0], cmp, pb[i])) {
                 return 0;
             }
         }
