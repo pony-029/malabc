@@ -1,0 +1,553 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B3",
+  "layer": "L3",
+  "label": "baseline-5406650f",
+  "seed": 1594,
+  "started_at": "2026-12-18 21:40:46",
+  "summary": {
+    "collected": 21,
+    "executed": 21,
+    "passed": 18,
+    "failed": 3,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 0.8571,
+    "vm_skipped_subchecks": 7,
+    "buckets": {
+      "F-CODEGEN": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "B3-IF-01",
+      "category": "if/elseif",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          11.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          11.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 11",
+      "note": "",
+      "src_sha1": "b65890f63bda050d"
+    },
+    {
+      "id": "B3-IF-02",
+      "category": "if/elseif",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          12.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          12.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 12",
+      "note": "",
+      "src_sha1": "d206086f15f51f65"
+    },
+    {
+      "id": "B3-IF-03",
+      "category": "if/else",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          13.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          13.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 13",
+      "note": "",
+      "src_sha1": "17b4cc45c0686ff1"
+    },
+    {
+      "id": "B3-FOR-01",
+      "category": "for/sum",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 10",
+      "note": "",
+      "src_sha1": "00f6d8e753327f6c"
+    },
+    {
+      "id": "B3-FOR-02",
+      "category": "for/index",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 6",
+      "note": "",
+      "src_sha1": "936079f160e17c00"
+    },
+    {
+      "id": "B3-FOR-03",
+      "category": "for/nested",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          18.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          18.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 18",
+      "note": "",
+      "src_sha1": "f705ac9b4841137c"
+    },
+    {
+      "id": "B3-FOR-04",
+      "category": "for/break",
+      "status": "failed",
+      "bucket": "F-CODEGEN",
+      "reason": "VM value subcheck=skip",
+      "expect": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "skip",
+      "run": "f: 3",
+      "note": "",
+      "src_sha1": "669b603b8824b66a"
+    },
+    {
+      "id": "B3-WH-01",
+      "category": "while/break",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "9a87c6ded5a6db7b"
+    },
+    {
+      "id": "B3-WH-02",
+      "category": "while/count",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          15.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          15.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 15",
+      "note": "",
+      "src_sha1": "14dfb974bb9840a9"
+    },
+    {
+      "id": "B3-SW-01",
+      "category": "switch/case1",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 10",
+      "note": "",
+      "src_sha1": "40aa839e7e238e12"
+    },
+    {
+      "id": "B3-SW-02",
+      "category": "switch/case2",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          20.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          20.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 20",
+      "note": "",
+      "src_sha1": "adb07ac4372a11c9"
+    },
+    {
+      "id": "B3-SW-03",
+      "category": "switch/otherwise",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          30.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          30.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 30",
+      "note": "",
+      "src_sha1": "8293964894072990"
+    },
+    {
+      "id": "B3-RET-01",
+      "category": "return/early-true",
+      "status": "failed",
+      "bucket": "F-CODEGEN",
+      "reason": "VM mismatch; VM value subcheck=mismatch",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "mismatch",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "c067ad294ce229e8"
+    },
+    {
+      "id": "B3-RET-02",
+      "category": "return/early-false",
+      "status": "failed",
+      "bucket": "F-CODEGEN",
+      "reason": "expect [2.0] got values=[1.0] link=ok/ok/ok note=''; VM mismatch; VM value subcheck=mismatch",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "mismatch",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "3689a3040cc80a2f"
+    },
+    {
+      "id": "B3-STR-01",
+      "category": "struct/local",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 5",
+      "note": "",
+      "src_sha1": "ea7bb5e5449e2ff0"
+    },
+    {
+      "id": "B3-REJ-01",
+      "category": "reject/varargin",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "reject",
+        "values": "varargin"
+      },
+      "observed": {
+        "kind": "skipped",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "skip",
+      "run": "f: skipped (reject:varargin)",
+      "note": "",
+      "src_sha1": "0a935017c8c89a53"
+    },
+    {
+      "id": "B3-REJ-02",
+      "category": "reject/cell",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "reject",
+        "values": "cell"
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "2 条未映射",
+      "src_sha1": "9dab9a36bbfcf93d"
+    },
+    {
+      "id": "B3-UNSUP-01",
+      "category": "unsupported/continue",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "09664e89e3c1f7da"
+    },
+    {
+      "id": "B3-UNSUP-02",
+      "category": "unsupported/multi-output",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "5b28a4c408fd48a4"
+    },
+    {
+      "id": "B3-UNSUP-03",
+      "category": "unsupported/recursion",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "b22e8a1f6e25f649"
+    },
+    {
+      "id": "B3-UNSUP-04",
+      "category": "unsupported/method",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "7dbd22c805318b2e"
+    }
+  ],
+  "finished_at": "2026-12-18 21:40:46"
+}

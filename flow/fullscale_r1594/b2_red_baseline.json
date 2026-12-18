@@ -9,20 +9,20 @@
   "layer": "L2",
   "label": "baseline-ff109e7e",
   "seed": 1594,
-  "started_at": "2026-12-18 21:20:05",
+  "started_at": "2026-12-18 21:33:36",
   "summary": {
-    "collected": 40,
-    "executed": 40,
+    "collected": 43,
+    "executed": 43,
     "passed": 32,
-    "failed": 8,
+    "failed": 11,
     "skipped": 0,
     "known": 0,
     "rejected": 0,
     "unrun": 0,
-    "pass_rate_executed": 0.8,
-    "vm_skipped_subchecks": 4,
+    "pass_rate_executed": 0.7442,
+    "vm_skipped_subchecks": 6,
     "buckets": {
-      "F-SEM": 4,
+      "F-SEM": 7,
       "F-TYPE": 4
     }
   },
@@ -230,6 +230,80 @@
       "run": "f: 1",
       "note": "",
       "src_sha1": "5f1fe6f5184169d7"
+    },
+    {
+      "id": "B2-SC-06",
+      "category": "cond/short-circuit-while",
+      "status": "failed",
+      "bucket": "F-SEM",
+      "reason": "expect [5.0] got runtime-error=None link=ok/fail/skip note='运行期返回错误状态（MLC_ERR）'",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "observed": {
+        "kind": "runtime-error",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "fail",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "f: error",
+      "note": "运行期返回错误状态（MLC_ERR）",
+      "src_sha1": "eb59ff11126906b2"
+    },
+    {
+      "id": "B2-SC-07",
+      "category": "cond/short-circuit-paren",
+      "status": "failed",
+      "bucket": "F-SEM",
+      "reason": "expect [0.0] got runtime-error=None link=ok/fail/skip note='运行期返回错误状态（MLC_ERR）'",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "runtime-error",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "fail",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "f: error",
+      "note": "运行期返回错误状态（MLC_ERR）",
+      "src_sha1": "69d45972445e58b7"
+    },
+    {
+      "id": "B2-TR-04",
+      "category": "cond/vector-scalar-left",
+      "status": "failed",
+      "bucket": "F-SEM",
+      "reason": "expect [0.0] got values=[1.0] link=ok/ok/ok note=''",
+      "expect": {
+        "kind": "values",
+        "values": [
+          0.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "154a7c8e6d37bdf4"
     },
     {
       "id": "B2-SCL-01",
@@ -1108,5 +1182,5 @@
       "src_sha1": "4192d391f55e73fc"
     }
   ],
-  "finished_at": "2026-12-18 21:20:05"
+  "finished_at": "2026-12-18 21:33:36"
 }

@@ -39,6 +39,16 @@ C("B2-TR-03", "cond/vector-bare-zero", ("values", [0.0]),
   "a = [1 0];\ny = 0;\nif (a)\n  y = 1;\nend\n",
   "function y = f()\n", "% @m2c shape y 1\n")
 
+C("B2-SC-06", "cond/short-circuit-while", ("values", [5.0]),
+  "i = 1;\nwhile (i <= 4 && a(i) > 0)\n  i = i + 1;\nend\ny = i;\n",
+  "function y = f(a)\n", "% @m2c shape a 4\n% @m2c shape y 1\n")
+C("B2-SC-07", "cond/short-circuit-paren", ("values", [0.0]),
+  "i = 0;\ny = 0;\nif ((i > 0) && (a(i) > 0))\n  y = 1;\nend\n",
+  "function y = f(a)\n", "% @m2c shape a 4\n% @m2c shape y 1\n")
+C("B2-TR-04", "cond/vector-scalar-left", ("values", [0.0]),
+  "a = [20 10];\ny = 0;\nif (10 < a)\n  y = 1;\nend\n",
+  "function y = f()\n", "% @m2c shape y 1\n")
+
 # ---- B. 标量/数组提升/OP-SCALAR/赋值 ----
 C("B2-SCL-01", "scalar/add-int", ("values", [2.0, 3.0, 4.0]),
   "y = a + 1;\n", "function y = f(a)\n", "% @m2c shape a 3\n% @m2c shape y 3\n")

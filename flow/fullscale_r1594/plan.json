@@ -102,15 +102,18 @@
     {
       "id": "B2",
       "layer": "L2",
-      "status": "executed_with_p0_debt",
+      "status": "done",
       "ledger": "flow/fullscale_r1594/B2_ledger.json",
-      "fix_commit": "b51b689464e2d7063db1816934dbc29c0c04f777",
+      "fix_commit": "b51b6894 + cb07f436",
       "red_baseline": "flow/fullscale_r1594/b2_red_baseline.json"
     },
     {
       "id": "B3",
       "layer": "L3",
-      "status": "pending"
+      "status": "done",
+      "ledger": "flow/fullscale_r1594/B3_ledger.json",
+      "fix_commit": "cb07f436",
+      "red_baseline": "flow/fullscale_r1594/b3_red_baseline.json"
     },
     {
       "id": "B4",
@@ -161,24 +164,45 @@
   "l0_f1_note": "406 vs actual 0 recorded in B1_ledger.preflight.L0-F1; baseline frozen b5fd16b2",
   "b2_result": {
     "summary": {
-      "collected": 40,
-      "executed": 40,
-      "passed": 38,
-      "failed": 2,
+      "collected": 43,
+      "executed": 43,
+      "passed": 43,
+      "failed": 0,
       "skipped": 0,
       "known": 0,
       "rejected": 0,
       "unrun": 0,
-      "pass_rate_executed": 0.95,
-      "vm_skipped_subchecks": 2,
-      "buckets": {
-        "F-SEM": 2
-      }
+      "pass_rate_executed": 1.0,
+      "vm_skipped_subchecks": 0,
+      "buckets": {}
     },
-    "open_p0": [
-      "B2-P0-01"
-    ],
+    "open_p0": [],
     "seed": 1594,
-    "corpus_fp": "760dc70c6ed89edd"
+    "corpus_fp": "760dc70c6ed89edd",
+    "note": "B2-P0-01 已在 cb07f436 闭环，43/43"
+  },
+  "b3_result": {
+    "summary": {
+      "collected": 21,
+      "executed": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate_executed": 1.0,
+      "vm_skipped_subchecks": 6,
+      "buckets": {}
+    },
+    "open_p0": [],
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "p1": [
+      "B3-P1-01",
+      "B3-P1-02",
+      "B3-P1-03",
+      "B3-P1-04"
+    ]
   }
 }

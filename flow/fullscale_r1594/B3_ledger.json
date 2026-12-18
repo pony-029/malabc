@@ -1,0 +1,669 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "b5fd16b2daf942bb37e783a0e5a9cca9579ae1f3",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B3",
+  "layer": "L3",
+  "label": "green-post-fix",
+  "seed": 1594,
+  "started_at": "2026-12-18 21:40:23",
+  "summary": {
+    "collected": 21,
+    "executed": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "rejected": 0,
+    "unrun": 0,
+    "pass_rate_executed": 1.0,
+    "vm_skipped_subchecks": 6,
+    "buckets": {}
+  },
+  "cases": [
+    {
+      "id": "B3-IF-01",
+      "category": "if/elseif",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          11.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          11.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 11",
+      "note": "",
+      "src_sha1": "b65890f63bda050d"
+    },
+    {
+      "id": "B3-IF-02",
+      "category": "if/elseif",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          12.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          12.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 12",
+      "note": "",
+      "src_sha1": "d206086f15f51f65"
+    },
+    {
+      "id": "B3-IF-03",
+      "category": "if/else",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          13.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          13.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 13",
+      "note": "",
+      "src_sha1": "17b4cc45c0686ff1"
+    },
+    {
+      "id": "B3-FOR-01",
+      "category": "for/sum",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 10",
+      "note": "",
+      "src_sha1": "00f6d8e753327f6c"
+    },
+    {
+      "id": "B3-FOR-02",
+      "category": "for/index",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          6.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          6.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 6",
+      "note": "",
+      "src_sha1": "936079f160e17c00"
+    },
+    {
+      "id": "B3-FOR-03",
+      "category": "for/nested",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          18.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          18.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 18",
+      "note": "",
+      "src_sha1": "f705ac9b4841137c"
+    },
+    {
+      "id": "B3-FOR-04",
+      "category": "for/break",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          3.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 3",
+      "note": "",
+      "src_sha1": "669b603b8824b66a"
+    },
+    {
+      "id": "B3-WH-01",
+      "category": "while/break",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "9a87c6ded5a6db7b"
+    },
+    {
+      "id": "B3-WH-02",
+      "category": "while/count",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          15.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          15.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 15",
+      "note": "",
+      "src_sha1": "14dfb974bb9840a9"
+    },
+    {
+      "id": "B3-SW-01",
+      "category": "switch/case1",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          10.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 10",
+      "note": "",
+      "src_sha1": "40aa839e7e238e12"
+    },
+    {
+      "id": "B3-SW-02",
+      "category": "switch/case2",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          20.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          20.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 20",
+      "note": "",
+      "src_sha1": "adb07ac4372a11c9"
+    },
+    {
+      "id": "B3-SW-03",
+      "category": "switch/otherwise",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          30.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          30.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 30",
+      "note": "",
+      "src_sha1": "8293964894072990"
+    },
+    {
+      "id": "B3-RET-01",
+      "category": "return/early-true",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          1.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 1",
+      "note": "",
+      "src_sha1": "c067ad294ce229e8"
+    },
+    {
+      "id": "B3-RET-02",
+      "category": "return/early-false",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          2.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 2",
+      "note": "",
+      "src_sha1": "3689a3040cc80a2f"
+    },
+    {
+      "id": "B3-STR-01",
+      "category": "struct/local",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          5.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 5",
+      "note": "",
+      "src_sha1": "ea7bb5e5449e2ff0"
+    },
+    {
+      "id": "B3-REJ-01",
+      "category": "reject/varargin",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "reject",
+        "values": "varargin"
+      },
+      "observed": {
+        "kind": "skipped",
+        "values": null
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "skip",
+      "run": "f: skipped (reject:varargin)",
+      "note": "",
+      "src_sha1": "0a935017c8c89a53"
+    },
+    {
+      "id": "B3-REJ-02",
+      "category": "reject/cell",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "reject",
+        "values": "cell"
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "2 条未映射",
+      "src_sha1": "9dab9a36bbfcf93d"
+    },
+    {
+      "id": "B3-UNSUP-01",
+      "category": "unsupported/continue",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "09664e89e3c1f7da"
+    },
+    {
+      "id": "B3-UNSUP-02",
+      "category": "unsupported/multi-output",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "5b28a4c408fd48a4"
+    },
+    {
+      "id": "B3-UNSUP-03",
+      "category": "unsupported/recursion",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "b22e8a1f6e25f649"
+    },
+    {
+      "id": "B3-UNSUP-04",
+      "category": "unsupported/method",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "fail",
+        "values": null
+      },
+      "observed": {
+        "kind": "unmapped",
+        "values": null
+      },
+      "link1": "fail",
+      "link2": "skip",
+      "link3": "skip",
+      "vm": "skip",
+      "run": "",
+      "note": "1 条未映射",
+      "src_sha1": "7dbd22c805318b2e"
+    }
+  ],
+  "finished_at": "2026-12-18 21:40:23",
+  "baseline_commit": "5406650fb80c618bba60e2c9f68bf2adceb1641d",
+  "fix_commit": "cb07f436",
+  "fix_commit_full": "cb07f4368babdb4e20d67dc6d803a0d2ce7f408c",
+  "red_baseline_file": "flow/fullscale_r1594/b3_red_baseline.json",
+  "preflight_ref": "flow/fullscale_r1594/B1_ledger.json + B2_ledger.json（run_id/corpus_fp/规则/缓存绑定沿用）",
+  "expectation_breakdown": {
+    "values": 15,
+    "reject": 2,
+    "fail_fast": 4,
+    "value_cases_vm_ok": 15,
+    "vm_skip_total": 6,
+    "vm_skip_reason": "6 个 skip 全为期望 reject（varargin/cell）或期望 fail-fast（continue/multi-output/recursion/method）用例：无 C 数值可作 VM 对照；15 个数值型控制流用例 VM 全部 ok（含本轮修复的 early return/for-break）。"
+  },
+  "monotonic_checks": {
+    "gap_parse_errors": [],
+    "gap_parse_errors_empty": true,
+    "run_is_error_samples_ok": true
+  },
+  "red_team": {
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "cases": 21,
+    "baseline_passed": 18,
+    "baseline_failed": 3,
+    "baseline_buckets": {
+      "F-CODEGEN": 3
+    },
+    "red_findings": [
+      {
+        "id": "B3-R1",
+        "cases": [
+          "B3-FOR-04"
+        ],
+        "bucket": "F-CODEGEN",
+        "status": "FIXED",
+        "symptom": "for 循环里的 break：VM 不消费 __break__，继续累加导致 VM 结果不等/对拍 skip（基线 rate 0.8571，F-CODEGEN 3）",
+        "fix": "FIX-B3-03：mir_eval for 分支每轮后 pop __break__ 并 break；VM 与 C 同值 3"
+      },
+      {
+        "id": "B3-R2",
+        "cases": [
+          "B3-RET-01",
+          "B3-RET-02"
+        ],
+        "bucket": "F-CODEGEN",
+        "status": "FIXED",
+        "symptom": "提前 return：MIR 解析器不识别 `return`（VM 忽略 → y=1;return;y=2 得 2，与 C=1 mismatch）；C 端 if 无 else 时把外层 terminated 误置真，且同名顶层重复 const:y:2 被丢弃 → ret_false 得 1 而非 2",
+        "fix": "FIX-B3-01/FIX-B3-02：mir_eval 解析 return/fail 语句 + _ReturnSignal 传播并在 call() 捕获；emit.rs Stmt::If 无 else 分支不再误标 terminated；重复 const 的第二条顶层语句在位置发射（top_const_seen 仅跳过首条）"
+      }
+    ],
+    "rounds": 1,
+    "flaky": false
+  },
+  "fixes": [
+    {
+      "id": "FIX-B3-01",
+      "finding": "B3-R2(VM)",
+      "files": [
+        "translate/mir_eval.py"
+      ],
+      "summary": "parse return/fail；exec_block return 抛 _ReturnSignal；call 捕获为正常完成；fail 返回 False"
+    },
+    {
+      "id": "FIX-B3-02",
+      "finding": "B3-R2(C)",
+      "files": [
+        "rust/m2c/src/emit.rs"
+      ],
+      "summary": "if 无 else 不传播 terminated；顶层重复 const 第二次起按位置发射"
+    },
+    {
+      "id": "FIX-B3-03",
+      "finding": "B3-R1",
+      "files": [
+        "translate/mir_eval.py"
+      ],
+      "summary": "for 循环 break 标志消费；VM for-break 与 C 一致"
+    }
+  ],
+  "unresolved": {
+    "p0": [],
+    "p1": [
+      {
+        "id": "B3-P1-01",
+        "summary": "continue 仍未支持：整句 unmapped（fail-fast 清晰，不是静默错）；用例 B3-UNSUP-01。",
+        "re_eval_cond": "实现 continue 需循环体控制流（类似 break 的 skip 语义）+ VM/C 同步后转正。"
+      },
+      {
+        "id": "B3-P1-02",
+        "summary": "多输出 `[r, c] = size(A)` 仍 unmapped fail-fast；用例 B3-UNSUP-02。",
+        "re_eval_cond": "支持多返回 call2/size 双输出后加 B3 用例验证并回归 golden。"
+      },
+      {
+        "id": "B3-P1-03",
+        "summary": "递归自调用 `n * f(n-1)` 仍 unmapped fail-fast；用例 B3-UNSUP-03。",
+        "re_eval_cond": "允许同函数递归调用（原型/栈深度/VM 递归上限）后复评。"
+      },
+      {
+        "id": "B3-P1-04",
+        "summary": "method 调用 `obj.method(x)` 未打 reject: 标签，仅 unmapped fail-fast；用例 B3-UNSUP-04。",
+        "re_eval_cond": "在 reject_reason 中把未声明对象方法调用明确标 reject:method 或保留 fail-fast 并记录在 KNOWN_LIMITS。"
+      }
+    ],
+    "known_boundaries": [
+      {
+        "summary": "varargin 被明确 reject:varargin 且运行输出 `skipped (reject:varargin)`；cell 被 reject:cell（但该函数体另有 unmapped，link1 记 fail，reject 行仍在 MIR 中）。"
+      },
+      {
+        "summary": "B3 21 例：15 数值型全部 VM ok；2 reject + 4 fail-fast 为策略性期望，vm skip 不计通过。"
+      }
+    ]
+  },
+  "gates_post_fix": {
+    "check_all_fast": "rc=0; 54/54 executed 全绿（注册 55，skipped=check_generated_compiles.py，--fast）",
+    "check_translate_port": "TP1–TP11 全绿",
+    "eol": "OK"
+  },
+  "final_status": "B3_complete_awaiting_confirmation_B4"
+}
