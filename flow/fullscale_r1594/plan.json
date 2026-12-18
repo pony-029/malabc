@@ -449,7 +449,7 @@
       "new_secs": 408.8,
       "parent_classify_backup_secs": 384.2
     },
-    "source_commit": "7815cc2a",
+    "source_commit": "c303ed17",
     "revalidation": {
       "B1": {
         "collected": 57,
@@ -477,10 +477,9 @@
       "probe_nonbroadcast_mlc_err": false
     },
     "residual_p1": [
-      "B4 151 warning 已建分类基线（unused-function 100/unused-variable 49/unused-parameter 2），待清零或升 Werror",
-      "ASan/UBSan 仍不可用（gcc 探针 ld cannot find -lasan/-lubsan）",
-      "B5 已 12/12 killed（M1–M12；仍非全 R1–R12 穷举）",
-      "B2/B3 语法边界（a+0.5/条件算术下标/continue/多输出/递归/method）仍 fail-fast unmapped 登记"
+      "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；skipped + 复评条件，未计通过",
+      "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
+      "B2/B3 语法边界（a+0.5、条件算术下标、continue、多输出、递归、obj.method）仍 fail-fast unmapped 登记"
     ],
     "checks": {
       "old30_all_inner_mismatch": true,
@@ -491,7 +490,8 @@
       "skip_detail_valid": true,
       "QF_ok": true,
       "binding_ok": true
-    }
+    },
+    "residual_p1_count": 3
   },
   "gates_latest": {
     "check_all_fast_rc": 0,
@@ -509,7 +509,8 @@
       "'X' defined but not used [-Wunused-function]": 100,
       "'X' defined but not used [-Wunused-variable]": 49,
       "unused parameter 'X' [-Wunused-parameter]": 2
-    }
+    },
+    "status": "historical_baseline_151"
   },
   "b5_expanded": {
     "ledger": "flow/fullscale_r1594/B5_ledger_expanded.json",
@@ -598,5 +599,33 @@
       "available": false,
       "output_tail": "/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: cannot find -lubsan: No such file or directory\r\ncollect2.exe: error: ld returned 1 exit status\n"
     }
+  },
+  "b4_warnings_zero": {
+    "file": "flow/fullscale_r1594/B4_warnings_zero.json",
+    "total": 0,
+    "categories": {},
+    "revalidation": {
+      "collected": 51,
+      "executed": 51,
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "known": 0,
+      "rejected": 0,
+      "unrun": 0,
+      "pass_rate_executed": 1.0,
+      "compile_warnings": 0,
+      "vm_err_expected_cases": 2,
+      "buckets": {}
+    },
+    "fix": "rust/m2c/src/project.rs 在 m2c_rt_run_all 显式引用夹具 helpers/vals；emit.rs reject 桩输出 (void) 参数；run_b4 STRICT 增 -Werror=unused-function/-variable/-parameter",
+    "fix_commit": "c303ed17"
+  },
+  "final_report_c2": {
+    "json": "flow/fullscale_r1594/final-report-c2.json",
+    "html": "flow/fullscale_r1594/final-report-c2.html",
+    "source_commit": "c303ed17",
+    "run_id": "FS-R1594-C2-20261218-b26cbb29",
+    "corpus_fp": "8a1289387318441d"
   }
 }

@@ -1,116 +1,194 @@
 {
-  "schema": "fullscale-report-c2/v1",
-  "generated_at": "2026-12-18 23:20:40",
-  "run_id": "FS-R1594-C2-20261218-b26cbb29",
+  "schema": "fullscale-report-c2/v2",
+  "generated_at": "2026-12-19 00:37:56",
+  "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
-  "git_commit": "b26cbb290a4084f2827f813da3ee1c224781f67f",
   "corpus_fp": "8a1289387318441d",
-  "corpus_fp_parent": "760dc70c6ed89edd",
-  "new_corpus": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c10",
-    "corpus_fp": "8a1289387318441d",
+  "corpus_fp_matches_c2": true,
+  "flow_classify": {
     "total": 3180,
     "pass": 3180,
     "fail": 0,
     "rate": 100.0,
+    "corpus_fp": "8a1289387318441d",
+    "secs": 408.8,
     "vm": {
       "checked": 3180,
       "ok": 3180,
       "mismatch": 0,
-      "skip": 0
-    },
-    "cats": {
-      "通过": 3180
-    },
-    "secs": 396.1,
-    "secs_delta_pct": 3.1
-  },
-  "old_corpus": {
-    "path": "C:\\Users\\ponyp\\AppData\\Local\\Temp\\ff_c9",
-    "corpus_fp": "760dc70c6ed89edd",
-    "total": 3180,
-    "pass": 3150,
-    "fail": 30,
-    "vm": {
-      "checked": 3150,
-      "ok": 3150,
-      "mismatch": 0,
-      "skip": 30
-    },
-    "secs": 385.0,
-    "backup": "flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json"
-  },
-  "gates": {
-    "check_all_fast": "rc=0；54/54 executed 全绿（注册 55，skip check_generated_compiles --fast）；check_fullflow_classify QF1–QF2 OK（含新 3180/3180、vm.skip=0）"
-  },
-  "cache_v5_test": {
-    "cold_rc": 0,
-    "warm_rc": 0,
-    "cold_secs": 5.24,
-    "warm_secs": 0.2,
-    "warm_hit": true,
-    "fields_equal": true,
-    "cache_written_by_cold": true,
-    "cache_version": 5,
-    "cache_restored": true
-  },
-  "binding_test": {
-    "cache_version": 5,
-    "corpus_fp_change_changes_fp": true,
-    "rules_change_changes_fp": true,
-    "ts_only_same_corpus_fp_keeps_fp": true
-  },
-  "fixes": [
-    {
-      "id": "C2-FIX-01",
-      "file": "tools/gen_cases.py",
-      "summary": "新增 mat3x2 形状；matmul 组合 mat2x3×mat2x3 → mat2x3×mat3x2；重生成 ff_c10 3180"
-    },
-    {
-      "id": "C2-FIX-02",
-      "file": "tools/gate_cache.py",
-      "summary": "CACHE_VERSION 4→5；fingerprint 增 _binding_salt：rules=failures.json 内容哈希 + corpus=fullflow-classify.json 的 corpus_fp（去 ts）"
+      "skip": 0,
+      "skip_details": []
     }
-  ],
-  "debt_update": {
-    "resolved": [
-      "B6-F1",
-      "B6-GATE-QF2",
-      "B6-P1-01（cache binding 已全局绑定 rules+corpus_fp）",
-      "B6-P1-02"
-    ],
-    "remaining_p1": [
-      "B4-P1-02 (147 warnings baseline pending)",
-      "B4-P1-03 (ASan/UBSan unavailable)",
-      "B5-P1-01 (mutations only 6 not full R1–R12)",
-      "B6-P1-03 (larger scale/non-balanced chains)",
-      "B2-P1-01/02",
-      "B3-P1-01..04"
-    ]
   },
-  "historical_suites": {
-    "collected": 179,
-    "executed": 179,
-    "passed": 179,
+  "p1_audit_checks": {
+    "old30_all_inner_mismatch": true,
+    "invalid_matmul_frontend_reject": true,
+    "old_sample_frontend_reject": true,
+    "nonbroadcast_frontend_reject": true,
+    "unsupported_unmapped": true,
+    "skip_detail_valid": true,
+    "QF_ok": true,
+    "binding_ok": true
+  },
+  "p1_old30_attributed": 30,
+  "p1_old30_all_inner_mismatch": true,
+  "b4_reval_zero_warning": {
+    "collected": 51,
+    "executed": 51,
+    "passed": 51,
     "failed": 0,
     "skipped": 0,
     "known": 0,
     "rejected": 0,
     "unrun": 0,
-    "pass_rate_executed": 1.0
+    "pass_rate_executed": 1.0,
+    "compile_warnings": 0,
+    "vm_err_expected_cases": 2,
+    "buckets": {}
   },
-  "historical_mutation": {
+  "warnings_baseline_before": {
+    "total": 151,
+    "categories": {
+      "'X' defined but not used [-Wunused-function]": 100,
+      "'X' defined but not used [-Wunused-variable]": 49,
+      "unused parameter 'X' [-Wunused-parameter]": 2
+    }
+  },
+  "warnings_zero_after": {
+    "total": 0,
+    "categories": {}
+  },
+  "b5_expanded": {
     "injections": 6,
     "killed": 6,
-    "killed_target": 6,
     "survived": 0,
     "kill_rate": 1.0,
-    "rounds": 2,
-    "baseline_all_green": true,
+    "baseline_green": true,
     "rollback_clean_all": true,
-    "post_rollback_main_green": true
+    "post_rollback_green": true
   },
-  "historical_open_debt_count": 16,
-  "run_id_historical": "FS-R1594-20261218-b5fd16b2",
-  "note": "C2 修复后新语料与缓存绑定单源报告；B1–B6 历史账本保留原 run_id/binding；旧 C1 3150/3180 归档。"
+  "b6_expanded": {
+    "scale_cases": 9,
+    "scale_passed": 9,
+    "scale_failed": 0,
+    "cache_fields_equal": true,
+    "classify_total": 3180,
+    "classify_pass": 3180,
+    "classify_fail": 0,
+    "classify_fp_ok": true,
+    "performance_regression_gt_20pct": false,
+    "buckets": {}
+  },
+  "b6_scale_cases": {
+    "S1_64x64_add": {
+      "status": "passed",
+      "len": 4096,
+      "first": 2.0,
+      "last": 8192.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 2.02
+    },
+    "S2_64x64_transpose": {
+      "status": "passed",
+      "len": 4096,
+      "first": 1.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 2.02
+    },
+    "S3_64x64_sum2": {
+      "status": "passed",
+      "len": 64,
+      "first": 2080.0,
+      "last": 260128.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.03
+    },
+    "S4_32x32_diff": {
+      "status": "passed",
+      "len": 992,
+      "first": 32.0,
+      "last": 32.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.03
+    },
+    "S5_stride_col": {
+      "status": "passed",
+      "len": 64,
+      "first": 4033.0,
+      "last": 4096.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.0
+    },
+    "S6_long_idx_list_500": {
+      "status": "passed",
+      "len": 500,
+      "first": 1.0,
+      "last": 500.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.7
+    },
+    "S7_256x256_add": {
+      "status": "passed",
+      "len": 65536,
+      "first": 2.0,
+      "last": 131072.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.01
+    },
+    "S8_literal24": {
+      "status": "passed",
+      "len": 24,
+      "first": 1.0,
+      "last": 24.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 2.1
+    },
+    "S9_literal_mat17x2": {
+      "status": "passed",
+      "len": 34,
+      "first": 1.0,
+      "last": 34.0,
+      "vm": "ok",
+      "det": true,
+      "secs": 1.03
+    }
+  },
+  "gates": {
+    "check_all_fast_rc": 0,
+    "executed": "54/54",
+    "registered": 55,
+    "skipped": [
+      "check_generated_compiles.py (--fast)"
+    ],
+    "QF": "QF1–QF2 OK"
+  },
+  "remaining_p1": [
+    "B4 151 warning 已建分类基线（unused-function 100/unused-variable 49/unused-parameter 2），待清零或升 Werror",
+    "ASan/UBSan 仍不可用（gcc 探针 ld cannot find -lasan/-lubsan）",
+    "B5 已 12/12 killed（M1–M12；仍非全 R1–R12 穷举）",
+    "B2/B3 语法边界（a+0.5/条件算术下标/continue/多输出/递归/method）仍 fail-fast unmapped 登记"
+  ],
+  "archives": [
+    "backup/fullflow-classify.c1_3150.json",
+    "backup/fullflow-classify.before_b6.json",
+    "backup/fullflow-classify.c2_before_reject.json"
+  ],
+  "evidence": {
+    "C2_ledger.json": 2916,
+    "P1_attribution_R1594.json": 14812,
+    "B4_warnings.json": 13205,
+    "B4_warnings_zero.json": 171,
+    "B5_ledger_expanded.json": 9454,
+    "B6_expanded_ledger.json": 9126,
+    "reval_c2_b4_warnzero.json": 33890
+  }
 }
