@@ -7,9 +7,9 @@
   "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
   "batch_id": "B4",
   "layer": "L4",
-  "label": "green-candidate",
+  "label": "b4-post-b5",
   "seed": 1594,
-  "started_at": "2026-12-18 21:49:53",
+  "started_at": "2026-12-18 22:31:47",
   "env": {
     "asan": {
       "available": false,
@@ -25,32 +25,26 @@
     },
     "strict_flags": "-std=c99 -O1 -Wall -Wextra -Werror=implicit-function-declaration -Werror=incompatible-pointer-types -Werror=int-conversion -Werror=return-type",
     "alternative_checks": [
-      "严格编译 -Wall -Wextra + Werror=implicit-function-declaration/incompatible-pointer-types/int-conversion/return-type（51/51 编译成功）",
-      "越界/不可广播/矩阵维不匹配/越界切片 4 个边界错误语义用例（VM None ↔ C f: error）",
-      "-Werror 类型类零失败；warning 计数 147 单列（B4-P1-02）"
+      "严格编译 -Wall -Wextra + Werror=implicit-function-declaration/incompatible-pointer-types/int-conversion/return-type（gen.c/main.c 与 c_runtime/*.c 同享；51/51 编译成功）",
+      "4 个边界错误语义用例（不可广播/矩阵维不匹配/idx2 越界/切片越界）：VM None ↔ C f: error",
+      "warning 147 条单列（B4-P1-02）"
     ]
   },
   "summary": {
     "collected": 51,
     "executed": 51,
-    "passed": 50,
-    "failed": 1,
+    "passed": 51,
+    "failed": 0,
     "skipped": 0,
     "known": 0,
     "rejected": 0,
     "unrun": 0,
-    "pass_rate_executed": 0.9804,
+    "pass_rate_executed": 1.0,
     "compile_warnings": 147,
     "vm_err_expected_cases": 4,
-    "buckets": {
-      "F-SEM": 1
-    },
-    "exact_expected_pass_fail": {
-      "passed": 50,
-      "failed": 1
-    },
+    "buckets": {},
     "vm_c_parity_mismatch": 0,
-    "semantic_oracle_fail": 1
+    "semantic_oracle_fail": 0
   },
   "cases": [
     {
@@ -1198,9 +1192,9 @@
     {
       "id": "B4-SEM-01",
       "category": "matmul-unannotated",
-      "status": "failed",
-      "bucket": "F-SEM",
-      "reason": "C vals [5.0, 12.0, 21.0, 32.0] != expected [19.0, 22.0, 43.0, 50.0]",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
       "expect": [
         "values",
         [
@@ -1213,21 +1207,21 @@
       "vm": {
         "ok": true,
         "values": [
-          5.0,
-          12.0,
-          21.0,
-          32.0
+          19.0,
+          22.0,
+          43.0,
+          50.0
         ]
       },
       "c": {
         "kind": "values",
         "values": [
-          5.0,
-          12.0,
-          21.0,
-          32.0
+          19.0,
+          22.0,
+          43.0,
+          50.0
         ],
-        "run": "f: 5 12 21 32\r\n"
+        "run": "f: 19 22 43 50\r\n"
       },
       "compile": {
         "strict_ok": true,
@@ -1905,10 +1899,11 @@
       "src_sha1": "454697daf1b82fa0"
     }
   ],
-  "finished_at": "2026-12-18 21:49:53",
+  "finished_at": "2026-12-18 22:31:47",
   "baseline_commit": "9a3cff4cedba96a90f0cbbe72a8d24250174de20",
-  "fix_commit": null,
-  "preflight_ref": "flow/fullscale_r1594/plan.json + B1/B2/B3_ledger（run_id/corpus_fp/规则/缓存绑定沿用）",
+  "fix_commit": "c330fe13",
+  "fix_commit_full": "c330fe13753017b4873f0c862516e86146bb0b49",
+  "preflight_ref": "flow/fullscale_r1594/plan.json + B1/B2/B3_ledger",
   "truth_source": "stdout (main.c printf %.17g) + JSON ledger; NaN 归一化；exit code 不作浮点真值",
   "red_team": {
     "seed": 1594,
@@ -1926,11 +1921,17 @@
           "B4-SEM-01"
         ],
         "bucket": "F-SEM",
-        "status": "OPEN_P0",
-        "symptom": "无形状注解的矩阵字面量赋值 `a=[1 2;3 4]; b=[5 6;7 8]; y=a*b`：MIR 发 `op:OP-MUL:y:a:b`（逐元素），C/VM 一起给 [5,12,21,32]，而 MATLAB `*` 应为矩阵乘 [19,22,43,50]；VM↔C 三端一致但相对 MATLAB 语义错且静默",
-        "root_cause": "mir.py 仅在 f[\"shapes\"]（显式注解）里查到两侧 2-D 时才把 `*` 升级为 OP-MATMUL；局部字面量矩阵形状未记录（_lower_vcat 有 M2C_EMIT_SHAPE_LINE 可选 shape: 行但默认关闭且下游未接），于是留 OP-MUL 逐元素",
-        "impact": "未注解的 2-D 乘法静默算错（不 fail-fast）；带形状注解的 B4-MX-01 正确走 OP-MATMUL 并与 VM 对拍一致",
-        "re_eval_cond": "为局部字面量/构造出的 2-D 数组推导形状（或默认拒绝未知形状的 `*` 而非降级逐元素）后，B4-SEM-01 转绿且全部既有 golden/TP 通过；同时检查 KNOWN_LIMITS 是否需登记该边界"
+        "status": "FIXED",
+        "symptom": "无注解局部字面量矩阵 `a=[1 2;3 4]; b=[5 6;7 8]; y=a*b` 被降成 OP-MUL 逐元素 [5,12,21,32]（MATLAB 应 [19,22,43,50]）",
+        "fix": "c330fe13：mir.py 新增 _infer_local_shape（从已发射 HCAT/VCAT/一元/广播/matmul 推局部形状），matmul 判定据此升级 OP-MATMUL；并修 B4-ERR-02：两侧 2D 且内维不匹配时先 const 形状证据再 `fail`（C MLC_ERR / VM None，不 skipped）"
+      },
+      {
+        "id": "B4-H1",
+        "cases": [],
+        "bucket": "F-COUNT",
+        "status": "FIXED",
+        "symptom": "B4 初版 run_b4.py 含 except Exception: pass，触发 AN4 187 vs 基线186",
+        "fix": "移除无异常路径 try/except；AN1–AN7 复绿"
       }
     ],
     "rounds": 1,
@@ -1939,50 +1940,39 @@
   "expectation_breakdown": {
     "value_oracle_cases": 47,
     "error_semantics_cases": 4,
-    "notes": "51 例全部真实执行（ls/triple 链路：mir.py→m2c(Rust emit)→gcc 严格编译→run→stdout 解析）；无 skipped/known/rejected/unrun 用例级状态；ASan/UBSan 为环境能力 skipped，单列在 env 并给复评条件，不计通过。"
+    "notes": "51 例真实执行：mir.py→Rust m2c build→gcc 严格编译→run→stdout 解析；无用例级 skipped/known/rejected/unrun；ASan/UBSan 环境不可用单列 env 不计通过。"
   },
   "unresolved": {
-    "p0": [
-      {
-        "id": "B4-P0-01",
-        "cases": [
-          "B4-SEM-01"
-        ],
-        "bucket": "F-SEM",
-        "summary": "无注解局部字面量矩阵 `a*b` 静默按逐元素 OP-MUL 求值（C 与 VM 同错），违背后「禁止静默降级成错代码」；带注解矩阵路径正常。",
-        "re_eval_cond": "见 B4-R1；修复后 B4 重跑需 51/51。"
-      }
-    ],
+    "p0": [],
     "p1": [
       {
         "id": "B4-P1-02",
-        "summary": "严格编译（-Wall -Wextra + 类型类 Werror）51/51 成功，但累计 147 条 warning（非致命，未逐类清零）。（严格编译与 Werror 同时作用于 gen.c/main.c 与 c_runtime 两源文件；警告归类仍待清理）",
-        "re_eval_cond": "做 warning 分类/清零基线（记录在 flow/fullscale_r1594/B4_warnings.json），或把选定 warning 升为 Werror 重跑 B4。"
+        "summary": "严格编译 51/51 成功，但 -Wall -Wextra 累计 147 条 warning 未清零（gen.c/main.c 与 c_runtime 同享类型类 Werror；警告归类待清理）。",
+        "re_eval_cond": "做 warning 分类/清零基线（flow/fullscale_r1594/B4_warnings.json）或把选定 warning 升为 Werror 重跑 B4。"
       },
       {
         "id": "B4-P1-03",
-        "summary": "ASan/UBSan 在本机 MinGW 工具链不可用（缺 libasan/libubsan）；以严格编译 + 边界错误语义替代，未实际跑 sanitizer。",
-        "re_eval_cond": "安装 sanitizer 运行库或切 Linux/Clang 后重跑 B4 探针并跑 51 例，记录替代检查是否被覆盖。"
+        "summary": "ASan/UBSan 在本机 MinGW 工具链不可用（缺 libasan/libubsan）；以严格编译+边界错误语义替代，未实际跑 sanitizer。",
+        "re_eval_cond": "安装 sanitizer 运行库或切 Linux/Clang 后重跑 B4 探针与 51 例。"
       }
     ],
     "known_boundaries": [
       {
-        "summary": "B4 数值类用例 47 例 + 错误语义 4 例；NaN 值归一化为 nan（MinGW 打印 -nan(ind)），不比较 NaN 符号/载荷；-0 通过 B2 覆盖。"
+        "summary": "NaN 按语义 nan 比较（MinGW 输出 -nan(ind)）；不比较 NaN 符号/载荷；-0 由 B2 覆盖。"
       },
       {
-        "summary": "Rust emit.rs 每例由 m2c build 现生成 C 并严格编译；未做每一例的双次生成字节确定性比对（B1/B2 证据与 TP5 的双发一致性已覆盖确定性）。"
+        "summary": "Rust emit.rs 每例现生成 C 并严格编译；双次生成逐字节确定性由 TP5/B1/B2 既有证据覆盖。"
       }
     ]
   },
   "gates_post_b4": {
-    "check_all_fast": "rc=0; 54/54 executed 全绿（注册 55，skipped=check_generated_compiles.py，原因 --fast 非完整门禁）",
+    "check_all_fast": "rc=0; 54/54 executed 全绿（注册55，skipped=check_generated_compiles --fast）",
     "check_translate_port": "TP1–TP11 全绿",
-    "ane": "AN1–AN7 OK（修掉 run_b4.py 初版一处 except Exception: pass 触发 AN4 187>186 棘轮后复绿）",
-    "eol": "EO1–EO4 OK（856 个文本文件）",
-    "note": "B4 未改产品代码（fix_commit=None）；产品基线 9a3cff4c/cb07f436"
+    "ane": "AN1–AN7 OK",
+    "eol": "EO1–EO4 OK"
   },
-  "final_status": "B4_complete_with_1_F_SEM_P0_open_awaiting_confirmation_B5",
   "harness_notes": [
-    "初版 run_b4.py 的位模式统计带有 except Exception: pass；check_ane 抓到 AN4 except:pass 187 vs 基线186 → 已改为无异常路径的 _fpart 判断并复跑，AN1–AN7 转绿。"
-  ]
+    "初版 run_b4.py 带 except Exception: pass → AN4 187>186，已移除并复绿。"
+  ],
+  "final_status": "B4_complete_51_of_51_P0_closed"
 }

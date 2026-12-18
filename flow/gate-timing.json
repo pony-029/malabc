@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-18 21:55:15",
- "total_s": 26.6,
+ "ts": "2026-12-18 22:36:51",
+ "total_s": 26.4,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 12.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -18,7 +18,7 @@
   },
   {
    "gate": "check_ane.py",
-   "s": 0.7,
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,7 +39,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,13 +56,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -87,13 +80,6 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_adversarial.py",
    "s": 0.2,
    "ok": true,
@@ -102,6 +88,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -325,7 +318,14 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_translate_port.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_trend.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -333,6 +333,13 @@
   },
   {
    "gate": "check_unified_graph.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -367,14 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_version_scheme.py",
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

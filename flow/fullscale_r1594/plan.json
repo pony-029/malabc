@@ -104,7 +104,7 @@
       "layer": "L2",
       "status": "done",
       "ledger": "flow/fullscale_r1594/B2_ledger.json",
-      "fix_commit": "b51b6894 + cb07f436",
+      "fix_commit": "b51b6894+cb07f436+c330fe13+9a28e391",
       "red_baseline": "flow/fullscale_r1594/b2_red_baseline.json"
     },
     {
@@ -118,16 +118,18 @@
     {
       "id": "B4",
       "layer": "L4",
-      "status": "executed_with_1_p0_debt",
+      "status": "done",
       "ledger": "flow/fullscale_r1594/B4_ledger.json",
-      "red_baseline": null,
-      "fix_commit": null,
+      "red_baseline": "flow/fullscale_r1594/B4_ledger.json（红基线=50/51 原始观察，见 ledger.red_team）",
+      "fix_commit": "c330fe13",
       "gates": "54/54 executed（总55，skip check_generated_compiles --fast）；ANE/EOL OK"
     },
     {
       "id": "B5",
       "layer": "L5",
-      "status": "pending"
+      "status": "done",
+      "ledger": "flow/fullscale_r1594/B5_ledger.json",
+      "fix_commit": "9a28e391"
     },
     {
       "id": "B6",
@@ -168,14 +170,10 @@
   "l0_f1_note": "406 vs actual 0 recorded in B1_ledger.preflight.L0-F1; baseline frozen b5fd16b2",
   "b2_result": {
     "summary": {
-      "collected": 43,
-      "executed": 43,
-      "passed": 43,
+      "collected": 44,
+      "executed": 44,
+      "passed": 44,
       "failed": 0,
-      "skipped": 0,
-      "known": 0,
-      "rejected": 0,
-      "unrun": 0,
       "pass_rate_executed": 1.0,
       "vm_skipped_subchecks": 0,
       "buckets": {}
@@ -213,28 +211,13 @@
     "summary": {
       "collected": 51,
       "executed": 51,
-      "passed": 50,
-      "failed": 1,
-      "skipped": 0,
-      "known": 0,
-      "rejected": 0,
-      "unrun": 0,
-      "pass_rate_executed": 0.9804,
+      "passed": 51,
+      "failed": 0,
+      "pass_rate_executed": 1.0,
       "compile_warnings": 147,
-      "vm_err_expected_cases": 4,
-      "buckets": {
-        "F-SEM": 1
-      },
-      "exact_expected_pass_fail": {
-        "passed": 50,
-        "failed": 1
-      },
-      "vm_c_parity_mismatch": 0,
-      "semantic_oracle_fail": 1
+      "buckets": {}
     },
-    "open_p0": [
-      "B4-P0-01"
-    ],
+    "open_p0": [],
     "p1": [
       "B4-P1-02",
       "B4-P1-03"
@@ -247,6 +230,37 @@
       "ane": "AN1–AN7 OK（修掉 run_b4.py 初版一处 except Exception: pass 触发 AN4 187>186 棘轮后复绿）",
       "eol": "EO1–EO4 OK（856 个文本文件）",
       "note": "B4 未改产品代码（fix_commit=None）；产品基线 9a3cff4c/cb07f436"
+    }
+  },
+  "b5_result": {
+    "summary": {
+      "collected": 6,
+      "injections": 6,
+      "killed": 6,
+      "killed_target": 6,
+      "survived": 0,
+      "mutants_survived": 0,
+      "mutation_kill_rate": 1.0,
+      "baseline_all_green": true,
+      "rollback_clean_all": true,
+      "rollback_rerun_green_all": true,
+      "buckets": {},
+      "post_rollback_main_green": true,
+      "red_blue_rounds": 2
+    },
+    "open_p0": [],
+    "p1": [
+      "B5-P1-01",
+      "B5-P1-02"
+    ],
+    "seed": 1594,
+    "corpus_fp": "760dc70c6ed89edd",
+    "gates": {
+      "check_all_fast": "rc=0; 54/54 executed 全绿（注册55，skipped=check_generated_compiles --fast）",
+      "check_translate_port": "TP1–TP11 全绿",
+      "ane": "AN1–AN7 OK",
+      "eol": "EO1–EO4 OK",
+      "subprocess_hygiene": "S1–S5 OK（run_b5.py git 调用补 timeout=30）"
     }
   }
 }

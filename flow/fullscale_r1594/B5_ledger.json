@@ -1,0 +1,516 @@
+{
+  "schema": "fullscale-ledger/v1",
+  "run_id": "FS-R1594-20261218-b5fd16b2",
+  "git_commit": "9a28e391",
+  "corpus_fp": "760dc70c6ed89edd",
+  "rules_version": "failures.sha1=e2bc2b873d253015",
+  "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
+  "batch_id": "B5",
+  "layer": "L5",
+  "seed": 1594,
+  "started_at": "2026-12-18 22:29:43",
+  "model": "detached temp worktree copy outside main working tree; product code untouched; m2c binary copied (sha1 c8817f6c455263c5)",
+  "baseline": {
+    "B2": {
+      "rc": 0,
+      "secs": 46.17,
+      "summary": {
+        "collected": 44,
+        "executed": 44,
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "known": 0,
+        "rejected": 0,
+        "unrun": 0,
+        "pass_rate_executed": 1.0,
+        "vm_skipped_subchecks": 0,
+        "buckets": {}
+      }
+    },
+    "B3": {
+      "rc": 0,
+      "secs": 18.23,
+      "summary": {
+        "collected": 21,
+        "executed": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "known": 0,
+        "rejected": 0,
+        "unrun": 0,
+        "pass_rate_executed": 1.0,
+        "vm_skipped_subchecks": 6,
+        "buckets": {}
+      }
+    },
+    "B4": {
+      "rc": 0,
+      "secs": 55.8,
+      "summary": {
+        "collected": 51,
+        "executed": 51,
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "known": 0,
+        "rejected": 0,
+        "unrun": 0,
+        "pass_rate_executed": 1.0,
+        "compile_warnings": 147,
+        "vm_err_expected_cases": 4,
+        "buckets": {}
+      }
+    }
+  },
+  "injections": [
+    {
+      "id": "M1",
+      "seed": 15941,
+      "suite": "B2",
+      "target_case": "B2-TR-01",
+      "file": "c_runtime/src/mlc_ops.c",
+      "desc": "mlc_cond_cmp 只检查数组第 0 个元素（退回 R1594 前语义）",
+      "file_sha256_before": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "file_sha256_after_rollback": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "diff": "--- a/c_runtime/src/mlc_ops.c\n+++ b/c_runtime/src/mlc_ops.c\n@@ -255,5 +255,5 @@\n     }\n     p = (const double *)a->data;\n-    for (i = 0; i < n; ++i) {\n+    for (i = 0; i < 1 && i < n; ++i) {\n         double v = p[i];\n         int ok = 0;\n",
+      "diff_sha1": "545151a57fa6a0e1",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 46.33,
+      "failed_count": 2,
+      "failed_ids": [
+        "B2-TR-01",
+        "B2-TR-03"
+      ],
+      "first_failure": {
+        "id": "B2-TR-01",
+        "category": "cond/vector-all-false",
+        "status": "failed",
+        "bucket": "F-SEM",
+        "reason": "expect [0.0] got values=[1.0] link=ok/ok/ok note=''; VM mismatch",
+        "expect": {
+          "kind": "values",
+          "values": [
+            0.0
+          ]
+        },
+        "observed": {
+          "kind": "values",
+          "values": [
+            1.0
+          ]
+        },
+        "link1": "ok",
+        "link2": "ok",
+        "link3": "ok",
+        "vm": "mismatch",
+        "run": "f: 1",
+        "note": "",
+        "src_sha1": "de44e14aa6cf6a44"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    },
+    {
+      "id": "M2",
+      "seed": 15942,
+      "suite": "B4",
+      "target_case": "B4-MX-14",
+      "file": "c_runtime/src/mlc_ops.c",
+      "desc": "mlc_op_idx2 读列固定为 1（A(2,3) 错取 A(2,1)）",
+      "file_sha256_before": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "file_sha256_after_rollback": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "diff": "--- a/c_runtime/src/mlc_ops.c\n+++ b/c_runtime/src/mlc_ops.c\n@@ -1521,5 +1521,5 @@\n     }\n     ((double *)out->data)[0] = ((const double *)a->data)[\n-        mlc_off2(rows, cols, row, col)];\n+        mlc_off2(rows, cols, row, 1)];\n     return MLC_OK;\n }\n",
+      "diff_sha1": "844ea79b1789890d",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 53.97,
+      "failed_count": 1,
+      "failed_ids": [
+        "B4-MX-14"
+      ],
+      "first_failure": {
+        "id": "B4-MX-14",
+        "category": "idx2",
+        "status": "failed",
+        "bucket": "F-SEM",
+        "reason": "C vals [4.0] != expected [6.0]",
+        "expect": [
+          "values",
+          [
+            6.0
+          ]
+        ],
+        "vm": {
+          "ok": true,
+          "values": [
+            6.0
+          ]
+        },
+        "c": {
+          "kind": "values",
+          "values": [
+            4.0
+          ],
+          "run": "f: 4\r\n"
+        },
+        "compile": {
+          "strict_ok": true,
+          "warnings": 0
+        },
+        "link1_ok": true,
+        "src_sha1": "a891647c22771d51"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    },
+    {
+      "id": "M3",
+      "seed": 15943,
+      "suite": "B2",
+      "target_case": "B2-SC-01",
+      "file": "translate/mir.py",
+      "desc": "关闭短路惰性分支（_lower_if_logical 中 _has_risky_rhs 永远 False）",
+      "file_sha256_before": "62e377537a9bcbf73d712ed6b1b9abcf1d4a1c1af8dbcbe4cba602c7f77b3b7e",
+      "file_sha256_after_rollback": "62e377537a9bcbf73d712ed6b1b9abcf1d4a1c1af8dbcbe4cba602c7f77b3b7e",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -848,5 +848,5 @@\n     cond = _strip_wrapping_parens(raw_cond)\n     mark = len(out)\n-    if _has_risky_rhs(cond):\n+    if False and _has_risky_rhs(cond):\n         buf = []\n         v = _lazy_eval_expr(cond, f, counter, buf)\n",
+      "diff_sha1": "54ef66b208467c94",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 46.12,
+      "failed_count": 3,
+      "failed_ids": [
+        "B2-SC-01",
+        "B2-SC-02",
+        "B2-SC-07"
+      ],
+      "first_failure": {
+        "id": "B2-SC-01",
+        "category": "cond/short-circuit-and",
+        "status": "failed",
+        "bucket": "F-SEM",
+        "reason": "expect [0.0] got runtime-error=None link=ok/fail/skip note='运行期返回错误状态（MLC_ERR）'",
+        "expect": {
+          "kind": "values",
+          "values": [
+            0.0
+          ]
+        },
+        "observed": {
+          "kind": "runtime-error",
+          "values": null
+        },
+        "link1": "ok",
+        "link2": "fail",
+        "link3": "skip",
+        "vm": "skip",
+        "run": "f: error",
+        "note": "运行期返回错误状态（MLC_ERR）",
+        "src_sha1": "6395a8e4ce5822e0"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    },
+    {
+      "id": "M4",
+      "seed": 15944,
+      "suite": "B2",
+      "target_case": "B2-CPY-02",
+      "file": "translate/mir.py",
+      "desc": "去掉 local_arrays.add(lhs)（数组拷贝链退化为标量误判）",
+      "file_sha256_before": "62e377537a9bcbf73d712ed6b1b9abcf1d4a1c1af8dbcbe4cba602c7f77b3b7e",
+      "file_sha256_after_rollback": "62e377537a9bcbf73d712ed6b1b9abcf1d4a1c1af8dbcbe4cba602c7f77b3b7e",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3714,5 +3714,5 @@\n                                 # 后处理删了 var:i64 但集合没删），于是 `y = b` 被\n                                 # 误降成 OP-SCALAR，2×3 拷贝只剩 1 个元素。\n-                                local_arrays.add(lhs)\n+                                pass  # B5 injection: drop local_arrays.add(lhs)\n                                 scalar_names.discard(lhs)\n                                 out.append(\"set:%s:%s\" % (lhs, rhs))\n",
+      "diff_sha1": "038a40632712fe86",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 46.35,
+      "failed_count": 1,
+      "failed_ids": [
+        "B2-CPY-02"
+      ],
+      "first_failure": {
+        "id": "B2-CPY-02",
+        "category": "copy/2d-chain",
+        "status": "failed",
+        "bucket": "F-TYPE",
+        "reason": "expect [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] got values=[1.0] link=ok/ok/ok note=''",
+        "expect": {
+          "kind": "values",
+          "values": [
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0
+          ]
+        },
+        "observed": {
+          "kind": "values",
+          "values": [
+            1.0
+          ]
+        },
+        "link1": "ok",
+        "link2": "ok",
+        "link3": "ok",
+        "vm": "ok",
+        "run": "f: 1",
+        "note": "",
+        "src_sha1": "bddd931962687405"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    },
+    {
+      "id": "M5",
+      "seed": 15945,
+      "suite": "B3",
+      "target_case": "B3-RET-01",
+      "file": "translate/mir_eval.py",
+      "desc": "VM return 语句不抛 _ReturnSignal（忽略提前返回）",
+      "file_sha256_before": "e7519efc785a74d1df973f6a062b1b4b046cf6f6ce29790ed5db9be87005d491",
+      "file_sha256_after_rollback": "e7519efc785a74d1df973f6a062b1b4b046cf6f6ce29790ed5db9be87005d491",
+      "diff": "--- a/translate/mir_eval.py\n+++ b/translate/mir_eval.py\n@@ -967,5 +967,5 @@\n             env[\"__break__\"] = True\n         elif kind == \"return\":\n-            raise _ReturnSignal()\n+            pass  # B5 injection: ignore return\n         elif kind == \"fail\":\n             return False\n",
+      "diff_sha1": "88900f6dcbcd4f83",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 17.86,
+      "failed_count": 1,
+      "failed_ids": [
+        "B3-RET-01"
+      ],
+      "first_failure": {
+        "id": "B3-RET-01",
+        "category": "return/early-true",
+        "status": "failed",
+        "bucket": "F-CODEGEN",
+        "reason": "VM mismatch; VM value subcheck=mismatch",
+        "expect": {
+          "kind": "values",
+          "values": [
+            1.0
+          ]
+        },
+        "observed": {
+          "kind": "values",
+          "values": [
+            1.0
+          ]
+        },
+        "link1": "ok",
+        "link2": "ok",
+        "link3": "ok",
+        "vm": "mismatch",
+        "run": "f: 1",
+        "note": "",
+        "src_sha1": "c067ad294ce229e8"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    },
+    {
+      "id": "M6",
+      "seed": 15946,
+      "suite": "B2",
+      "target_case": "B2-TR-04",
+      "file": "c_runtime/src/mlc_ops.c",
+      "desc": "mlc_cond_cmp_arr 标量在左的数组比较只查第 0 个元素",
+      "file_sha256_before": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "file_sha256_after_rollback": "60d89c92bac5a7a89c7ba5677ebf4f89805b3beda94ee885394ddce3eed4329e",
+      "diff": "--- a/c_runtime/src/mlc_ops.c\n+++ b/c_runtime/src/mlc_ops.c\n@@ -306,5 +306,5 @@\n     }\n     if (na == 1) {\n-        for (i = 0; i < nb; ++i) {\n+        for (i = 0; i < 1 && i < nb; ++i) {\n             /* 标量在左：a[0] cmp b[i]；早先写成 pb[i] cmp pa[0] 把方向反了\n              * （B5 变异 M6 逃逸暴露：10 < [20 10] 碰巧同为假才没在 B2-TR-04 露头）。 */\n",
+      "diff_sha1": "00f00b2bd1f34f95",
+      "injected": true,
+      "suite_rc": 1,
+      "suite_secs": 45.68,
+      "failed_count": 1,
+      "failed_ids": [
+        "B2-TR-04"
+      ],
+      "first_failure": {
+        "id": "B2-TR-04",
+        "category": "cond/vector-scalar-left",
+        "status": "failed",
+        "bucket": "F-SEM",
+        "reason": "expect [0.0] got values=[1.0] link=ok/ok/ok note=''; VM mismatch",
+        "expect": {
+          "kind": "values",
+          "values": [
+            0.0
+          ]
+        },
+        "observed": {
+          "kind": "values",
+          "values": [
+            1.0
+          ]
+        },
+        "link1": "ok",
+        "link2": "ok",
+        "link3": "ok",
+        "vm": "mismatch",
+        "run": "f: 1",
+        "note": "",
+        "src_sha1": "154a7c8e6d37bdf4"
+      },
+      "killed": true,
+      "killed_target": true,
+      "rollback": {
+        "clean": true,
+        "git_diff_quiet": true,
+        "git_status_empty": true,
+        "restored_sha_equal": true,
+        "rerun_green": true,
+        "note": "回滚证据=sha 复原+git diff --quiet=0+status 空；统一在注入结束后主树 B2/B3/B4 复跑全绿（见 post_rollback_main_suites）"
+      },
+      "diff_normalized": true
+    }
+  ],
+  "summary": {
+    "collected": 6,
+    "injections": 6,
+    "killed": 6,
+    "killed_target": 6,
+    "survived": 0,
+    "mutants_survived": 0,
+    "mutation_kill_rate": 1.0,
+    "baseline_all_green": true,
+    "rollback_clean_all": true,
+    "rollback_rerun_green_all": true,
+    "buckets": {},
+    "post_rollback_main_green": true,
+    "red_blue_rounds": 2
+  },
+  "finished_at": "2026-12-18 22:29:43",
+  "post_rollback_main_suites": {
+    "B2": {
+      "cases": 44,
+      "passed": 44,
+      "failed": 0,
+      "rate": 1.0,
+      "vm_skip": 0
+    },
+    "B3": {
+      "cases": 21,
+      "passed": 21,
+      "failed": 0,
+      "rate": 1.0,
+      "vm_skip": 6
+    },
+    "B4": {
+      "cases": 51,
+      "passed": 51,
+      "failed": 0,
+      "rate": 1.0,
+      "warnings": 147,
+      "asan": false,
+      "ubsan": false
+    },
+    "note": "主树（含 c330fe13 B4-P0 修、9a28e391 B5 蓝修）复跑全部绿；与临时副本回滚后的 git diff/status/sha 共同作为回滚证据",
+    "gates_post": "54/54 executed 全绿（总55，--fast skip check_generated_compiles）；EOL/ANE/subprocess hygiene OK"
+  },
+  "blue_team": {
+    "rounds": 2,
+    "max_rounds": 3,
+    "incident_round1": "首轮 B5 实际跑出 6 注入但 M6 未命中目标（mlc_cond_cmp_arr 标量在左方向反了：10<[20 10] 与 [20 10]<10 碰巧同为假而漏测）；同时发现 B2/B3 runner 退出码方向写反（0 if buckets else 1）导致 killed/rerun_green 误判为 False",
+    "blue_fixes": [
+      {
+        "id": "B5-FIX-01",
+        "file": "c_runtime/src/mlc_ops.c",
+        "summary": "mlc_cond_cmp_arr na==1 分支改为 _m2c_cmp_ok(pa[0],cmp,pb[i])；B2 TR-04 保持不变，新增 B2-TR-05 正例 10<[20 30]→1"
+      },
+      {
+        "id": "B5-FIX-02",
+        "file": "flow/fullscale_r1594/run_b2.py,run_b3.py",
+        "summary": "退出码修正为 0 if not buckets else 1"
+      },
+      {
+        "id": "B5-FIX-03",
+        "file": "flow/fullscale_r1594/run_b5.py",
+        "summary": "回滚证据统一为 sha+git diff+status，注入结束后主树三套件重跑作为恢复后复验；diff 记录改为去行尾噪声（normalized）"
+      }
+    ],
+    "fix_commit": "9a28e391",
+    "rerun": "第二轮 6/6 注入全 killed/killed_target；rollback_clean=6/6；baseline_all_green=True"
+  },
+  "unresolved": {
+    "p0": [],
+    "p1": [
+      {
+        "id": "B5-P1-01",
+        "summary": "B5 变异仅 6 个（覆盖 cond 真值×2、短路、数组拷贝、VM return、idx2），尚未做随机/系统变异扫描；未覆盖 cache fingerprint/账本口径变异。",
+        "re_eval_cond": "若继续 L5，扩到计划 R1–R12 全表（尤其缓存/账本）并做多轮随机注入。"
+      },
+      {
+        "id": "B5-P1-02",
+        "summary": "A5 首轮 harness 自身缺陷（runner rc 方向、diff 行尾噪声）已修；临时副本使用 detached git worktree，非独立文件系统副本。",
+        "re_eval_cond": "后续可在完全独立目录副本复跑，并保留首轮失败账本文件作为原始证据。"
+      }
+    ],
+    "known_boundaries": [
+      {
+        "summary": "变异仅在 detached 临时副本注入；主树代码只做 9a28e391 蓝队修复（c_runtime/mlc_ops.c 与 runner）并已提交；临时副本已移除。"
+      }
+    ]
+  },
+  "gates_post_b5": {
+    "check_all_fast": "rc=0; 54/54 executed 全绿（注册55，skipped=check_generated_compiles --fast）",
+    "check_translate_port": "TP1–TP11 全绿",
+    "ane": "AN1–AN7 OK",
+    "eol": "EO1–EO4 OK",
+    "subprocess_hygiene": "S1–S5 OK（run_b5.py git 调用补 timeout=30）"
+  },
+  "final_status": "B5_complete_6_of_6_killed_round2_awaiting_confirmation_B6",
+  "harness_notes": [
+    "首轮 B5 暴露两处 harness 缺陷：run_b2/run_b3 退出码 `0 if buckets else 1` 写反；run_b5 注入后未重跑回滚、diff 行尾噪声；均已修并第二轮重跑。",
+    "run_b5.py 三处 subprocess 捕获调用补 timeout=30，通过 check_subprocess_hygiene（S1–S5）。"
+  ]
+}

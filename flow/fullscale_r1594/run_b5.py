@@ -113,10 +113,10 @@ def main(argv=None):
         h1 = sha(io.open(fp, "rb").read())
         g = subprocess.run(["git", "-C", copy_root, "diff", "--quiet", "--", rel],
                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE)
+                           stderr=subprocess.PIPE, timeout=30)
         gstat = subprocess.run(["git", "-C", copy_root, "status", "--porcelain"],
                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE)
+                               stderr=subprocess.PIPE, timeout=30)
         rb_clean = (h1 == h0 and g.returncode == 0
                     and gstat.stdout.decode("utf-8", "replace").strip() == "")
         # 回滚证据：字节 sha 复原 + git diff 空 + git status 空。
