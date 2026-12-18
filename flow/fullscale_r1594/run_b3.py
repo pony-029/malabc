@@ -53,14 +53,17 @@ C("B3-UNSUP-01", "control/continue-for", ("values", [8.0]),
 C("B3-CONT-02", "control/continue-while", ("values", [8.0]),
   "i = 0;\ns = 0;\nwhile (i < 4)\n  i = i + 1;\n  if (i == 2)\n    continue;\n  end\n  s = s + i;\nend\ny = s;\n",
   ann="% @m2c shape y 1\n")
-C("B3-UNSUP-02", "unsupported/multi-output", ("fail", None),
+C("B3-UNSUP-02", "multi-output/size-sum", ("values", [5.0]),
   "y = 1;\n[r, c] = size(A);\ny = r + c;\n", "function y = f(A)\n",
   "% @m2c shape A 2,3\n% @m2c shape y 1\n")
 C("B3-UNSUP-03", "unsupported/recursion", ("fail", None),
   "if (n <= 1)\n  y = 1;\nelse\n  y = n * f(n - 1);\nend\n",
   "function y = f(n)\n", "% @m2c shape n 1\n% @m2c shape y 1\n")
-C("B3-UNSUP-04", "unsupported/method", ("fail", None),
+C("B3-UNSUP-04", "reject/method", ("reject", "method"),
   "y = obj.method(x);\n", "function y = f(x)\n")
+C("B3-MOUT-01", "multi-output/size", ("values", [23.0]),
+  "[r, c] = size(A);\ny = r * 10 + c;\n", "function y = f(A)\n",
+  "% @m2c shape A 2,3\n% @m2c shape y 1\n")
 
 def _sha(s): return hashlib.sha1(s.encode("utf-8")).hexdigest()[:16]
 

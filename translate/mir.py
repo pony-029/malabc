@@ -934,15 +934,26 @@ def _index_operand(name, args, shapes, counter, emit):
     **唯一的**下标降级入口：单独赋值 / 表达式操作数 / 条件，三处都走这里。
     """
     if len(args) == 1:
+        # R1594/P1-6：条件/表达式里的算术下标 `a(i+1)`：先经 _compile_arith 降成
+        # i64 临时量，再交给 OP-INDEX（早前直接塞 `i+1` 裸 token → TODO(arg)）。
+        _a0 = (args[0] or "").strip()
+        if not re.match(r"^(?:[A-Za-z_]\w*|-?\d+|end(?:\s*[+-]\s*\d+)?)$", _a0):
+            _buf = []
+            _at = _compile_arith(_a0, _buf, counter)
+            if _at is None:
+                return None
+            for _ln in _buf:
+                emit(_ln)
+            _a0 = _at
         counter[0] += 1
         tmp = "__t%d" % counter[0]
         # 先问算子表：`isempty(x)` / `sum(x)` 是**算子**，不是「对名为 isempty 的数组取下标」
-        use = operators.parse_line("%s = %s(%s);" % (tmp, name, args[0]))
+        use = operators.parse_line("%s = %s(%s);" % (tmp, name, _a0))
         if use is not None and use["operator"] != "OP-INDEX":
             emit("op:%s:%s:%s" % (use["operator"], tmp,
                                   ":".join(use["args"])))
             return tmp
-        emit("op:OP-INDEX:%s:%s:%s" % (tmp, name, args[0]))
+        emit("op:OP-INDEX:%s:%s:%s" % (tmp, name, _a0))
         return tmp
     if len(args) == 2:
         shp = (shapes or {}).get(name)
@@ -1430,6 +1441,12 @@ def reject_reason(f, srcfile=""):
         why.append("method")
     if any(("{" in ln or "}" in ln) for ln in f["lines"]):
         why.append("cell")
+    # R1594/P1-6：`obj.method(x)` 未声明对象方法调用 → 显式 reject:method 标签
+    # （早前只落 unmapped ①，无拒收分类）。
+    _mcall = re.compile(r"\b[A-Za-z_]\w*\s*\.\s*[A-Za-z_]\w*\s*\(")
+    if any((not ln.lstrip().startswith("%")) and _mcall.search(ln)
+           for ln in f["lines"]):
+        why.append("method")
     # **已声明的**参数 struct 不算拒绝理由：它们会被展开成独立形参。
     # 未声明的一律拒绝 —— 解析器分不清"结构体字段"和"对象属性"。
     # **可扁平化的局部 struct 不应导致整函数被拒**（R985）。
@@ -3474,6 +3491,15 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 continue
             # **先判调用**：`f(x)` 与 `v(i)` 在词法上无法区分，
             # 只有"f 是不是本文件里的函数"能决定它是调用还是下标。
+            # R1594/P1-6：`[r,c] = size(A)` 多输出（内建）—— 复用既有 OP-SIZE 两维
+            # 调用（size(A,1)/size(A,2) 已在 C/VM 双端支持），不引入 call2 假函数。
+            _msz = re.match(
+                r"^\[\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\]\s*=\s*"
+                r"size\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;?$", code)
+            if _msz:
+                out.append("op:OP-SIZE:%s:%s:1" % (_msz.group(1), _msz.group(3)))
+                out.append("op:OP-SIZE:%s:%s:2" % (_msz.group(2), _msz.group(3)))
+                continue
             # 多返回：`[a,b] = f(x)` -> call2
             mm0 = re.match(
                 r"^\[\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+)\s*\]\s*=\s*"

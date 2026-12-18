@@ -7,13 +7,13 @@
   "cache_version": "flowcache.sha1=f0edfb5a131a9b95+97c86d55a8f344f5+dc65d9d9ef80c8ac",
   "batch_id": "B2",
   "layer": "L2",
-  "label": "c2-p1-5",
+  "label": "c2-p1-6",
   "seed": 1594,
-  "started_at": "2026-12-19 01:09:15",
+  "started_at": "2026-12-19 01:15:25",
   "summary": {
-    "collected": 46,
-    "executed": 46,
-    "passed": 46,
+    "collected": 47,
+    "executed": 47,
+    "passed": 47,
     "failed": 0,
     "skipped": 0,
     "known": 0,
@@ -24,6 +24,32 @@
     "buckets": {}
   },
   "cases": [
+    {
+      "id": "B2-SC-08",
+      "category": "cond/arith-subscript",
+      "status": "passed",
+      "bucket": null,
+      "reason": "",
+      "expect": {
+        "kind": "values",
+        "values": [
+          4.0
+        ]
+      },
+      "observed": {
+        "kind": "values",
+        "values": [
+          4.0
+        ]
+      },
+      "link1": "ok",
+      "link2": "ok",
+      "link3": "ok",
+      "vm": "ok",
+      "run": "f: 4",
+      "note": "",
+      "src_sha1": "be0765ea12b53a23"
+    },
     {
       "id": "B2-SCL-11",
       "category": "scalar/float-literal-add",
@@ -1287,5 +1313,5 @@
       "src_sha1": "4192d391f55e73fc"
     }
   ],
-  "finished_at": "2026-12-19 01:09:15"
+  "finished_at": "2026-12-19 01:15:25"
 }
