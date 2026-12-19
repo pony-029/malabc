@@ -1,9 +1,9 @@
 {
   "schema": "rust-migration-plan/v0.1",
-  "generated_at": "2026-12-19 11:37:10",
+  "generated_at": "2026-12-19 11:38:50",
   "strategy": "MATLAB -> MIR/HIR -> Runtime-Contract -> Rust(matlabc-rt) + Rust project generator; Python VM=oracle; C backend frozen legacy/embedded reference",
   "run_id": "FS-R1594-RUST-MVP-20261219",
-  "git_commit": "d0fa7dd1",
+  "git_commit": "9590286e",
   "corpus_fp": "8a1289387318441d",
   "runtime": "matlabc-rt 0.1.0",
   "generator": "rustgen-mvp/0.2",
@@ -66,7 +66,7 @@
   "metrics": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "63f852cd",
+    "git_commit": "9590286e",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
     "generator": "rustgen-mvp/0.2",

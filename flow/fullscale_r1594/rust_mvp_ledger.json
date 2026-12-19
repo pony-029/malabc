@@ -2,8 +2,8 @@
   "schema": "rust-mvp-ledger/v1",
   "run_id": "FS-R1594-RUST-MVP-20261219",
   "stage": "S1+S2 MVP",
-  "git_commit": "63f852cd",
-  "ts": "2026-12-19 11:36:52",
+  "git_commit": "9590286e",
+  "ts": "2026-12-19 11:38:50",
   "corpus_fp": "8a1289387318441d",
   "runtime": "matlabc-rt 0.1.0",
   "generator": "rustgen-mvp/0.2",
@@ -47,14 +47,14 @@
     "rc": 0,
     "passed": 15,
     "failed": 0,
-    "secs": 1.58,
+    "secs": 1.69,
     "tail": ":4:15\n  |\n4 | pub fn flatit(A: MdArray) -> MResult<MdArray> {\n  |               ^ help: convert the identifier to snake case: `a`\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 15 tests\n...............\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
   "runtime_cargo_test": {
     "rc": 0,
     "passed": 14,
     "failed": 0,
-    "secs": 0.17,
+    "secs": 0.18,
     "redteam_tests": 14,
     "tail": "\nrunning 14 tests\n..............\ntest result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
@@ -160,7 +160,7 @@
   "summary": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "63f852cd",
+    "git_commit": "9590286e",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
     "generator": "rustgen-mvp/0.2",
@@ -518,6 +518,6 @@
       "cow": "Arc::make_mut",
       "strict": true
     },
-    "generated_at": "2026-12-19 11:36:34"
+    "generated_at": "2026-12-19 11:38:32"
   }
 }
