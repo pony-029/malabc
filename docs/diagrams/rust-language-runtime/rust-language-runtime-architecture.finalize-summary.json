@@ -1,30 +1,49 @@
 {
   "schemaVersion": 1,
-  "ok": true,
+  "ok": false,
   "command": "finalize",
-  "status": "pass",
+  "status": "fail",
   "type": "architecture",
   "quality": "showcase",
   "specification": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-architecture.json",
-    "sha256": "acb3655a34c2b3477a3cb71c8d43cdd61cc31e45e29baab7fbedf260ac4ff65f",
-    "bytes": 6681
+    "sha256": "ab8e6884fc50f034f0ddc2acdb81dfa223841bd72aed62599f2fd7ad13b9a782",
+    "bytes": 7004
   },
   "artifact": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
-    "sha256": "dc808ff690f3de23b05950653d4c5ef721d606229234a862eec13994ac307349",
-    "bytes": 962865
+    "sha256": "539e1436c1e92fa64c498761015d2c2a4c5b9ab27c3457fdee53c54da0efe830",
+    "bytes": 962984
   },
   "gates": {
     "validate": "pass",
     "deliver": "pass",
     "check": "pass",
-    "browser-check": "pass"
+    "browser-check": "fail"
   },
-  "diagnostics": [],
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.browser-check.json\".",
+      "subject": {
+        "artifact": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
+        "evidencePath": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
   "diagnosticSummary": {
-    "total": 0,
-    "shown": 0,
+    "total": 1,
+    "shown": 1,
     "truncated": false
   },
   "evidence": {
@@ -46,64 +65,9 @@
     "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
   },
   "visualReview": "not-requested",
-  "durationMs": 9994,
+  "durationMs": 8160,
   "browserCheck": {
     "requested": true,
-    "ran": true
-  },
-  "visualReviewRecommendation": {
-    "action": "inspect-route-readability",
-    "signals": {
-      "resolvedCrossovers": 1,
-      "routesOverSuggestedBends": 1,
-      "routesOverSuggestedStretch": 1
-    },
-    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
-    "affectedRoutes": {
-      "crossings": [
-        {
-          "left": {
-            "id": "vm-stdlib",
-            "from": "vm",
-            "to": "stdlib",
-            "label": "dispatch",
-            "collectionIndex": 8,
-            "artifactIndex": 9
-          },
-          "right": {
-            "id": "aot-bytecode",
-            "from": "aot",
-            "to": "bytecode",
-            "label": "共享契约",
-            "collectionIndex": 12,
-            "artifactIndex": 13
-          },
-          "point": [
-            800,
-            166
-          ]
-        }
-      ],
-      "detours": [
-        {
-          "relationship": {
-            "id": "bytecode-vm",
-            "from": "bytecode",
-            "to": "vm",
-            "label": "模块",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "bends": 3,
-          "stretch": 1.393
-        }
-      ],
-      "truncated": false
-    },
-    "hints": [
-      "vm → stdlib crosses aot → bytecode: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
-      "bytecode → vm needs 3 bends: move node bytecode or vm so they share a row or column with matching centers, or sit diagonally with a clear corner."
-    ],
-    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+    "ran": false
   }
 }
