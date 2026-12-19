@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 13:30:38",
+  "ts": "2026-12-19 13:33:34",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -54,7 +54,8 @@
       "CLI --version/--manifest/REPL history command; Runtime::manifest/runtime_version/repl_history; Octave-referenced mappers log1p/expm1/sinh/cosh/tanh/asin/acos/atan",
       "REPL JSON event protocol via repl_event_json (value_out/incomplete/error lines), save/load_repl_history file, CLI --help + MATLABC_HISTORY load/save + history command",
       "workspace_json event; CLI --emit-events JSONL stdin protocol (value_out/incomplete/error/workspace); repl_event_json(\"workspace\")",
-      "error(code)->matlabc:UserError; warning(code)->warnings channel; rethrow()->last active error/NoError; try/catch stores last_error; early return slot propagation in functions"
+      "error(code)->matlabc:UserError; warning(code)->warnings channel; rethrow()->last active error/NoError; try/catch stores last_error; early return slot propagation in functions",
+      "single-quoted char rows as numeric ASCII incl doubled quote; postfix transpose (2-D); index slice range A(lo:hi) incl end-k via EndCtx propagation in Binary"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -70,7 +71,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 24,
+      "passed": 25,
       "failed": 0,
       "ignored": 0
     },
@@ -83,7 +84,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 38,
+  "passed": 39,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",

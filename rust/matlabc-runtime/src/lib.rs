@@ -21,7 +21,7 @@ impl std::error::Error for RtError {}
 pub type RtResult<T> = Result<T, RtError>;
 
 #[derive(Debug, Clone, PartialEq)]
-enum Tok { Num(f64), Ident(String), Op(String), LP, RP, LB, RB, Comma, Semi, Newline, Colon, End }
+enum Tok { Num(f64), Ident(String), Str(String), Op(String), LP, RP, LB, RB, Comma, Semi, Newline, Colon, End }
 impl Tok { fn is_sep(&self) -> bool { matches!(self, Tok::Semi | Tok::Newline) } }
 
 fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
@@ -46,7 +46,19 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
             let st = i; while i < cs.len() && (cs[i].is_ascii_alphanumeric() || cs[i] == '_') { i += 1; }
             let t: String = cs[st..i].iter().collect(); out.push((Tok::Ident(t), line, col)); col += i - st; saw_space=false; prev_operand=true; continue;
         }
-        if c == '\'' { return Err(RtError::new(ErrKind::Unsupported, "matlabc:UnsupportedSyntax", "string literal / transpose ' not in vertical slice", line, col)); }
+        if c == '\'' {
+            if prev_operand && !saw_space {
+                out.push((Tok::Op("'".into()), line, col)); i += 1; col += 1; saw_space=false; prev_operand=false; continue;
+            }
+            i += 1; col += 1; let mut val=String::new(); let mut closed=false;
+            while i < cs.len() {
+                if cs[i] == '\'' { if i + 1 < cs.len() && cs[i+1] == '\'' { val.push('\''); i += 2; col += 2; continue; } i += 1; col += 1; closed=true; break; }
+                if cs[i] == '\n' { break; }
+                val.push(cs[i]); i += 1; col += 1;
+            }
+            if !closed { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","unterminated string literal",line,col)); }
+            out.push((Tok::Str(val), line, col)); saw_space=false; prev_operand=true; continue;
+        }
         if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; saw_space=false; prev_operand=false; continue; } }
         let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
         if let Some(t) = tok {
@@ -59,7 +71,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 }
 
 #[derive(Debug, Clone)]
-enum Expr { Num(f64), Var(String), End, Colon, Unary(String, Box<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
+enum Expr { Num(f64), Str(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
 #[derive(Debug, Clone)]
 enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
@@ -192,9 +204,15 @@ impl Parser {
         self.parse_primary()
     }
     fn parse_primary(&mut self) -> RtResult<Expr> {
+        let mut e = self.parse_primary_raw()?;
+        while self.is_op("'") { self.bump(); e = Expr::Transpose(Box::new(e)); }
+        Ok(e)
+    }
+    fn parse_primary_raw(&mut self) -> RtResult<Expr> {
         let (t,l,c)=self.bump();
         match t {
             Tok::Num(v)=>Ok(Expr::Num(v)),
+            Tok::Str(s)=>Ok(Expr::Str(s)),
             Tok::Colon=>Ok(Expr::Colon),
             Tok::LP=>{ let e=self.parse_expr(0)?; let (t2,l2,c2)=self.bump(); if !matches!(t2,Tok::RP){return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","expected )",l2,c2));} Ok(e) }
             Tok::LB=>{ let mut rows=Vec::new(); let mut row=Vec::new(); while !matches!(self.cur().0, Tok::RB) { if matches!(self.cur().0, Tok::Semi) { self.bump(); rows.push(row); row=Vec::new(); continue; } if matches!(self.cur().0, Tok::Comma) { self.bump(); continue; } row.push(self.parse_expr(0)?); }
@@ -440,14 +458,16 @@ impl Runtime {
     fn eval_expr(&mut self, e: &Expr, end_ctx: Option<usize>, line: usize, col: usize) -> RtResult<MdArray> {
         match e {
             Expr::Num(v)=>Ok(MdArray::scalar(*v)),
+            Expr::Str(s)=>MdArray::from_vec(&[s.chars().count()], s.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr),
+            Expr::Transpose(a)=>{ let v=self.eval_expr(a,None,line,col)?; v.transpose().map_err(map_kerr) }
             Expr::End=>match end_ctx { Some(n)=>Ok(MdArray::scalar(n as f64)), None=>Err(RtError::new(ErrKind::Syntax,"matlabc:EndOutsideIndex","end used outside index",line,col)) },
             Expr::Colon=>Err(RtError::new(ErrKind::Syntax,"matlabc:ColonPlacement","colon not valid here",line,col)),
             Expr::Var(n)=>self.env.get(n).cloned().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),line,col)),
             Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
             Expr::Binary(op,a,b)=>{
-                if op=="&&" { let av=self.eval_expr(a,None,line,col)?.scalar_value().map_err(map_kerr)?; if av==0.0 { return Ok(MdArray::scalar(0.0)); } let bv=self.eval_expr(b,None,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
-                if op=="||" { let av=self.eval_expr(a,None,line,col)?.scalar_value().map_err(map_kerr)?; if av!=0.0 { return Ok(MdArray::scalar(1.0)); } let bv=self.eval_expr(b,None,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
-                let av=self.eval_expr(a,None,line,col)?; let bv=self.eval_expr(b,None,line,col)?;
+                if op=="&&" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av==0.0 { return Ok(MdArray::scalar(0.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
+                if op=="||" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av!=0.0 { return Ok(MdArray::scalar(1.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
+                let av=self.eval_expr(a,end_ctx,line,col)?; let bv=self.eval_expr(b,end_ctx,line,col)?;
                 let r = match op.as_str() {
                     "+"|"+=" => av.add(&bv), "-"|"-=" => av.sub(&bv), ".*" => av.mul(&bv), "./" => av.div(&bv), ".^" => av.pow(&bv),
                     "*" => if av.numel()==1 || bv.numel()==1 { av.mul(&bv) } else if av.shape().len()==2 && bv.shape().len()==2 { av.matmul(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix/vector * not in vertical slice",line,col)); },
@@ -465,6 +485,11 @@ impl Runtime {
             Expr::Apply(name,args)=>{
                 if let Some(a)=self.env.get(name).cloned() {
                     if args.len()==1 {
+                        if let Expr::Range(lo,hi)=&args[0] {
+                            let lv=self.eval_expr(lo,Some(a.numel()),line,col)?; let hv=self.eval_expr(hi,Some(a.numel()),line,col)?;
+                            let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?;
+                            return a.slice_linear(l,h).map_err(map_kerr);
+                        }
                         if let Expr::Colon=&args[0] { return Ok(a.flatten()); }
                         let iv=self.eval_expr(&args[0],Some(a.numel()),line,col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
                         return a.get_linear_i64(idx as i64).map_err(map_kerr);
@@ -602,7 +627,7 @@ mod tests {
         let e2=rt.eval_str("A=[1 2]; x=A(5);").unwrap_err(); assert_eq!(e2.identifier,"MATLAB:badsubscript");
     }
     #[test] fn unsupported_and_syntax_errors_with_location() {
-        let mut rt=Runtime::new(); let e=rt.eval_str("y = 'abc';").unwrap_err(); assert_eq!(e.kind,ErrKind::Unsupported); assert_eq!(e.line,1);
+        let mut rt=Runtime::new(); let e=rt.eval_str("y = {1};").unwrap_err(); assert_eq!(e.kind,ErrKind::Unsupported); assert_eq!(e.line,1);
         let e2=rt.eval_str("if x < 2\ny=1;\n").unwrap_err(); assert!(e2.kind==ErrKind::Syntax); assert_eq!(e2.identifier,"matlabc:ParseError");
     }
     #[test] fn user_functions_and_recursion() {
@@ -748,6 +773,18 @@ mod tests {
         rt.eval_str("function y = er(x)\n y = 1;\n return;\n y = 2;\nend\nz = er(0);").unwrap();
         assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),1.0);
         let e3=rt.eval_str("try; error(1); catch err; end;").unwrap_err(); assert_eq!(e3.identifier,"matlabc:UnsupportedSyntax");
+    }
+    #[test] fn string_char_array_transpose_and_slice_range() {
+        let mut rt=Runtime::new();
+        rt.eval_str("s='abc'; n=length(s); c=s(2); A=[1 2;3 4]; B=A'; b=B(2,1); v=[10 20 30 40]; w=v(2:end); w2=v(2:end-1); q='a''b';").unwrap();
+        assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),3.0);
+        assert_eq!(rt.get_var("s").unwrap().values(),&[97.0,98.0,99.0]);
+        assert_eq!(rt.get_var("c").unwrap().scalar_value().unwrap(),98.0);
+        assert_eq!(rt.get_var("B").unwrap().values(),&[1.0,2.0,3.0,4.0]);
+        assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.get_var("w").unwrap().values(),&[20.0,30.0,40.0]);
+        assert_eq!(rt.get_var("w2").unwrap().values(),&[20.0,30.0]);
+        assert_eq!(rt.get_var("q").unwrap().values(),&[97.0,39.0,98.0]);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

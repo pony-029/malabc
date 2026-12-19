@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-19 13:30:38",
+  "generated_at": "2026-12-19 13:33:34",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -32,9 +32,8 @@
       "id": "SLICE-01",
       "category": "slice/end",
       "source": "A=[1 2 3]; x=A(2:end);",
-      "expect": "x==[2 3] (see closure check)",
-      "implemented": false,
-      "planned": "M3 slice range lowering"
+      "expect": "x==[2,3] (A(2:end) slice range; end-k supported in index context)",
+      "implemented": true
     },
     {
       "id": "BCAST-01",
@@ -90,10 +89,11 @@
     {
       "id": "STRING-01",
       "category": "string/transpose",
-      "source": "s='abc';",
+      "source": "s='abc'; n=length(s); c=s(2); q='a''b';",
       "expect_error": "matlabc:UnsupportedSyntax",
-      "implemented": false,
-      "planned": "M1 string vs transpose disambiguation"
+      "implemented": true,
+      "planned": "full string class/double-quoted strings/space transpose disambiguation M1+",
+      "expect": "char row vector as numeric ASCII [97,98,99], c==98, q==[97,39,98] (full string class planned)"
     },
     {
       "id": "EXCEPTION-BIND",

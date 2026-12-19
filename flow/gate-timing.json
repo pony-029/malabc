@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 13:31:40",
- "total_s": 26.6,
+ "ts": "2026-12-19 13:34:36",
+ "total_s": 25.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
+   "s": 12.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,13 +38,6 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.5,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_facts_replay.py",
    "s": 0.5,
    "ok": true,
@@ -52,14 +45,14 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
+   "gate": "check_doc_flags.py",
    "s": 0.4,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,6 +143,13 @@
    "why": ""
   },
   {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
@@ -214,13 +214,6 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,13 +311,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -367,7 +353,21 @@
    "why": ""
   },
   {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

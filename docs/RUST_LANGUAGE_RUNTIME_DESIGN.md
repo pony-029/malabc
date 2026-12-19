@@ -188,3 +188,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（REPL/CLI 事件流）：`workspace_json()` 输出 `{"event":"workspace","variables":[{"name","shape","numel"}]}`；`repl_event_json("workspace")` 可查询；CLI 新增 `--emit-events`（stdin 每行 -> JSONL value_out/incomplete/error/workspace），保留人类 REPL/--eval/文件/--version/--manifest/--help/MATLABC_HISTORY。测试 runtime **23/23**、kernel **14/14**。
 
 - 追加实现（M4 错误/警告/返回 + 行为规范）：`error(code)` 抛 `matlabc:UserError`、`warning(code)` 记录 warnings 通道、`rethrow()` 重抛 last_error（无活动错误 `matlabc:NoError`）；try/catch 存 last_error；函数 early `return` 保留返回槽；`docs/RUNTIME_CONTRACT.md` 增行为规范/clean-room 许可证隔离，`runtime_contracts/failure_samples.json` 15 条 implemented/planned 失败样本。测试 runtime **24/24**、kernel **14/14**。Octave 仅本地只读语义参考、不入库、不作为运行时依赖；双 VM lowering/opcode VM 在当前仓库尚未存在（仅 AST 解释 + source-backed mcbc），不虚构已完成。
+
+- 追加实现（M1/M3 字符串转置/切片范围）：单引号 char 行向量用数值 ASCII 表示（含 `''` 转义、length/index）；后缀转置 `A'`（2-D 行列互换，列主序）；索引切片范围 `A(lo:hi)`/`A(2:end-1)`（EndCtx 传入 Binary 表达式）；新增测试 runtime **25/25**、kernel **14/14**。仍待：完整 string 类/双引号字符串/空格转置歧义、MException/catch 绑定、完整 cell/cs-list、opcode 字节码 VM。
