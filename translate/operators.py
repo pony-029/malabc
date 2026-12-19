@@ -455,6 +455,7 @@ def _parse_hcat(text):
 #: 登记了却已经能被解析 ⇒ 陈旧豁免，测试会反向抓出来。
 PARSE_LINE_EXEMPT = {
     "OP-COPY": "无括号赋值 `y = A;`，由 mir.py 的复制分支处理",
+    "OP-SCALAR": "i64 标量桥接 1×1 f64（`y = i;` 是否有标量类型需上下文；由 mir.py 的 OP-SCALAR 分支按 scalar_names 发射）",
     "OP-VCAT": "拼接 `y = [a; b];`，由 mir.py 的 hcat/vcat 分支处理",
     "OP-IDX2": "二维下标读取 `y = A(i, j);`，由 mir.py 的 IDX2 分支处理",
     "OP-SETIDX2": "二维写回 `A(i, j) = v;`，由 mir.py 的 SETIDX2 分支处理",

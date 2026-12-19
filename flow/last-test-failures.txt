@@ -1,5 +1,2 @@
-# 2026-12-19 09:15:05 全量用例失败清单（4 条）
-tests/test_roundtrip_vm.py::test_roundtrip_vm_only_covers_whole_corpus
+# 2026-12-19 09:25:52 全量用例失败清单（1 条）
 tests/test_translate_port.py::TestOperators::test_every_sample_parses_to_itself
-tests/test_vm_run.py::test_vm_matches_octave_on_whole_corpus - Asserti...
-tests/test_vm_coverage.py::test_vm_covers_every_c_operator - Assertion...
