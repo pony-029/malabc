@@ -61,7 +61,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 #[derive(Debug, Clone)]
 enum Expr { Num(f64), Var(String), End, Colon, Unary(String, Box<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
 #[derive(Debug, Clone)]
-enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
+enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
 struct Stmt { kind: StmtKind, line: usize, col: usize }
 
@@ -122,6 +122,14 @@ impl Parser {
     }
     fn parse_stmt(&mut self) -> RtResult<Stmt> {
         let (_, line, col) = self.cur().clone();
+        if self.is_ident("try") {
+            self.bump(); self.eat_sep(); let body=self.parse_block(&["catch"])?;
+            if !self.is_ident("catch") { return Err(self.err("matlabc:ParseError","try missing catch")); } self.bump();
+            let cvar = if let Tok::Ident(ref n)=self.cur().0 { if n!="end" { Some(self.expect_ident()?) } else { None } } else { None };
+            self.eat_sep(); let handler=self.parse_block(&["end"])?;
+            if !self.is_ident("end") { return Err(self.err("matlabc:ParseError","try/catch missing end")); } self.bump();
+            return Ok(Stmt{kind:StmtKind::TryCatch(body,cvar,handler),line,col});
+        }
         if self.is_ident("if") {
             self.bump(); let c = self.parse_expr(0)?; self.eat_sep();
             let mut arms=Vec::new(); let body=self.parse_block(&["elseif","else","end"])?; arms.push((c,body));
@@ -258,6 +266,15 @@ impl Runtime {
                 self.env.insert(n.clone(),a);
             }
             StmtKind::Expr(e) => { let v=self.eval_expr(e,None,s.line,s.col)?; *last=Some(v); }
+            StmtKind::TryCatch(body,cvar,handler) => {
+                match self.exec_block(body,last) {
+                    Ok(fl) => { if fl!=Flow::Next { *flow=fl; return Ok(()); } }
+                    Err(_e) => {
+                        if let Some(cv)=cvar { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("catch binding {cv} (MException model) not in this slice"),s.line,s.col)); }
+                        let fl=self.exec_block(handler,last)?; if fl!=Flow::Next { *flow=fl; }
+                    }
+                }
+            }
             StmtKind::If(arms,els) => { let mut done=false; for (c,b) in arms { if self.truth(c)? { let fl=self.exec_block(b,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); } done=true; break; } } if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); } } } }
             StmtKind::For(var,rng,body) => {
                 let vals=self.eval_expr(rng,None,s.line,s.col)?; let sh=vals.shape().to_vec(); if sh.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:ForRange","for range must be vector",s.line,s.col)); }
@@ -358,11 +375,17 @@ impl Runtime {
                 }
                 // builtins
                 match name.as_str() {
-                    "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix" => {
+                    "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix"|"isnan"|"isinf"|"isfinite"|"sign" => {
                         if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),line,col)); }
                         let v=self.eval_expr(&args[0],None,line,col)?;
-                        let f: fn(f64)->f64 = match name.as_str() { "abs"=>f64::abs, "sqrt"=>f64::sqrt, "exp"=>f64::exp, "log"=>f64::ln, "log2"=>f64::log2, "log10"=>f64::log10, "sin"=>f64::sin, "cos"=>f64::cos, "tan"=>f64::tan, "floor"=>f64::floor, "ceil"=>f64::ceil, "round"=>f64::round, _=>f64::trunc };
+                        let f: fn(f64)->f64 = match name.as_str() { "abs"=>f64::abs, "sqrt"=>f64::sqrt, "exp"=>f64::exp, "log"=>f64::ln, "log2"=>f64::log2, "log10"=>f64::log10, "sin"=>f64::sin, "cos"=>f64::cos, "tan"=>f64::tan, "floor"=>f64::floor, "ceil"=>f64::ceil, "round"=>f64::round, "isnan"=>|x: f64| if x.is_nan(){1.0}else{0.0}, "isinf"=>|x: f64| if x.is_infinite(){1.0}else{0.0}, "isfinite"=>|x: f64| if x.is_finite(){1.0}else{0.0}, "sign"=>|x: f64| if x.is_nan(){f64::NAN}else if x>0.0{1.0}else if x<0.0{-1.0}else{0.0}, _=>f64::trunc };
                         return map_unary(&v,f);
+                    }
+                    "atan2"|"hypot" => {
+                        if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),line,col)); }
+                        let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?;
+                        let f: fn(f64,f64)->f64 = if name=="atan2" { f64::atan2 } else { f64::hypot };
+                        return map_binary(&a,&b,f);
                     }
                     "mod"|"rem" => {
                         if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),line,col)); }
@@ -492,6 +515,20 @@ mod tests {
         rt.eval_str("w = [5 -7]; z = [5 - 7];").unwrap();
         assert_eq!(rt.get_var("w").unwrap().values(), &[5.0,-7.0]);
         assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(), -2.0);
+    }
+    #[test] fn try_catch_control_flow_and_extra_math() {
+        let mut rt=Runtime::new();
+        rt.eval_str("A=[1 2]; flag=0; try; x=A(5); catch; flag=1; end; try; q=2; catch; flag=9; end;").unwrap();
+        assert_eq!(rt.get_var("flag").unwrap().scalar_value().unwrap(), 1.0);
+        assert_eq!(rt.get_var("q").unwrap().scalar_value().unwrap(), 2.0);
+        rt.eval_str("n=isnan(0/0); i=isinf(1/0); s=sign(-2); h=hypot(3,4); a=atan2(0,1);").unwrap();
+        assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(), 1.0);
+        assert_eq!(rt.get_var("i").unwrap().scalar_value().unwrap(), 1.0);
+        assert_eq!(rt.get_var("s").unwrap().scalar_value().unwrap(), -1.0);
+        assert_eq!(rt.get_var("h").unwrap().scalar_value().unwrap(), 5.0);
+        assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 0.0);
+        let e=rt.eval_str("try; x=A(9); catch err; end;").unwrap_err();
+        assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
