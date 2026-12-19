@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:50:10",
+  "ts": "2026-12-19 12:52:31",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -46,7 +46,8 @@
       "try/catch/end control flow without catch binding (errors caught, handler executed; catch-binding returns explicit Unsupported)",
       "extra math: isnan/isinf/isfinite/sign/atan2/hypot (elementwise/broadcast)",
       "nargin()/nargout() context per function call (nargout passed from multi-assign); Runtime::repl(line) workspace/function persistence across calls",
-      "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported"
+      "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported",
+      "M2 disk container: CompiledModule::to_mcbc_bytes / Runtime::dump_mcbc / Runtime::load_mcbc (magic MCBC/version/ABI/checksum/length fields, BytecodeInvalid/BytecodeVersionMismatch); Runtime::eval_file_cached(path,cache_dir) source-hash-keyed .mcbc disk cache + invalidation"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -62,7 +63,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 17,
+      "passed": 19,
       "failed": 0,
       "ignored": 0
     },
@@ -75,7 +76,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 31,
+  "passed": 33,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -93,10 +94,18 @@
     "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
-      "AST->bytecode instruction lowering",
-      ".mcbc disk encode/decode",
-      "disk ModuleCache/dependency invalidation",
-      "try-catch/MException/varargin/REPL"
+      "AST->opcode bytecode IR lowering/opcode VM",
+      "full .mcbc binary opcode serialization (current disk container stores validated source payload)",
+      "catch-binding MException/stack/error/rethrow",
+      "full cell/cs-list varargs",
+      "interactive REPL protocol"
+    ],
+    "completed": [
+      "in-memory CompiledModule",
+      "verifier duplicate/naming checks",
+      "memory cache/cache_stats",
+      "source-backed .mcbc disk container encode/decode with checksum/version checks",
+      "eval_file_cached disk cache with source-hash key and invalidation"
     ]
   },
   "octave_reference": {

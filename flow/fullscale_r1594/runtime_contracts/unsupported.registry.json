@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-19 12:50:10",
+  "generated_at": "2026-12-19 12:52:31",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -60,8 +60,8 @@
       "id": "U-M2-BYTECODE",
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cell varargin/varargout, cs-list expansion, catch-binding MException, bytecode IR lowering, .mcbc disk encode/decode, disk ModuleCache, interactive REPL protocol",
-      "reason": "restricted numeric varargin/varargout implemented; full cell/cs-list semantic, catch-binding MException, bytecode IR/disk .mcbc/ModuleCache and REPL protocol pending",
+      "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
+      "reason": "source-backed .mcbc container encode/decode + checksum/ABI/verifier/disk ModuleCache + eval_file_cached implemented; AST->opcode bytecode IR root VM lowering and exception/cell/REPL protocol pending",
       "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }

@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:50:10",
+  "generated_at": "2026-12-19 12:52:31",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_functions_multi_output_varargin_varargout_math_trycatch_repl_line_done; m2_container_partial; bytecode_disk_catch_binding_cell_cslist_repl_protocol_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_functions_multi_output_varargs_math_trycatch_repl_line_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -273,7 +273,8 @@
       "try/catch/end control flow without catch binding (errors caught, handler executed; catch-binding returns explicit Unsupported)",
       "extra math: isnan/isinf/isfinite/sign/atan2/hypot (elementwise/broadcast)",
       "nargin()/nargout() context per function call (nargout passed from multi-assign); Runtime::repl(line) workspace/function persistence across calls",
-      "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported"
+      "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported",
+      "M2 disk container: CompiledModule::to_mcbc_bytes / Runtime::dump_mcbc / Runtime::load_mcbc (magic MCBC/version/ABI/checksum/length fields, BytecodeInvalid/BytecodeVersionMismatch); Runtime::eval_file_cached(path,cache_dir) source-hash-keyed .mcbc disk cache + invalidation"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -301,9 +302,18 @@
     "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
-      "bytecode opcode lowering from AST",
-      ".mcbc disk serialization/deserialization",
-      "disk ModuleCache + dependency invalidation"
+      "AST->opcode bytecode IR lowering/opcode VM",
+      "full .mcbc binary opcode serialization (current disk container stores validated source payload)",
+      "catch-binding MException/stack/error/rethrow",
+      "full cell/cs-list varargs",
+      "interactive REPL protocol"
+    ],
+    "completed": [
+      "in-memory CompiledModule",
+      "verifier duplicate/naming checks",
+      "memory cache/cache_stats",
+      "source-backed .mcbc disk container encode/decode with checksum/version checks",
+      "eval_file_cached disk cache with source-hash key and invalidation"
     ]
   },
   "external_reference": {

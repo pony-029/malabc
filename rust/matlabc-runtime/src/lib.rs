@@ -68,7 +68,16 @@ struct Stmt { kind: StmtKind, line: usize, col: usize }
 #[derive(Debug, Clone)] struct FunctionDef { name:String, rets:Vec<String>, params:Vec<String>, body:Vec<Stmt>, line:usize, col:usize }
 #[derive(Debug, Clone)] struct Program { functions:Vec<FunctionDef>, stmts:Vec<Stmt> }
 #[derive(Debug, Clone, PartialEq, Eq)] pub struct McbcHeader { pub magic:String, pub format_version:u32, pub contract_abi:String, pub runtime_abi:String, pub compiler_version:String, pub flags:u32, pub checksum:u64 }
-#[derive(Debug, Clone)] pub struct CompiledModule { pub header:McbcHeader, pub file:String, pub source_len:usize, pub function_count:usize, pub stmt_count:usize, pub cache_key:String, program:Program }
+#[derive(Debug, Clone)] pub struct CompiledModule { pub header:McbcHeader, pub file:String, pub source_len:usize, pub function_count:usize, pub stmt_count:usize, pub cache_key:String, program:Program, source:String }
+impl CompiledModule {
+    pub fn to_mcbc_bytes(&self)->Vec<u8> {
+        let mut out=Vec::new();
+        out.extend_from_slice(format!("MCBC\t{}\t{}\t{}\t{}\t{:016x}\n", self.header.format_version,self.header.contract_abi,self.header.runtime_abi,self.header.compiler_version,self.header.checksum).as_bytes());
+        out.extend_from_slice(format!("{}\t",self.file.len()).as_bytes()); out.extend_from_slice(self.file.as_bytes()); out.push(b'\n');
+        out.extend_from_slice(format!("{}\t",self.source.len()).as_bytes()); out.extend_from_slice(self.source.as_bytes()); out.push(b'\n');
+        out
+    }
+}
 fn fnv1a(bytes:&[u8])->u64 { let mut h:u64=0xcbf29ce484222325; for &b in bytes { h^=b as u64; h=h.wrapping_mul(0x100000001b3); } h }
 fn verify_program(p:&Program)->RtResult<()> {
     use std::collections::HashSet; let mut names=HashSet::new();
@@ -218,12 +227,41 @@ impl Runtime {
         let cache_key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file}{src}").as_bytes()), file);
         let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"0.1".into(),flags:0,checksum};
         let stmt_count=program.stmts.len()+program.functions.iter().map(|f|f.body.len()).sum::<usize>();
-        Ok(CompiledModule{header,file:file.into(),source_len:src.len(),function_count:program.functions.len(),stmt_count,cache_key,program})
+        Ok(CompiledModule{header,file:file.into(),source_len:src.len(),function_count:program.functions.len(),stmt_count,cache_key,program,source:src.to_string()})
     }
     fn compile_cached(&mut self, src:&str, file:&str)->RtResult<CompiledModule> {
         let key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file}{src}").as_bytes()), file);
         if let Some(m)=self.cache.get(&key) { self.cache_hits+=1; return Ok(m.clone()); }
         self.cache_misses+=1; let m=self.compile(src,file)?; self.cache.insert(key,m.clone()); Ok(m)
+    }
+    pub fn dump_mcbc(&self, src: &str, file: &str) -> RtResult<Vec<u8>> { let m=self.compile(src,file)?; Ok(m.to_mcbc_bytes()) }
+    pub fn load_mcbc(&self, bytes: &[u8]) -> RtResult<CompiledModule> {
+        let txt=std::str::from_utf8(bytes).map_err(|_| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","non-utf8 mcbc",0,0))?;
+        let (hdr,rest)=txt.split_once('\n').ok_or_else(|| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing header",0,0))?;
+        let hp:Vec<&str>=hdr.split('\t').collect();
+        if hp.len()!=6 || hp[0]!="MCBC" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad magic/header",0,0)); }
+        if hp[1]!="1" || hp[2]!="0.2" || hp[3]!="0.1" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeVersionMismatch","unsupported mcbc format/ABI",0,0)); }
+        let want=u64::from_str_radix(hp[5],16).map_err(|_| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad checksum field",0,0))?;
+        let (flen_s,rest1)=rest.split_once('\t').ok_or_else(|| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing file len",0,0))?;
+        let flen:usize=flen_s.parse().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad file len",0,0))?;
+        if rest1.len()<flen+1 || !rest1[flen..].starts_with('\n') { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","truncated file field",0,0)); }
+        let file=&rest1[..flen]; let rest2=&rest1[flen+1..];
+        let (slen_s,rest3)=rest2.split_once('\t').ok_or_else(|| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing source len",0,0))?;
+        let slen:usize=slen_s.parse().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad source len",0,0))?;
+        if rest3.len()!=slen+1 || !rest3.ends_with('\n') { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","trailing bytes/source len mismatch",0,0)); }
+        let source=&rest3[..slen];
+        let mut hb=Vec::new(); hb.extend_from_slice(b"MCBC|"); hb.extend_from_slice(file.as_bytes()); hb.push(0); hb.extend_from_slice(source.as_bytes()); hb.extend_from_slice(b"|0.2|0.1|0.1");
+        if fnv1a(&hb)!=want { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","checksum mismatch",0,0)); }
+        self.compile(source,file)
+    }
+    pub fn eval_file_cached(&mut self, path: &Path, cache_dir: &Path) -> RtResult<EvalOutput> {
+        let src=std::fs::read_to_string(path).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:SourceRead",e.to_string(),0,0))?;
+        let file=path.to_string_lossy().to_string();
+        std::fs::create_dir_all(cache_dir).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:CacheIO",e.to_string(),0,0))?;
+        let key=format!("{:016x}", fnv1a(format!("{file}\0{src}").as_bytes())); let cp=cache_dir.join(format!("{key}.mcbc"));
+        if cp.is_file() { let bytes=std::fs::read(&cp).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:CacheIO",e.to_string(),0,0))?; let _m=self.load_mcbc(&bytes)?; }
+        else { let bytes=self.dump_mcbc(&src,&file)?; std::fs::write(&cp,&bytes).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:CacheIO",e.to_string(),0,0))?; }
+        self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
     /// REPL line evaluation: workspace/functions persist across calls (same as eval_str, explicit name).
@@ -570,6 +608,23 @@ mod tests {
         assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 10.0);
         assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(), 20.0);
         let e=rt.eval_str("function y = bad(varargin)\n y = varargin(1);\nend\nz = bad([1 2]);").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+    }
+    #[test] fn mcbc_disk_bytes_checksum_and_corruption() {
+        let rt=Runtime::new(); let b=rt.dump_mcbc("x = 2 + 3; disp(x);", "<mem>").unwrap();
+        assert!(String::from_utf8_lossy(&b).starts_with("MCBC\t1\t0.2\t0.1\t0.1\t"));
+        let l=rt.load_mcbc(&b).unwrap(); assert_eq!(l.function_count,0); assert_eq!(l.stmt_count,2);
+        let bad=String::from_utf8(b).unwrap().replace("2 + 3","2 + 4"); let e=rt.load_mcbc(bad.as_bytes()).unwrap_err(); assert_eq!(e.identifier,"matlabc:BytecodeInvalid");
+        let badver=String::from_utf8(rt.dump_mcbc("x=1;","<mem>").unwrap()).unwrap().replace("MCBC\t1\t0.2","MCBC\t9\t0.2"); let e2=rt.load_mcbc(badver.as_bytes()).unwrap_err(); assert_eq!(e2.identifier,"matlabc:BytecodeVersionMismatch");
+    }
+    #[test] fn eval_file_cached_disk_roundtrip_and_invalidation() {
+        let mut rt=Runtime::new(); let d=std::env::temp_dir().join(format!("matlabc_cache_test_{}",std::process::id())); let _=std::fs::remove_dir_all(&d); std::fs::create_dir_all(&d).unwrap();
+        let src=d.join("s.m"); let cache=d.join("mcbc"); std::fs::write(&src,"x = 4; y = x + 1; disp(y);\n").unwrap();
+        let o=rt.eval_file_cached(&src,&cache).unwrap(); assert_eq!(o.output,"5\n");
+        let n1=std::fs::read_dir(&cache).unwrap().count(); assert_eq!(n1,1);
+        let o2=rt.eval_file_cached(&src,&cache).unwrap(); assert_eq!(o2.output,"5\n");
+        std::fs::write(&src,"x = 9; y = x + 1; disp(y);\n").unwrap(); let o3=rt.eval_file_cached(&src,&cache).unwrap(); assert_eq!(o3.output,"10\n");
+        let n2=std::fs::read_dir(&cache).unwrap().count(); assert_eq!(n2,2);
+        let _=std::fs::remove_dir_all(&d);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
