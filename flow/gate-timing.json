@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 11:38:13",
- "total_s": 26.9,
+ "ts": "2026-12-19 11:39:58",
+ "total_s": 27.0,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 13.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,18 +17,18 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
-   "s": 0.8,
-   "ok": false,
-   "cached": false,
-   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
-  },
-  {
    "gate": "check_incremental_parity.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 0.7,
+   "ok": false,
+   "cached": false,
+   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
   },
   {
    "gate": "check_hir_two_paths.py",
@@ -59,11 +59,11 @@
    "why": ""
   },
   {
-   "gate": "check_baseline.py",
+   "gate": "check_eol_convention.py",
    "s": 0.3,
-   "ok": true,
+   "ok": false,
    "cached": false,
-   "why": ""
+   "why": "check_eol_convention: 1 项不合规"
   },
   {
    "gate": "check_flow_diagrams.py",
@@ -95,6 +95,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -141,13 +148,6 @@
    "ok": true,
    "cached": true,
    "why": ""
-  },
-  {
-   "gate": "check_eol_convention.py",
-   "s": 0.2,
-   "ok": false,
-   "cached": false,
-   "why": "check_eol_convention: 2 项不合规"
   },
   {
    "gate": "check_failures.py",
@@ -304,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -360,6 +353,13 @@
    "why": ""
   },
   {
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_fullflow_classify.py",
    "s": 0.1,
    "ok": true,
@@ -374,7 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
