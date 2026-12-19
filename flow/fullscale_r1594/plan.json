@@ -535,13 +535,12 @@
     }
   },
   "gates_latest": {
-    "check_all_fast_rc": 0,
-    "executed": "54/54",
+    "check_all_full_rc": 0,
+    "executed": "55/55",
     "registered": 55,
-    "skipped": [
-      "check_generated_compiles.py (--fast)"
-    ],
-    "QF": "QF1–QF2 OK"
+    "skipped": [],
+    "QF": "QF1–QF2 OK",
+    "mode": "full"
   },
   "b4_warnings_baseline": {
     "file": "flow/fullscale_r1594/B4_warnings.json",
@@ -712,5 +711,34 @@
     },
     "feature_gate": "flow/fullscale_r1594/run_feature_gate.py (11/11 baseline)",
     "total_mutations_with_expanded": "12 定点 + 8 随机 = 20/20 killed"
+  },
+  "full_gate": {
+    "check_all_full_rc": 0,
+    "gates_passed": "55/55",
+    "fast": false,
+    "code_commit": "9f405fbd",
+    "secs": 159.2,
+    "top3": [
+      [
+        "generated_compiles",
+        70.6
+      ],
+      [
+        "translate_port",
+        21.5
+      ],
+      [
+        "ane",
+        20.1
+      ]
+    ],
+    "new_fixes": [
+      "OP_ARITY 68 条对齐 mlc_ops.h + hir_status 83/83",
+      "Rust VM 补 OP-POW/EQ/NE/GT/GE/LT/LE/AND/OR/SCALAR/SUM2/DIFF/IDX2；DIFF 单元素返回空；VM_MISSING 去陈旧 OP-IDX2",
+      "cmir 反推解析 mlc_cond_cmp/_arr；unmir 补 cmp/logic/pow/isinf/isnan/diff/idx2/sum2/scalar",
+      "MIR_SEMANTICS 补 12 算子；PLAN_TRACKER 87/87、覆盖率 60.77%/49.05%、阈值 59.1/47.5",
+      "figure刷新 16 张；col_1d 按 R1590 强断言；Rust VM 数值对齐 Octave %.17g；OP-SCALAR 入 PARSE_LINE_EXEMPT"
+    ],
+    "tests": "pytest chunks 44/44/114/65/etc all pass; test_scale_corpus_smoke [numeric] 100%"
   }
 }

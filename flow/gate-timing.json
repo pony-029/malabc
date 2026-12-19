@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-19 09:23:40",
- "total_s": 164.5,
+ "ts": "2026-12-19 09:30:35",
+ "total_s": 159.2,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 75.1,
-   "ok": false,
+   "s": 70.6,
+   "ok": true,
    "cached": false,
-   "why": "check_generated_compiles: 1 项不合规（GX1–GX2）"
+   "why": ""
   },
   {
    "gate": "check_translate_port.py",
-   "s": 21.6,
+   "s": 21.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,14 +25,14 @@
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 12.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.1,
+   "s": 11.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -46,14 +46,14 @@
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.2,
+   "s": 4.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.6,
+   "s": 2.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -185,13 +185,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true,
@@ -318,15 +311,15 @@
    "why": ""
   },
   {
-   "gate": "check_trend.py",
+   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
-   "s": 0.2,
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -374,7 +367,14 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
+   "gate": "check_trend.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

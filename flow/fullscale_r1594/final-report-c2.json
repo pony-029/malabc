@@ -1,6 +1,6 @@
 {
   "schema": "fullscale-report-c2/v2",
-  "generated_at": "2026-12-19 08:45:12",
+  "generated_at": "2026-12-19 09:31:41",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
@@ -185,13 +185,12 @@
     }
   },
   "gates": {
-    "check_all_fast_rc": 0,
-    "executed": "54/54",
+    "check_all_full_rc": 0,
+    "executed": "55/55",
     "registered": 55,
-    "skipped": [
-      "check_generated_compiles.py (--fast)"
-    ],
-    "QF": "QF1–QF2 OK"
+    "skipped": [],
+    "QF": "QF1–QF2 OK",
+    "mode": "full"
   },
   "remaining_p1": [
     "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",

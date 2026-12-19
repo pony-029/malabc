@@ -203,3 +203,5 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 
 - P1-8 已实现（commit 1405fb9c）：`run_feature_gate.py` 11 项功能门禁（continue for/while、浮点字面量 add/mul、size 多输出、条件算术下标、递归 rec(5)=120、matmul/bcast reject、method reject、unknown call unmapped）；`run_b5_random.py` 固定种子 1594 从 10 个变异池随机抽 8（pool 顺序 [3,2,0,4,5,9,8,7]），**8/8 killed、0 survived、rollback_clean_all=True、baseline/post_rollback green**；加上 B5-extra 6 + 历史 6 共 **20/20 killed**（仍非 R1–R12 全笛卡尔穷举）。
 - 残余 P1：ASan/UBSan 环境不可用（探针 rc=1）；B5 非全 R1–R12 笛卡尔穷举；未登记库函数调用 `foo(1)` 仍 fail-fast unmapped；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。
+
+- P1-8 完整门禁复核（commit 9f405fbd）：`python tools/check_all.py`（不带 --fast）**rc=0，55/55 护栏全绿**（generated_compiles 70.6s 等，无跳过）；补齐全量门禁暴露的历史债务：`mir.rs OP_ARITY` 68 条、Rust VM 13 个缺失算子/DIFF 空语义、`cmir` 反推 `mlc_cond_cmp(_arr)`、`unmir` 算子映射、`MIR_SEMANTICS` 12 算子、`PLAN_TRACKER` 87/87 与覆盖率 60.77%/49.05%、16 张滞后图刷新、col_1d R1590 强断言、Rust VM `%.17g`、OP-SCALAR 豁免登记。残余仍仅：ASan/UBSan 环境缺库、B5 非全笛卡尔穷举、未知库函数调用 `foo(1)` fail-fast unmapped。
