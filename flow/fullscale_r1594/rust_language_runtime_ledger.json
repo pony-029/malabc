@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:45:09",
+  "ts": "2026-12-19 12:47:28",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -44,7 +44,8 @@
       "Octave-referenced math builtins: round (half away from zero), fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan; mod/rem elementwise with Octave sign/zero semantics (mod=x-floor(x/y)*y, rem=x-fix(x/y)*y, y=0->x)",
       "M1: matrix whitespace/- ambiguity: [5 -7] -> two columns, [5 - 7] -> subtraction (lexer bracket/space-aware)",
       "try/catch/end control flow without catch binding (errors caught, handler executed; catch-binding returns explicit Unsupported)",
-      "extra math: isnan/isinf/isfinite/sign/atan2/hypot (elementwise/broadcast)"
+      "extra math: isnan/isinf/isfinite/sign/atan2/hypot (elementwise/broadcast)",
+      "nargin()/nargout() context per function call (nargout passed from multi-assign); Runtime::repl(line) workspace/function persistence across calls"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -60,7 +61,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 15,
+      "passed": 16,
       "failed": 0,
       "ignored": 0
     },
@@ -73,7 +74,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 29,
+  "passed": 30,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",

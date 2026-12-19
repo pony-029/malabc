@@ -205,9 +205,9 @@ pub struct EvalOutput { pub output: String, pub last: Option<MdArray> }
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -226,6 +226,8 @@ impl Runtime {
         self.cache_misses+=1; let m=self.compile(src,file)?; self.cache.insert(key,m.clone()); Ok(m)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    /// REPL line evaluation: workspace/functions persist across calls (same as eval_str, explicit name).
+    pub fn repl(&mut self, line: &str) -> RtResult<EvalOutput> { self.eval_str(line) }
     pub fn eval_file(&mut self, path: &Path) -> RtResult<EvalOutput> {
         let src = std::fs::read_to_string(path).map_err(|e| RtError::new(ErrKind::Internal, "matlabc:SourceRead", e.to_string(), 0, 0))?;
         self.eval_source(&src, &path.to_string_lossy())
@@ -293,15 +295,16 @@ impl Runtime {
         if x < 1.0 || (x - x.round()).abs() > 1e-12 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("bad subscript {}",x),0,0)); }
         Ok(x as usize)
     }
-    fn call_user(&mut self, fd: &FunctionDef, vals: Vec<MdArray>, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
+    fn call_user(&mut self, fd: &FunctionDef, vals: Vec<MdArray>, nargout: usize, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
         if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
-        let saved=std::mem::take(&mut self.env); let mut local=HashMap::new();
+        let saved=std::mem::take(&mut self.env); let mut local=HashMap::new(); let argn=vals.len();
         for (p,v) in fd.params.iter().zip(vals.into_iter()) { local.insert(p.clone(),v); }
+        let old_in=self.cur_nargin; let old_out=self.cur_nargout; self.cur_nargin=argn; self.cur_nargout=nargout;
         self.env=local; self.call_depth+=1;
         let mut flast=None; let rflow=self.exec_block(&fd.body,&mut flast);
         let mut outs=Vec::new(); let mut missing=None;
         for rn in &fd.rets { if let Some(v)=self.env.get(rn) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } }
-        self.env=saved; self.call_depth-=1;
+        self.env=saved; self.call_depth-=1; self.cur_nargin=old_in; self.cur_nargout=old_out;
         let _fl=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?;
         if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {} did not set return {}",fd.name,rn),line,col)); }
         Ok(outs)
@@ -312,7 +315,7 @@ impl Runtime {
                 if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                 if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                 let mut vals=Vec::new(); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
-                return self.call_user(&fd,vals,line,col);
+                return self.call_user(&fd,vals,nwant,line,col);
             }
             if name=="size" && args.len()==1 {
                 let v=self.eval_expr(&args[0],None,line,col)?; let sh=v.shape();
@@ -370,7 +373,7 @@ impl Runtime {
                     if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                     if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                     let mut vals=Vec::with_capacity(args.len()); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
-                    let outs=self.call_user(&fd,vals,line,col)?;
+                    let outs=self.call_user(&fd,vals,1,line,col)?;
                     return outs.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {name} returned no outputs"),line,col));
                 }
                 // builtins
@@ -393,6 +396,10 @@ impl Runtime {
                         // Octave semantics (mappers.cc / lo-mappers): mod = x - floor(x/y)*y (sign of divisor); rem = x - fix(x/y)*y (sign of dividend); y==0 -> x
                         let f: fn(f64,f64)->f64 = if name=="mod" { |x,y| if y==0.0 {x} else {x-(x/y).floor()*y} } else { |x,y| if y==0.0 {x} else {x-(x/y).trunc()*y} };
                         return map_binary(&a,&b,f);
+                    }
+                    "nargin"|"nargout" => {
+                        if !args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 0 args"),line,col)); }
+                        return Ok(MdArray::scalar(if name=="nargin" { self.cur_nargin as f64 } else { self.cur_nargout as f64 }));
                     }
                     "disp" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","disp expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; self.output.push_str(&fmt_disp(&v)); Ok(MdArray::scalar(0.0)) }
                     "size" => { if args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","size expects arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; let sh=v.shape(); let dims:Vec<f64> = if sh.len()==1 { vec![1.0, sh[0] as f64] } else { sh.iter().map(|&x|x as f64).collect() };
@@ -529,6 +536,16 @@ mod tests {
         assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 0.0);
         let e=rt.eval_str("try; x=A(9); catch err; end;").unwrap_err();
         assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+    }
+    #[test] fn nargin_nargout_and_repl_workspace() {
+        let mut rt=Runtime::new();
+        rt.eval_str("function y = g(a,b)\n y = nargin() * 10 + nargout();\nend\nfunction [u,v] = h(a,b)\n u = nargin();\n v = nargout();\nend\n").unwrap();
+        rt.eval_str("x = g(1,2);").unwrap(); assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(), 21.0);
+        rt.eval_str("[u,v] = h(4,5);").unwrap();
+        assert_eq!(rt.get_var("u").unwrap().scalar_value().unwrap(), 2.0);
+        assert_eq!(rt.get_var("v").unwrap().scalar_value().unwrap(), 2.0);
+        rt.repl("A = 5;").unwrap(); let _o=rt.repl("B = A + 1;").unwrap();
+        assert_eq!(rt.get_var("B").unwrap().scalar_value().unwrap(), 6.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

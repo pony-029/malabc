@@ -170,3 +170,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（M1 矩阵空格/负号歧义）：Lexer 跟踪方括号深度与空白/前操作数状态；`[5 -7]` 解析为两列 `[5, -7]`，`[5 - 7]` 仍为减法 `-2`；测试覆盖。单测 runtime **14/14**（原 Octave math/mod/rem 测试同时验证该歧义）、kernel **14/14**。Octave 参照仍仅本地仓库外只读，不入库。
 
 - 追加实现（M3 控制流/Octave 参照数学）：支持 `try ... catch ... end` 控制流（无 catch 绑定；捕获 RtError 后执行 handler，成功则跳过 handler；`catch err` 绑定 MException 仍显式 `matlabc:UnsupportedSyntax`）；补充 Octave 风格数学内建 `isnan/isinf/isfinite/sign/atan2/hypot`（元素级/标量广播）。单测 runtime **15/15**、kernel **14/14**；catch 绑定/异常对象栈与 M2 磁盘字节码/REPL 仍 pending。
+
+- 追加实现（M3 调用上下文/REPL 基础）：函数调用维护 `nargin()/nargout()`（多赋值调用传 nargout；单调用为 1）；新增 `Runtime::repl(line)`（workspace/函数跨调用持久；REPL 仅行级接口，交互式续行/中断/事件协议待 M3）；单测 runtime **16/16**、kernel **14/14**。varargin/varargout/cs-list、catch 绑定 MException、M2 磁盘字节码/REPL 协议仍 pending。
