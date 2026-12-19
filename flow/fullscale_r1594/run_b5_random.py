@@ -27,15 +27,16 @@ def run_gate(main_root,copy_root,out,label):
     failed=[c["id"] for c in (led or {}).get("cases",[]) if c.get("status")!="passed"]
     return {"rc":r.returncode,"secs":round(time.time()-t,2),"failed":failed,"tail":r.stdout.decode("utf-8","replace")[-260:]}
 def main(argv=None):
-    ap=argparse.ArgumentParser(); ap.add_argument("--main-root",required=True); ap.add_argument("--copy-root",required=True); ap.add_argument("--out",required=True); ap.add_argument("--git-commit",required=True)
+    ap=argparse.ArgumentParser(); ap.add_argument("--main-root",required=True); ap.add_argument("--copy-root",required=True); ap.add_argument("--out",required=True); ap.add_argument("--git-commit",required=True); ap.add_argument("--seed", type=int, default=1594)
     a=ap.parse_args(argv); main_root=os.path.abspath(a.main_root); copy_root=os.path.abspath(a.copy_root); work=tempfile.mkdtemp(prefix="b5r_")
-    rng=random.Random(1594); chosen=rng.sample(list(range(len(POOL))), 8); rng.shuffle(chosen)
+    seed = a.seed
+    rng=random.Random(seed); chosen=rng.sample(list(range(len(POOL))), 8); rng.shuffle(chosen)
     base=run_gate(main_root,copy_root,os.path.join(work,"base.json"),"base"); muts=[]; buckets={}
     for pos,idx in enumerate(chosen):
         m=POOL[idx]; fp=os.path.join(copy_root,m["file"]); raw0=io.open(fp,"rb").read(); h0=sha(raw0)
         crlf=b"\r\n" in raw0; txt=raw0.decode("utf-8","replace").replace("\r\n","\n")
         if m["old"] not in txt:
-            muts.append({"id":"R%d"%(pos+1),"seed":1594,"pool_idx":idx,"status":"anchor_missing","file":m["file"],"desc":m["desc"]}); continue
+            muts.append({"id":"R%d"%(pos+1),"seed":seed,"pool_idx":idx,"status":"anchor_missing","file":m["file"],"desc":m["desc"]}); continue
         txt1=txt.replace(m["old"],m["new"]) if m.get("all") else txt.replace(m["old"],m["new"],1)
         diff="".join(difflib.unified_diff(txt.splitlines(True),txt1.splitlines(True),fromfile="a/"+m["file"],tofile="b/"+m["file"],n=2))
         outb=txt1.encode("utf-8")
@@ -48,7 +49,7 @@ def main(argv=None):
         gs=subprocess.run(["git","-C",copy_root,"status","--porcelain"],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
         clean=(h1==h0 and g.returncode==0 and gs.stdout.decode("utf-8","replace").strip()=="")
         if not killed: buckets["F-REJECT"]=buckets.get("F-REJECT",0)+1
-        muts.append({"id":"R%d"%(pos+1),"seed":1594,"pool_idx":idx,"file":m["file"],"desc":m["desc"],"diff":diff,
+        muts.append({"id":"R%d"%(pos+1),"seed":seed,"pool_idx":idx,"file":m["file"],"desc":m["desc"],"diff":diff,
                      "diff_sha1":hashlib.sha1(diff.encode()).hexdigest()[:16],"sha_before":h0,"sha_after":h1,
                      "suite_rc":res["rc"],"failed":res["failed"],"first_failure":res["failed"][0] if res["failed"] else None,
                      "killed":killed,"rollback_clean":bool(clean)})
@@ -56,7 +57,7 @@ def main(argv=None):
     killed_n=sum(1 for x in muts if x.get("killed")); surv=len(muts)-killed_n
     summary={"collected":len(muts),"injections":len(muts),"killed":killed_n,"survived":surv,
              "kill_rate":round(killed_n/len(muts),4) if muts else 0.0,
-             "seed":1594,"selected_pool_indices":chosen,"baseline_green":base["rc"]==0 and not base["failed"],
+             "seed":seed,"selected_pool_indices":chosen,"baseline_green":base["rc"]==0 and not base["failed"],
              "post_rollback_green":after["rc"]==0 and not after["failed"],
              "rollback_clean_all":all(x.get("rollback_clean") for x in muts),"buckets":buckets}
     led={"schema":"fullscale-b5-random/v1","git_commit":a.git_commit,"generated_at":time.strftime("%Y-%m-%d %H:%M:%S"),

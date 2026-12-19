@@ -1411,7 +1411,12 @@ def _drop_shadowed_indices(lines):
             if len(parts) > 3 and parts[1] == "OP-INDEX":
                 arr = parts[3]
                 if arr not in declared:
-                    out.append("# why:shadowed")
+                    # R1594/P1-9：未知库函数调用 `y=foo(1)` 被降成 OP-INDEX 后不能误报
+                    # shadowed（[A-Za-z_]\w*）—— 基名未声明且实参为字面量时明确归 unknown-call。
+                    _why = "shadowed"
+                    if len(parts) > 4 and re.match(r"^-?\d+(?:\.\d+)?$", parts[4] or ""):
+                        _why = "unknown-call"
+                    out.append("# why:%s" % _why)
                     out.append("unmapped:%s" % ln)
                     continue
                 declared.add(parts[2])
