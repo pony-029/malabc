@@ -211,12 +211,14 @@ impl Parser {
 
 #[derive(Debug, Clone)]
 pub struct EvalOutput { pub output: String, pub last: Option<MdArray> }
+#[derive(Debug, Clone)]
+pub enum ReplResponse { Complete(EvalOutput), Incomplete(String) }
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -266,6 +268,21 @@ impl Runtime {
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
     /// REPL line evaluation: workspace/functions persist across calls (same as eval_str, explicit name).
     pub fn repl(&mut self, line: &str) -> RtResult<EvalOutput> { self.eval_str(line) }
+    /// REPL protocol step: accumulate `...` continuation and incomplete blocks (if/for/while/try/function missing end).
+    pub fn repl_submit(&mut self, line: &str) -> RtResult<ReplResponse> {
+        let trimmed = line.trim_end();
+        if trimmed.ends_with("...") {
+            self.repl_buffer.push_str(&trimmed[..trimmed.len()-3]); self.repl_buffer.push(' ');
+            return Ok(ReplResponse::Incomplete(self.repl_buffer.clone()));
+        }
+        self.repl_buffer.push_str(line); self.repl_buffer.push('\n');
+        let buf = self.repl_buffer.clone();
+        match self.eval_str(&buf) {
+            Ok(o) => { self.repl_buffer.clear(); Ok(ReplResponse::Complete(o)) }
+            Err(e) if e.identifier=="matlabc:ParseError" && e.message.ends_with("missing end") => Ok(ReplResponse::Incomplete(self.repl_buffer.clone())),
+            Err(e) => { self.repl_buffer.clear(); Err(e) }
+        }
+    }
     pub fn eval_file(&mut self, path: &Path) -> RtResult<EvalOutput> {
         let src = std::fs::read_to_string(path).map_err(|e| RtError::new(ErrKind::Internal, "matlabc:SourceRead", e.to_string(), 0, 0))?;
         self.eval_source(&src, &path.to_string_lossy())
@@ -625,6 +642,19 @@ mod tests {
         std::fs::write(&src,"x = 9; y = x + 1; disp(y);\n").unwrap(); let o3=rt.eval_file_cached(&src,&cache).unwrap(); assert_eq!(o3.output,"10\n");
         let n2=std::fs::read_dir(&cache).unwrap().count(); assert_eq!(n2,2);
         let _=std::fs::remove_dir_all(&d);
+    }
+    #[test] fn repl_protocol_multiline_and_continuation() {
+        let mut rt=Runtime::new();
+        assert!(matches!(rt.repl_submit("if 1 < 2").unwrap(), ReplResponse::Incomplete(_)));
+        assert!(matches!(rt.repl_submit("x = 7;").unwrap(), ReplResponse::Incomplete(_)));
+        let r=rt.repl_submit("end").unwrap(); assert!(matches!(r, ReplResponse::Complete(_)));
+        assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(), 7.0);
+        assert!(matches!(rt.repl_submit("y = 1 + ...").unwrap(), ReplResponse::Incomplete(_)));
+        let r2=rt.repl_submit("2;").unwrap(); assert!(matches!(r2, ReplResponse::Complete(_)));
+        assert_eq!(rt.get_var("y").unwrap().scalar_value().unwrap(), 3.0);
+        assert!(matches!(rt.repl_submit("for i = 1:2").unwrap(), ReplResponse::Incomplete(_)));
+        let r3=rt.repl_submit("y = y + i; end").unwrap(); assert!(matches!(r3, ReplResponse::Complete(_)));
+        assert_eq!(rt.get_var("y").unwrap().scalar_value().unwrap(), 6.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
