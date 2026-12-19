@@ -58,6 +58,18 @@ struct Stmt { kind: StmtKind, line: usize, col: usize }
 
 #[derive(Debug, Clone)] struct FunctionDef { name:String, rets:Vec<String>, params:Vec<String>, body:Vec<Stmt>, line:usize, col:usize }
 #[derive(Debug, Clone)] struct Program { functions:Vec<FunctionDef>, stmts:Vec<Stmt> }
+#[derive(Debug, Clone, PartialEq, Eq)] pub struct McbcHeader { pub magic:String, pub format_version:u32, pub contract_abi:String, pub runtime_abi:String, pub compiler_version:String, pub flags:u32, pub checksum:u64 }
+#[derive(Debug, Clone)] pub struct CompiledModule { pub header:McbcHeader, pub file:String, pub source_len:usize, pub function_count:usize, pub stmt_count:usize, pub cache_key:String, program:Program }
+fn fnv1a(bytes:&[u8])->u64 { let mut h:u64=0xcbf29ce484222325; for &b in bytes { h^=b as u64; h=h.wrapping_mul(0x100000001b3); } h }
+fn verify_program(p:&Program)->RtResult<()> {
+    use std::collections::HashSet; let mut names=HashSet::new();
+    for f in &p.functions {
+        if !names.insert(f.name.clone()) { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("duplicate function {}",f.name),f.line,f.col)); }
+        if f.rets.is_empty() { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("function {} has no return",f.name),f.line,f.col)); }
+        let mut ps=HashSet::new(); for prm in &f.params { if !ps.insert(prm) { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("duplicate param {prm} in {}",f.name),f.line,f.col)); } }
+    }
+    Ok(())
+}
 struct Parser { ts: Vec<(Tok,usize,usize)>, p: usize }
 impl Parser {
     fn new(ts: Vec<(Tok,usize,usize)>) -> Self { Parser { ts, p: 0 } }
@@ -176,10 +188,26 @@ pub struct EvalOutput { pub output: String, pub last: Option<MdArray> }
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, call_depth: usize, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), call_depth: 0, output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
+    pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
+    pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
+        let ts=lex(src).map_err(|e| e.at(file,0))?; let mut ps=Parser::new(ts); let program=ps.parse_program().map_err(|e| e.at(file,0))?;
+        verify_program(&program)?;
+        let mut hb=Vec::new(); hb.extend_from_slice(b"MCBC|"); hb.extend_from_slice(file.as_bytes()); hb.push(0); hb.extend_from_slice(src.as_bytes()); hb.extend_from_slice(b"|0.2|0.1|0.1");
+        let checksum=fnv1a(&hb);
+        let cache_key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file} {src}").as_bytes()), file);
+        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"0.1".into(),flags:0,checksum};
+        let stmt_count=program.stmts.len()+program.functions.iter().map(|f|f.body.len()).sum::<usize>();
+        Ok(CompiledModule{header,file:file.into(),source_len:src.len(),function_count:program.functions.len(),stmt_count,cache_key,program})
+    }
+    fn compile_cached(&mut self, src:&str, file:&str)->RtResult<CompiledModule> {
+        let key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file} {src}").as_bytes()), file);
+        if let Some(m)=self.cache.get(&key) { self.cache_hits+=1; return Ok(m.clone()); }
+        self.cache_misses+=1; let m=self.compile(src,file)?; self.cache.insert(key,m.clone()); Ok(m)
+    }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
     pub fn eval_file(&mut self, path: &Path) -> RtResult<EvalOutput> {
         let src = std::fs::read_to_string(path).map_err(|e| RtError::new(ErrKind::Internal, "matlabc:SourceRead", e.to_string(), 0, 0))?;
@@ -187,11 +215,10 @@ impl Runtime {
     }
     fn eval_source(&mut self, src: &str, file: &str) -> RtResult<EvalOutput> {
         self.output.clear(); self.file = file.into();
-        let ts = lex(src).map_err(|e| e.at(file, 0))?;
-        let mut ps = Parser::new(ts); let prog = ps.parse_program().map_err(|e| e.at(file, 0))?;
-        for f in prog.functions { self.functions.insert(f.name.clone(), f); }
+        let module = self.compile_cached(src, file)?;
+        for f in module.program.functions { self.functions.insert(f.name.clone(), f); }
         let mut last = None;
-        for s in &prog.stmts { let mut flow=Flow::Next; self.exec_stmt(s, &mut last, &mut flow).map_err(|e| e.at(file, s.line))?; if flow==Flow::Return { break; } }
+        for s in &module.program.stmts { let mut flow=Flow::Next; self.exec_stmt(s, &mut last, &mut flow).map_err(|e| e.at(file, s.line))?; if flow==Flow::Return { break; } }
         Ok(EvalOutput { output: self.output.clone(), last })
     }
     fn exec_block(&mut self, body: &[Stmt], last: &mut Option<MdArray>) -> RtResult<Flow> {
@@ -409,6 +436,14 @@ mod tests {
         assert_eq!(rt.get_var("c").unwrap().scalar_value().unwrap(), 3.0);
         assert_eq!(rt.get_var("d1").unwrap().scalar_value().unwrap(), 1.0);
         assert_eq!(rt.get_var("d2").unwrap().scalar_value().unwrap(), 3.0);
+    }
+    #[test] fn mcbc_compile_header_checksum_cache_and_verify() {
+        let mut rt=Runtime::new(); let m=rt.compile("x = 1 + 2; disp(x);", "<mem>").unwrap();
+        assert_eq!(m.header.magic,"MCBC"); assert_eq!(m.header.format_version,1); assert_eq!(m.header.contract_abi,"0.2"); assert_eq!(m.header.runtime_abi,"0.1"); assert_eq!(m.function_count,0); assert_eq!(m.stmt_count,2);
+        let m2=rt.compile("x = 1 + 2; disp(x);", "<mem>").unwrap(); assert_eq!(m.header.checksum,m2.header.checksum); assert_eq!(m.cache_key,m2.cache_key);
+        rt.eval_str("x = 1 + 2; disp(x);").unwrap(); rt.eval_str("x = 1 + 2; disp(x);").unwrap();
+        let (h,mi)=rt.cache_stats(); assert_eq!((h,mi),(1,1));
+        let e=rt.compile("function y=f(x)\n y=x;\nend\nfunction y=f(x)\n y=x;\nend\n","<mem>").unwrap_err(); assert_eq!(e.identifier,"matlabc:BytecodeInvalid");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

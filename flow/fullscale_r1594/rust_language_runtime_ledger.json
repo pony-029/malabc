@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:22:33",
+  "ts": "2026-12-19 12:25:33",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -39,7 +39,8 @@
       "single-output user functions with params/local scope, calls + recursion (depth limit 64)",
       "explicit multi-output functions Unsupported",
       "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
-      "builtin multi-assign [r,c]=size(A)"
+      "builtin multi-assign [r,c]=size(A)",
+      "M2 partial: Runtime::compile -> CompiledModule(header MCBC v1/contract_abi 0.2/runtime_abi 0.1/checksum), AST verifier (duplicate function/param, empty rets -> BytecodeInvalid), in-memory ModuleCache (cache key/ hit/miss stats)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -49,12 +50,12 @@
       "strings/transpose quote",
       "cell/struct/classes",
       "matrix division/vector star",
-      "REPL/path/loader/.mcbc bytecode/verifier"
+      "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin"
     ]
   },
   "tests": {
     "runtime_slice": {
-      "passed": 12,
+      "passed": 13,
       "failed": 0,
       "ignored": 0
     },
@@ -67,8 +68,27 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 26,
+  "passed": 27,
   "failed": 0,
   "all_green": true,
-  "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass"
+  "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
+  "m2_partial": {
+    "compile_api": "Runtime::compile(src,file)->CompiledModule",
+    "header": [
+      "MCBC",
+      "format_version=1",
+      "contract_abi=0.2",
+      "runtime_abi=0.1",
+      "compiler_version=0.1",
+      "flags",
+      "checksum fnv1a64"
+    ],
+    "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
+    "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
+    "pending": [
+      "bytecode opcode lowering from AST",
+      ".mcbc disk serialization/deserialization",
+      "disk ModuleCache + dependency invalidation"
+    ]
+  }
 }

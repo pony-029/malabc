@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:22:33",
+  "generated_at": "2026-12-19 12:25:33",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -180,7 +180,7 @@
     {
       "id": "M2",
       "name": "Resolver/HIR/Bytecode/verifier/cache + load_mir 桥",
-      "status": "next",
+      "status": "partial_container_verifier_memory_cache",
       "priority": "P0"
     },
     {
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_slice_functions_multi_output_in_progress; m2_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_functions_multi_output_done; m2_compile_container_verifier_memory_cache_partial; m2_opcode_bytecode_disk_cache_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -277,6 +277,25 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "REPL/path/loader/.mcbc bytecode/verifier"
+    ]
+  },
+  "m2_partial": {
+    "compile_api": "Runtime::compile(src,file)->CompiledModule",
+    "header": [
+      "MCBC",
+      "format_version=1",
+      "contract_abi=0.2",
+      "runtime_abi=0.1",
+      "compiler_version=0.1",
+      "flags",
+      "checksum fnv1a64"
+    ],
+    "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
+    "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
+    "pending": [
+      "bytecode opcode lowering from AST",
+      ".mcbc disk serialization/deserialization",
+      "disk ModuleCache + dependency invalidation"
     ]
   }
 }
