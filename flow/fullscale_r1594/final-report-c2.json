@@ -1,6 +1,6 @@
 {
   "schema": "fullscale-report-c2/v2",
-  "generated_at": "2026-12-19 10:48:28",
+  "generated_at": "2026-12-19 10:56:06",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
@@ -26,6 +26,7 @@
     "old_sample_frontend_reject": true,
     "nonbroadcast_frontend_reject": true,
     "unsupported_unmapped": true,
+    "unknown_call_reason": true,
     "skip_detail_valid": true,
     "QF_ok": true,
     "binding_ok": true
@@ -68,18 +69,22 @@
     "post_rollback_green": true
   },
   "b5_random": {
-    "injections": 24,
-    "killed": 24,
+    "injections": 42,
+    "killed": 42,
     "survived": 0,
     "seed": [
       1594,
       1595,
-      1596
+      1596,
+      1597,
+      1598
     ],
     "seeds": [
       1594,
       1595,
-      1596
+      1596,
+      1597,
+      1598
     ],
     "rollback_clean_all": true
   },
@@ -276,7 +281,7 @@
       },
       "D_external_sim_dependency": {
         "count": 0,
-        "note": "当前仓库 ledgers/classification 无 sim 依赖失败项；test_check_command 的 2 个 jsonlab 条件跳过测试在 E:/temp/matlabc/jsonlab 存在时当前实跑 3 passed；若外部快照有 2 例 sim 依赖需以该快照独立登记，不并入本口径"
+        "note": "当前仓库 ledgers/classification 无 sim 依赖失败项；test_check_command 的 2 个 jsonlab 条件跳过测试在 E:/temp/matlabc/jsonlab 存在时当前实跑 3 passed；若外部快照有 2 例 sim 依赖需以该快照独立登记，不并入本口径；B5 随机扩展至 5 种子 42/42（含全池 10 项覆盖）"
       }
     },
     "matmul30": {
@@ -288,7 +293,8 @@
       "generator_fix": "gen_cases matmul 组合 mat2x3×mat2x3 → mat2x3×mat3x2（新增 mat3x2）；C2 中 mat2x3_mat2x3=0、mat2x3_mat3x2=30",
       "evidence": [
         "flow/fullscale_r1594/P1_attribution_R1594.json",
-        "flow/fullscale_r1594/backup/old_c1_matmul_mat2x3_mat2x3_v0.m"
+        "flow/fullscale_r1594/backup/old_c1_matmul_mat2x3_mat2x3_v0.m",
+        "P1_attribution checks.unknown_call_reason=True"
       ]
     },
     "gates_55_56": {
@@ -405,14 +411,15 @@
         "item": "B5 全 R1–R12 笛卡尔/大批量随机",
         "status": "partial",
         "re_eval_date": "2026-12-26",
-        "evidence": "定点12+随机3种子×8=36/36 killed"
+        "evidence": "定点12+随机5种子×8/10=42/42 killed（全池10/10覆盖）；仍非R1–R12全笛卡尔"
       },
       {
         "id": "R10",
         "item": "未知库函数白名单/按需实现",
         "status": "open_known",
         "re_eval_date": "2026-12-26",
-        "reason": "保持 fail-fast unmapped，不猜"
+        "reason": "保持 fail-fast unmapped，不猜",
+        "evidence": "# why:unknown-call + audit unknown_call_reason=True；白名单/按需实现 2026-12-26"
       },
       {
         "id": "R11",
@@ -435,14 +442,47 @@
       "workspace_clean_required": true
     },
     "attachment": {
-      "tag": "待打：r1594-c2-closeout-20261219",
-      "push": "origin/main 为祖先且本地 ahead 451；按收口要求尝试推送 main+tag，失败则记录原因"
+      "tag": "r1594-c2-closeout-20261219",
+      "tag_points_commit": "b47cb157",
+      "tag_pushed_to_origin": true,
+      "main_pushed": "cb0fb785..b47cb157 main -> main (push rc=0)",
+      "status": "已收口打 Tag 并推送同步；最终状态元数据更新提交 b47cb157"
+    },
+    "b5_random": {
+      "seeds": [
+        1594,
+        1595,
+        1596,
+        1597,
+        1598
+      ],
+      "injections": 42,
+      "killed": 42,
+      "survived": 0,
+      "all_pool_covered": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "plus_fixed_expanded_12": {
+        "grand_total_injections": 54,
+        "grand_total_killed": 54
+      },
+      "rollback_clean_all": true
     }
   },
   "remaining_p1": [
     "ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过",
-    "B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举",
-    "未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）"
+    "Linux/WSL2 跨平台复核被黑名单阻断 wsl.exe（不可重试/绕过）：复评 2026-12-26",
+    "B5 定点 12 + 随机 5 种子 42（含全池 10/10）= 54/54 killed；仍非 R1–R12 全笛卡尔穷举",
+    "未知库函数调用 foo(1)：已显式 # why:unknown-call + 审计 reason 判据；白名单/按需实现复评 2026-12-26"
   ],
   "archives": [
     "backup/fullflow-classify.c1_3150.json",
@@ -451,7 +491,7 @@
   ],
   "evidence": {
     "C2_ledger.json": 2916,
-    "P1_attribution_R1594.json": 15473,
+    "P1_attribution_R1594.json": 15626,
     "B4_warnings.json": 13205,
     "B4_warnings_zero.json": 171,
     "B5_ledger_expanded.json": 9454,

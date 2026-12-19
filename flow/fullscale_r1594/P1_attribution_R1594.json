@@ -1,10 +1,10 @@
 {
   "schema": "p1-attribution/v1",
-  "generated_at": "2026-12-19 10:21:13",
+  "generated_at": "2026-12-19 10:56:05",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
-  "head_commit": "ff2314e2",
+  "head_commit": "3777ddfe",
   "working_tree_dirty_before_commit": true,
   "discrepancy_note": "用户背景写 3150/3180、30 failed、corpus_fp=760dc70c6ed89edd 且 3 改动未提交：那是 C1 快照；当前实际已将 gen_cases/gate_cache 提交为 b26cbb29，C2 新语料 ff_c10=3180/3180 corpus_fp=8a1289387318441d，旧 C1 归档在 backup/。本轮继续按 C1 30 例做归因并把非法形状改前端拒收。",
   "old_30": {
@@ -299,6 +299,7 @@
       "mir_reject": [
         "reject:matmul-shape-mismatch(2x3*2x2)"
       ],
+      "mir_why": [],
       "unmapped": [],
       "links": [
         "ok",
@@ -318,6 +319,7 @@
       "mir_reject": [
         "reject:matmul-shape-mismatch(2x3*2x3)"
       ],
+      "mir_why": [],
       "unmapped": [],
       "links": [
         "ok",
@@ -337,6 +339,7 @@
       "mir_reject": [
         "reject:shape-mismatch(3*2)"
       ],
+      "mir_why": [],
       "unmapped": [],
       "links": [
         "ok",
@@ -354,6 +357,9 @@
       "tag": "unsupported_unknown_call",
       "expect": "unknown library call -> front-end unmapped; registered P1",
       "mir_reject": [],
+      "mir_why": [
+        "# why:unknown-call"
+      ],
       "unmapped": [
         "unmapped:op:OP-INDEX:y:foo:1"
       ],
@@ -474,6 +480,7 @@
     "old_sample_frontend_reject": true,
     "nonbroadcast_frontend_reject": true,
     "unsupported_unmapped": true,
+    "unknown_call_reason": true,
     "skip_detail_valid": true,
     "QF_ok": true,
     "binding_ok": true

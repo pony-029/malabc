@@ -449,7 +449,7 @@
       "new_secs": 408.8,
       "parent_classify_backup_secs": 384.2
     },
-    "source_commit": "21b6798c",
+    "source_commit": "3777ddfe",
     "revalidation": {
       "B1": {
         "collected": 57,
@@ -496,8 +496,9 @@
     },
     "residual_p1": [
       "ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过",
-      "B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举",
-      "未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）"
+      "Linux/WSL2 跨平台复核被黑名单阻断 wsl.exe（不可重试/绕过）：复评 2026-12-26",
+      "B5 定点 12 + 随机 5 种子 42（含全池 10/10）= 54/54 killed；仍非 R1–R12 全笛卡尔穷举",
+      "未知库函数调用 foo(1)：已显式 # why:unknown-call + 审计 reason 判据；白名单/按需实现复评 2026-12-26"
     ],
     "checks": {
       "old30_all_inner_mismatch": true,
@@ -505,11 +506,12 @@
       "old_sample_frontend_reject": true,
       "nonbroadcast_frontend_reject": true,
       "unsupported_unmapped": true,
+      "unknown_call_reason": true,
       "skip_detail_valid": true,
       "QF_ok": true,
       "binding_ok": true
     },
-    "residual_p1_count": 3,
+    "residual_p1_count": 4,
     "p1_5_implemented": {
       "continue": "for/while continue 实现并 VM ok（B3 22/22，join 语义 8）",
       "float_literal_binary": "a+0.5 / 0.5*a 实现并 VM ok（B2 46/46，1.5 2.5 3.5 / 0.5 1 1.5）"
@@ -532,6 +534,12 @@
       "rollback_clean_all": true,
       "baseline_green": true,
       "post_rollback_green": true
+    },
+    "p1_9_unknown_call_policy": {
+      "why_label": "# why:unknown-call",
+      "checked_by_audit": true,
+      "unknown_call_reason": true,
+      "whitelist_source": "translate/operators.py OPERATORS / 内建谓词与算子；其余未知调用保持 fail-fast unmapped，不计 pass"
     }
   },
   "gates_latest": {
@@ -804,22 +812,79 @@
         "rollback_clean_all": true,
         "baseline_green": true,
         "post_rollback_green": true
+      },
+      {
+        "file": "flow/fullscale_r1594\\B5_random_s1597.json",
+        "seed": 1597,
+        "selected": [
+          6,
+          8,
+          3,
+          4,
+          2,
+          7,
+          5,
+          1,
+          0,
+          9
+        ],
+        "injections": 10,
+        "killed": 10,
+        "survived": 0,
+        "rollback_clean_all": true,
+        "baseline_green": true,
+        "post_rollback_green": true
+      },
+      {
+        "file": "flow/fullscale_r1594\\B5_random_s1598.json",
+        "seed": 1598,
+        "selected": [
+          3,
+          8,
+          6,
+          4,
+          0,
+          2,
+          7,
+          5
+        ],
+        "injections": 8,
+        "killed": 8,
+        "survived": 0,
+        "rollback_clean_all": true,
+        "baseline_green": true,
+        "post_rollback_green": true
       }
     ],
     "total": {
-      "injections": 24,
-      "killed": 24,
+      "injections": 42,
+      "killed": 42,
       "survived": 0,
       "seeds": [
         1594,
         1595,
-        1596
+        1596,
+        1597,
+        1598
       ]
     },
+    "all_pool_indices_covered": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "pool_size": 10,
     "fixed_expanded_killed": 12,
-    "grand_total_killed": 36,
-    "grand_total_injections": 36,
-    "total_rollback_clean": true
+    "grand_total_killed": 54,
+    "grand_total_injections": 54,
+    "note": "seed1597 count=10 全池覆盖；5 种子 42/42 随机 killed"
   },
   "p1_9_unknown_call": {
     "why_label": "# why:unknown-call",
