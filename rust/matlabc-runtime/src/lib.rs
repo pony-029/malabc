@@ -462,7 +462,7 @@ impl Runtime {
             Expr::Transpose(a)=>{ let v=self.eval_expr(a,None,line,col)?; v.transpose().map_err(map_kerr) }
             Expr::End=>match end_ctx { Some(n)=>Ok(MdArray::scalar(n as f64)), None=>Err(RtError::new(ErrKind::Syntax,"matlabc:EndOutsideIndex","end used outside index",line,col)) },
             Expr::Colon=>Err(RtError::new(ErrKind::Syntax,"matlabc:ColonPlacement","colon not valid here",line,col)),
-            Expr::Var(n)=>self.env.get(n).cloned().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),line,col)),
+            Expr::Var(n)=>self.env.get(n).cloned().or_else(|| if n=="nargin" { Some(MdArray::scalar(self.cur_nargin as f64)) } else if n=="nargout" { Some(MdArray::scalar(self.cur_nargout as f64)) } else { None }).ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),line,col)),
             Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
             Expr::Binary(op,a,b)=>{
                 if op=="&&" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av==0.0 { return Ok(MdArray::scalar(0.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
@@ -534,14 +534,21 @@ impl Runtime {
                         return map_binary(&a,&b,f);
                     }
                     "error" => {
-                        if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","error expects 1 numeric code in this slice",line,col)); }
-                        let v=self.eval_expr(&args[0],None,line,col)?; let code=v.scalar_value().map_err(map_kerr)?;
-                        return Err(RtError::new(ErrKind::User,"matlabc:UserError",format!("error({})",fmt_num(code)),line,col));
+                        if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","error expects 1 or 2 args",line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?;
+                        let (ident,msg) = if let Some(txt)=if v.numel()>1 { as_ascii_string(&v) } else { None } {
+                            if args.len()==2 { let m=self.eval_expr(&args[1],None,line,col)?; let ms=as_ascii_string(&m).ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TypeError","error message must be char row",line,col))?; (if txt.contains(':') {txt} else {"matlabc:UserError".into()}, ms) }
+                            else { let id=if txt.contains(':') {txt.clone()} else {"matlabc:UserError".into()}; (id, txt) }
+                        } else {
+                            if args.len()==2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TypeError","error(id,msg) expects char args",line,col)); }
+                            let code=v.scalar_value().map_err(map_kerr)?; ("matlabc:UserError".into(), format!("error({})",fmt_num(code)))
+                        };
+                        return Err(RtError::new(ErrKind::User,&ident,msg,line,col));
                     }
                     "warning" => {
-                        if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","warning expects 1 numeric code in this slice",line,col)); }
-                        let v=self.eval_expr(&args[0],None,line,col)?; let code=v.scalar_value().map_err(map_kerr)?;
-                        self.warnings.push(format!("matlabc:Warning({})",fmt_num(code))); return Ok(MdArray::scalar(0.0));
+                        if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","warning expects 1 or 2 args",line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?; let vid = if let Some(txt)=if v.numel()>1 { as_ascii_string(&v) } else { None } { if args.len()==2 { let m=self.eval_expr(&args[1],None,line,col)?; let ms=as_ascii_string(&m).ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TypeError","warning message must be char row",line,col))?; format!("{}: {}",txt,ms) } else {txt} } else { format!("matlabc:Warning({})",fmt_num(v.scalar_value().map_err(map_kerr)?)) };
+                        self.warnings.push(vid); return Ok(MdArray::scalar(0.0));
                     }
                     "rethrow" => {
                         if !args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","rethrow expects 0 args",line,col)); }
@@ -574,6 +581,11 @@ fn map_binary(a:&MdArray, b:&MdArray, f:fn(f64,f64)->f64)->RtResult<MdArray> {
     if a.numel()==1 { let x=a.values()[0]; let d=b.values().iter().map(|&y| f(x,y)).collect(); return MdArray::from_vec(b.shape(),d).map_err(map_kerr); }
     if b.numel()==1 { let y=b.values()[0]; let d=a.values().iter().map(|&x| f(x,y)).collect(); return MdArray::from_vec(a.shape(),d).map_err(map_kerr); }
     Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","mod/rem non-broadcastable shapes",0,0))
+}
+fn as_ascii_string(v:&MdArray)->Option<String> {
+    if v.shape().len()!=1 && !(v.shape().len()==2 && v.shape()[0]==1) { return None; }
+    if v.values().iter().any(|&x| x<0.0 || x>0x10FFFF as f64 || (x-x.round()).abs()>1e-9) { return None; }
+    let cs:Option<Vec<char>>=v.values().iter().map(|&x| char::from_u32(x.round() as u32)).collect(); cs.map(|c|c.into_iter().collect())
 }
 fn json_escape(s:&str)->String { let mut o=String::new(); for c in s.chars() { match c { '\\'=>o.push_str("\\\\"), '"'=>o.push_str("\\\""), '\n'=>o.push_str("\\n"), '\r'=>o.push_str("\\r"), '\t'=>o.push_str("\\t"), _=>o.push(c) } } o }
 fn map_kerr(e: matlabc_rt::MatlabError) -> RtError {
@@ -785,6 +797,15 @@ mod tests {
         assert_eq!(rt.get_var("w").unwrap().values(),&[20.0,30.0,40.0]);
         assert_eq!(rt.get_var("w2").unwrap().values(),&[20.0,30.0]);
         assert_eq!(rt.get_var("q").unwrap().values(),&[97.0,39.0,98.0]);
+    }
+    #[test] fn m4_char_error_warning_and_bare_nargin_nargout() {
+        let mut rt=Runtime::new();
+        rt.eval_str("flag=0; try; error('my:Id','bad thing'); catch; flag=1; end;").unwrap();
+        assert_eq!(rt.get_var("flag").unwrap().scalar_value().unwrap(),1.0);
+        let le=rt.last_error().unwrap(); assert_eq!(le.identifier,"my:Id"); assert_eq!(le.message,"bad thing");
+        let e=rt.eval_str("error('boom');").unwrap_err(); assert_eq!(e.identifier,"matlabc:UserError"); assert_eq!(e.message,"boom");
+        rt.eval_str("warning('pkg:warn','careful'); warning(9);").unwrap(); assert_eq!(rt.warnings()[0],"pkg:warn: careful"); assert!(rt.warnings()[1].contains("Warning(9)"));
+        rt.eval_str("function y = g(a,b)\n y = nargin * 10 + nargout;\nend\nz = g(1,2);").unwrap(); assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),21.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

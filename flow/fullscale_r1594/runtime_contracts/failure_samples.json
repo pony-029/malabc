@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-19 13:33:34",
+  "generated_at": "2026-12-19 13:37:23",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -116,6 +116,14 @@
       "source": "try; A=[1 2]; x=A(9); catch; flag=1; end;",
       "expect": "flag==1; no silent pass",
       "implemented": true
+    },
+    {
+      "id": "ERROR-02",
+      "category": "error/warning/char-message",
+      "source": "try; error('my:Id','bad thing'); catch; end; warning('pkg:warn','careful');",
+      "expect": "last_error.identifier=my:Id,message=bad thing; warnings[0]=pkg:warn: careful",
+      "implemented": true,
+      "note": "single-char numeric ambiguity: char row len>1 treated as text; len1 scalar numeric"
     }
   ]
 }
