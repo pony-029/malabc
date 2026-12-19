@@ -598,7 +598,8 @@ impl Vm {
             "OP-DIFF" => {
                 let a = self.get(&args[0])?;
                 if a.numel() < 2 {
-                    return Err("OP-DIFF 输入元素不足".to_string());
+                    // 与 C/Python VM 一致：单元素 diff 返回空结果（shape [0]），不是错误
+                    return Ok(Val { data: vec![], rows: 1, cols: 0 });
                 }
                 if a.rows > 1 {
                     let mut out = Vec::with_capacity((a.rows - 1) * a.cols);
@@ -847,6 +848,16 @@ impl Vm {
                     }
                 }
                 Ok(Val::from_vec(out))
+            }
+            // R1594/P1-8：C 有 OP-IDX2（2-D 逐维边界）；Rust VM 补上否则反推 MIR 报未实现。
+            "OP-IDX2" => {
+                let a = self.get(&args[0])?;
+                let r = self.scalar(&args[1])? as i64;
+                let c = self.scalar(&args[2])? as i64;
+                if r < 1 || c < 1 || (r as usize) > a.rows || (c as usize) > a.cols {
+                    return Err(format!("OP-IDX2 越界：({},{}) / {}x{}", r, c, a.rows, a.cols));
+                }
+                Ok(Val::scalar(a.at(r as usize - 1, c as usize - 1)))
             }
             // ---- 线性下标：**列主序换算**（与 MATLAB 一致）----
             "OP-INDEX" => {

@@ -183,9 +183,38 @@ def _is_num(t):
         return False
 
 
+_COND_CMP_CODE = {0: "eq", 1: "ne", 2: "lt", 3: "le", 4: "gt", 5: "ge"}
+
+
 def _cond_to_mir(expr):
-    """把 C 的比较式转成 `var:cmp:rhs`；转不了返回 None（不猜）。"""
+    """把 C 的比较式转成 `var:cmp:rhs`；转不了返回 None（不猜）。
+
+    R1594/P1-8：emit `cond_expr` 现在会把数组条件发成 `mlc_cond_cmp(&v, code, k)`
+    / `mlc_cond_cmp_arr(&a, &b, code)`；反推必须识别，否则 if 被跳过、分支全执行
+    （`iseqtest` 反推 11 vs 原 1 的根因）。
+    """
     e = expr.strip()
+    mcmp = re.match(r"^mlc_cond_cmp(?:_arr)?\s*\((.*)\)$", e)
+    if mcmp:
+        parts = _split_args(mcmp.group(1))
+        if len(parts) == 3 and parts[2].strip().isdigit():
+            code = int(parts[2].strip())
+            if code in _COND_CMP_CODE:
+                a = _strip_ref(parts[0]); b = _strip_ref(parts[1])
+                if a and b:
+                    return "%s:%s:%s" % (a, _COND_CMP_CODE[code], b)
+        if len(parts) == 3 and parts[1].strip().isdigit():
+            code = int(parts[1].strip())
+            if code in _COND_CMP_CODE:
+                a = _strip_ref(parts[0])
+                b = _strip_ref(parts[2])
+                # `((double)(0))` / `(double)0`：先去掉 (double) 再剥配对外括号
+                b = re.sub(r"\(\s*double\s*\)", "", b).strip()
+                while len(b) >= 2 and b.startswith("(") and b.endswith(")"):
+                    b = b[1:-1].strip()
+                if a and b:
+                    return "%s:%s:%s" % (a, _COND_CMP_CODE[code], b)
+        return None
     for c, name in (("==", "eq"), ("!=", "ne"), ("<=", "le"), (">=", "ge"),
                     ("<", "lt"), (">", "gt")):
         if c not in e:
