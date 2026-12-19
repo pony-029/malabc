@@ -24,3 +24,9 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）默认受限、显式授权+�
 ## 8. 契约冻结判定
 - 设计层方案/流程/契约/迁移/回滚/融合/红线已齐备（见总设计 A 节）；契约工件：operators.contract.json、unsupported.registry.json、runtime-ledger/v1、AST 节点表、.mcbc 指令表、错误 identifier 表。
 - 开放设计决策：无 P0；实现按 M0→M8，方案完成前不运行项目测试；唯一文档/图/计划原地更新，不生成版本后缀副本，后续不再更新 Archify。
+
+## 9. 行为规范/失败样本与许可证隔离（clean-room）
+- Octave 源码仅本地仓库外 `E:/matlabc/external/octave-src` 只读研究语义；**不复制/不直译 GPL 源码、不链接 Octave、不作为运行依赖/差分神谕**；运行时主权在 Rust Runtime，行为规范独立沉淀。
+- 行为/失败样本清单：`flow/fullscale_r1594/runtime_contracts/failure_samples.json`（索引/end、切片、广播、类型提升、警告/错误、varargin/varargout、cell、字符串/转置、清理）；每条标注 implemented/planned 与期望 identifier。
+- 自研真值链：Python VM 语义原点 + 黄金语料/corpus_fp + Runtime Contract + 红蓝注入；不依赖 Octave 运行；未实现项显式 Unsupported/planned，不计 pass。
+- 本轮 M4 已实现：`error(code)->matlabc:UserError`、`warning(code)->warnings 通道`、`rethrow()->last_error/NoError`、try/catch 存储 last_error、函数 early return 返回槽传播；catch 绑定 ErrorObject、完整 cell/cs-list、字符串/转置、`A(2:end)` 切片、opcode 字节码 VM 仍 planned/显式登记。

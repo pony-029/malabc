@@ -1,0 +1,121 @@
+{
+  "schema": "runtime-behavior-failure-samples/1",
+  "generated_at": "2026-12-19 13:30:38",
+  "license_isolation": {
+    "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
+    "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
+    "runtime_oracle": "Python VM semantic origin + golden corpus/corpus_fp + Runtime Contract + red/blue injection; never Octave at runtime"
+  },
+  "cases": [
+    {
+      "id": "IDX-01",
+      "category": "index/end",
+      "source": "A=[10 20 30]; x=A(end);",
+      "expect": "x==30",
+      "implemented": true
+    },
+    {
+      "id": "IDX-02",
+      "category": "index/end/2d",
+      "source": "A=[1 2 3;4 5 6]; c=A(:,end);",
+      "expect": "c==[3;6]",
+      "implemented": true
+    },
+    {
+      "id": "IDX-03",
+      "category": "index/oob",
+      "source": "A=[1 2]; x=A(5);",
+      "expect_error": "MATLAB:badsubscript",
+      "implemented": true
+    },
+    {
+      "id": "SLICE-01",
+      "category": "slice/end",
+      "source": "A=[1 2 3]; x=A(2:end);",
+      "expect": "x==[2 3] (see closure check)",
+      "implemented": false,
+      "planned": "M3 slice range lowering"
+    },
+    {
+      "id": "BCAST-01",
+      "category": "broadcast",
+      "source": "a=[1 2;3 4]; x=a+10;",
+      "expect": "x==[11 12;13 14]",
+      "implemented": true
+    },
+    {
+      "id": "BCAST-02",
+      "category": "broadcast/error",
+      "source": "a=[1 2 3]; b=[1 2]; c=a+b;",
+      "expect_error": "MATLAB:dimagree",
+      "implemented": true
+    },
+    {
+      "id": "TYPE-01",
+      "category": "dtype/float",
+      "source": "x=round(5.5); y=mod(-7,3); z=rem(-7,3);",
+      "expect": "x==6,y==2,z==-1",
+      "implemented": true
+    },
+    {
+      "id": "WARN-01",
+      "category": "warning/error",
+      "source": "warning(3); try; error(7); catch; rethrow(); end;",
+      "expect_error": "matlabc:UserError; warnings=[matlabc:Warning(3)]",
+      "implemented": true
+    },
+    {
+      "id": "RETURN-01",
+      "category": "return-slot",
+      "source": "function y=f(); y=1; return; y=2; end; z=f();",
+      "expect": "z==1",
+      "implemented": true
+    },
+    {
+      "id": "VARARG-01",
+      "category": "varargin/varargout",
+      "source": "function y=s(varargin); s=0; for i=1:nargin(); s=s+varargin(i); end; y=s; end; x=s(1,2,3);",
+      "expect": "x==6 (restricted numeric model)",
+      "implemented": true,
+      "planned": "full cell semantics M4"
+    },
+    {
+      "id": "CELL-01",
+      "category": "cell/cs-list",
+      "source": "C={1,2}; [a,b]=C{:};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "implemented": false,
+      "planned": "M4 full cell/cs-list/Value enum"
+    },
+    {
+      "id": "STRING-01",
+      "category": "string/transpose",
+      "source": "s='abc';",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "implemented": false,
+      "planned": "M1 string vs transpose disambiguation"
+    },
+    {
+      "id": "EXCEPTION-BIND",
+      "category": "MException/catch",
+      "source": "try; error(1); catch err; end;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "implemented": false,
+      "planned": "M4 ErrorObject/MException fields+stack"
+    },
+    {
+      "id": "SLICE-02",
+      "category": "matrix-whitespace",
+      "source": "w=[5 -7]; z=[5 - 7];",
+      "expect": "w==[5,-7], z==-2",
+      "implemented": true
+    },
+    {
+      "id": "CLEANUP-01",
+      "category": "error/cleanup",
+      "source": "try; A=[1 2]; x=A(9); catch; flag=1; end;",
+      "expect": "flag==1; no silent pass",
+      "implemented": true
+    }
+  ]
+}

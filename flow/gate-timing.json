@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-19 13:26:42",
- "total_s": 26.9,
+ "ts": "2026-12-19 13:31:40",
+ "total_s": 26.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -12,13 +12,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,6 +31,20 @@
    "why": ""
   },
   {
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 0.5,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_facts_replay.py",
    "s": 0.5,
    "ok": true,
@@ -45,15 +52,8 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -161,20 +161,6 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -311,13 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -367,14 +346,35 @@
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_fullflow_classify.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_gap_attrib.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

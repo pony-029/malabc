@@ -1,6 +1,6 @@
 {
   "schema": "error-identifier-contract/1",
-  "generated_at": "2026-12-19 13:18:59",
+  "generated_at": "2026-12-19 13:30:38",
   "entries": [
     {
       "id": "MATLAB:UndefinedFunction",
@@ -85,6 +85,18 @@
     {
       "id": "matlabc:Interrupted",
       "kind": "limit"
+    },
+    {
+      "id": "matlabc:UserError",
+      "kind": "user"
+    },
+    {
+      "id": "matlabc:NoError",
+      "kind": "user"
+    },
+    {
+      "id": "matlabc:Warning",
+      "kind": "warning"
     }
   ]
 }

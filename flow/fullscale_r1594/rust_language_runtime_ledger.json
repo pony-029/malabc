@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 13:25:39",
+  "ts": "2026-12-19 13:30:38",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -53,7 +53,8 @@
       "REPL/CLI: request_interrupt flag checked in for/while loops (matlabc:Interrupted), workspace_snapshot/format_workspace entries (name/shape/numel); bin matlabc-runtime --eval/file/stdin REPL loop with repl_submit",
       "CLI --version/--manifest/REPL history command; Runtime::manifest/runtime_version/repl_history; Octave-referenced mappers log1p/expm1/sinh/cosh/tanh/asin/acos/atan",
       "REPL JSON event protocol via repl_event_json (value_out/incomplete/error lines), save/load_repl_history file, CLI --help + MATLABC_HISTORY load/save + history command",
-      "workspace_json event; CLI --emit-events JSONL stdin protocol (value_out/incomplete/error/workspace); repl_event_json(\"workspace\")"
+      "workspace_json event; CLI --emit-events JSONL stdin protocol (value_out/incomplete/error/workspace); repl_event_json(\"workspace\")",
+      "error(code)->matlabc:UserError; warning(code)->warnings channel; rethrow()->last active error/NoError; try/catch stores last_error; early return slot propagation in functions"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -69,7 +70,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 23,
+      "passed": 24,
       "failed": 0,
       "ignored": 0
     },
@@ -82,7 +83,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 37,
+  "passed": 38,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -130,5 +131,11 @@
     ],
     "derived_rust_implementation": "rust/matlabc-runtime/src/lib.rs (math builtins round/fix/mod/rem/log10/sqrt/abs/sin/cos/tan/floor/ceil/exp/log/log2)",
     "repo_gitignore_note": "local source path is outside repository E:/matlabc/external; never add to git"
+  },
+  "behavior_spec": "flow/fullscale_r1594/runtime_contracts/failure_samples.json",
+  "license_isolation": {
+    "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
+    "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
+    "runtime_oracle": "Python VM semantic origin + golden corpus/corpus_fp + Runtime Contract + red/blue injection; never Octave at runtime"
   }
 }

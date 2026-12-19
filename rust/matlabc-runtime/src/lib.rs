@@ -7,7 +7,7 @@ use std::fmt;
 use std::path::Path;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ErrKind { Syntax, Resolve, Type, Shape, Index, Unsupported, Limit, Internal }
+pub enum ErrKind { Syntax, Resolve, Type, Shape, Index, Unsupported, Limit, User, Internal }
 #[derive(Debug, Clone)]
 pub struct RtError { pub kind: ErrKind, pub identifier: String, pub message: String, pub file: String, pub line: usize, pub col: usize }
 impl RtError {
@@ -219,9 +219,9 @@ impl WorkspaceEntry { pub fn format(&self) -> String { format!("{}: {:?} (numel=
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, last_error: None, warnings: Vec::new(), output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -297,6 +297,9 @@ impl Runtime {
         }
     }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
+    pub fn last_error(&self) -> Option<&RtError> { self.last_error.as_ref() }
+    pub fn warnings(&self) -> &[String] { &self.warnings }
+    pub fn clear_warnings(&mut self) { self.warnings.clear(); }
     pub fn workspace_snapshot(&self) -> Vec<WorkspaceEntry> {
         let mut v:Vec<WorkspaceEntry>=self.env.iter().map(|(n,a)|WorkspaceEntry{name:n.clone(),shape:a.shape().to_vec()}).collect();
         v.sort_by(|a,b|a.name.cmp(&b.name)); v
@@ -362,8 +365,9 @@ impl Runtime {
             StmtKind::TryCatch(body,cvar,handler) => {
                 match self.exec_block(body,last) {
                     Ok(fl) => { if fl!=Flow::Next { *flow=fl; return Ok(()); } }
-                    Err(_e) => {
+                    Err(e) => {
                         if let Some(cv)=cvar { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("catch binding {cv} (MException model) not in this slice"),s.line,s.col)); }
+                        self.last_error=Some(e);
                         let fl=self.exec_block(handler,last)?; if fl!=Flow::Next { *flow=fl; }
                     }
                 }
@@ -503,6 +507,20 @@ impl Runtime {
                         // Octave semantics (mappers.cc / lo-mappers): mod = x - floor(x/y)*y (sign of divisor); rem = x - fix(x/y)*y (sign of dividend); y==0 -> x
                         let f: fn(f64,f64)->f64 = if name=="mod" { |x,y| if y==0.0 {x} else {x-(x/y).floor()*y} } else { |x,y| if y==0.0 {x} else {x-(x/y).trunc()*y} };
                         return map_binary(&a,&b,f);
+                    }
+                    "error" => {
+                        if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","error expects 1 numeric code in this slice",line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?; let code=v.scalar_value().map_err(map_kerr)?;
+                        return Err(RtError::new(ErrKind::User,"matlabc:UserError",format!("error({})",fmt_num(code)),line,col));
+                    }
+                    "warning" => {
+                        if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","warning expects 1 numeric code in this slice",line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?; let code=v.scalar_value().map_err(map_kerr)?;
+                        self.warnings.push(format!("matlabc:Warning({})",fmt_num(code))); return Ok(MdArray::scalar(0.0));
+                    }
+                    "rethrow" => {
+                        if !args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","rethrow expects 0 args",line,col)); }
+                        return match self.last_error.clone() { Some(e)=>Err(e), None=>Err(RtError::new(ErrKind::User,"matlabc:NoError","rethrow without active error",line,col)) };
                     }
                     "nargin"|"nargout" => {
                         if !args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 0 args"),line,col)); }
@@ -718,6 +736,18 @@ mod tests {
         let er=rt.repl_event_json("q = nope;"); assert!(er.contains("\"event\":\"error\"") && er.contains("MATLAB:UndefinedVariable"));
         let ws=rt.repl_event_json("workspace"); assert!(ws.contains("\"event\":\"workspace\"") && ws.contains("\"name\":\"x\""));
         rt.save_repl_history(&hp).unwrap(); let mut r2=Runtime::new(); r2.load_repl_history(&hp).unwrap(); assert_eq!(r2.repl_history().len(),rt.repl_history().len()); let _=std::fs::remove_file(&hp);
+    }
+    #[test] fn m4_error_warning_rethrow_early_return() {
+        let mut rt=Runtime::new();
+        rt.eval_str("flag=0; try; error(7); catch; flag=1; end;").unwrap();
+        assert_eq!(rt.get_var("flag").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.last_error().unwrap().identifier,"matlabc:UserError");
+        let e=rt.eval_str("try; error(8); catch; rethrow(); end;").unwrap_err(); assert_eq!(e.identifier,"matlabc:UserError");
+        rt.eval_str("warning(3); warning(4);").unwrap(); assert_eq!(rt.warnings().len(),2); assert_eq!(rt.warnings()[0],"matlabc:Warning(3)"); rt.clear_warnings(); assert!(rt.warnings().is_empty());
+        let mut rt2=Runtime::new(); let e2=rt2.eval_str("rethrow();").unwrap_err(); assert_eq!(e2.identifier,"matlabc:NoError");
+        rt.eval_str("function y = er(x)\n y = 1;\n return;\n y = 2;\nend\nz = er(0);").unwrap();
+        assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),1.0);
+        let e3=rt.eval_str("try; error(1); catch err; end;").unwrap_err(); assert_eq!(e3.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
