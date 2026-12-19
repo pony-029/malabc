@@ -157,3 +157,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 单测：runtime slice **9/9**、kernel **14/14**；账本 `flow/fullscale_r1594/rust_language_runtime_ledger.json`；M0 工件 `runtime_contracts/operators.contract.json`（68 ops）与 `unsupported.registry.json`（6 entries，含复评日）。
 - 仍未实现（计划中）：M1 完整语法（函数/classdef/字符串转置/命令语法）、M2 `.mcbc`/verifier/ModuleCache、M3 函数/异常/多返回/REPL 切片扩展、M4+ 动态对象/类/标准库/AOT/硬化。未实现的项显式 Unsupported/登记，不计 pass。
 - 按用户约束：本地 Archify 图已最终封存，本批不重绘；方案/流程设计仍为唯一基线，后续只做代码实现与原地文档状态更新。
+
+- 追加实现（M0 工件齐备 + M1 函数切片）：新增机器契约 `runtime_contracts/ast.nodes.json`、`mcbc.opcodes.json`、`errors.contract.json`；`unsupported.registry.json` 7 条带复评。`rust/matlabc-runtime` 支持单返回用户函数（参数局部作用域、函数间调用、递归深度 64、缺返回值显式 UndefinedVariable）；多输出函数显式 `matlabc:UnsupportedSyntax`。单测 runtime **11/11**、kernel **14/14**；`.mcbc` 编译/verifier/ModuleCache、异常/多返回/REPL 仍 planned。

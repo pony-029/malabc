@@ -1,0 +1,58 @@
+{
+  "schema": "ast-node-contract/1",
+  "generated_at": "2026-12-19 12:20:00",
+  "nodes": {
+    "source_units": [
+      "ScriptFile",
+      "FunctionFile",
+      "ClassFile",
+      "ScriptBody"
+    ],
+    "statements": [
+      "Assign",
+      "MultiAssign",
+      "IdxAssign",
+      "ExprStmt",
+      "If{arms,else}",
+      "For{var,range,body}",
+      "While{cond,body}",
+      "Switch",
+      "TryCatch",
+      "Break",
+      "Continue",
+      "Return",
+      "Global",
+      "Persistent",
+      "CommandSyntax",
+      "Unsupported"
+    ],
+    "expressions": [
+      "NumberLiteral",
+      "StringLiteral",
+      "CharLiteral",
+      "BoolLiteral",
+      "Empty",
+      "CellLiteral",
+      "StructLiteral",
+      "Colon",
+      "Name",
+      "End",
+      "Unary",
+      "Binary",
+      "LogicalShortCircuit",
+      "Range",
+      "Apply{callee,args}",
+      "IndexGet",
+      "FieldGet",
+      "MatrixLiteral",
+      "AnonymousFn",
+      "FunctionHandle"
+    ],
+    "rules": [
+      "all nodes carry file/line/col span",
+      "index vs call resolved by Resolver using symbol table",
+      "end bound by EndContext inside index",
+      "unsupported node -> matlabc:UnsupportedSyntax with span"
+    ]
+  }
+}

@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 12:18:04",
- "total_s": 26.6,
+ "ts": "2026-12-19 12:21:08",
+ "total_s": 25.8,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 12.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -12,13 +12,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,8 +31,8 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,7 +52,7 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -150,6 +143,13 @@
    "why": ""
   },
   {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
@@ -165,13 +165,6 @@
   },
   {
    "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -214,20 +207,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_lsp_doc_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,7 +325,28 @@
    "why": ""
   },
   {
+   "gate": "check_fullflow_classify.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_gap_attrib.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_lsp_doc_parity.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

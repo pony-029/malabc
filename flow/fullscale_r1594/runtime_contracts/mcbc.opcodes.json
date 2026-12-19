@@ -1,0 +1,92 @@
+{
+  "schema": "mcbc-format/1",
+  "generated_at": "2026-12-19 12:20:00",
+  "header": [
+    "magic MCBC",
+    "format_version",
+    "contract_abi",
+    "runtime_abi",
+    "compiler_version",
+    "flags",
+    "checksum"
+  ],
+  "sections": [
+    "Constants",
+    "Functions",
+    "Classes",
+    "Strings",
+    "Dependencies",
+    "Provenance"
+  ],
+  "opcodes": {
+    "stack": [
+      "PushConst",
+      "Pop",
+      "Dup"
+    ],
+    "variables": [
+      "LoadLocal",
+      "StoreLocal",
+      "LoadCapture",
+      "StoreCapture",
+      "LoadGlobal",
+      "StoreGlobal"
+    ],
+    "aggregate": [
+      "MakeCell",
+      "MakeStruct",
+      "FieldGet",
+      "FieldSet",
+      "Colon",
+      "Empty"
+    ],
+    "index": [
+      "IndexGet",
+      "IndexSet",
+      "DeleteIndex",
+      "EndCtx"
+    ],
+    "ops": [
+      "Binary",
+      "Unary",
+      "Compare",
+      "Logical"
+    ],
+    "call": [
+      "Call",
+      "Apply",
+      "Return",
+      "Nargout"
+    ],
+    "control": [
+      "Jump",
+      "JumpIf",
+      "ForInit",
+      "ForNext",
+      "Break",
+      "Continue"
+    ],
+    "exception": [
+      "TryBegin",
+      "TryEnd",
+      "Throw",
+      "Catch"
+    ],
+    "runtime": [
+      "ImportPkg",
+      "LoadClass",
+      "MakeHandle",
+      "Disp",
+      "Assert"
+    ]
+  },
+  "verifier_invariants": [
+    "stack depth and local slot types consistent at merges/targets",
+    "jump/exception targets valid",
+    "EndCtx paired inside index expression",
+    "Return outputs satisfy nargout/varargout contract",
+    "class refs resolvable in ClassTable",
+    "all opcodes in whitelist"
+  ],
+  "cache_key": "sha256(source_bytes)|normalized_path|contract_abi|runtime_abi|compiler_version"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "error-identifier-contract/1",
+  "generated_at": "2026-12-19 12:20:00",
+  "entries": [
+    {
+      "id": "MATLAB:UndefinedFunction",
+      "kind": "resolve"
+    },
+    {
+      "id": "MATLAB:UndefinedVariable",
+      "kind": "resolve"
+    },
+    {
+      "id": "MATLAB:badsubscript",
+      "kind": "index"
+    },
+    {
+      "id": "MATLAB:dimagree",
+      "kind": "shape"
+    },
+    {
+      "id": "MATLAB:nonLogicalConditional",
+      "kind": "shape"
+    },
+    {
+      "id": "MATLAB:TooManyInputs",
+      "kind": "type"
+    },
+    {
+      "id": "MATLAB:NotEnoughInputs",
+      "kind": "type"
+    },
+    {
+      "id": "MATLAB:TypeError",
+      "kind": "type"
+    },
+    {
+      "id": "MATLAB:Undefined",
+      "kind": "resolve"
+    },
+    {
+      "id": "matlabc:UnsupportedSyntax",
+      "kind": "unsupported"
+    },
+    {
+      "id": "matlabc:UnsupportedOperator",
+      "kind": "unsupported"
+    },
+    {
+      "id": "matlabc:UnsupportedClass",
+      "kind": "unsupported"
+    },
+    {
+      "id": "matlabc:UnsupportedIO",
+      "kind": "unsupported"
+    },
+    {
+      "id": "matlabc:CapabilityDenied",
+      "kind": "capability"
+    },
+    {
+      "id": "matlabc:RuntimeLimit",
+      "kind": "limit"
+    },
+    {
+      "id": "matlabc:Internal",
+      "kind": "internal"
+    },
+    {
+      "id": "matlabc:SourceRead",
+      "kind": "internal"
+    },
+    {
+      "id": "matlabc:BytecodeInvalid",
+      "kind": "internal"
+    },
+    {
+      "id": "matlabc:BytecodeVersionMismatch",
+      "kind": "internal"
+    },
+    {
+      "id": "matlabc:SourceEncoding",
+      "kind": "internal"
+    }
+  ]
+}

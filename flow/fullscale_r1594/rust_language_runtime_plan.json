@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:17:02",
+  "generated_at": "2026-12-19 12:20:00",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -168,13 +168,13 @@
     {
       "id": "M0",
       "name": "契约冻结/单源 operators/分层报告/旧kernel降级",
-      "status": "done_artifacts",
+      "status": "done_contracts",
       "priority": "P0"
     },
     {
       "id": "M1",
       "name": "matlabc-rt-syntax 语法前端",
-      "status": "in_progress_vertical_slice",
+      "status": "partial_functions_scripts_ast",
       "priority": "P0"
     },
     {
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_artifacts_done; m1_m3_vertical_slice_in_progress",
+  "implementation_status": "m0_contracts_done; m1_m3_slice_functions_in_progress; m2_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -245,8 +245,11 @@
   "m0_artifacts": {
     "operators_contract": "flow/fullscale_r1594/runtime_contracts/operators.contract.json",
     "unsupported_registry": "flow/fullscale_r1594/runtime_contracts/unsupported.registry.json",
+    "ast_nodes": "flow/fullscale_r1594/runtime_contracts/ast.nodes.json",
+    "mcbc_opcodes": "flow/fullscale_r1594/runtime_contracts/mcbc.opcodes.json",
+    "errors_contract": "flow/fullscale_r1594/runtime_contracts/errors.contract.json",
     "operators_count": 68,
-    "unsupported_count": 6
+    "unsupported_count": 7
   },
   "vertical_slice": {
     "actual_parser_input": "source_text -> lexer -> parser AST with line/col -> evaluator",
