@@ -1,0 +1,8 @@
+[package]
+name = "matlabc-rt"
+version = "0.1.0"
+edition = "2021"
+description = "Matlabc Rust runtime (MVP): column-major MdArray, 1-based/end, broadcast, Result errors, COW"
+license = "MIT"
+
+[dependencies]

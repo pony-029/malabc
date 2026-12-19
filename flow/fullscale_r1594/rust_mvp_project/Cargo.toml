@@ -1,0 +1,7 @@
+[package]
+name = "matlabc_generated"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+matlabc-rt = { path = "../../../rust/matlabc-rt" }

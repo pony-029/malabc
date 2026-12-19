@@ -1346,6 +1346,7 @@ node <archify>/bin/archify.mjs render <type> <dir>/candidate.json <dir>/<name>.h
 - `tools/flow_monitor.py` —— **全流程监控**：六阶段（扫描→MIR→映射分组→生成 C→编译→运行）逐段计时与计数，出 `flow/flow_monitor.html`
 - `tools/bench_projects.py` —— 对机器上多个真实大工程跑一遍**结构分析**并出 `flow/bench.html`
 - `tools/gen_scale_corpus.py` —— 按算子表生成 165 个函数的 MATLAB 语料（用 `% @m2c shape` 声明形状），跑**主线** `matlabc_toc.py`，输出**完全实现率**（生成的 `.c` 里不含 `MLC_UNIMPLEMENTED` 的比例）。编译通过率回答不了这个问题：桩函数照样编得过。
+- `tools/m2c_rust.py` — MATLAB/MIR → Rust Cargo 工程生成器（matlabc-rt 运行时契约、manifest、真值对拍测试）；`flow/fullscale_r1594/run_rust_mvp.py` 执行 VM↔Rust 对拍。
 - `tools/figures_refresh.py` —— 按当前 HEAD 重渲染 `flow/figures`（跳过 `meta.status=historical`；`candidate.json` 按 CRLF 写回）；支持 `--dry-run` / `--only` / `--selftest`
 - `tools/trace_demo.py` —— 逐步记录一次真实链路到 JSONL（每步带 sha256 摘要）；`tools/trace_view.py` 把它渲染成静态追踪页
 - `tools/trace_chain.py` —— 校验追踪链完整性：每一步的输入摘要都必须能追溯到更早某步的输出

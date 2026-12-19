@@ -1,0 +1,15 @@
+pub mod plus1;
+pub mod sumcols;
+pub mod transit;
+pub mod sum_by_row;
+pub mod emptychk;
+pub mod copyarr;
+pub mod hcat2;
+pub mod flit_scale;
+pub mod diff_basic;
+pub mod rootabs;
+pub mod anyv;
+pub mod for_acc;
+pub mod while_acc;
+pub mod pred_vector;
+pub mod flatit;

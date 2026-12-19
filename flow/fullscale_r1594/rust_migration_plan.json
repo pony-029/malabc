@@ -1,0 +1,119 @@
+{
+  "schema": "rust-migration-plan/v0.1",
+  "generated_at": "2026-12-19 11:15:38",
+  "strategy": "MATLAB -> MIR/HIR -> Runtime-Contract -> Rust(matlabc-rt) + Rust project generator; Python VM=oracle; C backend frozen legacy/embedded reference",
+  "run_id": "FS-R1594-RUST-MVP-20261219",
+  "git_commit": "c1c922d8",
+  "corpus_fp": "8a1289387318441d",
+  "runtime": "matlabc-rt 0.1.0",
+  "generator": "rustgen-mvp/0.1",
+  "layers": {
+    "core_semantics_suite": "B1-B4 full checks green (VM/Rust/C sample)",
+    "c_corpus_3180": "3180/3180 C legacy baseline unchanged",
+    "rust_mvp_subset": "15/15 VM-truth tests, mismatch=0 (selected numeric examples, not full 3180)",
+    "known_limits": "explicit skipped only (0 in MVP subset); C frozen; unsupported constructs skipped with reason, never counted pass",
+    "rejected_skip": "rejected/skip 不计 pass; QF2 skip>0 即红"
+  },
+  "stages": [
+    {
+      "id": "S0",
+      "name": "冻结与口径分层 / Runtime-Contract v0.1",
+      "status": "done_mvp",
+      "deliverables": [
+        "docs/RUNTIME_CONTRACT_V0_1.md",
+        "docs/RUST_BACKEND_MIGRATION_PLAN.md",
+        "C 后端冻结为遗留参考声明",
+        "layered panels"
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "matlabc-rt 最小核心",
+      "status": "done_mvp",
+      "deliverables": [
+        "rust/matlabc-rt (column-major MdArray, stride, 1-based/end, broadcast, Result<MatlabError>, COW, dtype promote f64/f32/i64/i32/u32/bool, slice/transpose/hcat/vcat/matmul/diff/reduce)",
+        "cargo test 13/13 red-team tests"
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "Rust 工程生成器 MVP",
+      "status": "done_mvp",
+      "deliverables": [
+        "tools/m2c_rust.py",
+        "tools/run_rust_mvp.py",
+        "flow/fullscale_r1594/rust_mvp_project (Cargo.toml/src/matlab/*.rs/tests/truth.rs/matlabc-manifest.json)",
+        "15/15 generated truth tests green"
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "三端对拍 + 红蓝闭环",
+      "status": "partial",
+      "gates": "VM<->Rust selected 15/15 mismatch=0; C legacy 3180 separate; full 3180 VM<->Rust<->C not yet automated",
+      "next_due": "2026-12-26"
+    },
+    {
+      "id": "S4",
+      "name": "探针/性能热点/UIR-Veriloom 联动",
+      "status": "planned",
+      "next_due": "2026-12-26"
+    }
+  ],
+  "metrics": {
+    "run_id": "FS-R1594-RUST-MVP-20261219",
+    "stage": "S1+S2 MVP",
+    "git_commit": "c1c922d8",
+    "corpus_fp": "8a1289387318441d",
+    "runtime": "matlabc-rt 0.1.0",
+    "generator": "rustgen-mvp/0.1",
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "known": 0,
+    "supported": 15,
+    "generator_skipped": 0,
+    "truth_tests_passed": 15,
+    "truth_tests_failed": 0,
+    "runtime_tests_passed": 13,
+    "runtime_tests_failed": 0,
+    "mismatch": 0,
+    "all_green": true
+  },
+  "evidence": [
+    "flow/fullscale_r1594/rust_mvp_ledger.json",
+    "flow/fullscale_r1594/rust_mvp_project/matlabc-manifest.json",
+    "flow/fullscale_r1594/rust_mvp_project/tests/truth.rs",
+    "rust/matlabc-rt/src/lib.rs",
+    "tools/m2c_rust.py"
+  ],
+  "redlines": [
+    "不改断言/不删样本",
+    "known/skip/rejected 不计 pass",
+    "多端同源绑定 corpus_fp",
+    "新增能力未实现必须显式跳过并记录原因",
+    "工作区干净并推送"
+  ],
+  "next_actions": [
+    {
+      "id": "N1",
+      "item": "三端对拍扩到更多语料（Erdos/边缘/错误路径）",
+      "due": "2026-12-26"
+    },
+    {
+      "id": "N2",
+      "item": "生成器支持 while/switch/多输出 tuple/脚本入口与模块拆分完善",
+      "due": "2026-12-26"
+    },
+    {
+      "id": "N3",
+      "item": "matlabc-rt 增加 f32/i64 运算路径、arena/探针、Property tests/Miri/C-ABI",
+      "due": "2026-12-26"
+    },
+    {
+      "id": "N4",
+      "item": "与 C 遗留/VM/Veriloom/UIR 联动固化（只做语义稳定后优化）",
+      "due": "2026-12-26"
+    }
+  ]
+}

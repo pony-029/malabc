@@ -1,0 +1,37 @@
+{
+  "schema": "matlabc-rust-project/v1",
+  "generator": "rustgen-mvp/0.1",
+  "runtime": "matlabc-rt 0.1.0",
+  "runtime_path": "E:\\matlabc\\malabc\\rust\\matlabc-rt",
+  "corpus_fp": "8a1289387318441d",
+  "source": "numeric-mvp",
+  "source_sha256": "b363505bc7138037f32433f7471f3c393ac1398999f9a795c7395a33c6a47b7c",
+  "supported": [
+    "plus1",
+    "sumcols",
+    "transit",
+    "sum_by_row",
+    "emptychk",
+    "copyarr",
+    "hcat2",
+    "flit_scale",
+    "diff_basic",
+    "rootabs",
+    "anyv",
+    "for_acc",
+    "while_acc",
+    "pred_vector",
+    "flatit"
+  ],
+  "skipped": [],
+  "supported_count": 15,
+  "skipped_count": 0,
+  "policy": {
+    "error_model": "Result<MatlabError>",
+    "indexing": "1-based + end",
+    "layout": "column-major",
+    "cow": "Arc::make_mut",
+    "strict": true
+  },
+  "generated_at": "2026-12-19 11:14:54"
+}

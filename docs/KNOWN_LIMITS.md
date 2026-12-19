@@ -219,3 +219,9 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 - **R1–R12 长尾**：R1 短路/数组真值、R2 continue/浮点二元、R3 多输出 size/算术下标/method reject、R4 递归、R5 warning 151→0、R6 unknown-call 标签、R11 C1 30 例/归档、R12 55 门禁口径均 **closed**；**开放/部分**：R7 ASan/UBSan（env skip）、R8 WSL2/Linux（blocked）、R9 B5 全笛卡尔/大批量随机（当前定点12+随机3种子×8=36/36 killed）、R10 unknown 库函数白名单/按需实现（保持 fail-fast `# why:unknown-call`）→ 复评日 **2026-12-26**。
 
 - P1-10 复核（commit 见 git log）：B5-random 固定池全量覆盖（seed1597 count=10，10/10 killed）+ 种子1598（8/8），累计 **5 种子随机 42/42 killed + 定点 12 = 54/54 killed**，全池 10/10 索引覆盖，回滚/基线/回滚后复跑全 True。审计新增 `unknown_call_reason` 判据（`foo(1)` MIR `# why:unknown-call`），checks 9 项全 True；白名单=内建算子/谓词，其余保持 fail-fast unmapped（复评 2026-12-26）。R9 仍为 partial（非全 R1–R12 笛卡尔穷举）；WSL 黑名单与 sanitizer 缺库仍 open，复评 2026-12-26。
+
+## R1594 Rust 主线 MVP（S0–S2）与口径声明
+- `rust/matlabc-rt 0.1.0`：列主序 MdArray + stride、1-based/end、切片/广播/Result 错误/COW/dtype promote，`cargo test` **13/13**（越界/形状/NaN/访问别名等红队）。
+- `tools/m2c_rust.py`：MIR→可构建 Cargo 工程（模块/依赖 matlabc-rt/manifest/tests/truth）；对 15 个 numeric 示例生成工程 `cargo test` **15/15 passed**，VM↔Rust **mismatch=0**（绑定 `corpus_fp=8a1289387318441d`，run_id `FS-R1594-RUST-MVP-20261219`）。
+- **口径**：Rust MVP 15/15 仅是 **samples 子集**，不等于 C2 全量 3180/3180，也不拿它覆盖 C legacy；三端全量对拍/S4 性能探针未完成（复评 2026-12-26）。
+- Rust 生成器对未支持语法（cell/struct/varargin、多输出 tuple、高级脚本）逐函数 `skipped` 并写原因，不计 pass；C 后端冻结为遗留参考（只修致命安全/回归）。

@@ -1433,6 +1433,7 @@ Three-link regression report: `python tools/three_links_report.py <dirs> -o <out
 - `tools/flow_monitor.py` — **pipeline monitor**: times and counts six stages (scan → MIR → mapping → C generation → compile → run), rendering `flow/flow_monitor.html`
 - `tools/bench_projects.py` — runs the **structural analysis** over several large real-world trees and renders `flow/bench.html`
 - `tools/gen_scale_corpus.py` — generates a 165-function MATLAB corpus from the operator table (`% @m2c shape` annotations), runs the **mainline** `matlabc_toc.py`, and prints the **full-implementation rate** — the share of generated `.c` files with no `MLC_UNIMPLEMENTED`. Compile rate cannot answer that: a stub still compiles.
+- `tools/m2c_rust.py` — MATLAB/MIR → Rust Cargo project generator (matlabc-rt runtime contract, manifest, truth tests); `flow/fullscale_r1594/run_rust_mvp.py` runs VM↔Rust parity.
 - `tools/figures_refresh.py` — re-renders `flow/figures` at the current HEAD (skips `meta.status=historical`; writes `candidate.json` with CRLF); `--dry-run` / `--only` / `--selftest`
 - `tools/trace_demo.py` — records a real pipeline run step by step into JSONL (sha256 digests per step); `tools/trace_view.py` renders it as a static HTML trace page
 - `tools/trace_chain.py` — validates trace integrity: every step's input digest must trace back to an earlier step's output

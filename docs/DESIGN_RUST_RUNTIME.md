@@ -95,3 +95,11 @@ MCP 只是**薄适配层**，不承载逻辑：
 2. **不砍 C 生成（B）** —— 保留嵌入式路径，双轨共用 MIR；
 3. **MCP 是薄层**，且**禁止**自行判断能力；
 4. 第一件事是 **V1**：让 VM 跑通语料并与 Octave 数值一致 —— 这是唯一能证明"值得继续"的证据。
+
+---
+
+## 后续（R1594 S0–S2 已落地）
+
+- Runtime-Contract v0.1 见 `docs/RUNTIME_CONTRACT_V0_1.md`；迁移计划见 `docs/RUST_BACKEND_MIGRATION_PLAN.md`。
+- 已实现 `rust/matlabc-rt` MVP（13 红队测试）与 `tools/m2c_rust.py` 工程生成器（15/15 VM↔Rust 对拍，mismatch=0）；C 后端冻结为遗留/参考。
+- 单源计划与精美流程图：`flow/fullscale_r1594/rust_migration_plan.html` / `.json`；账本：`flow/fullscale_r1594/rust_mvp_ledger.json`。
