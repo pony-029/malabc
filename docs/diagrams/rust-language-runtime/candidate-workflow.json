@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "matlabc-rt 端到端执行与交付流程（当前方案）",
+    "title": "matlabc-rt 端到端执行与交付流程（最终方案）",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-workflow.html"
@@ -245,16 +245,16 @@
       "dot": "cyan",
       "title": "主路径（运行时现解析并执行）",
       "items": [
-        "eval_str/eval_file/REPL → Loader → Lexer/Parser → Resolver/HIR → Bytecode/Verifier → VM → Result/OutputList",
-        "AOT rustgen 链接同一 Runtime Core；旧 MIR 文本作为兼容输入而非新语义"
+        "eval_str/eval_file/REPL → Loader → Lexer/Parser → Resolver/HIR → Bytecode/Verifier → VM → Value/Heap/GC/Stdlib/Classes → Result/OutputList",
+        "AOT rustgen 链接同一 Runtime Core；旧 MIR 文本仅 load_mir 兼容输入"
       ]
     },
     {
       "dot": "emerald",
-      "title": "与现有资产接口（M0–M8）",
+      "title": "M0–M8 交付与回滚（文档已并入唯一总设计）",
       "items": [
-        "M0 契约冻结：operators.py 单源→semantics；M1 syntax；M2 compile；M3 VM 垂直切片",
-        "M4 动态值/Heap/GC/REPL；M5 classdef/包；M6 stdlib/IO/能力；M7 AOT 桥；M8 硬化"
+        "M0 契约冻结/单源 operators/分层 schema；M1 syntax；M2 compile+mcbc/verifier；M3 VM 垂直切片",
+        "M4 动态对象/Heap/GC/REPL/path；M5 classdef/包；M6 stdlib/IO/能力；M7 AOT；M8 硬化（之前不测试）"
       ]
     },
     {
@@ -262,7 +262,7 @@
       "title": "红线与分层",
       "items": [
         "Unsupported/错误带 identifier/file:line/span；known/skip/rejected 不计 pass",
-        "C2 3180 / 旧 kernel / 新 Runtime 分层报告；不静默 skip/except:pass；C 只修安全回归"
+        "C2 3180 / 旧 kernel / 新 Runtime / Oracle 分层；不静默 skip/except:pass；C 只修安全回归"
       ]
     }
   ]

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.4">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>matlabc-rt 语言运行时总架构（当前方案）</title>
+  <title>matlabc-rt 语言运行时总架构（最终方案）</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6209,7 +6209,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>matlabc-rt 语言运行时总架构（当前方案）</h1>
+        <h1>matlabc-rt 语言运行时总架构（最终方案）</h1>
       </div>
       <p class="subtitle">运行时现解析并执行 .m；与现有 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产深度融合</p>
     </div>
@@ -6222,7 +6222,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
       <svg viewBox="0 0 1160 466" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">matlabc-rt 语言运行时总架构（当前方案）</title>
+        <title id="archify-diagram-title">matlabc-rt 语言运行时总架构（最终方案）</title>
         <desc id="archify-diagram-description">运行时现解析并执行 .m；与现有 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产深度融合</desc>
         <!-- Definitions -->
         <defs>
@@ -6777,7 +6777,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>定位（最高优先级）</h3>
         </div>
         <ul>
-          <li>matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时（非玩具数值库）</li>
+          <li>matlabc-rt = 运行时直接解析并执行 .m/字节码的 MATLAB 兼容语言运行时（非玩具库）</li>
           <li>kernel-mvp（rust/matlabc-rt 0.1.0）仅作为 core 起点；C legacy/Oracle/新 Runtime 分层</li>
         </ul>
       </div>
@@ -6785,22 +6785,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>深度融合接口</h3>
+          <h3>深度融合接口（真实资产单源）</h3>
         </div>
         <ul>
-          <li>operators.py 单源 → operators.contract.json；load_mir 旧文本兼容桥；mir_eval 只作 Oracle</li>
-          <li>rust/m2c C 冻结；tools/m2c_rust.py → rustgen 链接同一 Runtime facade；check_all 保留 55 门并规划 runtime 门</li>
+          <li>translate/operators.py → operators.contract.json 单源；load_mir 只读兼容桥；mir_eval 仅 Oracle</li>
+          <li>rust/m2c/C 冻结；rustgen 链接同一 Runtime facade；保留 55 门 + 规划 runtime 三新门禁；C2 3180 分层</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>契约与红线</h3>
+          <h3>契约冻结/单一来源/红线</h3>
         </div>
         <ul>
-          <li>Runtime API / REPL 事件 / Bytecode(mcbc) 版本与 verifier / Unsupported registry / 错误 identifier/file:line/span</li>
-          <li>M0–M8 路线与门禁/回滚点；所有未支持显式错误不计 pass；不静默 skip/except:pass</li>
+          <li>Runtime API/RtError taxonomy/.mcbc 字节码+verifier/解析顺序与缓存/REPL 协议/capability/GC 设计决定</li>
+          <li>同一主题仅一份文档/图/计划，原地更新，不生成版本后缀副本；未支持显式错误不计 pass；方案完成前不测试</li>
         </ul>
       </div>
     </div>

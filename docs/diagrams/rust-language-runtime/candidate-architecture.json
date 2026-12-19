@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "matlabc-rt 语言运行时总架构（当前方案）",
+    "title": "matlabc-rt 语言运行时总架构（最终方案）",
     "subtitle": "运行时现解析并执行 .m；与现有 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产深度融合",
     "locale": "zh-CN",
     "quality_profile": "showcase",
@@ -305,24 +305,24 @@
       "dot": "cyan",
       "title": "定位（最高优先级）",
       "items": [
-        "matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时（非玩具数值库）",
+        "matlabc-rt = 运行时直接解析并执行 .m/字节码的 MATLAB 兼容语言运行时（非玩具库）",
         "kernel-mvp（rust/matlabc-rt 0.1.0）仅作为 core 起点；C legacy/Oracle/新 Runtime 分层"
       ]
     },
     {
       "dot": "emerald",
-      "title": "深度融合接口",
+      "title": "深度融合接口（真实资产单源）",
       "items": [
-        "operators.py 单源 → operators.contract.json；load_mir 旧文本兼容桥；mir_eval 只作 Oracle",
-        "rust/m2c C 冻结；tools/m2c_rust.py → rustgen 链接同一 Runtime facade；check_all 保留 55 门并规划 runtime 门"
+        "translate/operators.py → operators.contract.json 单源；load_mir 只读兼容桥；mir_eval 仅 Oracle",
+        "rust/m2c/C 冻结；rustgen 链接同一 Runtime facade；保留 55 门 + 规划 runtime 三新门禁；C2 3180 分层"
       ]
     },
     {
       "dot": "rose",
-      "title": "契约与红线",
+      "title": "契约冻结/单一来源/红线",
       "items": [
-        "Runtime API / REPL 事件 / Bytecode(mcbc) 版本与 verifier / Unsupported registry / 错误 identifier/file:line/span",
-        "M0–M8 路线与门禁/回滚点；所有未支持显式错误不计 pass；不静默 skip/except:pass"
+        "Runtime API/RtError taxonomy/.mcbc 字节码+verifier/解析顺序与缓存/REPL 协议/capability/GC 设计决定",
+        "同一主题仅一份文档/图/计划，原地更新，不生成版本后缀副本；未支持显式错误不计 pass；方案完成前不测试"
       ]
     }
   ]

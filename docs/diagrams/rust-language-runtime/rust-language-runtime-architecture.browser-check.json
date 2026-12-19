@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "3ef337b0-d723-4834-8f32-8c0e0b11ece8",
+  "deliveryReceiptId": "5021c350-b519-42a6-8c46-017493ae1fc7",
   "artifact": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
-    "sha256": "84f15aead4606440aad8723d78c4fd112bc62d7ddc3937005d0c8a64f9db27f4",
-    "bytes": 963165
+    "sha256": "06818f96b3466c846ea64e2d9a7a788166121c44c231684ea8b8a392352ec3af",
+    "bytes": 963250
   },
   "state": {
     "detail": "read",

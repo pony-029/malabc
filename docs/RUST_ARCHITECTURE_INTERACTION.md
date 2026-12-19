@@ -36,3 +36,4 @@
 - 两张图均使用本地 `D:/project/archify`（v3.3.4）通过 `archify finalize --quality showcase`（validate / deliver / 严格 check / browser-check）；状态 `pass`。
 - 架构图无 resolved crossover（仅有可选 bend/stretch 提示）；`visualReview: not-requested`，**未做人工知觉评审**。
 - 图是设计/沟通资产，不替代验收账本；当前按需求未运行项目测试；方案未完成前不恢复测试。
+- 本地 Archify 产物已完成最终重绘并封存；后续不再更新 Archify 图，方案修订只在本地文档原地更新并由 Git 追溯。

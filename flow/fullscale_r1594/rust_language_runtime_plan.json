@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:02:26",
+  "generated_at": "2026-12-19 12:10:34",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -152,7 +152,7 @@
       "visual_review": "not-requested"
     },
     "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md",
-    "note": "single canonical document/diagram/plan set; no versioned duplicates"
+    "note": "single canonical set; archify artifacts final and will not be updated again"
   },
   "asset_integration": {
     "operators": "translate/operators.py → operators.contract.json single source (Python/Rust/C parity gate planned)",
@@ -228,5 +228,6 @@
     "resolver": "workspace→local/nested→class/parent→cwd→path/pkg/private→builtin; dependency-aware cache",
     "cache_key": "sha256(source_bytes)|normalized_path|contract_abi|runtime_abi|compiler_version"
   },
-  "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies"
+  "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
+  "archify_status": "final_local_artifacts_frozen; no further archify updates requested"
 }

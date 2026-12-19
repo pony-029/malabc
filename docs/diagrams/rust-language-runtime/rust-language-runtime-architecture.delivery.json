@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "3ef337b0-d723-4834-8f32-8c0e0b11ece8",
+  "receiptId": "5021c350-b519-42a6-8c46-017493ae1fc7",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-architecture.json",
   "output": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
   "specification": {
-    "sha256": "b89c1a687bd8ad04ec42d64693d4a3b6745ba26bef5b9af2a49d0412e656d081",
-    "bytes": 7157
+    "sha256": "93913e72c0fa8a40d05ab234eddf0a61ed87d7fffee5473ee9c8b5a7a1207925",
+    "bytes": 7242
   },
   "artifact": {
-    "sha256": "84f15aead4606440aad8723d78c4fd112bc62d7ddc3937005d0c8a64f9db27f4",
-    "bytes": 963165
+    "sha256": "06818f96b3466c846ea64e2d9a7a788166121c44c231684ea8b8a392352ec3af",
+    "bytes": 963250
   }
 }
