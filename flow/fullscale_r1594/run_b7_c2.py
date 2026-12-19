@@ -9,6 +9,8 @@ def main():
     c2=load(os.path.join(base,"C2_ledger.json")); aud=load(os.path.join(base,"P1_attribution_R1594.json"))
     b5=load(os.path.join(base,"B5_ledger_expanded.json"))["summary"]; b6=load(os.path.join(base,"B6_expanded_ledger.json"))["summary"]
     b4z=load(os.path.join(base,"reval_c2_b4_warnzero.json"))["summary"]
+    brp=os.path.join(base,"B5_random_ledger.json")
+    br=load(brp)["summary"] if os.path.isfile(brp) else {}
     plan=load(os.path.join(base,"plan.json")); flow=load(os.path.join(root,"flow","fullflow-classify.json"))
     wb=load(os.path.join(base,"B4_warnings.json")); wz=load(os.path.join(base,"B4_warnings_zero.json"))
     rep={"schema":"fullscale-report-c2/v2","generated_at":time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -19,7 +21,7 @@ def main():
          "p1_old30_all_inner_mismatch":aud["old_30"]["all_inner_mismatch"],
          "b4_reval_zero_warning":b4z,"warnings_baseline_before":{"total":wb.get("total"),"categories":wb.get("categories")},
          "warnings_zero_after":{"total":wz.get("total"),"categories":wz.get("categories")},
-         "b5_expanded":b5,"b6_expanded":{k:b6.get(k) for k in ("scale_cases","scale_passed","scale_failed","cache_fields_equal","classify_total","classify_pass","classify_fail","classify_fp_ok","performance_regression_gt_20pct","buckets")},
+         "b5_expanded":b5,"b5_random":br,"b6_expanded":{k:b6.get(k) for k in ("scale_cases","scale_passed","scale_failed","cache_fields_equal","classify_total","classify_pass","classify_fail","classify_fp_ok","performance_regression_gt_20pct","buckets")},
          "b6_scale_cases":{x["id"]:{"status":x["status"],"len":x["observed_len"],"first":x["first"],"last":x["last"],"vm":x["vm"],"det":x["deterministic"],"secs":x["secs"]} for x in load(os.path.join(base,"B6_expanded_ledger.json")).get("scale",[])},
          "gates":plan.get("gates_latest"),
          "remaining_p1":plan.get("p1_attribution",{}).get("residual_p1",[]),
@@ -30,7 +32,7 @@ def main():
     def tbl(hd,rows): return "<table><thead><tr>"+"".join("<th>%s</th>"%e(x) for x in hd)+"</tr></thead><tbody>"+"".join("<tr>"+"".join("<td>%s</td>"%x for x in r)+"</tr>" for r in rows)+"</tbody></table>"
     fc=rep["flow_classify"]; cards=''.join('<div class="kpi %s"><div class="v">%s</div><div class="k">%s</div></div>'%(cl,v,k) for cl,v,k in [
       ('',f"{fc['pass']}/{fc['total']}","C2 全量语料通过"),('',f"{b4z['passed']}/{b4z['collected']} · warn {b4z['compile_warnings']}","B4 严格编译 + 零 warning"),
-      ('',f"{b5['killed']}/{b5['injections']} killed","B5 扩展变异"),('',f"{b6['scale_passed']}/{b6['scale_cases']}","B6 扩展规模（含 256×256）"),
+      ('',f"{b5['killed']+br.get('killed',0)}/{b5['injections']+br.get('injections',0)} killed","B5 定点+随机变异"),('',f"{b6['scale_passed']}/{b6['scale_cases']}","B6 扩展规模（含 256×256）"),
       ('',f"{aud['old_30']['count']}/30 · checks all true" if all(aud['checks'].values()) else "P1 audit FAIL","30 例归因 + 前端拒收"),
       ('warn',str(len(rep["remaining_p1"])),"残余 P1 类（未清零不当作通过）")])
     rows_check=[[e(k),str(v)] for k,v in aud['checks'].items()]
@@ -41,7 +43,7 @@ def main():
 <div class="grid">{cards}</div>
 <h2>1. C2 语料与 P1 审计</h2><p>3180/3180、fail 0、VM checked/ok 3180 / mismatch 0 / skip 0；corpus_fp 匹配 C2 ledger = <b>{rep['corpus_fp_matches_c2']}</b>。旧 C1 3150/3180（30 例 mat2x3×mat2x3 非法形状）归档在 backup/，不计 C2 通过率。30/30 归因：标准矩阵乘内维 3≠2 非法形状，现前端 <code>reject:matmul-shape-mismatch</code> / 非广播 <code>reject:shape-mismatch</code>，不走运行时 MLC_ERR。</p>{tbl(["P1 审计检查","结果"],rows_check)}
 <h2>2. Warning 清零与 B4 复验</h2><p>旧基线 151 条（{e(json.dumps(rep['warnings_baseline_before']['categories'],ensure_ascii=False))}）→ 现在 <b>{rep['warnings_zero_after']['total']}</b> 条；B4 严格编译（含 <code>-Werror=unused-function/-variable/-parameter</code>）<b>{b4z['passed']}/{b4z['collected']}</b>、warnings={b4z['compile_warnings']}。</p>
-<h2>3. B5 扩展变异 / B6 扩展规模</h2><p>B5: injections={b5['injections']} killed={b5['killed']} survived={b5['survived']} kill_rate={b5['kill_rate']} baseline_green={b5['baseline_green']} rollback_clean={b5['rollback_clean_all']} post_rollback_green={b5['post_rollback_green']}。B6 缓存 fields_equal={b6['cache_fields_equal']}；perf_regression={b6['performance_regression_gt_20pct']}。</p>{tbl(["规模用例","状态","len","first","last","VM","确定性","secs"],rows_scale)}
+<h2>3. B5 扩展变异 / B6 扩展规模</h2><p>B5: injections={b5['injections']} killed={b5['killed']} survived={b5['survived']} kill_rate={b5['kill_rate']} baseline_green={b5['baseline_green']} rollback_clean={b5['rollback_clean_all']} post_rollback_green={b5['post_rollback_green']}；random seed={br.get('seed')} pool={br.get('selected_pool_indices')} killed={br.get('killed')}/{br.get('injections')} rollback_clean={br.get('rollback_clean_all')}（合计 20/20）。B6 缓存 fields_equal={b6['cache_fields_equal']}；perf_regression={b6['performance_regression_gt_20pct']}。</p>{tbl(["规模用例","状态","len","first","last","VM","确定性","secs"],rows_scale)}
 <h2>4. 门禁与残余 P1</h2>{tbl(["项","值"],[[e(str(k)),e(str(v))] for k,v in (rep['gates'] or {}).items()])}{tbl(["残余 P1（不当作通过）","说明"],[[ "P1-%d"%(i+1), e(x)] for i,x in enumerate(rep['remaining_p1'])])}
 <p class="sub">证据：{e(json.dumps(rep['evidence'],ensure_ascii=False))}；归档：{e(', '.join(rep['archives']))}</p></main>"""
     io.open(os.path.join(base,"final-report-c2.html"),"w",encoding="utf-8",newline="\n").write("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>Matlabc C2 Final Report v2</title><style>"+css+"</style></head><body>"+body+"</body></html>\n")

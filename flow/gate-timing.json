@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 07:39:25",
- "total_s": 27.2,
+ "ts": "2026-12-19 08:47:26",
+ "total_s": 27.0,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
+   "s": 13.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -164,7 +164,7 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -214,13 +214,6 @@
   },
   {
    "gate": "check_known_red.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -311,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -333,13 +319,6 @@
   },
   {
    "gate": "check_tool_discoverability.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -374,7 +353,28 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

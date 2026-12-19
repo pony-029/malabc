@@ -496,7 +496,7 @@
     },
     "residual_p1": [
       "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
-      "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
+      "B5 20/20 killed（12 定点 + 8 随机 seed1594）；仍非全 R1–R12 笛卡尔穷举",
       "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
     ],
     "checks": {
@@ -521,6 +521,17 @@
     },
     "p1_7_implemented": {
       "recursion": "rec(5)=120，B3 24/24、vm_skip=3；VM call/call2 字面量实参支持；多函数 call"
+    },
+    "p1_8_random": {
+      "seed": 1594,
+      "pool": 10,
+      "selected": 8,
+      "killed": 8,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "rollback_clean_all": true,
+      "baseline_green": true,
+      "post_rollback_green": true
     }
   },
   "gates_latest": {
@@ -674,5 +685,32 @@
     },
     "commit": "21b6798c",
     "corpus": "C:/Users/ponyp/AppData/Local/Temp/ff_c10"
+  },
+  "b5_random": {
+    "ledger": "flow/fullscale_r1594/B5_random_ledger.json",
+    "summary": {
+      "collected": 8,
+      "injections": 8,
+      "killed": 8,
+      "survived": 0,
+      "kill_rate": 1.0,
+      "seed": 1594,
+      "selected_pool_indices": [
+        3,
+        2,
+        0,
+        4,
+        5,
+        9,
+        8,
+        7
+      ],
+      "baseline_green": true,
+      "post_rollback_green": true,
+      "rollback_clean_all": true,
+      "buckets": {}
+    },
+    "feature_gate": "flow/fullscale_r1594/run_feature_gate.py (11/11 baseline)",
+    "total_mutations_with_expanded": "12 定点 + 8 随机 = 20/20 killed"
   }
 }

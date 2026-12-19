@@ -1,0 +1,189 @@
+{
+  "schema": "fullscale-b5-random/v1",
+  "git_commit": "1405fb9c",
+  "generated_at": "2026-12-19 08:44:57",
+  "pool_size": 10,
+  "baseline": {
+    "rc": 0,
+    "secs": 10.15,
+    "failed": [],
+    "tail": "feature-gate: {'collected': 11, 'passed': 11, 'failed': 0, 'executed': 11, 'skipped': 0, 'known': 0, 'rejected': 0, 'unrun': 0, 'buckets': {}}\r\n"
+  },
+  "baseline_after_rollback": {
+    "rc": 0,
+    "secs": 10.05,
+    "failed": [],
+    "tail": "feature-gate: {'collected': 11, 'passed': 11, 'failed': 0, 'executed': 11, 'skipped': 0, 'known': 0, 'rejected': 0, 'unrun': 0, 'buckets': {}}\r\n"
+  },
+  "mutations": [
+    {
+      "id": "R1",
+      "seed": 1594,
+      "pool_idx": 3,
+      "file": "translate/mir.py",
+      "desc": "递归调用实参算术回退被关",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -329,5 +329,5 @@\n         # 在调用前先降成临时量；双参下标仍走 _EXPR_SIDE。\n         _mc = re.match(r\"^([A-Za-z_]\\w*)\\s*\\((.*)\\)$\", text.strip())\n-        if _mc and \",\" not in _mc.group(2) and _mc.group(2).strip():\n+        if False and _mc and \",\" not in _mc.group(2) and _mc.group(2).strip():\n             return (\"call\", _mc.group(1), _mc.group(2).strip(), None)\n         return None\n",
+      "diff_sha1": "45697577d8311df4",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REC"
+      ],
+      "first_failure": "FEAT-REC",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R2",
+      "seed": 1594,
+      "pool_idx": 2,
+      "file": "translate/mir.py",
+      "desc": "不可广播 reject 原因前缀破坏",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3977,5 +3977,5 @@\n                     _infer_local_shape(out, args[1], _lm_cache)\n                 if _sa and _sb and not _bcast_ok(_sa, _sb):\n-                    out.append(\"reject:shape-mismatch(%s*%s)\"\n+                    out.append(\"reject:shape-bad(%s*%s)\"\n                                % (_dims_txt(_sa), _dims_txt(_sb)))\n                     continue\n",
+      "diff_sha1": "99d7156eeb93c9ab",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REJ-BCAST"
+      ],
+      "first_failure": "FEAT-REJ-BCAST",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R3",
+      "seed": 1594,
+      "pool_idx": 0,
+      "file": "translate/mir.py",
+      "desc": "多输出 size 两维取反（:1→:2）",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3511,5 +3511,5 @@\n                 r\"size\\s*\\(\\s*([A-Za-z_]\\w*)\\s*\\)\\s*;?$\", code)\n             if _msz:\n-                out.append(\"op:OP-SIZE:%s:%s:1\" % (_msz.group(1), _msz.group(3)))\n+                out.append(\"op:OP-SIZE:%s:%s:2\" % (_msz.group(1), _msz.group(3)))\n                 out.append(\"op:OP-SIZE:%s:%s:2\" % (_msz.group(2), _msz.group(3)))\n                 continue\n",
+      "diff_sha1": "cff945b198e65878",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-SIZE-MOUT"
+      ],
+      "first_failure": "FEAT-SIZE-MOUT",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R4",
+      "seed": 1594,
+      "pool_idx": 4,
+      "file": "translate/mir.py",
+      "desc": "continue 前端语句关闭",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3299,5 +3299,5 @@\n                 out.append(\"break\")\n                 continue\n-            if _kwstmt == \"continue\":\n+            if False and _kwstmt == \"continue\":\n                 out.append(\"continue\")\n                 continue\n",
+      "diff_sha1": "1213f815d833e137",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-CONT-FOR",
+        "FEAT-CONT-WHILE"
+      ],
+      "first_failure": "FEAT-CONT-FOR",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R5",
+      "seed": 1594,
+      "pool_idx": 5,
+      "file": "translate/mir.py",
+      "desc": "浮点/科学字面量二元侧失效",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -318,5 +318,5 @@\n     # R1594/P1-5：浮点/负/科学计数法字面量可作二元表达式的一侧\n     # （早前只有 `\\d+`，`a + 0.5` 落到 unmapped）。\n-    r\"|(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)|([A-Za-z_]\\w*))$\")\n+    r\"|(-?\\d+)|([A-Za-z_]\\w*))$\")\n \n \n",
+      "diff_sha1": "c51a386bdac4140a",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-FLT-ADD",
+        "FEAT-FLT-MUL"
+      ],
+      "first_failure": "FEAT-FLT-ADD",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R6",
+      "seed": 1594,
+      "pool_idx": 9,
+      "file": "translate/mir.py",
+      "desc": "条件/表达式算术下标降级关闭",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -944,5 +944,5 @@\n         # i64 临时量，再交给 OP-INDEX（早前直接塞 `i+1` 裸 token → TODO(arg)）。\n         _a0 = (args[0] or \"\").strip()\n-        if not re.match(r\"^(?:[A-Za-z_]\\w*|-?\\d+|end(?:\\s*[+-]\\s*\\d+)?)$\", _a0):\n+        if False:\n             _buf = []\n             _at = _compile_arith(_a0, _buf, counter)\n",
+      "diff_sha1": "26ec9d1bb2fdd545",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-COND-ARITH"
+      ],
+      "first_failure": "FEAT-COND-ARITH",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R7",
+      "seed": 1594,
+      "pool_idx": 8,
+      "file": "translate/mir.py",
+      "desc": "matmul 非法形状 reject 原因破坏",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3942,5 +3942,5 @@\n                         # 前端/形状门禁 fail-fast（MIR reject，带维数留痕），不再发\n                         # const+fail 流入运行时 MLC_ERR（那会让 VM skip 掩盖数值对拍）。\n-                        out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                        out.append(\"reject:matmul-shape-bad(%s*%s)\"\n                                    % (_dims_txt(sa), _dims_txt(sb)))\n                         continue\n@@ -3962,5 +3962,5 @@\n                     oid = \"OP-MUL\"\n                 elif int(_sa[1]) != int(_sb[0]):\n-                    out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                    out.append(\"reject:matmul-shape-bad(%s*%s)\"\n                                % (_dims_txt(_sa), _dims_txt(_sb)))\n                     continue\n",
+      "diff_sha1": "fcaa044d04d33bfe",
+      "sha_before": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "sha_after": "e3a18340881ace9588b01192b51650a82cd2a6a896f9ad22f501048a05e5e1aa",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REJ-MATMUL"
+      ],
+      "first_failure": "FEAT-REJ-MATMUL",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R8",
+      "seed": 1594,
+      "pool_idx": 7,
+      "file": "translate/mir_eval.py",
+      "desc": "VM continue 标志关闭",
+      "diff": "--- a/translate/mir_eval.py\n+++ b/translate/mir_eval.py\n@@ -986,5 +986,5 @@\n             env[\"__break__\"] = True\n         elif kind == \"continue\":\n-            env[\"__continue__\"] = True\n+            pass\n         elif kind == \"return\":\n             raise _ReturnSignal()\n",
+      "diff_sha1": "a58120114aa6ed60",
+      "sha_before": "07be1a58c496bec91c5c570b73d97dc4a254c2b131fd4c0465229a31f3e872b8",
+      "sha_after": "07be1a58c496bec91c5c570b73d97dc4a254c2b131fd4c0465229a31f3e872b8",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-CONT-FOR",
+        "FEAT-CONT-WHILE"
+      ],
+      "first_failure": "FEAT-CONT-FOR",
+      "killed": true,
+      "rollback_clean": true
+    }
+  ],
+  "summary": {
+    "collected": 8,
+    "injections": 8,
+    "killed": 8,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "seed": 1594,
+    "selected_pool_indices": [
+      3,
+      2,
+      0,
+      4,
+      5,
+      9,
+      8,
+      7
+    ],
+    "baseline_green": true,
+    "post_rollback_green": true,
+    "rollback_clean_all": true,
+    "buckets": {}
+  }
+}

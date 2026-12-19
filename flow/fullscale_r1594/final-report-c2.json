@@ -1,6 +1,6 @@
 {
   "schema": "fullscale-report-c2/v2",
-  "generated_at": "2026-12-19 07:35:32",
+  "generated_at": "2026-12-19 08:45:12",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
@@ -66,6 +66,28 @@
     "baseline_green": true,
     "rollback_clean_all": true,
     "post_rollback_green": true
+  },
+  "b5_random": {
+    "collected": 8,
+    "injections": 8,
+    "killed": 8,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "seed": 1594,
+    "selected_pool_indices": [
+      3,
+      2,
+      0,
+      4,
+      5,
+      9,
+      8,
+      7
+    ],
+    "baseline_green": true,
+    "post_rollback_green": true,
+    "rollback_clean_all": true,
+    "buckets": {}
   },
   "b6_expanded": {
     "scale_cases": 9,
@@ -173,7 +195,7 @@
   },
   "remaining_p1": [
     "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
-    "B5 12/12 killed 但非 R1–R12 全笛卡尔/随机变异扫描",
+    "B5 20/20 killed（12 定点 + 8 随机 seed1594）；仍非全 R1–R12 笛卡尔穷举",
     "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
   ],
   "archives": [
