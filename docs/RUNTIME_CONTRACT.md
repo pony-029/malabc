@@ -22,3 +22,6 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 
 ## 7. 行为样本与追溯
 `flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 27/27、kernel 14/14、passed 41），未实现项显式 planned/unsupported，不计 pass。
+
+## 8. 设计层收口
+- 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。

@@ -70,3 +70,12 @@ MATLAB 源码 .m / 旧 MIR 文本(兼容桥) / .mcbc
 - 架构图：`docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html`
 - 执行/交付流程图：`docs/diagrams/rust-language-runtime/rust-language-runtime-workflow.html`
 - 交互说明：`docs/RUST_ARCHITECTURE_INTERACTION.md`；计划：`flow/fullscale_r1594/rust_language_runtime_plan.json/html`；账本：`flow/fullscale_r1594/rust_language_runtime_ledger.json`。
+
+## 8. 方案完成判定（设计层收口）
+- 目标口径：MATLAB Runtime 一致 + 超集（动态值/索引/end/切片/广播/类型/函数/异常/cell/struct/string/classdef/REPL + 确定性Rust/Result、Capability、AOT+解释同Core、JSONL事件、行为样本、多Session）——已冻结。
+- 当前基线：明确标注实际为 AST 解释切片 + source-backed `.mcbc` 容器/磁盘缓存，无 opcode VM/无双 VM lowering；未实现项全部进入 `unsupported.registry.json`/`failure_samples.json` planned，不虚构、不计 pass。
+- 架构/流程：唯一权威 lowering 目标（AST/HIR→opcode→verifier→栈式VM）、Loader/Syntax/Compile/VM/Value-Heap-GC/Stdlib/Classes/AOT 桥、错误/异常/REPL/能力流程、M0–M8 路线与 P0 已定义。
+- 深度融合：operators.py 单源、旧 mir.py 仅兼容桥、Python VM 真值链+corpus_fp、C legacy 分层、rustgen 同 Core、55 门继承与 runtime 三新门禁规划已写明。
+- 许可证/clean-room：Octave 仅本地仓库外只读参考，不复制/不直译/不链接/不作为运行时依赖或神谕；行为规范沉淀契约+失败样本，真值链自研。
+- 唯一来源与追溯：唯一总设计/契约/交互说明/计划/两图均在本文件第0/7节列出；Archify 最终重绘已完成并封存，后续不更新；同主题禁止再加版本后缀副本。
+- 结论：**设计/流程方案完成（可进入实现）**；**运行时实现未完成**（M2 opcode VM、M4 完整 Value/cell/ErrorObject stack、M5–M8 仍 planned）。方案阶段按要求不跑项目测试；恢复测试须显式授权。
