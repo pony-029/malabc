@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 13:49:51",
- "total_s": 26.2,
+ "ts": "2026-12-19 13:57:23",
+ "total_s": 26.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 12.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,7 +39,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,6 +56,13 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_eol_convention.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -143,13 +150,6 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
@@ -165,13 +165,6 @@
   },
   {
    "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -325,6 +318,13 @@
    "why": ""
   },
   {
+   "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
    "s": 0.2,
    "ok": true,
@@ -346,7 +346,21 @@
    "why": ""
   },
   {
+   "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_fullflow_classify.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -361,20 +375,6 @@
   },
   {
    "gate": "check_rule_enforcers.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

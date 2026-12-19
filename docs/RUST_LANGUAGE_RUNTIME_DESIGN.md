@@ -81,3 +81,5 @@ MATLAB 源码 .m / 旧 MIR 文本(兼容桥) / .mcbc
 - 结论：**设计/流程方案完成（可进入实现）**；**运行时实现未完成**（M2 opcode VM、M4 完整 Value/cell/ErrorObject stack、M5–M8 仍 planned）。方案阶段按要求不跑项目测试；恢复测试须显式授权。
 
 - 追加实现（M4 ErrorObject stack 受限）：`RtError` 携带 `stack`（当前为单帧 `file:line:col`，嵌套调用多帧待做）；`catch err` 支持 `err.stack`（char 行文本）及 JSONL error 事件 `"stack":[...]`；`err.cause` 等未支持字段仍显式 `matlabc:UnsupportedSyntax`；测试 runtime **27/27**、kernel **14/14**。
+
+- 追加实现（M2 核心脚本子集唯一 lowering/栈式 VM）：`Runtime::compile_core(src,file)->CoreModule` 把 AST（脚本子集）唯一 lowering 为 `CoreOp`（Push/Load/Store/Pop/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return），`verify_core_ops` 校验栈深/跳转目标（非法报 `matlabc:BytecodeInvalid`），输出 `CORE1` payload/`bytecode_fp`/`MCBC` header；`Runtime::eval_core_vm(src)` 栈式 VM 执行 if/for/while/break/continue/return/矩阵/算术/内建；与 AST 解释器在控制流测试上结果一致（B=[5,11],s=9,w=4，mismatch=0）。**范围限制**：仅脚本子集，函数/多输出/索引范围/EndCtx/调用/类/完整 `.mcbc` opcode payload 仍未接入；当前 `.mcbc` 主文件仍 source-backed 容器；无第二套独立 VM。测试 runtime **28/28**、kernel **14/14**。

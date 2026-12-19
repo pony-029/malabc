@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-19 13:48:49",
+  "generated_at": "2026-12-19 13:56:21",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -125,6 +125,21 @@
       "expect": "last_error.identifier=my:Id,message=bad thing; warnings[0]=pkg:warn: careful",
       "implemented": true,
       "note": "single-char numeric ambiguity: char row len>1 treated as text; len1 scalar numeric"
+    },
+    {
+      "id": "COREVM-01",
+      "category": "M2 core opcode VM",
+      "source": "A=[1 2;3 4]; B=A*[1;2]; s=0; for i=1:4; if i>2; s=s+i; else; s=s+1; end; end; w=0; j=0; while j<5; j=j+1; if j==2; continue; end; if j==4; break; end; w=w+j; end;",
+      "expect": "AST oracle == CoreVM: B=[5,11], s=9, w=4; verifier rejects Jump(999)/Pop underflow with matlabc:BytecodeInvalid",
+      "implemented": true,
+      "note": "core script subset only; functions/multi-output/index range/full opcode set planned"
+    },
+    {
+      "id": "COREVM-02",
+      "category": "M2 core VM unsupported",
+      "source": "function y=f(x); y=x; end",
+      "expect_error": "matlabc:UnsupportedSyntax (core script subset only)",
+      "implemented": true
     }
   ]
 }
