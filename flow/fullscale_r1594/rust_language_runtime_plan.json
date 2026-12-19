@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:14:41",
+  "generated_at": "2026-12-19 13:16:52",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -275,6 +275,7 @@
       "nargin()/nargout() context per function call (nargout passed from multi-assign); Runtime::repl(line) workspace/function persistence across calls",
       "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported",
       "M2 disk container: CompiledModule::to_mcbc_bytes / Runtime::dump_mcbc / Runtime::load_mcbc (magic MCBC/version/ABI/checksum/length fields, BytecodeInvalid/BytecodeVersionMismatch); Runtime::eval_file_cached(path,cache_dir) source-hash-keyed .mcbc disk cache + invalidation",
+      "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
       "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err"
     ],
     "unicode_unsupported": [
@@ -307,6 +308,7 @@
       "full .mcbc binary opcode serialization (current disk container stores validated source payload)",
       "catch-binding MException/stack/error/rethrow",
       "full cell/cs-list varargs",
+      "REPL interruption/workspace snapshot events/CLI",
       "REPL interruption/workspace snapshot events/CLI"
     ],
     "completed": [
