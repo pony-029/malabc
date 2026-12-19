@@ -192,3 +192,9 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（M1/M3 字符串转置/切片范围）：单引号 char 行向量用数值 ASCII 表示（含 `''` 转义、length/index）；后缀转置 `A'`（2-D 行列互换，列主序）；索引切片范围 `A(lo:hi)`/`A(2:end-1)`（EndCtx 传入 Binary 表达式）；新增测试 runtime **25/25**、kernel **14/14**。仍待：完整 string 类/双引号字符串/空格转置歧义、MException/catch 绑定、完整 cell/cs-list、opcode 字节码 VM。
 
 - 追加实现（M4 文本错误/警告 + 无括号 nargin/nargout）：`error('id','msg')`/`error('msg')`/`warning('id','msg')` 支持 ASCII char 行向量消息（长度>1 判为文本；单字符数值歧义显式记录）；表达式直接使用 `nargin`/`nargout`（无需括号）与 `nargin()`/`nargout()` 一致；failure_samples 新增 `ERROR-02`；测试 runtime **26/26**、kernel **14/14**。
+
+## 14. MATLAB Runtime 一致 + 超集目标与深度联动（本轮方案更新）
+- **目标口径**：以 MATLAB Runtime 语义为基线（动态类型族/数组、1-based/end/切片/删除/扩容、广播、类型提升、函数/多返回/cs-list、异常/警告/清理、cell/struct/char/string/classdef/包/路径/工作区/REPL），**超集**能力：确定性 Rust 内存/错误契约、Capability 安全策略、AOT+解释同 Core 混合、可回放事件 JSONL、结构化行为样本/失败契约、可嵌入/多会话隔离、后续探针/性能/硬件联动；不依赖 Octave 运行时/神谕，Octave 仅仓库外只读语义参考、clean-room 不复制/直译 GPL 源码。
+- **深度联动**：M0 契约工件（operators/unsupported/AST/mcbc/errors/failure_samples/octave_reference）为唯一规范；现有 `translate/operators.py` 单源、旧 `mir.py` 只作 load_mir 桥、Python VM 语义原点+黄金语料/corpus_fp、C legacy 独立分层、rustgen 链接同一 Runtime Core；单源文档/图/计划原地更新，Archify 封存不更新。
+- **当前实现**：`rust/matlabc-runtime` AST 解释 + source-backed `.mcbc` 容器/磁盘缓存；脚本/单多输出函数/递归/多返回/nargin/nargout/受限数值 varargs/控制流/异常捕获+受限 ErrorObject 字段/文本 error+warning/rethrow/early-return/char 行+转置/切片范围/矩阵空格负号消歧/Octave 参照 mappers/REPL JSONL 事件/历史/CLI。**未实现且显式登记**：AST→opcode 字节码 VM 与双 VM 对拍（当前无 opcode VM）、完整动态 Value（cell/struct/full string/ErrorObject stack/classdef）、完整 cs-list 展开等，分批 M4–M8 推进。
+- **本轮新增**：`catch err` 受限 ErrorObject 字段（err.identifier/message/file 为 char 行；err.line/col 标量；stack/value-class 显式 Unsupported）；`error('id','msg')`/`warning` 文本；快速验证 runtime **27/27**、kernel **14/14**。

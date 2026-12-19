@@ -30,3 +30,7 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）默认受限、显式授权+�
 - 行为/失败样本清单：`flow/fullscale_r1594/runtime_contracts/failure_samples.json`（索引/end、切片、广播、类型提升、警告/错误、varargin/varargout、cell、字符串/转置、清理）；每条标注 implemented/planned 与期望 identifier。
 - 自研真值链：Python VM 语义原点 + 黄金语料/corpus_fp + Runtime Contract + 红蓝注入；不依赖 Octave 运行；未实现项显式 Unsupported/planned，不计 pass。
 - 本轮 M4 已实现：`error(code)->matlabc:UserError`、`warning(code)->warnings 通道`、`rethrow()->last_error/NoError`、try/catch 存储 last_error、函数 early return 返回槽传播；catch 绑定 ErrorObject、完整 cell/cs-list、字符串/转置、`A(2:end)` 切片、opcode 字节码 VM 仍 planned/显式登记。
+
+## 10. MATLAB Runtime 一致 + 超集契约（目标与当前分层）
+- 一致性目标：MATLAB Runtime 语义（动态值/索引/end/切片/广播/类型/函数/异常/cell/char/string/classdef/REPL）；超集：确定性 Rust 内存/Result、Capability、AOT+解释混合、JSONL 事件回放、行为失败样本、跨平台嵌入。
+- 当前已实现切片与未实现 planned 以 `flow/fullscale_r1594/runtime_contracts/failure_samples.json` 与 `unsupported.registry.json` 为准；known/skip/rejected/planned 不计 pass；Octave 仅本地只读语义参考、不链接/不复制/不依赖。

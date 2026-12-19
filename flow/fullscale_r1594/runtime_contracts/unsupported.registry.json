@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-19 13:37:24",
+  "generated_at": "2026-12-19 13:40:59",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -61,7 +61,7 @@
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
-      "reason": "AST->opcode bytecode IR/VM lowering, catch-binding MException/ErrorObject stack, full cell/cs-list Value enum pending; char error/warning messages + bare nargin/nargout implemented (single-char scalar ambiguity documented)",
+      "reason": "AST->opcode bytecode IR/VM lowering (no dual VM currently), full cell/cs-list Value enum, ErrorObject stack/value-class fields pending; restricted catch err fields identifier/message/file/line/col implemented",
       "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }

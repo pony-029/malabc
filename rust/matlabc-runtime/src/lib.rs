@@ -21,7 +21,7 @@ impl std::error::Error for RtError {}
 pub type RtResult<T> = Result<T, RtError>;
 
 #[derive(Debug, Clone, PartialEq)]
-enum Tok { Num(f64), Ident(String), Str(String), Op(String), LP, RP, LB, RB, Comma, Semi, Newline, Colon, End }
+enum Tok { Num(f64), Ident(String), Str(String), Op(String), LP, RP, LB, RB, Comma, Semi, Newline, Colon, Dot, End }
 impl Tok { fn is_sep(&self) -> bool { matches!(self, Tok::Semi | Tok::Newline) } }
 
 fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
@@ -60,7 +60,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
             out.push((Tok::Str(val), line, col)); saw_space=false; prev_operand=true; continue;
         }
         if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; saw_space=false; prev_operand=false; continue; } }
-        let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
+        let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '.' => Some(Tok::Dot), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
         if let Some(t) = tok {
             if matches!(t, Tok::LB) { in_mat += 1; } if matches!(t, Tok::RB) { in_mat -= 1; }
             let is_operand = matches!(t, Tok::RP | Tok::RB);
@@ -71,7 +71,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 }
 
 #[derive(Debug, Clone)]
-enum Expr { Num(f64), Str(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
+enum Expr { Num(f64), Str(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
 #[derive(Debug, Clone)]
 enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
@@ -205,7 +205,11 @@ impl Parser {
     }
     fn parse_primary(&mut self) -> RtResult<Expr> {
         let mut e = self.parse_primary_raw()?;
-        while self.is_op("'") { self.bump(); e = Expr::Transpose(Box::new(e)); }
+        loop {
+            if self.is_op("'") { self.bump(); e = Expr::Transpose(Box::new(e)); }
+            else if matches!(self.cur().0, Tok::Dot) { self.bump(); let f=self.expect_ident()?; e = Expr::Field(Box::new(e), f); }
+            else { break; }
+        }
         Ok(e)
     }
     fn parse_primary_raw(&mut self) -> RtResult<Expr> {
@@ -237,9 +241,9 @@ impl WorkspaceEntry { pub fn format(&self) -> String { format!("{}: {:?} (numel=
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, warnings: Vec<String>, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, last_error: None, warnings: Vec::new(), output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, last_error: None, error_vars: HashMap::new(), warnings: Vec::new(), output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -315,6 +319,7 @@ impl Runtime {
         }
     }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
+    pub fn last_error_identifier(&self) -> Option<&str> { self.last_error.as_ref().map(|e| e.identifier.as_str()) }
     pub fn last_error(&self) -> Option<&RtError> { self.last_error.as_ref() }
     pub fn warnings(&self) -> &[String] { &self.warnings }
     pub fn clear_warnings(&mut self) { self.warnings.clear(); }
@@ -384,9 +389,11 @@ impl Runtime {
                 match self.exec_block(body,last) {
                     Ok(fl) => { if fl!=Flow::Next { *flow=fl; return Ok(()); } }
                     Err(e) => {
-                        if let Some(cv)=cvar { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("catch binding {cv} (MException model) not in this slice"),s.line,s.col)); }
-                        self.last_error=Some(e);
-                        let fl=self.exec_block(handler,last)?; if fl!=Flow::Next { *flow=fl; }
+                        self.last_error=Some(e.clone());
+                        if let Some(cv)=cvar { self.error_vars.insert(cv.clone(), e); }
+                        let hres=self.exec_block(handler,last);
+                        if let Some(cv)=cvar { self.error_vars.remove(cv); }
+                        let fl=hres?; if fl!=Flow::Next { *flow=fl; }
                     }
                 }
             }
@@ -462,6 +469,21 @@ impl Runtime {
             Expr::Transpose(a)=>{ let v=self.eval_expr(a,None,line,col)?; v.transpose().map_err(map_kerr) }
             Expr::End=>match end_ctx { Some(n)=>Ok(MdArray::scalar(n as f64)), None=>Err(RtError::new(ErrKind::Syntax,"matlabc:EndOutsideIndex","end used outside index",line,col)) },
             Expr::Colon=>Err(RtError::new(ErrKind::Syntax,"matlabc:ColonPlacement","colon not valid here",line,col)),
+            Expr::Field(base, field) => {
+                if let Expr::Var(n)=&**base {
+                    if let Some(er)=self.error_vars.get(n) {
+                        return match field.as_str() {
+                            "identifier" => ascii_md(&er.identifier),
+                            "message" => ascii_md(&er.message),
+                            "file" => ascii_md(&er.file),
+                            "line" => Ok(MdArray::scalar(er.line as f64)),
+                            "col" => Ok(MdArray::scalar(er.col as f64)),
+                            _ => Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("MException field {field} not in slice"),line,col)),
+                        };
+                    }
+                }
+                Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field access only supports catch err ErrorObject fields",line,col))
+            }
             Expr::Var(n)=>self.env.get(n).cloned().or_else(|| if n=="nargin" { Some(MdArray::scalar(self.cur_nargin as f64)) } else if n=="nargout" { Some(MdArray::scalar(self.cur_nargout as f64)) } else { None }).ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),line,col)),
             Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
             Expr::Binary(op,a,b)=>{
@@ -582,6 +604,7 @@ fn map_binary(a:&MdArray, b:&MdArray, f:fn(f64,f64)->f64)->RtResult<MdArray> {
     if b.numel()==1 { let y=b.values()[0]; let d=a.values().iter().map(|&x| f(x,y)).collect(); return MdArray::from_vec(a.shape(),d).map_err(map_kerr); }
     Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","mod/rem non-broadcastable shapes",0,0))
 }
+fn ascii_md(s:&str)->RtResult<MdArray> { MdArray::from_vec(&[s.chars().count()], s.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr) }
 fn as_ascii_string(v:&MdArray)->Option<String> {
     if v.shape().len()!=1 && !(v.shape().len()==2 && v.shape()[0]==1) { return None; }
     if v.values().iter().any(|&x| x<0.0 || x>0x10FFFF as f64 || (x-x.round()).abs()>1e-9) { return None; }
@@ -697,8 +720,7 @@ mod tests {
         assert_eq!(rt.get_var("s").unwrap().scalar_value().unwrap(), -1.0);
         assert_eq!(rt.get_var("h").unwrap().scalar_value().unwrap(), 5.0);
         assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 0.0);
-        let e=rt.eval_str("try; x=A(9); catch err; end;").unwrap_err();
-        assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+        rt.eval_str("try; x=A(9); catch err; end;").unwrap();
     }
     #[test] fn nargin_nargout_and_repl_workspace() {
         let mut rt=Runtime::new();
@@ -784,7 +806,7 @@ mod tests {
         let mut rt2=Runtime::new(); let e2=rt2.eval_str("rethrow();").unwrap_err(); assert_eq!(e2.identifier,"matlabc:NoError");
         rt.eval_str("function y = er(x)\n y = 1;\n return;\n y = 2;\nend\nz = er(0);").unwrap();
         assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),1.0);
-        let e3=rt.eval_str("try; error(1); catch err; end;").unwrap_err(); assert_eq!(e3.identifier,"matlabc:UnsupportedSyntax");
+        rt.eval_str("try; error(1); catch err; end;").unwrap();
     }
     #[test] fn string_char_array_transpose_and_slice_range() {
         let mut rt=Runtime::new();
@@ -806,6 +828,17 @@ mod tests {
         let e=rt.eval_str("error('boom');").unwrap_err(); assert_eq!(e.identifier,"matlabc:UserError"); assert_eq!(e.message,"boom");
         rt.eval_str("warning('pkg:warn','careful'); warning(9);").unwrap(); assert_eq!(rt.warnings()[0],"pkg:warn: careful"); assert!(rt.warnings()[1].contains("Warning(9)"));
         rt.eval_str("function y = g(a,b)\n y = nargin * 10 + nargout;\nend\nz = g(1,2);").unwrap(); assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),21.0);
+    }
+    #[test] fn m4_catch_err_error_object_fields_ok() {
+        let mut rt=Runtime::new();
+        rt.eval_str("flag=0; try; error('my:Id','bad thing'); catch err; idlen=length(err.identifier); mlen=length(err.message); ln=err.line; cl=err.col; flag=1; end;").unwrap();
+        assert_eq!(rt.get_var("flag").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("idlen").unwrap().scalar_value().unwrap(),5.0);
+        assert_eq!(rt.get_var("mlen").unwrap().scalar_value().unwrap(),9.0);
+        assert_eq!(rt.get_var("ln").unwrap().scalar_value().unwrap(),1.0);
+        assert!(rt.get_var("cl").unwrap().scalar_value().unwrap() > 0.0);
+        let e=rt.eval_str("try; error(1); catch err; z=err.stack; end;").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+        let e2=rt.eval_str("try; error(1); end;").unwrap_err(); assert_eq!(e2.identifier,"matlabc:ParseError");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

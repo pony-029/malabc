@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-19 13:38:25",
- "total_s": 26.3,
+ "ts": "2026-12-19 13:42:02",
+ "total_s": 26.8,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -12,6 +12,13 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -31,15 +38,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.7,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -49,13 +56,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -220,7 +220,21 @@
    "why": ""
   },
   {
+   "gate": "check_legal_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -354,20 +368,6 @@
   },
   {
    "gate": "check_fullflow_classify.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

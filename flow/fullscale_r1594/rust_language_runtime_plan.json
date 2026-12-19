@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:37:24",
+  "generated_at": "2026-12-19 13:40:59",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_m4_error_warning_char_messages_nargin_bare_strings_char_transpose_slice_repl_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned; error_object_cell_full_string_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_m4_catch_err_fields_error_warning_return_strings_char_slice_repl_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned; full_cell_struct_string_classdef_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -283,7 +283,8 @@
       "workspace_json event; CLI --emit-events JSONL stdin protocol (value_out/incomplete/error/workspace); repl_event_json(\"workspace\")",
       "error(code)->matlabc:UserError; warning(code)->warnings channel; rethrow()->last active error/NoError; try/catch stores last_error; early return slot propagation in functions",
       "single-quoted char rows as numeric ASCII incl doubled quote; postfix transpose (2-D); index slice range A(lo:hi) incl end-k via EndCtx propagation in Binary",
-      "char-row error(id,msg)/warning(id,msg) messages (len>1; single-char numeric ambiguity documented); bare nargin/nargout in expressions"
+      "char-row error(id,msg)/warning(id,msg) messages (len>1; single-char numeric ambiguity documented); bare nargin/nargout in expressions",
+      "try/catch err restricted ErrorObject fields: err.identifier/message/file (char rows), err.line/col (scalars); catch flag persists; stack field explicit Unsupported"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -294,7 +295,7 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
-      "catch-binding MException object/stack"
+      "ErrorObject stack/value-class fields"
     ]
   },
   "m2_partial": {
@@ -347,5 +348,6 @@
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
     "runtime_oracle": "Python VM semantic origin + golden corpus/corpus_fp + Runtime Contract + red/blue injection; never Octave at runtime"
-  }
+  },
+  "target": "MATLAB Runtime-compatible Language Runtime + superset (deterministic Rust/Capability/AOT+interpreter same core/JSONL replay/behavior samples), deep integration with existing assets; clean-room no Octave dependency"
 }
