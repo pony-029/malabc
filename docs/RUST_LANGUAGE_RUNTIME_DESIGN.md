@@ -182,3 +182,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（REPL/CLI 基础）：`request_interrupt()` 在 for/while 循环 safepoint 检查并返回 `matlabc:Interrupted`；`workspace_snapshot()/format_workspace()` 输出变量名/形状/numel；新增二进制 CLI `rust/matlabc-runtime/src/main.rs`（`--eval`/脚本文件/stdin REPL，调用 `repl_submit`，错误打印 `file:line:col: identifier: message`，退出码 1）。测试 runtime **21/21**、kernel **14/14**；完整 REPL 历史/中断 UI/事件协议、MException/catch 绑定、完整 cell/cs-list、opcode 字节码 VM 仍 pending。
 
 - 追加实现（CLI/REPL/Octave mappers）：`Runtime::runtime_version()/manifest()/repl_history()`；CLI 支持 `--version`、`--manifest`、REPL `history`；REPL 输入历史内存记录；参照本地 Octave `mappers.cc` 语义新增 `log1p/expm1/sinh/cosh/tanh/asin/acos/atan`。测试 runtime **22/22**、kernel **14/14**；持久历史文件/事件协议、MException/catch 绑定、完整 cell/cs-list、opcode 字节码 VM 仍 pending。
+
+- 追加实现（REPL 事件/持久历史/CLI help）：`repl_event_json(line)` 输出 JSONL 事件 `value_out/incomplete/error`（error 带 identifier/message/file/line/col）；`save_repl_history/load_repl_history` 文件持久化；CLI 支持 `--help`、环境变量 `MATLABC_HISTORY` 加载/退出保存与 REPL `history`。测试 runtime **23/23**、kernel **14/14**。仍待：M2 opcode IR/VM、MException/catch 绑定/error/rethrow、完整 cell/cs-list。

@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-19 13:21:31",
+  "generated_at": "2026-12-19 13:23:34",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -61,7 +61,7 @@
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
-      "reason": "AST->opcode bytecode IR/VM lowering, catch-binding MException/stack/error/rethrow, full cell/cs-list varargs, persistent REPL history file/event protocol/UI pending; CLI --version/--manifest/history + repl_history accessor + more mappers implemented",
+      "reason": "AST->opcode bytecode IR/VM lowering, catch-binding MException/stack/error/rethrow, full cell/cs-list varargs pending; REPL event JSON/persistent history/CLI help/env implemented",
       "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }

@@ -274,6 +274,24 @@ impl Runtime {
         format!("{{\"runtime\":\"matlabc-runtime 0.1.0\",\"contract_abi\":\"0.2\",\"runtime_abi\":\"0.1\",\"compiler_version\":\"0.1\",\"bytecode_magic\":\"MCBC\",\"bytecode_format\":1,\"bytecode_payload\":\"source-backed-container\",\"interpreter\":\"AST\",\"unsupported_registry\":\"flow/fullscale_r1594/runtime_contracts/unsupported.registry.json\"}}")
     }
     pub fn repl_history(&self) -> &[String] { &self.repl_history }
+    pub fn save_repl_history(&self, path: &std::path::Path) -> RtResult<()> {
+        std::fs::write(path, self.repl_history.join("\n") + if self.repl_history.is_empty() { "" } else { "\n" }).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:CacheIO",e.to_string(),0,0))
+    }
+    pub fn load_repl_history(&mut self, path: &std::path::Path) -> RtResult<()> {
+        if !path.is_file() { return Ok(()); }
+        let txt=std::fs::read_to_string(path).map_err(|e| RtError::new(ErrKind::Internal,"matlabc:CacheIO",e.to_string(),0,0))?;
+        for l in txt.lines() { if !l.is_empty() { self.repl_history.push(l.to_string()); } }
+        Ok(())
+    }
+    /// REPL event protocol step (JSON line): value_out / incomplete / error.
+    pub fn repl_event_json(&mut self, line: &str) -> String {
+        fn esc(s:&str)->String { let mut o=String::new(); for c in s.chars() { match c { '\\'=>o.push_str("\\\\"), '"'=>o.push_str("\\\""), '\n'=>o.push_str("\\n"), '\r'=>o.push_str("\\r"), '\t'=>o.push_str("\\t"), _=>o.push(c) } } o }
+        match self.repl_submit(line) {
+            Ok(ReplResponse::Complete(o)) => format!("{{\"event\":\"value_out\",\"output\":\"{}\"}}", esc(&o.output)),
+            Ok(ReplResponse::Incomplete(b)) => format!("{{\"event\":\"incomplete\",\"buffer\":\"{}\"}}", esc(&b)),
+            Err(e) => format!("{{\"event\":\"error\",\"identifier\":\"{}\",\"message\":\"{}\",\"file\":\"{}\",\"line\":{},\"col\":{}}}", esc(&e.identifier), esc(&e.message), esc(&e.file), e.line, e.col),
+        }
+    }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
     pub fn workspace_snapshot(&self) -> Vec<WorkspaceEntry> {
         let mut v:Vec<WorkspaceEntry>=self.env.iter().map(|(n,a)|WorkspaceEntry{name:n.clone(),shape:a.shape().to_vec()}).collect();
@@ -686,6 +704,14 @@ mod tests {
         rt.eval_str("l=log1p(0); e=expm1(0); sh=sinh(0); ch=cosh(0); th=tanh(0); as=asin(0); ac=acos(1); at=atan(0);").unwrap();
         assert_eq!(rt.get_var("l").unwrap().scalar_value().unwrap(),0.0); assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(rt.get_var("ch").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("at").unwrap().scalar_value().unwrap(),0.0);
+    }
+    #[test] fn repl_history_file_and_event_json() {
+        let mut rt=Runtime::new(); let hp=std::env::temp_dir().join(format!("matlabc_hist_{}.txt",std::process::id())); let _=std::fs::remove_file(&hp);
+        assert!(rt.repl_event_json("x = 3;").contains("\"event\":\"value_out\""));
+        assert!(rt.repl_event_json("if x < 5").contains("\"event\":\"incomplete\""));
+        let ev=rt.repl_event_json("end"); assert!(ev.contains("\"event\":\"value_out\""));
+        let er=rt.repl_event_json("q = nope;"); assert!(er.contains("\"event\":\"error\"") && er.contains("MATLAB:UndefinedVariable"));
+        rt.save_repl_history(&hp).unwrap(); let mut r2=Runtime::new(); r2.load_repl_history(&hp).unwrap(); assert_eq!(r2.repl_history().len(),rt.repl_history().len()); let _=std::fs::remove_file(&hp);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
