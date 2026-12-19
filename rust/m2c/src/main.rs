@@ -538,14 +538,29 @@ fn selftest() -> ExitCode {
     }
 }
 
-/// 数值输出格式：整数不带 `.0`（与 C 驱动、Octave 的打印对齐），其余保留 6 位有效。
+extern "C" {
+    fn snprintf(s: *mut i8, n: usize, format: *const i8, ...) -> i32;
+}
+
+/// 数值输出格式：整数不带 `.0`（与 C 驱动、Octave 的打印对齐），其余对齐 Octave `%.17g`。
 fn fmt_num(x: f64) -> String {
     if x.is_finite() && (x - x.round()).abs() < 1e-9 {
         format!("{}", x.round() as i64)
     } else {
-        // **最短往返表示**（`{}` 对 f64 就是 Rust 的最短表示）。
-        // 早前固定 6 位小数，`sqrt(2)` 打成 1.414214，与 Octave 的
-        // 1.4142135623730951 不一致 —— 那是**打印**差异被误当成数值差异。
+        // R1594/P1-8：与 Octave/C `%.17g` 真值文件逐字一致（Rust Display 最短表示
+        // 会把 0.04 打成 0.04 而真值是 0.040000000000000001，test_vm_run 判数值不同）。
+        // 零第三方依赖：直接调 C 运行库 snprintf("%.17g")。
+        if x.is_nan() || x.is_infinite() {
+            return format!("{}", x);
+        }
+        let mut buf = [0i8; 64];
+        let n = unsafe {
+            snprintf(buf.as_mut_ptr(), buf.len(), b"%.17g\0".as_ptr() as *const i8, x)
+        };
+        if n > 0 && (n as usize) < buf.len() {
+            let c = unsafe { std::ffi::CStr::from_ptr(buf.as_ptr()) };
+            if let Ok(s) = c.to_str() { return s.to_string(); }
+        }
         format!("{}", x)
     }
 }

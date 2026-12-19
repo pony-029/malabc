@@ -28,6 +28,9 @@ import sys
 #: 二元算子 → MATLAB 运算符（MIR 里 OP-MUL 是**逐元素**，矩阵乘是 OP-MATMUL）
 _BIN = {
     "OP-ADD": "+", "OP-SUB": "-", "OP-MUL": ".*", "OP-DIV": "./",
+    # R1594/P1-8：比较/逻辑/幂（否则 cmp_* 往返因"算子不认识"被跳过）
+    "OP-POW": ".^", "OP-GT": ">", "OP-GE": ">=", "OP-LT": "<", "OP-LE": "<=",
+    "OP-EQ": "==", "OP-NE": "~=", "OP-AND": "&", "OP-OR": "|",
 }
 
 #: 一元/归约算子 → MATLAB 函数名（参数按顺序传入）
@@ -38,6 +41,7 @@ _FN = {
     "OP-CEIL": "ceil", "OP-ROUND": "round", "OP-LENGTH": "length",
     "OP-NUMEL": "numel", "OP-NNZ": "nnz", "OP-ANY": "any", "OP-ALL": "all",
     "OP-ISEMPTY": "isempty", "OP-ISEQUAL": "isequal", "OP-ISEQUALK": "isequal",
+    "OP-ISINF": "isinf", "OP-ISNAN": "isnan", "OP-DIFF": "diff",
     # `OP-FIND` 不在这里：它的参数是 `(数组, 阈值, 比较码)`（如 `op:OP-FIND:y:x:0:2`），
     # 直接展开成 `find(x, 0, 2)` 会被 MATLAB 当成 `find(X,K,'direction')` 而报错。
     # 要回译得先把比较码翻成 `x > 0`，本轮不做 —— 宁可跳过，也不生成"能跑但语义错"的代码。
@@ -214,6 +218,15 @@ class Unmirror(object):
             return
         if oid == "OP-INDEX" and len(a) >= 2:
             self._emit("%s = %s(%s);" % (dst, self._e(a[0]), self._e(a[1])))
+            return
+        if oid == "OP-IDX2" and len(a) >= 3:
+            self._emit("%s = %s(%s, %s);" % (dst, self._e(a[0]), self._e(a[1]), self._e(a[2])))
+            return
+        if oid == "OP-SCALAR" and len(a) >= 1:
+            self._emit("%s = %s;" % (dst, self._e(a[0])))
+            return
+        if oid == "OP-SUM2" and len(a) >= 1:
+            self._emit("%s = sum(%s, 2);" % (dst, self._e(a[0])))
             return
         if oid == "OP-SLICE" and len(a) >= 3:
             self._emit("%s = %s(%s:%s);"

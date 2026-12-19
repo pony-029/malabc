@@ -34,7 +34,6 @@ if os.path.join(ROOT, "translate") not in sys.path:
 #: 它们不是"忘了写"，而是"VM 走的是另一条等价路径" —— 但必须写在这里，
 #: 否则下一个人无法区分"有意"与"漏了"。
 VM_MISSING = {
-    "OP-IDX2": "前端降级成 OP-INDEX（列优先线性下标），VM 只见后者",
     "OP-COL": "列切片；前端当前不产生该算子，VM 无等价形态",
 }
 
