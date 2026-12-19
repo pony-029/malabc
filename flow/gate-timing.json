@@ -1,7 +1,14 @@
 {
- "ts": "2026-12-19 08:47:26",
- "total_s": 27.0,
+ "ts": "2026-12-19 08:50:04",
+ "total_s": 104.8,
  "gates": [
+  {
+   "gate": "check_generated_compiles.py",
+   "s": 78.3,
+   "ok": false,
+   "cached": false,
+   "why": "check_generated_compiles: 1 项不合规（GX1–GX2）"
+  },
   {
    "gate": "check_flow_figures.py",
    "s": 13.2,
@@ -46,7 +53,7 @@
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,6 +63,13 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -88,13 +102,6 @@
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -164,14 +171,7 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -227,13 +227,6 @@
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_mir_split.py",
    "s": 0.2,
    "ok": true,
@@ -259,13 +252,6 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_patch_ops.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -339,21 +325,14 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
-   "s": 0.2,
+   "gate": "check_fullflow_classify.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -361,6 +340,20 @@
   },
   {
    "gate": "check_legal_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_patch_ops.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -375,6 +368,20 @@
   },
   {
    "gate": "check_tour.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_version_scheme.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
