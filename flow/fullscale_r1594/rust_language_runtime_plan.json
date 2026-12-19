@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:40:59",
+  "generated_at": "2026-12-19 13:44:45",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -148,11 +148,10 @@
       "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-workflow.html",
       "finalize": "pass",
       "quality": "showcase",
-      "tool": "D:/project/archify v3.3.4",
       "visual_review": "not-requested"
     },
     "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md",
-    "note": "single canonical set; archify artifacts final and will not be updated again"
+    "note": "single canonical set; this Archify redraw is final and frozen (no further updates)"
   },
   "asset_integration": {
     "operators": "translate/operators.py → operators.contract.json single source (Python/Rust/C parity gate planned)",
@@ -228,7 +227,7 @@
     "resolver": "workspace→local/nested→class/parent→cwd→path/pkg/private→builtin; dependency-aware cache",
     "cache_key": "sha256(source_bytes)|normalized_path|contract_abi|runtime_abi|compiler_version"
   },
-  "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
+  "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
   "implementation_status": "m0_contracts_done; m1_m3_m4_catch_err_fields_error_warning_return_strings_char_slice_repl_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned; full_cell_struct_string_classdef_planned",
@@ -345,9 +344,50 @@
   },
   "behavior_spec": "flow/fullscale_r1594/runtime_contracts/failure_samples.json",
   "license_isolation": {
-    "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
-    "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
-    "runtime_oracle": "Python VM semantic origin + golden corpus/corpus_fp + Runtime Contract + red/blue injection; never Octave at runtime"
+    "octave_reference_path": "E:/matlabc/external/octave-src",
+    "octave_commit": "12346efce306",
+    "octave_in_repo": false,
+    "octave_runtime_dependency": false,
+    "octave_copy_or_translate": false,
+    "truth_chain": [
+      "Python VM semantic origin",
+      "golden corpus/corpus_fp",
+      "Runtime Contract",
+      "red/blue injection",
+      "failure_samples.json"
+    ],
+    "rule": "Octave only local read-only behavior study; no GPL source/binary in repo; behavior spec distilled clean-room"
   },
-  "target": "MATLAB Runtime-compatible Language Runtime + superset (deterministic Rust/Capability/AOT+interpreter same core/JSONL replay/behavior samples), deep integration with existing assets; clean-room no Octave dependency"
+  "target": "MATLAB Runtime-compatible full Language Runtime + superset; deep integration with existing Matlabc assets; clean-room (no Octave runtime dependency/copy)",
+  "current_baseline": {
+    "runtime": "rust/matlabc-runtime AST interpreter slice + source-backed .mcbc container/disk cache",
+    "kernel": "rust/matlabc-rt 0.1.0",
+    "tests": "runtime 27/27, kernel 14/14, fast gates 54/54 (not full gates)",
+    "dual_vm_lowering": false,
+    "opcode_vm": false,
+    "full_dynamic_value": false,
+    "octave_source_in_repo": false
+  },
+  "design_doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
+  "clean_room": {
+    "octave_reference_path": "E:/matlabc/external/octave-src",
+    "octave_commit": "12346efce306",
+    "octave_in_repo": false,
+    "octave_runtime_dependency": false,
+    "octave_copy_or_translate": false,
+    "truth_chain": [
+      "Python VM semantic origin",
+      "golden corpus/corpus_fp",
+      "Runtime Contract",
+      "red/blue injection",
+      "failure_samples.json"
+    ],
+    "rule": "Octave only local read-only behavior study; no GPL source/binary in repo; behavior spec distilled clean-room"
+  },
+  "next_p0": [
+    "dynamic Value enum (Num/Char/Str/Cell/Struct/ErrorObject/Handle) refactor + complete cell/cs-list/varargs + full ErrorObject/stack",
+    "single authoritative AST/HIR->opcode lowering + verifier + stack VM + .mcbc opcode payload (no independent dual semantic VM; reference comparison consistent)",
+    "strings/double-quote/command syntax/classdef/packages/path/capability/REPL events; failure_samples red-first",
+    "clean-room behavior spec expansion + Python VM/corpus_fp/contract/red-blue injection truth chain; Octave never runtime oracle"
+  ]
 }

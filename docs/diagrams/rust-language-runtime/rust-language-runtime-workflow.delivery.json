@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "86fce099-0312-43ff-bd47-f6781632cbf1",
+  "receiptId": "75393578-7c37-489b-9e78-71af7083e538",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
   "input": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
   "output": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
   "specification": {
-    "sha256": "5cf2a0bbb9a7c61b28e7c9910ffc2cbc1578f77bcea72cf59077283b25481189",
-    "bytes": 6568
+    "sha256": "0aefec595ad078c9907e746b6537a4acbbeb0cd376683b5fe65a4dd88667b8fa",
+    "bytes": 6482
   },
   "artifact": {
-    "sha256": "87f7c5feec23a8f84f38ab82f8dd0ecf8d851103beaa07007d6e6fa3f09236b2",
-    "bytes": 960422
+    "sha256": "fb6b1346b24b86cfb540745da287fcd30c688a7e3c41a508aaa251555f30cecf",
+    "bytes": 960358
   }
 }

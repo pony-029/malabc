@@ -2,8 +2,8 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "matlabc-rt 语言运行时总架构（最终方案）",
-    "subtitle": "运行时现解析并执行 .m；与现有 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产深度融合",
+    "title": "matlabc-rt 语言运行时总架构（MATLAB Runtime 一致 + 超集方案）",
+    "subtitle": "目标：MATLAB Runtime 语义一致+超集、clean-room、深度融合；当前真实基线：AST解释+source-backed .mcbc（无opcode VM/无双VM）",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html"
@@ -303,26 +303,26 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "定位（最高优先级）",
+      "title": "目标口径",
       "items": [
-        "matlabc-rt = 运行时直接解析并执行 .m/字节码的 MATLAB 兼容语言运行时（非玩具库）",
-        "kernel-mvp（rust/matlabc-rt 0.1.0）仅作为 core 起点；C legacy/Oracle/新 Runtime 分层"
+        "完整 MATLAB Runtime 一致 + 超集：动态Value/索引/end/广播/异常/cell/struct/string/classdef/REPL",
+        "超集：确定性Rust/Result、Capability、AOT+解释同Core、JSONL回放、行为样本、多Session"
       ]
     },
     {
       "dot": "emerald",
-      "title": "深度融合接口（真实资产单源）",
+      "title": "深度融合/唯一权威",
       "items": [
-        "translate/operators.py → operators.contract.json 单源；load_mir 只读兼容桥；mir_eval 仅 Oracle",
-        "rust/m2c/C 冻结；rustgen 链接同一 Runtime facade；保留 55 门 + 规划 runtime 三新门禁；C2 3180 分层"
+        "operators.py单源、旧mir.py仅load_mir桥、Python VM语义原点+corpus_fp、C legacy独立层、rustgen同Core",
+        "唯一权威 AST/HIR→opcode lowering + verifier + 栈式VM（planned；当前无opcode VM/无双VM）"
       ]
     },
     {
       "dot": "rose",
-      "title": "契约冻结/单一来源/红线",
+      "title": "当前基线/clean-room/红线",
       "items": [
-        "方案完成：M0 工件（operators.contract.json/unsupported.registry/runtime-ledger/AST/.mcbc/错误表）已定义；无 P0 开放决策",
-        "同一主题仅一份文档/图/计划，原地更新；唯一图最终封存后不再更新 Archify；方案完成前不测试；未支持显式错误不计 pass"
+        "当前 AST解释切片 + source-backed .mcbc 容器/磁盘缓存；cell/full string/classdef/ErrorObject stack未实现并显式登记",
+        "Octave仅仓库外只读参考，不复制/直译/不入库/不依赖/不作神谕；单源原地更新；known/skip/rejected/planned不计pass"
       ]
     }
   ]

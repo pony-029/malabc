@@ -2,7 +2,7 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "matlabc-rt 端到端执行与交付流程（最终方案）",
+    "title": "matlabc-rt 执行/交付流程（MATLAB Runtime 一致+超集方案）",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-workflow.html"
@@ -243,26 +243,26 @@
   "cards": [
     {
       "dot": "cyan",
-      "title": "主路径（运行时现解析并执行）",
+      "title": "目标主路径",
       "items": [
-        "eval_str/eval_file/REPL → Loader → Lexer/Parser → Resolver/HIR → Bytecode/Verifier → VM → Value/Heap/GC/Stdlib/Classes → Result/OutputList",
-        "AOT rustgen 链接同一 Runtime Core；旧 MIR 文本仅 load_mir 兼容输入"
+        "Loader → Lexer/Parser(AST+span) → Resolver/HIR → 唯一权威opcode lowering → Bytecode+verifier → 栈式VM → 动态Value/Heap/GC/Stdlib/Classes → Result/OutputList",
+        "AOT rustgen 链接同一Runtime Core；旧MIR文本仅兼容输入"
       ]
     },
     {
       "dot": "emerald",
-      "title": "M0–M8 交付与回滚（文档已并入唯一总设计）",
+      "title": "当前基线与待做",
       "items": [
-        "M0 工件冻结（operators.contract/unsupported.registry/runtime-ledger/v1/AST/.mcbc/错误表）→ M1 syntax → M2 compile+verifier → M3 VM 垂直切片",
-        "M4 动态对象/Heap/GC/REPL/path；M5 classdef/包；M6 stdlib/IO/能力；M7 AOT；M8 硬化（之前不测试）"
+        "当前为 AST解释 + source-backed .mcbc 容器/磁盘缓存；无opcode VM/无双VM lowering",
+        "P0：动态Value枚举/cell-cs-list/ErrorObject stack → opcode lowering/verifier/VM → string/classdef/能力/REPL"
       ]
     },
     {
       "dot": "rose",
-      "title": "红线与分层",
+      "title": "红线",
       "items": [
-        "Unsupported/错误带 identifier/file:line/span；known/skip/rejected 不计 pass",
-        "C2 3180 / 旧 kernel / 新 Runtime / Oracle 分层；不静默 skip/except:pass；C 只修安全回归"
+        "Unsupported/Error显式 identifier/file:line/span；known/skip/rejected/planned不计pass",
+        "Octave仅本地只读clean-room参考不依赖/不入库；单源文档/图封存不更新；方案完成前不跑测试"
       ]
     }
   ]
