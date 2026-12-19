@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 13:16:52",
+  "ts": "2026-12-19 13:18:59",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -49,7 +49,8 @@
       "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported",
       "M2 disk container: CompiledModule::to_mcbc_bytes / Runtime::dump_mcbc / Runtime::load_mcbc (magic MCBC/version/ABI/checksum/length fields, BytecodeInvalid/BytecodeVersionMismatch); Runtime::eval_file_cached(path,cache_dir) source-hash-keyed .mcbc disk cache + invalidation",
       "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
-      "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err"
+      "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
+      "REPL/CLI: request_interrupt flag checked in for/while loops (matlabc:Interrupted), workspace_snapshot/format_workspace entries (name/shape/numel); bin matlabc-runtime --eval/file/stdin REPL loop with repl_submit"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -65,7 +66,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 20,
+      "passed": 21,
       "failed": 0,
       "ignored": 0
     },
@@ -78,7 +79,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 34,
+  "passed": 35,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",

@@ -1,6 +1,6 @@
 {
   "schema": "error-identifier-contract/1",
-  "generated_at": "2026-12-19 12:20:00",
+  "generated_at": "2026-12-19 13:18:59",
   "entries": [
     {
       "id": "MATLAB:UndefinedFunction",
@@ -81,6 +81,10 @@
     {
       "id": "matlabc:SourceEncoding",
       "kind": "internal"
+    },
+    {
+      "id": "matlabc:Interrupted",
+      "kind": "limit"
     }
   ]
 }

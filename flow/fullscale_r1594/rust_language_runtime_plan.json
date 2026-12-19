@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:16:52",
+  "generated_at": "2026-12-19 13:18:59",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_trycatch_math_nargin_varargs_repl_protocol_base_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_trycatch_math_nargin_varargs_repl_cli_base_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -276,7 +276,8 @@
       "restricted numeric varargin/varargout: function y=f(varargin) receives scalar extras as vector; function varargout=f(...) expands numeric vector up to nargout; non-scalar varargin element explicit Unsupported",
       "M2 disk container: CompiledModule::to_mcbc_bytes / Runtime::dump_mcbc / Runtime::load_mcbc (magic MCBC/version/ABI/checksum/length fields, BytecodeInvalid/BytecodeVersionMismatch); Runtime::eval_file_cached(path,cache_dir) source-hash-keyed .mcbc disk cache + invalidation",
       "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
-      "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err"
+      "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
+      "REPL/CLI: request_interrupt flag checked in for/while loops (matlabc:Interrupted), workspace_snapshot/format_workspace entries (name/shape/numel); bin matlabc-runtime --eval/file/stdin REPL loop with repl_submit"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",

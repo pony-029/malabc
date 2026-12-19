@@ -1,0 +1,25 @@
+use matlabc_runtime::{ReplResponse, Runtime};
+use std::io::{self, BufRead, Write};
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut rt = Runtime::new();
+    if args.len() == 2 && args[0] == "--eval" {
+        match rt.eval_str(&args[1]) { Ok(o) => { print!("{}", o.output); } Err(e) => { eprintln!("{}", e); std::process::exit(1); } }
+        return;
+    }
+    if args.len() == 1 {
+        match rt.eval_file(std::path::Path::new(&args[0])) { Ok(o) => { print!("{}", o.output); } Err(e) => { eprintln!("{}", e); std::process::exit(1); } }
+        return;
+    }
+    let stdin = io::stdin(); let mut out = io::stdout();
+    loop {
+        print!(">> "); let _ = out.flush();
+        let mut line = String::new(); if stdin.lock().read_line(&mut line).unwrap_or(0) == 0 { break; }
+        if line.trim() == "exit" || line.trim() == "quit" { break; }
+        match rt.repl_submit(&line) {
+            Ok(ReplResponse::Complete(o)) => { print!("{}", o.output); if !o.output.is_empty() && !o.output.ends_with('\n') { println!(); } }
+            Ok(ReplResponse::Incomplete(_)) => { println!("... (incomplete block)"); }
+            Err(e) => { eprintln!("{}", e); }
+        }
+    }
+}

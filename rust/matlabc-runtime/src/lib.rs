@@ -213,12 +213,15 @@ impl Parser {
 pub struct EvalOutput { pub output: String, pub last: Option<MdArray> }
 #[derive(Debug, Clone)]
 pub enum ReplResponse { Complete(EvalOutput), Incomplete(String) }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkspaceEntry { pub name: String, pub shape: Vec<usize> }
+impl WorkspaceEntry { pub fn format(&self) -> String { format!("{}: {:?} (numel={})", self.name, self.shape, self.shape.iter().product::<usize>()) } }
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, interrupt: bool, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), interrupt: false, output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -266,6 +269,12 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    pub fn request_interrupt(&mut self) { self.interrupt = true; }
+    pub fn workspace_snapshot(&self) -> Vec<WorkspaceEntry> {
+        let mut v:Vec<WorkspaceEntry>=self.env.iter().map(|(n,a)|WorkspaceEntry{name:n.clone(),shape:a.shape().to_vec()}).collect();
+        v.sort_by(|a,b|a.name.cmp(&b.name)); v
+    }
+    pub fn format_workspace(&self) -> String { self.workspace_snapshot().iter().map(|e|e.format()).collect::<Vec<_>>().join("\n") }
     /// REPL line evaluation: workspace/functions persist across calls (same as eval_str, explicit name).
     pub fn repl(&mut self, line: &str) -> RtResult<EvalOutput> { self.eval_str(line) }
     /// REPL protocol step: accumulate `...` continuation and incomplete blocks (if/for/while/try/function missing end).
@@ -336,9 +345,9 @@ impl Runtime {
             StmtKind::For(var,rng,body) => {
                 let vals=self.eval_expr(rng,None,s.line,s.col)?; let sh=vals.shape().to_vec(); if sh.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:ForRange","for range must be vector",s.line,s.col)); }
                 let mut guard=0usize;
-                for &x in vals.values() { guard+=1; if guard>1_000_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","loop limit",s.line,s.col)); } self.env.insert(var.clone(), MdArray::scalar(x)); let fl=self.exec_block(body,last)?; match fl { Flow::Break=>break, Flow::Continue=>continue, Flow::Return=>{*flow=Flow::Return; return Ok(());}, Flow::Next=>{} } }
+                for &x in vals.values() { if self.interrupt { self.interrupt=false; return Err(RtError::new(ErrKind::Limit,"matlabc:Interrupted","interrupted",s.line,s.col)); } guard+=1; if guard>1_000_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","loop limit",s.line,s.col)); } self.env.insert(var.clone(), MdArray::scalar(x)); let fl=self.exec_block(body,last)?; match fl { Flow::Break=>break, Flow::Continue=>continue, Flow::Return=>{*flow=Flow::Return; return Ok(());}, Flow::Next=>{} } }
             }
-            StmtKind::While(c,body) => { let mut guard=0usize; while self.truth(c)? { guard+=1; if guard>1_000_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","loop limit",s.line,s.col)); } let fl=self.exec_block(body,last)?; match fl { Flow::Break=>break, Flow::Continue=>continue, Flow::Return=>{*flow=Flow::Return; return Ok(());}, Flow::Next=>{} } } }
+            StmtKind::While(c,body) => { let mut guard=0usize; while self.truth(c)? { if self.interrupt { self.interrupt=false; return Err(RtError::new(ErrKind::Limit,"matlabc:Interrupted","interrupted",s.line,s.col)); } guard+=1; if guard>1_000_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","loop limit",s.line,s.col)); } let fl=self.exec_block(body,last)?; match fl { Flow::Break=>break, Flow::Continue=>continue, Flow::Return=>{*flow=Flow::Return; return Ok(());}, Flow::Next=>{} } } }
             StmtKind::Break => *flow=Flow::Break,
             StmtKind::Continue => *flow=Flow::Continue,
             StmtKind::Return => *flow=Flow::Return,
@@ -655,6 +664,14 @@ mod tests {
         assert!(matches!(rt.repl_submit("for i = 1:2").unwrap(), ReplResponse::Incomplete(_)));
         let r3=rt.repl_submit("y = y + i; end").unwrap(); assert!(matches!(r3, ReplResponse::Complete(_)));
         assert_eq!(rt.get_var("y").unwrap().scalar_value().unwrap(), 6.0);
+    }
+    #[test] fn workspace_snapshot_and_interrupt() {
+        let mut rt=Runtime::new(); rt.eval_str("b=[1 2 3]; a=5;").unwrap();
+        let w=rt.workspace_snapshot(); assert_eq!(w.len(),2); assert_eq!(w[0].name,"a"); assert_eq!(w[1].name,"b"); assert_eq!(w[1].shape,vec![3]);
+        assert!(rt.format_workspace().contains("a: [1] (numel=1)")); assert!(rt.format_workspace().contains("b: [3] (numel=3)"));
+        rt.request_interrupt(); let e=rt.eval_str("for i=1:10; x=i; end").unwrap_err(); assert_eq!(e.identifier,"matlabc:Interrupted");
+        rt.request_interrupt(); let e2=rt.eval_str("i=0; while i<10; i=i+1; end").unwrap_err(); assert_eq!(e2.identifier,"matlabc:Interrupted");
+        rt.eval_str("ok=1;").unwrap(); assert_eq!(rt.get_var("ok").unwrap().scalar_value().unwrap(),1.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
