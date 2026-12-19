@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-19 13:40:59",
+  "generated_at": "2026-12-19 13:48:49",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -101,8 +101,8 @@
       "source": "try; error('my:Id','bad thing'); catch err; a=length(err.identifier); b=length(err.message); c=err.line; d=err.col; end;",
       "expect_error": "matlabc:UnsupportedSyntax",
       "implemented": true,
-      "planned": "ErrorObject stack/value-class/cell integration M4",
-      "expect": "a==5,b==9,c>=1,d>=1 (restricted ErrorObject fields identifier/message/file/line/col; stack field unsupported)"
+      "planned": "multi-frame stack/value-class/cell integration M4",
+      "expect": "a==5,b==9,c>=1,d>=1,slen>0 (restricted ErrorObject identifier/message/file/line/col/stack single-frame; cause/stack-frames planned)"
     },
     {
       "id": "SLICE-02",

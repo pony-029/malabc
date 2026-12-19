@@ -9,12 +9,12 @@ use std::path::Path;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrKind { Syntax, Resolve, Type, Shape, Index, Unsupported, Limit, User, Internal }
 #[derive(Debug, Clone)]
-pub struct RtError { pub kind: ErrKind, pub identifier: String, pub message: String, pub file: String, pub line: usize, pub col: usize }
+pub struct RtError { pub kind: ErrKind, pub identifier: String, pub message: String, pub file: String, pub line: usize, pub col: usize, pub stack: Vec<String> }
 impl RtError {
     fn new(kind: ErrKind, id: &str, msg: impl Into<String>, line: usize, col: usize) -> Self {
-        RtError { kind, identifier: id.into(), message: msg.into(), file: "<eval>".into(), line, col }
+        RtError { kind, identifier: id.into(), message: msg.into(), file: "<eval>".into(), line, col, stack: vec![format!("<eval>:{}:{}",line,col)] }
     }
-    fn at(mut self, file: &str, line: usize) -> Self { if self.file == "<eval>" { self.file = file.into(); } if self.line == 0 { self.line = line; } self }
+    fn at(mut self, file: &str, line: usize) -> Self { if self.file == "<eval>" { self.file = file.into(); } if self.line == 0 { self.line = line; } self.stack = vec![format!("{}:{}:{}", self.file, self.line, self.col)]; self }
 }
 impl fmt::Display for RtError { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}:{}:{}: {}: {}", self.file, self.line, self.col, self.identifier, self.message) } }
 impl std::error::Error for RtError {}
@@ -315,7 +315,7 @@ impl Runtime {
         match self.repl_submit(line) {
             Ok(ReplResponse::Complete(o)) => format!("{{\"event\":\"value_out\",\"output\":\"{}\"}}", json_escape(&o.output)),
             Ok(ReplResponse::Incomplete(b)) => format!("{{\"event\":\"incomplete\",\"buffer\":\"{}\"}}", json_escape(&b)),
-            Err(e) => format!("{{\"event\":\"error\",\"identifier\":\"{}\",\"message\":\"{}\",\"file\":\"{}\",\"line\":{},\"col\":{}}}", json_escape(&e.identifier), json_escape(&e.message), json_escape(&e.file), e.line, e.col),
+            Err(e) => { let st:Vec<String>=e.stack.iter().map(|x|format!("\"{}\"",json_escape(x))).collect(); format!("{{\"event\":\"error\",\"identifier\":\"{}\",\"message\":\"{}\",\"file\":\"{}\",\"line\":{},\"col\":{},\"stack\":[{}]}}", json_escape(&e.identifier), json_escape(&e.message), json_escape(&e.file), e.line, e.col, st.join(",")) },
         }
     }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
@@ -478,6 +478,7 @@ impl Runtime {
                             "file" => ascii_md(&er.file),
                             "line" => Ok(MdArray::scalar(er.line as f64)),
                             "col" => Ok(MdArray::scalar(er.col as f64)),
+                            "stack" => ascii_md(&if er.stack.is_empty() { format!("{}:{}:{}",er.file,er.line,er.col) } else { er.stack.join("\n") }),
                             _ => Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("MException field {field} not in slice"),line,col)),
                         };
                     }
@@ -831,13 +832,14 @@ mod tests {
     }
     #[test] fn m4_catch_err_error_object_fields_ok() {
         let mut rt=Runtime::new();
-        rt.eval_str("flag=0; try; error('my:Id','bad thing'); catch err; idlen=length(err.identifier); mlen=length(err.message); ln=err.line; cl=err.col; flag=1; end;").unwrap();
+        rt.eval_str("flag=0; try; error('my:Id','bad thing'); catch err; idlen=length(err.identifier); mlen=length(err.message); ln=err.line; cl=err.col; slen=length(err.stack); flag=1; end;").unwrap();
         assert_eq!(rt.get_var("flag").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(rt.get_var("idlen").unwrap().scalar_value().unwrap(),5.0);
         assert_eq!(rt.get_var("mlen").unwrap().scalar_value().unwrap(),9.0);
         assert_eq!(rt.get_var("ln").unwrap().scalar_value().unwrap(),1.0);
         assert!(rt.get_var("cl").unwrap().scalar_value().unwrap() > 0.0);
-        let e=rt.eval_str("try; error(1); catch err; z=err.stack; end;").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+        assert!(rt.get_var("slen").unwrap().scalar_value().unwrap() > 0.0);
+        let e=rt.eval_str("try; error(1); catch err; z=err.cause; end;").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
         let e2=rt.eval_str("try; error(1); end;").unwrap_err(); assert_eq!(e2.identifier,"matlabc:ParseError");
     }
     #[test] fn eval_file_script() {

@@ -79,3 +79,5 @@ MATLAB 源码 .m / 旧 MIR 文本(兼容桥) / .mcbc
 - 许可证/clean-room：Octave 仅本地仓库外只读参考，不复制/不直译/不链接/不作为运行时依赖或神谕；行为规范沉淀契约+失败样本，真值链自研。
 - 唯一来源与追溯：唯一总设计/契约/交互说明/计划/两图均在本文件第0/7节列出；Archify 最终重绘已完成并封存，后续不更新；同主题禁止再加版本后缀副本。
 - 结论：**设计/流程方案完成（可进入实现）**；**运行时实现未完成**（M2 opcode VM、M4 完整 Value/cell/ErrorObject stack、M5–M8 仍 planned）。方案阶段按要求不跑项目测试；恢复测试须显式授权。
+
+- 追加实现（M4 ErrorObject stack 受限）：`RtError` 携带 `stack`（当前为单帧 `file:line:col`，嵌套调用多帧待做）；`catch err` 支持 `err.stack`（char 行文本）及 JSONL error 事件 `"stack":[...]`；`err.cause` 等未支持字段仍显式 `matlabc:UnsupportedSyntax`；测试 runtime **27/27**、kernel **14/14**。

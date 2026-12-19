@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 13:40:59",
+  "ts": "2026-12-19 13:48:49",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -57,7 +57,8 @@
       "error(code)->matlabc:UserError; warning(code)->warnings channel; rethrow()->last active error/NoError; try/catch stores last_error; early return slot propagation in functions",
       "single-quoted char rows as numeric ASCII incl doubled quote; postfix transpose (2-D); index slice range A(lo:hi) incl end-k via EndCtx propagation in Binary",
       "char-row error(id,msg)/warning(id,msg) messages (len>1; single-char numeric ambiguity documented); bare nargin/nargout in expressions",
-      "try/catch err restricted ErrorObject fields: err.identifier/message/file (char rows), err.line/col (scalars); catch flag persists; stack field explicit Unsupported"
+      "try/catch err restricted ErrorObject fields: err.identifier/message/file (char rows), err.line/col (scalars); catch flag persists; stack field explicit Unsupported",
+      "ErrorObject restricted stack field (single current frame text via err.stack) + JSONL error event stack array"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -68,7 +69,7 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
-      "ErrorObject stack/value-class fields"
+      "multi-frame ErrorObject stack/cause/value-class fields"
     ]
   },
   "tests": {
