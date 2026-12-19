@@ -208,3 +208,12 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 
 - P1-9 已实现（commit ff2314e2）：未知函数调用 `foo(1)` 的 MIR 原因由误报 `# why:shadowed` 改为明确 `# why:unknown-call`（基名未声明 + 字面量实参），仍 ① 解析/未映射 fail-fast、不计通过。B5 随机补充种子 1595/1596 各 8/8 killed（rollback_clean_all/baseline/post green），定点 12 + 随机 3 种子×8 = **36/36 killed**。
 - 残余 P1：ASan/UBSan 环境不可用（MinGW 缺 libasan/libubsan、clang 不存在）；B5 36/36 仍非全 R1–R12 笛卡尔穷举；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。
+
+## R1594 C2 收口复核（TAG `r1594-c2-closeout-20261219`）
+
+- **口径分层（不合并成 100%）**：A 当前规范 C2 ff_c10 = **3180/3180**（rate 1.0，`corpus_fp=8a1289387318441d`，VM checked3180/ok3180/skip0）；B 历史 C1 ff_c9 归档 = **3150/3180 / 30 fail**（`760dc70c6ed89edd`，30 例 `matmul_mat2x3_mat2x3` 非法形状，只作历史）；C `vm.skip=3` 属于 **B3 套件**（`B3-REJ-01 varargin`、`B3-REJ-02 cell`、`B3-UNSUP-04 method`，桶=能力缺口/策略拒收，infra 0/依赖 0；C2 全量 corpus vm.skip=0）；D 当前仓库无 `sim` 依赖失败项（`test_check_command` 2 个 jsonlab 条件用例在 jsonlab 存在时实跑 3 passed）。
+- **30 例 matmul 复核（不属 KNOWN/P1 永久豁免）**：MATLAB `*` 标准矩阵乘，2×3×2×3 内维 3≠2 非法；现已前端 `reject:matmul-shape-mismatch(2x3*2x3)` → C `skipped (reject:...)` → `④ 策略拒收`（不计 pass、不流入运行时 MLC_ERR/VM skip）；生成器模板修为 `mat2x3×mat3x2`，C2 中该非法模板 0 例、合法模板 30 例；旧样本归档 `backup/old_c1_matmul_mat2x3_mat2x3_v0.m`。
+- **55/56 门禁口径**：`tools/check_*.py` 共 56 个，含 runner `check_all.py`；真实门 `gate-count.json=55`，全量 `check_all` **55/55 全绿 rc=0**（无失败、无 skipped）。若看到「55/56 1 项未过」是把 runner 计入门，或来自不在本仓的 `b4e529d` 快照；当前仓无未过门。
+- **corpus_fp 变更**：C1 `760dc70c6ed89edd` → C2 `8a1289387318441d`，原因=gen_cases matmul 组合修正并新增 `mat3x2` 形状；从生成器重算 3180 例复现同一 fp；旧报告/备份保留；`gate_cache` v5 `_binding_salt` 绑定 rules（failures.json hash）+ 稳定 `corpus_fp`（忽略 ts）。冷缓存重算实测：cold 5.37s → warm 0.20s，`fields_equal=True`、冷写缓存/热命中/原缓存恢复。
+- **跨平台/sanitizer 复评（2026-12-26）**：`wsl.exe` 存在但被安全策略 Program Blacklist 阻断（禁止重试/绕过）；MinGW 缺 `libasan/libubsan`、无 clang；替代验证=Windows Git Bash+MinGW 全量 check_all 55/55、portability、EOL、py36 门禁。复评条件=WSL2/Ubuntu 或 Linux CI 跑全量 check_all + B4 sanitizer 探针 + B5 随机。
+- **R1–R12 长尾**：R1 短路/数组真值、R2 continue/浮点二元、R3 多输出 size/算术下标/method reject、R4 递归、R5 warning 151→0、R6 unknown-call 标签、R11 C1 30 例/归档、R12 55 门禁口径均 **closed**；**开放/部分**：R7 ASan/UBSan（env skip）、R8 WSL2/Linux（blocked）、R9 B5 全笛卡尔/大批量随机（当前定点12+随机3种子×8=36/36 killed）、R10 unknown 库函数白名单/按需实现（保持 fail-fast `# why:unknown-call`）→ 复评日 **2026-12-26**。

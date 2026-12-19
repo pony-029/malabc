@@ -1,0 +1,38 @@
+{
+  "generator": {
+    "rc": 0,
+    "n": 3180,
+    "fp": "8a1289387318441d",
+    "expected": "8a1289387318441d",
+    "same": true
+  },
+  "cold_cache": {
+    "cold_rc": 0,
+    "warm_rc": 0,
+    "cold_secs": 5.37,
+    "warm_secs": 0.2,
+    "cache_written_cold": true,
+    "warm_hit": true,
+    "fields_equal": true,
+    "cache_restored": true
+  },
+  "gates": {
+    "check_py_files": 56,
+    "includes_runner": true,
+    "real_gates_files": 55,
+    "gate_count_json": 55
+  },
+  "wsl": {
+    "available": false,
+    "path_exists": true,
+    "reason": "调用 wsl.exe 被安全策略黑名单阻断（Program Blacklist：wsl.EXE），不可重试/绕过",
+    "re_eval": "在允许的 WSL2/Ubuntu 或 Linux CI 上跑全量 check_all + B4 sanitizer + B5 随机"
+  },
+  "sanitizer": {
+    "gcc_asan_rc": 1,
+    "gcc_ubsan_rc": 1,
+    "clang": "missing",
+    "reason": "MinGW 缺 libasan/libubsan；无 clang/wsl 可用",
+    "re_eval": "安装 sanitizer 运行库或 Linux 容器/CI 复跑"
+  }
+}

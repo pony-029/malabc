@@ -825,5 +825,267 @@
     "why_label": "# why:unknown-call",
     "rule": "OP-INDEX postpass 基名未声明且实参为字面量 → unknown-call（原误标 shadowed）",
     "probe": "foo(1) 仍 ① 解析/未映射 fail-fast，但原因明确"
+  },
+  "c2_closeout": {
+    "ledger": "flow/fullscale_r1594/C2_closeout.json",
+    "doc": "docs/C2_CLOSEOUT_R1594.md",
+    "state_reconciliation": {
+      "head_b4e529d_exists": false,
+      "note": "用户提示的 HEAD b4e529d / corpus_fp f8f129387318641d / 5213 tests / vm.skip=3(84/51/58) / 2例 sim 依赖不在本仓库当前对象库；实际 HEAD=888b058b、corpus_fp=8a1289387318441d、全量门禁 55/55。本收口严格按当前仓库实测记录，不伪造外部快照数字。",
+      "grep_ids_84_51_58": "未在当前 ledgers/classification 找到 84/51/58 用例标识"
+    },
+    "layers": {
+      "A_C2_full": {
+        "scope": "当前规范语料 ff_c10（gen_cases mat2x3×mat3x2 修正后）",
+        "total": 3180,
+        "passed": 3180,
+        "failed": 0,
+        "rate": 1.0,
+        "corpus_fp": "8a1289387318441d",
+        "vm": {
+          "checked": 3180,
+          "ok": 3180,
+          "mismatch": 0,
+          "skip": 0
+        },
+        "source": "flow/fullflow-classify.json"
+      },
+      "B_C1_archived": {
+        "scope": "历史 C1 语料 ff_c9（禁止混入 A）",
+        "total": 3180,
+        "passed": 3150,
+        "failed": 30,
+        "rate": 0.9906,
+        "corpus_fp": "760dc70c6ed89edd",
+        "vm": {
+          "checked": 3150,
+          "ok": 3150,
+          "skip": 30
+        },
+        "fail_reason": "30/30 matmul_mat2x3_mat2x3 非法矩阵乘模板（内维 3!=2）",
+        "archive": "flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json"
+      },
+      "C_vm_skip": {
+        "C2_corpus_vm_skip": 0,
+        "B3_suite_vm_skip": 3,
+        "items": [
+          {
+            "case": "B3-REJ-01",
+            "type": "reject/varargin",
+            "bucket": "能力缺口/策略拒收",
+            "observed": {
+              "kind": "skipped",
+              "values": null
+            },
+            "reason": "varargin/cell 可变签名不可用固定 C 签名表达 → reject:varargin，无 C 数值可比",
+            "re_eval_date": "2026-12-26"
+          },
+          {
+            "case": "B3-REJ-02",
+            "type": "reject/cell",
+            "bucket": "能力缺口/策略拒收",
+            "observed": {
+              "kind": "unmapped",
+              "values": null
+            },
+            "reason": "cell 类型不支持 → reject:cell + 2 条未映射；无 C 数值可比",
+            "re_eval_date": "2026-12-26"
+          },
+          {
+            "case": "B3-UNSUP-04",
+            "type": "reject/method",
+            "bucket": "能力缺口/策略拒收",
+            "observed": {
+              "kind": "unmapped",
+              "values": null
+            },
+            "reason": "对象方法分派 obj.method(x) → reject:method（MIR 有拒收标签，加载仍留 1 条未映射），无 C 数值可比",
+            "re_eval_date": "2026-12-26"
+          }
+        ],
+        "counts": {
+          "capability_policy_reject": 3,
+          "infra": 0,
+          "dependency": 0
+        },
+        "note": "vm.skip=3 实际属于 B3 reject/unsupported 用例，不是 C2 语料；skip 门禁未放宽（QF2 vm.skip>0 即红）"
+      },
+      "D_external_sim_dependency": {
+        "count": 0,
+        "note": "当前仓库 ledgers/classification 无 sim 依赖失败项；test_check_command 的 2 个 jsonlab 条件跳过测试在 E:/temp/matlabc/jsonlab 存在时当前实跑 3 passed；若外部快照有 2 例 sim 依赖需以该快照独立登记，不并入本口径"
+      }
+    },
+    "vm_skip_buckets": [
+      {
+        "case": "B3-REJ-01",
+        "type": "reject/varargin",
+        "bucket": "能力缺口/策略拒收",
+        "observed": {
+          "kind": "skipped",
+          "values": null
+        },
+        "reason": "varargin/cell 可变签名不可用固定 C 签名表达 → reject:varargin，无 C 数值可比",
+        "re_eval_date": "2026-12-26"
+      },
+      {
+        "case": "B3-REJ-02",
+        "type": "reject/cell",
+        "bucket": "能力缺口/策略拒收",
+        "observed": {
+          "kind": "unmapped",
+          "values": null
+        },
+        "reason": "cell 类型不支持 → reject:cell + 2 条未映射；无 C 数值可比",
+        "re_eval_date": "2026-12-26"
+      },
+      {
+        "case": "B3-UNSUP-04",
+        "type": "reject/method",
+        "bucket": "能力缺口/策略拒收",
+        "observed": {
+          "kind": "unmapped",
+          "values": null
+        },
+        "reason": "对象方法分派 obj.method(x) → reject:method（MIR 有拒收标签，加载仍留 1 条未映射），无 C 数值可比",
+        "re_eval_date": "2026-12-26"
+      }
+    ],
+    "gates_55_56": {
+      "check_py_files": 56,
+      "includes_runner_check_all_py": true,
+      "real_gate_files": 55,
+      "gate_count_json": 55,
+      "full_check_all_rc": 0,
+      "executed": "55/55",
+      "failed": 0,
+      "explanation": "tools/check_*.py=56 含 runner check_all.py；真实门 55 道=gate-count.json；全量 check_all 全绿（55/55, 0 failed）。55/56「1项未过」要么把 runner 误当门，要么来自不在本仓的 b4e529d 快照；当前无未过门。"
+    },
+    "corpus_fp_change": {
+      "from_C1": "760dc70c6ed89edd",
+      "to_C2": "8a1289387318441d",
+      "reason": "gen_cases.matmul 模板组合修正（mat2x3×mat2x3 非法 → mat2x3×mat3x2；新增 mat3x2 形状）后重新生成 ff_c10 3180 例",
+      "generator_recompute": {
+        "rc": 0,
+        "n": 3180,
+        "fp": "8a1289387318441d",
+        "expected": "8a1289387318441d",
+        "same": true
+      },
+      "backup_old": "flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json",
+      "backup_before_b6": "flow/fullscale_r1594/backup/fullflow-classify.before_b6.json",
+      "truth": "numeric.expected / TP7 真值与模板修正无关，回归通过（TP1–TP11）",
+      "cache": "gate_cache v5 _binding_salt 绑定 rules(failures.json) sha + corpus_fp（忽略 ts）",
+      "cold_warm_probe": {
+        "cold_rc": 0,
+        "warm_rc": 0,
+        "cold_secs": 5.37,
+        "warm_secs": 0.2,
+        "cache_written_cold": true,
+        "warm_hit": true,
+        "fields_equal": true,
+        "cache_restored": true
+      }
+    },
+    "cross_platform": {
+      "wsl": {
+        "available": false,
+        "path_exists": true,
+        "reason": "调用 wsl.exe 被安全策略黑名单阻断（Program Blacklist：wsl.EXE），不可重试/绕过",
+        "re_eval": "在允许的 WSL2/Ubuntu 或 Linux CI 上跑全量 check_all + B4 sanitizer + B5 随机"
+      },
+      "sanitizer": {
+        "gcc_asan_rc": 1,
+        "gcc_ubsan_rc": 1,
+        "clang": "missing",
+        "reason": "MinGW 缺 libasan/libubsan；无 clang/wsl 可用",
+        "re_eval": "安装 sanitizer 运行库或 Linux 容器/CI 复跑"
+      },
+      "alternative_checks": [
+        "full check_all 55/55 on Windows Git Bash + MinGW gcc",
+        "check_portability OK",
+        "check_eol_convention OK",
+        "check_py36_clean OK（门禁缓存）"
+      ],
+      "re_eval_date": "2026-12-26"
+    },
+    "r1_r12": [
+      {
+        "id": "R1",
+        "item": "短路/数组全元素条件/标量左方向",
+        "status": "closed",
+        "evidence": "B2 43→47/47；audit checks"
+      },
+      {
+        "id": "R2",
+        "item": "continue for/while + 浮点字面量二元",
+        "status": "closed",
+        "evidence": "B2 47/47、B3 24/24"
+      },
+      {
+        "id": "R3",
+        "item": "多输出 [r,c]=size(A) + 条件算术下标 + method reject",
+        "status": "closed",
+        "evidence": "B3 24/24、B2 SC-08"
+      },
+      {
+        "id": "R4",
+        "item": "递归自调用 rec(n-1)=120",
+        "status": "closed",
+        "evidence": "B3-REC-01/24-24"
+      },
+      {
+        "id": "R5",
+        "item": "B4 warning 151→0（-Werror=unused-*）",
+        "status": "closed",
+        "evidence": "reval_c2_b4_warnzero 51/51 warnings=0"
+      },
+      {
+        "id": "R6",
+        "item": "未知库调用明确 # why:unknown-call",
+        "status": "closed_diagnostic_boundary",
+        "evidence": "foo(1) ① unmapped"
+      },
+      {
+        "id": "R7",
+        "item": "ASan/UBSan 实跑",
+        "status": "open_env_skip",
+        "re_eval_date": "2026-12-26",
+        "reason": "MinGW 缺 libasan/libubsan、无 clang/wsl（黑名单）"
+      },
+      {
+        "id": "R8",
+        "item": "Linux/WSL2 跨平台全量复核",
+        "status": "open_blocked",
+        "re_eval_date": "2026-12-26",
+        "reason": "wsl.exe 被安全策略 Program Blacklist 阻断，不可重试/绕过"
+      },
+      {
+        "id": "R9",
+        "item": "B5 全 R1–R12 笛卡尔/大批量随机",
+        "status": "partial",
+        "re_eval_date": "2026-12-26",
+        "evidence": "定点12+随机3种子×8=36/36 killed"
+      },
+      {
+        "id": "R10",
+        "item": "未知库函数白名单/按需实现",
+        "status": "open_known",
+        "re_eval_date": "2026-12-26",
+        "reason": "保持 fail-fast unmapped，不猜"
+      },
+      {
+        "id": "R11",
+        "item": "C1 30例与模板/归档/前端拒绝",
+        "status": "closed",
+        "evidence": "P1_attribution checks=True；C2 无 mat2x3_mat2x3"
+      },
+      {
+        "id": "R12",
+        "item": "55/56 门禁口径与全量 check_all",
+        "status": "closed",
+        "evidence": "55 真实门全绿，runner 不计门"
+      }
+    ],
+    "tag": "r1594-c2-closeout-20261219"
   }
 }

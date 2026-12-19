@@ -1,9 +1,160 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>Matlabc C2 Final Report v2</title><style>body{margin:0;background:#0b1020;color:#e8eefc;font:14px/1.65 'Segoe UI','Microsoft YaHei',sans-serif}main{max-width:1120px;margin:0 auto;padding:26px 30px 60px}h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;border-left:4px solid #37d3ff;padding-left:10px;margin-top:24px}code{font-family:ui-monospace,Consolas,monospace}.hero{background:linear-gradient(135deg,rgba(55,211,255,.12),rgba(181,140,255,.08)),#111b36;border:1px solid #22335c;border-radius:16px;padding:18px 22px}.sub{color:#93a4c8}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}.kpi{background:#111b36;border:1px solid #22335c;border-radius:14px;padding:12px 14px}.kpi .v{font:700 21px ui-monospace,Consolas,monospace;color:#2ee6a6}.kpi .k{font-size:12px;color:#93a4c8}.warn .v{color:#ffbf47}table{width:100%;border-collapse:collapse;background:#111b36;border:1px solid #22335c;border-radius:12px;margin:8px 0 14px}th,td{padding:8px 10px;border-bottom:1px solid #22335c;text-align:left;font-size:12.4px;vertical-align:top}th{background:#0e1830;color:#93a4c8;font-size:11px;text-transform:uppercase}pre{background:#0e1830;border:1px solid #22335c;border-radius:10px;padding:11px;overflow:auto;font-size:12px}.badge{display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:999px;border:1px solid #2e4378;font:11.5px ui-monospace,Consolas,monospace}.green{border-color:#2ee6a6;color:#81f5ce}.amber{border-color:#ffbf47;color:#ffd27a}.red{border-color:#ff5d73;color:#ff8b9c}</style></head><body><main><div class="hero"><h1>Matlabc 全流程测试 · C2 刷新单源报告</h1>
-<div class="sub">run_id <code>FS-R1594-C2-20261218-b26cbb29</code>（parent <code>FS-R1594-20261218-b5fd16b2</code>）· corpus_fp <code>8a1289387318441d</code> · 生成 2026-12-19 10:21:13</div>
+<div class="sub">run_id <code>FS-R1594-C2-20261218-b26cbb29</code>（parent <code>FS-R1594-20261218-b5fd16b2</code>）· corpus_fp <code>8a1289387318441d</code> · 生成 2026-12-19 10:48:28</div>
 <div><span class="badge green">3180/3180 · VM skip=0</span><span class="badge green">check_all --fast rc=0 · 54/54</span><span class="badge green">QF1–QF2 OK</span><span class="badge green">B5 12/12 killed</span><span class="badge green">B4 warnings 0</span><span class="badge green">B6 9/9 scale</span><span class="badge amber">残余 P1 照实列</span></div></div>
 <div class="grid"><div class="kpi "><div class="v">3180/3180</div><div class="k">C2 全量语料通过</div></div><div class="kpi "><div class="v">51/51 · warn 0</div><div class="k">B4 严格编译 + 零 warning</div></div><div class="kpi "><div class="v">30/30 killed</div><div class="k">B5 定点+随机变异</div></div><div class="kpi "><div class="v">9/9</div><div class="k">B6 扩展规模（含 256×256）</div></div><div class="kpi "><div class="v">30/30 · checks all true</div><div class="k">30 例归因 + 前端拒收</div></div><div class="kpi warn"><div class="v">3</div><div class="k">残余 P1 类（未清零不当作通过）</div></div></div>
-<h2>1. C2 语料与 P1 审计</h2><p>3180/3180、fail 0、VM checked/ok 3180 / mismatch 0 / skip 0；corpus_fp 匹配 C2 ledger = <b>True</b>。旧 C1 3150/3180（30 例 mat2x3×mat2x3 非法形状）归档在 backup/，不计 C2 通过率。30/30 归因：标准矩阵乘内维 3≠2 非法形状，现前端 <code>reject:matmul-shape-mismatch</code> / 非广播 <code>reject:shape-mismatch</code>，不走运行时 MLC_ERR。</p><table><thead><tr><th>P1 审计检查</th><th>结果</th></tr></thead><tbody><tr><td>old30_all_inner_mismatch</td><td>True</td></tr><tr><td>invalid_matmul_frontend_reject</td><td>True</td></tr><tr><td>old_sample_frontend_reject</td><td>True</td></tr><tr><td>nonbroadcast_frontend_reject</td><td>True</td></tr><tr><td>unsupported_unmapped</td><td>True</td></tr><tr><td>skip_detail_valid</td><td>True</td></tr><tr><td>QF_ok</td><td>True</td></tr><tr><td>binding_ok</td><td>True</td></tr></tbody></table>
+<h2>1. C2 收口复核（口径分层 / vm.skip=3 / 55-56门禁 / corpus_fp / WSL）</h2><pre>{
+  &quot;A_C2_full&quot;: {
+    &quot;scope&quot;: &quot;当前规范语料 ff_c10（gen_cases mat2x3×mat3x2 修正后）&quot;,
+    &quot;total&quot;: 3180,
+    &quot;passed&quot;: 3180,
+    &quot;failed&quot;: 0,
+    &quot;rate&quot;: 1.0,
+    &quot;corpus_fp&quot;: &quot;8a1289387318441d&quot;,
+    &quot;vm&quot;: {
+      &quot;checked&quot;: 3180,
+      &quot;ok&quot;: 3180,
+      &quot;mismatch&quot;: 0,
+      &quot;skip&quot;: 0
+    },
+    &quot;source&quot;: &quot;flow/fullflow-classify.json&quot;
+  },
+  &quot;B_C1_archived&quot;: {
+    &quot;scope&quot;: &quot;历史 C1 语料 ff_c9（禁止混入 A）&quot;,
+    &quot;total&quot;: 3180,
+    &quot;passed&quot;: 3150,
+    &quot;failed&quot;: 30,
+    &quot;rate&quot;: 0.9906,
+    &quot;corpus_fp&quot;: &quot;760dc70c6ed89edd&quot;,
+    &quot;vm&quot;: {
+      &quot;checked&quot;: 3150,
+      &quot;ok&quot;: 3150,
+      &quot;skip&quot;: 30
+    },
+    &quot;fail_reason&quot;: &quot;30/30 matmul_mat2x3_mat2x3 非法矩阵乘模板（内维 3!=2）&quot;,
+    &quot;archive&quot;: &quot;flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json&quot;
+  },
+  &quot;C_vm_skip&quot;: {
+    &quot;C2_corpus_vm_skip&quot;: 0,
+    &quot;B3_suite_vm_skip&quot;: 3,
+    &quot;items&quot;: [
+      {
+        &quot;case&quot;: &quot;B3-REJ-01&quot;,
+        &quot;type&quot;: &quot;reject/varargin&quot;,
+        &quot;bucket&quot;: &quot;能力缺口/策略拒收&quot;,
+        &quot;observed&quot;: {
+          &quot;kind&quot;: &quot;skipped&quot;,
+          &quot;values&quot;: null
+        },
+        &quot;reason&quot;: &quot;varargin/cell 可变签名不可用固定 C 签名表达 → reject:varargin，无 C 数值可比&quot;,
+        &quot;re_eval_date&quot;: &quot;2026-12-26&quot;
+      },
+      {
+        &quot;case&quot;: &quot;B3-REJ-02&quot;,
+        &quot;type&quot;: &quot;reject/cell&quot;,
+        &quot;bucket&quot;: &quot;能力缺口/策略拒收&quot;,
+        &quot;observed&quot;: {
+          &quot;kind&quot;: &quot;unmapped&quot;,
+          &quot;values&quot;: null
+        },
+        &quot;reason&quot;: &quot;cell 类型不支持 → reject:cell + 2 条未映射；无 C 数值可比&quot;,
+        &quot;re_eval_date&quot;: &quot;2026-12-26&quot;
+      },
+      {
+        &quot;case&quot;: &quot;B3-UNSUP-04&quot;,
+        &quot;type&quot;: &quot;reject/method&quot;,
+        &quot;bucket&quot;: &quot;能力缺口/策略拒收&quot;,
+        &quot;observed&quot;: {
+          &quot;kind&quot;: &quot;unmapped&quot;,
+          &quot;values&quot;: null
+        },
+        &quot;reason&quot;: &quot;对象方法分派 obj.method(x) → reject:method（MIR 有拒收标签，加载仍留 1 条未映射），无 C 数值可比&quot;,
+        &quot;re_eval_date&quot;: &quot;2026-12-26&quot;
+      }
+    ],
+    &quot;counts&quot;: {
+      &quot;capability_policy_reject&quot;: 3,
+      &quot;infra&quot;: 0,
+      &quot;dependency&quot;: 0
+    },
+    &quot;note&quot;: &quot;vm.skip=3 实际属于 B3 reject/unsupported 用例，不是 C2 语料；skip 门禁未放宽（QF2 vm.skip&gt;0 即红）&quot;
+  },
+  &quot;D_external_sim_dependency&quot;: {
+    &quot;count&quot;: 0,
+    &quot;note&quot;: &quot;当前仓库 ledgers/classification 无 sim 依赖失败项；test_check_command 的 2 个 jsonlab 条件跳过测试在 E:/temp/matlabc/jsonlab 存在时当前实跑 3 passed；若外部快照有 2 例 sim 依赖需以该快照独立登记，不并入本口径&quot;
+  }
+}
+{
+  &quot;status&quot;: &quot;closed_frontend_reject_not_KNOWN_exemption&quot;,
+  &quot;legacy_count&quot;: 30,
+  &quot;shape_pair&quot;: &quot;2x3 * 2x3&quot;,
+  &quot;semantics&quot;: &quot;MATLAB * 是标准矩阵乘，内维 3!=2 属非法形状&quot;,
+  &quot;frontend_behavior&quot;: &quot;MIR reject:matmul-shape-mismatch(2x3*2x3) → C skipped (reject:...) → fullflow_classify ④ 策略拒收（不计 pass，不走运行时 MLC_ERR/VM skip 充数）&quot;,
+  &quot;generator_fix&quot;: &quot;gen_cases matmul 组合 mat2x3×mat2x3 → mat2x3×mat3x2（新增 mat3x2）；C2 中 mat2x3_mat2x3=0、mat2x3_mat3x2=30&quot;,
+  &quot;evidence&quot;: [
+    &quot;flow/fullscale_r1594/P1_attribution_R1594.json&quot;,
+    &quot;flow/fullscale_r1594/backup/old_c1_matmul_mat2x3_mat2x3_v0.m&quot;
+  ]
+}
+{
+  &quot;check_py_files&quot;: 56,
+  &quot;includes_runner_check_all_py&quot;: true,
+  &quot;real_gate_files&quot;: 55,
+  &quot;gate_count_json&quot;: 55,
+  &quot;full_check_all_rc&quot;: 0,
+  &quot;executed&quot;: &quot;55/55&quot;,
+  &quot;failed&quot;: 0,
+  &quot;explanation&quot;: &quot;tools/check_*.py=56 含 runner check_all.py；真实门 55 道=gate-count.json；全量 check_all 全绿（55/55, 0 failed）。55/56「1项未过」要么把 runner 误当门，要么来自不在本仓的 b4e529d 快照；当前无未过门。&quot;
+}
+{
+  &quot;from_C1&quot;: &quot;760dc70c6ed89edd&quot;,
+  &quot;to_C2&quot;: &quot;8a1289387318441d&quot;,
+  &quot;reason&quot;: &quot;gen_cases.matmul 模板组合修正（mat2x3×mat2x3 非法 → mat2x3×mat3x2；新增 mat3x2 形状）后重新生成 ff_c10 3180 例&quot;,
+  &quot;generator_recompute&quot;: {
+    &quot;rc&quot;: 0,
+    &quot;n&quot;: 3180,
+    &quot;fp&quot;: &quot;8a1289387318441d&quot;,
+    &quot;expected&quot;: &quot;8a1289387318441d&quot;,
+    &quot;same&quot;: true
+  },
+  &quot;backup_old&quot;: &quot;flow/fullscale_r1594/backup/fullflow-classify.c1_3150.json&quot;,
+  &quot;backup_before_b6&quot;: &quot;flow/fullscale_r1594/backup/fullflow-classify.before_b6.json&quot;,
+  &quot;truth&quot;: &quot;numeric.expected / TP7 真值与模板修正无关，回归通过（TP1–TP11）&quot;,
+  &quot;cache&quot;: &quot;gate_cache v5 _binding_salt 绑定 rules(failures.json) sha + corpus_fp（忽略 ts）&quot;,
+  &quot;cold_warm_probe&quot;: {
+    &quot;cold_rc&quot;: 0,
+    &quot;warm_rc&quot;: 0,
+    &quot;cold_secs&quot;: 5.37,
+    &quot;warm_secs&quot;: 0.2,
+    &quot;cache_written_cold&quot;: true,
+    &quot;warm_hit&quot;: true,
+    &quot;fields_equal&quot;: true,
+    &quot;cache_restored&quot;: true
+  }
+}
+{
+  &quot;wsl&quot;: {
+    &quot;available&quot;: false,
+    &quot;path_exists&quot;: true,
+    &quot;reason&quot;: &quot;调用 wsl.exe 被安全策略黑名单阻断（Program Blacklist：wsl.EXE），不可重试/绕过&quot;,
+    &quot;re_eval&quot;: &quot;在允许的 WSL2/Ubuntu 或 Linux CI 上跑全量 check_all + B4 sanitizer + B5 随机&quot;
+  },
+  &quot;sanitizer&quot;: {
+    &quot;gcc_asan_rc&quot;: 1,
+    &quot;gcc_ubsan_rc&quot;: 1,
+    &quot;clang&quot;: &quot;missing&quot;,
+    &quot;reason&quot;: &quot;MinGW 缺 libasan/libubsan；无 clang/wsl 可用&quot;,
+    &quot;re_eval&quot;: &quot;安装 sanitizer 运行库或 Linux 容器/CI 复跑&quot;
+  },
+  &quot;alternative_checks&quot;: [
+    &quot;full check_all 55/55 on Windows Git Bash + MinGW gcc&quot;,
+    &quot;check_portability OK&quot;,
+    &quot;check_eol_convention OK&quot;,
+    &quot;check_py36_clean OK（门禁缓存）&quot;
+  ],
+  &quot;re_eval_date&quot;: &quot;2026-12-26&quot;
+}</pre>
+<h2>1b. C2 语料与 P1 审计</h2><p>3180/3180、fail 0、VM checked/ok 3180 / mismatch 0 / skip 0；corpus_fp 匹配 C2 ledger = <b>True</b>。旧 C1 3150/3180（30 例 mat2x3×mat2x3 非法形状）归档在 backup/，不计 C2 通过率。30/30 归因：标准矩阵乘内维 3≠2 非法形状，现前端 <code>reject:matmul-shape-mismatch</code> / 非广播 <code>reject:shape-mismatch</code>，不走运行时 MLC_ERR。</p><table><thead><tr><th>P1 审计检查</th><th>结果</th></tr></thead><tbody><tr><td>old30_all_inner_mismatch</td><td>True</td></tr><tr><td>invalid_matmul_frontend_reject</td><td>True</td></tr><tr><td>old_sample_frontend_reject</td><td>True</td></tr><tr><td>nonbroadcast_frontend_reject</td><td>True</td></tr><tr><td>unsupported_unmapped</td><td>True</td></tr><tr><td>skip_detail_valid</td><td>True</td></tr><tr><td>QF_ok</td><td>True</td></tr><tr><td>binding_ok</td><td>True</td></tr></tbody></table>
 <h2>2. Warning 清零与 B4 复验</h2><p>旧基线 151 条（{&quot;&#x27;X&#x27; defined but not used [-Wunused-function]&quot;: 100, &quot;&#x27;X&#x27; defined but not used [-Wunused-variable]&quot;: 49, &quot;unused parameter &#x27;X&#x27; [-Wunused-parameter]&quot;: 2}）→ 现在 <b>0</b> 条；B4 严格编译（含 <code>-Werror=unused-function/-variable/-parameter</code>）<b>51/51</b>、warnings=0。</p>
 <h2>3. B5 扩展变异 / B6 扩展规模</h2><p>B5: injections=6 killed=6 survived=0 kill_rate=1.0 baseline_green=True rollback_clean=True post_rollback_green=True；random seed=[1594, 1595, 1596] pool=None killed=24/24 rollback_clean=True（合计 20/20）。B6 缓存 fields_equal=True；perf_regression=False。</p><table><thead><tr><th>规模用例</th><th>状态</th><th>len</th><th>first</th><th>last</th><th>VM</th><th>确定性</th><th>secs</th></tr></thead><tbody><tr><td>S1_64x64_add</td><td>passed</td><td>4096</td><td>2.0</td><td>8192.0</td><td>ok</td><td>True</td><td>2.02</td></tr><tr><td>S2_64x64_transpose</td><td>passed</td><td>4096</td><td>1.0</td><td>4096.0</td><td>ok</td><td>True</td><td>2.02</td></tr><tr><td>S3_64x64_sum2</td><td>passed</td><td>64</td><td>2080.0</td><td>260128.0</td><td>ok</td><td>True</td><td>1.03</td></tr><tr><td>S4_32x32_diff</td><td>passed</td><td>992</td><td>32.0</td><td>32.0</td><td>ok</td><td>True</td><td>1.03</td></tr><tr><td>S5_stride_col</td><td>passed</td><td>64</td><td>4033.0</td><td>4096.0</td><td>ok</td><td>True</td><td>1.0</td></tr><tr><td>S6_long_idx_list_500</td><td>passed</td><td>500</td><td>1.0</td><td>500.0</td><td>ok</td><td>True</td><td>1.7</td></tr><tr><td>S7_256x256_add</td><td>passed</td><td>65536</td><td>2.0</td><td>131072.0</td><td>ok</td><td>True</td><td>1.01</td></tr><tr><td>S8_literal24</td><td>passed</td><td>24</td><td>1.0</td><td>24.0</td><td>ok</td><td>True</td><td>2.1</td></tr><tr><td>S9_literal_mat17x2</td><td>passed</td><td>34</td><td>1.0</td><td>34.0</td><td>ok</td><td>True</td><td>1.03</td></tr></tbody></table>
-<h2>4. 门禁与残余 P1</h2><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>check_all_full_rc</td><td>0</td></tr><tr><td>executed</td><td>55/55</td></tr><tr><td>registered</td><td>55</td></tr><tr><td>skipped</td><td>[]</td></tr><tr><td>QF</td><td>QF1–QF2 OK</td></tr><tr><td>mode</td><td>full</td></tr></tbody></table><table><thead><tr><th>残余 P1（不当作通过）</th><th>说明</th></tr></thead><tbody><tr><td>P1-1</td><td>ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过</td></tr><tr><td>P1-2</td><td>B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举</td></tr><tr><td>P1-3</td><td>未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）</td></tr></tbody></table>
+<h2>4. 门禁与残余 P1</h2><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>check_all_full_rc</td><td>0</td></tr><tr><td>executed</td><td>55/55</td></tr><tr><td>registered</td><td>55</td></tr><tr><td>skipped</td><td>[]</td></tr><tr><td>QF</td><td>QF1–QF2 OK</td></tr><tr><td>mode</td><td>full</td></tr><tr><td>secs</td><td>198.5</td></tr><tr><td>code_commit</td><td>ff2314e2</td></tr></tbody></table><table><thead><tr><th>残余 P1（不当作通过）</th><th>说明</th></tr></thead><tbody><tr><td>P1-1</td><td>ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过</td></tr><tr><td>P1-2</td><td>B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举</td></tr><tr><td>P1-3</td><td>未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）</td></tr></tbody></table>
 <p class="sub">证据：{&quot;C2_ledger.json&quot;: 2916, &quot;P1_attribution_R1594.json&quot;: 15473, &quot;B4_warnings.json&quot;: 13205, &quot;B4_warnings_zero.json&quot;: 171, &quot;B5_ledger_expanded.json&quot;: 9454, &quot;B6_expanded_ledger.json&quot;: 9126, &quot;reval_c2_b4_warnzero.json&quot;: 33890}；归档：backup/fullflow-classify.c1_3150.json, backup/fullflow-classify.before_b6.json, backup/fullflow-classify.c2_before_reject.json</p></main></body></html>

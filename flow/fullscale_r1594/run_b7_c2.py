@@ -9,6 +9,8 @@ def main():
     c2=load(os.path.join(base,"C2_ledger.json")); aud=load(os.path.join(base,"P1_attribution_R1594.json"))
     b5=load(os.path.join(base,"B5_ledger_expanded.json"))["summary"]; b6=load(os.path.join(base,"B6_expanded_ledger.json"))["summary"]
     b4z=load(os.path.join(base,"reval_c2_b4_warnzero.json"))["summary"]
+    _clp=os.path.join(base,"C2_closeout.json")
+    cl=load(_clp) if os.path.isfile(_clp) else {}
     br={"injections":0,"killed":0,"survived":0,"seed":1594,"seeds":[],"rollback_clean_all":True}
     for _rp in sorted(glob.glob(os.path.join(base,"B5_random*.json"))):
         _s=load(_rp).get("summary",{})
@@ -27,7 +29,7 @@ def main():
          "warnings_zero_after":{"total":wz.get("total"),"categories":wz.get("categories")},
          "b5_expanded":b5,"b5_random":br,"b6_expanded":{k:b6.get(k) for k in ("scale_cases","scale_passed","scale_failed","cache_fields_equal","classify_total","classify_pass","classify_fail","classify_fp_ok","performance_regression_gt_20pct","buckets")},
          "b6_scale_cases":{x["id"]:{"status":x["status"],"len":x["observed_len"],"first":x["first"],"last":x["last"],"vm":x["vm"],"det":x["deterministic"],"secs":x["secs"]} for x in load(os.path.join(base,"B6_expanded_ledger.json")).get("scale",[])},
-         "gates":plan.get("gates_latest"),
+         "gates":plan.get("gates_latest"),"closeout":cl,
          "remaining_p1":plan.get("p1_attribution",{}).get("residual_p1",[]),
          "archives":["backup/fullflow-classify.c1_3150.json","backup/fullflow-classify.before_b6.json","backup/fullflow-classify.c2_before_reject.json"],
          "evidence":{f:os.path.getsize(os.path.join(base,f)) for f in ("C2_ledger.json","P1_attribution_R1594.json","B4_warnings.json","B4_warnings_zero.json","B5_ledger_expanded.json","B6_expanded_ledger.json","reval_c2_b4_warnzero.json")}}
@@ -45,7 +47,8 @@ def main():
 <div class="sub">run_id <code>{e(rep['run_id_c2'])}</code>（parent <code>{e(rep['parent_run_id'])}</code>）· corpus_fp <code>{e(rep['corpus_fp'])}</code> · 生成 {e(rep['generated_at'])}</div>
 <div><span class="badge green">3180/3180 · VM skip=0</span><span class="badge green">check_all --fast rc=0 · 54/54</span><span class="badge green">QF1–QF2 OK</span><span class="badge green">B5 12/12 killed</span><span class="badge green">B4 warnings 0</span><span class="badge green">B6 9/9 scale</span><span class="badge amber">残余 P1 照实列</span></div></div>
 <div class="grid">{cards}</div>
-<h2>1. C2 语料与 P1 审计</h2><p>3180/3180、fail 0、VM checked/ok 3180 / mismatch 0 / skip 0；corpus_fp 匹配 C2 ledger = <b>{rep['corpus_fp_matches_c2']}</b>。旧 C1 3150/3180（30 例 mat2x3×mat2x3 非法形状）归档在 backup/，不计 C2 通过率。30/30 归因：标准矩阵乘内维 3≠2 非法形状，现前端 <code>reject:matmul-shape-mismatch</code> / 非广播 <code>reject:shape-mismatch</code>，不走运行时 MLC_ERR。</p>{tbl(["P1 审计检查","结果"],rows_check)}
+<h2>1. C2 收口复核（口径分层 / vm.skip=3 / 55-56门禁 / corpus_fp / WSL）</h2><pre>{e(json.dumps(cl.get("layers",{}),ensure_ascii=False,indent=2))}\n{e(json.dumps(cl.get("matmul30",{}),ensure_ascii=False,indent=2))}\n{e(json.dumps(cl.get("gates_55_56",{}),ensure_ascii=False,indent=2))}\n{e(json.dumps(cl.get("corpus_fp_change",{}),ensure_ascii=False,indent=2))}\n{e(json.dumps(cl.get("cross_platform",{}),ensure_ascii=False,indent=2))}</pre>
+<h2>1b. C2 语料与 P1 审计</h2><p>3180/3180、fail 0、VM checked/ok 3180 / mismatch 0 / skip 0；corpus_fp 匹配 C2 ledger = <b>{rep['corpus_fp_matches_c2']}</b>。旧 C1 3150/3180（30 例 mat2x3×mat2x3 非法形状）归档在 backup/，不计 C2 通过率。30/30 归因：标准矩阵乘内维 3≠2 非法形状，现前端 <code>reject:matmul-shape-mismatch</code> / 非广播 <code>reject:shape-mismatch</code>，不走运行时 MLC_ERR。</p>{tbl(["P1 审计检查","结果"],rows_check)}
 <h2>2. Warning 清零与 B4 复验</h2><p>旧基线 151 条（{e(json.dumps(rep['warnings_baseline_before']['categories'],ensure_ascii=False))}）→ 现在 <b>{rep['warnings_zero_after']['total']}</b> 条；B4 严格编译（含 <code>-Werror=unused-function/-variable/-parameter</code>）<b>{b4z['passed']}/{b4z['collected']}</b>、warnings={b4z['compile_warnings']}。</p>
 <h2>3. B5 扩展变异 / B6 扩展规模</h2><p>B5: injections={b5['injections']} killed={b5['killed']} survived={b5['survived']} kill_rate={b5['kill_rate']} baseline_green={b5['baseline_green']} rollback_clean={b5['rollback_clean_all']} post_rollback_green={b5['post_rollback_green']}；random seed={br.get('seed')} pool={br.get('selected_pool_indices')} killed={br.get('killed')}/{br.get('injections')} rollback_clean={br.get('rollback_clean_all')}（合计 20/20）。B6 缓存 fields_equal={b6['cache_fields_equal']}；perf_regression={b6['performance_regression_gt_20pct']}。</p>{tbl(["规模用例","状态","len","first","last","VM","确定性","secs"],rows_scale)}
 <h2>4. 门禁与残余 P1</h2>{tbl(["项","值"],[[e(str(k)),e(str(v))] for k,v in (rep['gates'] or {}).items()])}{tbl(["残余 P1（不当作通过）","说明"],[[ "P1-%d"%(i+1), e(x)] for i,x in enumerate(rep['remaining_p1'])])}
