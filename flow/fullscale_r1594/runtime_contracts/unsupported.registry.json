@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-19 13:56:21",
+  "generated_at": "2026-12-19 14:01:13",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -61,7 +61,7 @@
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
-      "reason": "Core script subset unique AST->CoreOp lowering + verifier + stack VM implemented (CORE1 payload); remaining: full opcode set/functions/multi-output/index range/EndCtx/calls/classes/ErrorObject cell Value; source-backed .mcbc full payload still fallback",
+      "reason": "Core script subset opcode .mcbc payload/encode/decode/verifier/load/run implemented (CORE1); remaining: functions/multi-output/index range/EndCtx/calls/classes/full dynamic Value/cell; full runtime .mcbc opcode payload + source-backed fallback still planned",
       "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }

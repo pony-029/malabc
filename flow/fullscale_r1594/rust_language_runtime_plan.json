@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:56:21",
+  "generated_at": "2026-12-19 14:01:13",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "m2_core_script_subset_unique_lowering_verifier_stack_vm_done; full_opcode_mcbc_functions_classes_dynamic_value_cell_planned",
+  "implementation_status": "m2_core_script_subset_opcode_mcbc_payload_done; full_opcode_functions_classes_dynamic_value_cell_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -285,7 +285,8 @@
       "char-row error(id,msg)/warning(id,msg) messages (len>1; single-char numeric ambiguity documented); bare nargin/nargout in expressions",
       "try/catch err restricted ErrorObject fields: err.identifier/message/file (char rows), err.line/col (scalars); catch flag persists; stack field explicit Unsupported",
       "ErrorObject restricted stack field (single current frame text via err.stack) + JSONL error event stack array",
-      "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test"
+      "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test",
+      "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -314,8 +315,8 @@
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
       "full opcode set for functions/multi-output/index range/EndCtx/calls/classes",
-      "opcode payload in .mcbc (currently CORE1 separate payload + source-backed mcbc)",
-      "dag/dual reference comparison if any"
+      "dag/dual reference comparison if any",
+      "full runtime opcode payload (functions/index range/EndCtx/calls/classes) + source-backed fallback integration"
     ],
     "completed": [
       "in-memory CompiledModule",
@@ -323,7 +324,8 @@
       "memory cache/cache_stats",
       "source-backed .mcbc disk container encode/decode with checksum/version checks",
       "eval_file_cached disk cache with source-hash key and invalidation",
-      "core script subset unique lowering + verifier + stack VM (CORE1 payload, bytecode_fp) with AST-oracle mismatch=0 on control-flow test"
+      "core script subset unique lowering + verifier + stack VM (CORE1 payload, bytecode_fp) with AST-oracle mismatch=0 on control-flow test",
+      "core opcode .mcbc payload encode/decode/checksum/verifier/load/run (CORE1)"
     ]
   },
   "external_reference": {

@@ -630,8 +630,20 @@ fn fmt_disp(v: &MdArray) -> String {
 
 #[derive(Debug, Clone, PartialEq)]
 enum CoreOp { Push(f64), Load(String), Store(String), Pop, Unary(String), Binary(String), Range, MakeRow(usize), MakeMatrix(usize), Jump(usize), JumpFalse(usize), IndexGet, CallBuiltin(String, usize), Return }
+impl CoreOp {
+    fn to_line(&self)->String { match self { CoreOp::Push(v)=>format!("Push|{:016x}",v.to_bits()), CoreOp::Load(n)=>format!("Load|{n}"), CoreOp::Store(n)=>format!("Store|{n}"), CoreOp::Pop=>"Pop".into(), CoreOp::Unary(o)=>format!("Unary|{o}"), CoreOp::Binary(o)=>format!("Binary|{o}"), CoreOp::Range=>"Range".into(), CoreOp::MakeRow(k)=>format!("MakeRow|{k}"), CoreOp::MakeMatrix(k)=>format!("MakeMatrix|{k}"), CoreOp::Jump(t)=>format!("Jump|{t}"), CoreOp::JumpFalse(t)=>format!("JumpFalse|{t}"), CoreOp::IndexGet=>"IndexGet".into(), CoreOp::CallBuiltin(n,k)=>format!("CallBuiltin|{n}|{k}"), CoreOp::Return=>"Return".into() } }
+    fn from_line(l:&str)->RtResult<Self> {
+        let p:Vec<&str>=l.split('|').collect();
+        let bad=||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("invalid core op '{l}'"),0,0);
+        Ok(match p[0] { "Push"=>CoreOp::Push(f64::from_bits(u64::from_str_radix(p.get(1).ok_or_else(bad)?,16).map_err(|_|bad())?)), "Load"=>CoreOp::Load(p.get(1).ok_or_else(bad)?.to_string()), "Store"=>CoreOp::Store(p.get(1).ok_or_else(bad)?.to_string()), "Pop"=>CoreOp::Pop, "Unary"=>CoreOp::Unary(p.get(1).ok_or_else(bad)?.to_string()), "Binary"=>CoreOp::Binary(p.get(1).ok_or_else(bad)?.to_string()), "Range"=>CoreOp::Range, "MakeRow"=>CoreOp::MakeRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeMatrix"=>CoreOp::MakeMatrix(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Jump"=>CoreOp::Jump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "JumpFalse"=>CoreOp::JumpFalse(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "IndexGet"=>CoreOp::IndexGet, "CallBuiltin"=>CoreOp::CallBuiltin(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Return"=>CoreOp::Return, _=>return Err(bad()), })
+    }
+}
+fn decode_core_ops(lines:&[String])->RtResult<Vec<CoreOp>> { let mut v=Vec::new(); for l in lines { v.push(CoreOp::from_line(l)?); } verify_core_ops(&v)?; Ok(v) }
 #[derive(Debug, Clone)]
 pub struct CoreModule { pub header: McbcHeader, pub ops: Vec<String>, pub payload: Vec<u8>, pub bytecode_fp: String }
+impl CoreModule {
+    pub fn to_mcbc_bytes(&self)->Vec<u8> { format!("MCBC|1|0.2|0.1|core-vm-0.1|1|{:016x}\nCORE1\n{}\n", self.header.checksum, self.ops.join("\n")).into_bytes() }
+}
 
 fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>) -> RtResult<()> {
     match e {
@@ -691,14 +703,28 @@ impl Runtime {
         if !prog.functions.is_empty() { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm functions planned",0,0)); }
         let mut ops=Vec::new(); let mut n=0usize; let mut loops=Vec::new(); for st in &prog.stmts { compile_stmt(st,&mut ops,&mut n,&mut loops).map_err(|e|e.at(file,st.line))?; }
         verify_core_ops(&ops)?;
-        let opstr:Vec<String>=ops.iter().map(|o|format!("{:?}",o)).collect(); let payload=format!("CORE1\n{}\n",opstr.join("\n")).into_bytes(); let fp=format!("{:016x}",fnv1a(&payload));
-        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:fnv1a(format!("{file}\0{src}\0CORE1").as_bytes())};
+        let opstr:Vec<String>=ops.iter().map(|o|o.to_line()).collect(); let payload=format!("CORE1\n{}\n",opstr.join("\n")).into_bytes(); let fp=format!("{:016x}",fnv1a(&payload));
+        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:fnv1a(&payload)};
         Ok(CoreModule{header,ops:opstr,payload,bytecode_fp:fp})
     }
-    pub fn eval_core_vm(&mut self, src:&str) -> RtResult<EvalOutput> {
-        let ts=lex(src).map_err(|e|e.at("<eval>",0))?; let mut ps=Parser::new(ts); let prog=ps.parse_program().map_err(|e|e.at("<eval>",0))?;
-        if !prog.functions.is_empty() { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm functions planned",0,0)); }
-        let mut ops=Vec::new(); let mut n=0usize; let mut loops=Vec::new(); for st in &prog.stmts { compile_stmt(st,&mut ops,&mut n,&mut loops)?; } verify_core_ops(&ops)?;
+    pub fn dump_core_mcbc(&self, src:&str, file:&str) -> RtResult<Vec<u8>> { Ok(self.compile_core(src,file)?.to_mcbc_bytes()) }
+    pub fn load_core_mcbc(&self, bytes:&[u8]) -> RtResult<CoreModule> {
+        let txt=std::str::from_utf8(bytes).map_err(|_|RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","non-utf8 core mcbc",0,0))?;
+        let (hdr,body)=txt.split_once('\n').ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing core header",0,0))?;
+        let hp:Vec<&str>=hdr.split('|').collect();
+        if hp.len()!=7 || hp[0]!="MCBC" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad core magic/header",0,0)); }
+        if hp[1]!="1" || hp[2]!="0.2" || hp[3]!="0.1" || hp[4]!="core-vm-0.1" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeVersionMismatch","core mcbc version/ABI mismatch",0,0)); }
+        let want=u64::from_str_radix(hp[6],16).map_err(|_|RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad core checksum",0,0))?;
+        let (mut lines_iter)=body.lines();
+        if lines_iter.next()!=Some("CORE1") { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing CORE1 payload",0,0)); }
+        let lines:Vec<String>=lines_iter.map(|x|x.to_string()).collect(); let ops=decode_core_ops(&lines)?;
+        let payload=body.as_bytes(); if fnv1a(payload)!=want { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","core mcbc checksum mismatch",0,0)); }
+        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:want};
+        Ok(CoreModule{header,ops:lines,payload:payload.to_vec(),bytecode_fp:format!("{:016x}",fnv1a(payload))})
+    }
+    pub fn eval_core_vm(&mut self, src:&str) -> RtResult<EvalOutput> { let m=self.compile_core(src,"<eval>")?; self.run_core_module(&m) }
+    pub fn run_core_module(&mut self, m:&CoreModule) -> RtResult<EvalOutput> {
+        let ops=decode_core_ops(&m.ops)?;
         let mut stack:Vec<MdArray>=Vec::new(); let mut output=String::new(); let mut ip=0usize; let mut steps=0usize;
         while ip<ops.len() {
             steps+=1; if steps>200_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","core vm step limit",0,0)); }
@@ -959,6 +985,10 @@ mod tests {
         let bad=vec![CoreOp::Jump(999)]; assert_eq!(verify_core_ops(&bad).unwrap_err().identifier,"matlabc:BytecodeInvalid");
         let bad2=vec![CoreOp::Pop]; assert_eq!(verify_core_ops(&bad2).unwrap_err().identifier,"matlabc:BytecodeInvalid");
         let e=rt.compile_core("function y=f(x); y=x; end","<eval>").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+        let bytes=rt.dump_core_mcbc(src,"<eval>").unwrap(); let mm=rt.load_core_mcbc(&bytes).unwrap(); assert_eq!(mm.bytecode_fp,m.bytecode_fp);
+        let mut vm2=Runtime::new(); let o2=vm2.run_core_module(&mm).unwrap(); let _=o2; assert_eq!(vm2.get_var("s").unwrap().scalar_value().unwrap(),9.0);
+        let bad=String::from_utf8(bytes.clone()).unwrap().replace("Push|","BadOp|"); let e2=rt.load_core_mcbc(bad.as_bytes()).unwrap_err(); assert_eq!(e2.identifier,"matlabc:BytecodeInvalid");
+        let bad2=String::from_utf8(bytes.clone()).unwrap().replace("MCBC|1|0.2","MCBC|9|0.2"); let e3=rt.load_core_mcbc(bad2.as_bytes()).unwrap_err(); assert_eq!(e3.identifier,"matlabc:BytecodeVersionMismatch");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
