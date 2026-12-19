@@ -33,7 +33,7 @@
 ## 4. 流程图推荐阅读路径（交互式）
 1. 沿 mainPath 依次点击：`matlab` → `contract` → `gen` → `cargo` → `rt` → `gate`。
 2. 注意 `verify` 泳道：`vm`（Python VM Oracle）通过 `真值 oracle` 虚线进入生成器；`clegacy` 只以 `3180 baseline` 虚线汇入门禁，不覆盖 Rust 主线。
-3. 点击 `gate`：`cargo 15/15 truth` 与 `rt 13/13/14/14 redteam` 是硬证据，`未支持显式跳过` 分支通往 `skip`（写原因+复评日，不计 pass）。
+3. 点击 `gate`：`cargo 15/15 truth` 与 `rt 14/14 redteam` 是硬证据，`未支持显式跳过` 分支通往 `skip`（写原因+复评日，不计 pass）。
 4. 用 Route Probe 选 `matlab` 到 `gate` 验证主路径可解析；用 Node Finder 搜 `skip` 检查红线。
 
 ## 5. 验证与边界

@@ -1,12 +1,12 @@
 {
   "schema": "rust-migration-plan/v0.1",
-  "generated_at": "2026-12-19 11:29:39",
+  "generated_at": "2026-12-19 11:37:10",
   "strategy": "MATLAB -> MIR/HIR -> Runtime-Contract -> Rust(matlabc-rt) + Rust project generator; Python VM=oracle; C backend frozen legacy/embedded reference",
   "run_id": "FS-R1594-RUST-MVP-20261219",
   "git_commit": "d0fa7dd1",
   "corpus_fp": "8a1289387318441d",
   "runtime": "matlabc-rt 0.1.0",
-  "generator": "rustgen-mvp/0.1",
+  "generator": "rustgen-mvp/0.2",
   "layers": {
     "core_semantics_suite": "B1-B4 full checks green (VM/Rust/C sample)",
     "c_corpus_3180": "3180/3180 C legacy baseline unchanged",
@@ -33,7 +33,8 @@
       "deliverables": [
         "rust/matlabc-rt (column-major MdArray, stride, 1-based/end, broadcast, Result<MatlabError>, COW, dtype promote f64/f32/i64/i32/u32/bool, slice/transpose/hcat/vcat/matmul/diff/reduce)",
         "cargo test 13/13 red-team tests",
-        "RuntimePolicy strict default + runtime_version() API + test (14/14)"
+        "RuntimePolicy strict default + runtime_version() API + test (14/14)",
+        "RuntimePolicy strict/version API（cargo test 14/14）"
       ]
     },
     {
@@ -44,14 +45,15 @@
         "tools/m2c_rust.py",
         "tools/run_rust_mvp.py",
         "flow/fullscale_r1594/rust_mvp_project (Cargo.toml/src/matlab/*.rs/tests/truth.rs/matlabc-manifest.json)",
-        "15/15 generated truth tests green"
+        "15/15 generated truth tests green",
+        "src/main.rs CLI + manifest function_meta；rustgen 0.2"
       ]
     },
     {
       "id": "S3",
       "name": "三端对拍 + 红蓝闭环",
       "status": "partial",
-      "gates": "VM<->Rust selected 15/15 mismatch=0; C legacy 3180 separate; full 3180 VM<->Rust<->C not yet automated",
+      "gates": "VM<->Rust 15/15 mismatch=0；C legacy↔Rust 15/15 c_rust_mismatch=0；three_end_subset_mismatch=0（仅 15 samples 子集；全量 3180 Rust 未跑）",
       "next_due": "2026-12-26"
     },
     {
@@ -64,10 +66,10 @@
   "metrics": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "a8c8b150",
+    "git_commit": "63f852cd",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
-    "generator": "rustgen-mvp/0.1",
+    "generator": "rustgen-mvp/0.2",
     "passed": 29,
     "failed": 0,
     "skipped": 0,
@@ -79,6 +81,9 @@
     "runtime_tests_passed": 14,
     "runtime_tests_failed": 0,
     "mismatch": 0,
+    "c_rust_compared": 15,
+    "c_rust_mismatch": 0,
+    "three_end_subset_mismatch": 0,
     "all_green": true
   },
   "evidence": [

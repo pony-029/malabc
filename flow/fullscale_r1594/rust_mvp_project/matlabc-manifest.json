@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-rust-project/v1",
-  "generator": "rustgen-mvp/0.1",
+  "generator": "rustgen-mvp/0.2",
   "runtime": "matlabc-rt 0.1.0",
   "runtime_path": "E:\\matlabc\\malabc\\rust\\matlabc-rt",
   "corpus_fp": "8a1289387318441d",
@@ -26,6 +26,309 @@
   "skipped": [],
   "supported_count": 15,
   "skipped_count": 0,
+  "function_meta": [
+    {
+      "name": "plus1",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sumcols",
+      "args": [
+        {
+          "name": "A",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transit",
+      "args": [
+        {
+          "name": "A",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sum_by_row",
+      "args": [
+        {
+          "name": "A",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emptychk",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "copyarr",
+      "args": [
+        {
+          "name": "A",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hcat2",
+      "args": [
+        {
+          "name": "a",
+          "shape": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "b",
+          "shape": [
+            2,
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flit_scale",
+      "args": [
+        {
+          "name": "a",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diff_basic",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            4
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rootabs",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "anyv",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            4
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "for_acc",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            4
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "while_acc",
+      "args": [
+        {
+          "name": "x",
+          "shape": [
+            4
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pred_vector",
+      "args": [
+        {
+          "name": "a",
+          "shape": [
+            3
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flatit",
+      "args": [
+        {
+          "name": "A",
+          "shape": [
+            2,
+            2
+          ]
+        }
+      ],
+      "rets": [
+        {
+          "name": "y",
+          "shape": [
+            4
+          ]
+        }
+      ]
+    }
+  ],
   "policy": {
     "error_model": "Result<MatlabError>",
     "indexing": "1-based + end",
@@ -33,5 +336,5 @@
     "cow": "Arc::make_mut",
     "strict": true
   },
-  "generated_at": "2026-12-19 11:29:13"
+  "generated_at": "2026-12-19 11:36:34"
 }

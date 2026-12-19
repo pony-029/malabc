@@ -24,7 +24,7 @@ MATLAB 源码
 | S0 冻结与分层 | done_mvp | C 后端冻结声明；`docs/RUNTIME_CONTRACT_V0_1.md`；口径分层（C2 3180 vs Rust 子集 15 vs known/skip 分开） | 文档/门禁持续 |
 | S1 matlabc-rt 核心 | done_mvp | `rust/matlabc-rt/src/lib.rs`：MdArray 列主序+stride、1-based/end、slice、广播、Result 错误、COW、dtype promote、基本算子/归约/矩阵乘/diff | `cargo test` 14/14（越界/形状/NaN/别名等红队） |
 | S2 Rust 工程生成器 MVP | done_mvp | `tools/m2c_rust.py`：MIR→Cargo 工程（src/matlab/模块、manifest、tests/truth.rs）；`run_rust_mvp.py` | 15/15 生成函数 `cargo test` 全绿；VM↔Rust **mismatch=0**；绑定 `corpus_fp=8a1289387318441d` |
-| S3 三端对拍+红蓝闭环 | partial | VM↔Rust 15/15；C legacy 3180/3180 分层并列；未声称全量三端 | 2026-12-26：扩语料+错误路径+注入 |
+| S3 三端对拍+红蓝闭环 | partial | VM↔Rust 15/15 mismatch=0；C legacy↔Rust 子集 15/15 c_rust_mismatch=0；C legacy 全量 3180/3180 分层并列；three_end_subset_mismatch=0（仅子集，不声称全量 3180 Rust） | 2026-12-26：扩语料+错误路径+注入 |
 | S4 探针/性能/UIR-Veriloom | planned | 运行时 policy/探针接口预留 | 2026-12-26 起：先语义稳定再优化 |
 
 ## 风险与边界

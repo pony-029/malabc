@@ -2,7 +2,7 @@
 # MATLAB(MIR) -> Rust Cargo project generator MVP (S2).
 import argparse, hashlib, io, json, math, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
-GEN_VERSION = "rustgen-mvp/0.1"
+GEN_VERSION = "rustgen-mvp/0.2"
 CMP = {"eq":"==","ne":"!=","lt":"<","le":"<=","gt":">","ge":">="}
 UNARY = {"OP-ABS":"abs","OP-SQRT":"sqrt","OP-EXP":"exp","OP-LOG":"log","OP-SIN":"sin","OP-COS":"cos","OP-FLOOR":"floor","OP-CEIL":"ceil","OP-ROUND":"round"}
 BIN = {"OP-ADD":"add","OP-SUB":"sub","OP-MUL":"mul","OP-DIV":"div","OP-POW":"pow","OP-GT":"gt","OP-GE":"ge","OP-LT":"lt","OP-LE":"le","OP-EQ":"eq","OP-NE":"ne","OP-AND":"and","OP-OR":"or","OP-HCAT":"hcat","OP-VCAT":"vcat","OP-MATMUL":"matmul"}
@@ -131,7 +131,7 @@ def generate(mir_text,out_dir,runtime_path,corpus_fp="",source_name="",source_sh
         if ln.startswith("func:"): cur=ln[5:].strip(); order.append(cur); funcs[cur]=[ln]
         elif cur is not None: funcs[cur].append(ln)
     os.makedirs(os.path.join(out_dir,"src","matlab"),exist_ok=True); os.makedirs(os.path.join(out_dir,"tests"),exist_ok=True)
-    supported=[]; skipped=[]; tests=[]; modlines=[]
+    supported=[]; skipped=[]; tests=[]; modlines=[]; main_calls=[]; fmeta=[]
     try:
         from translate import mir_eval as E
         funcs_vm=E.parse(mir_text); by_nm={f.name:f for f in funcs_vm}; vmout=E.run_all(funcs_vm,shapeless=E.Arr([1.0,2.0,3.0,4.0],[4]))
@@ -142,13 +142,18 @@ def generate(mir_text,out_dir,runtime_path,corpus_fp="",source_name="",source_sh
         io.open(os.path.join(out_dir,"src","matlab",name+".rs"),"w",encoding="utf-8",newline="\n").write(src)
         modlines.append("pub mod %s;"%name); supported.append(name)
         fv=by_nm.get(name); out=vmout.get(name)
+        parts=[]
+        for _,_,sh in meta["args"]:
+            raw=[float(i+1) for i in range(math.prod(sh) if sh else 1)]
+            lits=[rnum(v) for v in col_major(raw, sh)]
+            parts.append("MdArray::from_vec(%s, vec![%s])?"%(sarr(sh) if sh else "&[1]",", ".join(lits)))
+        if parts:
+            main_calls.append('    { let out = matlabc_generated::matlab::%s::%s(%s)?; println!("%s: {}", out.values().iter().map(|x| format!("{}", x)).collect::<Vec<_>>().join(" ")); }' % (name,name,", ".join(parts),name))
+        else:
+            main_calls.append('    { let out = matlabc_generated::matlab::%s::%s()?; println!("%s: {}", out.values().iter().map(|x| format!("{}", x)).collect::<Vec<_>>().join(" ")); }' % (name,name,name))
+        fmeta.append({"name":name,"args":[{"name":an,"shape":ash} for an,_,ash in meta["args"]],"rets":[{"name":rn,"shape":rsh} for rn,_,rsh in meta["rets"]]})
         if fv is not None and out:
             vals=[x for arr in out for x in arr.data]
-            parts=[]
-            for _,_,sh in meta["args"]:
-                raw=[float(i+1) for i in range(math.prod(sh) if sh else 1)]
-                lits=[rnum(v) for v in col_major(raw, sh)]
-                parts.append("MdArray::from_vec(%s, vec![%s])?"%(sarr(sh) if sh else "&[1]",", ".join(lits)))
             # VM Arr stores row-major flat; runtime is column-major: compare by coordinates
             _osh = meta["rets"][0][2] or ([len(vals)] if len(out)==1 and len(out[0].shape)<=1 else out[0].shape)
             exp=", ".join(rnum(v) for v in col_major(vals, _osh))
@@ -168,7 +173,9 @@ fn truth_%s() -> MResult<()> {
     cargo='[package]\nname = "matlabc_generated"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nmatlabc-rt = { path = %s }\n'%json.dumps(os.path.abspath(runtime_path).replace("\\","/"))
     io.open(os.path.join(out_dir,"Cargo.toml"),"w",encoding="utf-8",newline="\n").write(cargo)
     io.open(os.path.join(out_dir,"tests","truth.rs"),"w",encoding="utf-8",newline="\n").write("use matlabc_rt::{MdArray, MResult};\n\n"+"\n".join(tests))
-    man={"schema":"matlabc-rust-project/v1","generator":GEN_VERSION,"runtime":"matlabc-rt 0.1.0","runtime_path":os.path.abspath(runtime_path),"corpus_fp":corpus_fp,"source":source_name,"source_sha256":source_sha,"supported":supported,"skipped":skipped,"supported_count":len(supported),"skipped_count":len(skipped),"policy":{"error_model":"Result<MatlabError>","indexing":"1-based + end","layout":"column-major","cow":"Arc::make_mut","strict":True},"generated_at":time.strftime("%Y-%m-%d %H:%M:%S")}
+    main_rs="use matlabc_rt::{MdArray, MResult};\n\nfn main() -> MResult<()> {\n"+"\n".join(main_calls)+"\n    Ok(())\n}\n"
+    io.open(os.path.join(out_dir,"src","main.rs"),"w",encoding="utf-8",newline="\n").write(main_rs)
+    man={"schema":"matlabc-rust-project/v1","generator":GEN_VERSION,"runtime":"matlabc-rt 0.1.0","runtime_path":os.path.abspath(runtime_path),"corpus_fp":corpus_fp,"source":source_name,"source_sha256":source_sha,"supported":supported,"skipped":skipped,"supported_count":len(supported),"skipped_count":len(skipped),"function_meta":fmeta,"policy":{"error_model":"Result<MatlabError>","indexing":"1-based + end","layout":"column-major","cow":"Arc::make_mut","strict":True},"generated_at":time.strftime("%Y-%m-%d %H:%M:%S")}
     io.open(os.path.join(out_dir,"matlabc-manifest.json"),"w",encoding="utf-8",newline="\n").write(json.dumps(man,ensure_ascii=False,indent=2)+"\n")
     return man
 def main(argv=None):
