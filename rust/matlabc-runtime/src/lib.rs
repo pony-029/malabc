@@ -219,9 +219,9 @@ impl WorkspaceEntry { pub fn format(&self) -> String { format!("{}: {:?} (numel=
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
-pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, interrupt: bool, pub output: String, file: String }
+pub struct Runtime { env: HashMap<String, MdArray>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, pub output: String, file: String }
 impl Runtime {
-    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), interrupt: false, output: String::new(), file: "<eval>".into() } }
+    pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
@@ -269,6 +269,11 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    pub fn runtime_version(&self) -> &'static str { "matlabc-runtime 0.1.0" }
+    pub fn manifest(&self) -> String {
+        format!("{{\"runtime\":\"matlabc-runtime 0.1.0\",\"contract_abi\":\"0.2\",\"runtime_abi\":\"0.1\",\"compiler_version\":\"0.1\",\"bytecode_magic\":\"MCBC\",\"bytecode_format\":1,\"bytecode_payload\":\"source-backed-container\",\"interpreter\":\"AST\",\"unsupported_registry\":\"flow/fullscale_r1594/runtime_contracts/unsupported.registry.json\"}}")
+    }
+    pub fn repl_history(&self) -> &[String] { &self.repl_history }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
     pub fn workspace_snapshot(&self) -> Vec<WorkspaceEntry> {
         let mut v:Vec<WorkspaceEntry>=self.env.iter().map(|(n,a)|WorkspaceEntry{name:n.clone(),shape:a.shape().to_vec()}).collect();
@@ -279,7 +284,7 @@ impl Runtime {
     pub fn repl(&mut self, line: &str) -> RtResult<EvalOutput> { self.eval_str(line) }
     /// REPL protocol step: accumulate `...` continuation and incomplete blocks (if/for/while/try/function missing end).
     pub fn repl_submit(&mut self, line: &str) -> RtResult<ReplResponse> {
-        let trimmed = line.trim_end();
+        let trimmed = line.trim_end(); self.repl_history.push(line.to_string());
         if trimmed.ends_with("...") {
             self.repl_buffer.push_str(&trimmed[..trimmed.len()-3]); self.repl_buffer.push(' ');
             return Ok(ReplResponse::Incomplete(self.repl_buffer.clone()));
@@ -458,10 +463,10 @@ impl Runtime {
                 }
                 // builtins
                 match name.as_str() {
-                    "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix"|"isnan"|"isinf"|"isfinite"|"sign" => {
+                    "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix"|"isnan"|"isinf"|"isfinite"|"sign"|"log1p"|"expm1"|"sinh"|"cosh"|"tanh"|"asin"|"acos"|"atan" => {
                         if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),line,col)); }
                         let v=self.eval_expr(&args[0],None,line,col)?;
-                        let f: fn(f64)->f64 = match name.as_str() { "abs"=>f64::abs, "sqrt"=>f64::sqrt, "exp"=>f64::exp, "log"=>f64::ln, "log2"=>f64::log2, "log10"=>f64::log10, "sin"=>f64::sin, "cos"=>f64::cos, "tan"=>f64::tan, "floor"=>f64::floor, "ceil"=>f64::ceil, "round"=>f64::round, "isnan"=>|x: f64| if x.is_nan(){1.0}else{0.0}, "isinf"=>|x: f64| if x.is_infinite(){1.0}else{0.0}, "isfinite"=>|x: f64| if x.is_finite(){1.0}else{0.0}, "sign"=>|x: f64| if x.is_nan(){f64::NAN}else if x>0.0{1.0}else if x<0.0{-1.0}else{0.0}, _=>f64::trunc };
+                        let f: fn(f64)->f64 = match name.as_str() { "abs"=>f64::abs, "sqrt"=>f64::sqrt, "exp"=>f64::exp, "log"=>f64::ln, "log2"=>f64::log2, "log10"=>f64::log10, "sin"=>f64::sin, "cos"=>f64::cos, "tan"=>f64::tan, "floor"=>f64::floor, "ceil"=>f64::ceil, "round"=>f64::round, "isnan"=>|x: f64| if x.is_nan(){1.0}else{0.0}, "isinf"=>|x: f64| if x.is_infinite(){1.0}else{0.0}, "isfinite"=>|x: f64| if x.is_finite(){1.0}else{0.0}, "sign"=>|x: f64| if x.is_nan(){f64::NAN}else if x>0.0{1.0}else if x<0.0{-1.0}else{0.0}, "log1p"=>f64::ln_1p, "expm1"=>f64::exp_m1, "sinh"=>f64::sinh, "cosh"=>f64::cosh, "tanh"=>f64::tanh, "asin"=>f64::asin, "acos"=>f64::acos, "atan"=>f64::atan, _=>f64::trunc };
                         return map_unary(&v,f);
                     }
                     "atan2"|"hypot" => {
@@ -672,6 +677,15 @@ mod tests {
         rt.request_interrupt(); let e=rt.eval_str("for i=1:10; x=i; end").unwrap_err(); assert_eq!(e.identifier,"matlabc:Interrupted");
         rt.request_interrupt(); let e2=rt.eval_str("i=0; while i<10; i=i+1; end").unwrap_err(); assert_eq!(e2.identifier,"matlabc:Interrupted");
         rt.eval_str("ok=1;").unwrap(); assert_eq!(rt.get_var("ok").unwrap().scalar_value().unwrap(),1.0);
+    }
+    #[test] fn manifest_repl_history_and_more_octave_math() {
+        let mut rt=Runtime::new();
+        let m=rt.manifest(); assert!(m.contains("matlabc-runtime 0.1.0") && m.contains("contract_abi\":\"0.2") && m.contains("MCBC"));
+        rt.repl_submit("a = 1;").unwrap(); rt.repl_submit("if 1 < 2").unwrap(); let _=rt.repl_submit("end").unwrap();
+        let h=rt.repl_history(); assert_eq!(h.len(),3); assert_eq!(h[0],"a = 1;");
+        rt.eval_str("l=log1p(0); e=expm1(0); sh=sinh(0); ch=cosh(0); th=tanh(0); as=asin(0); ac=acos(1); at=atan(0);").unwrap();
+        assert_eq!(rt.get_var("l").unwrap().scalar_value().unwrap(),0.0); assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(rt.get_var("ch").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("at").unwrap().scalar_value().unwrap(),0.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
