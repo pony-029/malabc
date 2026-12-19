@@ -2,8 +2,8 @@
   "schema": "rust-mvp-ledger/v1",
   "run_id": "FS-R1594-RUST-MVP-20261219",
   "stage": "S1+S2 MVP",
-  "git_commit": "d0fa7dd1",
-  "ts": "2026-12-19 11:18:23",
+  "git_commit": "a8c8b150",
+  "ts": "2026-12-19 11:29:15",
   "corpus_fp": "8a1289387318441d",
   "runtime": "matlabc-rt 0.1.0",
   "generator": "rustgen-mvp/0.1",
@@ -47,26 +47,26 @@
     "rc": 0,
     "passed": 15,
     "failed": 0,
-    "secs": 1.54,
+    "secs": 1.53,
     "tail": " the identifier to snake case: `a`\n\nwarning: variable `A` should have a snake case name\n --> src\\matlab\\flatit.rs:4:15\n  |\n4 | pub fn flatit(A: MdArray) -> MResult<MdArray> {\n  |               ^ help: convert the identifier to snake case: `a`\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 15 tests\n...............\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
   "runtime_cargo_test": {
     "rc": 0,
-    "passed": 13,
+    "passed": 14,
     "failed": 0,
     "secs": 0.17,
-    "redteam_tests": 13,
-    "tail": "\nrunning 13 tests\n.............\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
+    "redteam_tests": 14,
+    "tail": "\nrunning 14 tests\n..............\ntest result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
   "vm_truth_mismatch": 0,
   "summary": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "d0fa7dd1",
+    "git_commit": "a8c8b150",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
     "generator": "rustgen-mvp/0.1",
-    "passed": 28,
+    "passed": 29,
     "failed": 0,
     "skipped": 0,
     "known": 0,
@@ -74,7 +74,7 @@
     "generator_skipped": 0,
     "truth_tests_passed": 15,
     "truth_tests_failed": 0,
-    "runtime_tests_passed": 13,
+    "runtime_tests_passed": 14,
     "runtime_tests_failed": 0,
     "mismatch": 0,
     "all_green": true
@@ -114,6 +114,6 @@
       "cow": "Arc::make_mut",
       "strict": true
     },
-    "generated_at": "2026-12-19 11:18:21"
+    "generated_at": "2026-12-19 11:29:13"
   }
 }

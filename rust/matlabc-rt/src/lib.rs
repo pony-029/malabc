@@ -2,6 +2,23 @@
 //! broadcasting, Result<MatlabError>, COW (Arc::make_mut), explicit dtype metadata.
 use std::sync::Arc;
 
+/// Runtime-level policy (strict by default; release may relax explicitly, never silently).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuntimePolicy {
+    pub strict: bool,
+    pub trace: bool,
+    pub dtype_promote: bool,
+}
+impl Default for RuntimePolicy {
+    fn default() -> Self { RuntimePolicy { strict: true, trace: false, dtype_promote: true } }
+}
+impl RuntimePolicy {
+    pub fn strict() -> Self { Self::default() }
+    pub fn index_checked(&self) -> bool { self.strict }
+    pub fn trace_enabled(&self) -> bool { self.trace }
+}
+pub fn runtime_version() -> &'static str { "matlabc-rt 0.1.0" }
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatlabError {
     ShapeMismatch(String),
@@ -391,6 +408,11 @@ mod tests {
         let e = MdArray::from_vec(&[0], vec![]).unwrap(); assert!(e.is_empty_scalar().values()[0] == 1.0); assert_eq!(e.numel(), 0);
         assert_eq!(MdArray::range(1.0, 4.0).unwrap().values(), &[1., 2., 3., 4.]);
         assert!(MdArray::range(1.5, 4.0).is_err());
+    }
+    #[test] fn runtime_policy_strict_default_and_version() {
+        let p = RuntimePolicy::default();
+        assert!(p.strict && p.index_checked() && !p.trace_enabled() && p.dtype_promote);
+        assert_eq!(runtime_version(), "matlabc-rt 0.1.0");
     }
     #[test] fn shape_assert_reports_mismatch() {
         let a = v(&[1., 2., 3.]); assert!(a.assert_shape(&[3]).is_ok());

@@ -1,6 +1,6 @@
 {
   "schema": "rust-migration-plan/v0.1",
-  "generated_at": "2026-12-19 11:18:23",
+  "generated_at": "2026-12-19 11:29:39",
   "strategy": "MATLAB -> MIR/HIR -> Runtime-Contract -> Rust(matlabc-rt) + Rust project generator; Python VM=oracle; C backend frozen legacy/embedded reference",
   "run_id": "FS-R1594-RUST-MVP-20261219",
   "git_commit": "d0fa7dd1",
@@ -32,7 +32,8 @@
       "status": "done_mvp",
       "deliverables": [
         "rust/matlabc-rt (column-major MdArray, stride, 1-based/end, broadcast, Result<MatlabError>, COW, dtype promote f64/f32/i64/i32/u32/bool, slice/transpose/hcat/vcat/matmul/diff/reduce)",
-        "cargo test 13/13 red-team tests"
+        "cargo test 13/13 red-team tests",
+        "RuntimePolicy strict default + runtime_version() API + test (14/14)"
       ]
     },
     {
@@ -63,11 +64,11 @@
   "metrics": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "d0fa7dd1",
+    "git_commit": "a8c8b150",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
     "generator": "rustgen-mvp/0.1",
-    "passed": 28,
+    "passed": 29,
     "failed": 0,
     "skipped": 0,
     "known": 0,
@@ -75,7 +76,7 @@
     "generator_skipped": 0,
     "truth_tests_passed": 15,
     "truth_tests_failed": 0,
-    "runtime_tests_passed": 13,
+    "runtime_tests_passed": 14,
     "runtime_tests_failed": 0,
     "mismatch": 0,
     "all_green": true
@@ -129,5 +130,24 @@
     "rust_runtime_cargo_test": "13/13",
     "rust_generated_truth": "15/15",
     "vm_rust_mismatch": 0
+  },
+  "archify": {
+    "architecture": {
+      "candidate": ".archify/architecture-rust-mainline-20261219/candidate.json",
+      "html": ".archify/architecture-rust-mainline-20261219/rust-mainline.html",
+      "finalize": "pass",
+      "quality": "showcase",
+      "visual_review": "not-requested",
+      "review_run": "review-2",
+      "crossovers": "none-reported"
+    },
+    "workflow": {
+      "candidate": ".archify/workflow-rust-delivery-20261219/candidate.json",
+      "html": ".archify/workflow-rust-delivery-20261219/rust-delivery-workflow.html",
+      "finalize": "pass",
+      "quality": "showcase",
+      "visual_review": "not-requested"
+    },
+    "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md"
   }
 }

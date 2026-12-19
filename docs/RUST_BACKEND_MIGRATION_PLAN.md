@@ -22,7 +22,7 @@ MATLAB 源码
 | 阶段 | 状态 | 本轮交付 | 验收/复评 |
 |---|---|---|---|
 | S0 冻结与分层 | done_mvp | C 后端冻结声明；`docs/RUNTIME_CONTRACT_V0_1.md`；口径分层（C2 3180 vs Rust 子集 15 vs known/skip 分开） | 文档/门禁持续 |
-| S1 matlabc-rt 核心 | done_mvp | `rust/matlabc-rt/src/lib.rs`：MdArray 列主序+stride、1-based/end、slice、广播、Result 错误、COW、dtype promote、基本算子/归约/矩阵乘/diff | `cargo test` 13/13（越界/形状/NaN/别名等红队） |
+| S1 matlabc-rt 核心 | done_mvp | `rust/matlabc-rt/src/lib.rs`：MdArray 列主序+stride、1-based/end、slice、广播、Result 错误、COW、dtype promote、基本算子/归约/矩阵乘/diff | `cargo test` 14/14（越界/形状/NaN/别名等红队） |
 | S2 Rust 工程生成器 MVP | done_mvp | `tools/m2c_rust.py`：MIR→Cargo 工程（src/matlab/模块、manifest、tests/truth.rs）；`run_rust_mvp.py` | 15/15 生成函数 `cargo test` 全绿；VM↔Rust **mismatch=0**；绑定 `corpus_fp=8a1289387318441d` |
 | S3 三端对拍+红蓝闭环 | partial | VM↔Rust 15/15；C legacy 3180/3180 分层并列；未声称全量三端 | 2026-12-26：扩语料+错误路径+注入 |
 | S4 探针/性能/UIR-Veriloom | planned | 运行时 policy/探针接口预留 | 2026-12-26 起：先语义稳定再优化 |
@@ -32,3 +32,9 @@ MATLAB 源码
 - 当前 Rust MVP 只覆盖 15 个精选 `translate/examples/numeric` 函数，不是 3180 全量替代；C 遗留仍保留全量基线。
 - 生成项目依赖路径 `matlabc-rt`，临时生成目录由 runner 管理；保留快照 `flow/fullscale_r1594/rust_mvp_project` 不提交 target/Cargo.lock。
 - 下一步红线：不改断言、不删样本、不把 known/skip 算 pass、不静默 except、保持工作区干净并推送。
+
+
+## 交互式架构/流程图（Archify）
+- 架构图：`.archify/architecture-rust-mainline-20261219/rust-mainline.html`（semantic sandwich + Rust 主线；review-2 无 crossover 提示）。
+- 流程图：`.archify/workflow-rust-delivery-20261219/rust-delivery-workflow.html`（主路径/泳道/显式跳过）。
+- 完整交互与阅读路径说明：`docs/RUST_ARCHITECTURE_INTERACTION.md`。

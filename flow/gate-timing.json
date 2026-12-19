@@ -1,17 +1,10 @@
 {
- "ts": "2026-12-19 11:20:55",
- "total_s": 103.4,
+ "ts": "2026-12-19 11:30:39",
+ "total_s": 25.8,
  "gates": [
   {
-   "gate": "check_generated_compiles.py",
-   "s": 76.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_flow_figures.py",
-   "s": 13.4,
+   "s": 12.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,15 +17,15 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_incremental_parity.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "gate": "check_ane.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -45,14 +38,14 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
+   "gate": "check_facts_replay.py",
    "s": 0.5,
    "ok": true,
    "cached": false,
@@ -61,20 +54,6 @@
   {
    "gate": "check_doc_flags.py",
    "s": 0.4,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_parity_registry.py",
-   "s": 0.3,
    "ok": true,
    "cached": true,
    "why": ""
@@ -178,7 +157,7 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -227,13 +206,6 @@
    "why": ""
   },
   {
-   "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_mir_split.py",
    "s": 0.2,
    "ok": true,
@@ -252,6 +224,13 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_parity_registry.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -290,13 +269,6 @@
    "why": ""
   },
   {
-   "gate": "check_release_gates.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -325,6 +297,13 @@
    "why": ""
   },
   {
+   "gate": "check_trend.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
@@ -334,6 +313,13 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -360,7 +346,21 @@
    "why": ""
   },
   {
+   "gate": "check_lsp_doc_parity.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_matlab_grammar.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_release_gates.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -375,13 +375,6 @@
   },
   {
    "gate": "check_tour.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_trend.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

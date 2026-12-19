@@ -19,4 +19,4 @@
 ## 4. ABI / FFI / 内存与后续
 - `#[repr(C)]` 只用于 C FFI 薄边界；Rust 内部类型不暴露裸布局；varargin/cell/struct 在 MVP 显式拒绝/跳过，不硬糊。
 - 确定性 allocator/arena、探针/轨迹、Miri/ASan/UBSan 属 S4 前评审项；本仓库目前只保证 safe Rust + 零第三方依赖。
-- 版本：`matlabc-rt 0.1.0`；回归判据：cargo test（13 红队用例）+ 生成工程 truth tests（绑定 corpus_fp）。
+- 版本：`matlabc-rt 0.1.0`；回归判据：cargo test（14 红队用例）+ 生成工程 truth tests（绑定 corpus_fp）。
