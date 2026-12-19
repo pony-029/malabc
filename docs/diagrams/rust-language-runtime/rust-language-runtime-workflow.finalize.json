@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "workflow",
   "quality": "showcase",
-  "startedAt": "2026-12-19T04:01:38.088Z",
+  "startedAt": "2026-12-19T04:06:44.124Z",
   "specification": {
-    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\candidate-workflow-v3.json",
-    "sha256": "8371c31357c0fccf914ef41d83564b64a096f49a65f76351861dc85f48506921",
-    "bytes": 4399
+    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
+    "sha256": "82a79d904985eb1ccabaf87927f78a9283abc8e25af1b35e2844c82ca7266646",
+    "bytes": 6427
   },
   "artifact": {
-    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
-    "sha256": "88f88d3627f664dc8f58d5aa7469ba0304a3a443186133d0c02bad51035be5c2",
-    "bytes": 949483
+    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
+    "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+    "bytes": 960281
   },
   "stages": {
     "validate": {
@@ -27,8 +27,8 @@
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
         "deliver",
         "workflow",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\candidate-workflow-v3.json",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "--quality",
         "showcase",
         "--json"
@@ -38,8 +38,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "8371c31357c0fccf914ef41d83564b64a096f49a65f76351861dc85f48506921",
-          "bytes": 4399
+          "sha256": "82a79d904985eb1ccabaf87927f78a9283abc8e25af1b35e2844c82ca7266646",
+          "bytes": 6427
         },
         "validation": {
           "checksPassed": 9,
@@ -54,33 +54,33 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 2624,
+      "durationMs": 2531,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
         "deliver",
         "workflow",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\candidate-workflow-v3.json",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "--quality",
         "showcase",
         "--json"
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "5b56b8c8-be23-4b81-bc1b-709a0fbaa8de",
+        "receiptId": "edb52ba8-a620-4080-9bc8-b4c9977d825d",
         "ok": true,
         "command": "deliver",
         "type": "workflow",
-        "input": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\candidate-workflow-v3.json",
-        "output": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "input": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
+        "output": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "specification": {
-          "sha256": "8371c31357c0fccf914ef41d83564b64a096f49a65f76351861dc85f48506921",
-          "bytes": 4399
+          "sha256": "82a79d904985eb1ccabaf87927f78a9283abc8e25af1b35e2844c82ca7266646",
+          "bytes": 6427
         },
         "artifact": {
-          "sha256": "88f88d3627f664dc8f58d5aa7469ba0304a3a443186133d0c02bad51035be5c2",
-          "bytes": 949483
+          "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+          "bytes": 960281
         },
         "validation": {
           "checksPassed": 9,
@@ -111,20 +111,20 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 205,
+      "durationMs": 208,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
         "check",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "--require-provenance"
       ],
       "receipt": {
         "ok": true,
-        "file": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "file": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "artifact": {
-          "sha256": "88f88d3627f664dc8f58d5aa7469ba0304a3a443186133d0c02bad51035be5c2",
-          "bytes": 949483
+          "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+          "bytes": 960281
         },
         "checks": [
           {
@@ -191,18 +191,18 @@
             "containerBorderRuns": 0,
             "labelRouteClearanceIssues": 0,
             "labelCanvasOverflowIssues": 0,
-            "minLabelRouteClearance": 41.4,
+            "minLabelRouteClearance": 19,
             "desktopReadabilityIssues": 0,
             "viewportHeightIssues": 0,
-            "minProjectedNodeTextPx": 6.2,
+            "minProjectedNodeTextPx": 6.041940789473684,
             "maxBends": 0,
             "routesOverSuggestedBends": 0,
             "maxStretch": 1,
             "routesOverSuggestedStretch": 0,
             "minSegmentPx": 8,
             "minInteriorSegmentPx": null,
-            "shortSegmentCount": 3,
-            "shortEndpointSegmentCount": 3,
+            "shortSegmentCount": 4,
+            "shortEndpointSegmentCount": 4,
             "shortInteriorSegmentCount": 0,
             "microSegmentCount": 0
           },
@@ -232,27 +232,27 @@
             "hardFloorMet": true,
             "minimumOwner": {
               "kind": "node",
-              "id": "gates"
+              "id": "bytecode"
             },
-            "minimumSourceTextPx": 6.2,
-            "minimumProjectedTextPx": 6.2,
-            "semanticTextCount": 26
+            "minimumSourceTextPx": 7.9,
+            "minimumProjectedTextPx": 6.041940789473684,
+            "semanticTextCount": 39
           },
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "5b56b8c8-be23-4b81-bc1b-709a0fbaa8de"
+        "deliveryReceiptId": "edb52ba8-a620-4080-9bc8-b4c9977d825d"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1904,
+      "durationMs": 2026,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
         "browser-check",
-        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
+        "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "--json",
         "--require-provenance"
       ],
@@ -265,11 +265,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "5b56b8c8-be23-4b81-bc1b-709a0fbaa8de",
+        "deliveryReceiptId": "edb52ba8-a620-4080-9bc8-b4c9977d825d",
         "artifact": {
-          "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.html",
-          "sha256": "88f88d3627f664dc8f58d5aa7469ba0304a3a443186133d0c02bad51035be5c2",
-          "bytes": 949483
+          "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
+          "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+          "bytes": 960281
         },
         "state": {
           "detail": "read",
@@ -291,14 +291,14 @@
               "innerWidth": 1440,
               "innerHeight": 900,
               "scrollWidth": 1440,
-              "scrollHeight": 1281,
+              "scrollHeight": 900,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1376,
               "diagramWidth": 1346,
@@ -306,80 +306,74 @@
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
-                "svgPx": 1139,
+                "svgPx": 731,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 99,
-                  "spaceAboveNodesPx": 49,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
                   "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "spaceAboveNodesPx": 38,
+                  "spaceBelowNodesPx": 4
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 154,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -402,95 +396,89 @@
               "innerWidth": 1600,
               "innerHeight": 1000,
               "scrollWidth": 1600,
-              "scrollHeight": 1387,
+              "scrollHeight": 1000,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1467,
+              "diagramWidth": 1437,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 40,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -513,95 +501,89 @@
               "innerWidth": 1920,
               "innerHeight": 1080,
               "scrollWidth": 1920,
-              "scrollHeight": 1387,
+              "scrollHeight": 1080,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1856,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1614,
+              "diagramWidth": 1584,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 89,
+                  "spaceAboveNodesPx": 44,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -624,95 +606,89 @@
               "innerWidth": 2048,
               "innerHeight": 1320,
               "scrollWidth": 2048,
-              "scrollHeight": 1405,
+              "scrollHeight": 1320,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1920,
-              "diagramWidth": 1393.5,
+              "diagramWidth": 1870,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
-                "svgPx": 1179,
+                "svgPx": 1015,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
+                  "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 105,
+                  "spaceAboveNodesPx": 52,
+                  "spaceBelowNodesPx": 6
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -788,14 +764,14 @@
               "innerWidth": 1440,
               "innerHeight": 900,
               "scrollWidth": 1440,
-              "scrollHeight": 1281,
+              "scrollHeight": 900,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1376,
               "diagramWidth": 1346,
@@ -803,80 +779,74 @@
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
-                "svgPx": 1139,
+                "svgPx": 731,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 99,
-                  "spaceAboveNodesPx": 49,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
                   "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "spaceAboveNodesPx": 38,
+                  "spaceBelowNodesPx": 4
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 154,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -899,95 +869,89 @@
               "innerWidth": 1600,
               "innerHeight": 1000,
               "scrollWidth": 1600,
-              "scrollHeight": 1387,
+              "scrollHeight": 1000,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1467,
+              "diagramWidth": 1437,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 40,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1010,95 +974,89 @@
               "innerWidth": 1920,
               "innerHeight": 1080,
               "scrollWidth": 1920,
-              "scrollHeight": 1387,
+              "scrollHeight": 1080,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1856,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1614,
+              "diagramWidth": 1584,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 89,
+                  "spaceAboveNodesPx": 44,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1121,95 +1079,89 @@
               "innerWidth": 2048,
               "innerHeight": 1320,
               "scrollWidth": 2048,
-              "scrollHeight": 1405,
+              "scrollHeight": 1320,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1920,
-              "diagramWidth": 1393.5,
+              "diagramWidth": 1870,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
-                "svgPx": 1179,
+                "svgPx": 1015,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
+                  "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 105,
+                  "spaceAboveNodesPx": 52,
+                  "spaceBelowNodesPx": 6
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1237,14 +1189,14 @@
               "innerWidth": 1440,
               "innerHeight": 900,
               "scrollWidth": 1440,
-              "scrollHeight": 1281,
+              "scrollHeight": 900,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1376,
               "diagramWidth": 1346,
@@ -1252,80 +1204,74 @@
                 "bodyPaddingPx": 12,
                 "headerPx": 52,
                 "diagramChromePx": 78,
-                "svgPx": 1139,
+                "svgPx": 731,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 99,
-                  "spaceAboveNodesPx": 49,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 154,
-                  "nodeCount": 1,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
                   "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "spaceAboveNodesPx": 38,
+                  "spaceBelowNodesPx": 4
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 154,
-                  "nodeCount": 2,
+                  "heightPx": 117,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 154,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 75,
-                  "spaceAboveNodesPx": 61,
-                  "spaceBelowNodesPx": 17
+                  "nodeSpanPx": 58,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 13
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1348,95 +1294,89 @@
               "innerWidth": 1600,
               "innerHeight": 1000,
               "scrollWidth": 1600,
-              "scrollHeight": 1387,
+              "scrollHeight": 1000,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1467,
+              "diagramWidth": 1437,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 780,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 40,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 125,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 61,
+                  "spaceAboveNodesPx": 50,
+                  "spaceBelowNodesPx": 14
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1459,95 +1399,89 @@
               "innerWidth": 1920,
               "innerHeight": 1080,
               "scrollWidth": 1920,
-              "scrollHeight": 1387,
+              "scrollHeight": 1080,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
-              "readerWidth": 1856,
-              "diagramWidth": 1393.5,
+              "readerWidth": 1614,
+              "diagramWidth": 1584,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 60,
                 "diagramChromePx": 84,
-                "svgPx": 1179,
+                "svgPx": 860,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 89,
+                  "spaceAboveNodesPx": 44,
+                  "spaceBelowNodesPx": 5
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 138,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 68,
+                  "spaceAboveNodesPx": 55,
+                  "spaceBelowNodesPx": 16
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1570,95 +1504,89 @@
               "innerWidth": 2048,
               "innerHeight": 1320,
               "scrollWidth": 2048,
-              "scrollHeight": 1405,
+              "scrollHeight": 1320,
               "overflowX": false,
-              "overflowY": true,
-              "verticalScrollAccepted": true,
-              "overflowDisposition": "readable-vertical-scroll",
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
               "readerLayout": "adaptive",
-              "readerOverflow": "authored",
-              "readerFit": "width-first",
+              "readerOverflow": null,
+              "readerFit": null,
               "ok": true,
               "readerWidth": 1920,
-              "diagramWidth": 1393.5,
+              "diagramWidth": 1870,
               "pageComposition": {
                 "bodyPaddingPx": 64,
                 "headerPx": 68,
                 "diagramChromePx": 94,
-                "svgPx": 1179,
+                "svgPx": 1015,
                 "cardsPx": 0,
-                "viewBoxHeight": 786
+                "viewBoxHeight": 660
               },
-              "viewBoxWidth": 929,
+              "viewBoxWidth": 1216,
               "workflowLanes": [
                 {
                   "frameId": "lane-0",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 2,
                   "nodeIds": [
-                    "m0"
+                    "entry",
+                    "result"
                   ],
-                  "nodeSpanPx": 102,
-                  "spaceAboveNodesPx": 51,
-                  "spaceBelowNodesPx": 6
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
+                  "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-1",
-                  "heightPx": 159,
-                  "nodeCount": 1,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m12"
+                    "loader",
+                    "parser",
+                    "compiler",
+                    "bytecode"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 },
                 {
                   "frameId": "lane-2",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 3,
                   "nodeIds": [
-                    "m34",
-                    "m56"
+                    "objects",
+                    "stdlib",
+                    "vm"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
+                  "nodeSpanPx": 105,
+                  "spaceAboveNodesPx": 52,
+                  "spaceBelowNodesPx": 6
                 },
                 {
                   "frameId": "lane-3",
-                  "heightPx": 159,
-                  "nodeCount": 2,
+                  "heightPx": 163,
+                  "nodeCount": 4,
                   "nodeIds": [
-                    "m7",
-                    "m8"
-                  ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
-                  "spaceBelowNodesPx": 18
-                },
-                {
-                  "frameId": "lane-4",
-                  "heightPx": 159,
-                  "nodeCount": 3,
-                  "nodeIds": [
-                    "legacy",
                     "oracle",
-                    "gates"
+                    "cback",
+                    "gates",
+                    "unsupported"
                   ],
-                  "nodeSpanPx": 78,
-                  "spaceAboveNodesPx": 63,
+                  "nodeSpanPx": 80,
+                  "spaceAboveNodesPx": 65,
                   "spaceBelowNodesPx": 18
                 }
               ],
-              "minimumProjectedNodeTextPx": 6.2,
-              "minimumProjectedNonEdgeTextPx": 6.2,
+              "minimumProjectedNodeTextPx": 7.9,
+              "minimumProjectedNonEdgeTextPx": 7.9,
               "minimumProjectedEdgeTextPx": 8,
-              "minimumProjectedNodeText": "check_all · 分层 Schema · 审计",
+              "minimumProjectedNodeText": "常量池 · 函数/类表 · source map",
               "minimumProjectedNodeTextDetail": "context",
               "minimumProjectedNodeTextOwner": {
                 "kind": "node",
-                "id": "gates"
+                "id": "bytecode"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1682,7 +1610,7 @@
           "contactSheet": null
         },
         "sidecars": {
-          "receipt": "rust-language-runtime-roadmap-v3.browser-check.json",
+          "receipt": "rust-language-runtime-workflow.browser-check.json",
           "files": []
         }
       }
@@ -1694,13 +1622,13 @@
   },
   "diagnostics": [],
   "evidence": {
-    "receipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.finalize.json",
-    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.finalize-summary.json",
-    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v3\\rust-language-runtime-roadmap-v3.browser-check.json"
+    "receipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-19T04:01:49.264Z",
-  "durationMs": 11176,
+  "finishedAt": "2026-12-19T04:06:54.148Z",
+  "durationMs": 10024,
   "update": {
     "status": "update_available",
     "installedVersion": "3.3.4",

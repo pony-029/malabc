@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "58fa24e6-b345-42cd-9741-8951d8fe92aa",
+  "deliveryReceiptId": "3ef337b0-d723-4834-8f32-8c0e0b11ece8",
   "artifact": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
-    "sha256": "dc808ff690f3de23b05950653d4c5ef721d606229234a862eec13994ac307349",
-    "bytes": 962865
+    "sha256": "84f15aead4606440aad8723d78c4fd112bc62d7ddc3937005d0c8a64f9db27f4",
+    "bytes": 963165
   },
   "state": {
     "detail": "read",
@@ -54,7 +54,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -104,7 +104,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -154,7 +154,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -204,7 +204,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -307,7 +307,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -357,7 +357,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -407,7 +407,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -457,7 +457,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -512,7 +512,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -562,7 +562,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -612,7 +612,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
@@ -662,7 +662,7 @@
         "viewBoxWidth": 1160,
         "minimumProjectedNodeTextPx": 7.2,
         "minimumProjectedNonEdgeTextPx": 7.2,
-        "minimumProjectedEdgeTextPx": 10,
+        "minimumProjectedEdgeTextPx": 9,
         "minimumProjectedNodeText": "作用域/path/pkg/private/end/nargout",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {

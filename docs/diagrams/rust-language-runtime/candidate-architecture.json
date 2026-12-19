@@ -2,8 +2,8 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "matlabc-rt 语言运行时总架构（解析并执行 .m）",
-    "subtitle": "与 Matlabc 现有 MIR/HIR、C 遗留、Python VM 真值、rustgen 与门禁的深度融合",
+    "title": "matlabc-rt 语言运行时总架构（当前方案）",
+    "subtitle": "运行时现解析并执行 .m；与现有 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产深度融合",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html"
@@ -305,24 +305,24 @@
       "dot": "cyan",
       "title": "定位（最高优先级）",
       "items": [
-        "matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时",
-        "当前 rust/matlabc-rt 0.1.0 仅是 Value Kernel 原型（降级为 core），不再冒充完整 Runtime"
+        "matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时（非玩具数值库）",
+        "kernel-mvp（rust/matlabc-rt 0.1.0）仅作为 core 起点；C legacy/Oracle/新 Runtime 分层"
       ]
     },
     {
       "dot": "emerald",
-      "title": "执行契约",
+      "title": "深度融合接口",
       "items": [
-        "所有入口 Result<Value/OutputList, RtError>；MException 带 identifier/file:line/stack",
-        "Unsupported/Undefined/TypeError 显式错误，不静默 skip、不 panic 跨 FFI"
+        "operators.py 单源 → operators.contract.json；load_mir 旧文本兼容桥；mir_eval 只作 Oracle",
+        "rust/m2c C 冻结；tools/m2c_rust.py → rustgen 链接同一 Runtime facade；check_all 保留 55 门并规划 runtime 门"
       ]
     },
     {
       "dot": "rose",
-      "title": "深度融合与分层",
+      "title": "契约与红线",
       "items": [
-        "C 后端冻结为遗留参考；Python VM 真值 Oracle；rustgen AOT 与解释共享同一语义",
-        "C2 3180 / 新 Runtime 覆盖 / known-skip-rejected 分层统计，禁止混算"
+        "Runtime API / REPL 事件 / Bytecode(mcbc) 版本与 verifier / Unsupported registry / 错误 identifier/file:line/span",
+        "M0–M8 路线与门禁/回滚点；所有未支持显式错误不计 pass；不静默 skip/except:pass"
       ]
     }
   ]

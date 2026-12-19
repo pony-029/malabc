@@ -1,10 +1,10 @@
 {
-  "schema": "rust-language-runtime-plan/v1.0",
+  "schema": "rust-language-runtime-plan",
   "generated_at": "2026-12-19 12:02:26",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
-  "contract": "docs/RUNTIME_CONTRACT_V0_2.md",
+  "contract": "docs/RUNTIME_CONTRACT.md",
   "architecture": {
     "frontend": [
       "loader",
@@ -37,7 +37,7 @@
       "status": "done_docs",
       "deliverables": [
         "RUST_LANGUAGE_RUNTIME_DESIGN.md",
-        "RUNTIME_CONTRACT_V0_2.md",
+        "RUNTIME_CONTRACT.md",
         "KNOWN_LIMITS correction"
       ]
     },
@@ -134,54 +134,29 @@
     "C2/C legacy 与新 Runtime 分层统计"
   ],
   "diagrams": {
-    "architecture_v2": {
-      "candidate": "docs/diagrams/rust-language-runtime-v2/candidate-architecture-v2.json",
-      "html": "docs/diagrams/rust-language-runtime-v2/rust-language-runtime-architecture-v2.html",
+    "architecture": {
+      "candidate": "docs/diagrams/rust-language-runtime/candidate-architecture.json",
+      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html",
       "finalize": "pass",
       "quality": "showcase",
       "tool": "D:/project/archify v3.3.4",
       "crossovers": "none-reported",
       "visual_review": "not-requested"
     },
-    "workflow_v2": {
-      "candidate": "docs/diagrams/rust-language-runtime-v2/candidate-workflow-v2.json",
-      "html": "docs/diagrams/rust-language-runtime-v2/rust-language-runtime-execution-workflow-v2.html",
+    "workflow": {
+      "candidate": "docs/diagrams/rust-language-runtime/candidate-workflow.json",
+      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-workflow.html",
       "finalize": "pass",
       "quality": "showcase",
+      "tool": "D:/project/archify v3.3.4",
       "visual_review": "not-requested"
     },
-    "history": [
-      "docs/diagrams/rust-language-runtime/（v1）",
-      ".archify/（kernel-MVP历史图）"
-    ],
     "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md",
-    "architecture_v3": {
-      "candidate": "docs/diagrams/rust-language-runtime-v3/candidate-architecture-v3.json",
-      "html": "docs/diagrams/rust-language-runtime-v3/rust-language-runtime-architecture-v3.html",
-      "finalize": "pass",
-      "quality": "showcase",
-      "tool": "D:/project/archify v3.3.4",
-      "crossovers": "none-reported",
-      "visual_review": "not-requested"
-    },
-    "roadmap_workflow_v3": {
-      "candidate": "docs/diagrams/rust-language-runtime-v3/candidate-workflow-v3.json",
-      "html": "docs/diagrams/rust-language-runtime-v3/rust-language-runtime-roadmap-v3.html",
-      "finalize": "pass",
-      "quality": "showcase",
-      "tool": "D:/project/archify v3.3.4",
-      "visual_review": "not-requested"
-    },
-    "recommended": [
-      "architecture_v3",
-      "roadmap_workflow_v3",
-      "workflow_v2"
-    ]
+    "note": "single canonical document/diagram/plan set; no versioned duplicates"
   },
-  "deep_integration_doc": "docs/RUST_RUNTIME_DEEP_INTEGRATION.md",
   "asset_integration": {
     "operators": "translate/operators.py → operators.contract.json single source (Python/Rust/C parity gate planned)",
-    "legacy_mir": "translate/mir.py frozen as MIR-text v3 compat input via load_mir; primary new matlabc-rt-syntax parses .m",
+    "legacy_mir": "translate/mir.py frozen as MIR-text 当前 compat input via load_mir; primary new matlabc-rt-syntax parses .m",
     "oracle": "translate/mir_eval.py Python VM oracle only",
     "c_backend": "rust/m2c + c_runtime frozen legacy/reference; C2 3180 separate layer",
     "kernel": "rust/matlabc-rt 0.1.0 → matlabc-rt-core (kernel prototype; not full runtime)",
@@ -245,13 +220,13 @@
       "priority": "P2"
     }
   ],
-  "v3_refinement_doc": "docs/RUST_RUNTIME_V3_REFINEMENT.md",
-  "v3_contracts": {
+  "contracts": {
     "api": "Runtime::eval_str/eval_file/load_module/call/repl; traits SourceProvider/Host/NativeFn",
     "bytecode": "MCBC magic+format_version+contract_abi+runtime_abi+checksum; sections constants/functions/classes/strings/deps/provenance; verifier invariants",
     "errors": "identifier/file:line:col/stack/kind; kinds Syntax|Resolve|Type|Shape|Index|Unsupported|Capability|Limit|Internal",
     "repl": "EvalRequest/Incomplete/ValueOut/ErrorOut/Interrupt/WorkspaceSnapshot/SetPath/Shutdown",
     "resolver": "workspace→local/nested→class/parent→cwd→path/pkg/private→builtin; dependency-aware cache",
     "cache_key": "sha256(source_bytes)|normalized_path|contract_abi|runtime_abi|compiler_version"
-  }
+  },
+  "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies"
 }

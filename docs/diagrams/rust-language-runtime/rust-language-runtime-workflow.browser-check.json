@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "485a317a-6bed-46a6-ba6b-8cf6476055a3",
+  "deliveryReceiptId": "edb52ba8-a620-4080-9bc8-b4c9977d825d",
   "artifact": {
-    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-execution-workflow.html",
-    "sha256": "b967401300407239058a3c49a979ac2f1fea8fa48f72cb97635453693085e0cd",
-    "bytes": 959741
+    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
+    "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+    "bytes": 960281
   },
   "state": {
     "detail": "read",
@@ -1351,7 +1351,7 @@
     "contactSheet": null
   },
   "sidecars": {
-    "receipt": "rust-language-runtime-execution-workflow.browser-check.json",
+    "receipt": "rust-language-runtime-workflow.browser-check.json",
     "files": []
   }
 }

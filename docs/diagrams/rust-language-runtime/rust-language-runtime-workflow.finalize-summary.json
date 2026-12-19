@@ -6,14 +6,14 @@
   "type": "workflow",
   "quality": "showcase",
   "specification": {
-    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v2\\candidate-workflow-v2.json",
-    "sha256": "8fe496967eb47be4f0dc6e04c30acf51abf3958eab6bba77838ba2807b8e14bc",
-    "bytes": 6451
+    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
+    "sha256": "82a79d904985eb1ccabaf87927f78a9283abc8e25af1b35e2844c82ca7266646",
+    "bytes": 6427
   },
   "artifact": {
-    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v2\\rust-language-runtime-execution-workflow-v2.html",
-    "sha256": "23d69785375b60ec55c3b66d1f05dd15470bf639022724c4f0f99a4da268f1b4",
-    "bytes": 960283
+    "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
+    "sha256": "6f82d05b1331b84e33cb15a6c9010ba3323d16206543352f61bf45e6fe383d2d",
+    "bytes": 960281
   },
   "gates": {
     "validate": "pass",
@@ -28,9 +28,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v2\\rust-language-runtime-execution-workflow-v2.finalize.json",
-    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v2\\rust-language-runtime-execution-workflow-v2.finalize-summary.json",
-    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime-v2\\rust-language-runtime-execution-workflow-v2.browser-check.json"
+    "receipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.finalize.json",
+    "summaryReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.finalize-summary.json",
+    "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.browser-check.json"
   },
   "update": {
     "status": "update_available",
@@ -46,7 +46,7 @@
     "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
   },
   "visualReview": "not-requested",
-  "durationMs": 11656,
+  "durationMs": 10024,
   "browserCheck": {
     "requested": true,
     "ran": true

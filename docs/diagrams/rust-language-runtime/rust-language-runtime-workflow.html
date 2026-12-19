@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="generator" content="archify 3.3.4">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>matlabc-rt 语言运行时总架构 v3（契约/接口冻结视图）</title>
+  <title>matlabc-rt 端到端执行与交付流程（当前方案）</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -6209,9 +6209,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="蓝图 / 修订 01"
            data-preset-badge-editorial="编辑风格 / 现场笔记">
         <div class="pulse-dot"></div>
-        <h1>matlabc-rt 语言运行时总架构 v3（契约/接口冻结视图）</h1>
+        <h1>matlabc-rt 端到端执行与交付流程（当前方案）</h1>
       </div>
-      <p class="subtitle">运行时现解析并执行 .m；与 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产融合，不丢基线</p>
     </div>
 
 
@@ -6221,9 +6220,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / 图版 04">
-      <svg viewBox="0 0 1160 466" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">matlabc-rt 语言运行时总架构 v3（契约/接口冻结视图）</title>
-        <desc id="archify-diagram-description">运行时现解析并执行 .m；与 translate/、rust/m2c、rust/matlabc-rt kernel、rustgen、fullflow/gates 资产融合，不丢基线</desc>
+      <svg viewBox="0 0 1216 660" data-layout-contract="readable-v2" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="">
+        <title id="archify-diagram-title">matlabc-rt 端到端执行与交付流程（当前方案）</title>
+        <desc id="archify-diagram-description">由 Archify 生成的工作流图。</desc>
         <!-- Definitions -->
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
@@ -6267,309 +6266,281 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <!-- Background Grid -->
         <rect width="100%" height="100%" fill="url(#grid)" />
 
-        <!-- Boundaries (behind everything) -->
+        <!-- Swimlanes -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="1148" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / 宿主 / 入口</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="178" width="1148" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="200" class="t-muted" font-size="10" font-weight="600">02 / 加载 · 语法 · 编译</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="304" width="1148" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="exception-lane" data-composition-frame-id="lane-2-exception" x="46" y="310" width="1136" height="94" rx="8" class="c-security-group" stroke-width="1"/>
+        <text x="54" y="326" class="t-security" font-size="10" font-weight="600">EX / VM 与对象运行时</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="430" width="1148" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="54" y="452" class="t-muted" font-size="10" font-weight="600">04 / 旧资产 / 门禁 / 显式错误</text>
+
+        <!-- Phase headers -->
 
 
-        <!-- Connection paths (before components for correct z-order) -->
-        <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 165 81 L 200 81" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="src" data-edge-to="loader" data-edge-label="读取" data-edge-key="0" data-edge-id="src-loader" data-composition-points="165,81;200,81" data-composition-crossover="halo" data-composition-independent="true" d="M 165 81 L 200 81" class="a-default" data-animate="edge" style="--step:0" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 350 81 L 390 81" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="loader" data-edge-to="syntax" data-edge-label="文本" data-edge-key="1" data-edge-id="loader-syntax" data-composition-points="350,81;390,81" data-composition-crossover="halo" data-composition-independent="true" d="M 350 81 L 390 81" class="a-default" data-animate="edge" style="--step:1" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 545 81 L 580 81" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="syntax" data-edge-to="compile" data-edge-label="AST" data-edge-key="2" data-edge-id="syntax-compile" data-composition-points="545,81;580,81" data-composition-crossover="halo" data-composition-independent="true" d="M 545 81 L 580 81" class="a-default" data-animate="edge" style="--step:2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 740 81 L 775 81" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="compile" data-edge-to="bytecode" data-edge-label="HIR" data-edge-key="3" data-edge-id="compile-bytecode" data-composition-points="740,81;775,81" data-composition-crossover="halo" data-composition-independent="true" d="M 740 81 L 775 81" class="a-default" data-animate="edge" style="--step:3" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 855 112 L 855 128 Q 855 136 863 136 L 928 136 Q 936 136 936 128 L 936 89 Q 936 81 944 81 L 960 81" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="bytecode" data-edge-to="vm" data-edge-label="模块" data-edge-key="4" data-edge-id="bytecode-vm" data-composition-points="855,112;855,136;936,136;936,81;960,81" data-composition-crossover="halo" data-composition-independent="true" d="M 855 112 L 855 128 Q 855 136 863 136 L 928 136 Q 936 136 936 128 L 936 89 Q 936 81 944 81 L 960 81" class="a-default" data-animate="edge" style="--step:4" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 275 112 L 275 190" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="loader" data-edge-to="cache" data-edge-label="命中" data-edge-key="5" data-edge-id="loader-cache" data-composition-points="275,112;275,190" data-composition-crossover="halo" data-composition-independent="true" d="M 275 112 L 275 190" class="a-dashed" data-animate="edge" style="--step:5" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 653 112 L 653 143 Q 653 151 645 151 L 460.5 151 Q 452.5 151 452.5 159 L 452.5 190" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="compile" data-edge-to="classes" data-edge-label="类表" data-edge-key="6" data-edge-id="syntax-classes" data-composition-points="653,112;653,151;452.5,151;452.5,190" data-composition-crossover="halo" data-composition-independent="true" d="M 653 112 L 653 143 Q 653 151 645 151 L 460.5 151 Q 452.5 151 452.5 159 L 452.5 190" class="a-default" data-animate="edge" style="--step:6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 667 112 L 667 143 Q 667 151 659 151 L 653.5 151 Q 645.5 151 645.5 159 L 645.5 190" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="compile" data-edge-to="stdlib" data-edge-label="符号" data-edge-key="7" data-edge-id="compile-stdlib" data-composition-points="667,112;667,151;645.5,151;645.5,190" data-composition-crossover="halo" data-composition-independent="true" d="M 667 112 L 667 143 Q 667 151 659 151 L 653.5 151 Q 645.5 151 645.5 159 L 645.5 190" class="a-default" data-animate="edge" style="--step:7" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1033 112 L 1033 158 Q 1033 166 1025 166 L 667.5 166 Q 659.5 166 659.5 174 L 659.5 190" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="vm" data-edge-to="stdlib" data-edge-label="dispatch" data-edge-key="8" data-edge-id="vm-stdlib" data-composition-points="1033,112;1033,166;659.5,166;659.5,190" data-composition-crossover="halo" data-composition-independent="true" d="M 1033 112 L 1033 158 Q 1033 166 1025 166 L 667.5 166 Q 659.5 166 659.5 174 L 659.5 190" class="a-default" data-animate="edge" style="--step:8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1047 112 L 1047 190" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="vm" data-edge-to="heap" data-edge-label="求值" data-edge-key="9" data-edge-id="vm-heap" data-composition-points="1047,112;1047,190" data-composition-crossover="halo" data-composition-independent="true" d="M 1047 112 L 1047 190" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 190 369 L 220 369" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="legacy" data-edge-to="oracle" data-edge-label="历史" data-edge-key="10" data-edge-id="legacy-oracle" data-composition-points="190,369;220,369" data-composition-crossover="halo" data-composition-independent="true" d="M 190 369 L 220 369" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 395 369 L 445 369" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="oracle" data-edge-to="gates" data-edge-label="truth" data-edge-key="11" data-edge-id="oracle-gates" data-composition-points="395,369;445,369" data-composition-crossover="halo" data-composition-independent="true" d="M 395 369 L 445 369" class="a-default" data-animate="edge" style="--step:11" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 800 340 L 800 302 Q 800 294 808 294 L 967 294 Q 975 294 975 286 L 975 248" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="aot" data-edge-to="heap" data-edge-label="共享 runtime" data-edge-key="12" data-edge-id="aot-heap" data-composition-points="800,340;800,294;975,294;975,248" data-composition-crossover="halo" data-composition-independent="true" d="M 800 340 L 800 302 Q 800 294 808 294 L 967 294 Q 975 294 975 286 L 975 248" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
-        </g>
+        <!-- Workflow groups -->
 
-        <!-- Components -->
-        <g id="node-src" data-node-id="src" data-node-label="MATLAB 源码/字节码" tabindex="0" role="button" aria-label="聚焦MATLAB 源码/字节码，.m · .mcbc · .mat 子集, 架构组件" aria-pressed="false" data-node-kind="external" data-node-sublabel=".m · .mcbc · .mat 子集" data-node-context="架构组件">
-          <title>MATLAB 源码/字节码 · .m · .mcbc · .mat 子集 · 架构组件</title>
-          <rect x="20" y="50" width="145" height="62" rx="8" class="c-mask"/>
-          <rect x="20" y="50" width="145" height="62" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(26 56) scale(0.6875)">
+
+        <!-- Edge paths -->
+        <path data-edge-from="entry" data-edge-to="loader" data-edge-label="eval/load" data-edge-key="0" data-edge-id="e1" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="134,146;134,168;254,168;254,220" d="M 134 146 L 134 160 Q 134 168 142 168 L 246 168 Q 254 168 254 176 L 254 220" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="objects" data-edge-to="cback" data-edge-label="历史对照" data-edge-key="1" data-edge-id="e10" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="660.8,398;660.8,472" d="M 660.8 398 L 660.8 472" class="a-dashed" data-animate="edge" style="--step:7" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="oracle" data-edge-to="parser" data-edge-label="真值行为对照" data-edge-key="2" data-edge-id="e11" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="324,498;470.8,498;470.8,272" d="M 324 498 L 462.8 498 Q 470.8 498 470.8 490 L 470.8 272" class="a-dashed" data-animate="edge" style="--step:8" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="result" data-edge-to="gates" data-edge-label="证据绑定" data-edge-key="3" data-edge-id="e12" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="908.8,146;908.8,162;1200,162;1200,540;908.8,540;908.8,524" d="M 908.8 146 L 908.8 154 Q 908.8 162 916.8 162 L 1192 162 Q 1200 162 1200 170 L 1200 532 Q 1200 540 1192 540 L 916.8 540 Q 908.8 540 908.8 532 L 908.8 524" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="unsupported" data-edge-to="gates" data-edge-label="不计数 pass" data-edge-key="4" data-edge-id="e13" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="1045.2,498;966.8,498" d="M 1045.2 498 L 966.8 498" class="a-dashed" data-animate="edge" style="--step:10" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="loader" data-edge-to="parser" data-edge-label="源码/字节码" data-edge-key="5" data-edge-id="e2" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="328,246;398.8,246" d="M 328 246 L 398.8 246" class="a-emphasis" data-animate="edge" style="--step:1" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="parser" data-edge-to="compiler" data-edge-label="AST" data-edge-key="6" data-edge-id="e3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="542.8,246;580.8,246" d="M 542.8 246 L 580.8 246" class="a-emphasis" data-animate="edge" style="--step:2" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="compiler" data-edge-to="bytecode" data-edge-label="HIR/SSA式字节码" data-edge-key="7" data-edge-id="e4" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="740.8,246;830.8,246" d="M 740.8 246 L 830.8 246" class="a-emphasis" data-animate="edge" style="--step:3" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="bytecode" data-edge-to="vm" data-edge-label="验证模块" data-edge-key="8" data-edge-id="e5" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="986.8,246;1131.2,246;1131.2,338" d="M 986.8 246 L 1123.2 246 Q 1131.2 246 1131.2 254 L 1131.2 338" class="a-emphasis" data-animate="edge" style="--step:4" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="vm" data-edge-to="objects" data-edge-label="Value/Handle" data-edge-key="9" data-edge-id="e6" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="1107.2,338;1107.2,312;660.8,312;660.8,346" d="M 1107.2 338 L 1107.2 320 Q 1107.2 312 1099.2 312 L 668.8 312 Q 660.8 312 660.8 320 L 660.8 346" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="vm" data-edge-to="stdlib" data-edge-label="dispatch" data-edge-key="10" data-edge-id="e7" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="1035.2,372;978.8,372" d="M 1035.2 372 L 978.8 372" class="a-default" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="vm" data-edge-to="result" data-edge-label="返回/异常" data-edge-key="11" data-edge-id="e8" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="1179.2,372;1195.2,372;1195.2,207;884.8,207;884.8,146" d="M 1179.2 372 L 1187.2 372 Q 1195.2 372 1195.2 364 L 1195.2 215 Q 1195.2 207 1187.2 207 L 892.8 207 Q 884.8 207 884.8 199 L 884.8 146" class="a-emphasis" data-animate="edge" style="--step:12" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="vm" data-edge-to="unsupported" data-edge-label="未支持显式错误" data-edge-key="12" data-edge-id="e9" data-composition-routing="workflow-v2-auto" data-edge-role="error" data-composition-points="1107.2,406;1107.2,472" d="M 1107.2 406 L 1107.2 472" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+
+        <!-- Nodes -->
+        <g id="node-entry" data-node-id="entry" data-node-label="CLI / REPL / 宿主" tabindex="0" role="button" aria-label="聚焦CLI / REPL / 宿主，eval_str · eval_file · load · call, 宿主 / 入口" aria-pressed="false" data-node-kind="external" data-node-sublabel="eval_str · eval_file · load · call" data-node-context="宿主 / 入口">
+          <title>CLI / REPL / 宿主 · eval_str · eval_file · load · call · 宿主 / 入口</title>
+          <rect x="48" y="94" width="172" height="52" rx="8" class="c-mask"/>
+          <rect x="48" y="94" width="172" height="52" rx="8" class="c-external" data-animate="node" style="--step:0" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(54 100) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="92.5" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">MATLAB 源码/字节码</text>
-        <text data-detail="context" x="92.5" y="95" class="t-muted" font-size="10.3" text-anchor="middle">.m · .mcbc · .mat 子集</text>
+          <text data-node-label="" data-detail-anchor="" x="134" y="115" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CLI / REPL / 宿主</text>
+          <text data-detail="context" x="134" y="132" class="t-muted" font-size="8" text-anchor="middle">eval_str · eval_file · load · call</text>
         </g>
 
-        <g id="node-loader" data-node-id="loader" data-node-label="Loader/ModuleCache" tabindex="0" role="button" aria-label="聚焦Loader/ModuleCache，编码/路径/哈希/依赖失效, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="编码/路径/哈希/依赖失效" data-node-context="架构组件">
-          <title>Loader/ModuleCache · 编码/路径/哈希/依赖失效 · 架构组件</title>
-          <rect x="200" y="50" width="150" height="62" rx="8" class="c-mask"/>
-          <rect x="200" y="50" width="150" height="62" rx="8" class="c-database" data-animate="node" style="--step:1" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(206 56) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="275" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Loader/ModuleCache</text>
-        <text data-detail="context" x="275" y="95" class="t-muted" font-size="10.2" text-anchor="middle">编码/路径/哈希/依赖失效</text>
-        </g>
-
-        <g id="node-syntax" data-node-id="syntax" data-node-label="Lexer → Parser" tabindex="0" role="button" aria-label="聚焦Lexer → Parser，AST + source span + 语法错误码, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="AST + source span + 语法错误码" data-node-context="架构组件">
-          <title>Lexer → Parser · AST + source span + 语法错误码 · 架构组件</title>
-          <rect x="390" y="50" width="155" height="62" rx="8" class="c-mask"/>
-          <rect x="390" y="50" width="155" height="62" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(396 56) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="467.5" y="79" class="t-primary" font-size="12.7" font-weight="600" text-anchor="middle">Lexer → Parser</text>
-        <text data-detail="context" x="467.5" y="95" class="t-muted" font-size="8.1" text-anchor="middle">AST + source span + 语法错误码</text>
-        </g>
-
-        <g id="node-compile" data-node-id="compile" data-node-label="Resolver / HIR" tabindex="0" role="button" aria-label="聚焦Resolver / HIR，作用域/path/pkg/private/end/nargout, 架构组件" aria-pressed="false" data-node-kind="security" data-node-sublabel="作用域/path/pkg/private/end/nargout" data-node-context="架构组件">
-          <title>Resolver / HIR · 作用域/path/pkg/private/end/nargout · 架构组件</title>
-          <rect x="580" y="50" width="160" height="62" rx="8" class="c-mask"/>
-          <rect x="580" y="50" width="160" height="62" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(586 56) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="660" y="79" class="t-primary" font-size="13.3" font-weight="600" text-anchor="middle">Resolver / HIR</text>
-        <text data-detail="context" x="660" y="95" class="t-muted" font-size="7.2" text-anchor="middle">作用域/path/pkg/private/end/nargout</text>
-        </g>
-
-        <g id="node-bytecode" data-node-id="bytecode" data-node-label="Bytecode + Verifier" tabindex="0" role="button" aria-label="聚焦Bytecode + Verifier，常量池/函数表/类表/source map, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="常量池/函数表/类表/source map" data-node-context="架构组件">
-          <title>Bytecode + Verifier · 常量池/函数表/类表/source map · 架构组件</title>
-          <rect x="775" y="50" width="160" height="62" rx="8" class="c-mask"/>
-          <rect x="775" y="50" width="160" height="62" rx="8" class="c-backend" data-animate="node" style="--step:4" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(781 56) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="855" y="79" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Bytecode + Verifier</text>
-        <text data-detail="context" x="855" y="95" class="t-muted" font-size="8.7" text-anchor="middle">常量池/函数表/类表/source map</text>
-        </g>
-
-        <g id="node-vm" data-node-id="vm" data-node-label="VM 执行引擎" tabindex="0" role="button" aria-label="聚焦VM 执行引擎，Frame/CallStack/Dispatch/异常/限额, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Frame/CallStack/Dispatch/异常/限额" data-node-context="架构组件">
-          <title>VM 执行引擎 · Frame/CallStack/Dispatch/异常/限额 · 架构组件</title>
-          <rect x="960" y="50" width="160" height="62" rx="8" class="c-mask"/>
-          <rect x="960" y="50" width="160" height="62" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(966 56) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="1040" y="79" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">VM 执行引擎</text>
-        <text data-detail="context" x="1040" y="95" class="t-muted" font-size="7.4" text-anchor="middle">Frame/CallStack/Dispatch/异常/限额</text>
-        </g>
-
-        <g id="node-cache" data-node-id="cache" data-node-label="ModuleCache" tabindex="0" role="button" aria-label="聚焦ModuleCache，source_hash+policy_semver, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="source_hash+policy_semver" data-node-context="架构组件">
-          <title>ModuleCache · source_hash+policy_semver · 架构组件</title>
-          <rect x="200" y="190" width="150" height="58" rx="8" class="c-mask"/>
-          <rect x="200" y="190" width="150" height="58" rx="8" class="c-database" data-animate="node" style="--step:6" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(206 196) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="275" y="217" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">ModuleCache</text>
-        <text data-detail="context" x="275" y="233" class="t-muted" font-size="9.4" text-anchor="middle">source_hash+policy_semver</text>
-        </g>
-
-        <g id="node-classes" data-node-id="classes" data-node-label="Classes / Pkg / Private" tabindex="0" role="button" aria-label="聚焦Classes / Pkg / Private，classdef/@class/+pkg/重载/继承, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="classdef/@class/+pkg/重载/继承" data-node-context="架构组件">
-          <title>Classes / Pkg / Private · classdef/@class/+pkg/重载/继承 · 架构组件</title>
-          <rect x="370" y="190" width="165" height="58" rx="8" class="c-mask"/>
-          <rect x="370" y="190" width="165" height="58" rx="8" class="c-backend" data-animate="node" style="--step:7" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(376 196) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="452.5" y="217" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Classes / Pkg / Private</text>
-        <text data-detail="context" x="452.5" y="233" class="t-muted" font-size="8.7" text-anchor="middle">classdef/@class/+pkg/重载/继承</text>
-        </g>
-
-        <g id="node-stdlib" data-node-id="stdlib" data-node-label="Stdlib / Builtins" tabindex="0" role="button" aria-label="聚焦Stdlib / Builtins，算子/内建/字符串/元胞/结构/IO, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="算子/内建/字符串/元胞/结构/IO" data-node-context="架构组件">
-          <title>Stdlib / Builtins · 算子/内建/字符串/元胞/结构/IO · 架构组件</title>
-          <rect x="570" y="190" width="165" height="58" rx="8" class="c-mask"/>
-          <rect x="570" y="190" width="165" height="58" rx="8" class="c-backend" data-animate="node" style="--step:8" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(576 196) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="652.5" y="217" class="t-primary" font-size="11.4" font-weight="600" text-anchor="middle">Stdlib / Builtins</text>
-        <text data-detail="context" x="652.5" y="233" class="t-muted" font-size="9" text-anchor="middle">算子/内建/字符串/元胞/结构/IO</text>
-        </g>
-
-        <g id="node-heap" data-node-id="heap" data-node-label="Value / Heap / GC / COW" tabindex="0" role="button" aria-label="聚焦Value / Heap / GC / COW，动态Value族/Handle/MdArray/1-based+end, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="动态Value族/Handle/MdArray/1-based+end" data-node-context="架构组件">
-          <title>Value / Heap / GC / COW · 动态Value族/Handle/MdArray/1-based+end · 架构组件</title>
-          <rect x="880" y="190" width="190" height="58" rx="8" class="c-mask"/>
-          <rect x="880" y="190" width="190" height="58" rx="8" class="c-backend" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(886 196) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="975" y="217" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Value / Heap / GC / COW</text>
-        <text data-detail="context" x="975" y="233" class="t-muted" font-size="7.9" text-anchor="middle">动态Value族/Handle/MdArray/1-based+end</text>
-        </g>
-
-        <g id="node-legacy" data-node-id="legacy" data-node-label="C 后端（冻结遗留）" tabindex="0" role="button" aria-label="聚焦C 后端（冻结遗留），只修安全/回归；3180 单独层, 架构组件" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="只修安全/回归；3180 单独层" data-node-context="架构组件">
-          <title>C 后端（冻结遗留） · 只修安全/回归；3180 单独层 · 架构组件</title>
-          <rect x="20" y="340" width="170" height="58" rx="8" class="c-mask"/>
-          <rect x="20" y="340" width="170" height="58" rx="8" class="c-cloud" data-animate="node" style="--step:10" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(26 346) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="105" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">C 后端（冻结遗留）</text>
-        <text data-detail="context" x="105" y="383" class="t-muted" font-size="10.3" text-anchor="middle">只修安全/回归；3180 单独层</text>
-        </g>
-
-        <g id="node-oracle" data-node-id="oracle" data-node-label="Python VM 真值 Oracle" tabindex="0" role="button" aria-label="聚焦Python VM 真值 Oracle，mir_eval / 旧语料真值对照, 架构组件" aria-pressed="false" data-node-kind="backend" data-node-sublabel="mir_eval / 旧语料真值对照" data-node-context="架构组件">
-          <title>Python VM 真值 Oracle · mir_eval / 旧语料真值对照 · 架构组件</title>
-          <rect x="220" y="340" width="175" height="58" rx="8" class="c-mask"/>
-          <rect x="220" y="340" width="175" height="58" rx="8" class="c-backend" data-animate="node" style="--step:11" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(226 346) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="307.5" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Python VM 真值 Oracle</text>
-        <text data-detail="context" x="307.5" y="383" class="t-muted" font-size="10.5" text-anchor="middle">mir_eval / 旧语料真值对照</text>
-        </g>
-
-        <g id="node-gates" data-node-id="gates" data-node-label="门禁 / 单源报告 / 语料" tabindex="0" role="button" aria-label="聚焦门禁 / 单源报告 / 语料，corpus_fp · 分层计数 · ANE, 架构组件" aria-pressed="false" data-node-kind="database" data-node-sublabel="corpus_fp · 分层计数 · ANE" data-node-context="架构组件">
-          <title>门禁 / 单源报告 / 语料 · corpus_fp · 分层计数 · ANE · 架构组件</title>
-          <rect x="445" y="340" width="190" height="58" rx="8" class="c-mask"/>
-          <rect x="445" y="340" width="190" height="58" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(451 346) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="540" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">门禁 / 单源报告 / 语料</text>
-        <text data-detail="context" x="540" y="383" class="t-muted" font-size="10.5" text-anchor="middle">corpus_fp · 分层计数 · ANE</text>
-        </g>
-
-        <g id="node-aot" data-node-id="aot" data-node-label="rustgen AOT 桥" tabindex="0" role="button" aria-label="聚焦rustgen AOT 桥，生成 Cargo 工程链接同一 Runtime Core, 架构组件" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="生成 Cargo 工程链接同一 Runtime Core" data-node-context="架构组件">
-          <title>rustgen AOT 桥 · 生成 Cargo 工程链接同一 Runtime Core · 架构组件</title>
-          <rect x="700" y="340" width="200" height="58" rx="8" class="c-mask"/>
-          <rect x="700" y="340" width="200" height="58" rx="8" class="c-frontend" data-animate="node" style="--step:12" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(706 346) scale(0.6875)">
+        <g id="node-result" data-node-id="result" data-node-label="Result/OutputList" tabindex="0" role="button" aria-label="聚焦Result/OutputList，Value · MException stack · 输出, 宿主 / 入口" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Value · MException stack · 输出" data-node-context="宿主 / 入口">
+          <title>Result/OutputList · Value · MException stack · 输出 · 宿主 / 入口</title>
+          <rect x="828.8" y="94" width="160" height="52" rx="8" class="c-mask"/>
+          <rect x="828.8" y="94" width="160" height="52" rx="8" class="c-frontend" data-animate="node" style="--step:7" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(834.8 100) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="800" y="367" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">rustgen AOT 桥</text>
-        <text data-detail="context" x="800" y="383" class="t-muted" font-size="8.8" text-anchor="middle">生成 Cargo 工程链接同一 Runtime Core</text>
+          <text data-node-label="" data-detail-anchor="" x="908.8" y="115" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Result/OutputList</text>
+          <text data-detail="context" x="908.8" y="132" class="t-muted" font-size="8" text-anchor="middle">Value · MException stack · 输出</text>
         </g>
 
-        <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="src" data-edge-to="loader" data-edge-label="读取" data-edge-key="0" data-edge-id="src-loader">
-          <rect x="167.5" y="61" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="182.5" y="71" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">读取</text>
-        </g>
-        <g data-detail="context" data-edge-from="loader" data-edge-to="syntax" data-edge-label="文本" data-edge-key="1" data-edge-id="loader-syntax">
-          <rect x="355" y="61" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="370" y="71" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">文本</text>
-        </g>
-        <g data-detail="context" data-edge-from="syntax" data-edge-to="compile" data-edge-label="AST" data-edge-key="2" data-edge-id="syntax-compile">
-          <rect x="547.5" y="61" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="562.5" y="71" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">AST</text>
-        </g>
-        <g data-detail="context" data-edge-from="compile" data-edge-to="bytecode" data-edge-label="HIR" data-edge-key="3" data-edge-id="compile-bytecode">
-          <rect x="742.5" y="61" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="757.5" y="71" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">HIR</text>
-        </g>
-        <g data-detail="context" data-edge-from="bytecode" data-edge-to="vm" data-edge-label="模块" data-edge-key="4" data-edge-id="bytecode-vm">
-          <rect x="880.5" y="116" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="895.5" y="126" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">模块</text>
-        </g>
-        <g data-detail="context" data-edge-from="loader" data-edge-to="cache" data-edge-label="命中" data-edge-key="5" data-edge-id="loader-cache">
-          <rect x="239" y="144" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="254" y="154" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">命中</text>
-        </g>
-        <g data-detail="context" data-edge-from="compile" data-edge-to="classes" data-edge-label="类表" data-edge-key="6" data-edge-id="syntax-classes">
-          <rect x="537.75" y="131" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="552.75" y="141" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">类表</text>
-        </g>
-        <g data-detail="context" data-edge-from="compile" data-edge-to="stdlib" data-edge-label="符号" data-edge-key="7" data-edge-id="compile-stdlib">
-          <rect x="673" y="124.5" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="688" y="134.5" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">符号</text>
-        </g>
-        <g data-detail="context" data-edge-from="vm" data-edge-to="stdlib" data-edge-label="dispatch" data-edge-key="8" data-edge-id="vm-stdlib">
-          <rect x="822.05" y="146" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="846.25" y="156" class="t-edge-default" font-size="10" font-weight="500" textLength="44.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle">dispatch</text>
-        </g>
-        <g data-detail="context" data-edge-from="vm" data-edge-to="heap" data-edge-label="求值" data-edge-key="9" data-edge-id="vm-heap">
-          <rect x="1053" y="144" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="1068" y="154" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">求值</text>
-        </g>
-        <g data-detail="context" data-edge-from="legacy" data-edge-to="oracle" data-edge-label="历史" data-edge-key="10" data-edge-id="legacy-oracle">
-          <rect x="190" y="349" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="205" y="359" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">历史</text>
-        </g>
-        <g data-detail="context" data-edge-from="oracle" data-edge-to="gates" data-edge-label="truth" data-edge-key="11" data-edge-id="oracle-gates">
-          <rect x="403" y="349" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="420" y="359" class="t-edge-default" font-size="10" font-weight="500" text-anchor="middle">truth</text>
-        </g>
-        <g data-detail="context" data-edge-from="aot" data-edge-to="heap" data-edge-label="共享 runtime" data-edge-key="12" data-edge-id="aot-heap">
-          <rect x="853.7" y="274" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="887.5" y="284" class="t-edge-dashed" font-size="9" font-weight="500" text-anchor="middle">共享 runtime</text>
+        <g id="node-loader" data-node-id="loader" data-node-label="SourceLoader" tabindex="0" role="button" aria-label="聚焦SourceLoader，读 .m/.mcbc · hash/mtime 缓存, 加载 · 语法 · 编译" aria-pressed="false" data-node-kind="database" data-node-sublabel="读 .m/.mcbc · hash/mtime 缓存" data-node-context="加载 · 语法 · 编译">
+          <title>SourceLoader · 读 .m/.mcbc · hash/mtime 缓存 · 加载 · 语法 · 编译</title>
+          <rect x="180" y="220" width="148" height="52" rx="8" class="c-mask"/>
+          <rect x="180" y="220" width="148" height="52" rx="8" class="c-database" data-animate="node" style="--step:1" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(186 226) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="254" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SourceLoader</text>
+          <text data-detail="context" x="254" y="258" class="t-muted" font-size="8" text-anchor="middle">读 .m/.mcbc · hash/mtime 缓存</text>
         </g>
 
-        <!-- Boundary labels (foreground masks keep routes out of titles) -->
+        <g id="node-parser" data-node-id="parser" data-node-label="Lexer → Parser" tabindex="0" role="button" aria-label="聚焦Lexer → Parser，MATLAB AST · span · 转置歧义, 加载 · 语法 · 编译" aria-pressed="false" data-node-kind="backend" data-node-sublabel="MATLAB AST · span · 转置歧义" data-node-context="加载 · 语法 · 编译">
+          <title>Lexer → Parser · MATLAB AST · span · 转置歧义 · 加载 · 语法 · 编译</title>
+          <rect x="398.8" y="220" width="144" height="52" rx="8" class="c-mask"/>
+          <rect x="398.8" y="220" width="144" height="52" rx="8" class="c-backend" data-animate="node" style="--step:2" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(404.8 226) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="470.8" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Lexer → Parser</text>
+          <text data-detail="context" x="470.8" y="258" class="t-muted" font-size="8" text-anchor="middle">MATLAB AST · span · 转置歧义</text>
+        </g>
 
+        <g id="node-compiler" data-node-id="compiler" data-node-label="Resolver / HIR" tabindex="0" role="button" aria-label="聚焦Resolver / HIR，作用域 · path/pkg · end/nargout, 加载 · 语法 · 编译" aria-pressed="false" data-node-kind="security" data-node-sublabel="作用域 · path/pkg · end/nargout" data-node-context="加载 · 语法 · 编译">
+          <title>Resolver / HIR · 作用域 · path/pkg · end/nargout · 加载 · 语法 · 编译</title>
+          <rect x="580.8" y="220" width="160" height="52" rx="8" class="c-mask"/>
+          <rect x="580.8" y="220" width="160" height="52" rx="8" class="c-security" data-animate="node" style="--step:3" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(586.8 226) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="660.8" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Resolver / HIR</text>
+          <text data-detail="context" x="660.8" y="258" class="t-muted" font-size="8" text-anchor="middle">作用域 · path/pkg · end/nargout</text>
+        </g>
+
+        <g id="node-bytecode" data-node-id="bytecode" data-node-label="Bytecode + Verifier" tabindex="0" role="button" aria-label="聚焦Bytecode + Verifier，常量池 · 函数/类表 · source map, 加载 · 语法 · 编译" aria-pressed="false" data-node-kind="database" data-node-sublabel="常量池 · 函数/类表 · source map" data-node-context="加载 · 语法 · 编译">
+          <title>Bytecode + Verifier · 常量池 · 函数/类表 · source map · 加载 · 语法 · 编译</title>
+          <rect x="830.8" y="220" width="156" height="52" rx="8" class="c-mask"/>
+          <rect x="830.8" y="220" width="156" height="52" rx="8" class="c-database" data-animate="node" style="--step:4" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(836.8 226) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="912.5" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Bytecode + Verifier</text>
+          <text data-detail="context" x="908.8" y="258" class="t-muted" font-size="7.9" text-anchor="middle">常量池 · 函数/类表 · source map</text>
+        </g>
+
+        <g id="node-objects" data-node-id="objects" data-node-label="Value / Heap / GC" tabindex="0" role="button" aria-label="聚焦Value / Heap / GC，动态Value族 · Handle · COW, VM 与对象运行时" aria-pressed="false" data-node-kind="backend" data-node-sublabel="动态Value族 · Handle · COW" data-node-context="VM 与对象运行时">
+          <title>Value / Heap / GC · 动态Value族 · Handle · COW · VM 与对象运行时</title>
+          <rect x="594.8" y="346" width="132" height="52" rx="8" class="c-mask"/>
+          <rect x="594.8" y="346" width="132" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(600.8 352) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="660.8" y="378.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Value / Heap / GC</text>
+          <text data-detail="context" x="660.8" y="393" class="t-muted" font-size="7.9" text-anchor="middle">动态Value族 · Handle · COW</text>
+        </g>
+
+        <g id="node-stdlib" data-node-id="stdlib" data-node-label="Stdlib / Classes" tabindex="0" role="button" aria-label="聚焦Stdlib / Classes，内建 · classdef/pkg/private, VM 与对象运行时" aria-pressed="false" data-node-kind="backend" data-node-sublabel="内建 · classdef/pkg/private" data-node-context="VM 与对象运行时">
+          <title>Stdlib / Classes · 内建 · classdef/pkg/private · VM 与对象运行时</title>
+          <rect x="838.8" y="346" width="140" height="52" rx="8" class="c-mask"/>
+          <rect x="838.8" y="346" width="140" height="52" rx="8" class="c-backend" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(844.8 352) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="910.5999999999999" y="367" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Stdlib / Classes</text>
+          <text data-detail="context" x="908.8" y="384" class="t-muted" font-size="8" text-anchor="middle">内建 · classdef/pkg/private</text>
+        </g>
+
+        <g id="node-vm" data-node-id="vm" data-node-label="VM 执行引擎" tabindex="0" role="button" aria-label="聚焦VM 执行引擎，Frame · Dispatch · Index/end, VM 与对象运行时" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Frame · Dispatch · Index/end" data-node-tag="多返回/异常" data-node-context="VM 与对象运行时">
+          <title>VM 执行引擎 · Frame · Dispatch · Index/end · VM 与对象运行时 · 多返回/异常</title>
+          <rect x="1035.2" y="338" width="144" height="68" rx="8" class="c-mask"/>
+          <rect x="1035.2" y="338" width="144" height="68" rx="8" class="c-backend" data-animate="node" style="--step:5" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1041.2 344) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1107.2" y="359" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">VM 执行引擎</text>
+          <text data-detail="context" x="1107.2" y="376" class="t-muted" font-size="8" text-anchor="middle">Frame · Dispatch · Index/end</text>
+        <text data-detail="fine" x="1107.2" y="394" class="t-backend" font-size="7" text-anchor="middle">多返回/异常</text>
+        </g>
+
+        <g id="node-oracle" data-node-id="oracle" data-node-label="Python VM 真值 Oracle" tabindex="0" role="button" aria-label="聚焦Python VM 真值 Oracle，旧语料/行为对照, 旧资产 / 门禁 / 显式错误" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="旧语料/行为对照" data-node-context="旧资产 / 门禁 / 显式错误">
+          <title>Python VM 真值 Oracle · 旧语料/行为对照 · 旧资产 / 门禁 / 显式错误</title>
+          <rect x="184" y="472" width="140" height="52" rx="8" class="c-mask"/>
+          <rect x="184" y="472" width="140" height="52" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(190 478) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="254" y="503.5" class="t-primary" font-size="10.4" font-weight="600" text-anchor="middle">Python VM 真值 Oracle</text>
+          <text data-detail="context" x="254" y="518.3" class="t-muted" font-size="8" text-anchor="middle">旧语料/行为对照</text>
+        </g>
+
+        <g id="node-cback" data-node-id="cback" data-node-label="C 遗留 / kernel-MVP" tabindex="0" role="button" aria-label="聚焦C 遗留 / kernel-MVP，冻结参考；不混算覆盖, 旧资产 / 门禁 / 显式错误" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="冻结参考；不混算覆盖" data-node-context="旧资产 / 门禁 / 显式错误">
+          <title>C 遗留 / kernel-MVP · 冻结参考；不混算覆盖 · 旧资产 / 门禁 / 显式错误</title>
+          <rect x="598.8" y="472" width="124" height="52" rx="8" class="c-mask"/>
+          <rect x="598.8" y="472" width="124" height="52" rx="8" class="c-cloud" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(604.8 478) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="660.8" y="503.2" class="t-primary" font-size="10.1" font-weight="600" text-anchor="middle">C 遗留 / kernel-MVP</text>
+          <text data-detail="context" x="660.8" y="517.9" class="t-muted" font-size="8" text-anchor="middle">冻结参考；不混算覆盖</text>
+        </g>
+
+        <g id="node-gates" data-node-id="gates" data-node-label="门禁 / 单源报告" tabindex="0" role="button" aria-label="聚焦门禁 / 单源报告，分层计数 · 不静默 skip, 旧资产 / 门禁 / 显式错误" aria-pressed="false" data-node-kind="database" data-node-sublabel="分层计数 · 不静默 skip" data-node-context="旧资产 / 门禁 / 显式错误">
+          <title>门禁 / 单源报告 · 分层计数 · 不静默 skip · 旧资产 / 门禁 / 显式错误</title>
+          <rect x="850.8" y="472" width="116" height="52" rx="8" class="c-mask"/>
+          <rect x="850.8" y="472" width="116" height="52" rx="8" class="c-database" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(856.8 478) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="908.8" y="504.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">门禁 / 单源报告</text>
+          <text data-detail="context" x="908.8" y="519.1" class="t-muted" font-size="8" text-anchor="middle">分层计数 · 不静默 skip</text>
+        </g>
+
+        <g id="node-unsupported" data-node-id="unsupported" data-node-label="显式 Unsupported" tabindex="0" role="button" aria-label="聚焦显式 Unsupported，identifier + span + 复评, 旧资产 / 门禁 / 显式错误" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="identifier + span + 复评" data-node-context="旧资产 / 门禁 / 显式错误">
+          <title>显式 Unsupported · identifier + span + 复评 · 旧资产 / 门禁 / 显式错误</title>
+          <rect x="1045.2" y="472" width="124" height="52" rx="8" class="c-mask"/>
+          <rect x="1045.2" y="472" width="124" height="52" rx="8" class="c-messagebus" data-animate="node" style="--step:12" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(1051.2 478) scale(0.6875)">
+            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
+            <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
+            <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
+            <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1107.2" y="504.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">显式 Unsupported</text>
+          <text data-detail="context" x="1107.2" y="519.1" class="t-muted" font-size="8" text-anchor="middle">identifier + span + 复评</text>
+        </g>
+
+        <!-- Edge labels -->
+        <g data-detail="context" data-edge-from="entry" data-edge-to="loader" data-edge-label="eval/load" data-edge-key="0" data-edge-id="e1">
+          <rect x="167.4" y="148" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="194" y="158" class="t-edge-emphasis" font-size="8" text-anchor="middle">eval/load</text>
+        </g>
+        <g data-detail="context" data-edge-from="objects" data-edge-to="cback" data-edge-label="历史对照" data-edge-key="1" data-edge-id="e10">
+          <rect x="636.5999999999999" y="425" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="660.8" y="435" class="t-edge-dashed" font-size="8" text-anchor="middle">历史对照</text>
+        </g>
+        <g data-detail="context" data-edge-from="oracle" data-edge-to="parser" data-edge-label="真值行为对照" data-edge-key="2" data-edge-id="e11">
+          <rect x="363.59999999999997" y="478" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="397.4" y="488" class="t-edge-dashed" font-size="8" text-anchor="middle">真值行为对照</text>
+        </g>
+        <g data-detail="context" data-edge-from="result" data-edge-to="gates" data-edge-label="证据绑定" data-edge-key="3" data-edge-id="e12">
+          <rect x="1030.2" y="142" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="1054.4" y="152" class="t-muted" font-size="8" text-anchor="middle">证据绑定</text>
+        </g>
+        <g data-detail="context" data-edge-from="unsupported" data-edge-to="gates" data-edge-label="不计数 pass" data-edge-key="4" data-edge-id="e13">
+          <rect x="974.6" y="478" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="1006" y="488" class="t-edge-dashed" font-size="8" text-anchor="middle">不计数 pass</text>
+        </g>
+        <g data-detail="context" data-edge-from="loader" data-edge-to="parser" data-edge-label="源码/字节码" data-edge-key="5" data-edge-id="e2">
+          <rect x="332" y="226" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="363.4" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">源码/字节码</text>
+        </g>
+        <g data-detail="context" data-edge-from="parser" data-edge-to="compiler" data-edge-label="AST" data-edge-key="6" data-edge-id="e3">
+          <rect x="546.8" y="226" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="561.8" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">AST</text>
+        </g>
+        <g data-detail="context" data-edge-from="compiler" data-edge-to="bytecode" data-edge-label="HIR/SSA式字节码" data-edge-key="7" data-edge-id="e4">
+          <rect x="744.8" y="226" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="785.8" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">HIR/SSA式字节码</text>
+        </g>
+        <g data-detail="context" data-edge-from="bytecode" data-edge-to="vm" data-edge-label="验证模块" data-edge-key="8" data-edge-id="e5">
+          <rect x="1034.8" y="226" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="1059" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">验证模块</text>
+        </g>
+        <g data-detail="context" data-edge-from="vm" data-edge-to="objects" data-edge-label="Value/Handle" data-edge-key="9" data-edge-id="e6">
+          <rect x="850.2" y="292" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="884" y="302" class="t-muted" font-size="8" text-anchor="middle">Value/Handle</text>
+        </g>
+        <g data-detail="context" data-edge-from="vm" data-edge-to="stdlib" data-edge-label="dispatch" data-edge-key="10" data-edge-id="e7">
+          <rect x="982.8" y="352" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="1007" y="362" class="t-muted" font-size="8" text-anchor="middle">dispatch</text>
+        </g>
+        <g data-detail="context" data-edge-from="vm" data-edge-to="result" data-edge-label="返回/异常" data-edge-key="11" data-edge-id="e8">
+          <rect x="1013.4" y="187" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="1040" y="197" class="t-edge-emphasis" font-size="8" text-anchor="middle">返回/异常</text>
+        </g>
+        <g data-detail="context" data-edge-from="vm" data-edge-to="unsupported" data-edge-label="未支持显式错误" data-edge-key="12" data-edge-id="e9">
+          <rect x="1068.6000000000001" y="429" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="1107.2" y="439" class="t-edge-dashed" font-size="8" text-anchor="middle">未支持显式错误</text>
+        </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="430" class="t-primary" font-size="12" font-weight="650">图例</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="前端" data-legend-x="40" data-legend-baseline="450" data-legend-width="68">
-            <rect x="40" y="441" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="450" class="t-muted" font-size="10" font-weight="500">前端</text>
+          <text x="20" y="560" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="用户界面" data-legend-x="20" data-legend-baseline="580" data-legend-width="81">
+            <rect x="20" y="572" width="14" height="9" rx="2" class="c-frontend" stroke-width="1"/>
+            <text x="42" y="580" class="t-muted" font-size="7.5" font-weight="500">用户界面</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="后端" data-legend-x="130" data-legend-baseline="450" data-legend-width="68">
-            <rect x="130" y="441" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="152" y="450" class="t-muted" font-size="10" font-weight="500">后端</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Agent 逻辑" data-legend-x="108" data-legend-baseline="580" data-legend-width="90">
+            <rect x="108" y="572" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
+            <text x="130" y="580" class="t-muted" font-size="7.5" font-weight="500">Agent 逻辑</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="数据库" data-legend-x="220" data-legend-baseline="450" data-legend-width="81">
-            <rect x="220" y="441" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="242" y="450" class="t-muted" font-size="10" font-weight="500">数据库</text>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="策略" data-legend-x="205" data-legend-baseline="580" data-legend-width="62">
+            <rect x="205" y="572" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
+            <text x="227" y="580" class="t-muted" font-size="7.5" font-weight="500">策略</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="323" data-legend-baseline="450" data-legend-width="81">
-            <rect x="323" y="441" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="345" y="450" class="t-muted" font-size="10" font-weight="500">云服务</text>
+          <g data-legend-semantic-kind="messagebus" data-legend-kind="messagebus" data-legend-label="工具操作" data-legend-x="274" data-legend-baseline="580" data-legend-width="81">
+            <rect x="274" y="572" width="14" height="9" rx="2" class="c-messagebus" stroke-width="1"/>
+            <text x="296" y="580" class="t-muted" font-size="7.5" font-weight="500">工具操作</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="安全" data-legend-x="426" data-legend-baseline="450" data-legend-width="68">
-            <rect x="426" y="441" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="448" y="450" class="t-muted" font-size="10" font-weight="500">安全</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="上下文 / 追踪" data-legend-x="362" data-legend-baseline="580" data-legend-width="104">
+            <rect x="362" y="572" width="14" height="9" rx="2" class="c-database" stroke-width="1"/>
+            <text x="384" y="580" class="t-muted" font-size="7.5" font-weight="500">上下文 / 追踪</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="516" data-legend-baseline="450" data-legend-width="93">
-            <rect x="516" y="441" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="538" y="450" class="t-muted" font-size="10" font-weight="500">外部系统</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="云服务" data-legend-x="473" data-legend-baseline="580" data-legend-width="71">
+            <rect x="473" y="572" width="14" height="9" rx="2" class="c-cloud" stroke-width="1"/>
+            <text x="495" y="580" class="t-muted" font-size="7.5" font-weight="500">云服务</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="外部系统" data-legend-x="551" data-legend-baseline="580" data-legend-width="81">
+            <rect x="551" y="572" width="14" height="9" rx="2" class="c-external" stroke-width="1"/>
+            <text x="573" y="580" class="t-muted" font-size="7.5" font-weight="500">外部系统</text>
           </g>
         </g>
       </svg>
@@ -6774,33 +6745,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>v3 冻结口径</h3>
+          <h3>主路径（运行时现解析并执行）</h3>
         </div>
         <ul>
-          <li>matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时（非玩具库）</li>
-          <li>kernel-mvp（rust/matlabc-rt 0.1.0）仅作为 core 起点；C legacy/Oracle/新 Runtime 分层</li>
+          <li>eval_str/eval_file/REPL → Loader → Lexer/Parser → Resolver/HIR → Bytecode/Verifier → VM → Result/OutputList</li>
+          <li>AOT rustgen 链接同一 Runtime Core；旧 MIR 文本作为兼容输入而非新语义</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>深度融合接口</h3>
+          <h3>与现有资产接口（M0–M8）</h3>
         </div>
         <ul>
-          <li>operators.py 单源 → operators.contract.json；load_mir 旧文本兼容桥；mir_eval 只作 Oracle</li>
-          <li>rust/m2c C 冻结；tools/m2c_rust.py → rustgen 链接同一 Runtime facade；check_all 保留 55 门并规划 runtime 门</li>
+          <li>M0 契约冻结：operators.py 单源→semantics；M1 syntax；M2 compile；M3 VM 垂直切片</li>
+          <li>M4 动态值/Heap/GC/REPL；M5 classdef/包；M6 stdlib/IO/能力；M7 AOT 桥；M8 硬化</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot rose"></div>
-          <h3>v3 新增契约</h3>
+          <h3>红线与分层</h3>
         </div>
         <ul>
-          <li>Runtime API/REPL 事件/Bytecode(mcbc) 版本与 verifier/Unsupported registry/错误 identifier/file:line/span</li>
-          <li>M0–M8 路线与门禁/回滚点；所有未支持显式错误，不计 pass；不静默 skip/except:pass</li>
+          <li>Unsupported/错误带 identifier/file:line/span；known/skip/rejected 不计 pass</li>
+          <li>C2 3180 / 旧 kernel / 新 Runtime 分层报告；不静默 skip/except:pass；C 只修安全回归</li>
         </ul>
       </div>
     </div>
