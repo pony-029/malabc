@@ -225,3 +225,9 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 - `tools/m2c_rust.py`：MIR→可构建 Cargo 工程（模块/依赖 matlabc-rt/manifest/tests/truth）；对 15 个 numeric 示例生成工程 `cargo test` **15/15 passed**，VM↔Rust **mismatch=0**（绑定 `corpus_fp=8a1289387318441d`，run_id `FS-R1594-RUST-MVP-20261219`）。
 - **口径**：Rust MVP 15/15 仅是 **samples 子集**，不等于 C2 全量 3180/3180，也不拿它覆盖 C legacy；三端全量对拍/S4 性能探针未完成（复评 2026-12-26）。
 - Rust 生成器对未支持语法（cell/struct/varargin、多输出 tuple、高级脚本）逐函数 `skipped` 并写原因，不计 pass；C 后端冻结为遗留参考（只修致命安全/回归）。
+
+## R1594 设计定位更正：matlabc-rt = MATLAB 兼容语言运行时（解析 .m 并执行），当前仅 kernel-mvp
+- 当前 `rust/matlabc-rt 0.1.0` 是**数值 Value Kernel 原型**（MdArray/算子/基础错误/COW），**不是**用户要求的“像 MATLAB 运行时那样解析并执行代码的运行时”；此前将 MVP 称为完整运行时属于口径不严，现明确降级为 Kernel 层。
+- 新主线设计：`docs/RUST_LANGUAGE_RUNTIME_DESIGN.md`（Lexer→Parser→Resolver/HIR→Bytecode→VM→Stdlib/Classes/Loader→REPL/AOT 桥）；契约：`docs/RUNTIME_CONTRACT_V0_2.md`。
+- 目标能力：运行时现解析 `.m`/字节码；动态 Value/Heap/GC；1-based/end/切片/删除/扩容/广播；cell/struct/char/string/complex/类型族；varargin/varargout/多返回/nargout；函数句柄/闭包/eval/feval；try/catch/MException 栈；path/package/private/classdef/@class；REPL/workspace/能力策略；AOT 与解释共享同一 Runtime Core。
+- 实施阶段 L0–L8（见设计文档）；L0 定位修正已落文档，L1–L8 未实现部分在报告中显式记为 planned，不计 pass；现有 C2/门禁等旧资产保持分层，不与新 Runtime 混算。

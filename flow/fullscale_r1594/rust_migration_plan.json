@@ -154,5 +154,6 @@
       "visual_review": "not-requested"
     },
     "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md"
-  }
+  },
+  "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime design supersedes: docs/RUST_LANGUAGE_RUNTIME_DESIGN.md, docs/RUNTIME_CONTRACT_V0_2.md, flow/fullscale_r1594/rust_language_runtime_plan.html"
 }

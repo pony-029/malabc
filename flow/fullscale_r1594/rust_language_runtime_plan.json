@@ -1,0 +1,136 @@
+{
+  "schema": "rust-language-runtime-plan/v1.0",
+  "generated_at": "2026-12-19 11:48:24",
+  "name": "matlabc-rt language runtime (parse & execute .m)",
+  "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
+  "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
+  "contract": "docs/RUNTIME_CONTRACT_V0_2.md",
+  "architecture": {
+    "frontend": [
+      "loader",
+      "syntax(lexer/parser/AST)",
+      "compile(resolver/HIR/bytecode/verifier)",
+      "module cache"
+    ],
+    "runtime": [
+      "vm(frame/call/nargout/end-context/exception)",
+      "heap/GC",
+      "builtins/classes/path",
+      "session/REPL",
+      "capability/IO"
+    ],
+    "aot_bridge": "rustgen links same core/VM semantics",
+    "legacy": "C backend frozen reference; C2 3180 separate"
+  },
+  "execution_flow": [
+    "Runtime::new(config)",
+    "source load/hash/cache",
+    "lex/parse AST or load verified bytecode",
+    "resolve/compile/HIR/bytecode/verify",
+    "VM execute with frames/index/end/nargout/exception/limits",
+    "REPL/workspace update, error stack, GC/audit cleanup"
+  ],
+  "phases": [
+    {
+      "id": "L0",
+      "name": "定位/契约修正",
+      "status": "done_docs",
+      "deliverables": [
+        "RUST_LANGUAGE_RUNTIME_DESIGN.md",
+        "RUNTIME_CONTRACT_V0_2.md",
+        "KNOWN_LIMITS correction"
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "MATLAB 语法前端 Lexer/Parser/AST",
+      "status": "planned"
+    },
+    {
+      "id": "L2",
+      "name": "Resolver/HIR/Bytecode/Verifier/ModuleCache",
+      "status": "planned"
+    },
+    {
+      "id": "L3",
+      "name": "VM 最小解释垂直切片（eval_str/eval_file/控制流/索引/end/多返回/错误）",
+      "status": "planned"
+    },
+    {
+      "id": "L4",
+      "name": "动态语义（cell/struct/char/string/complex/int/varargin/句柄/闭包/eval/异常/REPL/path）",
+      "status": "planned"
+    },
+    {
+      "id": "L5",
+      "name": "类与包（classdef/@class/package/private/重载/继承/handle）",
+      "status": "planned"
+    },
+    {
+      "id": "L6",
+      "name": "标准库/IO/能力策略/序列化/MAT子集",
+      "status": "planned"
+    },
+    {
+      "id": "L7",
+      "name": "AOT 桥/字节码缓存/arena/probe/性能",
+      "status": "planned"
+    },
+    {
+      "id": "L8",
+      "name": "硬化（模糊/属性测试/panic防火墙/SAN/FFI/跨平台）",
+      "status": "planned"
+    }
+  ],
+  "crates": [
+    "matlabc-rt-core",
+    "matlabc-rt-syntax",
+    "matlabc-rt-compile",
+    "matlabc-rt-vm",
+    "matlabc-rt-stdlib",
+    "matlabc-rt-classes",
+    "matlabc-rt-loader",
+    "matlabc-rt",
+    "matlabc-rt-cli",
+    "matlabc-rustgen"
+  ],
+  "next_actions": [
+    {
+      "id": "N1",
+      "priority": "P0",
+      "item": "L1 Lexer/Parser/AST 以 MATLAB 语法表逐项落地；每个 Unsupported 节点带 identifier/span",
+      "status": "next"
+    },
+    {
+      "id": "N2",
+      "priority": "P0",
+      "item": "L2/L3 打通 eval_str/eval_file 垂直切片：解析→编译→VM 执行矩阵/控制流/索引/end/多返回/异常",
+      "status": "next"
+    },
+    {
+      "id": "N3",
+      "priority": "P1",
+      "item": "L4 Heap/GC + 动态值族 + REPL/workspace + path loader",
+      "status": "next"
+    },
+    {
+      "id": "N4",
+      "priority": "P1",
+      "item": "L5 classdef/@class/包/私有目录 + 方法/运算符分派",
+      "status": "next"
+    },
+    {
+      "id": "N5",
+      "priority": "P2",
+      "item": "L6/L7 stdlib/capability/AOT 共享 Runtime Core；C 继续冻结分层",
+      "status": "next"
+    }
+  ],
+  "redlines": [
+    "不把 kernel-mvp 冒充语言运行时",
+    "不静默 skip/except:pass",
+    "known/skip/rejected 不计 pass",
+    "所有未能解析/执行项显式错误或登记并有复评",
+    "C2/C legacy 与新 Runtime 分层统计"
+  ]
+}

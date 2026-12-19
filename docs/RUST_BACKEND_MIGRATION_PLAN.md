@@ -1,3 +1,5 @@
+> **定位更正（最高优先级）**：当前 `rust/matlabc-rt 0.1.0` 为数值 Kernel 原型，不是解析并执行 MATLAB 代码的完整语言运行时；完整运行时方案见 `docs/RUST_LANGUAGE_RUNTIME_DESIGN.md`、`docs/RUNTIME_CONTRACT_V0_2.md`、`flow/fullscale_r1594/rust_language_runtime_plan.html`（L0–L8）。
+
 # Rust 后端迁移方案与实施计划（S0–S4）
 
 ## 战略

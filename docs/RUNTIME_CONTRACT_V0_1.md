@@ -1,3 +1,5 @@
+
+> **范围更正（R1594 设计）：v0.1 只是数值 Value Kernel 原型契约，不是解析/执行 MATLAB 代码的完整语言运行时；完整目标见 `docs/RUNTIME_CONTRACT_V0_2.md` 与 `docs/RUST_LANGUAGE_RUNTIME_DESIGN.md`。**
 # Runtime-Contract v0.1（matlabc-rt）
 
 ## 1. 值模型
