@@ -245,7 +245,10 @@
     "workspace_clean_required": true
   },
   "attachment": {
-    "tag": "待打：r1594-c2-closeout-20261219",
-    "push": "origin/main 为祖先且本地 ahead 451；按收口要求尝试推送 main+tag，失败则记录原因"
+    "tag": "r1594-c2-closeout-20261219",
+    "tag_points_commit": "b47cb157",
+    "tag_pushed_to_origin": true,
+    "main_pushed": "cb0fb785..b47cb157 main -> main (push rc=0)",
+    "status": "已收口打 Tag 并推送同步；最终状态元数据更新提交 b47cb157"
   }
 }

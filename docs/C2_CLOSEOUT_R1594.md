@@ -207,7 +207,7 @@ tools/check_*.py=56 含 runner check_all.py；真实门 55 道=gate-count.json�
 
 ## 8. 新方案（收口优先，不盲加功能）
 
-1. **先收口**：打 Tag 并记录绑定（本文件 + C2_closeout.json + final-report-c2 + KNOWN_LIMITS + plan）；推送与远端一致性按实际认证结果记录。
+1. **先收口**：已打 annotated Tag `r1594-c2-closeout-20261219`（指向收口提交 b47cb157）并 `git push origin main` + 推送 tag 成功（`main -> main`，工作区干净）；元数据更新提交 b47cb157。
 2. **口径永分层**：C2 3180/3180 与 C1 3150+30、B3 vm.skip3、jsonlab/外部依赖分开列；任何报告不得合并成 100%。
 3. **红线门禁**：QF2 对 vm.skip>0 直接判红；未知调用保持 `# why:unknown-call` fail-fast；任何 skip/rejected/known 不计 pass。
 4. **跨平台与 sanitizer**：2026-12-26 复评 WSL/Linux+libasan/libubsan；Windows 侧保留全量 check_all + 端口/编码门禁。

@@ -1086,6 +1086,9 @@
         "evidence": "55 真实门全绿，runner 不计门"
       }
     ],
-    "tag": "r1594-c2-closeout-20261219"
+    "tag": "r1594-c2-closeout-20261219",
+    "attachment": {},
+    "pushed": true,
+    "tag_commit": "b47cb157"
   }
 }
