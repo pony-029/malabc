@@ -52,11 +52,11 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 #[derive(Debug, Clone)]
 enum Expr { Num(f64), Var(String), End, Colon, Unary(String, Box<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
 #[derive(Debug, Clone)]
-enum StmtKind { Assign(String, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
+enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
 struct Stmt { kind: StmtKind, line: usize, col: usize }
 
-#[derive(Debug, Clone)] struct FunctionDef { name:String, ret:String, params:Vec<String>, body:Vec<Stmt>, line:usize, col:usize }
+#[derive(Debug, Clone)] struct FunctionDef { name:String, rets:Vec<String>, params:Vec<String>, body:Vec<Stmt>, line:usize, col:usize }
 #[derive(Debug, Clone)] struct Program { functions:Vec<FunctionDef>, stmts:Vec<Stmt> }
 struct Parser { ts: Vec<(Tok,usize,usize)>, p: usize }
 impl Parser {
@@ -73,8 +73,8 @@ impl Parser {
         while !matches!(self.cur().0, Tok::End) {
             if self.is_ident("function") {
                 let (_, line, col)=self.cur().clone(); self.bump();
-                let ret = if matches!(self.cur().0, Tok::LB) { let (_,l,c)=self.cur(); return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","multi-output function definitions not in this slice",*l,*c)); }
-                    else { self.expect_ident()? };
+                let rets = if matches!(self.cur().0, Tok::LB) { self.bump(); let mut rs=Vec::new(); loop { rs.push(self.expect_ident()?); if matches!(self.cur().0, Tok::Comma) { self.bump(); continue; } break; } if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","function returns expect ]")); } self.bump(); rs }
+                    else { vec![self.expect_ident()?] };
                 if !self.is_op("=") { return Err(self.err("matlabc:ParseError","function expects =")); } self.bump();
                 let name=self.expect_ident()?;
                 if !matches!(self.cur().0, Tok::LP) { return Err(self.err("matlabc:ParseError","function expects (")); } self.bump();
@@ -83,7 +83,7 @@ impl Parser {
                 if !matches!(self.cur().0, Tok::RP) { return Err(self.err("matlabc:ParseError","function expects )")); } self.bump(); self.eat_sep();
                 let body=self.parse_block(&["end"])?;
                 if !self.is_ident("end") { return Err(self.err("matlabc:ParseError","function missing end")); } self.bump(); self.eat_sep();
-                functions.push(FunctionDef{name,ret,params,body,line,col}); continue;
+                functions.push(FunctionDef{name,rets,params,body,line,col}); continue;
             }
             if let Tok::Ident(ref k)=self.cur().0 { if ["end","else","elseif"].contains(&k.as_str()) { return Err(self.err("matlabc:ParseError", format!("unexpected {k}"))); } }
             stmts.push(self.parse_stmt()?); self.eat_sep();
@@ -130,7 +130,7 @@ impl Parser {
         let e = self.parse_expr(0)?;
         if self.is_op("=") {
             self.bump(); let rhs=self.parse_expr(0)?;
-            match e { Expr::Var(n) => return Ok(Stmt{kind:StmtKind::Assign(n,rhs),line,col}), Expr::Apply(n,args) => return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,rhs),line,col}), _ => return Err(self.err("matlabc:ParseError","invalid assignment target")) }
+            match e { Expr::Var(n) => return Ok(Stmt{kind:StmtKind::Assign(n,rhs),line,col}), Expr::Apply(n,args) => return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,rhs),line,col}), Expr::Matrix(rows) if rows.len()==1 && !rows[0].is_empty() && rows[0].iter().all(|x| matches!(x,Expr::Var(_))) => { let names=rows[0].iter().map(|x| if let Expr::Var(n)=x { n.clone() } else { unreachable!() }).collect(); return Ok(Stmt{kind:StmtKind::MultiAssign(names,rhs),line,col}); }, _ => return Err(self.err("matlabc:ParseError","invalid assignment target")) }
         }
         Ok(Stmt{kind:StmtKind::Expr(e),line,col})
     }
@@ -202,6 +202,11 @@ impl Runtime {
     fn exec_stmt(&mut self, s: &Stmt, last: &mut Option<MdArray>, flow: &mut Flow) -> RtResult<()> {
         match &s.kind {
             StmtKind::Assign(n,e) => { let v=self.eval_expr(e,None,s.line,s.col)?; self.env.insert(n.clone(),v); }
+            StmtKind::MultiAssign(names,e) => {
+                let outs=self.eval_multi(e,names.len(),s.line,s.col)?;
+                if names.len()>outs.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("requested {} outputs, got {}",names.len(),outs.len()),s.line,s.col)); }
+                for (n,v) in names.iter().zip(outs.into_iter()) { self.env.insert(n.clone(),v); }
+            }
             StmtKind::IdxAssign(n,args,e) => {
                 let val=self.eval_expr(e,None,s.line,s.col)?; let mut a=self.env.get(n).cloned().unwrap_or_else(|| MdArray::scalar(0.0));
                 if args.len()==1 {
@@ -234,6 +239,37 @@ impl Runtime {
         let x=v.scalar_value().map_err(map_kerr)?;
         if x < 1.0 || (x - x.round()).abs() > 1e-12 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("bad subscript {}",x),0,0)); }
         Ok(x as usize)
+    }
+    fn call_user(&mut self, fd: &FunctionDef, vals: Vec<MdArray>, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
+        if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
+        let saved=std::mem::take(&mut self.env); let mut local=HashMap::new();
+        for (p,v) in fd.params.iter().zip(vals.into_iter()) { local.insert(p.clone(),v); }
+        self.env=local; self.call_depth+=1;
+        let mut flast=None; let rflow=self.exec_block(&fd.body,&mut flast);
+        let mut outs=Vec::new(); let mut missing=None;
+        for rn in &fd.rets { if let Some(v)=self.env.get(rn) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } }
+        self.env=saved; self.call_depth-=1;
+        let _fl=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?;
+        if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {} did not set return {}",fd.name,rn),line,col)); }
+        Ok(outs)
+    }
+    fn eval_multi(&mut self, e: &Expr, nwant: usize, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
+        if let Expr::Apply(name,args)=e {
+            if let Some(fd)=self.functions.get(name).cloned() {
+                if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
+                if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
+                let mut vals=Vec::new(); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
+                return self.call_user(&fd,vals,line,col);
+            }
+            if name=="size" && args.len()==1 {
+                let v=self.eval_expr(&args[0],None,line,col)?; let sh=v.shape();
+                let dims:Vec<f64> = if sh.len()==1 { vec![1.0, sh[0] as f64] } else { sh.iter().map(|&x|x as f64).collect() };
+                if nwant==1 { return Ok(vec![MdArray::from_vec(&[dims.len()],dims).map_err(map_kerr)?]); }
+                if nwant==2 { return Ok(vec![MdArray::scalar(dims[0]),MdArray::scalar(dims[1])]); }
+                return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs","size supports at most 2 outputs in slice",line,col));
+            }
+        }
+        Ok(vec![self.eval_expr(e,None,line,col)?])
     }
     fn eval_expr(&mut self, e: &Expr, end_ctx: Option<usize>, line: usize, col: usize) -> RtResult<MdArray> {
         match e {
@@ -281,14 +317,8 @@ impl Runtime {
                     if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                     if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
                     let mut vals=Vec::with_capacity(args.len()); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
-                    if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
-                    let saved=std::mem::take(&mut self.env); let mut local=HashMap::new(); for (p,v) in fd.params.iter().zip(vals.into_iter()) { local.insert(p.clone(),v); }
-                    self.env=local; self.call_depth+=1;
-                    let mut flast=None; let rflow=self.exec_block(&fd.body,&mut flast);
-                    let rv=self.env.get(&fd.ret).cloned();
-                    self.env=saved; self.call_depth-=1;
-                    let _fl=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?;
-                    return rv.ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {name} did not set return {0}",fd.ret),line,col));
+                    let outs=self.call_user(&fd,vals,line,col)?;
+                    return outs.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {name} returned no outputs"),line,col));
                 }
                 // builtins
                 match name.as_str() {
@@ -367,9 +397,18 @@ mod tests {
         assert_eq!(rt.get_var("f").unwrap().scalar_value().unwrap(), 120.0);
         assert_eq!(o.output,"");
     }
-    #[test] fn multi_output_function_is_explicit_unsupported() {
-        let mut rt=Runtime::new(); let e=rt.eval_str("function [a,b] = pair(x)\n a=x; b=x;\nend\n").unwrap_err();
-        assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+    #[test] fn multi_output_function_and_multi_assign() {
+        let mut rt=Runtime::new(); let _o=rt.eval_str("function [s,p] = sp(a,b)\n s = a + b;\n p = a * b;\nend\n[x, y] = sp(2, 3);").unwrap();
+        assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(), 5.0);
+        assert_eq!(rt.get_var("y").unwrap().scalar_value().unwrap(), 6.0);
+        let e=rt.eval_str("function z = one(a)\n z=a;\nend\n[q,r]=one(1);").unwrap_err(); assert_eq!(e.identifier,"MATLAB:TooManyOutputs");
+    }
+    #[test] fn multi_assign_size_builtin() {
+        let mut rt=Runtime::new(); rt.eval_str("A=[1 2 3; 4 5 6]; [r,c]=size(A); [d1,d2]=size([1 2 3]);").unwrap();
+        assert_eq!(rt.get_var("r").unwrap().scalar_value().unwrap(), 2.0);
+        assert_eq!(rt.get_var("c").unwrap().scalar_value().unwrap(), 3.0);
+        assert_eq!(rt.get_var("d1").unwrap().scalar_value().unwrap(), 1.0);
+        assert_eq!(rt.get_var("d2").unwrap().scalar_value().unwrap(), 3.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

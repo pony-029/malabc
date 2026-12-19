@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:20:00",
+  "generated_at": "2026-12-19 12:22:33",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -186,7 +186,7 @@
     {
       "id": "M3",
       "name": "VM 垂直切片 eval_str/eval_file 直接解析执行",
-      "status": "partial_vertical_slice",
+      "status": "partial_includes_multi_output_multi_assign_size",
       "priority": "P0"
     },
     {
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_slice_functions_in_progress; m2_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_slice_functions_multi_output_in_progress; m2_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -262,14 +262,21 @@
       "1-based linear/2-D indexing; A(end), A(:,end), A(i,:), A(:) flatten; indexed assignment growth 1-D",
       "if/elseif/else/end, for range, while, break/continue/return, loop limit",
       "disp/size/zeros/ones/numel/length builtins",
-      "RtError identifier/line/col + explicit Unsupported"
+      "RtError identifier/line/col + explicit Unsupported",
+      "single-output user functions with params/local scope, calls + recursion (depth limit 64)",
+      "explicit multi-output functions Unsupported",
+      "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
+      "builtin multi-assign [r,c]=size(A)"
     ],
     "unicode_unsupported": [
-      "function definitions",
       "string/char & transpose '",
       "cell/struct/function handles/complex/classes",
       "matrix division/vector star",
-      "eval/feval/REPL/path/loader/bytecode .mcbc"
+      "eval/feval/REPL/path/loader/bytecode .mcbc",
+      "strings/transpose quote",
+      "cell/struct/classes",
+      "matrix division/vector star",
+      "REPL/path/loader/.mcbc bytecode/verifier"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:20:00",
+  "ts": "2026-12-19 12:22:33",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -19,7 +19,7 @@
   },
   "m0_artifacts": {
     "operators_contract": "68 ops",
-    "unsupported_registry": "7 explicit entries",
+    "unsupported_registry": "7 explicit entries (updated nested/M2/M3 boundaries)",
     "ast_nodes": "flow/fullscale_r1594/runtime_contracts/ast.nodes.json",
     "mcbc_opcodes": "flow/fullscale_r1594/runtime_contracts/mcbc.opcodes.json",
     "errors_contract": "flow/fullscale_r1594/runtime_contracts/errors.contract.json"
@@ -37,14 +37,15 @@
       "disp/size/zeros/ones/numel/length builtins",
       "RtError identifier/line/col + explicit Unsupported",
       "single-output user functions with params/local scope, calls + recursion (depth limit 64)",
-      "explicit multi-output functions Unsupported"
+      "explicit multi-output functions Unsupported",
+      "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
+      "builtin multi-assign [r,c]=size(A)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
       "cell/struct/function handles/complex/classes",
       "matrix division/vector star",
       "eval/feval/REPL/path/loader/bytecode .mcbc",
-      "multi-output function definitions / nested functions / classdef",
       "strings/transpose quote",
       "cell/struct/classes",
       "matrix division/vector star",
@@ -53,7 +54,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 11,
+      "passed": 12,
       "failed": 0,
       "ignored": 0
     },
@@ -66,7 +67,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 25,
+  "passed": 26,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass"

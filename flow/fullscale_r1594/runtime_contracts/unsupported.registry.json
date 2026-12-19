@@ -1,14 +1,14 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-19 12:20:00",
+  "generated_at": "2026-12-19 12:22:33",
   "entries": [
     {
-      "id": "U-FN-MULTI",
+      "id": "U-SYN-NESTED",
       "kind": "syntax",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "function [a,b] = f(...)",
-      "reason": "single-return user functions supported; multi-output function definitions next slice",
-      "owner": "M3",
+      "source_pattern": "nested function / closure",
+      "reason": "top-level single/multi-return functions supported; nested functions and closures planned M4",
+      "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
     {
@@ -16,7 +16,7 @@
       "kind": "syntax",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "' string literal / transpose",
-      "reason": "string literal and transpose disambiguation not yet implemented",
+      "reason": "string literal/transpose disambiguation not yet implemented",
       "owner": "M1",
       "re_eval_date": "2026-12-26"
     },
@@ -60,9 +60,9 @@
       "id": "U-M2-BYTECODE",
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "mcbc/bytecode cache",
-      "reason": "AST interpreter slice; .mcbc compiler/verifier/ModuleCache next M2",
-      "owner": "M2",
+      "source_pattern": ".mcbc/bytecode cache/REPL/try-catch/varargin",
+      "reason": "AST interpreter slice; M2 bytecode/verifier/ModuleCache and M3 exception/REPL/varargin next",
+      "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }
   ]

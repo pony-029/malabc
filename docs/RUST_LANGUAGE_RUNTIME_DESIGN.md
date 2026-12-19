@@ -159,3 +159,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 按用户约束：本地 Archify 图已最终封存，本批不重绘；方案/流程设计仍为唯一基线，后续只做代码实现与原地文档状态更新。
 
 - 追加实现（M0 工件齐备 + M1 函数切片）：新增机器契约 `runtime_contracts/ast.nodes.json`、`mcbc.opcodes.json`、`errors.contract.json`；`unsupported.registry.json` 7 条带复评。`rust/matlabc-runtime` 支持单返回用户函数（参数局部作用域、函数间调用、递归深度 64、缺返回值显式 UndefinedVariable）；多输出函数显式 `matlabc:UnsupportedSyntax`。单测 runtime **11/11**、kernel **14/14**；`.mcbc` 编译/verifier/ModuleCache、异常/多返回/REPL 仍 planned。
+
+- 追加实现（M3 多返回切片）：支持多输出函数定义 `function [s,p]=sp(a,b)`、多赋值 `[x,y]=sp(2,3)`、`[r,c]=size(A)`（1/2 输出），单输出函数与递归保持；单输出函数被请求多于其返回数时报 `MATLAB:TooManyOutputs`；缺返回变量报 `MATLAB:UndefinedVariable`。单测 runtime **12/12**、kernel **14/14**；unsupported registry 更新 7 条（nested/strings/struct/class/matdiv/2D扩容/M2字节码与try-catch-REPL），`.mcbc` 编译/verifier/缓存仍 planned。
