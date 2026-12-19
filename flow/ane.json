@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-19 11:41:20",
+  "ts": "2026-12-19 11:42:44",
   "rows": [
     {
       "clause": "第四条",
@@ -22,8 +22,8 @@
     {
       "clause": "第七条",
       "title": "绝对防御（杜绝静默失败）",
-      "ok": false,
-      "detail": "AN4 except:pass 187 处（基线 186）；最多：matlabc.py(44)、gui.py(28)"
+      "ok": true,
+      "detail": "AN4 except:pass 186 处（基线 186）；最多：matlabc.py(44)、gui.py(28)"
     },
     {
       "clause": "第九条",
@@ -44,9 +44,7 @@
       "detail": "AN7 产物 57 条，最近一次真跑 2026-12-19T10:22:05 的 failed=[]、输入未变、≤24h"
     }
   ],
-  "gaps": [
-    "AN4 第七条：except:pass 187 处（基线 186）；最多：matlabc.py(44)、gui.py(28) —— 静默失败在增加"
-  ],
+  "gaps": [],
   "uncovered": [
     "第八条（自愈深度无法用存在性判据）",
     "第三章 D0–D3 分级（需人工评级）",

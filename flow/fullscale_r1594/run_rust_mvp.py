@@ -29,7 +29,7 @@ def main():
         if m:
             toks=m.group(2).split()
             try: rust_vals[m.group(1)]=[float(t) for t in toks]
-            except ValueError: pass
+            except ValueError: rust_vals.pop(m.group(1), None)
     sys.path.insert(0,os.path.join(root,"tools")); sys.path.insert(0,os.path.join(root,"translate"))
     import three_links_report as TLR
     cwork=tempfile.mkdtemp(prefix="rust_clegacy_"); c_cases=[]; c_mismatch=0

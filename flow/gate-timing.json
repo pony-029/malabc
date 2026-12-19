@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 11:42:19",
- "total_s": 26.7,
+ "ts": "2026-12-19 11:43:43",
+ "total_s": 26.5,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 13.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -19,9 +19,9 @@
   {
    "gate": "check_ane.py",
    "s": 0.7,
-   "ok": false,
+   "ok": true,
    "cached": false,
-   "why": "check_ane: 1 条有缺口 -> flow\\ane.json"
+   "why": ""
   },
   {
    "gate": "check_hir_two_paths.py",
@@ -39,7 +39,7 @@
   },
   {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,20 +52,6 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_binfmt_fixtures.py",
    "s": 0.3,
    "ok": true,
@@ -74,6 +60,13 @@
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -95,6 +88,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -304,13 +304,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -375,6 +368,13 @@
   },
   {
    "gate": "check_gap_attrib.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
