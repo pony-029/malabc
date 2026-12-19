@@ -495,9 +495,9 @@
       "probe_nonbroadcast_mlc_err": false
     },
     "residual_p1": [
-      "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
-      "B5 20/20 killed（12 定点 + 8 随机 seed1594）；仍非全 R1–R12 笛卡尔穷举",
-      "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
+      "ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过",
+      "B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举",
+      "未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）"
     ],
     "checks": {
       "old30_all_inner_mismatch": true,
@@ -540,7 +540,9 @@
     "registered": 55,
     "skipped": [],
     "QF": "QF1–QF2 OK",
-    "mode": "full"
+    "mode": "full",
+    "secs": 198.5,
+    "code_commit": "ff2314e2"
   },
   "b4_warnings_baseline": {
     "file": "flow/fullscale_r1594/B4_warnings.json",
@@ -740,5 +742,88 @@
       "figure刷新 16 张；col_1d 按 R1590 强断言；Rust VM 数值对齐 Octave %.17g；OP-SCALAR 入 PARSE_LINE_EXEMPT"
     ],
     "tests": "pytest chunks 44/44/114/65/etc all pass; test_scale_corpus_smoke [numeric] 100%"
+  },
+  "b5_random_batches": {
+    "batches": [
+      {
+        "file": "flow/fullscale_r1594\\B5_random_ledger.json",
+        "seed": 1594,
+        "selected": [
+          3,
+          2,
+          0,
+          4,
+          5,
+          9,
+          8,
+          7
+        ],
+        "injections": 8,
+        "killed": 8,
+        "survived": 0,
+        "rollback_clean_all": true,
+        "baseline_green": true,
+        "post_rollback_green": true
+      },
+      {
+        "file": "flow/fullscale_r1594\\B5_random_s1595.json",
+        "seed": 1595,
+        "selected": [
+          2,
+          4,
+          0,
+          6,
+          8,
+          5,
+          3,
+          1
+        ],
+        "injections": 8,
+        "killed": 8,
+        "survived": 0,
+        "rollback_clean_all": true,
+        "baseline_green": true,
+        "post_rollback_green": true
+      },
+      {
+        "file": "flow/fullscale_r1594\\B5_random_s1596.json",
+        "seed": 1596,
+        "selected": [
+          4,
+          8,
+          5,
+          6,
+          9,
+          2,
+          7,
+          1
+        ],
+        "injections": 8,
+        "killed": 8,
+        "survived": 0,
+        "rollback_clean_all": true,
+        "baseline_green": true,
+        "post_rollback_green": true
+      }
+    ],
+    "total": {
+      "injections": 24,
+      "killed": 24,
+      "survived": 0,
+      "seeds": [
+        1594,
+        1595,
+        1596
+      ]
+    },
+    "fixed_expanded_killed": 12,
+    "grand_total_killed": 36,
+    "grand_total_injections": 36,
+    "total_rollback_clean": true
+  },
+  "p1_9_unknown_call": {
+    "why_label": "# why:unknown-call",
+    "rule": "OP-INDEX postpass 基名未声明且实参为字面量 → unknown-call（原误标 shadowed）",
+    "probe": "foo(1) 仍 ① 解析/未映射 fail-fast，但原因明确"
   }
 }

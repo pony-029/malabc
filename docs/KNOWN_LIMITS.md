@@ -205,3 +205,6 @@ call-unknown : print_usage(4) isnan(4) ispdmat(4) chi2cdf(2) mad(2) strcmp(2)
 - 残余 P1：ASan/UBSan 环境不可用（探针 rc=1）；B5 非全 R1–R12 笛卡尔穷举；未登记库函数调用 `foo(1)` 仍 fail-fast unmapped；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。
 
 - P1-8 完整门禁复核（commit 9f405fbd）：`python tools/check_all.py`（不带 --fast）**rc=0，55/55 护栏全绿**（generated_compiles 70.6s 等，无跳过）；补齐全量门禁暴露的历史债务：`mir.rs OP_ARITY` 68 条、Rust VM 13 个缺失算子/DIFF 空语义、`cmir` 反推 `mlc_cond_cmp(_arr)`、`unmir` 算子映射、`MIR_SEMANTICS` 12 算子、`PLAN_TRACKER` 87/87 与覆盖率 60.77%/49.05%、16 张滞后图刷新、col_1d R1590 强断言、Rust VM `%.17g`、OP-SCALAR 豁免登记。残余仍仅：ASan/UBSan 环境缺库、B5 非全笛卡尔穷举、未知库函数调用 `foo(1)` fail-fast unmapped。
+
+- P1-9 已实现（commit ff2314e2）：未知函数调用 `foo(1)` 的 MIR 原因由误报 `# why:shadowed` 改为明确 `# why:unknown-call`（基名未声明 + 字面量实参），仍 ① 解析/未映射 fail-fast、不计通过。B5 随机补充种子 1595/1596 各 8/8 killed（rollback_clean_all/baseline/post green），定点 12 + 随机 3 种子×8 = **36/36 killed**。
+- 残余 P1：ASan/UBSan 环境不可用（MinGW 缺 libasan/libubsan、clang 不存在）；B5 36/36 仍非全 R1–R12 笛卡尔穷举；所有 skip 必须带 reason/bucket/re_eval_cond，禁止当通过。

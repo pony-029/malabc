@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """C2 最终单源报告（刷新 final-report-c2）：只读 C2_ledger/P1_attribution/B5_expanded/B6_expanded/reval 数据派生。"""
-import argparse, html, io, json, os, time
+import argparse, glob, html, io, json, os, time
 
 def load(p): return json.load(io.open(p, encoding="utf-8"))
 def main():
@@ -9,8 +9,12 @@ def main():
     c2=load(os.path.join(base,"C2_ledger.json")); aud=load(os.path.join(base,"P1_attribution_R1594.json"))
     b5=load(os.path.join(base,"B5_ledger_expanded.json"))["summary"]; b6=load(os.path.join(base,"B6_expanded_ledger.json"))["summary"]
     b4z=load(os.path.join(base,"reval_c2_b4_warnzero.json"))["summary"]
-    brp=os.path.join(base,"B5_random_ledger.json")
-    br=load(brp)["summary"] if os.path.isfile(brp) else {}
+    br={"injections":0,"killed":0,"survived":0,"seed":1594,"seeds":[],"rollback_clean_all":True}
+    for _rp in sorted(glob.glob(os.path.join(base,"B5_random*.json"))):
+        _s=load(_rp).get("summary",{})
+        br["injections"]+=_s.get("injections",0); br["killed"]+=_s.get("killed",0); br["survived"]+=_s.get("survived",0)
+        br["seeds"].append(_s.get("seed")); br["seed"]=br["seeds"]
+        br["rollback_clean_all"]=br["rollback_clean_all"] and bool(_s.get("rollback_clean_all"))
     plan=load(os.path.join(base,"plan.json")); flow=load(os.path.join(root,"flow","fullflow-classify.json"))
     wb=load(os.path.join(base,"B4_warnings.json")); wz=load(os.path.join(base,"B4_warnings_zero.json"))
     rep={"schema":"fullscale-report-c2/v2","generated_at":time.strftime("%Y-%m-%d %H:%M:%S"),

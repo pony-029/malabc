@@ -1,0 +1,188 @@
+{
+  "schema": "fullscale-b5-random/v1",
+  "git_commit": "ff2314e2",
+  "generated_at": "2026-12-19 10:19:12",
+  "pool_size": 10,
+  "baseline": {
+    "rc": 0,
+    "secs": 10.1,
+    "failed": [],
+    "tail": "feature-gate: {'collected': 11, 'passed': 11, 'failed': 0, 'executed': 11, 'skipped': 0, 'known': 0, 'rejected': 0, 'unrun': 0, 'buckets': {}}\r\n"
+  },
+  "baseline_after_rollback": {
+    "rc": 0,
+    "secs": 10.3,
+    "failed": [],
+    "tail": "feature-gate: {'collected': 11, 'passed': 11, 'failed': 0, 'executed': 11, 'skipped': 0, 'known': 0, 'rejected': 0, 'unrun': 0, 'buckets': {}}\r\n"
+  },
+  "mutations": [
+    {
+      "id": "R1",
+      "seed": 1595,
+      "pool_idx": 2,
+      "file": "translate/mir.py",
+      "desc": "不可广播 reject 原因前缀破坏",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3982,5 +3982,5 @@\n                     _infer_local_shape(out, args[1], _lm_cache)\n                 if _sa and _sb and not _bcast_ok(_sa, _sb):\n-                    out.append(\"reject:shape-mismatch(%s*%s)\"\n+                    out.append(\"reject:shape-bad(%s*%s)\"\n                                % (_dims_txt(_sa), _dims_txt(_sb)))\n                     continue\n",
+      "diff_sha1": "98f33f139a500b63",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REJ-BCAST"
+      ],
+      "first_failure": "FEAT-REJ-BCAST",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R2",
+      "seed": 1595,
+      "pool_idx": 4,
+      "file": "translate/mir.py",
+      "desc": "continue 前端语句关闭",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3304,5 +3304,5 @@\n                 out.append(\"break\")\n                 continue\n-            if _kwstmt == \"continue\":\n+            if False and _kwstmt == \"continue\":\n                 out.append(\"continue\")\n                 continue\n",
+      "diff_sha1": "c381ce98e595eff6",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-CONT-FOR",
+        "FEAT-CONT-WHILE"
+      ],
+      "first_failure": "FEAT-CONT-FOR",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R3",
+      "seed": 1595,
+      "pool_idx": 0,
+      "file": "translate/mir.py",
+      "desc": "多输出 size 两维取反（:1→:2）",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3516,5 +3516,5 @@\n                 r\"size\\s*\\(\\s*([A-Za-z_]\\w*)\\s*\\)\\s*;?$\", code)\n             if _msz:\n-                out.append(\"op:OP-SIZE:%s:%s:1\" % (_msz.group(1), _msz.group(3)))\n+                out.append(\"op:OP-SIZE:%s:%s:2\" % (_msz.group(1), _msz.group(3)))\n                 out.append(\"op:OP-SIZE:%s:%s:2\" % (_msz.group(2), _msz.group(3)))\n                 continue\n",
+      "diff_sha1": "90f4c964133a4aff",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-SIZE-MOUT"
+      ],
+      "first_failure": "FEAT-SIZE-MOUT",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R4",
+      "seed": 1595,
+      "pool_idx": 6,
+      "file": "translate/mir_eval.py",
+      "desc": "VM call/call2 字面量实参变 None",
+      "diff": "--- a/translate/mir_eval.py\n+++ b/translate/mir_eval.py\n@@ -936,5 +936,5 @@\n                     if n is None:\n                         return False\n-                    v = Arr([float(n)], [1])\n+                    v = None\n                 avals.append(v)\n             res = call(callee, avals, by_name, depth + 1)\n@@ -955,5 +955,5 @@\n                     if n is None:\n                         return False\n-                    v = Arr([float(n)], [1])\n+                    v = None\n                 avals.append(v)\n             res = call(callee, avals, by_name, depth + 1)\n",
+      "diff_sha1": "ed9b604d9446bee5",
+      "sha_before": "07be1a58c496bec91c5c570b73d97dc4a254c2b131fd4c0465229a31f3e872b8",
+      "sha_after": "07be1a58c496bec91c5c570b73d97dc4a254c2b131fd4c0465229a31f3e872b8",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REC"
+      ],
+      "first_failure": "FEAT-REC",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R5",
+      "seed": 1595,
+      "pool_idx": 8,
+      "file": "translate/mir.py",
+      "desc": "matmul 非法形状 reject 原因破坏",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -3947,5 +3947,5 @@\n                         # 前端/形状门禁 fail-fast（MIR reject，带维数留痕），不再发\n                         # const+fail 流入运行时 MLC_ERR（那会让 VM skip 掩盖数值对拍）。\n-                        out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                        out.append(\"reject:matmul-shape-bad(%s*%s)\"\n                                    % (_dims_txt(sa), _dims_txt(sb)))\n                         continue\n@@ -3967,5 +3967,5 @@\n                     oid = \"OP-MUL\"\n                 elif int(_sa[1]) != int(_sb[0]):\n-                    out.append(\"reject:matmul-shape-mismatch(%s*%s)\"\n+                    out.append(\"reject:matmul-shape-bad(%s*%s)\"\n                                % (_dims_txt(_sa), _dims_txt(_sb)))\n                     continue\n",
+      "diff_sha1": "bfd791a29907affc",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REJ-MATMUL"
+      ],
+      "first_failure": "FEAT-REJ-MATMUL",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R6",
+      "seed": 1595,
+      "pool_idx": 5,
+      "file": "translate/mir.py",
+      "desc": "浮点/科学字面量二元侧失效",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -318,5 +318,5 @@\n     # R1594/P1-5：浮点/负/科学计数法字面量可作二元表达式的一侧\n     # （早前只有 `\\d+`，`a + 0.5` 落到 unmapped）。\n-    r\"|(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)|([A-Za-z_]\\w*))$\")\n+    r\"|(-?\\d+)|([A-Za-z_]\\w*))$\")\n \n \n",
+      "diff_sha1": "c51a386bdac4140a",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-FLT-ADD",
+        "FEAT-FLT-MUL"
+      ],
+      "first_failure": "FEAT-FLT-ADD",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R7",
+      "seed": 1595,
+      "pool_idx": 3,
+      "file": "translate/mir.py",
+      "desc": "递归调用实参算术回退被关",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -329,5 +329,5 @@\n         # 在调用前先降成临时量；双参下标仍走 _EXPR_SIDE。\n         _mc = re.match(r\"^([A-Za-z_]\\w*)\\s*\\((.*)\\)$\", text.strip())\n-        if _mc and \",\" not in _mc.group(2) and _mc.group(2).strip():\n+        if False and _mc and \",\" not in _mc.group(2) and _mc.group(2).strip():\n             return (\"call\", _mc.group(1), _mc.group(2).strip(), None)\n         return None\n",
+      "diff_sha1": "45697577d8311df4",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REC"
+      ],
+      "first_failure": "FEAT-REC",
+      "killed": true,
+      "rollback_clean": true
+    },
+    {
+      "id": "R8",
+      "seed": 1595,
+      "pool_idx": 1,
+      "file": "translate/mir.py",
+      "desc": "method 拒收标签被改名",
+      "diff": "--- a/translate/mir.py\n+++ b/translate/mir.py\n@@ -1457,5 +1457,5 @@\n     # @类目录里的 .m 是**方法**：语义是分派，不是同名运算\n     if srcfile and \"@\" in srcfile:\n-        why.append(\"method\")\n+        why.append(\"other\")\n     if any((\"{\" in ln or \"}\" in ln) for ln in f[\"lines\"]):\n         why.append(\"cell\")\n@@ -1465,5 +1465,5 @@\n     if any((not ln.lstrip().startswith(\"%\")) and _mcall.search(ln)\n            for ln in f[\"lines\"]):\n-        why.append(\"method\")\n+        why.append(\"other\")\n     # **已声明的**参数 struct 不算拒绝理由：它们会被展开成独立形参。\n     # 未声明的一律拒绝 —— 解析器分不清\"结构体字段\"和\"对象属性\"。\n",
+      "diff_sha1": "c9aa087f4d4bce41",
+      "sha_before": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "sha_after": "fd055616a5ed0a3712fe18ea7cab5c953b86ea037473889db24a7274757c1fd4",
+      "suite_rc": 1,
+      "failed": [
+        "FEAT-REJ-METHOD"
+      ],
+      "first_failure": "FEAT-REJ-METHOD",
+      "killed": true,
+      "rollback_clean": true
+    }
+  ],
+  "summary": {
+    "collected": 8,
+    "injections": 8,
+    "killed": 8,
+    "survived": 0,
+    "kill_rate": 1.0,
+    "seed": 1595,
+    "selected_pool_indices": [
+      2,
+      4,
+      0,
+      6,
+      8,
+      5,
+      3,
+      1
+    ],
+    "baseline_green": true,
+    "post_rollback_green": true,
+    "rollback_clean_all": true,
+    "buckets": {}
+  }
+}

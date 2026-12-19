@@ -1,6 +1,6 @@
 {
   "schema": "fullscale-report-c2/v2",
-  "generated_at": "2026-12-19 09:31:41",
+  "generated_at": "2026-12-19 10:21:13",
   "run_id_c2": "FS-R1594-C2-20261218-b26cbb29",
   "parent_run_id": "FS-R1594-20261218-b5fd16b2",
   "corpus_fp": "8a1289387318441d",
@@ -68,26 +68,20 @@
     "post_rollback_green": true
   },
   "b5_random": {
-    "collected": 8,
-    "injections": 8,
-    "killed": 8,
+    "injections": 24,
+    "killed": 24,
     "survived": 0,
-    "kill_rate": 1.0,
-    "seed": 1594,
-    "selected_pool_indices": [
-      3,
-      2,
-      0,
-      4,
-      5,
-      9,
-      8,
-      7
+    "seed": [
+      1594,
+      1595,
+      1596
     ],
-    "baseline_green": true,
-    "post_rollback_green": true,
-    "rollback_clean_all": true,
-    "buckets": {}
+    "seeds": [
+      1594,
+      1595,
+      1596
+    ],
+    "rollback_clean_all": true
   },
   "b6_expanded": {
     "scale_cases": 9,
@@ -193,9 +187,9 @@
     "mode": "full"
   },
   "remaining_p1": [
-    "ASan/UBSan 环境不可用（gcc 探针 rc=1：cannot find -lasan/-lubsan）；环境级 skipped + 复评条件，未计通过",
-    "B5 20/20 killed（12 定点 + 8 随机 seed1594）；仍非全 R1–R12 笛卡尔穷举",
-    "未登记/未实现库函数调用（如 foo(1)）仍 fail-fast unmapped（已登记 KNOWN_LIMITS）"
+    "ASan/UBSan 环境不可用（gcc 探针 rc=1；clang 缺失）：环境级 skipped + 复评条件，未计通过",
+    "B5 36/36 killed（定点 12 + 随机 3 种子×8）；仍非全 R1–R12 笛卡尔穷举",
+    "未知库函数调用 foo(1)：已显式 # why:unknown-call（仍 fail-fast unmapped，不计通过）"
   ],
   "archives": [
     "backup/fullflow-classify.c1_3150.json",
