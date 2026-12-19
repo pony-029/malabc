@@ -3,9 +3,10 @@
 ## 1. 当前有效交互图（语言运行时 v1.0，本地 docs 可追溯）
 | 图 | 文件 | 回答的问题 |
 |---|---|---|
-| 语言运行时总架构 v2（Architecture，推荐） | `docs/diagrams/rust-language-runtime-v2/rust-language-runtime-architecture-v2.html` | matlabc-rt 如何作为“解析并执行 .m 的运行时”分层：Loader/Lexer-Parser/Resolver-HIR/Bytecode+Verifier/VM/Value-Heap-GC/Stdlib/Classes，以及 C 遗留、Python VM Oracle、rustgen AOT 桥、门禁的深度融合 |
-| 端到端执行流程 v2（Workflow，推荐） | `docs/diagrams/rust-language-runtime-v2/rust-language-runtime-execution-workflow-v2.html` | eval_str/eval_file/REPL → 加载 → 解析 → 编译 → 字节码/验证 → VM/对象/标准库 → Result/OutputList；未支持语法走显式 Unsupported，不静默跳过 |
-> v1 图保留在 `docs/diagrams/rust-language-runtime/`；旧的 `.archify/architecture-rust-mainline-*` 与 `.archify/workflow-rust-delivery-*` 只描述更早数值 kernel-MVP/交付链路，均仅作历史追溯。深度融合设计见 `docs/RUST_RUNTIME_DEEP_INTEGRATION.md`。
+| 语言运行时总架构 v3（Architecture，推荐） | `docs/diagrams/rust-language-runtime-v3/rust-language-runtime-architecture-v3.html` | matlabc-rt 如何作为“解析并执行 .m 的运行时”分层：Loader/Lexer-Parser/Resolver-HIR/Bytecode+Verifier/VM/Value-Heap-GC/Stdlib/Classes，以及 C 遗留、Python VM Oracle、rustgen AOT 桥、门禁的深度融合 |
+| 端到端执行流程 v2（Workflow） | `docs/diagrams/rust-language-runtime-v2/rust-language-runtime-execution-workflow-v2.html` |
+| 方案落地与回滚流程 v3（Workflow，推荐） | `docs/diagrams/rust-language-runtime-v3/rust-language-runtime-roadmap-v3.html` | eval_str/eval_file/REPL → 加载 → 解析 → 编译 → 字节码/验证 → VM/对象/标准库 → Result/OutputList；未支持语法走显式 Unsupported，不静默跳过 |
+> v2 图保留在 `docs/diagrams/rust-language-runtime-v2/`；v1 图保留在 `docs/diagrams/rust-language-runtime/`；旧的 `.archify/architecture-rust-mainline-*` 与 `.archify/workflow-rust-delivery-*` 只描述更早数值 kernel-MVP/交付链路，均仅作历史追溯。深度融合设计见 `docs/RUST_RUNTIME_DEEP_INTEGRATION.md`；v3 契约/接口/字节码/REPL 精化见 `docs/RUST_RUNTIME_V3_REFINEMENT.md`。
 
 ## 2. 通用交互（两份图都可用）
 | 交互 | 操作 | 用途 |

@@ -173,3 +173,7 @@ rust/matlabc-rustgen       AOT 工程生成器（链接同一 runtime）
 
 ## 12. 深度融合 v2（与现有项目接口/门禁/M0–M8）
 - `docs/RUST_RUNTIME_DEEP_INTEGRATION.md`；本地 Archify 图 v2 归档于 `docs/diagrams/rust-language-runtime-v2/`。
+
+
+## 13. v3 精化
+- 契约/API/字节码/REPL/M0–M8 回滚矩阵见 `docs/RUST_RUNTIME_V3_REFINEMENT.md`；v3 图见 `docs/diagrams/rust-language-runtime-v3/`。
