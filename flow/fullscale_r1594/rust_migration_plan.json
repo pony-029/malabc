@@ -115,5 +115,19 @@
       "item": "与 C 遗留/VM/Veriloom/UIR 联动固化（只做语义稳定后优化）",
       "due": "2026-12-26"
     }
-  ]
+  ],
+  "gates": {
+    "full_check_all": {
+      "rc": 0,
+      "passed": "55/55",
+      "registered": 55,
+      "skipped": 0,
+      "secs": 103.4,
+      "code_commit": "bde707b4",
+      "mode": "full"
+    },
+    "rust_runtime_cargo_test": "13/13",
+    "rust_generated_truth": "15/15",
+    "vm_rust_mismatch": 0
+  }
 }
