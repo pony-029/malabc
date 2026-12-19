@@ -164,3 +164,8 @@ rust/matlabc-rustgen       AOT 工程生成器（链接同一 runtime）
 4. **L4 动态对象模型**：Heap/GC、cell/struct/char/string/函数句柄/闭包/varargin，随后 L5 classdef。
 5. **L6/L7 后置**：标准库/能力策略/AOT 桥在解释语义稳定后接入；继续保留 C 冻结与旧资产分层。
 6. **持续评审**：每阶段用 Archify 更新架构/执行流程图 + 单源报告；不改断言/不删样本/known/skip 不计 pass。
+
+## 11. 可追溯架构/流程图（Archify 本地归档，R1594 v1.1）
+- 架构图（语言运行时 + 深度融合）：`docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html`（candidate/summary/delivery 同目录；`review-2` 无 resolved crossover；showcase pass）。
+- 执行流程图：`docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html`（showcase pass）。
+- 生成工具：本地 `D:/project/archify`（v3.3.4）；交互说明：`docs/RUST_ARCHITECTURE_INTERACTION.md`；机器计划：`flow/fullscale_r1594/rust_language_runtime_plan.json`。

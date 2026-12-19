@@ -132,5 +132,29 @@
     "known/skip/rejected 不计 pass",
     "所有未能解析/执行项显式错误或登记并有复评",
     "C2/C legacy 与新 Runtime 分层统计"
-  ]
+  ],
+  "diagrams": {
+    "architecture": {
+      "candidate": "docs/diagrams/rust-language-runtime/candidate-architecture.json",
+      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html",
+      "finalize": "pass",
+      "quality": "showcase",
+      "tool": "D:/project/archify v3.3.4",
+      "review_run": "review-2",
+      "crossovers": "none-reported",
+      "visual_review": "not-requested",
+      "receipt": "docs/diagrams/rust-language-runtime/review-2/rust-language-runtime-architecture.finalize-summary.json"
+    },
+    "workflow": {
+      "candidate": "docs/diagrams/rust-language-runtime/candidate-workflow.json",
+      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html",
+      "finalize": "pass",
+      "quality": "showcase",
+      "tool": "D:/project/archify v3.3.4",
+      "visual_review": "not-requested",
+      "receipt": "docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.finalize-summary.json"
+    },
+    "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md",
+    "generated_at": "2026-12-19 11:55:41"
+  }
 }

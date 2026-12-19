@@ -1,0 +1,261 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "matlabc-rt 现解析执行 .m 的端到端流程（L0–L8）",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "host",
+      "label": "宿主 / 入口"
+    },
+    {
+      "id": "front",
+      "label": "加载 · 语法 · 编译"
+    },
+    {
+      "id": "vm",
+      "label": "VM 与对象运行时",
+      "variant": "exception"
+    },
+    {
+      "id": "legacy",
+      "label": "旧资产 / 门禁 / 显式错误"
+    }
+  ],
+  "mainPath": [
+    "entry",
+    "loader",
+    "parser",
+    "compiler",
+    "bytecode",
+    "vm"
+  ],
+  "nodes": [
+    {
+      "id": "entry",
+      "lane": "host",
+      "col": 0,
+      "type": "external",
+      "label": "CLI / REPL / 宿主",
+      "sublabel": "eval_str · eval_file · load · call"
+    },
+    {
+      "id": "loader",
+      "lane": "front",
+      "col": 1,
+      "type": "database",
+      "label": "SourceLoader",
+      "sublabel": "读 .m/.mcbc · hash/mtime 缓存"
+    },
+    {
+      "id": "parser",
+      "lane": "front",
+      "col": 2,
+      "type": "backend",
+      "label": "Lexer → Parser",
+      "sublabel": "MATLAB AST · span · 转置歧义"
+    },
+    {
+      "id": "compiler",
+      "lane": "front",
+      "col": 3,
+      "type": "security",
+      "label": "Resolver / HIR",
+      "sublabel": "作用域 · path/pkg · end/nargout"
+    },
+    {
+      "id": "bytecode",
+      "lane": "front",
+      "col": 4,
+      "type": "database",
+      "label": "Bytecode + Verifier",
+      "sublabel": "常量池 · 函数/类表 · source map"
+    },
+    {
+      "id": "objects",
+      "lane": "vm",
+      "col": 3,
+      "type": "backend",
+      "label": "Value / Heap / GC",
+      "sublabel": "动态Value族 · Handle · COW"
+    },
+    {
+      "id": "vm",
+      "lane": "vm",
+      "col": 5,
+      "type": "backend",
+      "label": "VM 执行引擎",
+      "sublabel": "Frame · Dispatch · Index/end",
+      "tag": "多返回/异常"
+    },
+    {
+      "id": "stdlib",
+      "lane": "vm",
+      "col": 4,
+      "type": "backend",
+      "label": "Stdlib / Classes",
+      "sublabel": "内建 · classdef/pkg/private"
+    },
+    {
+      "id": "result",
+      "lane": "host",
+      "col": 4,
+      "type": "frontend",
+      "label": "Result/OutputList",
+      "sublabel": "Value · MException stack · 输出"
+    },
+    {
+      "id": "oracle",
+      "lane": "legacy",
+      "col": 1,
+      "type": "cloud",
+      "label": "Python VM 真值 Oracle",
+      "sublabel": "旧语料/行为对照"
+    },
+    {
+      "id": "cback",
+      "lane": "legacy",
+      "col": 3,
+      "type": "cloud",
+      "label": "C 遗留 / kernel-MVP",
+      "sublabel": "冻结参考；不混算覆盖"
+    },
+    {
+      "id": "unsupported",
+      "lane": "legacy",
+      "col": 5,
+      "type": "messagebus",
+      "label": "显式 Unsupported",
+      "sublabel": "identifier + span + 复评"
+    },
+    {
+      "id": "gates",
+      "lane": "legacy",
+      "col": 4,
+      "type": "database",
+      "label": "门禁 / 单源报告",
+      "sublabel": "分层计数 · 不静默 skip"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "entry",
+      "to": "loader",
+      "label": "eval/load",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "loader",
+      "to": "parser",
+      "label": "源码/字节码",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "parser",
+      "to": "compiler",
+      "label": "AST",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "compiler",
+      "to": "bytecode",
+      "label": "HIR/SSA式字节码",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "bytecode",
+      "to": "vm",
+      "label": "验证模块",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "vm",
+      "to": "objects",
+      "label": "Value/Handle",
+      "variant": "default",
+      "role": "branch"
+    },
+    {
+      "id": "e7",
+      "from": "vm",
+      "to": "stdlib",
+      "label": "dispatch",
+      "variant": "default",
+      "role": "branch"
+    },
+    {
+      "id": "e8",
+      "from": "vm",
+      "to": "result",
+      "label": "返回/异常",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "vm",
+      "to": "unsupported",
+      "label": "未支持显式错误",
+      "variant": "dashed",
+      "role": "error"
+    },
+    {
+      "id": "e10",
+      "from": "objects",
+      "to": "cback",
+      "label": "历史对照",
+      "variant": "dashed"
+    },
+    {
+      "id": "e11",
+      "from": "oracle",
+      "to": "parser",
+      "label": "真值行为对照",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "e12",
+      "from": "result",
+      "to": "gates",
+      "label": "证据绑定",
+      "variant": "default",
+      "role": "branch"
+    },
+    {
+      "id": "e13",
+      "from": "unsupported",
+      "to": "gates",
+      "label": "不计数 pass",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "主路径",
+      "items": [
+        "eval_str/eval_file/REPL → Loader → Lexer/Parser → Resolver/HIR → Bytecode/Verifier → VM → Result/OutputList",
+        "AOT rustgen 链接同一 Runtime Core，不另造语义"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "红线与边界",
+      "items": [
+        "未支持语法显式 Unsupported，带 identifier/file:line/span",
+        "known/skip/rejected 不计 pass；C 冻结/旧 kernel 与新 Runtime 分层"
+      ]
+    }
+  ]
+}

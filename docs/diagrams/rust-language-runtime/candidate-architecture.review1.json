@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "matlabc-rt 语言运行时总架构（解析并执行 .m）",
+    "subtitle": "与 Matlabc 现有 MIR/HIR、C 遗留、Python VM 真值、rustgen 与门禁的深度融合",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "output": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html"
+  },
+  "components": [
+    {
+      "id": "src",
+      "type": "external",
+      "label": "MATLAB 源码/字节码",
+      "sublabel": ".m · .mcbc · .mat 子集",
+      "pos": [
+        20,
+        50
+      ],
+      "size": [
+        145,
+        62
+      ]
+    },
+    {
+      "id": "loader",
+      "type": "database",
+      "label": "Loader/ModuleCache",
+      "sublabel": "编码/路径/哈希/依赖失效",
+      "pos": [
+        200,
+        50
+      ],
+      "size": [
+        150,
+        62
+      ]
+    },
+    {
+      "id": "syntax",
+      "type": "backend",
+      "label": "Lexer → Parser",
+      "sublabel": "AST + source span + 语法错误码",
+      "pos": [
+        390,
+        50
+      ],
+      "size": [
+        155,
+        62
+      ]
+    },
+    {
+      "id": "compile",
+      "type": "security",
+      "label": "Resolver / HIR",
+      "sublabel": "作用域/path/pkg/private/end/nargout",
+      "pos": [
+        580,
+        50
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "bytecode",
+      "type": "backend",
+      "label": "Bytecode + Verifier",
+      "sublabel": "常量池/函数表/类表/source map",
+      "pos": [
+        775,
+        50
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "vm",
+      "type": "backend",
+      "label": "VM 执行引擎",
+      "sublabel": "Frame/CallStack/Dispatch/异常/限额",
+      "pos": [
+        960,
+        50
+      ],
+      "size": [
+        160,
+        62
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "ModuleCache",
+      "sublabel": "source_hash+policy_semver",
+      "pos": [
+        200,
+        190
+      ],
+      "size": [
+        150,
+        58
+      ]
+    },
+    {
+      "id": "classes",
+      "type": "backend",
+      "label": "Classes / Pkg / Private",
+      "sublabel": "classdef/@class/+pkg/重载/继承",
+      "pos": [
+        370,
+        190
+      ],
+      "size": [
+        165,
+        58
+      ]
+    },
+    {
+      "id": "stdlib",
+      "type": "backend",
+      "label": "Stdlib / Builtins",
+      "sublabel": "算子/内建/字符串/元胞/结构/IO",
+      "pos": [
+        570,
+        190
+      ],
+      "size": [
+        165,
+        58
+      ]
+    },
+    {
+      "id": "heap",
+      "type": "backend",
+      "label": "Value / Heap / GC / COW",
+      "sublabel": "动态Value族/Handle/MdArray/1-based+end",
+      "pos": [
+        880,
+        190
+      ],
+      "size": [
+        190,
+        58
+      ]
+    },
+    {
+      "id": "legacy",
+      "type": "cloud",
+      "label": "C 后端（冻结遗留）",
+      "sublabel": "只修安全/回归；3180 单独层",
+      "pos": [
+        20,
+        340
+      ],
+      "size": [
+        170,
+        58
+      ]
+    },
+    {
+      "id": "oracle",
+      "type": "backend",
+      "label": "Python VM 真值 Oracle",
+      "sublabel": "mir_eval / 旧语料真值对照",
+      "pos": [
+        220,
+        340
+      ],
+      "size": [
+        175,
+        58
+      ]
+    },
+    {
+      "id": "gates",
+      "type": "database",
+      "label": "门禁 / 单源报告 / 语料",
+      "sublabel": "corpus_fp · 分层计数 · ANE",
+      "pos": [
+        445,
+        340
+      ],
+      "size": [
+        190,
+        58
+      ]
+    },
+    {
+      "id": "aot",
+      "type": "frontend",
+      "label": "rustgen AOT 桥",
+      "sublabel": "生成 Cargo 工程链接同一 Runtime Core",
+      "pos": [
+        700,
+        340
+      ],
+      "size": [
+        200,
+        58
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "src-loader",
+      "from": "src",
+      "to": "loader",
+      "label": "读取"
+    },
+    {
+      "id": "loader-syntax",
+      "from": "loader",
+      "to": "syntax",
+      "label": "文本"
+    },
+    {
+      "id": "syntax-compile",
+      "from": "syntax",
+      "to": "compile",
+      "label": "AST"
+    },
+    {
+      "id": "compile-bytecode",
+      "from": "compile",
+      "to": "bytecode",
+      "label": "HIR"
+    },
+    {
+      "id": "bytecode-vm",
+      "from": "bytecode",
+      "to": "vm",
+      "label": "模块"
+    },
+    {
+      "id": "loader-cache",
+      "from": "loader",
+      "to": "cache",
+      "label": "命中",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "variant": "dashed"
+    },
+    {
+      "id": "syntax-classes",
+      "from": "compile",
+      "to": "classes",
+      "label": "类表",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "compile-stdlib",
+      "from": "compile",
+      "to": "stdlib",
+      "label": "符号",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "vm-stdlib",
+      "from": "vm",
+      "to": "stdlib",
+      "label": "dispatch",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "vm-heap",
+      "from": "vm",
+      "to": "heap",
+      "label": "求值",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "legacy-oracle",
+      "from": "legacy",
+      "to": "oracle",
+      "label": "历史"
+    },
+    {
+      "id": "oracle-gates",
+      "from": "oracle",
+      "to": "gates",
+      "label": "truth"
+    },
+    {
+      "id": "aot-bytecode",
+      "from": "aot",
+      "to": "bytecode",
+      "label": "共享契约",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "定位（最高优先级）",
+      "items": [
+        "matlabc-rt = 运行时解析并执行 .m 的 MATLAB 兼容语言运行时",
+        "当前 rust/matlabc-rt 0.1.0 仅是 Value Kernel 原型（降级为 core），不再冒充完整 Runtime"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "执行契约",
+      "items": [
+        "所有入口 Result<Value/OutputList, RtError>；MException 带 identifier/file:line/stack",
+        "Unsupported/Undefined/TypeError 显式错误，不静默 skip、不 panic 跨 FFI"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "深度融合与分层",
+      "items": [
+        "C 后端冻结为遗留参考；Python VM 真值 Oracle；rustgen AOT 与解释共享同一语义",
+        "C2 3180 / 新 Runtime 覆盖 / known-skip-rejected 分层统计，禁止混算"
+      ]
+    }
+  ]
+}

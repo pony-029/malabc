@@ -1,12 +1,11 @@
 # Rust 主线 Archify 交互式架构图与流程图 · 交互说明
 
-## 1. 两份交互图
+## 1. 当前有效交互图（语言运行时 v1.0，本地 docs 可追溯）
 | 图 | 文件 | 回答的问题 |
 |---|---|---|
-| 语义三明治架构图（Architecture） | `.archify/architecture-rust-mainline-20261219/rust-mainline.html` | Matlabc 现在由哪些层组成：MATLAB→MIR/HIR→Runtime-Contract→Python VM / C 冻结参考 / Rust 主线，以及语料/报告挂在什么位置 |
-| 端到端交付流程图（Workflow） | `.archify/workflow-rust-delivery-20261219/rust-delivery-workflow.html` | 从 MATLAB 源码到生成 Cargo 工程、两级 cargo test、门禁/单源报告、显式 skipped 的完整路径 |
-
-两份 HTML 均为 **Archify 自包含离线单页**：直接双击/在浏览器打开即可，无需启动服务、无需网络；文件内嵌数据与交互脚本。
+| 语言运行时总架构（Architecture） | `docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html` | matlabc-rt 如何作为“解析并执行 .m 的运行时”分层：Loader/Lexer-Parser/Resolver-HIR/Bytecode+Verifier/VM/Value-Heap-GC/Stdlib/Classes，以及 C 遗留、Python VM Oracle、rustgen AOT 桥、门禁的深度融合 |
+| 端到端执行流程（Workflow） | `docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html` | eval_str/eval_file/REPL → 加载 → 解析 → 编译 → 字节码/验证 → VM/对象/标准库 → Result/OutputList；未支持语法走显式 Unsupported，不静默跳过 |
+> 旧的 `.archify/architecture-rust-mainline-*` 与 `.archify/workflow-rust-delivery-*` 只描述上一轮数值 kernel-MVP/交付链路，已被本语言运行时设计取代，仅作历史追溯。
 
 ## 2. 通用交互（两份图都可用）
 | 交互 | 操作 | 用途 |
@@ -37,6 +36,6 @@
 4. 用 Route Probe 选 `matlab` 到 `gate` 验证主路径可解析；用 Node Finder 搜 `skip` 检查红线。
 
 ## 5. 验证与边界
-- 两份图均已通过 `archify finalize --quality showcase`（validate / deliver / 严格 check / browser-check）自动门；状态 `pass`。
-- 架构图在 `review-2` 中应用布局修复后无 resolved crossover 提示；**未执行人工知觉评审**（`visualReview: not-requested`），因此只声明自动化验证通过，不声称人工目检。
+- 两份新图均使用本地 `D:/project/archify`（v3.3.4）通过 `archify finalize --quality showcase`（validate / deliver / 严格 check / browser-check）自动门；状态 `pass`。
+- 架构图在 `review-2` 中应用布局修复后无 resolved crossover（仅剩可选 bend/stretch 提示）；**未执行人工知觉评审**（`visualReview: not-requested`），因此只声明自动化验证通过，不声称人工目检。
 - 图是设计与沟通资产，不替代验收账本：真实验收看 `flow/fullscale_r1594/rust_mvp_ledger.json`、`rust_mvp_project/tests/truth.rs`、`cargo test` 与全量 `check_all`；known/skip/rejected 不计 pass。
