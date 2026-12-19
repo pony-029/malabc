@@ -120,15 +120,20 @@ int main(void)
                (int)mlc_array_init(&bad, MLC_F64, MLC_MAX_DIMS + 1, shx));
     }
 
-    /* E10 非 2-D 取列 */
+    /* E10 1-D 视作 1×n 行向量（R1590）：col(1) 合法且取第 1 个元素（不再是错误） */
     {
         mlc_array o6;
         int64_t shv[1] = {3};
         mlc_array vv;
         memset(&o6, 0, sizeof(o6));
         mlc_array_init(&vv, MLC_F64, 1, shv);
+        ((double *)vv.data)[0] = 7.0;
+        ((double *)vv.data)[1] = 8.0;
+        ((double *)vv.data)[2] = 9.0;
         printf("col_1d=%d\n", (int)mlc_op_col(&vv, 1, &o6));
+        printf("col_1d_val=%.0f\n", o6.data ? ((double *)o6.data)[0] : -1.0);
         mlc_array_free(&vv);
+        mlc_array_free(&o6);
     }
 
     printf("done=1\n");
@@ -141,7 +146,7 @@ int main(void)
 
 EXPECT_NONZERO = ("null_add", "bad_bcast", "out_shape", "bad_dtype", "col_oob",
                   "col_zero", "row_oob", "colrange_oob", "matmul_bad",
-                  "find2_len", "bad_ndim", "col_1d")
+                  "find2_len", "bad_ndim")
 
 
 def _cc():
@@ -182,3 +187,6 @@ def test_error_paths_all_rejected():
 
     bad = [(k, got[k]) for k in EXPECT_NONZERO if got[k] == "0"]
     assert not bad, "这些错误路径**没有拒绝**（返回 0）：%s" % bad
+    # R1590：1-D 视为 1×n 行向量，col(v,1) 必须成功且取到 [0]=7（强断言替代旧的反例）
+    assert got.get("col_1d") == "0", "R1590 col_1d 应成功（1-D 行向量）：%r" % (got.get("col_1d"),)
+    assert got.get("col_1d_val") == "7", "col_1d 值错：%r" % (got.get("col_1d_val"),)
