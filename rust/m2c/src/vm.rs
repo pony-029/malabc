@@ -562,6 +562,60 @@ impl Vm {
             "OP-SUB" => binary(|x, y| x - y),
             "OP-MUL" => binary(|x, y| x * y),
             "OP-DIV" => binary(|x, y| x / y),
+            // R1594/P1-8：补齐 Rust 辅助 VM 与 C_IMPLEMENTED 的分派差（test_vm_coverage）。
+            "OP-POW" => binary(|x, y| x.powf(y)),
+            "OP-EQ" => binary(|x, y| if x == y { 1.0 } else { 0.0 }),
+            "OP-NE" => binary(|x, y| if x != y { 1.0 } else { 0.0 }),
+            "OP-GT" => binary(|x, y| if x > y { 1.0 } else { 0.0 }),
+            "OP-GE" => binary(|x, y| if x >= y { 1.0 } else { 0.0 }),
+            "OP-LT" => binary(|x, y| if x < y { 1.0 } else { 0.0 }),
+            "OP-LE" => binary(|x, y| if x <= y { 1.0 } else { 0.0 }),
+            // MATLAB 数值 & / |：非零为真，结果 0/1
+            "OP-AND" => binary(|x, y| if x != 0.0 && y != 0.0 { 1.0 } else { 0.0 }),
+            "OP-OR" => binary(|x, y| if x != 0.0 || y != 0.0 { 1.0 } else { 0.0 }),
+            // 1 元素包装（R1593）：取第 0 个元素成 1×1
+            "OP-SCALAR" => {
+                let a = self.get(&args[0])?;
+                let v = *a.data.first().ok_or_else(|| "OP-SCALAR 输入为空".to_string())?;
+                Ok(Val::scalar(v))
+            }
+            // 按行求和（R1588）：2-D rows>1 → [rows,1]；行向量 → 标量（总 sum）
+            "OP-SUM2" => {
+                let a = self.get(&args[0])?;
+                if a.rows > 1 {
+                    let mut out = Vec::with_capacity(a.rows);
+                    for r in 0..a.rows {
+                        let mut s = 0.0;
+                        for c in 0..a.cols { s += a.at(r, c); }
+                        out.push(s);
+                    }
+                    Ok(Val { data: out, rows: a.rows, cols: 1 })
+                } else {
+                    Ok(Val::scalar(a.data.iter().sum()))
+                }
+            }
+            // 一阶差分（R1585）：2-D rows>1 沿行；行向量沿列；单元素拒绝
+            "OP-DIFF" => {
+                let a = self.get(&args[0])?;
+                if a.numel() < 2 {
+                    return Err("OP-DIFF 输入元素不足".to_string());
+                }
+                if a.rows > 1 {
+                    let mut out = Vec::with_capacity((a.rows - 1) * a.cols);
+                    for r in 0..(a.rows - 1) {
+                        for c in 0..a.cols {
+                            out.push(a.at(r + 1, c) - a.at(r, c));
+                        }
+                    }
+                    Ok(Val { data: out, rows: a.rows - 1, cols: a.cols })
+                } else {
+                    let mut out = Vec::with_capacity(a.cols - 1);
+                    for c in 0..(a.cols - 1) {
+                        out.push(a.at(0, c + 1) - a.at(0, c));
+                    }
+                    Ok(Val { data: out, rows: 1, cols: a.cols - 1 })
+                }
+            }
             "OP-ABS" => unary(f64::abs),
             "OP-SQRT" => unary(f64::sqrt),
             "OP-LOG10" => unary(f64::log10),
