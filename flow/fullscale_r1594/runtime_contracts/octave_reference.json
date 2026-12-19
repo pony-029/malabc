@@ -1,0 +1,16 @@
+{
+  "name": "GNU Octave source (reference only, not vendored)",
+  "local_path": "E:/matlabc/external/octave-src",
+  "remote": "https://github.com/gnu-octave/octave.git",
+  "commit": "12346efce306",
+  "license": "GPL-3.0-or-later (see local COPYING)",
+  "tracked_in_git": false,
+  "usage": "Read-only semantics reference for Rust reimplementation; no Octave source or derived binary committed to repo",
+  "inspected_files": [
+    "libinterp/corefcn/numeric/mappers.cc",
+    "liboctave/numeric/lo-mappers.h",
+    "liboctave/numeric/mappers.cc"
+  ],
+  "derived_rust_implementation": "rust/matlabc-runtime/src/lib.rs (math builtins round/fix/mod/rem/log10/sqrt/abs/sin/cos/tan/floor/ceil/exp/log/log2)",
+  "repo_gitignore_note": "local source path is outside repository E:/matlabc/external; never add to git"
+}

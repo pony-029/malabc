@@ -349,6 +349,19 @@ impl Runtime {
                 }
                 // builtins
                 match name.as_str() {
+                    "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix" => {
+                        if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?;
+                        let f: fn(f64)->f64 = match name.as_str() { "abs"=>f64::abs, "sqrt"=>f64::sqrt, "exp"=>f64::exp, "log"=>f64::ln, "log2"=>f64::log2, "log10"=>f64::log10, "sin"=>f64::sin, "cos"=>f64::cos, "tan"=>f64::tan, "floor"=>f64::floor, "ceil"=>f64::ceil, "round"=>f64::round, _=>f64::trunc };
+                        return map_unary(&v,f);
+                    }
+                    "mod"|"rem" => {
+                        if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),line,col)); }
+                        let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?;
+                        // Octave semantics (mappers.cc / lo-mappers): mod = x - floor(x/y)*y (sign of divisor); rem = x - fix(x/y)*y (sign of dividend); y==0 -> x
+                        let f: fn(f64,f64)->f64 = if name=="mod" { |x,y| if y==0.0 {x} else {x-(x/y).floor()*y} } else { |x,y| if y==0.0 {x} else {x-(x/y).trunc()*y} };
+                        return map_binary(&a,&b,f);
+                    }
                     "disp" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","disp expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; self.output.push_str(&fmt_disp(&v)); Ok(MdArray::scalar(0.0)) }
                     "size" => { if args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","size expects arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; let sh=v.shape(); let dims:Vec<f64> = if sh.len()==1 { vec![1.0, sh[0] as f64] } else { sh.iter().map(|&x|x as f64).collect() };
                         if args.len()==1 { return MdArray::from_vec(&[dims.len()],dims).map_err(map_kerr); }
@@ -363,6 +376,15 @@ impl Runtime {
             }
         }
     }
+}
+fn map_unary(v:&MdArray, f:fn(f64)->f64)->RtResult<MdArray> {
+    let d=v.values().iter().map(|&x| f(x)).collect(); MdArray::from_vec(v.shape(),d).map_err(map_kerr)
+}
+fn map_binary(a:&MdArray, b:&MdArray, f:fn(f64,f64)->f64)->RtResult<MdArray> {
+    if a.shape()==b.shape() { let d=a.values().iter().zip(b.values().iter()).map(|(&x,&y)| f(x,y)).collect(); return MdArray::from_vec(a.shape(),d).map_err(map_kerr); }
+    if a.numel()==1 { let x=a.values()[0]; let d=b.values().iter().map(|&y| f(x,y)).collect(); return MdArray::from_vec(b.shape(),d).map_err(map_kerr); }
+    if b.numel()==1 { let y=b.values()[0]; let d=a.values().iter().map(|&x| f(x,y)).collect(); return MdArray::from_vec(a.shape(),d).map_err(map_kerr); }
+    Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","mod/rem non-broadcastable shapes",0,0))
 }
 fn map_kerr(e: matlabc_rt::MatlabError) -> RtError {
     use matlabc_rt::MatlabError::*;
@@ -444,6 +466,20 @@ mod tests {
         rt.eval_str("x = 1 + 2; disp(x);").unwrap(); rt.eval_str("x = 1 + 2; disp(x);").unwrap();
         let (h,mi)=rt.cache_stats(); assert_eq!((h,mi),(1,1));
         let e=rt.compile("function y=f(x)\n y=x;\nend\nfunction y=f(x)\n y=x;\nend\n","<mem>").unwrap_err(); assert_eq!(e.identifier,"matlabc:BytecodeInvalid");
+    }
+    #[test] fn octave_referenced_math_round_mod_rem() {
+        let mut rt=Runtime::new();
+        rt.eval_str("a=round(5.5); b=round(-2.5); c=mod(-7,3); d=rem(-7,3); e=fix(-2.7); f=log10(100); g=sqrt(9); h=abs(-3); m=mod([5, -7], 3); n=rem([5, -7], 3);").unwrap();
+        assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 6.0);
+        assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(), -3.0);
+        assert_eq!(rt.get_var("c").unwrap().scalar_value().unwrap(), 2.0);
+        assert_eq!(rt.get_var("d").unwrap().scalar_value().unwrap(), -1.0);
+        assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(), -2.0);
+        assert_eq!(rt.get_var("f").unwrap().scalar_value().unwrap(), 2.0);
+        assert_eq!(rt.get_var("g").unwrap().scalar_value().unwrap(), 3.0);
+        assert_eq!(rt.get_var("h").unwrap().scalar_value().unwrap(), 3.0);
+        assert_eq!(rt.get_var("m").unwrap().values(), &[2.0,2.0]);
+        assert_eq!(rt.get_var("n").unwrap().values(), &[2.0,-1.0]);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

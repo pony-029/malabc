@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:25:33",
+  "ts": "2026-12-19 12:30:45",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -40,7 +40,8 @@
       "explicit multi-output functions Unsupported",
       "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
       "builtin multi-assign [r,c]=size(A)",
-      "M2 partial: Runtime::compile -> CompiledModule(header MCBC v1/contract_abi 0.2/runtime_abi 0.1/checksum), AST verifier (duplicate function/param, empty rets -> BytecodeInvalid), in-memory ModuleCache (cache key/ hit/miss stats)"
+      "M2 partial: Runtime::compile -> CompiledModule(header MCBC v1/contract_abi 0.2/runtime_abi 0.1/checksum), AST verifier (duplicate function/param, empty rets -> BytecodeInvalid), in-memory ModuleCache (cache key/ hit/miss stats)",
+      "Octave-referenced math builtins: round (half away from zero), fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan; mod/rem elementwise with Octave sign/zero semantics (mod=x-floor(x/y)*y, rem=x-fix(x/y)*y, y=0->x)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -55,7 +56,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 13,
+      "passed": 14,
       "failed": 0,
       "ignored": 0
     },
@@ -68,7 +69,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 27,
+  "passed": 28,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -90,5 +91,21 @@
       ".mcbc disk serialization/deserialization",
       "disk ModuleCache + dependency invalidation"
     ]
+  },
+  "octave_reference": {
+    "name": "GNU Octave source (reference only, not vendored)",
+    "local_path": "E:/matlabc/external/octave-src",
+    "remote": "https://github.com/gnu-octave/octave.git",
+    "commit": "12346efce306",
+    "license": "GPL-3.0-or-later (see local COPYING)",
+    "tracked_in_git": false,
+    "usage": "Read-only semantics reference for Rust reimplementation; no Octave source or derived binary committed to repo",
+    "inspected_files": [
+      "libinterp/corefcn/numeric/mappers.cc",
+      "liboctave/numeric/lo-mappers.h",
+      "liboctave/numeric/mappers.cc"
+    ],
+    "derived_rust_implementation": "rust/matlabc-runtime/src/lib.rs (math builtins round/fix/mod/rem/log10/sqrt/abs/sin/cos/tan/floor/ceil/exp/log/log2)",
+    "repo_gitignore_note": "local source path is outside repository E:/matlabc/external; never add to git"
   }
 }

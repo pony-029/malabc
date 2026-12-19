@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:25:33",
+  "generated_at": "2026-12-19 12:30:45",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_functions_multi_output_done; m2_compile_container_verifier_memory_cache_partial; m2_opcode_bytecode_disk_cache_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_functions_multi_output_math_in_progress; m2_container_partial; bytecode_disk_trycatch_repl_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -266,7 +266,9 @@
       "single-output user functions with params/local scope, calls + recursion (depth limit 64)",
       "explicit multi-output functions Unsupported",
       "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
-      "builtin multi-assign [r,c]=size(A)"
+      "builtin multi-assign [r,c]=size(A)",
+      "M2 partial: Runtime::compile -> CompiledModule(header MCBC v1/contract_abi 0.2/runtime_abi 0.1/checksum), AST verifier (duplicate function/param, empty rets -> BytecodeInvalid), in-memory ModuleCache (cache key/ hit/miss stats)",
+      "Octave-referenced math builtins: round (half away from zero), fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan; mod/rem elementwise with Octave sign/zero semantics (mod=x-floor(x/y)*y, rem=x-fix(x/y)*y, y=0->x)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -276,7 +278,7 @@
       "strings/transpose quote",
       "cell/struct/classes",
       "matrix division/vector star",
-      "REPL/path/loader/.mcbc bytecode/verifier"
+      "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin"
     ]
   },
   "m2_partial": {
@@ -297,5 +299,21 @@
       ".mcbc disk serialization/deserialization",
       "disk ModuleCache + dependency invalidation"
     ]
+  },
+  "external_reference": {
+    "name": "GNU Octave source (reference only, not vendored)",
+    "local_path": "E:/matlabc/external/octave-src",
+    "remote": "https://github.com/gnu-octave/octave.git",
+    "commit": "12346efce306",
+    "license": "GPL-3.0-or-later (see local COPYING)",
+    "tracked_in_git": false,
+    "usage": "Read-only semantics reference for Rust reimplementation; no Octave source or derived binary committed to repo",
+    "inspected_files": [
+      "libinterp/corefcn/numeric/mappers.cc",
+      "liboctave/numeric/lo-mappers.h",
+      "liboctave/numeric/mappers.cc"
+    ],
+    "derived_rust_implementation": "rust/matlabc-runtime/src/lib.rs (math builtins round/fix/mod/rem/log10/sqrt/abs/sin/cos/tan/floor/ceil/exp/log/log2)",
+    "repo_gitignore_note": "local source path is outside repository E:/matlabc/external; never add to git"
   }
 }
