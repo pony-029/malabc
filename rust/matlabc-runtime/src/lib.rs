@@ -215,13 +215,13 @@ impl Runtime {
         verify_program(&program)?;
         let mut hb=Vec::new(); hb.extend_from_slice(b"MCBC|"); hb.extend_from_slice(file.as_bytes()); hb.push(0); hb.extend_from_slice(src.as_bytes()); hb.extend_from_slice(b"|0.2|0.1|0.1");
         let checksum=fnv1a(&hb);
-        let cache_key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file} {src}").as_bytes()), file);
+        let cache_key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file}{src}").as_bytes()), file);
         let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"0.1".into(),flags:0,checksum};
         let stmt_count=program.stmts.len()+program.functions.iter().map(|f|f.body.len()).sum::<usize>();
         Ok(CompiledModule{header,file:file.into(),source_len:src.len(),function_count:program.functions.len(),stmt_count,cache_key,program})
     }
     fn compile_cached(&mut self, src:&str, file:&str)->RtResult<CompiledModule> {
-        let key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file} {src}").as_bytes()), file);
+        let key=format!("{:016x}|{}|0.2|0.1|0.1", fnv1a(format!("{file}{src}").as_bytes()), file);
         if let Some(m)=self.cache.get(&key) { self.cache_hits+=1; return Ok(m.clone()); }
         self.cache_misses+=1; let m=self.compile(src,file)?; self.cache.insert(key,m.clone()); Ok(m)
     }
@@ -298,12 +298,26 @@ impl Runtime {
     fn call_user(&mut self, fd: &FunctionDef, vals: Vec<MdArray>, nargout: usize, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
         if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
         let saved=std::mem::take(&mut self.env); let mut local=HashMap::new(); let argn=vals.len();
-        for (p,v) in fd.params.iter().zip(vals.into_iter()) { local.insert(p.clone(),v); }
+        let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
+        for i in 0..fixed { local.insert(fd.params[i].clone(), vals[i].clone()); }
+        if has_va {
+            let mut data=Vec::new();
+            for v in vals[fixed..].iter() { if v.numel()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","non-scalar varargin element not in numeric-restricted slice",line,col)); } data.push(v.values()[0]); }
+            local.insert("varargin".into(), MdArray::from_vec(&[data.len()],data).map_err(map_kerr)?);
+        }
         let old_in=self.cur_nargin; let old_out=self.cur_nargout; self.cur_nargin=argn; self.cur_nargout=nargout;
         self.env=local; self.call_depth+=1;
         let mut flast=None; let rflow=self.exec_block(&fd.body,&mut flast);
         let mut outs=Vec::new(); let mut missing=None;
-        for rn in &fd.rets { if let Some(v)=self.env.get(rn) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } }
+        if fd.rets.len()==1 && fd.rets[0]=="varargout" {
+            if let Some(v)=self.env.get("varargout") {
+                let all=v.values().to_vec();
+                if nargout>all.len() { self.env=saved; self.call_depth-=1; self.cur_nargin=old_in; self.cur_nargout=old_out; let _=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?; return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("requested {} outputs from varargout vector len {}",nargout,all.len()),line,col)); }
+                for &x in all.iter().take(nargout) { outs.push(MdArray::scalar(x)); }
+            } else { missing=Some("varargout".into()); }
+        } else {
+            for rn in &fd.rets { if let Some(v)=self.env.get(rn) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } }
+        }
         self.env=saved; self.call_depth-=1; self.cur_nargin=old_in; self.cur_nargout=old_out;
         let _fl=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?;
         if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {} did not set return {}",fd.name,rn),line,col)); }
@@ -312,8 +326,9 @@ impl Runtime {
     fn eval_multi(&mut self, e: &Expr, nwant: usize, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
         if let Expr::Apply(name,args)=e {
             if let Some(fd)=self.functions.get(name).cloned() {
-                if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
-                if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
+                let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
+                if args.len()<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects at least {} args",fixed),line,col)); }
+                if !has_va && args.len()>fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fixed),line,col)); }
                 let mut vals=Vec::new(); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
                 return self.call_user(&fd,vals,nwant,line,col);
             }
@@ -370,8 +385,9 @@ impl Runtime {
                     return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","index arity not in slice",line,col));
                 }
                 if let Some(fd)=self.functions.get(name).cloned() {
-                    if args.len()>fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
-                    if args.len()<fd.params.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects {} args",fd.params.len()),line,col)); }
+                    let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
+                    if args.len()<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects at least {} args",fixed),line,col)); }
+                    if !has_va && args.len()>fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fixed),line,col)); }
                     let mut vals=Vec::with_capacity(args.len()); for a in args { vals.push(self.eval_expr(a,None,line,col)?); }
                     let outs=self.call_user(&fd,vals,1,line,col)?;
                     return outs.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {name} returned no outputs"),line,col));
@@ -546,6 +562,14 @@ mod tests {
         assert_eq!(rt.get_var("v").unwrap().scalar_value().unwrap(), 2.0);
         rt.repl("A = 5;").unwrap(); let _o=rt.repl("B = A + 1;").unwrap();
         assert_eq!(rt.get_var("B").unwrap().scalar_value().unwrap(), 6.0);
+    }
+    #[test] fn restricted_numeric_varargin_varargout() {
+        let mut rt=Runtime::new();
+        let _o=rt.eval_str("function y = sumvar(varargin)\n s = 0;\n for i = 1:nargin()\n  s = s + varargin(i);\n end\n y = s;\nend\nfunction varargout = multi(n)\n varargout = [10, 20, 30];\nend\nx = sumvar(1, 2, 3);\n[a, b] = multi(2);").unwrap();
+        assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(), 6.0);
+        assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(), 10.0);
+        assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(), 20.0);
+        let e=rt.eval_str("function y = bad(varargin)\n y = varargin(1);\nend\nz = bad([1 2]);").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

@@ -172,3 +172,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（M3 控制流/Octave 参照数学）：支持 `try ... catch ... end` 控制流（无 catch 绑定；捕获 RtError 后执行 handler，成功则跳过 handler；`catch err` 绑定 MException 仍显式 `matlabc:UnsupportedSyntax`）；补充 Octave 风格数学内建 `isnan/isinf/isfinite/sign/atan2/hypot`（元素级/标量广播）。单测 runtime **15/15**、kernel **14/14**；catch 绑定/异常对象栈与 M2 磁盘字节码/REPL 仍 pending。
 
 - 追加实现（M3 调用上下文/REPL 基础）：函数调用维护 `nargin()/nargout()`（多赋值调用传 nargout；单调用为 1）；新增 `Runtime::repl(line)`（workspace/函数跨调用持久；REPL 仅行级接口，交互式续行/中断/事件协议待 M3）；单测 runtime **16/16**、kernel **14/14**。varargin/varargout/cs-list、catch 绑定 MException、M2 磁盘字节码/REPL 协议仍 pending。
+
+- 追加实现（M3 参数/返回扩展，受限数值子集）：支持 `function y=sumvar(varargin)`（额外标量实参打包为数值向量 varargin，nargin() 返回总实参数；非标量 varargin 元素显式 Unsupported）与 `function varargout=multi(...)`（函数设置 varargout 数值向量，按调用方 nargout 展开为前 n 个输出；请求多于向量长度报 TooManyOutputs）。仍不支持 MATLAB 完整 cell/cs-list 语义（归 M4 动态对象，unsupported 登记）。单测 runtime **17/17**、kernel **14/14**。
