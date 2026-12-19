@@ -169,3 +169,7 @@ rust/matlabc-rustgen       AOT 工程生成器（链接同一 runtime）
 - 架构图（语言运行时 + 深度融合）：`docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html`（candidate/summary/delivery 同目录；`review-2` 无 resolved crossover；showcase pass）。
 - 执行流程图：`docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html`（showcase pass）。
 - 生成工具：本地 `D:/project/archify`（v3.3.4）；交互说明：`docs/RUST_ARCHITECTURE_INTERACTION.md`；机器计划：`flow/fullscale_r1594/rust_language_runtime_plan.json`。
+
+
+## 12. 深度融合 v2（与现有项目接口/门禁/M0–M8）
+- `docs/RUST_RUNTIME_DEEP_INTEGRATION.md`；本地 Archify 图 v2 归档于 `docs/diagrams/rust-language-runtime-v2/`。

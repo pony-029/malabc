@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan/v1.0",
-  "generated_at": "2026-12-19 11:48:24",
+  "generated_at": "2026-12-19 12:00:04",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -134,27 +134,93 @@
     "C2/C legacy 与新 Runtime 分层统计"
   ],
   "diagrams": {
-    "architecture": {
-      "candidate": "docs/diagrams/rust-language-runtime/candidate-architecture.json",
-      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html",
+    "architecture_v2": {
+      "candidate": "docs/diagrams/rust-language-runtime-v2/candidate-architecture-v2.json",
+      "html": "docs/diagrams/rust-language-runtime-v2/rust-language-runtime-architecture-v2.html",
       "finalize": "pass",
       "quality": "showcase",
       "tool": "D:/project/archify v3.3.4",
-      "review_run": "review-2",
       "crossovers": "none-reported",
-      "visual_review": "not-requested",
-      "receipt": "docs/diagrams/rust-language-runtime/review-2/rust-language-runtime-architecture.finalize-summary.json"
+      "visual_review": "not-requested"
     },
-    "workflow": {
-      "candidate": "docs/diagrams/rust-language-runtime/candidate-workflow.json",
-      "html": "docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.html",
+    "workflow_v2": {
+      "candidate": "docs/diagrams/rust-language-runtime-v2/candidate-workflow-v2.json",
+      "html": "docs/diagrams/rust-language-runtime-v2/rust-language-runtime-execution-workflow-v2.html",
       "finalize": "pass",
       "quality": "showcase",
-      "tool": "D:/project/archify v3.3.4",
-      "visual_review": "not-requested",
-      "receipt": "docs/diagrams/rust-language-runtime/rust-language-runtime-execution-workflow.finalize-summary.json"
+      "visual_review": "not-requested"
     },
-    "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md",
-    "generated_at": "2026-12-19 11:55:41"
-  }
+    "history": [
+      "docs/diagrams/rust-language-runtime/（v1）",
+      ".archify/（kernel-MVP历史图）"
+    ],
+    "interaction_guide": "docs/RUST_ARCHITECTURE_INTERACTION.md"
+  },
+  "deep_integration_doc": "docs/RUST_RUNTIME_DEEP_INTEGRATION.md",
+  "asset_integration": {
+    "operators": "translate/operators.py → operators.contract.json single source (Python/Rust/C parity gate planned)",
+    "legacy_mir": "translate/mir.py frozen as MIR-text v3 compat input via load_mir; primary new matlabc-rt-syntax parses .m",
+    "oracle": "translate/mir_eval.py Python VM oracle only",
+    "c_backend": "rust/m2c + c_runtime frozen legacy/reference; C2 3180 separate layer",
+    "kernel": "rust/matlabc-rt 0.1.0 → matlabc-rt-core (kernel prototype; not full runtime)",
+    "aot": "tools/m2c_rust.py/rust_mvp_project → rustgen bridge linking same matlabc-rt facade; manifest contract_abi/runtime_abi/bytecode_version",
+    "gates": "tools/check_all.py + planned check_runtime_contract/check_runtime_sociology/check_runtime_no_skip; 55 existing gates preserved",
+    "corpus": "translate/examples/numeric + numeric.expected + existing ledgers as golden/differential inputs; layered reports"
+  },
+  "milestones_m0_m8": [
+    {
+      "id": "M0",
+      "name": "契约冻结/单源 operators/分层报告/旧kernel降级",
+      "status": "next",
+      "priority": "P0"
+    },
+    {
+      "id": "M1",
+      "name": "matlabc-rt-syntax 语法前端",
+      "status": "next",
+      "priority": "P0"
+    },
+    {
+      "id": "M2",
+      "name": "Resolver/HIR/Bytecode/verifier/cache + load_mir 桥",
+      "status": "next",
+      "priority": "P0"
+    },
+    {
+      "id": "M3",
+      "name": "VM 垂直切片 eval_str/eval_file 直接解析执行",
+      "status": "next",
+      "priority": "P0"
+    },
+    {
+      "id": "M4",
+      "name": "动态对象/Heap/GC/REPL/path/loader",
+      "status": "planned",
+      "priority": "P1"
+    },
+    {
+      "id": "M5",
+      "name": "classdef/@class/pkg/private/重载/继承",
+      "status": "planned",
+      "priority": "P1"
+    },
+    {
+      "id": "M6",
+      "name": "stdlib/IO/capability/序列化",
+      "status": "planned",
+      "priority": "P2"
+    },
+    {
+      "id": "M7",
+      "name": "rustgen AOT 桥共享 Runtime Core",
+      "status": "planned",
+      "priority": "P2"
+    },
+    {
+      "id": "M8",
+      "name": "硬化（模糊/属性/panic边界/SAN/跨平台）",
+      "status": "planned",
+      "priority": "P2"
+    }
+  ]
 }
