@@ -1,10 +1,9 @@
 {
-  "ts": "2026-12-19 11:39:58",
+  "ts": "2026-12-19 11:42:20",
   "total": 54,
   "failed": [
-    "check_ane.py",
-    "check_eol_convention.py"
+    "check_ane.py"
   ],
-  "passed": 52,
+  "passed": 53,
   "skipped": []
 }

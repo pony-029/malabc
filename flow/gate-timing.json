@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-19 11:39:58",
- "total_s": 27.0,
+ "ts": "2026-12-19 11:42:19",
+ "total_s": 26.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
+   "s": 12.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -12,13 +12,6 @@
   {
    "gate": "check_refscan.py",
    "s": 1.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,15 +31,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "gate": "check_incremental_parity.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,21 +52,28 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
-   "s": 0.3,
-   "ok": false,
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
+   "ok": true,
    "cached": false,
-   "why": "check_eol_convention: 1 项不合规"
+   "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -95,13 +95,6 @@
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -147,6 +140,13 @@
    "s": 0.2,
    "ok": true,
    "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_eol_convention.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -304,6 +304,13 @@
    "why": ""
   },
   {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -368,13 +375,6 @@
   },
   {
    "gate": "check_gap_attrib.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
