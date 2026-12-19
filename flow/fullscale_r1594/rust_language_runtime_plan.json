@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 12:10:34",
+  "generated_at": "2026-12-19 12:11:43",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -229,5 +229,16 @@
     "cache_key": "sha256(source_bytes)|normalized_path|contract_abi|runtime_abi|compiler_version"
   },
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
-  "archify_status": "final_local_artifacts_frozen; no further archify updates requested"
+  "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
+  "design_status": "complete_ready_for_implementation",
+  "implementation_status": "not_started",
+  "open_design_decisions": [],
+  "m0_contract_artifacts": [
+    "operators.contract.json",
+    "unsupported.registry.json",
+    "runtime-ledger/v1",
+    "AST node catalog",
+    ".mcbc instruction table + verifier invariants",
+    "error identifier table"
+  ]
 }

@@ -321,8 +321,8 @@
       "dot": "rose",
       "title": "契约冻结/单一来源/红线",
       "items": [
-        "Runtime API/RtError taxonomy/.mcbc 字节码+verifier/解析顺序与缓存/REPL 协议/capability/GC 设计决定",
-        "同一主题仅一份文档/图/计划，原地更新，不生成版本后缀副本；未支持显式错误不计 pass；方案完成前不测试"
+        "方案完成：M0 工件（operators.contract.json/unsupported.registry/runtime-ledger/AST/.mcbc/错误表）已定义；无 P0 开放决策",
+        "同一主题仅一份文档/图/计划，原地更新；唯一图最终封存后不再更新 Archify；方案完成前不测试；未支持显式错误不计 pass"
       ]
     }
   ]

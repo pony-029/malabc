@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-architecture.json",
-    "sha256": "93913e72c0fa8a40d05ab234eddf0a61ed87d7fffee5473ee9c8b5a7a1207925",
-    "bytes": 7242
+    "sha256": "fdf3b3fdf7f42d923791feaec09defea4e666ffe7971713307d2a207f5a7bfd9",
+    "bytes": 7285
   },
   "artifact": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-architecture.html",
-    "sha256": "06818f96b3466c846ea64e2d9a7a788166121c44c231684ea8b8a392352ec3af",
-    "bytes": 963250
+    "sha256": "4f5262e516bb2de3265dcf3a4beef423f9bcfa3b6d532381fdfa54ee6ca19118",
+    "bytes": 963293
   },
   "gates": {
     "validate": "pass",
@@ -46,7 +46,7 @@
     "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
   },
   "visualReview": "not-requested",
-  "durationMs": 10433,
+  "durationMs": 9840,
   "browserCheck": {
     "requested": true,
     "ran": true

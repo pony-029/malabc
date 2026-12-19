@@ -108,3 +108,46 @@ matlabc-rustgen（AOT 桥）→ 链接同一 matlabc-rt facade，不另造语义
 3. 冻结 `.mcbc` 指令表 + verifier 不变量 + ABI/version/cache key 策略，再进入编译器/VM 实现。
 4. 评审 Runtime API + REPL 事件协议 + capability/GC 设计；通过后以 M3 `eval_str/eval_file` 垂直切片作为第一个可执行里程碑。
 5. 方案完成前继续不跑测试；恢复测试须用户明确授权；每阶段只产出设计/契约/迁移/回滚文档。
+
+
+---
+
+# 方案完成判定与 M0 可开工工件规格（同一文档原地补充）
+
+## A. 方案完成判定清单（设计层）
+| 维度 | 完成状态 | 唯一落点 |
+|---|---|---|
+| 定位/边界/四层口径 | 完成 | 本文 §0–1；`docs/RUNTIME_CONTRACT.md` |
+| 运行时总架构/分层 crate | 完成 | 本文 §2、§7；唯一架构图 |
+| 端到端执行/错误/异常/REPL 流程 | 完成 | 本文 §3、§5；唯一流程图/交互说明 |
+| Value/Heap/GC/COW/索引/类型规则 | 完成（设计决定已冻结） | 本文 §4；`RUNTIME_CONTRACT.md` |
+| 现有资产深度融合（operators/mir/mir_eval/m2c/kernel/rustgen/gates/corpus） | 完成 | 本文 §6；资产映射表 |
+| 迁移阶段 M0–M8 进入/退出/回滚 | 完成 | 本文 §8 |
+| 风险/红线/不测试约束 | 完成 | 本文 §9；计划 JSON `redlines` |
+| 唯一文档/图/计划追溯 | 完成 | `docs/` 三份文档 + `docs/diagrams/rust-language-runtime/` + 唯一计划 |
+**结论：方案与流程设计已完成、可进入 M0 实施；运行时实现尚未开始（M0–M8），按约束未运行项目测试。**
+
+## B. M0 契约工件 schema（规格，非实现）
+### B1 `operators.contract.json`（由 `translate/operators.py` 单向导出）
+字段：`schema`（operator-contract/1）、`source`（translate/operators.py + hash）、`semantics_version`、`operators[]`：
+`{id, matlab, c_symbol, arity:{min,max}, dtype_rules:[{operands,result,promotion}], shape_rules:[{operands,result,broadcast}], errors:[identifier...], impl_status: c|python|rust|planned, source_ref}`。
+生成物：Rust `op_contract.rs`（表驱动 dispatch/arity/dtype/shape）；Python/C 对账门禁只读同一 JSON；禁止手写第二份算子表。implementation status 必须显式 `implemented|unsupported|planned`，未实现走 `Unsupported`。
+
+### B2 `unsupported.registry.json`
+字段：`{id, kind: syntax|operator|class|method|io|capability|limit, identifier:"matlabc:Unsupported...", source_pattern, reason, owner, introduced_round, re_eval_date, tests_resume_after}`。任何 unsupported 节点/构件在 parser/resolver/VM 必须产出对应 identifier + file:line:col；禁止用 `KNOWN` 永久吞掉，复评日必填。
+
+### B3 `runtime-ledger/v1`（单源报告 schema）
+字段：`run_id, git_commit, contract_abi, runtime_abi, bytecode_version, source_hash, corpus_fp, layers{c_legacy, kernel_mvp, language_runtime, oracle}, supported, unsupported_by_id, known, skipped, rejected, failed, passed, skipped_not_pass:true, evidence_paths[]`。`passed/(passed+failed)` 为唯一通过口径；skipped/known/rejected 永不并入 pass；C legacy 与 language-runtime 分列。
+
+### B4 AST 节点表（冻结清单：后续只增不改名）
+- 源单元：`ScriptFile / FunctionFile / ClassFile / ScriptBody`；声明：`FunctionDecl{name,params,nargout,varargin,varnargout,nested[],private[],span}`、`ClassDecl{name,attrs,super,properties,methods}`、`Property/MethodDecl`。
+- 语句：`ExprStmt / Assign{lhs,rhs} / MultiAssign / If{then,elseif,else} / For{var,range,body} / While / Switch / TryCatch / Break / Continue / Return / Global / Persistent / CommandSyntax / Unsupported`。
+- 表达式：`Literal{Number|String|Char|Bool|Empty|Cell|Struct|Colon} / Name / End / IndexGet{callee,args} / FieldGet / DynamicField / Call / MethodCall / Binary / Unary / LogicalShortCircuit / Range / MatrixLiteral / AnonymousFn{captures} / FunctionHandle`。
+- 规则不可省略：`'` 转置 vs 字符串、`.` 字段 vs `.*`/`./`、命令语法、块注释/续行、矩阵行分隔（`;`/换行）与空格分隔、`end` 上下文、索引 vs 调用由 resolver 决定；每个节点必带 span。
+### B5 `.mcbc` 指令表（分组冻结；每条须有 stack_before/after、operands、verifier 约束）
+`PushConst/Pop/Dup`；`LoadLocal/StoreLocal/LoadCapture/StoreCapture/LoadGlobal/StoreGlobal`；`MakeCell/MakeStruct/FieldGet/FieldSet/Colon/Empty`；`IndexGet/IndexSet/DeleteIndex/EndCtx`；`Binary/Unary/Compare/Logical`（经 op_contract）；`Call/Apply/Return/Nargout`；`Jump/JumpIf/ForInit/ForNext/Break/Continue`；`TryBegin/TryEnd/Throw/Catch`；`ImportPkg/LoadClass/MakeHandle`；`Disp/Assert`。`EndCtx` 必须成对且位于索引表达式内；`Return` 输出数需满足 nargout/varargout 契约。
+### B6 错误 identifier 表（最小集）
+`MATLAB:UndefinedFunction/UndefinedVariable/badsubscript/dimagree/nonLogicalConditional/TooManyOutputs/NotEnoughInputs/IndexOutOfBounds/ConversionTo*`；`matlabc:UnsupportedSyntax/UnsupportedOperator/UnsupportedClass/UnsupportedIO/CapabilityDenied/RuntimeLimit/InternalBudget/BytecodeInvalid/BytecodeVersionMismatch/SourceEncoding`。同一错误在 parser/RESOLVER/VM 只产 identifier+span，不互造别名。
+
+## C. 开工顺序与退出评审（不变）
+M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点并由评审冻结；M1 只做 AST/语法；M2 只做 Resolver/HIR/Bytecode/verifier/cache；M3 做 `eval_str/eval_file` 垂直切片；M4+ 动态/类/标准库/AOT/硬化。**方案完成前不测试；图/文档/计划只原地更新，不新建版本后缀副本，不再更新 Archify 产物。**

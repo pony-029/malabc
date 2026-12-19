@@ -20,3 +20,7 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）默认受限、显式授权+�
 
 ## 7. 兼容与变更
 契约语义版本在文档内元数据维护（当前 0.2.0）；收紧/扩展必须更新本文件与 `docs/RUST_LANGUAGE_RUNTIME_DESIGN.md`、计划/图；旧 kernel/C/Oracle 分层；Unsupported/known/skip/rejected 不计 pass；方案未完成前不运行项目测试。
+
+## 8. 契约冻结判定
+- 设计层方案/流程/契约/迁移/回滚/融合/红线已齐备（见总设计 A 节）；契约工件：operators.contract.json、unsupported.registry.json、runtime-ledger/v1、AST 节点表、.mcbc 指令表、错误 identifier 表。
+- 开放设计决策：无 P0；实现按 M0→M8，方案完成前不运行项目测试；唯一文档/图/计划原地更新，不生成版本后缀副本，后续不再更新 Archify。

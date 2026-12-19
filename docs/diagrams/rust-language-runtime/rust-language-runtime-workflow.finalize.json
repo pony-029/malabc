@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "workflow",
   "quality": "showcase",
-  "startedAt": "2026-12-19T04:10:14.994Z",
+  "startedAt": "2026-12-19T04:12:04.532Z",
   "specification": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
-    "sha256": "729b13c5899fe8db0588abe1b9062ee0a3f8ea74a0355a2fc3642c732bec5a44",
-    "bytes": 6516
+    "sha256": "5cf2a0bbb9a7c61b28e7c9910ffc2cbc1578f77bcea72cf59077283b25481189",
+    "bytes": 6568
   },
   "artifact": {
     "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
-    "sha256": "10ecb0ae17766305f955827df2025b851839c6cca564590f408b9016b4b0624c",
-    "bytes": 960370
+    "sha256": "87f7c5feec23a8f84f38ab82f8dd0ecf8d851103beaa07007d6e6fa3f09236b2",
+    "bytes": 960422
   },
   "stages": {
     "validate": {
@@ -38,8 +38,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "729b13c5899fe8db0588abe1b9062ee0a3f8ea74a0355a2fc3642c732bec5a44",
-          "bytes": 6516
+          "sha256": "5cf2a0bbb9a7c61b28e7c9910ffc2cbc1578f77bcea72cf59077283b25481189",
+          "bytes": 6568
         },
         "validation": {
           "checksPassed": 9,
@@ -54,7 +54,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 2655,
+      "durationMs": 2523,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
@@ -68,19 +68,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "8abeb86a-f57f-4317-bdb3-ecdcaee18dea",
+        "receiptId": "86fce099-0312-43ff-bd47-f6781632cbf1",
         "ok": true,
         "command": "deliver",
         "type": "workflow",
         "input": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\candidate-workflow.json",
         "output": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "specification": {
-          "sha256": "729b13c5899fe8db0588abe1b9062ee0a3f8ea74a0355a2fc3642c732bec5a44",
-          "bytes": 6516
+          "sha256": "5cf2a0bbb9a7c61b28e7c9910ffc2cbc1578f77bcea72cf59077283b25481189",
+          "bytes": 6568
         },
         "artifact": {
-          "sha256": "10ecb0ae17766305f955827df2025b851839c6cca564590f408b9016b4b0624c",
-          "bytes": 960370
+          "sha256": "87f7c5feec23a8f84f38ab82f8dd0ecf8d851103beaa07007d6e6fa3f09236b2",
+          "bytes": 960422
         },
         "validation": {
           "checksPassed": 9,
@@ -111,7 +111,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 210,
+      "durationMs": 205,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
@@ -123,8 +123,8 @@
         "ok": true,
         "file": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
         "artifact": {
-          "sha256": "10ecb0ae17766305f955827df2025b851839c6cca564590f408b9016b4b0624c",
-          "bytes": 960370
+          "sha256": "87f7c5feec23a8f84f38ab82f8dd0ecf8d851103beaa07007d6e6fa3f09236b2",
+          "bytes": 960422
         },
         "checks": [
           {
@@ -241,13 +241,13 @@
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "8abeb86a-f57f-4317-bdb3-ecdcaee18dea"
+        "deliveryReceiptId": "86fce099-0312-43ff-bd47-f6781632cbf1"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 2073,
+      "durationMs": 2124,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "D:\\project\\archify\\archify\\bin\\archify.mjs",
@@ -265,11 +265,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "8abeb86a-f57f-4317-bdb3-ecdcaee18dea",
+        "deliveryReceiptId": "86fce099-0312-43ff-bd47-f6781632cbf1",
         "artifact": {
           "path": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.html",
-          "sha256": "10ecb0ae17766305f955827df2025b851839c6cca564590f408b9016b4b0624c",
-          "bytes": 960370
+          "sha256": "87f7c5feec23a8f84f38ab82f8dd0ecf8d851103beaa07007d6e6fa3f09236b2",
+          "bytes": 960422
         },
         "state": {
           "detail": "read",
@@ -1627,8 +1627,8 @@
     "browserCheckReceipt": "E:\\matlabc\\malabc\\docs\\diagrams\\rust-language-runtime\\rust-language-runtime-workflow.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-19T04:10:25.313Z",
-  "durationMs": 10319,
+  "finishedAt": "2026-12-19T04:12:14.595Z",
+  "durationMs": 10062,
   "update": {
     "status": "update_available",
     "installedVersion": "3.3.4",
