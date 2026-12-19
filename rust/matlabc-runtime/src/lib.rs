@@ -283,13 +283,17 @@ impl Runtime {
         for l in txt.lines() { if !l.is_empty() { self.repl_history.push(l.to_string()); } }
         Ok(())
     }
-    /// REPL event protocol step (JSON line): value_out / incomplete / error.
+    pub fn workspace_json(&self) -> String {
+        let vars:Vec<String>=self.workspace_snapshot().iter().map(|w|format!("{{\"name\":\"{}\",\"shape\":{:?},\"numel\":{}}}",json_escape(&w.name),w.shape,w.shape.iter().product::<usize>())).collect();
+        format!("{{\"event\":\"workspace\",\"variables\":[{}]}}", vars.join(","))
+    }
+    /// REPL event protocol step (JSON line): value_out / incomplete / error / workspace.
     pub fn repl_event_json(&mut self, line: &str) -> String {
-        fn esc(s:&str)->String { let mut o=String::new(); for c in s.chars() { match c { '\\'=>o.push_str("\\\\"), '"'=>o.push_str("\\\""), '\n'=>o.push_str("\\n"), '\r'=>o.push_str("\\r"), '\t'=>o.push_str("\\t"), _=>o.push(c) } } o }
+        if line.trim()=="workspace" { return self.workspace_json(); }
         match self.repl_submit(line) {
-            Ok(ReplResponse::Complete(o)) => format!("{{\"event\":\"value_out\",\"output\":\"{}\"}}", esc(&o.output)),
-            Ok(ReplResponse::Incomplete(b)) => format!("{{\"event\":\"incomplete\",\"buffer\":\"{}\"}}", esc(&b)),
-            Err(e) => format!("{{\"event\":\"error\",\"identifier\":\"{}\",\"message\":\"{}\",\"file\":\"{}\",\"line\":{},\"col\":{}}}", esc(&e.identifier), esc(&e.message), esc(&e.file), e.line, e.col),
+            Ok(ReplResponse::Complete(o)) => format!("{{\"event\":\"value_out\",\"output\":\"{}\"}}", json_escape(&o.output)),
+            Ok(ReplResponse::Incomplete(b)) => format!("{{\"event\":\"incomplete\",\"buffer\":\"{}\"}}", json_escape(&b)),
+            Err(e) => format!("{{\"event\":\"error\",\"identifier\":\"{}\",\"message\":\"{}\",\"file\":\"{}\",\"line\":{},\"col\":{}}}", json_escape(&e.identifier), json_escape(&e.message), json_escape(&e.file), e.line, e.col),
         }
     }
     pub fn request_interrupt(&mut self) { self.interrupt = true; }
@@ -528,6 +532,7 @@ fn map_binary(a:&MdArray, b:&MdArray, f:fn(f64,f64)->f64)->RtResult<MdArray> {
     if b.numel()==1 { let y=b.values()[0]; let d=a.values().iter().map(|&x| f(x,y)).collect(); return MdArray::from_vec(a.shape(),d).map_err(map_kerr); }
     Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","mod/rem non-broadcastable shapes",0,0))
 }
+fn json_escape(s:&str)->String { let mut o=String::new(); for c in s.chars() { match c { '\\'=>o.push_str("\\\\"), '"'=>o.push_str("\\\""), '\n'=>o.push_str("\\n"), '\r'=>o.push_str("\\r"), '\t'=>o.push_str("\\t"), _=>o.push(c) } } o }
 fn map_kerr(e: matlabc_rt::MatlabError) -> RtError {
     use matlabc_rt::MatlabError::*;
     match e {
@@ -711,6 +716,7 @@ mod tests {
         assert!(rt.repl_event_json("if x < 5").contains("\"event\":\"incomplete\""));
         let ev=rt.repl_event_json("end"); assert!(ev.contains("\"event\":\"value_out\""));
         let er=rt.repl_event_json("q = nope;"); assert!(er.contains("\"event\":\"error\"") && er.contains("MATLAB:UndefinedVariable"));
+        let ws=rt.repl_event_json("workspace"); assert!(ws.contains("\"event\":\"workspace\"") && ws.contains("\"name\":\"x\""));
         rt.save_repl_history(&hp).unwrap(); let mut r2=Runtime::new(); r2.load_repl_history(&hp).unwrap(); assert_eq!(r2.repl_history().len(),rt.repl_history().len()); let _=std::fs::remove_file(&hp);
     }
     #[test] fn eval_file_script() {

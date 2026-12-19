@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-19 13:23:34",
+  "generated_at": "2026-12-19 13:25:39",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -231,7 +231,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; updates in place; no versioned duplicate filenames or copies",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_ready_for_implementation",
-  "implementation_status": "m0_contracts_done; m1_m3_cli_repl_events_history_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned",
+  "implementation_status": "m0_contracts_done; m1_m3_cli_repl_events_done; m2_source_backed_mcbc_disk_cache_done_opcode_ir_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -279,7 +279,8 @@
       "REPL protocol: Runtime::repl_submit(line) -> ReplResponse::{Complete(EvalOutput), Incomplete(buffer)}; accumulates if/for/while/try/function until missing end resolved; `...` line continuation joined without newline; workspace persists; non-incomplete errors clear buffer and return Err",
       "REPL/CLI: request_interrupt flag checked in for/while loops (matlabc:Interrupted), workspace_snapshot/format_workspace entries (name/shape/numel); bin matlabc-runtime --eval/file/stdin REPL loop with repl_submit",
       "CLI --version/--manifest/REPL history command; Runtime::manifest/runtime_version/repl_history; Octave-referenced mappers log1p/expm1/sinh/cosh/tanh/asin/acos/atan",
-      "REPL JSON event protocol via repl_event_json (value_out/incomplete/error lines), save/load_repl_history file, CLI --help + MATLABC_HISTORY load/save + history command"
+      "REPL JSON event protocol via repl_event_json (value_out/incomplete/error lines), save/load_repl_history file, CLI --help + MATLABC_HISTORY load/save + history command",
+      "workspace_json event; CLI --emit-events JSONL stdin protocol (value_out/incomplete/error/workspace); repl_event_json(\"workspace\")"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",

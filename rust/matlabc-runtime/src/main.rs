@@ -3,7 +3,12 @@ use std::io::{self, BufRead, Write};
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut rt = Runtime::new();
-    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") { println!("matlabc-runtime [--eval CODE | --version | --manifest | --help | FILE]\nno args: stdin REPL (repl_submit protocol); env MATLABC_HISTORY persists history; commands: history, exit/quit"); return; }
+    if args.len() == 1 && args[0] == "--emit-events" {
+        let stdin=io::stdin(); let mut out=io::stdout();
+        for l in stdin.lock().lines() { let l=match l { Ok(x)=>x, Err(_)=>break }; if l.trim()=="exit"||l.trim()=="quit" { break; } println!("{}", rt.repl_event_json(&l)); let _=out.flush(); }
+        return;
+    }
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") { println!("matlabc-runtime [--eval CODE | --emit-events | --version | --manifest | --help | FILE]\nno args: stdin REPL (repl_submit protocol); env MATLABC_HISTORY persists history; commands: history, exit/quit"); return; }
     if args.len() == 1 && (args[0] == "--version" || args[0] == "-V") { println!("{}", rt.runtime_version()); return; }
     if args.len() == 1 && args[0] == "--manifest" { println!("{}", rt.manifest()); return; }
     if args.len() == 2 && args[0] == "--eval" {

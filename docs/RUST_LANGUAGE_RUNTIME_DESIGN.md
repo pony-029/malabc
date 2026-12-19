@@ -184,3 +184,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 - 追加实现（CLI/REPL/Octave mappers）：`Runtime::runtime_version()/manifest()/repl_history()`；CLI 支持 `--version`、`--manifest`、REPL `history`；REPL 输入历史内存记录；参照本地 Octave `mappers.cc` 语义新增 `log1p/expm1/sinh/cosh/tanh/asin/acos/atan`。测试 runtime **22/22**、kernel **14/14**；持久历史文件/事件协议、MException/catch 绑定、完整 cell/cs-list、opcode 字节码 VM 仍 pending。
 
 - 追加实现（REPL 事件/持久历史/CLI help）：`repl_event_json(line)` 输出 JSONL 事件 `value_out/incomplete/error`（error 带 identifier/message/file/line/col）；`save_repl_history/load_repl_history` 文件持久化；CLI 支持 `--help`、环境变量 `MATLABC_HISTORY` 加载/退出保存与 REPL `history`。测试 runtime **23/23**、kernel **14/14**。仍待：M2 opcode IR/VM、MException/catch 绑定/error/rethrow、完整 cell/cs-list。
+
+- 追加实现（REPL/CLI 事件流）：`workspace_json()` 输出 `{"event":"workspace","variables":[{"name","shape","numel"}]}`；`repl_event_json("workspace")` 可查询；CLI 新增 `--emit-events`（stdin 每行 -> JSONL value_out/incomplete/error/workspace），保留人类 REPL/--eval/文件/--version/--manifest/--help/MATLABC_HISTORY。测试 runtime **23/23**、kernel **14/14**。
