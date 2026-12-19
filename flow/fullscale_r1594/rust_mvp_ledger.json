@@ -2,8 +2,8 @@
   "schema": "rust-mvp-ledger/v1",
   "run_id": "FS-R1594-RUST-MVP-20261219",
   "stage": "S1+S2 MVP",
-  "git_commit": "c1c922d8",
-  "ts": "2026-12-19 11:14:56",
+  "git_commit": "d0fa7dd1",
+  "ts": "2026-12-19 11:18:23",
   "corpus_fp": "8a1289387318441d",
   "runtime": "matlabc-rt 0.1.0",
   "generator": "rustgen-mvp/0.1",
@@ -47,14 +47,14 @@
     "rc": 0,
     "passed": 15,
     "failed": 0,
-    "secs": 1.36,
+    "secs": 1.54,
     "tail": " the identifier to snake case: `a`\n\nwarning: variable `A` should have a snake case name\n --> src\\matlab\\flatit.rs:4:15\n  |\n4 | pub fn flatit(A: MdArray) -> MResult<MdArray> {\n  |               ^ help: convert the identifier to snake case: `a`\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 15 tests\n...............\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
   "runtime_cargo_test": {
     "rc": 0,
     "passed": 13,
     "failed": 0,
-    "secs": 0.16,
+    "secs": 0.17,
     "redteam_tests": 13,
     "tail": "\nrunning 13 tests\n.............\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n"
   },
@@ -62,7 +62,7 @@
   "summary": {
     "run_id": "FS-R1594-RUST-MVP-20261219",
     "stage": "S1+S2 MVP",
-    "git_commit": "c1c922d8",
+    "git_commit": "d0fa7dd1",
     "corpus_fp": "8a1289387318441d",
     "runtime": "matlabc-rt 0.1.0",
     "generator": "rustgen-mvp/0.1",
@@ -114,6 +114,6 @@
       "cow": "Arc::make_mut",
       "strict": true
     },
-    "generated_at": "2026-12-19 11:14:54"
+    "generated_at": "2026-12-19 11:18:21"
   }
 }
