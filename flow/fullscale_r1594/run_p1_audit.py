@@ -43,7 +43,7 @@ def main(argv=None):
         rej=[l.strip() for l in t.splitlines() if l.startswith("reject:")]
         r=tlr.analyze_one(p,W); r["mir"]=t; r["vm"]=FC._vm_compare(r)
         cls=FC.classify(r)
-        return {"tag":tag,"expect":expect,"mir_reject":rej,"unmapped":[l.strip() for l in t.splitlines() if l.startswith("unmapped:")],
+        return {"tag":tag,"expect":expect,"mir_reject":rej,"mir_why":[l.strip() for l in t.splitlines() if l.startswith("# why:")],"unmapped":[l.strip() for l in t.splitlines() if l.startswith("unmapped:")],
                 "links":[r.get("link1"),r.get("link2"),r.get("link3")],"run":(r.get("run_full") or r.get("run") or "")[:140],
                 "vm":r["vm"],"class":cls,"pass":"通过"==cls,
                 "mlc_err":bool(re.search(r"(?m)^f:\s*error\s*$", ((r.get("run_full") or r.get("run") or "").replace("\r","")))),
@@ -128,6 +128,7 @@ def main(argv=None):
       "old_sample_frontend_reject":bool(probes[1]["class"].startswith("④") and not probes[1]["mlc_err"] and any("reject:matmul-shape-mismatch" in r for r in probes[1]["mir_reject"])),
       "nonbroadcast_frontend_reject":bool(probes[2]["class"].startswith("④") and not probes[2]["mlc_err"] and any("reject:shape-mismatch" in r for r in probes[2]["mir_reject"])),
       "unsupported_unmapped":bool(probes[3]["class"].startswith("①") and not probes[3]["mlc_err"]),
+      "unknown_call_reason":bool(any("unknown-call" in w for w in probes[3].get("mir_why",[]))),
       "skip_detail_valid":bool(skip_gate["skip_detail_valid"]),
       "QF_ok":not qprobs,
       "binding_ok":bool(binding["corpus_fp_match"]),

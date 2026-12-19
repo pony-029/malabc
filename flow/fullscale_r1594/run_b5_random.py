@@ -27,10 +27,11 @@ def run_gate(main_root,copy_root,out,label):
     failed=[c["id"] for c in (led or {}).get("cases",[]) if c.get("status")!="passed"]
     return {"rc":r.returncode,"secs":round(time.time()-t,2),"failed":failed,"tail":r.stdout.decode("utf-8","replace")[-260:]}
 def main(argv=None):
-    ap=argparse.ArgumentParser(); ap.add_argument("--main-root",required=True); ap.add_argument("--copy-root",required=True); ap.add_argument("--out",required=True); ap.add_argument("--git-commit",required=True); ap.add_argument("--seed", type=int, default=1594)
+    ap=argparse.ArgumentParser(); ap.add_argument("--main-root",required=True); ap.add_argument("--copy-root",required=True); ap.add_argument("--out",required=True); ap.add_argument("--git-commit",required=True); ap.add_argument("--seed", type=int, default=1594); ap.add_argument("--count", type=int, default=8)
     a=ap.parse_args(argv); main_root=os.path.abspath(a.main_root); copy_root=os.path.abspath(a.copy_root); work=tempfile.mkdtemp(prefix="b5r_")
     seed = a.seed
-    rng=random.Random(seed); chosen=rng.sample(list(range(len(POOL))), 8); rng.shuffle(chosen)
+    cnt=max(1,min(int(a.count), len(POOL)))
+    rng=random.Random(seed); chosen=rng.sample(list(range(len(POOL))), cnt); rng.shuffle(chosen)
     base=run_gate(main_root,copy_root,os.path.join(work,"base.json"),"base"); muts=[]; buckets={}
     for pos,idx in enumerate(chosen):
         m=POOL[idx]; fp=os.path.join(copy_root,m["file"]); raw0=io.open(fp,"rb").read(); h0=sha(raw0)
