@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 12:30:45",
+  "ts": "2026-12-19 12:42:43",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -41,7 +41,8 @@
       "multi-output function definitions [a,b]=f(x) and multi-assign [x,y]=f(...)",
       "builtin multi-assign [r,c]=size(A)",
       "M2 partial: Runtime::compile -> CompiledModule(header MCBC v1/contract_abi 0.2/runtime_abi 0.1/checksum), AST verifier (duplicate function/param, empty rets -> BytecodeInvalid), in-memory ModuleCache (cache key/ hit/miss stats)",
-      "Octave-referenced math builtins: round (half away from zero), fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan; mod/rem elementwise with Octave sign/zero semantics (mod=x-floor(x/y)*y, rem=x-fix(x/y)*y, y=0->x)"
+      "Octave-referenced math builtins: round (half away from zero), fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan; mod/rem elementwise with Octave sign/zero semantics (mod=x-floor(x/y)*y, rem=x-fix(x/y)*y, y=0->x)",
+      "M1: matrix whitespace/- ambiguity: [5 -7] -> two columns, [5 - 7] -> subtraction (lexer bracket/space-aware)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -87,9 +88,10 @@
     "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
-      "bytecode opcode lowering from AST",
-      ".mcbc disk serialization/deserialization",
-      "disk ModuleCache + dependency invalidation"
+      "AST->bytecode instruction lowering",
+      ".mcbc disk encode/decode",
+      "disk ModuleCache/dependency invalidation",
+      "try-catch/MException/varargin/REPL"
     ]
   },
   "octave_reference": {

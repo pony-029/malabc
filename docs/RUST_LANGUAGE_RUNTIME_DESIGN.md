@@ -166,3 +166,5 @@ M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点�
 
 - 追加实现（参照 Octave 源码，非提交源码）：本地只读参照 `E:/matlabc/external/octave-src`（`https://github.com/gnu-octave/octave.git` commit `12346efce306`，GPL-3.0-or-later，仓库外未纳入 git，源码/二进制均不提交）；查阅 `libinterp/corefcn/numeric/mappers.cc`（round：最近整数且 .5 远离零；sqrt/exp/log/log10/sin/cos/tan 映射）与 `liboctave/numeric/lo-mappers.*` 实现依据。Rust 运行时新增内置 math：round/fix/floor/ceil/abs/sqrt/exp/log/log2/log10/sin/cos/tan 与 mod/rem（`mod=x-floor(x/y)*y`、`rem=x-fix(x/y)*y`、y==0 返回 x；标量广播/同形），参照清单 `flow/fullscale_r1594/runtime_contracts/octave_reference.json`。单测 runtime **14/14**、kernel **14/14**。
 - 已知语法歧义确认：`[5 -7]` 当前被解析为 `5 - 7`（M1 矩阵空格/负号歧义待修）；测试使用逗号/分号或待后续 M1 处理。
+
+- 追加实现（M1 矩阵空格/负号歧义）：Lexer 跟踪方括号深度与空白/前操作数状态；`[5 -7]` 解析为两列 `[5, -7]`，`[5 - 7]` 仍为减法 `-2`；测试覆盖。单测 runtime **14/14**（原 Octave math/mod/rem 测试同时验证该歧义）、kernel **14/14**。Octave 参照仍仅本地仓库外只读，不入库。

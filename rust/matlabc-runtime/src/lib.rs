@@ -27,24 +27,33 @@ impl Tok { fn is_sep(&self) -> bool { matches!(self, Tok::Semi | Tok::Newline) }
 fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
     let cs: Vec<char> = src.chars().collect(); let mut i = 0; let (mut line, mut col) = (1usize, 1usize); let mut out = Vec::new();
     let two = ["&&","||","==","~=","<=",">=",".*","./",".^"];
+    let mut saw_space=false; let mut in_mat:i32=0; let mut prev_operand=false;
     while i < cs.len() {
         let c = cs[i];
-        if c == '\n' { out.push((Tok::Newline, line, col)); i += 1; line += 1; col = 1; continue; }
-        if c.is_whitespace() { i += 1; col += 1; continue; }
+        if c == '\n' { out.push((Tok::Newline, line, col)); i += 1; line += 1; col = 1; saw_space=false; prev_operand=false; continue; }
+        if c.is_whitespace() { saw_space=true; i += 1; col += 1; continue; }
         if c == '%' { while i < cs.len() && cs[i] != '\n' { i += 1; } continue; }
+        if in_mat > 0 && saw_space && prev_operand && (c == '-' || c == '+') && i + 1 < cs.len()
+            && (cs[i+1].is_ascii_digit() || cs[i+1] == '.' || cs[i+1].is_ascii_alphabetic() || cs[i+1] == '_') {
+            out.push((Tok::Comma, line, col)); saw_space=false; prev_operand=false;
+        }
         if c.is_ascii_digit() || (c == '.' && i + 1 < cs.len() && cs[i+1].is_ascii_digit()) {
             let st = i; while i < cs.len() && (cs[i].is_ascii_digit() || cs[i] == '.') { i += 1; }
             let t: String = cs[st..i].iter().collect(); let v: f64 = t.parse().map_err(|_| RtError::new(ErrKind::Syntax, "matlabc:LexError", format!("bad number {t}"), line, col))?;
-            out.push((Tok::Num(v), line, col)); col += i - st; continue;
+            out.push((Tok::Num(v), line, col)); col += i - st; saw_space=false; prev_operand=true; continue;
         }
         if c.is_ascii_alphabetic() || c == '_' {
             let st = i; while i < cs.len() && (cs[i].is_ascii_alphanumeric() || cs[i] == '_') { i += 1; }
-            let t: String = cs[st..i].iter().collect(); out.push((Tok::Ident(t), line, col)); col += i - st; continue;
+            let t: String = cs[st..i].iter().collect(); out.push((Tok::Ident(t), line, col)); col += i - st; saw_space=false; prev_operand=true; continue;
         }
         if c == '\'' { return Err(RtError::new(ErrKind::Unsupported, "matlabc:UnsupportedSyntax", "string literal / transpose ' not in vertical slice", line, col)); }
-        if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; continue; } }
+        if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; saw_space=false; prev_operand=false; continue; } }
         let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
-        if let Some(t) = tok { out.push((t, line, col)); i += 1; col += 1; } else { return Err(RtError::new(ErrKind::Unsupported, "matlabc:UnsupportedSyntax", format!("unsupported character {c}"), line, col)); }
+        if let Some(t) = tok {
+            if matches!(t, Tok::LB) { in_mat += 1; } if matches!(t, Tok::RB) { in_mat -= 1; }
+            let is_operand = matches!(t, Tok::RP | Tok::RB);
+            out.push((t, line, col)); i += 1; col += 1; saw_space=false; prev_operand=is_operand;
+        } else { return Err(RtError::new(ErrKind::Unsupported, "matlabc:UnsupportedSyntax", format!("unsupported character {c}"), line, col)); }
     }
     out.push((Tok::End, line, col)); Ok(out)
 }
@@ -480,6 +489,9 @@ mod tests {
         assert_eq!(rt.get_var("h").unwrap().scalar_value().unwrap(), 3.0);
         assert_eq!(rt.get_var("m").unwrap().values(), &[2.0,2.0]);
         assert_eq!(rt.get_var("n").unwrap().values(), &[2.0,-1.0]);
+        rt.eval_str("w = [5 -7]; z = [5 - 7];").unwrap();
+        assert_eq!(rt.get_var("w").unwrap().values(), &[5.0,-7.0]);
+        assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(), -2.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
