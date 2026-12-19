@@ -1,0 +1,9 @@
+[package]
+name = "matlabc-runtime"
+version = "0.1.0"
+edition = "2021"
+description = "matlabc-rt language runtime vertical slice: parse & execute .m (scripts, matrices, indexing/end, control flow, Result errors)"
+license = "MIT"
+
+[dependencies]
+matlabc-rt = { path = "../matlabc-rt" }

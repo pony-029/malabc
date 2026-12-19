@@ -1,0 +1,1115 @@
+{
+  "schema": "operator-contract/1",
+  "source": "translate/operators.py",
+  "source_sha256": "55c89665d7d20646bfd06f4c02a01d5dd2f9c9a072e283532f73ebecd9048905",
+  "semantics_version": "0.2.0",
+  "generated_at": "2026-12-19 12:16:45",
+  "operators": [
+    {
+      "id": "OP-ADD",
+      "matlab": "a + b",
+      "c_symbol": "mlc_op_add",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a + b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SUB",
+      "matlab": "a - b",
+      "c_symbol": "mlc_op_sub",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a - b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MUL",
+      "matlab": "a .* b",
+      "c_symbol": "mlc_op_mul",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a .* b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-DIV",
+      "matlab": "a ./ b",
+      "c_symbol": "mlc_op_div",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a ./ b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-DIFF",
+      "matlab": "diff(x)",
+      "c_symbol": "mlc_op_diff",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = diff(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-POW",
+      "matlab": "a .^ b",
+      "c_symbol": "mlc_op_pow",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a .^ b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-GT",
+      "matlab": "a > b",
+      "c_symbol": "mlc_op_gt",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a > b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-GE",
+      "matlab": "a >= b",
+      "c_symbol": "mlc_op_ge",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a >= b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LT",
+      "matlab": "a < b",
+      "c_symbol": "mlc_op_lt",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a < b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LE",
+      "matlab": "a <= b",
+      "c_symbol": "mlc_op_le",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a <= b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-EQ",
+      "matlab": "a == b",
+      "c_symbol": "mlc_op_eq",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a == b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-NE",
+      "matlab": "a ~= b",
+      "c_symbol": "mlc_op_ne",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a ~= b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-AND",
+      "matlab": "a & b",
+      "c_symbol": "mlc_op_and",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a & b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-OR",
+      "matlab": "a | b",
+      "c_symbol": "mlc_op_or",
+      "kind": "elementwise",
+      "rules": [
+        "EXPAND-1",
+        "INT-1"
+      ],
+      "sample": "y = a | b;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-HCAT",
+      "matlab": "[a b]",
+      "c_symbol": "mlc_op_hcat",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = [a b];",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-IDX2",
+      "matlab": "A(i, j)",
+      "c_symbol": "mlc_op_idx2",
+      "kind": "shape",
+      "rules": [
+        "IDX-1",
+        "ORDER-1"
+      ],
+      "sample": "y = A(i, j);",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FILLA",
+      "matlab": "ones(m,n)",
+      "c_symbol": "mlc_op_fill_alloc",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = ones(m, n);",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SETDIFF",
+      "matlab": "setdiff(a,b)",
+      "c_symbol": "mlc_op_setdiff_alloc",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1",
+        "ORDER-1"
+      ],
+      "sample": "y = setdiff(a, b);",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SETIDX2",
+      "matlab": "A(i,j) = v",
+      "c_symbol": "mlc_op_setidx2",
+      "kind": "shape",
+      "rules": [
+        "IDX-1",
+        "ORDER-1"
+      ],
+      "sample": "A(i, j) = v;",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SCALAR",
+      "matlab": "scalar_to_1x1(i64)",
+      "c_symbol": "mlc_op_scalar",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = i;",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-COPY",
+      "matlab": "y = A",
+      "c_symbol": "mlc_op_copy",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = A;",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-VCAT",
+      "matlab": "[a; b]",
+      "c_symbol": "mlc_op_vcat_alloc",
+      "kind": "shape",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = [a; b];",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISINF",
+      "matlab": "isinf(x)",
+      "c_symbol": "mlc_op_isinf",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isinf(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISNAN",
+      "matlab": "isnan(x)",
+      "c_symbol": "mlc_op_isnan",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isnan(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-PROD",
+      "matlab": "prod(x)",
+      "c_symbol": "mlc_op_prod",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = prod(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MOD",
+      "matlab": "mod(a,b)",
+      "c_symbol": "mlc_op_mod",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = mod(a, b);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SUM2",
+      "matlab": "sum(x, 2)",
+      "c_symbol": "mlc_op_sum2",
+      "kind": "reduce",
+      "rules": [
+        "SHAPE-1"
+      ],
+      "sample": "y = sum(x, 2);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SUM",
+      "matlab": "sum(x)",
+      "c_symbol": "mlc_op_sum",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = sum(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MEAN",
+      "matlab": "mean(x)",
+      "c_symbol": "mlc_op_mean",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = mean(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MAX",
+      "matlab": "max(x)",
+      "c_symbol": "mlc_op_max",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = max(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MIN",
+      "matlab": "min(x)",
+      "c_symbol": "mlc_op_min",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = min(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SIN",
+      "matlab": "sin(x)",
+      "c_symbol": "mlc_op_sin",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = sin(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-COS",
+      "matlab": "cos(x)",
+      "c_symbol": "mlc_op_cos",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = cos(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-TAN",
+      "matlab": "tan(x)",
+      "c_symbol": "mlc_op_tan",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = tan(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FLOOR",
+      "matlab": "floor(x)",
+      "c_symbol": "mlc_op_floor",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = floor(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-CEIL",
+      "matlab": "ceil(x)",
+      "c_symbol": "mlc_op_ceil",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = ceil(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ROUND",
+      "matlab": "round(x)",
+      "c_symbol": "mlc_op_round",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = round(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LOG2",
+      "matlab": "log2(x)",
+      "c_symbol": "mlc_op_log2",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = log2(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LOG10",
+      "matlab": "log10(x)",
+      "c_symbol": "mlc_op_log10",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = log10(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FIND3",
+      "matlab": "find(x,n)",
+      "c_symbol": "mlc_op_find_n",
+      "kind": "indexing",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = find(x, 2);",
+      "arity": {
+        "min": 4,
+        "max": 4
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FIND2",
+      "matlab": "find(a cmp b)",
+      "c_symbol": "mlc_op_find_masked",
+      "kind": "indexing",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = find(a == b);",
+      "arity": {
+        "min": 3,
+        "max": 3
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISEQUAL",
+      "matlab": "isequal(a,b)",
+      "c_symbol": "mlc_op_isequal",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isequal(a, b);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISEQUALK",
+      "matlab": "isequal(a,k)",
+      "c_symbol": "mlc_op_isequal_k",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isequal(a, 0);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ANY",
+      "matlab": "any(x)",
+      "c_symbol": "mlc_op_any",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = any(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ALL",
+      "matlab": "all(x)",
+      "c_symbol": "mlc_op_all",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = all(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-NNZ",
+      "matlab": "nnz(x)",
+      "c_symbol": "mlc_op_nnz",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = nnz(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISREAL",
+      "matlab": "isreal(x)",
+      "c_symbol": "mlc_op_isreal",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isreal(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISNUMERIC",
+      "matlab": "isnumeric(x)",
+      "c_symbol": "mlc_op_isnumeric",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isnumeric(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SQRT",
+      "matlab": "sqrt(x)",
+      "c_symbol": "mlc_op_sqrt",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = sqrt(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ABS",
+      "matlab": "abs(x)",
+      "c_symbol": "mlc_op_abs",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = abs(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-EXP",
+      "matlab": "exp(x)",
+      "c_symbol": "mlc_op_exp",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = exp(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LOG",
+      "matlab": "log(x)",
+      "c_symbol": "mlc_op_log",
+      "kind": "elementwise",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = log(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-COLRANGE",
+      "matlab": "A(:,p:q)",
+      "c_symbol": "mlc_op_colrange",
+      "kind": "slice",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = A(:,2:end);",
+      "arity": {
+        "min": 3,
+        "max": 3
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-RANGE",
+      "matlab": "lo:hi",
+      "c_symbol": "mlc_op_range",
+      "kind": "range",
+      "rules": [
+        "RANGE-1"
+      ],
+      "sample": "y = 1:n;",
+      "arity": {
+        "min": null,
+        "max": null
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-COL",
+      "matlab": "A(:,k)",
+      "c_symbol": "mlc_op_col",
+      "kind": "slice",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = A(:,2);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SIZE",
+      "matlab": "size(x,dim)",
+      "c_symbol": "mlc_op_size_dim",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = size(x,2);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-NUMEL",
+      "matlab": "numel(x)",
+      "c_symbol": "mlc_op_numel",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = numel(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-LENGTH",
+      "matlab": "length(x)",
+      "c_symbol": "mlc_op_length",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = length(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ISEMPTY",
+      "matlab": "isempty(x)",
+      "c_symbol": "mlc_op_isempty",
+      "kind": "reduction",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = isempty(x);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-ROW",
+      "matlab": "y = A(i,:)",
+      "c_symbol": "mlc_op_row",
+      "kind": "slice",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = A(2,:);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SETIDX",
+      "matlab": "y(i) = v",
+      "c_symbol": "mlc_op_setidx",
+      "kind": "assign",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y(2) = 3;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-INDEX",
+      "matlab": "x(i)",
+      "c_symbol": "mlc_op_index",
+      "kind": "index",
+      "rules": [
+        "IDX-1",
+        "ORDER-1"
+      ],
+      "sample": "y = x(2);",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FIND",
+      "matlab": "find(x > k)",
+      "c_symbol": "mlc_op_find_alloc",
+      "kind": "select",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "i = find(x > 1);",
+      "arity": {
+        "min": 3,
+        "max": 3
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-FLATTEN",
+      "matlab": "A(:)",
+      "c_symbol": "mlc_op_flatten",
+      "kind": "layout",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = A(:);",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MASK",
+      "matlab": "x(x > k)",
+      "c_symbol": "mlc_op_mask",
+      "kind": "select",
+      "rules": [
+        "IDX-1"
+      ],
+      "sample": "y = x(x > 1);",
+      "arity": {
+        "min": 3,
+        "max": 3
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-SLICE",
+      "matlab": "x(a:b)",
+      "c_symbol": "mlc_op_slice",
+      "kind": "slice",
+      "rules": [
+        "IDX-1",
+        "ORDER-1"
+      ],
+      "sample": "y = x(1:2);",
+      "arity": {
+        "min": 3,
+        "max": 3
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-TRANSPOSE",
+      "matlab": "x.'",
+      "c_symbol": "mlc_op_transpose",
+      "kind": "layout",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = x.';",
+      "arity": {
+        "min": 1,
+        "max": 1
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    },
+    {
+      "id": "OP-MATMUL",
+      "matlab": "A * B",
+      "c_symbol": "mlc_op_matmul",
+      "kind": "linalg",
+      "rules": [
+        "ORDER-1"
+      ],
+      "sample": "y = A * B;",
+      "arity": {
+        "min": 2,
+        "max": 2
+      },
+      "impl_status": "implemented_c_legacy",
+      "source_ref": "translate/operators.py"
+    }
+  ]
+}

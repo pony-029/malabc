@@ -151,3 +151,9 @@ matlabc-rustgen（AOT 桥）→ 链接同一 matlabc-rt facade，不另造语义
 
 ## C. 开工顺序与退出评审（不变）
 M0 输出以上 B1–B6 schema + `runtime-ledger` schema + 版本/ABI/回滚点并由评审冻结；M1 只做 AST/语法；M2 只做 Resolver/HIR/Bytecode/verifier/cache；M3 做 `eval_str/eval_file` 垂直切片；M4+ 动态/类/标准库/AOT/硬化。**方案完成前不测试；图/文档/计划只原地更新，不新建版本后缀副本，不再更新 Archify 产物。**
+
+## 12. 实现进度（原地更新，方案图不重绘）
+- 已实现垂直切片：`rust/matlabc-runtime`（Lexer→Parser→AST→解释执行；`Runtime::new/eval_str/eval_file/get_var`）：脚本、矩阵字面量、2-D 矩阵乘/标量广播、+ - * / .* ./ .^ ^ 比较/逻辑、1-based 线性/二维索引、`A(end)`/`A(:,end)`/`A(i,:)`/`A(:)`、一维索引赋值扩容、if/elseif/else、for range、while、break/continue/return、disp/size/zeros/ones/numel/length；错误 `RtError{identifier,line,col,kind}`；显式 `Unsupported`（函数定义、字符串/转置、cell/struct/类、矩阵除法、二维越界分配等）。
+- 单测：runtime slice **9/9**、kernel **14/14**；账本 `flow/fullscale_r1594/rust_language_runtime_ledger.json`；M0 工件 `runtime_contracts/operators.contract.json`（68 ops）与 `unsupported.registry.json`（6 entries，含复评日）。
+- 仍未实现（计划中）：M1 完整语法（函数/classdef/字符串转置/命令语法）、M2 `.mcbc`/verifier/ModuleCache、M3 函数/异常/多返回/REPL 切片扩展、M4+ 动态对象/类/标准库/AOT/硬化。未实现的项显式 Unsupported/登记，不计 pass。
+- 按用户约束：本地 Archify 图已最终封存，本批不重绘；方案/流程设计仍为唯一基线，后续只做代码实现与原地文档状态更新。
