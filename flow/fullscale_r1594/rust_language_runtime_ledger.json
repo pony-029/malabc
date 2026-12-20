@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 23:38:14",
+  "ts": "2026-12-20 23:44:28",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 35,
+      "passed": 36,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 163,
+  "passed": 164,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -140,7 +140,8 @@
       "Directory MIR bundle parity + 1D vector * elementwise AST/CoreVM + oracle 1D transpose/linear slice + AST reducers (sum/mean/max/min/any/all/diff); parity 114/114 passed mismatch0 unsupported0; runtime tests 33/33",
       "Minimal dynamic slice: AST constrained Cell literal {..}, c{i}, length/numel(cell); type errors explicit; CoreVM Cell unsupported; runtime tests 34/34",
       "Cell slice expanded: c{end+1}=v growth, disp(c), iscell(c), [c{:}] unpack; manifest format v2 binds typed_schema version/hash; verify_all cross-checks parity/runtime/plan ledgers; runtime 34/34, parity 114/114",
-      "DType::Char + ischar AST/CoreVM + MakeCharRow; Rust matlabc-contracts crate (serde/toml typed schema v2, schema_hash match, manifest v2 verifier, 3 tests); runtime 35/35"
+      "DType::Char + ischar AST/CoreVM + MakeCharRow; Rust matlabc-contracts crate (serde/toml typed schema v2, schema_hash match, manifest v2 verifier, 3 tests); runtime 35/35",
+      "DType::String + double-quoted string literal + MakeStringRow + isstring AST/CoreVM + string numeric TypeError + disp text; Rust contracts encode_manifest roundtrip byte-identical for all 3 manifests; zero Rust warnings; runtime 36/36"
     ]
   },
   "octave_reference": {
@@ -196,7 +197,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "4363e78dba04c37e2ff9a38218f047d43a56ce6ddd9219e7037f5482088434bb",
+    "wiki_sha256": "1070683e454ca1f8f884f7c87b42cd1cbe459e2a75a55843a5785e0a91528a4f",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -320,7 +321,8 @@
       "CoreVM cell support"
     ],
     "tests": "cell_literal_minimal_slice_and_errors",
-    "char_dtype": "DType::Char distinct from numeric; char literal preserves Char in AST+CoreVM(MakeCharRow); ischar AST/CoreVM; arithmetic promotes to F64"
+    "char_dtype": "DType::Char distinct from numeric; char literal preserves Char in AST+CoreVM(MakeCharRow); ischar AST/CoreVM; arithmetic promotes to F64",
+    "string_dtype": "DType::String distinct from Char/F64; double-quoted string literal preserves String in AST/CoreVM(MakeStringRow); isstring AST/CoreVM; String numeric operator -> matlabc:TypeError; disp renders text"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -339,6 +341,16 @@
       "pilot_plus1",
       "pilot_sum_by_row"
     ],
-    "invalid_toml_rejected": true
+    "invalid_toml_rejected": true,
+    "encode_roundtrip_byte_equal": true,
+    "roundtrip_manifests": [
+      "pilot_hcat2",
+      "pilot_plus1",
+      "pilot_sum_by_row"
+    ]
+  },
+  "behavior_spec_counts": {
+    "failure_samples": 42,
+    "unsupported_registry_entries": 9
   }
 }

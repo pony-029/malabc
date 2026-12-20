@@ -45,17 +45,20 @@ def rust_contract_checks():
     if not os.path.isfile(exe): return False,{'error':'binary missing '+exe}
     def run(*args): return subprocess.run([exe,*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     sh=run('schema-hash'); h=sh.stdout.decode('utf-8','replace').strip(); hash_ok=sh.returncode==0 and h==TS.SCHEMA_HASH
-    man={}
+    man={}; rts={}
     for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
-        r=run('verify-manifest',os.path.join(ROOT,'contracts','generated',wid,'manifest.mcbc'))
+        mp2=os.path.join(ROOT,'contracts','generated',wid,'manifest.mcbc')
+        r=run('verify-manifest',mp2)
         man[wid]=r.returncode==0 and r.stdout.decode('utf-8','replace').startswith('MANIFEST-OK '+wid)
+        r2=run('roundtrip-manifest',mp2)
+        rts[wid]=r2.returncode==0 and r2.stdout.decode('utf-8','replace').startswith('MANIFEST-ROUNDTRIP-OK '+wid)
     valid=run('validate-workspace',os.path.join(ROOT,'contracts','workspaces','pilot_plus1.workspace.toml'))
     bu=run('validate-workspace',os.path.join(ROOT,'contracts','workspaces','invalid','bad_unknown.workspace.toml'))
     bt=run('validate-workspace',os.path.join(ROOT,'contracts','workspaces','invalid','bad_type.workspace.toml'))
     sel=run('selftest')
     invalid_ok=bu.returncode!=0 and bt.returncode!=0
-    ok=hash_ok and all(man.values()) and valid.returncode==0 and invalid_ok and sel.returncode==0
-    return ok,{'schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
+    ok=hash_ok and all(man.values()) and all(rts.values()) and valid.returncode==0 and invalid_ok and sel.returncode==0
+    return ok,{'schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'roundtrip_manifests':rts,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); ap.add_argument('--selftest-red',action='store_true'); a=ap.parse_args()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','export_wiki.py')])

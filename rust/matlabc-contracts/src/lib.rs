@@ -48,6 +48,12 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     out
 }
 pub fn hex(bytes: &[u8]) -> String { bytes.iter().map(|b| format!("{:02x}", b)).collect() }
+pub fn unhex(s: &str) -> Result<Vec<u8>, String> {
+    if s.len() % 2 != 0 { return Err("bad hex length".into()); }
+    let mut out = Vec::with_capacity(s.len()/2);
+    for i in (0..s.len()).step_by(2) { out.push(u8::from_str_radix(&s[i..i+2], 16).map_err(|_| "bad hex digit")?); }
+    Ok(out)
+}
 
 const TARGET_KEYS: &[&str] = &["_comment","_isa_comment","abi","align_bytes","arch","custom_isa","id","isa","malloc_allowed","name","pointer_bits","schema_version","sections","tcm_max_array","version","word_bytes"];
 const SECTION_KEYS: &[&str] = &["align_bytes","capacity_bytes","dma_capable","kind","max_array_bytes","name","note"];
@@ -187,6 +193,35 @@ pub fn decode_manifest(data: &[u8]) -> Result<ManifestV2, String> {
         target_profile_id: tpid, target_profile_version: tpver, workspace_id: wsid, workspace_version: wsver,
         rule_set_hash: rule, evidence_root: ev, payload })
 }
+pub fn canonical_payload_bytes(payload: &serde_json::Value) -> Result<Vec<u8>, String> {
+    serde_json::to_vec(payload).map_err(|e| format!("MANIFEST-007 payload json error: {}", e))
+}
+fn push_lp(out: &mut Vec<u8>, s: &str) { out.extend_from_slice(&(s.len() as u32).to_le_bytes()); out.extend_from_slice(s.as_bytes()); }
+pub fn encode_manifest(m: &ManifestV2) -> Result<Vec<u8>, String> {
+    let mut body = Vec::new();
+    body.extend_from_slice(b"MCBC");
+    body.extend_from_slice(&2u16.to_le_bytes());
+    body.extend_from_slice(&1u16.to_le_bytes());
+    body.extend_from_slice(&m.schema_version.to_le_bytes());
+    body.extend_from_slice(&0u16.to_le_bytes());
+    body.extend_from_slice(&unhex(&m.schema_hash)?);
+    push_lp(&mut body, &m.compiler_version);
+    push_lp(&mut body, &m.target_profile_id); push_lp(&mut body, &m.target_profile_version);
+    push_lp(&mut body, &m.workspace_id); push_lp(&mut body, &m.workspace_version);
+    body.extend_from_slice(&unhex(&m.rule_set_hash)?);
+    body.extend_from_slice(&unhex(&m.evidence_root)?);
+    let payload = canonical_payload_bytes(&m.payload)?;
+    body.extend_from_slice(&(payload.len() as u32).to_le_bytes()); body.extend_from_slice(&payload);
+    let checksum = sha256(&body); body.extend_from_slice(&checksum);
+    Ok(body)
+}
+pub fn roundtrip_manifest_file(path: &str) -> Result<(ManifestV2, usize), String> {
+    let orig = fs::read(path).map_err(|e| e.to_string())?;
+    let m = decode_manifest(&orig)?;
+    let re = encode_manifest(&m)?;
+    if re != orig { return Err(format!("MANIFEST-009 reencode byte mismatch orig={} re={}", orig.len(), re.len())); }
+    Ok((m, re.len()))
+}
 pub fn verify_manifest_file(path: &str) -> Result<ManifestV2, String> {
     let bytes = fs::read(path).map_err(|e| e.to_string())?;
     let m = decode_manifest(&bytes)?;
@@ -217,6 +252,8 @@ mod tests {
         let p = path("contracts/generated/pilot_plus1/manifest.mcbc");
         let m = verify_manifest_file(&p).unwrap();
         assert_eq!(m.workspace_id, "pilot_plus1"); assert_eq!(m.schema_version, 2); assert_eq!(m.schema_hash, EXPECTED_SCHEMA_HASH);
+        let (m2, n2) = roundtrip_manifest_file(&p).unwrap();
+        assert_eq!(m2.workspace_id, "pilot_plus1"); assert_eq!(n2, fs::read(&p).unwrap().len());
         let mut b = fs::read(&p).unwrap(); let mid=b.len()/2; b[mid] ^= 1;
         assert!(decode_manifest(&b).unwrap_err().starts_with("MANIFEST-"));
     }

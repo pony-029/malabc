@@ -39,12 +39,12 @@ fn shape_err(msg: impl Into<String>) -> MatlabError { MatlabError::ShapeMismatch
 fn oob(msg: impl Into<String>) -> MatlabError { MatlabError::IndexOutOfBounds(msg.into()) }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DType { F64, F32, I64, I32, U32, Bool, Char }
+pub enum DType { F64, F32, I64, I32, U32, Bool, Char, String }
 impl DType {
     pub fn name(self) -> &'static str {
-        match self { DType::F64 => "f64", DType::F32 => "f32", DType::I64 => "i64", DType::I32 => "i32", DType::U32 => "u32", DType::Bool => "bool", DType::Char => "char" }
+        match self { DType::F64 => "f64", DType::F32 => "f32", DType::I64 => "i64", DType::I32 => "i32", DType::U32 => "u32", DType::Bool => "bool", DType::Char => "char", DType::String => "string" }
     }
-    fn rank(self) -> u8 { match self { DType::Char => 0, DType::Bool => 0, DType::U32 => 1, DType::I32 => 2, DType::I64 => 3, DType::F32 => 4, DType::F64 => 5 } }
+    fn rank(self) -> u8 { match self { DType::Char | DType::String => 0, DType::Bool => 0, DType::U32 => 1, DType::I32 => 2, DType::I64 => 3, DType::F32 => 4, DType::F64 => 5 } }
     pub fn promote(a: DType, b: DType) -> DType { if a.rank() >= b.rank() { a } else { b } }
     fn cast(self, x: f64) -> f64 {
         match self {
@@ -52,7 +52,7 @@ impl DType {
             DType::I64 => x.trunc(), DType::I32 => (x.trunc() as i32) as f64,
             DType::U32 => (x.trunc().max(0.0) as u32) as f64,
             DType::Bool => if x != 0.0 { 1.0 } else { 0.0 },
-            DType::Char => x,
+            DType::Char | DType::String => x,
         }
     }
 }

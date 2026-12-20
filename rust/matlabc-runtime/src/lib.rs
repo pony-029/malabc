@@ -21,8 +21,7 @@ impl std::error::Error for RtError {}
 pub type RtResult<T> = Result<T, RtError>;
 
 #[derive(Debug, Clone, PartialEq)]
-enum Tok { Num(f64), Ident(String), Str(String), Op(String), LP, RP, LB, RB, LBrace, RBrace, Comma, Semi, Newline, Colon, Dot, End }
-impl Tok { fn is_sep(&self) -> bool { matches!(self, Tok::Semi | Tok::Newline) } }
+enum Tok { Num(f64), Ident(String), Str(String), DStr(String), Op(String), LP, RP, LB, RB, LBrace, RBrace, Comma, Semi, Newline, Colon, Dot, End }
 
 fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
     let cs: Vec<char> = src.chars().collect(); let mut i = 0; let (mut line, mut col) = (1usize, 1usize); let mut out = Vec::new();
@@ -59,6 +58,16 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
             if !closed { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","unterminated string literal",line,col)); }
             out.push((Tok::Str(val), line, col)); saw_space=false; prev_operand=true; continue;
         }
+        if c == '"' {
+            i += 1; col += 1; let mut val=String::new(); let mut closed=false;
+            while i < cs.len() {
+                if cs[i] == '"' { if i + 1 < cs.len() && cs[i+1] == '"' { val.push('"'); i += 2; col += 2; continue; } i += 1; col += 1; closed=true; break; }
+                if cs[i] == '\n' { break; }
+                val.push(cs[i]); i += 1; col += 1;
+            }
+            if !closed { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","unterminated string literal",line,col)); }
+            out.push((Tok::DStr(val), line, col)); saw_space=false; prev_operand=true; continue;
+        }
         if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; saw_space=false; prev_operand=false; continue; } }
         let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), '{' => Some(Tok::LBrace), '}' => Some(Tok::RBrace), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '.' => Some(Tok::Dot), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
         if let Some(t) = tok {
@@ -71,7 +80,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 }
 
 #[derive(Debug, Clone)]
-enum Expr { Num(f64), Str(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>) }
+enum Expr { Num(f64), Str(String), StringLit(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>) }
 #[derive(Debug, Clone)]
 enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), CellAssign(String, Vec<Expr>), CellIdxAssign(String, Expr, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), Switch(Expr, Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
@@ -212,7 +221,7 @@ impl Parser {
         }
         Ok(items)
     }
-    fn prec(op: &str) -> Option<(u8, bool)> { match op { "||"=>(Some((1,false))), "&&"=>(Some((2,false))), "|"=>(Some((3,false))), "&"=>(Some((4,false))), "=="|"~="|"<"|"<="|">"|">="=>(Some((5,false))), "+"|"-"=>(Some((6,false))), "*"|"/"|".*"|"./"=>(Some((7,false))), "^"|".^"=>(Some((8,true))), _=>None } }
+    fn prec(op: &str) -> Option<(u8, bool)> { match op { "||"=>Some((1,false)), "&&"=>Some((2,false)), "|"=>Some((3,false)), "&"=>Some((4,false)), "=="|"~="|"<"|"<="|">"|">="=>Some((5,false)), "+"|"-"=>Some((6,false)), "*"|"/"|".*"|"./"=>Some((7,false)), "^"|".^"=>Some((8,true)), _=>None } }
     fn parse_expr(&mut self, minp: u8) -> RtResult<Expr> {
         let mut lhs = self.parse_unary()?;
         loop {
@@ -246,6 +255,7 @@ impl Parser {
         match t {
             Tok::Num(v)=>Ok(Expr::Num(v)),
             Tok::Str(s)=>Ok(Expr::Str(s)),
+            Tok::DStr(s)=>Ok(Expr::StringLit(s)),
             Tok::Colon=>Ok(Expr::Colon),
             Tok::LP=>{ let e=self.parse_expr(0)?; let (t2,l2,c2)=self.bump(); if !matches!(t2,Tok::RP){return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","expected )",l2,c2));} Ok(e) }
             Tok::LB=>{ if matches!(self.cur().0, Tok::RB) { self.bump(); return Ok(Expr::Matrix(Vec::new())); } let mut rows=Vec::new(); let mut row=Vec::new(); while !matches!(self.cur().0, Tok::RB) { if matches!(self.cur().0, Tok::Semi) { self.bump(); rows.push(row); row=Vec::new(); continue; } if matches!(self.cur().0, Tok::Comma) { self.bump(); continue; } row.push(self.parse_expr(0)?); }
@@ -516,6 +526,7 @@ impl Runtime {
         match e {
             Expr::Num(v)=>Ok(MdArray::scalar(*v)),
             Expr::Str(s)=>{ let n=s.chars().count(); MdArray::from_vec_dtype(DType::Char,&[n], s.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr) },
+            Expr::StringLit(s)=>{ let n=s.chars().count(); MdArray::from_vec_dtype(DType::String,&[n], s.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr) },
             Expr::Transpose(a)=>{ let v=self.eval_expr(a,None,line,col)?; v.transpose().map_err(map_kerr) }
             Expr::End=>match end_ctx { Some(n)=>Ok(MdArray::scalar(n as f64)), None=>Err(RtError::new(ErrKind::Syntax,"matlabc:EndOutsideIndex","end used outside index",line,col)) },
             Expr::Colon=>Err(RtError::new(ErrKind::Syntax,"matlabc:ColonPlacement","colon not valid here",line,col)),
@@ -549,11 +560,12 @@ impl Runtime {
                 let iv=self.eval_expr(idx,Some(cells.len()),line,col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
                 cells.get(k-1).cloned().ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("cell index {k} out of range"),line,col))
             }
-            Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
+            Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; if v.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","numeric operator on string",line,col)); } match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
             Expr::Binary(op,a,b)=>{
                 if op=="&&" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av==0.0 { return Ok(MdArray::scalar(0.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
                 if op=="||" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av!=0.0 { return Ok(MdArray::scalar(1.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
                 let av=self.eval_expr(a,end_ctx,line,col)?; let bv=self.eval_expr(b,end_ctx,line,col)?;
+                if av.dtype()==DType::String || bv.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","numeric operator on string",line,col)); }
                 let r = match op.as_str() {
                     "+"|"+=" => av.add(&bv), "-"|"-=" => av.sub(&bv), ".*" => av.mul(&bv), "./" => av.div(&bv), ".^" => av.pow(&bv),
                     "*" => if av.numel()==1 || bv.numel()==1 { av.mul(&bv) } else if av.shape().len()==2 && bv.shape().len()==2 { av.matmul(&bv) } else if av.shape().len()<=1 && bv.shape().len()<=1 { av.mul(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix/vector * not in vertical slice",line,col)); },
@@ -669,6 +681,7 @@ impl Runtime {
                         return Ok(MdArray::filled(&dims, if name=="ones" {1.0} else {0.0})); }
                     "numel"|"length" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","numel/length expects 1 arg",line,col)); } if let Expr::Var(n)=&args[0] { if let Some(cs)=self.cells.get(n) { return Ok(MdArray::scalar(cs.len() as f64)); } } let v=self.eval_expr(&args[0],None,line,col)?; let r=if name=="numel" { v.numel() as f64 } else { *v.shape().iter().max().unwrap_or(&0) as f64 }; return Ok(MdArray::scalar(r)); }
                     "ischar" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","ischar expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(if v.dtype()==DType::Char {1.0} else {0.0})); }
+                    "isstring" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","isstring expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(if v.dtype()==DType::String {1.0} else {0.0})); }
                     "iscell" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","iscell expects 1 arg",line,col)); } if let Expr::Var(n)=&args[0] { if self.cells.contains_key(n) { return Ok(MdArray::scalar(1.0)); } if self.env.contains_key(n) { return Ok(MdArray::scalar(0.0)); } } let _=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(0.0)); }
                     "sum"|"mean"|"max"|"min"|"any"|"all"|"diff" => {
                         if name=="sum" { if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","sum expects 1 or 2 args",line,col)); } }
@@ -716,6 +729,7 @@ fn fmt_disp_cell(cs: &[MdArray]) -> String {
     s
 }
 fn fmt_disp(v: &MdArray) -> String {
+    if v.dtype()==DType::String { let txt:String = v.values().iter().map(|&x| char::from_u32(x.round() as u32).unwrap_or('?')).collect(); return format!("{}\n", txt); }
     let sh=v.shape(); let vals=v.values();
     if sh.len()==2 && sh[0]>1 && sh[1]>=1 { let (r,c)=(sh[0],sh[1]); let mut s=String::new(); for i in 0..r { let row: Vec<String>=(0..c).map(|j| fmt_num(vals[j*r+i])).collect(); s.push_str(&row.join(" ")); s.push('\n'); } s }
     else { let mut s=vals.iter().map(|&x|fmt_num(x)).collect::<Vec<_>>().join(" "); s.push('\n'); s }
@@ -723,13 +737,13 @@ fn fmt_disp(v: &MdArray) -> String {
 
 
 #[derive(Debug, Clone, PartialEq)]
-enum CoreOp { Push(f64), Load(String), Store(String), Pop, Unary(String), Binary(String), Range, MakeRow(usize), MakeCharRow(usize), MakeMatrix(usize), Jump(usize), JumpFalse(usize), IndexGet, CallBuiltin(String, usize), CallUser(String, usize, usize), SetEndLinear, SetEndRows, SetEndCols, End, SliceRange, IndexGet2, IndexSet(String), IndexSet2(String), ShortOrJump(usize), ShortAndJump(usize), ColumnGet, RowGet, Flatten, Return }
+enum CoreOp { Push(f64), Load(String), Store(String), Pop, Unary(String), Binary(String), Range, MakeRow(usize), MakeCharRow(usize), MakeStringRow(usize), MakeMatrix(usize), Jump(usize), JumpFalse(usize), IndexGet, CallBuiltin(String, usize), CallUser(String, usize, usize), SetEndLinear, SetEndRows, SetEndCols, End, SliceRange, IndexGet2, IndexSet(String), IndexSet2(String), ShortOrJump(usize), ShortAndJump(usize), ColumnGet, RowGet, Flatten, Return }
 impl CoreOp {
-    fn to_line(&self)->String { match self { CoreOp::Push(v)=>format!("Push|{:016x}",v.to_bits()), CoreOp::Load(n)=>format!("Load|{n}"), CoreOp::Store(n)=>format!("Store|{n}"), CoreOp::Pop=>"Pop".into(), CoreOp::Unary(o)=>format!("Unary|{o}"), CoreOp::Binary(o)=>format!("Binary|{o}"), CoreOp::Range=>"Range".into(), CoreOp::MakeRow(k)=>format!("MakeRow|{k}"), CoreOp::MakeCharRow(k)=>format!("MakeCharRow|{k}"), CoreOp::MakeMatrix(k)=>format!("MakeMatrix|{k}"), CoreOp::Jump(t)=>format!("Jump|{t}"), CoreOp::JumpFalse(t)=>format!("JumpFalse|{t}"), CoreOp::IndexGet=>"IndexGet".into(), CoreOp::CallBuiltin(n,k)=>format!("CallBuiltin|{n}|{k}"), CoreOp::CallUser(n,a,o)=>format!("CallUser|{n}|{a}|{o}"), CoreOp::SetEndLinear=>"SetEndLinear".into(), CoreOp::SetEndRows=>"SetEndRows".into(), CoreOp::SetEndCols=>"SetEndCols".into(), CoreOp::End=>"End".into(), CoreOp::SliceRange=>"SliceRange".into(), CoreOp::IndexGet2=>"IndexGet2".into(), CoreOp::IndexSet(n)=>format!("IndexSet|{n}"), CoreOp::IndexSet2(n)=>format!("IndexSet2|{n}"), CoreOp::ShortOrJump(t)=>format!("ShortOrJump|{t}"), CoreOp::ShortAndJump(t)=>format!("ShortAndJump|{t}"), CoreOp::ColumnGet=>"ColumnGet".into(), CoreOp::RowGet=>"RowGet".into(), CoreOp::Flatten=>"Flatten".into(), CoreOp::Return=>"Return".into() } }
+    fn to_line(&self)->String { match self { CoreOp::Push(v)=>format!("Push|{:016x}",v.to_bits()), CoreOp::Load(n)=>format!("Load|{n}"), CoreOp::Store(n)=>format!("Store|{n}"), CoreOp::Pop=>"Pop".into(), CoreOp::Unary(o)=>format!("Unary|{o}"), CoreOp::Binary(o)=>format!("Binary|{o}"), CoreOp::Range=>"Range".into(), CoreOp::MakeRow(k)=>format!("MakeRow|{k}"), CoreOp::MakeCharRow(k)=>format!("MakeCharRow|{k}"), CoreOp::MakeStringRow(k)=>format!("MakeStringRow|{k}"), CoreOp::MakeMatrix(k)=>format!("MakeMatrix|{k}"), CoreOp::Jump(t)=>format!("Jump|{t}"), CoreOp::JumpFalse(t)=>format!("JumpFalse|{t}"), CoreOp::IndexGet=>"IndexGet".into(), CoreOp::CallBuiltin(n,k)=>format!("CallBuiltin|{n}|{k}"), CoreOp::CallUser(n,a,o)=>format!("CallUser|{n}|{a}|{o}"), CoreOp::SetEndLinear=>"SetEndLinear".into(), CoreOp::SetEndRows=>"SetEndRows".into(), CoreOp::SetEndCols=>"SetEndCols".into(), CoreOp::End=>"End".into(), CoreOp::SliceRange=>"SliceRange".into(), CoreOp::IndexGet2=>"IndexGet2".into(), CoreOp::IndexSet(n)=>format!("IndexSet|{n}"), CoreOp::IndexSet2(n)=>format!("IndexSet2|{n}"), CoreOp::ShortOrJump(t)=>format!("ShortOrJump|{t}"), CoreOp::ShortAndJump(t)=>format!("ShortAndJump|{t}"), CoreOp::ColumnGet=>"ColumnGet".into(), CoreOp::RowGet=>"RowGet".into(), CoreOp::Flatten=>"Flatten".into(), CoreOp::Return=>"Return".into() } }
     fn from_line(l:&str)->RtResult<Self> {
         let p:Vec<&str>=l.split('|').collect();
         let bad=||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("invalid core op '{l}'"),0,0);
-        Ok(match p[0] { "Push"=>CoreOp::Push(f64::from_bits(u64::from_str_radix(p.get(1).ok_or_else(bad)?,16).map_err(|_|bad())?)), "Load"=>CoreOp::Load(p.get(1).ok_or_else(bad)?.to_string()), "Store"=>CoreOp::Store(p.get(1).ok_or_else(bad)?.to_string()), "Pop"=>CoreOp::Pop, "Unary"=>CoreOp::Unary(p.get(1).ok_or_else(bad)?.to_string()), "Binary"=>CoreOp::Binary(p.get(1).ok_or_else(bad)?.to_string()), "Range"=>CoreOp::Range, "MakeRow"=>CoreOp::MakeRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeCharRow"=>CoreOp::MakeCharRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeMatrix"=>CoreOp::MakeMatrix(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Jump"=>CoreOp::Jump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "JumpFalse"=>CoreOp::JumpFalse(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "IndexGet"=>CoreOp::IndexGet, "CallBuiltin"=>CoreOp::CallBuiltin(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?), "CallUser"=>CoreOp::CallUser(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?, p.get(3).ok_or_else(bad)?.parse().map_err(|_|bad())?), "SetEndLinear"=>CoreOp::SetEndLinear, "SetEndRows"=>CoreOp::SetEndRows, "SetEndCols"=>CoreOp::SetEndCols, "End"=>CoreOp::End, "SliceRange"=>CoreOp::SliceRange, "IndexGet2"=>CoreOp::IndexGet2, "IndexSet"=>CoreOp::IndexSet(p.get(1).ok_or_else(bad)?.to_string()), "IndexSet2"=>CoreOp::IndexSet2(p.get(1).ok_or_else(bad)?.to_string()), "ShortOrJump"=>CoreOp::ShortOrJump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "ShortAndJump"=>CoreOp::ShortAndJump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "ColumnGet"=>CoreOp::ColumnGet, "RowGet"=>CoreOp::RowGet, "Flatten"=>CoreOp::Flatten, "Return"=>CoreOp::Return, _=>return Err(bad()), })
+        Ok(match p[0] { "Push"=>CoreOp::Push(f64::from_bits(u64::from_str_radix(p.get(1).ok_or_else(bad)?,16).map_err(|_|bad())?)), "Load"=>CoreOp::Load(p.get(1).ok_or_else(bad)?.to_string()), "Store"=>CoreOp::Store(p.get(1).ok_or_else(bad)?.to_string()), "Pop"=>CoreOp::Pop, "Unary"=>CoreOp::Unary(p.get(1).ok_or_else(bad)?.to_string()), "Binary"=>CoreOp::Binary(p.get(1).ok_or_else(bad)?.to_string()), "Range"=>CoreOp::Range, "MakeRow"=>CoreOp::MakeRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeCharRow"=>CoreOp::MakeCharRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeStringRow"=>CoreOp::MakeStringRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeMatrix"=>CoreOp::MakeMatrix(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Jump"=>CoreOp::Jump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "JumpFalse"=>CoreOp::JumpFalse(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "IndexGet"=>CoreOp::IndexGet, "CallBuiltin"=>CoreOp::CallBuiltin(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?), "CallUser"=>CoreOp::CallUser(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?, p.get(3).ok_or_else(bad)?.parse().map_err(|_|bad())?), "SetEndLinear"=>CoreOp::SetEndLinear, "SetEndRows"=>CoreOp::SetEndRows, "SetEndCols"=>CoreOp::SetEndCols, "End"=>CoreOp::End, "SliceRange"=>CoreOp::SliceRange, "IndexGet2"=>CoreOp::IndexGet2, "IndexSet"=>CoreOp::IndexSet(p.get(1).ok_or_else(bad)?.to_string()), "IndexSet2"=>CoreOp::IndexSet2(p.get(1).ok_or_else(bad)?.to_string()), "ShortOrJump"=>CoreOp::ShortOrJump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "ShortAndJump"=>CoreOp::ShortAndJump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "ColumnGet"=>CoreOp::ColumnGet, "RowGet"=>CoreOp::RowGet, "Flatten"=>CoreOp::Flatten, "Return"=>CoreOp::Return, _=>return Err(bad()), })
     }
 }
 fn decode_core_ops(lines:&[String])->RtResult<Vec<CoreOp>> { let mut v=Vec::new(); for l in lines { v.push(CoreOp::from_line(l)?); } verify_core_ops(&v)?; Ok(v) }
@@ -752,6 +766,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
     match e {
         Expr::Num(v)=>out.push(CoreOp::Push(*v)),
         Expr::Str(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeCharRow(t.chars().count())); }
+        Expr::StringLit(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeStringRow(t.chars().count())); }
         Expr::Var(v)=>out.push(CoreOp::Load(v.clone())),
         Expr::Unary(o,a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary(o.clone())); }
         Expr::Binary(o,a,b)=>{ if o=="||" { compile_expr(a,out,fns)?; let j=out.len(); out.push(CoreOp::ShortOrJump(0)); compile_expr(b,out,fns)?; let end=out.len(); if let Some(CoreOp::ShortOrJump(t))=out.get_mut(j){*t=end;} } else if o=="&&" { compile_expr(a,out,fns)?; let j=out.len(); out.push(CoreOp::ShortAndJump(0)); compile_expr(b,out,fns)?; let end=out.len(); if let Some(CoreOp::ShortAndJump(t))=out.get_mut(j){*t=end;} } else { compile_expr(a,out,fns)?; compile_expr(b,out,fns)?; out.push(CoreOp::Binary(o.clone())); } }
@@ -761,7 +776,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ if rows.is_empty() { out.push(CoreOp::MakeRow(0)); } else { for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); } }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -830,7 +845,7 @@ fn verify_core_ops(ops:&[CoreOp]) -> RtResult<()> {
     for (i,op) in ops.iter().enumerate() {
         match op {
             CoreOp::Push(_) => d+=1, CoreOp::Load(_) => d+=1, CoreOp::Store(_)|CoreOp::Pop=>d-=1, CoreOp::Unary(_)=>{}, CoreOp::Range=>d-=1, CoreOp::Binary(_)|CoreOp::IndexGet=>d-=1,
-            CoreOp::MakeRow(k)|CoreOp::MakeCharRow(k)|CoreOp::MakeMatrix(k)|CoreOp::CallBuiltin(_,k)=>{ d-=*k as i64; d+=1; }
+            CoreOp::MakeRow(k)|CoreOp::MakeCharRow(k)|CoreOp::MakeStringRow(k)|CoreOp::MakeMatrix(k)|CoreOp::CallBuiltin(_,k)=>{ d-=*k as i64; d+=1; }
             CoreOp::CallUser(_,a,o)=>{ d-=*a as i64; d+=*o as i64; }
             CoreOp::SetEndLinear|CoreOp::SetEndRows|CoreOp::SetEndCols|CoreOp::Flatten=>{},
             CoreOp::End=>{ d+=1; }
@@ -906,9 +921,10 @@ impl Runtime {
                 CoreOp::Store(name)=>{ let v=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Store",0,0))?; self.env.insert(name.clone(),v); }
                 CoreOp::Pop=>{ stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Pop",0,0))?; }
                 CoreOp::Unary(op)=>{ let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Unary",0,0))?; let r=match op.as_str(){"-"=>a.neg().map_err(map_kerr)?,"+"=>a,"~"=>MdArray::scalar(if a.scalar_value().map_err(map_kerr)?==0.0{1.0}else{0.0}), _=>a.transpose().map_err(map_kerr)?}; stack.push(r); }
-                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>(if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else if a.shape().len()<=1&&b.shape().len()<=1 {a.mul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));}),"/"|"./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); }
+                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; if a.dtype()==DType::String || b.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","numeric operator on string",0,0)); } let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else if a.shape().len()<=1&&b.shape().len()<=1 {a.mul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));},"/"|"./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); }
                 CoreOp::Range=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; stack.push(MdArray::range(a.scalar_value().map_err(map_kerr)?,b.scalar_value().map_err(map_kerr)?).map_err(map_kerr)?); }
                 CoreOp::MakeCharRow(k)=>{ let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeCharRow",0,0))?); } vals.reverse(); let mut data=Vec::with_capacity(vals.len()); for v in vals { data.push(v.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec_dtype(DType::Char,&[data.len()],data).map_err(map_kerr)?); }
+                CoreOp::MakeStringRow(k)=>{ let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeStringRow",0,0))?); } vals.reverse(); let mut data=Vec::with_capacity(vals.len()); for v in vals { data.push(v.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec_dtype(DType::String,&[data.len()],data).map_err(map_kerr)?); }
                 CoreOp::MakeRow(k)=>{ if *k==0 { stack.push(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?); } else { let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeRow",0,0))?); } vals.reverse(); let mut acc=vals.remove(0); for v in vals { acc=acc.hcat(&v).map_err(map_kerr)?; } stack.push(acc); } }
                 CoreOp::MakeMatrix(k)=>{ let mut rows=Vec::new(); for _ in 0..*k { rows.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeMatrix",0,0))?); } rows.reverse(); if rows.len()==1 { stack.push(rows.remove(0)); } else { let dims:Vec<(usize,usize)>=rows.iter().map(|r| if r.shape().len()==1 {(1,r.shape()[0])} else if r.shape().len()==2 {(r.shape()[0],r.shape()[1])} else {(0,0)}).collect(); if dims.iter().any(|&(a,b)|a==0||b==0) { return Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","bad matrix block rank",0,0)); } let cols=dims[0].1; if dims.iter().any(|&(_,c)|c!=cols) { return Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","vcat width mismatch",0,0)); } let total_r:usize=dims.iter().map(|&(r,_)|r).sum(); let mut data=Vec::with_capacity(total_r*cols); for j in 0..cols { for (bi,r) in rows.iter().enumerate() { let br=dims[bi].0; data.extend_from_slice(&r.values()[j*br..(j+1)*br]); } } stack.push(MdArray::from_vec(&[total_r,cols],data).map_err(map_kerr)?); } }
                 CoreOp::IndexGet=>{ let idx=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow idx",0,0))?; let arr=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow arr",0,0))?; if idx.numel()==arr.numel() && idx.numel()>1 { let mut vals=Vec::new(); for (av,mv) in arr.values().iter().zip(idx.values().iter()) { if *mv!=0.0 { vals.push(*av); } } stack.push(MdArray::from_vec(&[vals.len()],vals).map_err(map_kerr)?); } else if idx.numel()>1 { let mut vals=Vec::new(); for &k in idx.values() { if k<1.0||(k-k.round()).abs()>1e-12{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","bad subscript",0,0));} vals.push(arr.get_linear_i64(k as i64).map_err(map_kerr)?.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec(&[vals.len()],vals).map_err(map_kerr)?); } else { let k=idx.scalar_value().map_err(map_kerr)?; if k<1.0||(k-k.round()).abs()>1e-12{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","bad subscript",0,0));} stack.push(arr.get_linear_i64(k as i64).map_err(map_kerr)?); } }
@@ -919,7 +935,7 @@ impl Runtime {
                         "numel"=>MdArray::scalar(vals[0].numel() as f64), "length"=>MdArray::scalar(*vals[0].shape().iter().max().unwrap_or(&0) as f64),
                         "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?, "log10"=>{ let d=vals[0].values().iter().map(|&x|x.log10()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? }, "log2"=>{ let d=vals[0].values().iter().map(|&x|x.log2()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? },
                         "isempty"=>MdArray::scalar(if vals[0].numel()==0 {1.0} else {0.0}), "isscalar"=>MdArray::scalar(if vals[0].numel()==1 {1.0} else {0.0}), "isvector"=>MdArray::scalar(if vals[0].shape().iter().filter(|&&d|d>1).count()<=1 {1.0} else {0.0}),
-                        "ischar"=>MdArray::scalar(if vals[0].dtype()==DType::Char {1.0} else {0.0}), "isfloat"=>MdArray::scalar(1.0), "ismatrix"=>MdArray::scalar(1.0),
+                        "ischar"=>MdArray::scalar(if vals[0].dtype()==DType::Char {1.0} else {0.0}), "isstring"=>MdArray::scalar(if vals[0].dtype()==DType::String {1.0} else {0.0}), "isfloat"=>MdArray::scalar(1.0), "ismatrix"=>MdArray::scalar(1.0),
                         "isfinite"=>MdArray::from_vec(vals[0].shape(), vals[0].values().iter().map(|&x|if x.is_finite(){1.0}else{0.0}).collect()).map_err(map_kerr)?,
                         "columns"=>MdArray::scalar(if vals[0].shape().len()==1 {vals[0].shape()[0] as f64} else {vals[0].shape()[1] as f64}),
                         "rows"=>MdArray::scalar(if vals[0].shape().len()==1 {1.0} else {vals[0].shape()[0] as f64}),
@@ -1012,7 +1028,7 @@ mod tests {
         let e2=rt.eval_str("A=[1 2]; x=A(5);").unwrap_err(); assert_eq!(e2.identifier,"MATLAB:badsubscript");
     }
     #[test] fn unsupported_and_syntax_errors_with_location() {
-        let mut rt=Runtime::new(); let e=rt.eval_str("y = \"abc\";").unwrap_err(); assert_eq!(e.kind,ErrKind::Unsupported); assert_eq!(e.line,1);
+        let mut rt=Runtime::new(); let e=rt.eval_str("y = @(x) x;").unwrap_err(); assert_eq!(e.kind,ErrKind::Unsupported); assert_eq!(e.line,1);
         let e2=rt.eval_str("if x < 2\ny=1;\n").unwrap_err(); assert!(e2.kind==ErrKind::Syntax); assert_eq!(e2.identifier,"matlabc:ParseError");
     }
     #[test] fn user_functions_and_recursion() {
@@ -1271,6 +1287,17 @@ mod tests {
         for (k,exp) in [("n",1.0),("m",0.0),("t",1.0),("u",0.0),("v",0.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
         assert_eq!(ast.get_var("s").unwrap().dtype(),DType::Char);
         assert_eq!(vm.get_var("s").unwrap().dtype(),DType::Char);
+    }
+    #[test] fn string_dtype_and_isstring_ast_corevm() {
+        let src="s=\"ab\"; c='ab'; a=isstring(s); b=isstring(c); d=ischar(s); e=ischar(c); n=length(s);";
+        let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
+        let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
+        for (k,exp) in [("a",1.0),("b",0.0),("d",0.0),("e",1.0),("n",2.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
+        assert_eq!(ast.get_var("s").unwrap().dtype(),DType::String);
+        assert_eq!(vm.get_var("s").unwrap().dtype(),DType::String);
+        let e1=ast.eval_str("z=s+1;").unwrap_err(); assert_eq!(e1.identifier,"matlabc:TypeError");
+        let e2=vm.eval_core_vm("z=s+1;").unwrap_err(); assert_eq!(e2.identifier,"matlabc:TypeError");
+        assert_eq!(ast.eval_str("disp(s);").unwrap().output,"ab\n");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
