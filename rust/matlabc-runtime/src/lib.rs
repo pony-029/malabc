@@ -671,7 +671,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ if rows.is_empty() { out.push(CoreOp::MakeRow(0)); } else { for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); } }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","isempty","isscalar","isvector","ischar","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -808,7 +808,7 @@ impl Runtime {
                     let r=match name.as_str() {
                         "disp"=>{ output.push_str(&fmt_disp(&vals[0])); MdArray::scalar(0.0) }
                         "numel"=>MdArray::scalar(vals[0].numel() as f64), "length"=>MdArray::scalar(*vals[0].shape().iter().max().unwrap_or(&0) as f64),
-                        "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?,
+                        "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?, "log10"=>{ let d=vals[0].values().iter().map(|&x|x.log10()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? }, "log2"=>{ let d=vals[0].values().iter().map(|&x|x.log2()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? },
                         "isempty"=>MdArray::scalar(if vals[0].numel()==0 {1.0} else {0.0}), "isscalar"=>MdArray::scalar(if vals[0].numel()==1 {1.0} else {0.0}), "isvector"=>MdArray::scalar(if vals[0].shape().iter().filter(|&&d|d>1).count()<=1 {1.0} else {0.0}),
                         "ischar"=>MdArray::scalar(0.0), "isfloat"=>MdArray::scalar(1.0), "ismatrix"=>MdArray::scalar(1.0),
                         "isfinite"=>MdArray::from_vec(vals[0].shape(), vals[0].values().iter().map(|&x|if x.is_finite(){1.0}else{0.0}).collect()).map_err(map_kerr)?,

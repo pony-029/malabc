@@ -37,18 +37,18 @@ def main():
         if len(funcs)!=1:
             unsupported+=1; buckets["multi_function"]=buckets.get("multi_function",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_function"}); continue
         fn=funcs[0]; out=vmout.get(fn.name)
-        if not out or len(out)!=1 or len(fn.rets)!=1:
+        if not out or len(out)!=len(fn.rets):
             unsupported+=1; buckets["multi_or_no_output"]=buckets.get("multi_or_no_output",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_or_no_output"}); continue
         ok_shape=True; arglits=[]
         for (an,sh) in fn.args:
-            if fn.arg_dtypes.get(an)!="f64" or not sh or len(sh)>2 or (len(sh)==2 and sh[0]==1): ok_shape=False; break
+            if fn.arg_dtypes.get(an)!="f64" or not sh or len(sh)>2: ok_shape=False; break
             n=1
             for d in sh: n*=d
             vals=[float(i+1) for i in range(n)]
             arglits.append(lit(sh, vals))
         if not ok_shape:
             unsupported+=1; buckets["arg_shape_or_dtype"]=buckets.get("arg_shape_or_dtype",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"arg_shape_or_dtype"}); continue
-        callname=fn.name; script=src_text.rstrip()+"\nresult = %s(%s);\ndisp(result);\n"%(callname,", ".join(arglits))
+        callname=fn.name; lhs = "result" if len(out)==1 else "[" + ", ".join("r%d"%i for i in range(len(out))) + "]"; disps = "\n".join("disp(r%d);"%i for i in range(len(out))) if len(out)>1 else "disp(result);"; script=src_text.rstrip()+"\n%s = %s(%s);\n%s\n"%(lhs, callname, ", ".join(arglits), disps)
         try:
             rr=subprocess.run([a.exe,"--core-eval-json",script],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
         except Exception as e:
@@ -59,7 +59,7 @@ def main():
         if not so.startswith("BYTECODE_FP="):
             failed+=1; buckets["cli_protocol"]=buckets.get("cli_protocol",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"bad_cli_output"}); continue
         fp=so.split("\n",1)[0].split("=",1)[1].strip(); body=so.split("\n---\n",1)[1] if "\n---\n" in so else ""
-        got=nums_from_output(body); exp=list(out[0].data); compared+=1; fps.append(fp)
+        got=nums_from_output(body); exp=[]; [exp.extend(list(arr.data)) for arr in out]; compared+=1; fps.append(fp)
         ok=len(got)==len(exp) and all(abs(x-y)<=1e-8*(1+abs(y)) for x,y in zip(got,exp))
         if ok: passed+=1; cases.append({"sample":name,"bucket":"passed","bytecode_fp":fp,"len":len(got)})
         else: failed+=1; mism+=1; buckets["mismatch"]=buckets.get("mismatch",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"mismatch","bytecode_fp":fp,"got":got[:8],"exp":exp[:8]})

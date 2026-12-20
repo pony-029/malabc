@@ -1,24 +1,23 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220220910",
-  "ts": "2026-12-20 22:09:10",
-  "commit": "0ca4d480",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220221513",
+  "ts": "2026-12-20 22:15:13",
+  "commit": "b9cd98a4",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 78,
-  "passed": 78,
+  "compared": 81,
+  "passed": 81,
   "failed": 0,
-  "unsupported": 9,
+  "unsupported": 6,
   "mismatch": 0,
   "buckets": {
     "matlabc:UnsupportedOperator": 3,
-    "multi_or_no_output": 3,
-    "MATLAB:UndefinedVariable": 1,
-    "arg_shape_or_dtype": 2
+    "multi_or_no_output": 2,
+    "MATLAB:dimagree": 1
   },
-  "bytecode_fps_unique": 78,
+  "bytecode_fps_unique": 81,
   "sample_bytecode_fp": "249fd04bbec828a7",
   "cases": [
     {
@@ -207,8 +206,9 @@
     },
     {
       "sample": "fir_lp",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "f04fddc2218440c7",
+      "len": 4
     },
     {
       "sample": "firstel",
@@ -450,8 +450,9 @@
     },
     {
       "sample": "snr",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "238e47df62b06be0",
+      "len": 1
     },
     {
       "sample": "sum_by_row",
@@ -461,8 +462,9 @@
     },
     {
       "sample": "sum_by_row_1xn",
-      "bucket": "unsupported",
-      "reason": "arg_shape_or_dtype"
+      "bucket": "passed",
+      "bytecode_fp": "b11565c8f1b65dd3",
+      "len": 1
     },
     {
       "sample": "sum_by_row_vec",
@@ -508,7 +510,7 @@
     {
       "sample": "vcat2",
       "bucket": "unsupported",
-      "reason": "arg_shape_or_dtype"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "wheregt",
