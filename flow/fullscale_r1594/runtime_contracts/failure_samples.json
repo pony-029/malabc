@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 22:03:56",
+  "generated_at": "2026-12-20 22:09:20",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,7 +175,7 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "77 compared/passed, mismatch=0; 10 explicit unsupported buckets (UnsupportedOperator3,multi/no-output3,UndefinedVariable1,arg_shape2,UnsupportedSyntax1); 77 unique bytecode_fps",
+      "expect": "78 compared/passed, mismatch=0; 9 explicit unsupported buckets (UnsupportedOperator3, multi/no-output3, UndefinedVariable1, arg_shape2); 78 unique bytecode_fps",
       "implemented": true,
       "note": "sample_set_fp 04684bfafb7eb936; fixes: Unary verifier net-depth, vector index gather, [] empty matrix, unary ~/transpose; remaining explicit buckets"
     },
@@ -227,6 +227,13 @@
       "category": "CoreVM unary verifier + vector index gather + empty matrix",
       "source": "transit A'; notempty ~isempty; index_list x([1 end]); emptychk A=[];",
       "expect": "verifier Unary net 0; vector index gather; [] empty matrix supported (AST/parser/CoreVM); compare 73->77, unsupported 14->10, mismatch=0",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-14",
+      "category": "CoreVM indexed assignment + column range slice",
+      "source": "cumsum_loop y(i)=x(i); setij A(i,j)=99; tailcols A(:,2:end)",
+      "expect": "IndexSet/IndexSet2 opcodes + ColumnGet vector columns; compare 78/78 mismatch=0, unsupported 10->9 (remaining operator3/multi3/UndefinedVariable1/arg2)",
       "implemented": true
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 22:03:56",
+  "generated_at": "2026-12-20 22:09:20",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_round4_parity_77_77_mismatch0_unsupported10; mapping_workspace_pilot_p0_p4_done; capnp_l4_dynamic_value_planned",
+  "implementation_status": "corevm_round5_indexed_assign_column_slice_parity_78_78_mismatch0_unsupported9; mapping_workspace_pilot_p0_p4_done; capnp_l4_dynamic_value_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -338,7 +338,8 @@
       "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0",
       "CoreVM logical mask indexing + MakeMatrix 3+ rows column-major; parity 54/54 mismatch0",
       "CoreVM predicates/columns/rows/isequal/setdiff; parity 73/73 mismatch0, unsupported14",
-      "CoreVM verifier Unary net-depth + vector index gather + empty matrix; parity 77/77 mismatch0, unsupported10"
+      "CoreVM verifier Unary net-depth + vector index gather + empty matrix; parity 77/77 mismatch0, unsupported10",
+      "CoreVM indexed assignment 1D/2D + ColumnGet vector slice; parity 78/78 mismatch0 unsupported9"
     ]
   },
   "external_reference": {
@@ -420,24 +421,23 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220220343",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220220910",
     "samples_total": 87,
-    "compared": 77,
-    "passed": 77,
+    "compared": 78,
+    "passed": 78,
     "failed": 0,
-    "unsupported": 10,
+    "unsupported": 9,
     "mismatch": 0,
-    "bytecode_fps_unique": 77,
+    "bytecode_fps_unique": 78,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
       "matlabc:UnsupportedOperator": 3,
-      "matlabc:UnsupportedSyntax": 1,
       "multi_or_no_output": 3,
       "MATLAB:UndefinedVariable": 1,
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "Unary verifier bug fixed; vector index gather; [] empty matrix; parity 77/77 mismatch0 unsupported10"
+    "note": "IndexSet/IndexSet2 + column vector slice; parity 78/78 mismatch0 unsupported9"
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
