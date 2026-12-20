@@ -127,3 +127,8 @@ struct FunctionMapping {
 ## 10. 红线与下一步
 - 红线：不改断言、不删样本、不静默降级、不支持项显式登记+复评日；clean-room（Octave 只读本地参考不入库/不链接/不作神谕）；报告绑定 `run_id/commit/corpus_fp/rule_id/target_profile_version/workspace_version`；JSON 不做运行时真源；确认前不实现、不跑项目测试。
 - 下一步（确认后）：按试点 1→2→3→4→5 分批实现，每批产物入 `contracts/`（唯一 schema/索引/审计）与 `flow/fullscale_r1594/` 账本；单源文档原地更新、不更新 Archify、保持工作区干净与推送一致。
+
+## 11. 试点实现进度（P0 已落地部分，原地更新）
+- **已完成（L1→L3 最小试点）**：`contracts/targets/mcu_256k.target.toml`、`cortex_a_tcm_ddr.target.toml`（从 `tools/targets/*.json` 原字段转换）；`contracts/schema/sqlite_schema.sql`（target_profiles/target_sections/mappings/workspaces/allocations/rules/evidence_anchors/unsupported/generation_snapshots 等表）；`contracts/pilot_validate.py` 用 `tomli` 严格解析 TOML 并写入 `contracts/index/contracts.sqlite`，校验 `schema_version/version/pointer_bits/word_bytes/malloc_allowed/sections/align_bytes`，并做旧 JSON 字段对拍。
+- **实测**：profiles=2、errors=0、`legacy_json_same=True`（mcu_256k 2 sections；cortex_a_tcm_ddr 3 sections）；账本 `flow/fullscale_r1594/mapping_workspace_pilot_ledger.json`。注意：`pointer_bits/word_bytes/malloc_allowed` 为试点默认假设（mcu 32/4/false，cortex 64/8/false），硬件事实需确认后修正。
+- **显式待做（不伪造完成）**：Cap'n Proto Schema/Rust 强类型 codegen（本机无 `capnp` 工具链，L2 暂以 Python 严格校验器托管）；三元映射/3 函数试点、Workspace/allocations 与 5 类 `MW-*` 红样本、`.mcbc` manifest、C `workspace_config.h`/`linker.ld` 与 Rust `config.rs` 生成、SQLite snapshot/Wiki 只读视图；按确认后的试点 2→5 继续。

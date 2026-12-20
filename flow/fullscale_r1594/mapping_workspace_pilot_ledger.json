@@ -1,0 +1,36 @@
+{
+  "schema": "mapping-workspace-pilot-ledger/v1",
+  "run_id": "FS-R1594-MAPPING-PILOT-20261220",
+  "ts": "2026-12-20 21:40:53",
+  "commit": "b62aac43",
+  "stage": "P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)",
+  "profiles": [
+    {
+      "profile": "cortex_a_tcm_ddr",
+      "version": "1.0.0",
+      "sections": 3,
+      "total_capacity_bytes": 134545408,
+      "legacy_json_same": true,
+      "sha256": "aca18748f6f9d400f72ed5177c89f62bd05a46f5c6e4aaa890c75a6b8cb9ef37"
+    },
+    {
+      "profile": "mcu_256k",
+      "version": "1.0.0",
+      "sections": 2,
+      "total_capacity_bytes": 67371008,
+      "legacy_json_same": true,
+      "sha256": "d55926e602ded89494dc13069b481332be0775511ab01a71e5a1c9c6cd43457c"
+    }
+  ],
+  "errors": [],
+  "counts": {
+    "profiles": 2,
+    "errors": 0
+  },
+  "all_green": true,
+  "pending": [
+    "CapnProto schema codegen/Rust typed contract (capnp toolchain absent)",
+    "workspace/mappings pilot rows",
+    "C workspace_config.h/linker.ld/Rust config.rs generation"
+  ]
+}

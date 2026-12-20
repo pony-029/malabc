@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 21:31:14",
+  "generated_at": "2026-12-20 21:41:03",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -443,7 +443,7 @@
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
-    "status": "design_draft_waiting_user_confirmation",
+    "status": "pilot_p0_partial_implemented",
     "scope": "layered TOML/CapnProto/SQLite/Wiki/.mcbc-manifest + multi-function stable-ID mapping + TargetProfile/AlgorithmWorkspace/FunctionContract + C/Rust generated artifacts",
     "pilot": [
       "mcu_256k+cortex_a_tcm_ddr TOML/target schema",
@@ -452,6 +452,20 @@
       "5 invalid-contract fail-fast MW-* samples",
       "SQLite index snapshot + Wiki read-only anchors"
     ],
-    "decision_items": 5
+    "decision_items": 5,
+    "pilot_files": [
+      "contracts/targets/mcu_256k.target.toml",
+      "contracts/targets/cortex_a_tcm_ddr.target.toml",
+      "contracts/schema/sqlite_schema.sql",
+      "contracts/pilot_validate.py",
+      "flow/fullscale_r1594/mapping_workspace_pilot_ledger.json"
+    ],
+    "pilot_result": {
+      "profiles": 2,
+      "errors": 0,
+      "legacy_json_same": true,
+      "l2_capnp": "pending_no_capnp_toolchain",
+      "pointer_word_defaults_assumed": true
+    }
   }
 }

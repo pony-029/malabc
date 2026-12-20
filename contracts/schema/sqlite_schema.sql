@@ -1,0 +1,15 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS schema_meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS target_profiles(id TEXT NOT NULL, version TEXT NOT NULL, schema_version INTEGER NOT NULL, arch TEXT NOT NULL, abi TEXT NOT NULL, pointer_bits INTEGER NOT NULL, word_bytes INTEGER NOT NULL, malloc_allowed INTEGER NOT NULL, isa_json TEXT NOT NULL, source_path TEXT NOT NULL, source_sha256 TEXT NOT NULL, PRIMARY KEY(id,version));
+CREATE TABLE IF NOT EXISTS target_sections(profile_id TEXT NOT NULL, profile_version TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL, capacity_bytes INTEGER NOT NULL, align_bytes INTEGER NOT NULL, dma_capable INTEGER NOT NULL, max_array_bytes INTEGER, note TEXT, PRIMARY KEY(profile_id,profile_version,name), FOREIGN KEY(profile_id,profile_version) REFERENCES target_profiles(id,version));
+CREATE TABLE IF NOT EXISTS matlab_symbols(id TEXT PRIMARY KEY, canonical_key TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL, signature_hash TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mir_functions(id TEXT PRIMARY KEY, ms_id TEXT NOT NULL REFERENCES matlab_symbols(id), abi_sig_hash TEXT NOT NULL, contract_version TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS target_symbols(id TEXT PRIMARY KEY, backend TEXT NOT NULL, profile_id TEXT NOT NULL, profile_version TEXT NOT NULL, abi_symbol TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mappings(mapping_id TEXT PRIMARY KEY, ms_id TEXT NOT NULL, mir_id TEXT NOT NULL, target_id TEXT NOT NULL, status TEXT NOT NULL, unsupported_reason TEXT, re_eval_date TEXT, contract_version TEXT NOT NULL, rules_json TEXT NOT NULL, evidence_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS aliases(old_id TEXT NOT NULL, new_id TEXT NOT NULL, reason TEXT NOT NULL, commit_sha TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(old_id,new_id));
+CREATE TABLE IF NOT EXISTS workspaces(id TEXT NOT NULL, version TEXT NOT NULL, algorithm_id TEXT NOT NULL, target_profile_id TEXT NOT NULL, target_profile_version TEXT NOT NULL, constraints_json TEXT NOT NULL, PRIMARY KEY(id,version));
+CREATE TABLE IF NOT EXISTS allocations(workspace_id TEXT NOT NULL, workspace_version TEXT NOT NULL, alloc_id TEXT NOT NULL, name TEXT NOT NULL, section TEXT NOT NULL, dtype TEXT NOT NULL, shape_json TEXT NOT NULL, dynamic_bounds_json TEXT NOT NULL, align_bytes INTEGER NOT NULL, dma INTEGER NOT NULL, PRIMARY KEY(workspace_id,workspace_version,alloc_id));
+CREATE TABLE IF NOT EXISTS rules(id TEXT NOT NULL, version TEXT NOT NULL, scope TEXT NOT NULL, PRIMARY KEY(id,version));
+CREATE TABLE IF NOT EXISTS evidence_anchors(id TEXT PRIMARY KEY, kind TEXT NOT NULL, locator_sha256 TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS unsupported(id TEXT PRIMARY KEY, identifier TEXT NOT NULL, reason TEXT NOT NULL, owner TEXT NOT NULL, re_eval_date TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS generation_snapshots(run_id TEXT PRIMARY KEY, git_commit TEXT NOT NULL, corpus_fp TEXT NOT NULL, bytecode_fp TEXT, profile_version TEXT NOT NULL, workspace_version TEXT, rule_set_hash TEXT NOT NULL, manifest_hash TEXT NOT NULL, created_at TEXT NOT NULL);
