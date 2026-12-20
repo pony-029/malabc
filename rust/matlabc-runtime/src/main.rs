@@ -11,6 +11,10 @@ fn main() {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") { println!("matlabc-runtime [--eval CODE | --emit-events | --version | --manifest | --help | FILE]\nno args: stdin REPL (repl_submit protocol); env MATLABC_HISTORY persists history; commands: history, exit/quit"); return; }
     if args.len() == 1 && (args[0] == "--version" || args[0] == "-V") { println!("{}", rt.runtime_version()); return; }
     if args.len() == 1 && args[0] == "--manifest" { println!("{}", rt.manifest()); return; }
+    if args.len() == 2 && args[0] == "--core-eval-json" {
+        match rt.compile_core(&args[1], "<eval>") { Ok(m) => match rt.run_core_module(&m) { Ok(o) => println!("BYTECODE_FP={}\n---\n{}", m.bytecode_fp, o.output), Err(e) => { eprintln!("{}", e); std::process::exit(1); } }, Err(e) => { eprintln!("{}", e); std::process::exit(1); } }
+        return;
+    }
     if args.len() == 2 && args[0] == "--eval" {
         match rt.eval_str(&args[1]) { Ok(o) => { print!("{}", o.output); } Err(e) => { eprintln!("{}", e); std::process::exit(1); } }
         return;

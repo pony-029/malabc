@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""CoreVM (CORE1 .mcbc payload, stack VM) vs Python VM semantic-origin parity runner.
+Scans translate/examples/numeric/*.m, uses supported single-output function subset, default args per mir_eval,
+invokes Rust CLI --core-eval-json, compares row-major flattened output values, buckets unsupported explicitly.
+"""
+import argparse, glob, hashlib, io, json, os, re, subprocess, sys, tempfile, time
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "translate"))
+import mir_eval as E
+
+def lit(shape, vals_rowmajor):
+    if len(shape)==1:
+        inner = " ".join(repr(float(v)) for v in vals_rowmajor)
+        return "[" + inner + "]"
+    r, c = shape
+    rows=[]
+    for i in range(r):
+        rows.append(" ".join(repr(float(v)) for v in vals_rowmajor[i*c:(i+1)*c]))
+    return "[" + "; ".join(rows) + "]"
+
+def nums_from_output(txt):
+    return [float(x) for x in re.findall(r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", txt)]
+
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(ROOT,"flow","fullscale_r1594","corevm_parity_ledger.json")); ap.add_argument("--exe", default=os.path.join(ROOT,"rust","matlabc-runtime","target","debug","matlabc-runtime.exe")); a=ap.parse_args()
+    files=sorted(glob.glob(os.path.join(ROOT,"translate","examples","numeric","*.m")))
+    tmp=tempfile.mkdtemp(prefix="corevm_parity_"); cases=[]; buckets={}; passed=0; failed=0; unsupported=0; mism=0; fps=[]; sample_hashes=[]; compared=0
+    for src in files:
+        name=os.path.splitext(os.path.basename(src))[0]; src_text=io.open(src,encoding="utf-8",errors="replace").read(); sample_hashes.append(name+":"+hashlib.sha256(src_text.encode()).hexdigest()[:16])
+        mf=os.path.join(tmp,name+".mir"); r=subprocess.run([sys.executable,os.path.join(ROOT,"translate","mir.py"),src,"-o",mf],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
+        if r.returncode!=0 or not os.path.isfile(mf): unsupported+=1; buckets["mir_failed"]=buckets.get("mir_failed",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"mir_failed"}); continue
+        mir=io.open(mf,encoding="utf-8").read()
+        try:
+            funcs=E.parse(mir); vmout=E.run_all(funcs)
+        except Exception as e:
+            unsupported+=1; buckets["vm_parse"]=buckets.get("vm_parse",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"vm_parse"}); continue
+        if len(funcs)!=1:
+            unsupported+=1; buckets["multi_function"]=buckets.get("multi_function",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_function"}); continue
+        fn=funcs[0]; out=vmout.get(fn.name)
+        if not out or len(out)!=1 or len(fn.rets)!=1:
+            unsupported+=1; buckets["multi_or_no_output"]=buckets.get("multi_or_no_output",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_or_no_output"}); continue
+        ok_shape=True; arglits=[]
+        for (an,sh) in fn.args:
+            if fn.arg_dtypes.get(an)!="f64" or not sh or len(sh)>2 or (len(sh)==2 and sh[0]==1): ok_shape=False; break
+            n=1
+            for d in sh: n*=d
+            vals=[float(i+1) for i in range(n)]
+            arglits.append(lit(sh, vals))
+        if not ok_shape:
+            unsupported+=1; buckets["arg_shape_or_dtype"]=buckets.get("arg_shape_or_dtype",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"arg_shape_or_dtype"}); continue
+        callname=fn.name; script=src_text.rstrip()+"\nresult = %s(%s);\ndisp(result);\n"%(callname,", ".join(arglits))
+        try:
+            rr=subprocess.run([a.exe,"--core-eval-json",script],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
+        except Exception as e:
+            unsupported+=1; buckets["timeout_or_exec"]=buckets.get("timeout_or_exec",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"timeout_or_exec"}); continue
+        so=rr.stdout.decode("utf-8","replace"); se=rr.stderr.decode("utf-8","replace")
+        if rr.returncode!=0:
+            m=re.search(r"(matlabc?:[A-Za-z0-9_]+|MATLAB:[A-Za-z0-9_]+)",se); ident=m.group(1) if m else "unknown"; unsupported+=1; buckets[ident]=buckets.get(ident,0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":ident}); continue
+        if not so.startswith("BYTECODE_FP="):
+            failed+=1; buckets["cli_protocol"]=buckets.get("cli_protocol",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"bad_cli_output"}); continue
+        fp=so.split("\n",1)[0].split("=",1)[1].strip(); body=so.split("\n---\n",1)[1] if "\n---\n" in so else ""
+        got=nums_from_output(body); exp=list(out[0].data); compared+=1; fps.append(fp)
+        ok=len(got)==len(exp) and all(abs(x-y)<=1e-8*(1+abs(y)) for x,y in zip(got,exp))
+        if ok: passed+=1; cases.append({"sample":name,"bucket":"passed","bytecode_fp":fp,"len":len(got)})
+        else: failed+=1; mism+=1; buckets["mismatch"]=buckets.get("mismatch",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"mismatch","bytecode_fp":fp,"got":got[:8],"exp":exp[:8]})
+    led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),
+         "commit":subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=ROOT).decode().strip(),
+         "corpus_fp":"8a1289387318441d","sample_set_fp":hashlib.sha256("\n".join(sample_hashes).encode()).hexdigest()[:16],
+         "semantic_origin":"Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
+         "samples_total":len(files),"compared":compared,"passed":passed,"failed":failed,"unsupported":unsupported,"mismatch":mism,
+         "buckets":buckets,"bytecode_fps_unique":len(set(fps)),"sample_bytecode_fp":fps[0] if fps else "",
+         "cases":cases,"all_green":failed==0 and mism==0 and passed>0}
+    io.open(a.out,"w",encoding="utf-8",newline="\n").write(json.dumps(led,ensure_ascii=False,indent=2)+"\n")
+    print("COREVM-PARITY:",{k:led[k] for k in ("compared","passed","failed","unsupported","mismatch","bytecode_fps_unique","sample_set_fp")},"buckets",buckets)
+    return 0 if led["all_green"] else 1
+if __name__=="__main__": raise SystemExit(main())

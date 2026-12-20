@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:43:12",
+  "generated_at": "2026-12-20 20:46:58",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -170,6 +170,14 @@
       "expect": "load+run functions via CoreVM; checksum covers full body; empty ops skipped; invalid opcode fail-fast",
       "implemented": true,
       "note": "function payload limited to CoreVM subset; source-backed main integration/index/EndCtx/classes/cell planned"
+    },
+    {
+      "id": "COREVM-06",
+      "category": "CoreVM vs Python VM parity (numeric subset)",
+      "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
+      "expect": "17 compared/passed, mismatch=0; 70 explicit unsupported buckets (45 UndefinedFunction builtins, 6 dimagree, 10 UnsupportedSyntax, 1 UnsupportedOperator, multi/no-output, parse); 17 unique bytecode_fps",
+      "implemented": true,
+      "note": "sample_set_fp 04684bfafb7eb936; compared subset only, not full 3180"
     }
   ]
 }

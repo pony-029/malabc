@@ -1,17 +1,17 @@
 {
- "ts": "2026-12-20 20:44:15",
- "total_s": 27.0,
+ "ts": "2026-12-20 20:48:02",
+ "total_s": 27.5,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 13.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_refscan.py",
-   "s": 1.1,
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -74,6 +74,13 @@
   },
   {
    "gate": "check_tool_selftests.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_translate_port.py",
    "s": 0.3,
    "ok": true,
    "cached": true,
@@ -165,6 +172,13 @@
   },
   {
    "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -339,13 +353,6 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_trend.py",
    "s": 0.2,
    "ok": true,
@@ -362,13 +369,6 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""
