@@ -87,3 +87,5 @@ MATLAB 源码 .m / 旧 MIR 文本(兼容桥) / .mcbc
 - 追加实现（M2 Core `.mcbc` opcode payload）：`CoreOp::to_line/from_line` 文本编码（Push 用 f64 bits 保留精确值）；`CoreModule::to_mcbc_bytes` 写 `MCBC|1|0.2|0.1|core-vm-0.1|1|checksum
 CORE1
 ...`；`Runtime::dump_core_mcbc/load_core_mcbc` 校验 header/版本/ABI/checksum/opcode 行（`BadOp`→`matlabc:BytecodeInvalid`、版本→`matlabc:BytecodeVersionMismatch`），`run_core_module` 解码+verifier+执行；`bytecode_fp` 往返一致，AST oracle 仍 mismatch=0。范围仍仅 Core 脚本子集；完整 runtime opcode payload/函数/索引范围/EndCtx/类/source-backed 主容器 fallback 整合待做。测试 runtime **28/28**、kernel **14/14**。
+
+- 追加实现（M4 多帧 ErrorObject stack）：函数调用边界在错误向上传播时压入调用帧 `at function (file:line:col)`；`catch err.stack` 可获得多帧文本（测试 `a()->b()` 错误链 `length(err.stack)>=2`、`last_error.identifier=my:E`）；`cause/value-class/cell` 字段仍显式 planned；测试 runtime **29/29**、kernel **14/14**。

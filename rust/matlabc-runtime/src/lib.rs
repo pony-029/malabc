@@ -438,8 +438,9 @@ impl Runtime {
         } else {
             for rn in &fd.rets { if let Some(v)=self.env.get(rn) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } }
         }
+        let curfile=self.file.clone();
         self.env=saved; self.call_depth-=1; self.cur_nargin=old_in; self.cur_nargout=old_out;
-        let _fl=rflow.map_err(|e| if e.line==0 { e.at(&self.file,line) } else { e })?;
+        let _fl=rflow.map_err(|mut e| { e.stack.push(format!("at {} ({}:{}:{})",fd.name,curfile,line,col)); if e.line==0 { e.at(&curfile,line) } else { e } })?;
         if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {} did not set return {}",fd.name,rn),line,col)); }
         Ok(outs)
     }
@@ -989,6 +990,13 @@ mod tests {
         let mut vm2=Runtime::new(); let o2=vm2.run_core_module(&mm).unwrap(); let _=o2; assert_eq!(vm2.get_var("s").unwrap().scalar_value().unwrap(),9.0);
         let bad=String::from_utf8(bytes.clone()).unwrap().replace("Push|","BadOp|"); let e2=rt.load_core_mcbc(bad.as_bytes()).unwrap_err(); assert_eq!(e2.identifier,"matlabc:BytecodeInvalid");
         let bad2=String::from_utf8(bytes.clone()).unwrap().replace("MCBC|1|0.2","MCBC|9|0.2"); let e3=rt.load_core_mcbc(bad2.as_bytes()).unwrap_err(); assert_eq!(e3.identifier,"matlabc:BytecodeVersionMismatch");
+    }
+    #[test] fn m4_multiframe_error_stack_across_function_calls() {
+        let mut rt=Runtime::new();
+        rt.eval_str("function y=b(); error('my:E','deep'); y=1; end\nfunction y=a(); b(); y=2; end\ntry; z=a(); catch err; slen=length(err.stack); msg=err.message; end;").unwrap();
+        assert!(rt.get_var("slen").unwrap().scalar_value().unwrap() >= 2.0);
+        assert_eq!(rt.last_error().unwrap().identifier, "my:E");
+        assert!(rt.last_error().unwrap().stack.len() >= 2);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

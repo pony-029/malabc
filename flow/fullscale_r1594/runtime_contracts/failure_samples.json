@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-19 14:01:13",
+  "generated_at": "2026-12-20 19:43:04",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -101,8 +101,8 @@
       "source": "try; error('my:Id','bad thing'); catch err; a=length(err.identifier); b=length(err.message); c=err.line; d=err.col; end;",
       "expect_error": "matlabc:UnsupportedSyntax",
       "implemented": true,
-      "planned": "multi-frame stack/value-class/cell integration M4",
-      "expect": "a==5,b==9,c>=1,d>=1,slen>0 (restricted ErrorObject identifier/message/file/line/col/stack single-frame; cause/stack-frames planned)"
+      "planned": "ErrorObject cause/value-class/cell integration M4",
+      "expect": "a==5,b==9,c>=1,d>=1,slen>0; function-call chain stack length>=2 (a->b frames)"
     },
     {
       "id": "SLICE-02",
@@ -148,6 +148,13 @@
       "expect": "bytecode_fp roundtrip equal; BadOp -> matlabc:BytecodeInvalid; version mismatch -> matlabc:BytecodeVersionMismatch; VM s=9",
       "implemented": true,
       "note": "script subset only; source-backed fallback remains for full runtime slice"
+    },
+    {
+      "id": "ERROR-STACK-02",
+      "category": "multi-frame ErrorObject stack",
+      "source": "function y=b(); error('my:E','deep'); y=1; end; function y=a(); b(); y=2; end; try; z=a(); catch err; slen=length(err.stack); end;",
+      "expect": "slen>=2; last_error.identifier=my:E",
+      "implemented": true
     }
   ]
 }

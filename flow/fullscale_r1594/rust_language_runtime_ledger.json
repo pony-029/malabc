@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-19 14:01:13",
+  "ts": "2026-12-20 19:43:04",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -60,7 +60,8 @@
       "try/catch err restricted ErrorObject fields: err.identifier/message/file (char rows), err.line/col (scalars); catch flag persists; stack field explicit Unsupported",
       "ErrorObject restricted stack field (single current frame text via err.stack) + JSONL error event stack array",
       "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test",
-      "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip"
+      "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip",
+      "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -71,12 +72,12 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
-      "multi-frame ErrorObject stack/cause/value-class fields"
+      "ErrorObject cause/value-class/cell fields"
     ]
   },
   "tests": {
     "runtime_slice": {
-      "passed": 28,
+      "passed": 29,
       "failed": 0,
       "ignored": 0
     },
@@ -89,7 +90,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 42,
+  "passed": 43,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
