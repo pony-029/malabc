@@ -32,19 +32,39 @@ fn failure_samples_structure_and_expect_error_behavior() {
         let e=eval(src).expect_err("expected error");
         assert_eq!(e.identifier,want,"case {} source {}",id,src);
     }
-    // our implemented non-error behavior samples
+    let mut checked=0usize;
+    for c in cases {
+        let id=c["id"].as_str().unwrap(); let src=c["source"].as_str().unwrap_or("");
+        if c.get("expect_vars").is_some() || c.get("expect_text_vars").is_some() || c.get("expect_output").is_some() || c.get("expect_output_contains").is_some() {
+            let mut rt=Runtime::new(); let out=rt.eval_str(src).unwrap_or_else(|e| panic!("case {} eval failed: {}",id,e));
+            if let Some(m)=c["expect_vars"].as_object() {
+                for (k,v) in m {
+                    let got=rt.get_var(k).unwrap_or_else(|| panic!("case {} missing var {}",id,k));
+                    if let Some(arr)=v.as_array() { let want:Vec<f64>=arr.iter().map(|x|x.as_f64().unwrap()).collect(); assert_eq!(got.values(),want.as_slice(),"case {} var {}",id,k); }
+                    else { assert_eq!(got.scalar_value().unwrap(),v.as_f64().unwrap(),"case {} var {}",id,k); }
+                }
+            }
+            if let Some(m)=c["expect_text_vars"].as_object() {
+                for (k,v) in m {
+                    let got=rt.get_var(k).unwrap_or_else(|| panic!("case {} missing text var {}",id,k));
+                    let txt:String=got.values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect();
+                    assert_eq!(&txt,v.as_str().unwrap(),"case {} text var {}",id,k);
+                }
+            }
+            if let Some(x)=c["expect_output"].as_str() { assert_eq!(out.output,x,"case {} output",id); }
+            if let Some(x)=c["expect_output_contains"].as_str() { assert!(out.output.contains(x),"case {} output {:?} lacks {}",id,out.output,x); }
+            checked+=1;
+        } else if c["executable"]==Value::Bool(true) {
+            let want=c["expect_error"].as_str().unwrap(); let e=eval(src).expect_err("expected executable error");
+            assert_eq!(e.identifier,want,"case {} source {}",id,src); checked+=1;
+        }
+    }
+    assert!(checked>=11,"expected structured/executable samples, checked {}",checked);
+    // our implemented non-error behavior samples not covered by structured fields
     let mut rt=Runtime::new(); rt.eval_str("c={1,2}; c{end+1}=3; c{4}=4; n=length(c);").unwrap();
     assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),4.0);
-    let mut rt=Runtime::new(); let o=rt.eval_str("c={1,2,3}; z=[c{:}]; disp(c);").unwrap();
-    assert_eq!(rt.get_var("z").unwrap().values(),&[1.0,2.0,3.0]); assert!(o.output.starts_with("cell(3)"));
-    let mut rt=Runtime::new(); rt.eval_str("s=\"ab\"; c='ab'; a=isstring(s); b=ischar(s); d=ischar(c); e=isstring(c);").unwrap();
-    assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(),0.0);
-    assert_eq!(rt.get_var("d").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),0.0);
-    let mut rt=Runtime::new(); let o=rt.eval_str("s=\"ab\"; disp(s);").unwrap(); assert_eq!(o.output,"ab\n");
-    let mut rt=Runtime::new(); rt.eval_str("a=\"ab\"+\"cd\"; e=(a==\"abcd\"); ne=(a~=\"x\"); lt=(\"ab\"<\"b\"); c=class(a); k=class('ab'); d=class(1);").unwrap();
-    assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("ne").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("lt").unwrap().scalar_value().unwrap(),1.0);
-    let txt=|n:&str| -> String { rt.get_var(n).unwrap().values().iter().map(|&x| char::from_u32(x as u32).unwrap()).collect() };
-    assert_eq!(txt("a"),"abcd"); assert_eq!(txt("c"),"string"); assert_eq!(txt("k"),"char"); assert_eq!(txt("d"),"double");
+    let mut rt=Runtime::new(); rt.eval_str("a=\"ab\"+\"cd\"; c=class(a);").unwrap();
+    let txt=rt.get_var("c").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(); assert_eq!(txt,"string");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 00:18:11",
+  "generated_at": "2026-12-21 00:27:25",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -26,7 +26,8 @@
       "category": "index/oob",
       "source": "A=[1 2]; x=A(5);",
       "expect_error": "MATLAB:badsubscript",
-      "implemented": true
+      "implemented": true,
+      "executable": true
     },
     {
       "id": "SLICE-01",
@@ -47,7 +48,8 @@
       "category": "broadcast/error",
       "source": "a=[1 2 3]; b=[1 2]; c=a+b;",
       "expect_error": "MATLAB:dimagree",
-      "implemented": true
+      "implemented": true,
+      "executable": true
     },
     {
       "id": "TYPE-01",
@@ -269,21 +271,31 @@
       "category": "cell/unpack/disp",
       "source": "c={1,2,3}; z=[c{:}]; disp(c);",
       "expect": "z==[1,2,3], output starts cell(3)",
-      "implemented": true
+      "implemented": true,
+      "expect_vars": {
+        "z": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect_output_contains": "cell(3)"
     },
     {
       "id": "CELL-04",
       "category": "cell/oob",
       "source": "c={1}; x=c{2};",
       "expect_error": "MATLAB:badsubscript",
-      "implemented": true
+      "implemented": true,
+      "executable": true
     },
     {
       "id": "CELL-05",
       "category": "cell/type-error",
       "source": "c={1}; x=c+1;",
       "expect_error": "matlabc:UnsupportedSyntax",
-      "implemented": true
+      "implemented": true,
+      "executable": true
     },
     {
       "id": "CELL-06",
@@ -297,34 +309,78 @@
       "category": "string/dtype",
       "source": "s=\"ab\"; c='ab'; a=isstring(s); b=ischar(s); d=ischar(c); e=isstring(c);",
       "expect": "a==1,b==0,d==1,e==0",
-      "implemented": true
+      "implemented": true,
+      "expect_vars": {
+        "a": 1,
+        "b": 0,
+        "d": 1,
+        "e": 0
+      }
     },
     {
       "id": "STR-02",
       "category": "string/type-error",
       "source": "s=\"ab\"; z=s+1;",
       "expect_error": "matlabc:TypeError",
-      "implemented": true
+      "implemented": true,
+      "executable": true
     },
     {
       "id": "STR-03",
       "category": "string/disp",
       "source": "s=\"ab\"; disp(s);",
       "expect": "output \"ab\\n\"",
-      "implemented": true
+      "implemented": true,
+      "expect_output": "ab\n"
     },
     {
       "id": "STR-04",
       "category": "string/concat/compare/class",
       "source": "a=\"ab\"+\"cd\"; e=(a==\"abcd\"); ne=(a~=\"x\"); lt=(\"ab\"<\"b\"); c=class(a); k=class('ab'); d=class(1);",
       "expect": "a==\"abcd\",e==1,ne==1,lt==1,c==\"string\",k==\"char\",d==\"double\"",
-      "implemented": true
+      "implemented": true,
+      "expect_vars": {
+        "e": 1,
+        "ne": 1,
+        "lt": 1
+      },
+      "expect_text_vars": {
+        "a": "abcd",
+        "c": "string",
+        "k": "char",
+        "d": "double"
+      }
     },
     {
       "id": "STR-05",
       "category": "string/mixed-type-error",
       "source": "s=\"ab\"; z=s+'cd';",
       "expect_error": "matlabc:TypeError",
+      "implemented": true,
+      "executable": true
+    },
+    {
+      "id": "STR-06",
+      "category": "string/conversion/logic",
+      "source": "a=char(\"ab\"); b=string('ab'); s=strcat(\"ab\",\"cd\"); c=strcat('a','b'); e1=strcmp(\"ab\",\"ab\"); e2=strcmp(\"ab\",'ab'); e3=strcmp('ab','cd'); r=isrow([1 2]); col=iscolumn([1;2]); r2=isrow([1;2]); col2=iscolumn([1 2]); sx=\"abcd\"; sx2=sx(2); isx=isstring(sx2);",
+      "expect": "conversion/strcat/strcmp/isrow/iscolumn consistent",
+      "expect_vars": {
+        "e1": 1,
+        "e2": 1,
+        "e3": 0,
+        "r": 1,
+        "col": 1,
+        "r2": 0,
+        "col2": 0,
+        "isx": 1
+      },
+      "expect_text_vars": {
+        "a": "ab",
+        "b": "ab",
+        "s": "abcd",
+        "c": "ab",
+        "sx2": "b"
+      },
       "implemented": true
     }
   ]

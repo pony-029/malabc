@@ -82,6 +82,18 @@ def compile_checks(outdir):
     for p in (cfile,os.path.join(outdir,'_syntax_check.rmeta')):
         if os.path.isfile(p): os.remove(p)
     return {'c_header_rc':cr.returncode,'rust_config_rc':rr.returncode,'c_stderr_tail':cr.stdout.decode('utf-8','replace')[-200:],'rust_stderr_tail':rr.stdout.decode('utf-8','replace')[-200:]}
+def rust_writer(workspace_toml, outdir, rule_set_hash, evidence_root, c_rc, rust_rc):
+    if os.environ.get('MATLABC_CONTRACT_WRITER')=='python': return None
+    exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
+    if not os.path.isfile(exe):
+        try: subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml'),'--offline','--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180)
+        except Exception: return None
+    if not os.path.isfile(exe): return None
+    tmp=os.path.join(outdir,'.manifest_rust.tmp')
+    if os.path.isfile(tmp): os.remove(tmp)
+    r=subprocess.run([exe,'generate-manifest',workspace_toml,outdir,rule_set_hash,evidence_root,tmp,str(c_rc),str(rust_rc)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    if r.returncode!=0 or not os.path.isfile(tmp): return None
+    b=io.open(tmp,'rb').read(); os.remove(tmp); return b
 def main():
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
     # mapping pilot builds mappings, then reopen DB (else pilot_validate resets)
@@ -107,11 +119,16 @@ def main():
         mbytes=CM.encode(meta,payload); parsed=CM.decode(mbytes)
         m_ok=all(parsed[k]==v for k,v in meta.items()) and parsed['payload']==payload
         if not m_ok: raise SystemExit('MANIFEST roundtrip mismatch '+d['id'])
+        rbytes=rust_writer(vp,outdir,rule_set_hash,evidence_root,cc['c_header_rc'],cc['rust_config_rc'])
+        if rbytes is not None:
+            if rbytes!=mbytes: raise SystemExit('MANIFEST rust/python byte mismatch '+d['id'])
+            mbytes=rbytes; writer='rust'
+        else: writer='python-fallback'
         io.open(os.path.join(outdir,'manifest.mcbc'),'wb').write(mbytes)
         msha=hashlib.sha256(mbytes).hexdigest()
-        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':now}
+        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':now}
         io.open(os.path.join(outdir,'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
-        out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
+        out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
     expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
     reds=[]

@@ -33,6 +33,7 @@
   },
   "manifest_sha256": "79139e6329c9f3d8d804d8ff8c8a76e07d27392da5c3021f00a8b5cd97f4de8b",
   "manifest_sha256_16": "79139e6329c9f3d8",
+  "manifest_writer": "rust",
   "schema_version": 2,
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "rule_set_hash": "befe10ab0762a30a7784f33a8de843dbbc37da96b5bff09f357aaca0927d6354",
@@ -52,5 +53,5 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-21 00:19:49"
+  "ts": "2026-12-21 00:29:56"
 }

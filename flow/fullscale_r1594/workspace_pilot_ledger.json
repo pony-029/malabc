@@ -1,7 +1,7 @@
 {
   "schema": "workspace-pilot/v1",
   "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
-  "ts": "2026-12-21 00:19:49",
+  "ts": "2026-12-21 00:29:56",
   "workspaces": [
     {
       "workspace": "pilot_hcat2",
@@ -15,6 +15,7 @@
         "config.rs": "aa1a33609f3da886"
       },
       "manifest_sha16": "79139e6329c9f3d8",
+      "manifest_writer": "rust",
       "schema_version": 2,
       "schema_hash16": "14df3265dd5df6be",
       "manifest_ok": true,
@@ -33,6 +34,7 @@
         "config.rs": "c6826104640305d9"
       },
       "manifest_sha16": "050911189a91bb85",
+      "manifest_writer": "rust",
       "schema_version": 2,
       "schema_hash16": "14df3265dd5df6be",
       "manifest_ok": true,
@@ -51,6 +53,7 @@
         "config.rs": "8ffd3a1db917f893"
       },
       "manifest_sha16": "937bc8dd07f888a0",
+      "manifest_writer": "rust",
       "schema_version": 2,
       "schema_hash16": "14df3265dd5df6be",
       "manifest_ok": true,

@@ -62,8 +62,11 @@ def rust_contract_checks():
     bt=run('validate-workspace',os.path.join(ROOT,'contracts','workspaces','invalid','bad_type.workspace.toml'))
     sel=run('selftest')
     invalid_ok=bu.returncode!=0 and bt.returncode!=0
-    ok=hash_ok and all(man.values()) and all(rts.values()) and all(gen.values()) and valid.returncode==0 and invalid_ok and sel.returncode==0
-    return ok,{'cargo_test_ok':True,'schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'roundtrip_manifests':rts,'generated_manifests_match':gen,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
+    try:
+        wsl=load('flow/fullscale_r1594/workspace_pilot_ledger.json'); writers={x['workspace']:x.get('manifest_writer','') for x in wsl['workspaces']}; writer_ok=all(v=='rust' for v in writers.values())
+    except Exception: writers={}; writer_ok=False
+    ok=hash_ok and all(man.values()) and all(rts.values()) and all(gen.values()) and valid.returncode==0 and invalid_ok and sel.returncode==0 and writer_ok
+    return ok,{'cargo_test_ok':True,'schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'roundtrip_manifests':rts,'generated_manifests_match':gen,'manifest_writers':writers,'rust_writer_ok':writer_ok,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); ap.add_argument('--selftest-red',action='store_true'); a=ap.parse_args()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','export_wiki.py')])
@@ -85,6 +88,8 @@ def main():
         import re
         m=re.search(r'test result: ok\. (\d+) passed; (\d+) failed',out)
         rt_ok=t.returncode==0 and m is not None and m.group(2)=='0'
+        rb=subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        rt_ok=rt_ok and rb.returncode==0
         pr=subprocess.run([sys.executable,os.path.join(ROOT,'flow','fullscale_r1594','run_corevm_parity.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         pout=pr.stdout.decode('utf-8','replace').strip().splitlines()
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})

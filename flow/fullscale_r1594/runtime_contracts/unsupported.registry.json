@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-21 00:18:11",
+  "generated_at": "2026-12-21 00:27:25",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -79,7 +79,7 @@
       "kind": "operator",
       "identifier": "matlabc:TypeError",
       "source_pattern": "numeric operator on double-quoted string",
-      "reason": "String concat (+), comparisons (==/~=/<...), disp and class implemented; other string methods/concat char/mixed types rejected with matlabc:TypeError; remaining class methods/cellstr pending M4",
+      "reason": "String +/comparisons/class/disp/char/string/strcat/strcmp/isrow/iscolumn implemented; remaining string arrays/methods/string+char mixed conversion rules pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
