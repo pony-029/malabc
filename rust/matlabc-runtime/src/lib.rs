@@ -698,6 +698,9 @@ impl Runtime {
                     "strcat" => { if args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","strcat expects at least 1 arg",line,col)); } let mut vals=Vec::new(); for a in args { vals.push(self.eval_expr(a,None,line,col)?); } return strcat_values(&vals); }
                     "strcmp" => { if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strcmp expects 2 args",line,col)); } let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?; return Ok(MdArray::scalar(strcmp_values(&a,&b,false))); }
                     "strcmpi" => { if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strcmpi expects 2 args",line,col)); } let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?; return Ok(MdArray::scalar(strcmp_values(&a,&b,true))); }
+                    "strrep" => { if args.len()!=3 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strrep expects 3 args",line,col)); } let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?; let c=self.eval_expr(&args[2],None,line,col)?; return strrep_values(&a,&b,&c); }
+                    "strfind" => { if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strfind expects 2 args",line,col)); } let a=self.eval_expr(&args[0],None,line,col)?; let b=self.eval_expr(&args[1],None,line,col)?; return strfind_values(&a,&b); }
+                    "strtrim" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strtrim expects 1 arg",line,col)); } let a=self.eval_expr(&args[0],None,line,col)?; return strtrim_values(&a); }
                     "isrow" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","isrow expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(is_row(&v))); }
                     "iscolumn" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","iscolumn expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(is_column(&v))); }
                     "iscell" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","iscell expects 1 arg",line,col)); } if let Expr::Var(n)=&args[0] { if self.cells.contains_key(n) { return Ok(MdArray::scalar(1.0)); } if self.env.contains_key(n) { return Ok(MdArray::scalar(0.0)); } } let _=self.eval_expr(&args[0],None,line,col)?; return Ok(MdArray::scalar(0.0)); }
@@ -760,6 +763,26 @@ fn strcmp_values(a:&MdArray,b:&MdArray,insensitive:bool)->f64 {
 fn string_convert(v:&MdArray)->RtResult<MdArray> {
     if v.shape().len()==2 && v.shape()[0]>1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string arrays >1 row not in slice",0,0)); }
     MdArray::from_vec_dtype(DType::String,v.shape(),v.values().to_vec()).map_err(map_kerr)
+}
+fn str_text(v:&MdArray)->RtResult<String> {
+    if v.dtype()!=DType::Char && v.dtype()!=DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","expected char/string",0,0)); }
+    as_ascii_string(v).ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","expected row char/string",0,0))
+}
+fn text_to_md(txt:&str,dt:DType)->RtResult<MdArray> { let n=txt.chars().count(); MdArray::from_vec_dtype(dt,&[n],txt.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr) }
+fn strrep_values(a:&MdArray,b:&MdArray,c:&MdArray)->RtResult<MdArray> {
+    let any_string=a.dtype()==DType::String || b.dtype()==DType::String || c.dtype()==DType::String;
+    let sa=str_text(a)?; let sb=str_text(b)?; let sc=str_text(c)?;
+    let txt=if sb.is_empty() {sa} else {sa.replace(&sb,&sc)};
+    let dt=if any_string {DType::String} else {DType::Char}; text_to_md(&txt,dt)
+}
+fn strfind_values(a:&MdArray,b:&MdArray)->RtResult<MdArray> {
+    let sa=str_text(a)?; let sb=str_text(b)?; let cs:Vec<char>=sa.chars().collect(); let pat:Vec<char>=sb.chars().collect();
+    let mut out=Vec::new();
+    if !pat.is_empty() && pat.len()<=cs.len() { for i in 0..=(cs.len()-pat.len()) { if cs[i..i+pat.len()]==pat[..] { out.push((i+1) as f64); } } }
+    MdArray::from_vec(&[out.len()],out).map_err(map_kerr)
+}
+fn strtrim_values(a:&MdArray)->RtResult<MdArray> {
+    let sa=str_text(a)?; let txt=sa.trim(); let dt=a.dtype(); text_to_md(txt,dt)
 }
 fn is_row(v:&MdArray)->f64 { let sh=v.shape(); if sh.len()==1 || (sh.len()==2 && sh[0]==1) {1.0} else {0.0} }
 fn is_column(v:&MdArray)->f64 { let sh=v.shape(); let ok=if sh.len()==1 {sh[0]==1} else if sh.len()==2 {sh[1]==1} else {false}; if ok {1.0} else {0.0} }
@@ -826,7 +849,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ if rows.is_empty() { out.push(CoreOp::MakeRow(0)); } else { for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); } }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -983,6 +1006,9 @@ impl Runtime {
                     if ["char","string","isrow","iscolumn","ischar","isstring","class"].contains(&name.as_str()) && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),0,0)); }
                     if name=="strcmp" && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strcmp expects 2 args",0,0)); }
                     if name=="strcmpi" && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strcmpi expects 2 args",0,0)); }
+                    if name=="strrep" && vals.len()!=3 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strrep expects 3 args",0,0)); }
+                    if name=="strfind" && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strfind expects 2 args",0,0)); }
+                    if name=="strtrim" && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strtrim expects 1 arg",0,0)); }
                     if name=="strcat" && vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","strcat expects at least 1 arg",0,0)); }
                     let r=match name.as_str() {
                         "disp"=>{ output.push_str(&fmt_disp(&vals[0])); MdArray::scalar(0.0) }
@@ -994,6 +1020,7 @@ impl Runtime {
                         "char"=>MdArray::from_vec_dtype(DType::Char,vals[0].shape(),vals[0].values().to_vec()).map_err(map_kerr)?,
                         "string"=>string_convert(&vals[0])?,
                         "strcat"=>strcat_values(&vals)?, "strcmp"=>MdArray::scalar(strcmp_values(&vals[0],&vals[1],false)), "strcmpi"=>MdArray::scalar(strcmp_values(&vals[0],&vals[1],true)),
+                        "strrep"=>strrep_values(&vals[0],&vals[1],&vals[2])?, "strfind"=>strfind_values(&vals[0],&vals[1])?, "strtrim"=>strtrim_values(&vals[0])?,
                         "isrow"=>MdArray::scalar(is_row(&vals[0])), "iscolumn"=>MdArray::scalar(is_column(&vals[0])),
                         "isfinite"=>MdArray::from_vec(vals[0].shape(), vals[0].values().iter().map(|&x|if x.is_finite(){1.0}else{0.0}).collect()).map_err(map_kerr)?,
                         "columns"=>MdArray::scalar(if vals[0].shape().len()==1 {vals[0].shape()[0] as f64} else {vals[0].shape()[1] as f64}),
@@ -1396,6 +1423,22 @@ mod tests {
         let e2=vm.eval_core_vm("z=string(['ab';'cd']);").unwrap_err(); assert_eq!(e2.identifier,"matlabc:UnsupportedSyntax");
         let e3=ast.eval_str("s=\"ab\"; s(2)=\"XY\";").unwrap_err(); assert_eq!(e3.identifier,"matlabc:TypeError");
         let e4=vm.eval_core_vm("s=\"ab\"; s(2)=\"XY\";").unwrap_err(); assert_eq!(e4.identifier,"matlabc:TypeError");
+    }
+    #[test] fn string_methods_and_cell_string_mix_ast_corevm() {
+        let src="r=strrep(\"abab\",\"ab\",\"X\"); rc=strrep('a.b','.','-'); f=strfind(\"abcabc\",\"bc\"); t=strtrim(\"  hi  \");";
+        let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
+        let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
+        for (k,txt) in [("r","XX"),("rc","a-b"),("t","hi")] {
+            let want:Vec<f64>=txt.chars().map(|c|c as u32 as f64).collect();
+            assert_eq!(ast.get_var(k).unwrap().values(),want.as_slice()); assert_eq!(vm.get_var(k).unwrap().values(),want.as_slice());
+        }
+        assert_eq!(ast.get_var("f").unwrap().values(),&[2.0,5.0]); assert_eq!(vm.get_var("f").unwrap().values(),&[2.0,5.0]);
+        assert_eq!(ast.get_var("r").unwrap().dtype(),DType::String); assert_eq!(ast.get_var("rc").unwrap().dtype(),DType::Char);
+        assert_eq!(ast.get_var("t").unwrap().dtype(),DType::String);
+        let mut rtc=Runtime::new(); rtc.eval_str("c={\"a\",\"b\"}; z=[c{:}]; js=isstring(z);").unwrap();
+        assert_eq!(rtc.get_var("js").unwrap().scalar_value().unwrap(),1.0);
+        let ztxt:String=rtc.get_var("z").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect();
+        assert_eq!(ztxt,"ab"); assert_eq!(rtc.get_var("z").unwrap().dtype(),DType::String);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

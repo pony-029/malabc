@@ -93,7 +93,6 @@ def cargo_build_contracts():
         except Exception: pass
     return False
 def rust_writer(workspace_toml, outdir, rule_set_hash, evidence_root, c_rc, rust_rc):
-    if os.environ.get('MATLABC_CONTRACT_WRITER')=='python': return None
     exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
     if not os.path.isfile(exe) and not cargo_build_contracts(): return None
     if not os.path.isfile(exe): return None
@@ -124,9 +123,12 @@ def main():
         evidence_root=hashlib.sha256(json.dumps(evs,separators=(',',':')).encode('utf-8')).hexdigest()
         payload={'workspace_id':d['id'],'workspace_version':d['version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'allocations':d['allocations'],'scratch_pools':d.get('scratch_pools',[]),'generated_sha256_16':gen_hashes,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']}}
         meta={'target_profile_id':d['target_profile_id'],'target_profile_version':d['target_profile_version'],'workspace_id':d['id'],'workspace_version':d['version'],'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH}
-        rbytes=rust_writer(vp,outdir,rule_set_hash,evidence_root,cc['c_header_rc'],cc['rust_config_rc'])
-        if rbytes is not None: mbytes=rbytes; writer='rust'
-        else: mbytes=CM.encode(meta,payload); writer='python-fallback'
+        if os.environ.get('MATLABC_CONTRACT_WRITER')=='python':
+            mbytes=CM.encode(meta,payload); writer='python-explicit'
+        else:
+            rbytes=rust_writer(vp,outdir,rule_set_hash,evidence_root,cc['c_header_rc'],cc['rust_config_rc'])
+            if rbytes is None: raise SystemExit('MANIFEST-ERROR rust writer unavailable/failed for '+d['id']+'; set MATLABC_CONTRACT_WRITER=python to explicitly allow fallback')
+            mbytes=rbytes; writer='rust'
         parsed=CM.decode(mbytes)
         m_ok=all(parsed[k]==v for k,v in meta.items()) and parsed['payload']==payload
         if not m_ok: raise SystemExit('MANIFEST roundtrip mismatch '+d['id'])

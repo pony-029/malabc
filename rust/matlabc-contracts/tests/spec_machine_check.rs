@@ -11,6 +11,15 @@ fn failure_samples_structure_and_expect_error_behavior() {
     let raw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/failure_samples.json",root())).unwrap();
     let doc: Value=serde_json::from_str(&raw).unwrap();
     let cases=doc["cases"].as_array().expect("cases array");
+    let vers=doc["verifiers"].as_object().expect("verifiers map");
+    for (vid,v) in vers {
+        let kind=v["kind"].as_str().unwrap_or_else(|| panic!("verifier {} missing kind",vid));
+        match kind {
+            "cargo_test" => { let m=v["manifest"].as_str().unwrap_or_else(|| panic!("verifier {} missing manifest",vid)); assert!(std::path::Path::new(&format!("{}/{}",root(),m)).is_file(),"verifier {} manifest missing {}",vid,m); }
+            "ledger_all_green" => { let p=v["path"].as_str().unwrap_or_else(|| panic!("verifier {} missing path",vid)); let raw2=fs::read_to_string(format!("{}/{}",root(),p)).unwrap_or_else(|e| panic!("verifier {} ledger read: {}",vid,e)); let lj:Value=serde_json::from_str(&raw2).unwrap(); assert_eq!(lj["all_green"],Value::Bool(true),"verifier {} ledger not all_green",vid); }
+            other => panic!("verifier {} unknown kind {}",vid,other),
+        }
+    }
     let mut ids=HashSet::new();
     for c in cases {
         let id=c["id"].as_str().expect("case id");
@@ -38,7 +47,11 @@ fn failure_samples_structure_and_expect_error_behavior() {
         if c["implemented"]==Value::Bool(true) {
             let ck=c["check_kind"].as_str().unwrap_or("");
             assert!(["structured","executable","runtime_unit","tool_suite","registry_behavior","integration_test"].contains(&ck), "implemented case {} invalid check_kind {:?}",id,ck);
-            if ck!="structured" && ck!="executable" { assert!(!c["verified_by"].as_str().unwrap_or("").is_empty(),"case {} missing verified_by",id); }
+            if ck!="structured" && ck!="executable" {
+                assert!(!c["verified_by"].as_str().unwrap_or("").is_empty(),"case {} missing verified_by",id);
+                let vid=c["verifier_id"].as_str().unwrap_or_else(|| panic!("case {} missing verifier_id",id));
+                assert!(vers.contains_key(vid),"case {} unknown verifier_id {}",id,vid);
+            }
         }
         if c["check_kind"]=="structured" {
             let mut rt=Runtime::new(); let out=rt.eval_str(src).unwrap_or_else(|e| panic!("case {} eval failed: {}",id,e));

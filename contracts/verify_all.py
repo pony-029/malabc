@@ -26,6 +26,24 @@ def selftest_red():
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
+def samples_verifier_check():
+    try:
+        doc=load('flow/fullscale_r1594/runtime_contracts/failure_samples.json'); vers=doc.get('verifiers',{}); used=set(); ok=True; cases=0
+        for c in doc.get('cases',[]):
+            if not c.get('implemented'): continue
+            if c.get('check_kind') in ('tool_suite','runtime_unit','registry_behavior','integration_test'):
+                cases+=1; vid=c.get('verifier_id'); used.add(vid)
+                v=vers.get(vid)
+                if not v: ok=False; continue
+                if v.get('kind')=='cargo_test':
+                    ok=ok and os.path.isfile(os.path.join(ROOT,v.get('manifest','')))
+                elif v.get('kind')=='ledger_all_green':
+                    p=os.path.join(ROOT,v.get('path',''))
+                    ok=ok and os.path.isfile(p) and bool(load(v.get('path','')).get('all_green'))
+                else: ok=False
+        return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x)}
+    except Exception as e:
+        return False, {'error':str(e)}
 def python_encoder_parity():
     res={}
     try:
@@ -116,6 +134,7 @@ def main():
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
     pyok,pyd=python_encoder_parity(); print('VERIFY-ALL-PY-ENCODER-PARITY:',{'checks':pyd,'ok':pyok}); good=good and pyok
+    svok,svd=samples_verifier_check(); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1

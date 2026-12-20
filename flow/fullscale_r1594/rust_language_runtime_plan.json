@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 00:34:29",
+  "generated_at": "2026-12-21 00:46:00",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -104,7 +104,7 @@
     {
       "id": "N2",
       "priority": "P1",
-      "item": "继续收紧 Rust 权威路径：构建失败不应静默回退，显式告警/失败并保留测试回退开关",
+      "item": "扩展 string 方法与 string 数组 / Cell 混合语义，或开始 Value 枚举收口",
       "status": "next"
     },
     {
@@ -116,7 +116,7 @@
     {
       "id": "N4",
       "priority": "P2",
-      "item": "完整项目门禁回归（CI 已固定 verify_all --with-runtime --selftest-red）",
+      "item": "完整项目门禁回归（CI 固定 verify_all --with-runtime --selftest-red）",
       "status": "next"
     }
   ],
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer_python_encoder_test_only; rust_contracts_independent_generate_byte_parity; string_conversions_strcmpi_assign_boundary; all_failure_samples_classified_machine_checked; ast_cell_slice; ci_fixed_gate_added; verify_all_green; full_value_enum_pending",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer_strict_no_silent_fallback; rust_contracts_independent_generate_byte_parity; string_strrep_strfind_strtrim_cell_string_mix; failure_samples48_verifier_evidence_checked; ast_cell_slice; ci_fixed_gate_added; verify_all_green; full_value_enum_pending",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "25dbea1f0e0de690b43983c546e2698b811d2882358802a05fc0d811125e4cb6"
+      "wiki_sha256": "b891ee5015969e040ea898bf9f1693c48be2155ca7ee7d5a389ab00b5324a2be"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -597,7 +597,17 @@
       },
       "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
       "python_encoder_parity": true,
-      "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
+      "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red",
+      "fallback_policy": "default strict: Rust writer failure raises MANIFEST-ERROR (no silent fallback); explicit MATLABC_CONTRACT_WRITER=python -> python-explicit for local debugging/test only",
+      "verifier_evidence_check": {
+        "classified_cases": 19,
+        "verifiers": [
+          "contracts_tests",
+          "corevm_parity_ledger",
+          "runtime_unit_tests"
+        ],
+        "ok": true
+      }
     }
   },
   "rust_contracts": {
@@ -637,6 +647,16 @@
     },
     "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
     "python_encoder_parity": true,
-    "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
+    "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red",
+    "fallback_policy": "default strict: Rust writer failure raises MANIFEST-ERROR (no silent fallback); explicit MATLABC_CONTRACT_WRITER=python -> python-explicit for local debugging/test only",
+    "verifier_evidence_check": {
+      "classified_cases": 19,
+      "verifiers": [
+        "contracts_tests",
+        "corevm_parity_ledger",
+        "runtime_unit_tests"
+      ],
+      "ok": true
+    }
   }
 }

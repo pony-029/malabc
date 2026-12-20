@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 00:32:54",
+  "generated_at": "2026-12-21 00:45:03",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -100,7 +100,8 @@
       "expect_error": "matlabc:UserError; warnings=[matlabc:Warning(3)]",
       "implemented": true,
       "check_kind": "runtime_unit",
-      "verified_by": "rust/matlabc-runtime/src/lib.rs warning/error tests"
+      "verified_by": "rust/matlabc-runtime/src/lib.rs warning/error tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "RETURN-01",
@@ -204,7 +205,8 @@
       "implemented": true,
       "note": "single-char numeric ambiguity: char row len>1 treated as text; len1 scalar numeric",
       "check_kind": "runtime_unit",
-      "verified_by": "rust/matlabc-runtime/src/lib.rs warning/error tests"
+      "verified_by": "rust/matlabc-runtime/src/lib.rs warning/error tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "COREVM-01",
@@ -230,7 +232,8 @@
       "expect_error": "matlabc:UnsupportedSyntax (core script subset only)",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "COREVM-03",
@@ -240,7 +243,8 @@
       "implemented": true,
       "note": "script subset only; source-backed fallback remains for full runtime slice",
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "ERROR-STACK-02",
@@ -249,7 +253,8 @@
       "expect": "slen>=2; last_error.identifier=my:E",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-04",
@@ -258,7 +263,8 @@
       "expect": "AST==CoreVM q=16,a=5,b=6,f=120; dump/load/run with 3 functions roundtrip carries FUNCS payload/checksum and executes f=120,b=6",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "COREVM-05",
@@ -268,7 +274,8 @@
       "implemented": true,
       "note": "function payload limited to CoreVM subset; source-backed main integration/index/EndCtx/classes/cell planned",
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=runtime_unit_tests]",
+      "verifier_id": "runtime_unit_tests"
     },
     {
       "id": "COREVM-06",
@@ -278,7 +285,8 @@
       "implemented": true,
       "note": "sample_set_fp 04684bfafb7eb936; all 87 numeric examples parity; oracle fixes OP-SETIDX2 arg order/OP-COLRANGE layout/OP-SIZE single-arg; sizeall now compares [1,4]",
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-07",
@@ -288,7 +296,8 @@
       "implemented": true,
       "note": "red mismatches caught by parity runner; no assertion/oracle weakening",
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-08",
@@ -329,7 +338,8 @@
       "expect": "MATLAB truth: nonempty and ALL nonzero (AST truth & CoreVM JumpFalse unified); cmp_if passes parity 43->45; dimagree10 remains explicit",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-10",
@@ -338,7 +348,8 @@
       "expect": "IndexGet mask selects nonzeros; MakeMatrix builds 3+ rows column-major correctly; parity 45->54, dimagree 10->1, unsupported 42->33, mismatch=0",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-11",
@@ -347,7 +358,8 @@
       "expect": "compare 65/65 mismatch=0; find red->green with k limit; size single-arg withheld; unsupported 33->22",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-12",
@@ -356,7 +368,8 @@
       "expect": "compare 73/73 mismatch=0; unsupported 22->14; ischar=0/isfloat=1/ismatrix=1/isfinite elementwise/columns/rows/isequal/setdiff condition buckets",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-13",
@@ -365,7 +378,8 @@
       "expect": "verifier Unary net 0; vector index gather; [] empty matrix supported (AST/parser/CoreVM); compare 73->77, unsupported 14->10, mismatch=0",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-14",
@@ -374,7 +388,8 @@
       "expect": "IndexSet/IndexSet2 opcodes + ColumnGet vector columns; compare 78/78 mismatch=0, unsupported 10->9 (remaining operator3/multi3/UndefinedVariable1/arg2)",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-15",
@@ -383,7 +398,8 @@
       "expect": "log10/log2 builtins; runner supports multi-output lhs+multiple disp and 1xn row args; compare 78->81, unsupported 9->6; remaining operator3/multi2/dimagree1 explicit",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-16",
@@ -392,7 +408,8 @@
       "expect": "ShortOrJump/ShortAndJump truth short-circuit; MakeMatrix general block vcat; compare 81->84, unsupported 6->3, mismatch=0",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "COREVM-17",
@@ -401,7 +418,8 @@
       "expect": "87/87 passed, mismatch=0, unsupported=0; 87 bytecode_fps; sizeall now [1,4] consensus",
       "implemented": true,
       "check_kind": "tool_suite",
-      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests"
+      "verified_by": "flow/fullscale_r1594/run_corevm_parity.py + rust/matlabc-runtime tests [verifier=corevm_parity_ledger]",
+      "verifier_id": "corevm_parity_ledger"
     },
     {
       "id": "CELL-02",
@@ -455,7 +473,8 @@
       "expect_error": "matlabc:UnsupportedSyntax",
       "implemented": true,
       "check_kind": "registry_behavior",
-      "verified_by": "spec_machine_check::unsupported_registry_structure_and_boundary_behaviors"
+      "verified_by": "spec_machine_check::unsupported_registry_structure_and_boundary_behaviors [verifier=contracts_tests]",
+      "verifier_id": "contracts_tests"
     },
     {
       "id": "STR-01",
@@ -566,6 +585,41 @@
       "implemented": true,
       "executable": true,
       "check_kind": "executable"
+    },
+    {
+      "id": "STR-09",
+      "category": "string/methods/cell-mix",
+      "source": "r=strrep(\"abab\",\"ab\",\"X\"); rc=strrep('a.b','.','-'); f=strfind(\"abcabc\",\"bc\"); t=strtrim(\"  hi  \"); c={\"a\",\"b\"}; z=[c{:}]; js=isstring(z);",
+      "expect": "strrep/strfind/strtrim + cell-of-string unpack",
+      "expect_vars": {
+        "js": 1,
+        "f": [
+          2,
+          5
+        ]
+      },
+      "expect_text_vars": {
+        "r": "XX",
+        "rc": "a-b",
+        "t": "hi",
+        "z": "ab"
+      },
+      "check_kind": "structured",
+      "implemented": true
     }
-  ]
+  ],
+  "verifiers": {
+    "runtime_unit_tests": {
+      "kind": "cargo_test",
+      "manifest": "rust/matlabc-runtime/Cargo.toml"
+    },
+    "contracts_tests": {
+      "kind": "cargo_test",
+      "manifest": "rust/matlabc-contracts/Cargo.toml"
+    },
+    "corevm_parity_ledger": {
+      "kind": "ledger_all_green",
+      "path": "flow/fullscale_r1594/corevm_parity_ledger.json"
+    }
+  }
 }
