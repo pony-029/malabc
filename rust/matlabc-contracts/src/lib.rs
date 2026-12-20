@@ -1,6 +1,8 @@
 //! Rust typed contract schema v2 + deterministic MCBC manifest v2 verifier.
 //! Field sets mirror contracts/typed_schema.py; schema_hash must match Python SCHEMA_HASH.
 use serde::{Deserialize, Serialize};
+use serde_json::{Map as JMap, Value as JVal};
+use std::collections::BTreeMap;
 use std::fs;
 
 pub const SCHEMA_VERSION: u16 = 2;
@@ -230,6 +232,66 @@ pub fn verify_manifest_file(path: &str) -> Result<ManifestV2, String> {
     Ok(m)
 }
 
+fn toml_to_json(v: &toml::Value) -> JVal {
+    match v {
+        toml::Value::String(s) => JVal::String(s.clone()),
+        toml::Value::Integer(i) => JVal::from(*i),
+        toml::Value::Float(f) => JVal::from(*f),
+        toml::Value::Boolean(b) => JVal::from(*b),
+        toml::Value::Datetime(d) => JVal::String(d.to_string()),
+        toml::Value::Array(a) => JVal::Array(a.iter().map(toml_to_json).collect()),
+        toml::Value::Table(t) => { let mut m=JMap::new(); for (k,v) in t { m.insert(k.clone(), toml_to_json(v)); } JVal::Object(m) }
+    }
+}
+pub fn generated_hashes(dir: &str) -> Result<JVal, String> {
+    let mut m=JMap::new();
+    for f in ["workspace_config.h","linker.ld","config.rs"] {
+        let b=fs::read(format!("{}/{}", dir.trim_end_matches('/'), f)).map_err(|e| format!("read generated {}: {}", f, e))?;
+        m.insert(f.to_string(), JVal::String(hex(&sha256(&b))[..16].to_string()));
+    }
+    Ok(JVal::Object(m))
+}
+pub fn generate_manifest(workspace_toml: &str, generated_dir: &str, rule_set_hash: &str, evidence_root: &str, c_rc: i64, rust_rc: i64) -> Result<ManifestV2, String> {
+    let w = load_workspace(workspace_toml)?;
+    let raw: toml::Value = toml::from_str(&fs::read_to_string(workspace_toml).map_err(|e| e.to_string())?).map_err(|e| format!("MW-SCHEMA-010 {}", e))?;
+    let rt = raw.as_table().ok_or("workspace TOML root must be table")?;
+    let mut used: BTreeMap<String,i64> = BTreeMap::new();
+    for a in &w.allocations { *used.entry(a.section.clone()).or_insert(0) += a.bytes; }
+    for p in &w.scratch_pools { *used.entry(p.section.clone()).or_insert(0) += p.bytes; }
+    let mut used_j=JMap::new(); for (k,v) in &used { used_j.insert(k.clone(), JVal::from(*v)); }
+    let mut bmap=JMap::new();
+    if let Some(bs)=rt.get("budgets").and_then(|v| v.as_array()) {
+        for b in bs {
+            if let Some(t)=b.as_table() { if let Some(sec)=t.get("section").and_then(|x| x.as_str()) { bmap.insert(sec.to_string(), toml_to_json(b)); } }
+        }
+    }
+    let allocs = rt.get("allocations").map(toml_to_json).unwrap_or_else(|| JVal::Array(vec![]));
+    let scratch = rt.get("scratch_pools").map(toml_to_json).unwrap_or_else(|| JVal::Array(vec![]));
+    let mut cc=JMap::new(); cc.insert("c_header_rc".into(), JVal::from(c_rc)); cc.insert("rust_config_rc".into(), JVal::from(rust_rc));
+    let mut payload=JMap::new();
+    payload.insert("workspace_id".into(), JVal::String(w.id.clone()));
+    payload.insert("workspace_version".into(), JVal::String(w.version.clone()));
+    payload.insert("unit".into(), JVal::String("bytes".into()));
+    payload.insert("used_bytes".into(), JVal::Object(used_j));
+    payload.insert("budgets".into(), JVal::Object(bmap));
+    payload.insert("stack_peak_bytes".into(), JVal::from(w.stack_peak_bytes));
+    payload.insert("stack_limit_bytes".into(), JVal::from(w.stack_limit_bytes));
+    payload.insert("heap_bytes".into(), JVal::from(w.heap_bytes));
+    payload.insert("malloc_allowed".into(), JVal::from(w.malloc_allowed));
+    payload.insert("allocations".into(), allocs);
+    payload.insert("scratch_pools".into(), scratch);
+    payload.insert("generated_sha256_16".into(), generated_hashes(generated_dir)?);
+    payload.insert("compile_checks".into(), JVal::Object(cc));
+    Ok(ManifestV2 {
+        format_version: 2, contract_abi: 1, schema_version: SCHEMA_VERSION, schema_hash: schema_hash(),
+        compiler_version: "matlabc-contract-pilot-0.1".into(),
+        target_profile_id: w.target_profile_id, target_profile_version: w.target_profile_version,
+        workspace_id: w.id, workspace_version: w.version,
+        rule_set_hash: rule_set_hash.to_string(), evidence_root: evidence_root.to_string(),
+        payload: JVal::Object(payload),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -247,6 +309,19 @@ mod tests {
         assert_eq!(f.functions.len(), 3);
         assert!(load_workspace(&path("contracts/workspaces/invalid/bad_unknown.workspace.toml")).is_err());
         assert!(load_workspace(&path("contracts/workspaces/invalid/bad_type.workspace.toml")).is_err());
+    }
+    #[test] fn manifest_generation_from_toml_matches_python_bytes_for_all_workspaces() {
+        for wid in ["pilot_hcat2","pilot_plus1","pilot_sum_by_row"] {
+            let tp=path(&format!("contracts/workspaces/{}.workspace.toml",wid));
+            let gdir=path(&format!("contracts/generated/{}",wid));
+            let mp=path(&format!("contracts/generated/{}/manifest.mcbc",wid));
+            let existing=verify_manifest_file(&mp).unwrap();
+            let gen=generate_manifest(&tp,&gdir,&existing.rule_set_hash,&existing.evidence_root,0,0).unwrap();
+            let ebytes=fs::read(&mp).unwrap();
+            let gbytes=encode_manifest(&gen).unwrap();
+            assert_eq!(gbytes, ebytes, "generated manifest bytes mismatch for {}", wid);
+            assert_eq!(gen.payload, existing.payload, "payload mismatch for {}", wid);
+        }
     }
     #[test] fn manifest_v2_verify_and_tamper_reject() {
         let p = path("contracts/generated/pilot_plus1/manifest.mcbc");

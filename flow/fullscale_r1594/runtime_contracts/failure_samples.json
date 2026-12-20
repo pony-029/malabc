@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 23:43:23",
+  "generated_at": "2026-12-21 00:18:11",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -275,22 +275,22 @@
       "id": "CELL-04",
       "category": "cell/oob",
       "source": "c={1}; x=c{2};",
-      "expect": "",
-      "implemented": "MATLAB:badsubscript"
+      "expect_error": "MATLAB:badsubscript",
+      "implemented": true
     },
     {
       "id": "CELL-05",
       "category": "cell/type-error",
       "source": "c={1}; x=c+1;",
-      "expect": "",
-      "implemented": "matlabc:UnsupportedSyntax"
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "implemented": true
     },
     {
       "id": "CELL-06",
       "category": "cell/corevm",
       "source": "c={1}; x=c{1};",
-      "expect": "",
-      "implemented": "matlabc:UnsupportedSyntax"
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "implemented": true
     },
     {
       "id": "STR-01",
@@ -303,14 +303,28 @@
       "id": "STR-02",
       "category": "string/type-error",
       "source": "s=\"ab\"; z=s+1;",
-      "expect": "",
-      "implemented": "matlabc:TypeError"
+      "expect_error": "matlabc:TypeError",
+      "implemented": true
     },
     {
       "id": "STR-03",
       "category": "string/disp",
       "source": "s=\"ab\"; disp(s);",
       "expect": "output \"ab\\n\"",
+      "implemented": true
+    },
+    {
+      "id": "STR-04",
+      "category": "string/concat/compare/class",
+      "source": "a=\"ab\"+\"cd\"; e=(a==\"abcd\"); ne=(a~=\"x\"); lt=(\"ab\"<\"b\"); c=class(a); k=class('ab'); d=class(1);",
+      "expect": "a==\"abcd\",e==1,ne==1,lt==1,c==\"string\",k==\"char\",d==\"double\"",
+      "implemented": true
+    },
+    {
+      "id": "STR-05",
+      "category": "string/mixed-type-error",
+      "source": "s=\"ab\"; z=s+'cd';",
+      "expect_error": "matlabc:TypeError",
       "implemented": true
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 23:44:28",
+  "ts": "2026-12-21 00:19:25",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 36,
+      "passed": 37,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 164,
+  "passed": 165,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -141,7 +141,8 @@
       "Minimal dynamic slice: AST constrained Cell literal {..}, c{i}, length/numel(cell); type errors explicit; CoreVM Cell unsupported; runtime tests 34/34",
       "Cell slice expanded: c{end+1}=v growth, disp(c), iscell(c), [c{:}] unpack; manifest format v2 binds typed_schema version/hash; verify_all cross-checks parity/runtime/plan ledgers; runtime 34/34, parity 114/114",
       "DType::Char + ischar AST/CoreVM + MakeCharRow; Rust matlabc-contracts crate (serde/toml typed schema v2, schema_hash match, manifest v2 verifier, 3 tests); runtime 35/35",
-      "DType::String + double-quoted string literal + MakeStringRow + isstring AST/CoreVM + string numeric TypeError + disp text; Rust contracts encode_manifest roundtrip byte-identical for all 3 manifests; zero Rust warnings; runtime 36/36"
+      "DType::String + double-quoted string literal + MakeStringRow + isstring AST/CoreVM + string numeric TypeError + disp text; Rust contracts encode_manifest roundtrip byte-identical for all 3 manifests; zero Rust warnings; runtime 36/36",
+      "String concat/compare/class AST+CoreVM; Rust independent manifest generation byte-identical to Python for 3 workspaces; failure_samples(44)+registry(9) machine-checked in Rust integration tests; contracts tests 6/6, runtime 37/37"
     ]
   },
   "octave_reference": {
@@ -197,7 +198,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "1070683e454ca1f8f884f7c87b42cd1cbe459e2a75a55843a5785e0a91528a4f",
+    "wiki_sha256": "eeefa63c869193733833ec956fd09400c87bc1b7223e591746ba7c29f66b355b",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -272,7 +273,7 @@
         "toml"
       ],
       "offline": true,
-      "tests_passed": 3,
+      "tests_passed": 6,
       "schema_version": 2,
       "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
       "schema_hash_matches_python": true,
@@ -281,7 +282,16 @@
         "pilot_plus1",
         "pilot_sum_by_row"
       ],
-      "invalid_toml_rejected": true
+      "invalid_toml_rejected": true,
+      "encode_roundtrip_byte_equal": true,
+      "roundtrip_manifests": [
+        "pilot_hcat2",
+        "pilot_plus1",
+        "pilot_sum_by_row"
+      ],
+      "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+      "generated_manifests_match_python": true,
+      "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3"
     },
     "verify_all_rust_contracts": {
       "schema_hash": "14df3265dd5df6be",
@@ -322,7 +332,8 @@
     ],
     "tests": "cell_literal_minimal_slice_and_errors",
     "char_dtype": "DType::Char distinct from numeric; char literal preserves Char in AST+CoreVM(MakeCharRow); ischar AST/CoreVM; arithmetic promotes to F64",
-    "string_dtype": "DType::String distinct from Char/F64; double-quoted string literal preserves String in AST/CoreVM(MakeStringRow); isstring AST/CoreVM; String numeric operator -> matlabc:TypeError; disp renders text"
+    "string_dtype": "DType::String distinct from Char/F64; double-quoted string literal preserves String in AST/CoreVM(MakeStringRow); isstring AST/CoreVM; String numeric operator -> matlabc:TypeError; disp renders text",
+    "string_ops": "String concat (+) and comparisons (==/~=/<...), class dtype names, isstring/ischar; mixed string+non-string TypeError"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -332,7 +343,7 @@
       "toml"
     ],
     "offline": true,
-    "tests_passed": 3,
+    "tests_passed": 6,
     "schema_version": 2,
     "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
     "schema_hash_matches_python": true,
@@ -347,10 +358,13 @@
       "pilot_hcat2",
       "pilot_plus1",
       "pilot_sum_by_row"
-    ]
+    ],
+    "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+    "generated_manifests_match_python": true,
+    "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3"
   },
   "behavior_spec_counts": {
-    "failure_samples": 42,
+    "failure_samples": 44,
     "unsupported_registry_entries": 9
   }
 }

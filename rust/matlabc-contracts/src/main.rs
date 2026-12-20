@@ -28,6 +28,14 @@ fn main() {
                 Err(e) => { eprintln!("{}", e); exit(1); }
             }
         }
+        "generate-manifest" => {
+            if args.len() < 7 { eprintln!("usage: generate-manifest <workspace.toml> <generated_dir> <rule_set_hash> <evidence_root> <out.mcbc> [c_rc] [rust_rc]"); exit(2); }
+            let cc=args.get(7).and_then(|s|s.parse::<i64>().ok()).unwrap_or(0); let rr=args.get(8).and_then(|s|s.parse::<i64>().ok()).unwrap_or(0);
+            match generate_manifest(&args[2],&args[3],&args[4],&args[5],cc,rr).and_then(|m| encode_manifest(&m).map(|b|(m,b))) {
+                Ok((m,b)) => { if let Err(e)=std::fs::write(&args[6],&b){eprintln!("{}",e);exit(1);} println!("MANIFEST-GENERATED {} bytes={} sha={}", m.workspace_id, b.len(), &hex(&sha256(&b))[..16]); }
+                Err(e)=>{eprintln!("{}",e);exit(1);}
+            }
+        }
         "validate-target" => { if args.len()<3 { exit(2); } match load_target(&args[2]) { Ok(x) => println!("TARGET-OK {} sections={}", x.name, x.sections.len()), Err(e) => { eprintln!("{}",e); exit(1); } } }
         "validate-workspace" => { if args.len()<3 { exit(2); } match load_workspace(&args[2]) { Ok(x) => println!("WORKSPACE-OK {} allocs={}", x.id, x.allocations.len()), Err(e) => { eprintln!("{}",e); exit(1); } } }
         "validate-functions" => { if args.len()<3 { exit(2); } match load_functions(&args[2]) { Ok(x) => println!("FUNCTIONS-OK {} funcs={}", x.group, x.functions.len()), Err(e) => { eprintln!("{}",e); exit(1); } } }
