@@ -328,8 +328,6 @@ def _apply_op(oid, args):
         return _op_vcat(args[0], args[1])
     if oid == "OP-SETDIFF":
         return _op_setdiff(args[0], args[1])
-    if oid == "OP-COLRANGE":
-        return _op_colrange(args[0], _i(args[1]), _i(args[2]))
     if oid == "OP-INDEX":
         a, i = args[0], _i(args[1])
         if i < 1 or i > len(a.data):
@@ -369,7 +367,7 @@ def _apply_op(oid, args):
         return Arr([_safe(v) for v in args[0].data], list(args[0].shape))
     if oid == "OP-COLRANGE":
         a = args[0]
-        lo = int(args[1]); hi = int(args[2])
+        lo = _i(args[1]); hi = _i(args[2])
         sh = a.shape or [len(a.data)]
         if len(sh) < 2:
             raise ValueError("colrange 需要 2-D")
@@ -380,7 +378,7 @@ def _apply_op(oid, args):
             raise ValueError("colrange 越界")
         k = hi - lo + 1
         d = [a.data[i * cols + (lo - 1 + j)]
-             for j in range(k) for i in range(rows)]
+             for i in range(rows) for j in range(k)]
         return Arr(d, [rows, k])
     if oid == "OP-COL":
         a = args[0]
@@ -500,17 +498,15 @@ def _apply_op(oid, args):
     if oid == "OP-SIZE":
         # 维度实参是**装箱后的 Arr**（R1332：写 `int(Arr)` 会抛，被上层吞成 None，
         # 于是 `size(x,1)` 这一类全部算不出来 → 覆盖率 0%）。
-        if len(args) > 1:
-            _d = args[1]
-            dim = int(_d.data[0]) if isinstance(_d, Arr) else int(_d)
-        else:
-            dim = 1
         sh = list(args[0].shape) or [len(args[0].data)]
-        # 1 维视为**行向量 1×n**（MATLAB 里 `[4]` 就是 1×4）：
-        # 于是 `size(x,1) == 1`、`size(x,2) == n` —— C 侧就是这么算的（C 报 1、VM 报 4，实测过）。
+        # 1 维视为行向量 1×n（MATLAB：size([4]) == [1,4]）
         if len(sh) == 1:
             sh = [1, sh[0]]
-        val = sh[dim - 1] if dim <= len(sh) else (1 if args[0].data else 0)
+        if len(args) == 1:
+            return Arr([float(x) for x in sh], [len(sh)])
+        _d = args[1]
+        dim = int(_d.data[0]) if isinstance(_d, Arr) else int(_d)
+        val = sh[dim - 1] if 1 <= dim <= len(sh) else (1 if args[0].data else 0)
         return Arr([float(val)], [1])
     if oid == "OP-RANGE":
         # 参考实现：`lo:hi` 生成 [lo, lo+1, …, hi]（步长 1），列向量。
@@ -783,10 +779,11 @@ def exec_block(stmts, env, by_name, depth=0):
             if oid == "OP-SETIDX2":
                 # `A(i,j) = v` 就地写（R1335：这个分支原先**根本不存在**，
                 # vm_gap 里却把它标成"由 exec_block 处理"—— 标注不能代替实现）。
-                v = env.get(args[0]) if args[0] in env else None
+                # MIR order for OP-SETIDX2 is op:OP-SETIDX2:<dst>:<i>:<j>:<value-expr>
+                i = _num(args[0], env)
+                j = _num(args[1], env)
+                v = env.get(args[2]) if args[2] in env else None
                 dst = env.get(lhs)
-                i = _num(args[1], env)
-                j = _num(args[2], env)
                 if v is None or dst is None or i is None or j is None:
                     return False
                 if len(dst.shape) != 2:

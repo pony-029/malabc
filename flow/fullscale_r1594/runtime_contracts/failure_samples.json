@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 22:26:00",
+  "generated_at": "2026-12-20 22:32:01",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,9 +175,9 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "84 compared/passed, mismatch=0; 3 explicit unsupported buckets (multi/no-output2: Python VM OP-SETIDX2/OP-COLRANGE not drivable; UnsupportedOperator1: size single-arg oracle OP-SIZE divergence); 84 unique bytecode_fps",
+      "expect": "87 compared/passed (ALL numeric examples), mismatch=0, unsupported=0; 87 unique bytecode_fps",
       "implemented": true,
-      "note": "sample_set_fp 04684bfafb7eb936; fixes: Unary verifier net-depth, vector index gather, [] empty matrix, unary ~/transpose; remaining explicit buckets"
+      "note": "sample_set_fp 04684bfafb7eb936; all 87 numeric examples parity; oracle fixes OP-SETIDX2 arg order/OP-COLRANGE layout/OP-SIZE single-arg; sizeall now compares [1,4]"
     },
     {
       "id": "COREVM-07",
@@ -248,6 +248,13 @@
       "category": "CoreVM short-circuit ||/&& + general vertical matrix blocks",
       "source": "cmp_empty isempty(a)||a>0; cmp_or; vcat2 [a;b] with 2x2 + 1x2",
       "expect": "ShortOrJump/ShortAndJump truth short-circuit; MakeMatrix general block vcat; compare 81->84, unsupported 6->3, mismatch=0",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-17",
+      "category": "Oracle fixes + CoreVM size -> full 87/87 parity",
+      "source": "mir_eval OP-SETIDX2/OP-COLRANGE/OP-SIZE + CoreVM size; all 87 numeric examples",
+      "expect": "87/87 passed, mismatch=0, unsupported=0; 87 bytecode_fps; sizeall now [1,4] consensus",
       "implemented": true
     }
   ]

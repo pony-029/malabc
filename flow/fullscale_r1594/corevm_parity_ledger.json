@@ -1,22 +1,19 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220222550",
-  "ts": "2026-12-20 22:25:50",
-  "commit": "c2b4154c",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220223151",
+  "ts": "2026-12-20 22:31:51",
+  "commit": "504e5c52",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 84,
-  "passed": 84,
+  "compared": 87,
+  "passed": 87,
   "failed": 0,
-  "unsupported": 3,
+  "unsupported": 0,
   "mismatch": 0,
-  "buckets": {
-    "multi_or_no_output": 2,
-    "matlabc:UnsupportedOperator": 1
-  },
-  "bytecode_fps_unique": 84,
+  "buckets": {},
+  "bytecode_fps_unique": 87,
   "sample_bytecode_fp": "249fd04bbec828a7",
   "cases": [
     {
@@ -417,8 +414,9 @@
     },
     {
       "sample": "setij",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "997853dad0df6378",
+      "len": 1
     },
     {
       "sample": "shadowij",
@@ -434,8 +432,9 @@
     },
     {
       "sample": "sizeall",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedOperator"
+      "bucket": "passed",
+      "bytecode_fp": "7f1a079527ea9cc3",
+      "len": 2
     },
     {
       "sample": "sizerow1d",
@@ -487,8 +486,9 @@
     },
     {
       "sample": "tailcols",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "1e65c724cc232123",
+      "len": 4
     },
     {
       "sample": "transit",

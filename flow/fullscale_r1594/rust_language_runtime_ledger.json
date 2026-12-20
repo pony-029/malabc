@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 22:26:00",
+  "ts": "2026-12-20 22:32:01",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 128,
+  "passed": 131,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -134,7 +134,8 @@
       "CoreVM verifier Unary net-depth + vector index gather + empty matrix; parity 77/77 mismatch0, unsupported10",
       "CoreVM indexed assignment 1D/2D + ColumnGet vector slice; parity 78/78 mismatch0 unsupported9",
       "CoreVM log10/log2 + multi-output functions/1xn row args parity; 81/81 mismatch0, unsupported6",
-      "CoreVM short-circuit &&/|| + general vertical matrix blocks; parity 84/84 mismatch0 unsupported3"
+      "CoreVM short-circuit &&/|| + general vertical matrix blocks; parity 84/84 mismatch0 unsupported3",
+      "Full 87/87 numeric corpus CoreVM parity passed mismatch0 unsupported0; oracle fixes + CoreVM size single-arg"
     ]
   },
   "octave_reference": {
@@ -162,21 +163,18 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220222550",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220223151",
     "samples_total": 87,
-    "compared": 84,
-    "passed": 84,
+    "compared": 87,
+    "passed": 87,
     "failed": 0,
-    "unsupported": 3,
+    "unsupported": 0,
     "mismatch": 0,
-    "bytecode_fps_unique": 84,
+    "bytecode_fps_unique": 87,
     "sample_set_fp": "04684bfafb7eb936",
-    "buckets": {
-      "multi_or_no_output": 2,
-      "matlabc:UnsupportedOperator": 1
-    },
+    "buckets": {},
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "short-circuit ||/&& + general vcat matrix blocks; parity 84/84 mismatch0 unsupported3 (2 oracle non-drivable setidx/colrange, 1 size single-arg oracle divergence)"
+    "note": "ALL 87 numeric examples parity 87/87 passed mismatch0 unsupported0; oracle OP-SETIDX2 order/OP-COLRANGE layout/OP-SIZE single-arg fixed; CoreVM size enabled"
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
