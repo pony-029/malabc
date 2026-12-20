@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220231543",
-  "ts": "2026-12-20 23:15:43",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220232510",
+  "ts": "2026-12-20 23:25:10",
   "dirs": [
     "numeric",
     "edge",
@@ -11,7 +11,7 @@
     "nouns",
     "proj"
   ],
-  "commit": "02c15bae",
+  "commit": "aa8e503d",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "e2c82438e34ebf88",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",

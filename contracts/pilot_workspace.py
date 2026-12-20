@@ -4,24 +4,11 @@ import glob, hashlib, io, json, os, sqlite3, subprocess, sys, time
 try: import tomli as toml
 except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM
-ALLOWED_WS={'schema_version','id','version','algorithm_id','target_profile_id','target_profile_version','function','units','malloc_allowed','stack_limit_bytes','stack_peak_bytes','heap_limit_bytes','heap_bytes','overflow_policy','budgets','allocations','scratch_pools','_comment'}
-ALLOWED_BUDGET={'section','bytes','stack_bytes','heap_bytes'}
-ALLOWED_ALLOC={'id','name','section','dtype','rows','cols','elem_bytes','bytes','align_bytes','dma','dynamic','dynamic_bounds'}
-ALLOWED_SCRATCH={'pool_id','section','bytes','align_bytes','reuse_group','live_from','live_to'}
+sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM; import typed_schema as TS
 def validate(path, con, is_red=False):
     d=toml.loads(io.open(path,encoding='utf-8').read()); errs=[]
-    for k in d:
-        if k not in ALLOWED_WS: errs.append(('MW-SCHEMA-010','unknown workspace field '+k))
-    for b in d.get('budgets',[]):
-        for k in b:
-            if k not in ALLOWED_BUDGET: errs.append(('MW-SCHEMA-010','unknown budget field '+k))
-    for a in d.get('allocations',[]):
-        for k in a:
-            if k not in ALLOWED_ALLOC: errs.append(('MW-SCHEMA-010','unknown allocation field '+k))
-    for p in d.get('scratch_pools',[]):
-        for k in p:
-            if k not in ALLOWED_SCRATCH: errs.append(('MW-SCHEMA-010','unknown scratch field '+k))
+    try: TS.validate_workspace(d)
+    except TS.SchemaError as e: errs.append((e.code, str(e))); return d,errs,{}, {}, {}
     d.setdefault('malloc_allowed',False)
     pid=d['target_profile_id']; pv=d['target_profile_version']; prof=con.execute('SELECT * FROM target_profiles WHERE id=? AND version=?',(pid,pv)).fetchone()
     if not prof: errs.append(('MW-MAP-008','target profile missing'))
@@ -126,7 +113,7 @@ def main():
         io.open(os.path.join(outdir,'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
         out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
-    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_unknown':'MW-SCHEMA-010'}
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
     reds=[]
     for nm,code in expect.items():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got

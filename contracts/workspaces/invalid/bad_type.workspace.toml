@@ -1,0 +1,33 @@
+schema_version = 1
+id = "bad_type"
+version = "1.0.0"
+algorithm_id = "plus1"
+target_profile_id = "mcu_256k"
+target_profile_version = "1.0.0"
+function = "plus1"
+units = "bytes"
+malloc_allowed = false
+stack_limit_bytes = "1024"
+stack_peak_bytes = 512
+heap_bytes = 0
+overflow_policy = "none_no_int"
+
+[[budgets]]
+section = "tcm"
+bytes = 128
+stack_bytes = 512
+heap_bytes = 0
+
+[[allocations]]
+id = "x"
+name = "x"
+section = "tcm"
+dtype = "f64"
+rows = 1
+cols = 3
+elem_bytes = 8
+bytes = 24
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []

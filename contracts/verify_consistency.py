@@ -11,6 +11,9 @@ def h16(path):
     return hashlib.sha256(io.open(path,'rb').read()).hexdigest()[:16]
 
 def main():
+    global ROOT
+    import argparse
+    ap=argparse.ArgumentParser(); ap.add_argument('--root', default=ROOT); args=ap.parse_args(); ROOT=os.path.abspath(args.root)
     errors=[]; checks={}
     db=os.path.join(ROOT,'contracts','index','contracts.sqlite')
     if not os.path.isfile(db):
@@ -124,7 +127,8 @@ def main():
     if not selftest.get('selftest_ok'): errors.append('manifest selftest failed')
     con.close()
     let={'schema':'contracts-consistency/v1','run_id':'FS-R1594-CONTRACTS-CONSISTENCY-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'counts':counts,'checks':checks,'workspaces':per_ws,'errors':errors,'all_green':not errors}
-    io.open(os.path.join(ROOT,'flow','fullscale_r1594','contracts_consistency_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(let,ensure_ascii=False,indent=2)+'\n')
+    lp=os.path.join(ROOT,'flow','fullscale_r1594','contracts_consistency_ledger.json'); os.makedirs(os.path.dirname(lp),exist_ok=True)
+    io.open(lp,'w',encoding='utf-8',newline='\n').write(json.dumps(let,ensure_ascii=False,indent=2)+'\n')
     print('CONTRACTS-CONSISTENCY:',{'counts':counts,'checks':checks,'workspaces':{k:{'linker_rc':v['linker_rc'],'linker_ok':v['linker_ok'],'manifest_sha16':v['manifest_sha16']} for k,v in per_ws.items()},'errors':len(errors),'all_green':let['all_green']})
     return 0 if let['all_green'] else 1
 

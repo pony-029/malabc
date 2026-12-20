@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pilot L1(TOML)->L3(SQLite) contract loader/validator. No runtime JSON dependency."""
 import glob, hashlib, io, json, os, sqlite3, sys, time
+import typed_schema as TS
 try: import tomli as toml
 except Exception: import toml as _t; toml=type('T',(),{'loads':staticmethod(_t.loads)})
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,10 +16,8 @@ def main():
   raw,sha=canon_file(p)
   try: d=toml.loads(raw.decode('utf-8'))
   except Exception as e: errs.append({'file':os.path.basename(p),'error':'MW-PARSE '+str(e)}); continue
-  allowed_top={'schema_version','version','pointer_bits','word_bytes','malloc_allowed','align_bytes','name','id','abi','arch','tcm_max_array','isa','sections','custom_isa','_comment','_isa_comment'}
-  allowed_sec={'name','capacity_bytes','align_bytes','dma_capable','max_array_bytes','kind','note'}
-  bad=[k for k in d if k not in allowed_top]+['sections.'+k for s in d.get('sections',[]) for k in s if k not in allowed_sec]
-  if bad: errs.append({'file':os.path.basename(p),'error':'MW-SCHEMA-010 unknown keys '+str(sorted(bad))}); continue
+  try: TS.validate_target_profile(d)
+  except TS.SchemaError as e: errs.append({'file':os.path.basename(p),'error':e.code+' '+str(e)}); continue
   name=d.get('name') or d.get('id'); ver=d.get('version'); missing=[k for k in ('schema_version','version','pointer_bits','word_bytes','malloc_allowed','isa','sections') if k not in d]
   if not name or missing: errs.append({'file':os.path.basename(p),'error':'MW-SCHEMA missing '+str(missing)}); continue
   secs=d['sections']; ok=True
@@ -39,7 +38,7 @@ def main():
    if not same: errs.append({'file':name,'error':'legacy JSON parity mismatch'})
    results.append({'profile':name,'version':ver,'sections':len(secs),'total_capacity_bytes':sum(s['capacity_bytes'] for s in secs),'legacy_json_same':same,'sha256':sha})
  con.commit(); con.close()
- led={'schema':'mapping-workspace-pilot-ledger/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'commit':__import__('subprocess').check_output(['git','rev-parse','--short=8','HEAD'],cwd=ROOT).decode().strip(),'stage':'P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)','profiles':results,'errors':errs,'counts':{'profiles':len(results),'errors':len(errs)},'all_green':len(results)==2 and not errs,'pending':['CapnProto schema codegen/Rust typed contract (capnp toolchain absent); L2 typed model remains Python strict validator + deterministic binary manifest pilot']}
+ led={'schema':'mapping-workspace-pilot-ledger/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'commit':__import__('subprocess').check_output(['git','rev-parse','--short=8','HEAD'],cwd=ROOT).decode().strip(),'stage':'P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)','profiles':results,'errors':errs,'counts':{'profiles':len(results),'errors':len(errs)},'all_green':len(results)==2 and not errs,'pending':['CapnProto/Rust strong typed codegen (capnp absent); current L2 = stdlib dataclass typed schema (contracts/typed_schema.py) + deterministic binary manifest pilot']}
  io.open(os.path.join(ROOT,'flow','fullscale_r1594','mapping_workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
  print('CONTRACT-PILOT:',led['counts'],'green',led['all_green'],'profiles',[(r['profile'],r['sections'],r['legacy_json_same']) for r in results],'errors',errs)
  return 0 if led['all_green'] else 1

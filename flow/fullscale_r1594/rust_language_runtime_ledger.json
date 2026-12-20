@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 23:15:59",
+  "ts": "2026-12-20 23:25:20",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 33,
+      "passed": 34,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 161,
+  "passed": 162,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -137,7 +137,8 @@
       "Full 87/87 numeric corpus CoreVM parity passed mismatch0 unsupported0; oracle fixes + CoreVM size single-arg",
       "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args for i64/shapeless + multi-function entry selection; parity expanded 87->107 passed mismatch0 unsupported7; runtime tests 32/32",
       "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args/multi-function entry + oracle scalar boxing; parity 108/108 passed mismatch0 unsupported6; runtime tests 32/32",
-      "Directory MIR bundle parity + 1D vector * elementwise AST/CoreVM + oracle 1D transpose/linear slice + AST reducers (sum/mean/max/min/any/all/diff); parity 114/114 passed mismatch0 unsupported0; runtime tests 33/33"
+      "Directory MIR bundle parity + 1D vector * elementwise AST/CoreVM + oracle 1D transpose/linear slice + AST reducers (sum/mean/max/min/any/all/diff); parity 114/114 passed mismatch0 unsupported0; runtime tests 33/33",
+      "Minimal dynamic slice: AST constrained Cell literal {..}, c{i}, length/numel(cell); type errors explicit; CoreVM Cell unsupported; runtime tests 34/34"
     ]
   },
   "octave_reference": {
@@ -193,12 +194,12 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "c9778d7ef80343b87b42c9314b491a0e000cfbc92e1b583668f979e23c0e3925",
+    "wiki_sha256": "9e42f1637cab9ba520dc3278deddd9149212174ca03a8d34c80901798678aad1",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
-    "red_samples_caught": 6,
-    "red_samples_total": 6,
+    "red_samples_caught": 7,
+    "red_samples_total": 7,
     "manifest_selftest": {
       "roundtrip": true,
       "tamper_rejected": true,
@@ -241,7 +242,15 @@
         "red_caught": true
       }
     },
-    "schema_columns": "allocations.bytes/elem_bytes added to SQLite schema; strict L1 deny_unknown_fields MW-SCHEMA-010 with red sample bad_unknown"
+    "schema_columns": "allocations.bytes/elem_bytes added to SQLite schema; strict L1 deny_unknown_fields MW-SCHEMA-010 with red sample bad_unknown",
+    "typed_schema": "contracts/typed_schema.py dataclass strict models (TargetProfile/Section/Workspace/Budget/Allocation/ScratchPool/FunctionMapping)",
+    "verify_all_selftest_red": {
+      "clean_rc": 0,
+      "bad_manifest_rc": 1,
+      "bad_hash_rc": 1,
+      "bad_linker_rc": 1,
+      "ok": true
+    }
   },
   "known_issues": [],
   "oracle_notes": {
@@ -254,5 +263,21 @@
     "MUL_1D_ELEMENTWISE": "mir.py treats non-2D operands as OP-MUL elementwise; AST/CoreVM aligned for 1D*1D"
   },
   "corevm_python_parity_note": "see corevm_python_parity",
-  "known_issues_note": "GATE-F084 resolved: case_block_assign_stays_inside upgraded to semantic block-membership assertion; direct run PASS 2026-12-20"
+  "known_issues_note": "GATE-F084 resolved: case_block_assign_stays_inside upgraded to semantic block-membership assertion; direct run PASS 2026-12-20",
+  "dynamic_value_slice": {
+    "status": "partial_minimal",
+    "implemented": [
+      "AST cell literal assign {1,ab,[...]}",
+      "c{i} index with badsubscript out-of-range",
+      "length/numel on cell",
+      "cell as numeric value -> matlabc:UnsupportedSyntax"
+    ],
+    "pending": [
+      "full Value enum",
+      "char/string distinct type",
+      "cell display/assignment growth/cellfun",
+      "CoreVM cell support"
+    ],
+    "tests": "cell_literal_minimal_slice_and_errors"
+  }
 }

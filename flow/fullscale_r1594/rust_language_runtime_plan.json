@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 23:15:59",
+  "generated_at": "2026-12-20 23:25:20",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "动态 Value 最小切片（char/string/cell）与失败样本先行",
+      "item": "完整动态 Value 枚举（先 Char/String 再 Cell/struct）与失败样本",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "L2 强类型 Schema 决策（capnp 不可用则 serde+Postcard/CBOR）",
+      "item": "L2 强类型 Schema 落 Rust 侧（capnp 不可用则 serde+Postcard/CBOR）并复用 typed_schema 字段",
       "status": "next"
     },
     {
@@ -116,8 +116,8 @@
     {
       "id": "N4",
       "priority": "P2",
-      "item": "仓库级门禁回归与 verify_all --with-runtime 固定入口",
-      "status": "done_for_pilot"
+      "item": "完整项目门禁回归（当前 verify_all --with-runtime --selftest-red 全绿）",
+      "status": "next"
     }
   ],
   "redlines": [
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; mapping_workspace_3_workspaces_manifest_mcbc_consistency_gate_green; f084_closed; verify_all_single_entry; l2_capnp_dynamic_value_planned",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; ast_minimal_cell_slice; typed_schema_dataclass; verify_all_with_runtime_and_selftest_red_green; f084_closed; l2_capnp_dynamic_value_pending",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -473,7 +473,8 @@
       "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
       "contracts/verify_consistency.py",
       "flow/fullscale_r1594/contracts_consistency_ledger.json",
-      "contracts/verify_all.py"
+      "contracts/verify_all.py",
+      "contracts/typed_schema.py"
     ],
     "pilot_result": {
       "profiles": 2,
@@ -492,8 +493,8 @@
     "workspace_pilot_result": {
       "workspaces": 3,
       "valid_errors": 0,
-      "red_caught": 6,
-      "red_total": 6,
+      "red_caught": 7,
+      "red_total": 7,
       "manifest_selftest": {
         "roundtrip": true,
         "tamper_rejected": true,
@@ -552,7 +553,8 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "c9778d7ef80343b87b42c9314b491a0e000cfbc92e1b583668f979e23c0e3925"
-    }
+      "wiki_sha256": "9e42f1637cab9ba520dc3278deddd9149212174ca03a8d34c80901798678aad1"
+    },
+    "typed_schema": "contracts/typed_schema.py"
   }
 }

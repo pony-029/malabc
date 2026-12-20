@@ -1,13 +1,32 @@
 # -*- coding: utf-8 -*-
 """Single entry for contracts verification: validate -> mappings -> workspaces -> wiki -> consistency.
 Optional --with-runtime also runs cargo tests and CoreVM parity, printing all key readings."""
-import argparse, io, json, os, subprocess, sys
+import argparse, io, json, os, shutil, subprocess, sys, tempfile
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(p):
     fp=os.path.join(ROOT,p)
     return json.load(io.open(fp,encoding='utf-8'))
+def selftest_red():
+    tmp=tempfile.mkdtemp(prefix='verify_all_red_')
+    try:
+        shutil.copytree(os.path.join(ROOT,'contracts'),os.path.join(tmp,'contracts'))
+        os.makedirs(os.path.join(tmp,'flow','fullscale_r1594'),exist_ok=True)
+        cmd=[sys.executable,os.path.join(ROOT,'contracts','verify_consistency.py'),'--root',tmp]
+        def run(): return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        clean=run()
+        mp=os.path.join(tmp,'contracts','generated','pilot_plus1','manifest.mcbc'); orig=io.open(mp,'rb').read()
+        b=bytearray(orig); b[len(b)//2]^=1; io.open(mp,'wb').write(bytes(b)); bad_m=run(); io.open(mp,'wb').write(orig)
+        hp=os.path.join(tmp,'contracts','generated','pilot_plus1','workspace_config.h'); oh=io.open(hp,'rb').read()
+        io.open(hp,'wb').write(oh+b'\n'); bad_h=run(); io.open(hp,'wb').write(oh)
+        lp=os.path.join(tmp,'contracts','generated','pilot_plus1','linker.ld'); ol=io.open(lp,encoding='utf-8').read()
+        io.open(lp,'w',encoding='utf-8',newline='\n').write(ol.replace('} > ','} > NOPE_')); bad_l=run(); io.open(lp,'w',encoding='utf-8',newline='\n').write(ol)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode}
+        ok=clean.returncode==0 and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc'))
+        return ok,checks
+    finally:
+        shutil.rmtree(tmp,ignore_errors=True)
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); a=ap.parse_args()
+    ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); ap.add_argument('--selftest-red',action='store_true'); a=ap.parse_args()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','export_wiki.py')])
     if r.returncode!=0: print('VERIFY-ALL: contracts pipeline FAILED'); return r.returncode
     ledgers=[('mapping_workspace_pilot_ledger.json',None),('mapping_pilot_ledger.json',None),('workspace_pilot_ledger.json',None),('wiki_compile_pilot_ledger.json',None),('contracts_consistency_ledger.json',None)]
@@ -31,6 +50,8 @@ def main():
         pout=pr.stdout.decode('utf-8','replace').strip().splitlines()
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})
         good=good and rt_ok and pr.returncode==0
+    if a.selftest_red:
+        ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1
 if __name__=='__main__': raise SystemExit(main())

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pilot L2 mapping: functions TOML + MIR -> stable IDs -> SQLite mappings/aliases + evidence anchors."""
 import hashlib, io, json, os, sqlite3, subprocess, sys, tempfile, time
+import typed_schema as TS
 try: import tomli as toml
 except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,10 +12,9 @@ def main():
     doc=toml.loads(io.open(os.path.join(ROOT,'contracts','functions','mvp.functions.toml'),encoding='utf-8').read())
     con=sqlite3.connect(os.path.join(ROOT,'contracts','index','contracts.sqlite')); con.execute('PRAGMA foreign_keys=ON')
     rows=[]; tmp=tempfile.mkdtemp(prefix='mapping_pilot_'); now=time.strftime('%Y-%m-%d %H:%M:%S'); merrs=[]
-    allowed_fn={'name','source','target_profile','c_symbol','rust_symbol','calling_conv','return_slot','nargout_min','nargout_max','varargin','varargout','reentrant','isr_safe','overflow_policy','rules','evidence'}
     for fn in doc['functions']:
-        bad=[k for k in fn if k not in allowed_fn]
-        if bad: merrs.append({'function':fn.get('name'),'error':'MW-SCHEMA-010 unknown function keys '+str(sorted(bad))}); continue
+        try: TS.validate_function_mapping(fn)
+        except TS.SchemaError as e: merrs.append({'function':fn.get('name'),'error':e.code+' '+str(e)}); continue
         src=os.path.join(ROOT,fn['source']); mf=os.path.join(tmp,fn['name']+'.mir')
         r=subprocess.run([sys.executable,os.path.join(ROOT,'translate','mir.py'),src,'-o',mf],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
         if r.returncode!=0 or not os.path.isfile(mf): raise SystemExit('MIR failed '+fn['name'])

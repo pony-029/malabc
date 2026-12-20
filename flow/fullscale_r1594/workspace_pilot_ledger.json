@@ -1,7 +1,7 @@
 {
   "schema": "workspace-pilot/v1",
   "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
-  "ts": "2026-12-20 23:16:29",
+  "ts": "2026-12-20 23:24:39",
   "workspaces": [
     {
       "workspace": "pilot_hcat2",
@@ -97,6 +97,14 @@
     },
     {
       "file": "bad_unknown.workspace.toml",
+      "expected": "MW-SCHEMA-010",
+      "got": [
+        "MW-SCHEMA-010"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_type.workspace.toml",
       "expected": "MW-SCHEMA-010",
       "got": [
         "MW-SCHEMA-010"
