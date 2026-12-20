@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 21:06:33",
+  "ts": "2026-12-20 21:24:31",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 89,
+  "passed": 98,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -129,7 +129,8 @@
       "CoreVM user functions/calls/recursion/multi-output + AST-oracle match",
       "function .mcbc payload serialization/deserialization/checksum + run_core_module functions",
       "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0",
-      "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0"
+      "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0",
+      "CoreVM logical mask indexing + MakeMatrix 3+ rows column-major; parity 54/54 mismatch0"
     ]
   },
   "octave_reference": {
@@ -157,26 +158,26 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220210622",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220212420",
     "samples_total": 87,
-    "compared": 45,
-    "passed": 45,
+    "compared": 54,
+    "passed": 54,
     "failed": 0,
-    "unsupported": 42,
+    "unsupported": 33,
     "mismatch": 0,
-    "bytecode_fps_unique": 45,
+    "bytecode_fps_unique": 54,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:dimagree": 10,
       "MATLAB:UndefinedVariable": 22,
       "matlabc:UnsupportedOperator": 1,
       "matlabc:UnsupportedSyntax": 1,
       "matlabc:ParseError": 1,
       "multi_or_no_output": 3,
+      "MATLAB:dimagree": 1,
       "matlabc:BytecodeInvalid": 2,
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "Condition truth fixed to MATLAB nonempty/all-nonzero (AST+CoreVM); parity 45/45 mismatch0; unsupported42 explicit"
+    "note": "Logical mask indexing + 3+ row MakeMatrix fixed; parity 54/54 mismatch0; unsupported33 (UndefinedVariable22, multi3, dimagree1...)"
   }
 }

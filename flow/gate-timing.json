@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-20 21:07:37",
- "total_s": 27.5,
+ "ts": "2026-12-20 21:25:36",
+ "total_s": 27.8,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
+   "s": 13.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,6 +59,13 @@
    "why": ""
   },
   {
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
@@ -66,14 +73,28 @@
    "why": ""
   },
   {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_boundary_reverse.py",
    "s": 0.3,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
+   "gate": "check_c_frontend_shapes.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_cerebellum.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -101,13 +122,6 @@
    "why": ""
   },
   {
-   "gate": "check_boundary_reverse.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_brain_growth.py",
    "s": 0.2,
    "ok": true,
@@ -119,20 +133,6 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_c_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_cerebellum.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -318,13 +318,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -367,15 +360,22 @@
    "why": ""
   },
   {
-   "gate": "check_unified_graph.py",
+   "gate": "check_version_scheme.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_version_scheme.py",
-   "s": 0.2,
+   "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

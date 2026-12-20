@@ -1,34 +1,35 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220210622",
-  "ts": "2026-12-20 21:06:22",
-  "commit": "0defe6ef",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220212420",
+  "ts": "2026-12-20 21:24:20",
+  "commit": "f70e5de1",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 45,
-  "passed": 45,
+  "compared": 54,
+  "passed": 54,
   "failed": 0,
-  "unsupported": 42,
+  "unsupported": 33,
   "mismatch": 0,
   "buckets": {
-    "MATLAB:dimagree": 10,
     "MATLAB:UndefinedVariable": 22,
     "matlabc:UnsupportedOperator": 1,
     "matlabc:UnsupportedSyntax": 1,
     "matlabc:ParseError": 1,
     "multi_or_no_output": 3,
+    "MATLAB:dimagree": 1,
     "matlabc:BytecodeInvalid": 2,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 45,
-  "sample_bytecode_fp": "0a5baec6b44c8060",
+  "bytecode_fps_unique": 54,
+  "sample_bytecode_fp": "249fd04bbec828a7",
   "cases": [
     {
       "sample": "above",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "249fd04bbec828a7",
+      "len": 3
     },
     {
       "sample": "anyv",
@@ -84,23 +85,27 @@
     },
     {
       "sample": "col2sum",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "c3e7f9b435e3cc38",
+      "len": 1
     },
     {
       "sample": "colmax_loop",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "3cbea48fd2669837",
+      "len": 1
     },
     {
       "sample": "colmean",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "2d85c4fb65226521",
+      "len": 3
     },
     {
       "sample": "colsum_loop",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "b8f2cfdcd7b775cc",
+      "len": 1
     },
     {
       "sample": "condsize",
@@ -274,8 +279,9 @@
     },
     {
       "sample": "mmul",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "d08ce68930e6e2da",
+      "len": 4
     },
     {
       "sample": "ncols",
@@ -358,8 +364,9 @@
     },
     {
       "sample": "relu",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "c7f12f68c8142261",
+      "len": 5
     },
     {
       "sample": "rng_demo",
@@ -375,8 +382,9 @@
     },
     {
       "sample": "row1",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "4c6de97771154986",
+      "len": 2
     },
     {
       "sample": "scalar_cond",
@@ -490,8 +498,9 @@
     },
     {
       "sample": "while2d",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "e083be88c897cdcc",
+      "len": 1
     },
     {
       "sample": "while_acc",

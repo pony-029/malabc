@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 21:06:33",
+  "generated_at": "2026-12-20 21:24:31",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,7 +175,7 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "45 compared/passed, mismatch=0; 42 explicit unsupported buckets (dimagree10, UndefinedVariable22, multi/no-output3, operator/syntax/parse/mcbc/arg等); 45 unique bytecode_fps",
+      "expect": "54 compared/passed, mismatch=0; 33 explicit unsupported buckets (UndefinedVariable22, multi/no-output3, dimagree1, operator/syntax/parse/mcbc/arg等); 54 unique bytecode_fps",
       "implemented": true,
       "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D added; size withheld oracle divergence; dimagree rises as more functions reach shape rules"
     },
@@ -199,6 +199,13 @@
       "category": "condition truth semantics",
       "source": "if a > 2 (vector condition) / while vector",
       "expect": "MATLAB truth: nonempty and ALL nonzero (AST truth & CoreVM JumpFalse unified); cmp_if passes parity 43->45; dimagree10 remains explicit",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-10",
+      "category": "logical mask indexing + multidim matrix literal",
+      "source": "y=x(x>2); relu; 3-row matrix args colsum_loop/mmul",
+      "expect": "IndexGet mask selects nonzeros; MakeMatrix builds 3+ rows column-major correctly; parity 45->54, dimagree 10->1, unsupported 42->33, mismatch=0",
       "implemented": true
     }
   ]
