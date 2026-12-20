@@ -1,0 +1,129 @@
+# Multi-Function Mapping / Wiki / Workspace-Embedded Memory Contract 分层架构与最小试点方案
+
+## 1. 目标与确认门
+- 目标：把 MATLAB→C/Rust 工程转换中的「多函数映射 + Wiki 解释 + Workspace/嵌入式内存契约」做成**分层契约**，同一份语义资产同时服务 C/Rust 工程生成、Workspace 预算校验、证据审计与 UI/Wiki 展示；**不把全部内容塞进裸 JSON**。
+- 本文件是唯一设计稿；**当前仅出方案与 Schema 草案，等待用户确认后再实现**（不写生成器/不迁移现有 profile/不改门禁/不跑测试）。
+
+## 2. 四层真源（职责与边界）
+```text
+L1 人读源（TOML，可注释/可 diff，禁止作为执行真源）
+   contracts/targets/<profile>.target.toml
+   contracts/workspaces/<algo>.workspace.toml
+   contracts/functions/<group>.functions.toml
+        │ 严格解析/未知字段拒绝/单位显式
+        ▼
+L2 强类型规范（唯一 Schema，跨语言）
+   contracts/capnp/contract.capnp（Cap'n Proto schema）
+   Rust: matlabc-contract（由 capnp 生成 + 编译期校验器）
+   Python: 仅生成/读取 TOML 与导出，不手写第二套字段定义
+        │ 校验/规范化/稳定 ID/预算汇总/事务写入
+        ▼
+L3 本地权威索引（机器权威，非手改）
+   contracts/index/contracts.sqlite（SQLite：WAL/外键/事务/快照）
+   - 函数三元映射、稳定 ID、别名/改名、版本、预算汇总、规则/证据锚点 ID、unsupported
+   - Wiki/图数据库仅为**派生视图**：保存解释/证据定位/失败样本链接，不作执行真源
+        │ 确定性导出（不跑 JSON 运行时解析）
+        ▼
+L4 编译/运行时载荷（生成器消费）
+   .mcbc / manifest：Cap'n Proto 确定性二进制 + SHA-256 校验（JSON 仅报告/导出/仪表盘）
+   生成：C -> workspace_config.h + linker.ld + audit.json；Rust -> config.rs + audit.json
+```
+- **真源优先级**：L2 Schema 定义形状；L3 SQLite 是映射/预算/版本的本地权威索引；L1 TOML 是人读作者源并可重建 L3；Wiki/Graph 只能引用 L3 的稳定 ID 和证据锚点，**不得参与编译真源判定**。
+- **JSON 只允许**：报告、CI 导出、可视化/仪表盘、互操作；生成器与运行时**禁止**解析 JSON 决定内存布局/ABI/预算。
+
+## 3. 代码库深度融合与迁移
+| 现有资产 | 新定位/接口 | 迁移规则 |
+|---|---|---|
+| `tools/targets/mcu_256k.json`、`cortex_a_tcm_ddr.json`、`vendor_dsp.op-map.json` | 旧手写 JSON profile | 试点转成 `.target.toml` + Cap'n Proto 校验；过渡期只读适配器并做字段级对比；不得两套并行修改 |
+| `tools/mlc_project.py`（SQLite workspaces 表） | 旧分析器专用本地库 | 不合并为第二权威；新索引 `contracts/index/contracts.sqlite` 独立 schema；旧表只读迁移/视图 |
+| `tools/mem_sections.py`、`tools/hw_brain.py`、`tools/ntp.py`、`tools/op_backends.py` | 由 JSON profile 读取 | 后续统一经 `matlabc-contract` 读取 typed target profile / budget；先兼容包装，再切唯一入口 |
+| `translate/operators.py` → `runtime_contracts/operators.contract.json` | 算子单源 | 映射契约的资源/溢出/ABI 规则引用算子 ID + 规则 ID；不复制算子表 |
+| `flow/fullscale_r1594/runtime_contracts/mcbc.opcodes.json`、`errors.contract.json`、`failure_samples.json`、`unsupported.registry.json` | 字节码/错误/失败样本单源 | manifest/.mcbc 只引用这些契约 ID 与证据锚点；未支持项显式登记+复评日 |
+| `rust/matlabc-runtime`（CoreVM/contract 读取）、`rust/matlabc-rt`（kernel） | 上游消费者 | 生成 `config.rs` 常量与静态断言；运行时禁止 JSON 解析预算；CoreVM 行为对拍继续绑定 run_id/commit/corpus_fp |
+| `tools/m2c_rust.py`/rustgen、`rust/m2c` C emitter、`c_runtime/` | 工程生成器/遗留 C | 生成 `workspace_config.h`/`linker.ld`/`config.rs` 的薄适配；C 冻结层只接安全修复不扩特性 |
+| `docs/RUST_LANGUAGE_RUNTIME_DESIGN.md`、`docs/RUNTIME_CONTRACT.md`、`flow/fullscale_r1594/*` | 语言/运行时总契约与账本 | 本文件只定义映射/Wiki/Workspace 内存契约；执行仍由总设计与 runtime contract 约束；报告绑定规则 ID、target_profile 版本、workspace 版本 |
+
+## 4. 稳定 ID 与三元映射契约
+**ID 方案（确定性、非路径）**：
+- `matlab_symbol_id = "ms:" + hex(BLAKE3_128("matlab-symbol/v1\0" + canonical_matlab_fqn + "\0" + canonical_signature))`
+- `mir_func_id = "mir:" + hex(BLAKE3_128("mir-func/v1\0" + ms_id + "\0" + canonical_hir_abi_signature + "\0" + contract_semver))`
+- `target_symbol_id = "ts:" + hex(BLAKE3_128("target-symbol/v1\0" + target_profile_namespace + "\0" + canonical_target_abi_symbol + "\0" + target_profile_version))`
+- 约束：ID 输入**绝不包含**文件路径/行号；源码路径与行号只进证据锚点 `ev:<sha256:path:line:col>`；函数改名/移动路径不变 ID，旧 ID 入 `aliases(old_id,new_id,reason,commit)`；同名不同签名 / 不同 target profile 得不同 ID；构建记录碰撞检测与冲突清单。
+- **映射表字段（三元）**：`mapping_id, ms_id, mir_func_id, target_symbol_id, target_backend(c|rust), target_profile_id+version, workspace_id+version, status(mapped|partial|unsupported|planned), unsupported_reason, re_eval_date, contract_version, abi{cc, calling_conv, return_slot(ptr|ptrptr|sret|result), arg_slots[], return_count/nargout_min/nargout_max, varargin, varargout, nargout_checked, varargout_checked, reentrant(bool), isr_safe(bool), recursion_allowed(bool), mutability/alias, alloca_flags}, semantics{params[name,dtype,rank,shape_static,dynamic_dims,unit?], returns[...], error_model}, resources{stack_peak_bytes, heap_bytes, section_budgets, scratch_refs[], alignment_bytes, dma_transfers, overflow_policy(wrap|saturate|error)}, rules[], evidence_anchors[], versions{...}}`。
+- 三端对拍/审计绑定：mapping 的 `rules[]` 引用 `operators/errors/mcbc/failure_samples`，每次生成写 `run_id/commit/corpus_fp/bytecode_fp/target_profile_version/workspace_version`；缺失 mapping/证据/未支持原因 → fail-fast 或显式 unsupported，**不静默降级**。
+
+## 5. Workspace / 内存契约拆分与单位
+三实体独立建模（L2 Schema 内明确引用关系）：
+1. **TargetProfile**（硬件事实）：`profile_id, version, arch, abi, endianness, pointer_bits, align_bytes, isa{order[], accel}, sections[{name, kind(ram/tcm/ddr/rom?), capacity_bytes, align_bytes, dma_capable, executable, max_array_bytes}], stack_limit_bytes, heap_limit_bytes, malloc_allowed(false default), dma_granularity_bytes, overflow_default`；现有 `tools/targets/*.json` 字段保留映射，`_comment` 转 TOML 注释。
+2. **AlgorithmWorkspace**（算法级预算）：`workspace_id, algorithm_id, algo_version, target_profile_ref{id,version}, units("bytes" 等显式枚举), budgets{section: bytes, stack_bytes, heap_bytes, cycles?, latency_ms?}, allocations[{alloc_id,name,section,shape{static[],dynamic_bounds[]},dtype,elem_bytes,count_bytes,align_bytes,dma,owner,mutable}], scratch_pools[{pool_id,section,bytes,align_bytes,reuse_group}], lifetime{live_intervals}, constraints{no_malloc,no_dynamic_shape_unbounded,max_stack_bytes,overflow_policy_required}`。
+3. **FunctionContract**（函数级资源/ABI）：`ms_id/mir_func_id, params/returns shapes+bounds, stack_peak_bytes, heap_bytes=0 enforced, allocations refs, scratch_refs, section_usage map, alignment_bytes, dma refs, return_slots, reentrant/isr_safe/recursion, overflow_policy, error_model, rules/evidence`。
+- **单位规则**：所有数量字段带显式单位后缀 `_bytes/_words/_cycles/_ms`（Schema 用 `Quantity{value:u64, unit: enum(bytes,words,cycles,ms)}`，索引/生成器内部规范化为 bytes/cycles 等并保留原单位用于审计显示）；禁止裸数字/混用 bytes/words；1 word = target profile `word_bytes` 必须在 TargetProfile 声明。
+- **构建期 fail-fast 校验（示例错误码）**：
+  - `MW-ALIGN-001` 对齐非 2 的幂 / 超架构对齐；
+  - `MW-BUDGET-002` section/stack/heap 峰值预算超限；
+  - `MW-MALLOC-003` malloc 未授权但分配/运行时开关请求；
+  - `MW-DYNSHAPE-004` 动态形状缺少上界或超 `max_array_bytes`；
+  - `MW-SCRATCH-005` scratch 复用生命周期重叠/别名冲突；
+  - `MW-DMA-006` DMA 对齐/粒度/段能力不符；
+  - `MW-OVF-007` 整数溢出策略缺失；
+  - `MW-MAP-008` 三元映射缺失/版本不匹配/证据锚点缺失；
+  - `MW-UNIT-009` 单位缺失/混用。
+- 校验失败必须**构建期 fail-fast**并输出 `rule_id + stable_id + target_profile_version + workspace_version + evidence anchor`；生成器不降级为运行时猜测。
+
+## 6. Schema 草案（确认后实现为唯一文件）
+```capnp
+# contracts/capnp/contract.capnp （节选；实现时由 capnp 生成 Rust/Python）
+enum Unit { bytes @0; words @1; cycles @2; ms @3; }
+struct Quantity { value @0 :UInt64; unit @1 :Unit; }
+struct TargetProfile {
+  id @0 :Text; version @1 :Text; arch @2 :Text; abi @3 :Text; pointerBits @4 :UInt8;
+  alignBytes @5 :UInt32; wordBytes @6 :UInt32; mallocAllowed @7 :Bool;
+  isaOrder @8 :List(Text);
+  sections @9 :List(Section);
+}
+struct Section { name @0 :Text; kind @1 :Text; capacity @2 :Quantity; alignBytes @3 :UInt32; dmaCapable @4 :Bool; maxArray @5 :Quantity; }
+struct Workspace {
+  id @0 :Text; algorithmId @1 :Text; version @2 :Text; targetProfileId @3 :Text; targetProfileVersion @4 :Text;
+  budgets @5 :List(Budget); allocations @6 :List(Allocation); scratchPools @7 :List(ScratchPool); noMalloc @8 :Bool; constraints @9 :List(Text);
+}
+struct Allocation { id @0 :Text; name @1 :Text; section @2 :Text; dtype @3 :Text; staticShape @4 :List(UInt64); dynamicBounds @5 :List(UInt64); alignment @6 :Quantity; dma @7 :Bool; }
+struct Budget { section @0 :Text; bytes @1 :Quantity; stackBytes @2 :Quantity; heapBytes @3 :Quantity; cycles @4 :Quantity; latency @5 :Quantity; }
+struct FunctionMapping {
+  msId @0 :Text; mirFuncId @1 :Text; targetSymbolId @2 :Text; backend @3 :Text; profileId @4 :Text; profileVersion @5 :Text;
+  workspaceId @6 :Text; workspaceVersion @7 :Text; status @8 :Text; contractVersion @9 :Text; unsupportedReason @10 :Text; reEvalDate @11 :Text;
+  nargoutMin @12 :UInt32; nargoutMax @13 :UInt32; varargin @14 :Bool; varargout @15 :Bool; reentrant @16 :Bool; isrSafe @17 :Bool;
+  stackPeak @18 :Quantity; heap @19 :Quantity; alignBytes @20 :UInt32; overflowPolicy @21 :Text;
+  rules @22 :List(Text); evidenceAnchors @23 :List(Text);
+}
+```
+- 人读 TOML 示例（target/workspace）字段与上面同名，带 `schema_version = 1`；解析器 `deny_unknown_fields`；数值必须写单位后缀（如 `capacity_bytes = 262144`、`stack_limit_bytes =`）。
+- **SQLite 权威索引**（`contracts/index/contracts.sqlite`，WAL+FK+事务）：
+  `schema_meta, target_profiles(id,version,hash,path_ref), matlab_symbols(id,canonical_key,signature_hash,display_name), mir_functions(id,ms_id,abi_sig_hash,contract_version), target_symbols(id,backend,profile_id,profile_version,abi_name), mappings(ms_id,mir_id,target_id,...), aliases(old_id,new_id,reason,commit,created_at), rules(id,version,scope), evidence_anchors(id,kind,locator_sha256), workspaces(id,version,profile_id,profile_version), allocations(workspace_id,alloc_id,section,bytes,align), budgets(...), unsupported(...), generation_snapshots(run_id,commit,corpus_fp,bytecode_fp,profile_version,workspace_version,rule_set_hash,manifest_hash)`；所有写入单事务并记录快照，禁止 UI 直写表绕过校验器。
+- **Wiki/Graph 视图**：按稳定 ID 聚合解释、证据 `ev:` 锚点、失败样本、规则命中与历史；仅查询/展示，生成 manifest 时必须回查 SQLite + Schema 校验并冻结哈希。
+
+## 7. 生成产物契约（C 与 Rust）
+- **C 工程**：`generated/workspace_config.h`（`#define`/`static const` 预算与对齐常量、`_Static_assert` 编译期断言）、`generated/linker.ld`（MEMORY 区域/容量、`.stack/.heap/.scratch` 保留，不生成可变运行时解析）、`audit/workspace_audit.json`（仅导出报告，含 rule_id/evidence/versions/hashes）；禁止把 JSON 丢给运行时解释。
+- **Rust 工程**：`src/config.rs`（`pub const`/`const _: () = assert!(...)` 对齐/预算/无 malloc 检查）、`config` 通过 `matlabc-rt`/CoreVM 引用同一 `Manifest` 二进制；生成 `audit/workspace_audit.json`。
+- **`.mcbc`/manifest 二进制**：Cap'n Proto 确定性序列化（固定字段顺序/无默认省略/规范化文本），封装 `magic "MCBC" + format_version + contract_abi + runtime_abi + target_profile_id/version + workspace_id/version + compiler_version + rule_set_hash + evidence_root + checksum(SHA-256)`；校验失败 fail-fast；`manifest` 与生成 `workspace_config.h`/`config.rs` 由同一 build snapshot 派生。
+- **可追溯**：每个生成产物包含/伴随 `run_id, commit, corpus_fp, bytecode_fp, target_profile_version, workspace_version, rule_ids, evidence_anchor_ids, manifest_hash`。
+
+## 8. 最小试点方案（待确认后实现）
+**范围（pilot 只做一条竖切，不铺全量）**：
+1. **TargetProfile 试点**：`mcu_256k` 与 `cortex_a_tcm_ddr` 从现有 `tools/targets/*.json` 转 TOML；生成 Cap'n Proto Schema/Rust 类型；保留旧 JSON 只读适配器对拍字段（sections/isa/tcm_max_array/accel）。
+2. **映射试点**：从 numeric 语料选 3 个已有 C/Rust/Python VM 对照的函数（建议 `plus1`、`hcat2`、`sum_by_row`），生成 `ms_id/mir_func_id/target_symbol_id(c)/target_symbol_id(rust)` 三元映射、ABI/返回槽/varargin/nargout/资源字段、规则与证据锚点；验证路径移动不改 ID、改名触发 alias、同名异签名分离。
+3. **Workspace 试点**：一个 2 数组+scratch+栈/堆约束的最小算法 workspace；产物：`workspace_config.h`、`linker.ld`、`config.rs`、`audit/workspace_audit.json`、Cap'n Proto manifest；生成后再用 C/Rust 工程编译期静态断言检查。
+4. **红蓝失败样本**：故意输入 5 类非法 contract（对齐、预算超限、动态上界缺失、malloc 禁止违反、scratch 生命周期冲突），必须构建期 fail-fast 报对应 `MW-*`，不得生成可运行工程。
+5. **索引/证据试点**：SQLite 事务写入两份 target + 3 条映射 + 1 workspace + snapshot；Wiki/Graph 页面只读这些 ID，断网可重建；JSON 报告仅导出。
+**验收判据**：TOML→typed schema→SQLite→manifest→生成产物 hash 一致且可重现；非法 contract 0 漏过；运行时不解析 JSON；三端映射/证据/版本绑定齐全；不改断言/不删样本/不静默降级；不依赖 Octave；既有 C2/Rust 账本分层不混算。
+**试点不包含**：完整全量函数迁移、完整 linker 脚本目标工具链适配、完整 Wiki 前端、全自动工作区求解、classdef/cell 完整映射（归后续，显式 unsupported/planned）。
+
+## 9. 需确认决策（然后才实现）
+1. Schema 主语言选 **Cap'n Proto + Rust 生成校验**是否接受（还是坚持纯 Rust serde + Postcard/CBOR）？
+2. Workspace/Profile 人读格式选 **TOML** 是否接受（旧 JSON 只读适配过渡）？
+3. 稳定 ID 哈希与命名前缀 `ms:/mir:/ts:` 是否接受？ID 是否要持久化随机 UUID 而非内容派生（改名不换 ID 通过 alias）？
+4. 试点函数选 `plus1/hcat2/sum_by_row` 或指定其他 3 个；目标 profile 是否用现有 `mcu_256k`+`cortex_a_tcm_ddr`？
+5. 生成 C 是否允许新增 `workspace_config.h`/`linker.ld` 布局与现有 `c_runtime` 的接口（在 `c_runtime` 外生成，不破坏 legacy C2 基线）？
+
+## 10. 红线与下一步
+- 红线：不改断言、不删样本、不静默降级、不支持项显式登记+复评日；clean-room（Octave 只读本地参考不入库/不链接/不作神谕）；报告绑定 `run_id/commit/corpus_fp/rule_id/target_profile_version/workspace_version`；JSON 不做运行时真源；确认前不实现、不跑项目测试。
+- 下一步（确认后）：按试点 1→2→3→4→5 分批实现，每批产物入 `contracts/`（唯一 schema/索引/审计）与 `flow/fullscale_r1594/` 账本；单源文档原地更新、不更新 Archify、保持工作区干净与推送一致。

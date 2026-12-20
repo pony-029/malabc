@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 21:24:31",
+  "generated_at": "2026-12-20 21:31:14",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -440,5 +440,18 @@
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
     "note": "Logical mask indexing + 3+ row MakeMatrix fixed; parity 54/54 mismatch0; unsupported33 (UndefinedVariable22, multi3, dimagree1...)"
+  },
+  "mapping_workspace_contract": {
+    "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
+    "status": "design_draft_waiting_user_confirmation",
+    "scope": "layered TOML/CapnProto/SQLite/Wiki/.mcbc-manifest + multi-function stable-ID mapping + TargetProfile/AlgorithmWorkspace/FunctionContract + C/Rust generated artifacts",
+    "pilot": [
+      "mcu_256k+cortex_a_tcm_ddr TOML/target schema",
+      "3 mappings plus1/hcat2/sum_by_row triple IDs",
+      "1 workspace + workspace_config.h/linker.ld/config.rs/audit",
+      "5 invalid-contract fail-fast MW-* samples",
+      "SQLite index snapshot + Wiki read-only anchors"
+    ],
+    "decision_items": 5
   }
 }

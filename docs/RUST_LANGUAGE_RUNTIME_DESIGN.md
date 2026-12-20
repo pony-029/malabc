@@ -103,3 +103,6 @@ CORE1
 - 追加实现（条件真值语义）：AST `truth` 与 CoreVM `JumpFalse` 统一 MATLAB 规则「条件数组非空且全部元素非零才为真」（修复向量条件被误报 `dimagree` 的问题）；`cmp_if` 等进入对拍并转绿；对拍升为 **compared 45 / passed 45 / failed 0 / mismatch 0 / unsupported 42**（`dimagree` 10、`UndefinedVariable` 22、multi/no-output 3、operator/syntax/parse/mcbc/arg 等）；45 个不同 `bytecode_fp`。runtime **31/31**、kernel **14/14**。
 
 - 追加实现（逻辑 mask 索引 + 多行矩阵字面量）：AST/CoreVM `IndexGet` 支持同形 mask 选非零元素；CoreVM `MakeMatrix` 不再逐行 vcat（修复 3 行以上矩阵与 2D/1D 混合导致 dimagree），按列主序直接构造；对拍 **compared 54 / passed 54 / failed 0 / mismatch 0 / unsupported 33**（`dimagree` 10→1、`UndefinedVariable` 22、multi/no-output 3 等显式分桶），54 个不同 bytecode_fp；runtime **31/31**、kernel **14/14**。
+
+## 9. 映射/Wiki/Workspace 内存契约设计（待确认后实现）
+- 分层契约（TOML 人读 → Cap'n Proto 强类型唯一 Schema → SQLite 本地权威索引 + Wiki 只读证据视图 → Cap'n Proto `.mcbc`/manifest 二进制 + SHA-256）与三元稳定 ID 映射、TargetProfile/AlgorithmWorkspace/FunctionContract、生成 `workspace_config.h/linker.ld/config.rs` 试点方案见 `docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md`；当前仅方案，待用户确认后实现。
