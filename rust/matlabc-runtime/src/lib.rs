@@ -361,7 +361,7 @@ impl Runtime {
         for s in body { let mut fl=Flow::Next; self.exec_stmt(s,last,&mut fl)?; if fl!=Flow::Next { return Ok(fl); } }
         Ok(Flow::Next)
     }
-    fn truth(&mut self, e: &Expr) -> RtResult<bool> { let v=self.eval_expr(e, None, 0, 0)?; let x=v.scalar_value().map_err(|_| RtError::new(ErrKind::Shape,"MATLAB:nonLogicalConditional","condition must be scalar",0,0))?; Ok(x != 0.0) }
+    fn truth(&mut self, e: &Expr) -> RtResult<bool> { let v=self.eval_expr(e, None, 0, 0)?; let vals=v.values(); Ok(!vals.is_empty() && vals.iter().all(|&x| x != 0.0)) }
     fn exec_stmt(&mut self, s: &Stmt, last: &mut Option<MdArray>, flow: &mut Flow) -> RtResult<()> {
         match &s.kind {
             StmtKind::Assign(n,e) => { let v=self.eval_expr(e,None,s.line,s.col)?; self.env.insert(n.clone(),v); }
@@ -830,7 +830,7 @@ impl Runtime {
                     for v in outs.into_iter().take(*nout) { stack.push(v); }
                 }
                 CoreOp::Jump(t)=>{ ip=*t; continue; }
-                CoreOp::JumpFalse(t)=>{ let v=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow JumpFalse",0,0))?; if v.scalar_value().map_err(map_kerr)?==0.0 { ip=*t; continue; } }
+                CoreOp::JumpFalse(t)=>{ let v=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow JumpFalse",0,0))?; let vals=v.values(); let truth=!vals.is_empty() && vals.iter().all(|&x| x != 0.0); if !truth { ip=*t; continue; } }
                 CoreOp::Return=>break,
             }
             ip+=1;

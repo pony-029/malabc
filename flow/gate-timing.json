@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-20 21:01:00",
- "total_s": 27.7,
+ "ts": "2026-12-20 21:07:37",
+ "total_s": 27.5,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -38,15 +38,15 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -70,13 +70,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -189,6 +182,13 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {

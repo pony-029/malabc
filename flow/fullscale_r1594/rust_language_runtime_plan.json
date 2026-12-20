@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 20:59:57",
+  "generated_at": "2026-12-20 21:06:33",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "m2_corevm_functions_index_end_slice_colon_2d_builtins_parity_43_43_mismatch0; shape_rules_undefined_builtins_dynamic_value_cell_source_backed_main_planned",
+  "implementation_status": "m2_corevm_condition_truth_index_end_slice_colon_functions_parity_45_45_mismatch0; dimagree10_undefined22_dynamic_value_cell_source_backed_main_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -418,17 +418,17 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220205819",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220210622",
     "samples_total": 87,
-    "compared": 43,
-    "passed": 43,
+    "compared": 45,
+    "passed": 45,
     "failed": 0,
-    "unsupported": 44,
+    "unsupported": 42,
     "mismatch": 0,
-    "bytecode_fps_unique": 43,
+    "bytecode_fps_unique": 45,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:dimagree": 12,
+      "MATLAB:dimagree": 10,
       "MATLAB:UndefinedVariable": 22,
       "matlabc:UnsupportedOperator": 1,
       "matlabc:UnsupportedSyntax": 1,
@@ -438,6 +438,6 @@
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "CoreVM index/end/slice/colon/2D + builtins; compared 43, mismatch0, unsupported44; dimagree12/UndefinedVariable22 explicit buckets; size withheld oracle divergence"
+    "note": "Condition truth fixed to MATLAB nonempty/all-nonzero (AST+CoreVM); parity 45/45 mismatch0; unsupported42 explicit"
   }
 }

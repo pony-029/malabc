@@ -1,19 +1,19 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220205819",
-  "ts": "2026-12-20 20:58:19",
-  "commit": "67f5156a",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220210622",
+  "ts": "2026-12-20 21:06:22",
+  "commit": "0defe6ef",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 43,
-  "passed": 43,
+  "compared": 45,
+  "passed": 45,
   "failed": 0,
-  "unsupported": 44,
+  "unsupported": 42,
   "mismatch": 0,
   "buckets": {
-    "MATLAB:dimagree": 12,
+    "MATLAB:dimagree": 10,
     "MATLAB:UndefinedVariable": 22,
     "matlabc:UnsupportedOperator": 1,
     "matlabc:UnsupportedSyntax": 1,
@@ -22,7 +22,7 @@
     "matlabc:BytecodeInvalid": 2,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 43,
+  "bytecode_fps_unique": 45,
   "sample_bytecode_fp": "0a5baec6b44c8060",
   "cases": [
     {
@@ -61,8 +61,9 @@
     },
     {
       "sample": "cmp_if",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "7dd302c2eacb9286",
+      "len": 1
     },
     {
       "sample": "cmp_ops",
@@ -379,8 +380,9 @@
     },
     {
       "sample": "scalar_cond",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "465a81a84fe53e73",
+      "len": 1
     },
     {
       "sample": "setdiff1",
