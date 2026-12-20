@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:36:07",
+  "generated_at": "2026-12-20 20:43:12",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -160,8 +160,16 @@
       "id": "COREVM-04",
       "category": "M2 CoreVM functions/calls/recursion/multi-return",
       "source": "function y=sq(x); y=x*x; end; function [s,p]=sp(a,b); s=a+b; p=a*b; end; function y=fact(n); if n<=1; y=1; else; y=n*fact(n-1); end; end; q=sq(4); [a,b]=sp(2,3); f=fact(5);",
-      "expect": "AST==CoreVM: q=16,a=5,b=6,f=120; dump_core_mcbc with functions -> matlabc:UnsupportedSyntax (function payload planned)",
+      "expect": "AST==CoreVM q=16,a=5,b=6,f=120; dump/load/run with 3 functions roundtrip carries FUNCS payload/checksum and executes f=120,b=6",
       "implemented": true
+    },
+    {
+      "id": "COREVM-05",
+      "category": "M2 function .mcbc payload",
+      "source": "MCBC|1|0.2|0.1|core-vm-0.1|1|checksum\\nCORE1...\\nFUNCS|3\\nFUNC|sq|...\\nFUNC|sp|...\\nFUNC|fact|...",
+      "expect": "load+run functions via CoreVM; checksum covers full body; empty ops skipped; invalid opcode fail-fast",
+      "implemented": true,
+      "note": "function payload limited to CoreVM subset; source-backed main integration/index/EndCtx/classes/cell planned"
     }
   ]
 }

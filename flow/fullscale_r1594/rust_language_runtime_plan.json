@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 20:36:07",
+  "generated_at": "2026-12-20 20:43:12",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "m2_corevm_functions_calls_recursion_multi_return_done_opcode_script_payload_done; function_mcbc_payload_index_range_endctx_classes_dynamic_value_cell_planned",
+  "implementation_status": "m2_corevm_functions_recursion_multi_output_function_mcbc_payload_done; corevm_index_range_endctx_classes_source_backed_integration_python_parity_dynamic_value_cell_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -289,7 +289,8 @@
       "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip",
       "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
       "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
-      "CoreVM user functions: CoreFunc table, CallUser(name,argc,nout), param binding/local env/call depth64, recursion and multi-return/multi-assign; AST==CoreVM q/a/b/f mismatch=0; function .mcbc payload serialization explicit Unsupported"
+      "CoreVM user functions: CoreFunc table, CallUser(name,argc,nout), param binding/local env/call depth64, recursion and multi-return/multi-assign; AST==CoreVM q/a/b/f mismatch=0; function .mcbc payload serialization explicit Unsupported",
+      "CoreVM function payload: to_mcbc_bytes includes FUNCS|n/FUNC headers/ops; compile payload/checksum/fp unified over full body; load_core_mcbc parses FUNCS/FUNC and verifies each function ops; roundtrip+run 3 functions (f=120,b=6)"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -318,10 +319,11 @@
     "verifier": "duplicate function/duplicate params/empty rets -> matlabc:BytecodeInvalid",
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
-      "full opcode set for functions/multi-output/index range/EndCtx/calls/classes",
       "dag/dual reference comparison if any",
-      "function payload serialization in .mcbc (currently dump with functions explicit Unsupported) + main source-backed integration",
-      "CoreVM index range/EndCtx/classes"
+      "CoreVM index range/EndCtx/classes",
+      "CoreVM index range/EndCtx/classes",
+      "source-backed main .mcbc integration",
+      "Python VM/corpus_fp parity"
     ],
     "completed": [
       "in-memory CompiledModule",
@@ -331,7 +333,8 @@
       "eval_file_cached disk cache with source-hash key and invalidation",
       "core script subset unique lowering + verifier + stack VM (CORE1 payload, bytecode_fp) with AST-oracle mismatch=0 on control-flow test",
       "core opcode .mcbc payload encode/decode/checksum/verifier/load/run (CORE1)",
-      "CoreVM user functions/calls/recursion/multi-output + AST-oracle match"
+      "CoreVM user functions/calls/recursion/multi-output + AST-oracle match",
+      "function .mcbc payload serialization/deserialization/checksum + run_core_module functions"
     ]
   },
   "external_reference": {

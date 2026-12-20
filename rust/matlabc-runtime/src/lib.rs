@@ -645,7 +645,14 @@ struct CoreFunc { name:String, params:Vec<String>, rets:Vec<String>, ops:Vec<Str
 #[derive(Debug, Clone)]
 pub struct CoreModule { pub header: McbcHeader, pub ops: Vec<String>, pub payload: Vec<u8>, pub bytecode_fp: String, functions:Vec<CoreFunc> }
 impl CoreModule {
-    pub fn to_mcbc_bytes(&self)->Vec<u8> { format!("MCBC|1|0.2|0.1|core-vm-0.1|1|{:016x}\nCORE1\n{}\n", self.header.checksum, self.ops.join("\n")).into_bytes() }
+    pub fn to_mcbc_bytes(&self)->Vec<u8> {
+        let mut body=format!("CORE1\n{}\nFUNCS|{}\n", self.ops.join("\n"), self.functions.len());
+        for f in &self.functions {
+            body.push_str(&format!("FUNC|{}|{}|{}|{}\n", f.name, f.params.join(","), f.rets.join(","), f.ops.len()));
+            body.push_str(&f.ops.join("\n")); body.push('\n');
+        }
+        format!("MCBC|1|0.2|0.1|core-vm-0.1|1|{:016x}\n{}", self.header.checksum, body).into_bytes()
+    }
 }
 
 fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>) -> RtResult<()> {
@@ -709,11 +716,14 @@ impl Runtime {
         for fd in &prog.functions { let mut fops=Vec::new(); let mut fn_n=0usize; let mut fl=Vec::new(); for st in &fd.body { compile_stmt(st,&mut fops,&mut fn_n,&mut fl).map_err(|e|e.at(file,st.line))?; } verify_core_ops(&fops)?; funcs.push(CoreFunc{name:fd.name.clone(),params:fd.params.clone(),rets:fd.rets.clone(),ops:fops.iter().map(|o|o.to_line()).collect()}); }
         let mut ops=Vec::new(); let mut n=0usize; let mut loops=Vec::new(); for st in &prog.stmts { compile_stmt(st,&mut ops,&mut n,&mut loops).map_err(|e|e.at(file,st.line))?; }
         verify_core_ops(&ops)?;
-        let opstr:Vec<String>=ops.iter().map(|o|o.to_line()).collect(); let payload=format!("CORE1\n{}\n",opstr.join("\n")).into_bytes(); let fp=format!("{:016x}",fnv1a(&payload));
-        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:fnv1a(&payload)};
+        let opstr:Vec<String>=ops.iter().map(|o|o.to_line()).collect();
+        let mut body=format!("CORE1\n{}\nFUNCS|{}\n",opstr.join("\n"),funcs.len());
+        for f in &funcs { body.push_str(&format!("FUNC|{}|{}|{}|{}\n",f.name,f.params.join(","),f.rets.join(","),f.ops.len())); body.push_str(&f.ops.join("\n")); body.push('\n'); }
+        let payload=body.into_bytes(); let fp=format!("{:016x}",fnv1a(&payload)); let csum=fnv1a(&payload);
+        let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:csum};
         Ok(CoreModule{header,ops:opstr,payload,bytecode_fp:fp,functions:funcs})
     }
-    pub fn dump_core_mcbc(&self, src:&str, file:&str) -> RtResult<Vec<u8>> { let m=self.compile_core(src,file)?; if !m.functions.is_empty() { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core mcbc function payload planned",0,0)); } Ok(m.to_mcbc_bytes()) }
+    pub fn dump_core_mcbc(&self, src:&str, file:&str) -> RtResult<Vec<u8>> { Ok(self.compile_core(src,file)?.to_mcbc_bytes()) }
     pub fn load_core_mcbc(&self, bytes:&[u8]) -> RtResult<CoreModule> {
         let txt=std::str::from_utf8(bytes).map_err(|_|RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","non-utf8 core mcbc",0,0))?;
         let (hdr,body)=txt.split_once('\n').ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing core header",0,0))?;
@@ -721,12 +731,28 @@ impl Runtime {
         if hp.len()!=7 || hp[0]!="MCBC" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad core magic/header",0,0)); }
         if hp[1]!="1" || hp[2]!="0.2" || hp[3]!="0.1" || hp[4]!="core-vm-0.1" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeVersionMismatch","core mcbc version/ABI mismatch",0,0)); }
         let want=u64::from_str_radix(hp[6],16).map_err(|_|RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad core checksum",0,0))?;
-        let (mut lines_iter)=body.lines();
-        if lines_iter.next()!=Some("CORE1") { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing CORE1 payload",0,0)); }
-        let lines:Vec<String>=lines_iter.map(|x|x.to_string()).collect(); let ops=decode_core_ops(&lines)?;
+        let mut lines_iter=body.lines();
+        if lines_iter.next()!=Some("FUNCS|") && false { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","unreachable",0,0)); }
+        // body begins CORE1 because split header consumed MCBC line; reset via body.lines()
+        let mut it=body.lines();
+        if it.next()!=Some("CORE1") { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing CORE1 payload",0,0)); }
+        let mut main_ops=Vec::new(); let mut nfuncs_line=None;
+        for l in it.by_ref() { if l.starts_with("FUNCS|") { nfuncs_line=Some(l.to_string()); break; } if l.is_empty() { continue; } main_ops.push(l.to_string()); }
+        let nfuncs:usize=nfuncs_line.as_deref().and_then(|l|l.strip_prefix("FUNCS|")).and_then(|x|x.parse().ok()).ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing FUNCS marker",0,0))?;
+        let _ops=decode_core_ops(&main_ops)?;
+        let mut funcs=Vec::new();
+        for _ in 0..nfuncs {
+            let hdr=it.next().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","missing FUNC header",0,0))?;
+            let hp:Vec<&str>=hdr.split('|').collect(); if hp.len()!=5 || hp[0]!="FUNC" { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad FUNC header",0,0)); }
+            let params:Vec<String>=if hp[2].is_empty(){Vec::new()}else{hp[2].split(',').map(|x|x.to_string()).collect()};
+            let rets:Vec<String>=if hp[3].is_empty(){Vec::new()}else{hp[3].split(',').map(|x|x.to_string()).collect()};
+            let nops:usize=hp[4].parse().map_err(|_|RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","bad FUNC op count",0,0))?;
+            let mut fops=Vec::new(); for _ in 0..nops { fops.push(it.next().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","truncated FUNC ops",0,0))?.to_string()); }
+            let _=decode_core_ops(&fops)?; funcs.push(CoreFunc{name:hp[1].to_string(),params,rets,ops:fops});
+        }
         let payload=body.as_bytes(); if fnv1a(payload)!=want { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","core mcbc checksum mismatch",0,0)); }
         let header=McbcHeader{magic:"MCBC".into(),format_version:1,contract_abi:"0.2".into(),runtime_abi:"0.1".into(),compiler_version:"core-vm-0.1".into(),flags:1,checksum:want};
-        Ok(CoreModule{header,ops:lines,payload:payload.to_vec(),bytecode_fp:format!("{:016x}",fnv1a(payload)),functions:Vec::new()})
+        Ok(CoreModule{header,ops:main_ops,payload:payload.to_vec(),bytecode_fp:format!("{:016x}",fnv1a(payload)),functions:funcs})
     }
     pub fn eval_core_vm(&mut self, src:&str) -> RtResult<EvalOutput> { let m=self.compile_core(src,"<eval>")?; self.run_core_module(&m) }
     pub fn run_core_module(&mut self, m:&CoreModule) -> RtResult<EvalOutput> {
@@ -1008,7 +1034,8 @@ mod tests {
         assert_eq!(a_b,&[5.0,11.0]); assert_eq!(a_s,9.0); assert_eq!(a_w,4.0);
         let bad=vec![CoreOp::Jump(999)]; assert_eq!(verify_core_ops(&bad).unwrap_err().identifier,"matlabc:BytecodeInvalid");
         let bad2=vec![CoreOp::Pop]; assert_eq!(verify_core_ops(&bad2).unwrap_err().identifier,"matlabc:BytecodeInvalid");
-        let fm=rt.compile_core("function y=f(x); y=x; end","<eval>").unwrap(); assert_eq!(fm.functions.len(),1); let e=rt.dump_core_mcbc("function y=f(x); y=x; end","<eval>").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
+        let fm=rt.compile_core("function y=f(x); y=x; end","<eval>").unwrap(); assert_eq!(fm.functions.len(),1);
+        let fb=rt.dump_core_mcbc("function y=f(x); y=x; end","<eval>").unwrap(); let fl=rt.load_core_mcbc(&fb).unwrap(); assert_eq!(fl.functions.len(),1);
         let bytes=rt.dump_core_mcbc(src,"<eval>").unwrap(); let mm=rt.load_core_mcbc(&bytes).unwrap(); assert_eq!(mm.bytecode_fp,m.bytecode_fp);
         let mut vm2=Runtime::new(); let o2=vm2.run_core_module(&mm).unwrap(); let _=o2; assert_eq!(vm2.get_var("s").unwrap().scalar_value().unwrap(),9.0);
         let bad=String::from_utf8(bytes.clone()).unwrap().replace("Push|","BadOp|"); let e2=rt.load_core_mcbc(bad.as_bytes()).unwrap_err(); assert_eq!(e2.identifier,"matlabc:BytecodeInvalid");
@@ -1026,6 +1053,8 @@ mod tests {
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
         for (k,exp) in [("q",16.0),("a",5.0),("b",6.0),("f",120.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
+        let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap(); assert_eq!(lm.functions.len(),3);
+        let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
