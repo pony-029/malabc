@@ -1,28 +1,25 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220215802",
-  "ts": "2026-12-20 21:58:02",
-  "commit": "8be3e2c6",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220220343",
+  "ts": "2026-12-20 22:03:43",
+  "commit": "ad8a2458",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 73,
-  "passed": 73,
+  "compared": 77,
+  "passed": 77,
   "failed": 0,
-  "unsupported": 14,
+  "unsupported": 10,
   "mismatch": 0,
   "buckets": {
     "matlabc:UnsupportedOperator": 3,
     "matlabc:UnsupportedSyntax": 1,
-    "matlabc:ParseError": 1,
     "multi_or_no_output": 3,
-    "MATLAB:dimagree": 1,
-    "matlabc:BytecodeInvalid": 2,
     "MATLAB:UndefinedVariable": 1,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 73,
+  "bytecode_fps_unique": 77,
   "sample_bytecode_fp": "249fd04bbec828a7",
   "cases": [
     {
@@ -162,8 +159,9 @@
     },
     {
       "sample": "emptychk",
-      "bucket": "unsupported",
-      "reason": "matlabc:ParseError"
+      "bucket": "passed",
+      "bytecode_fp": "88331ebbbf06544f",
+      "len": 1
     },
     {
       "sample": "end_col",
@@ -268,8 +266,9 @@
     },
     {
       "sample": "index_list",
-      "bucket": "unsupported",
-      "reason": "MATLAB:dimagree"
+      "bucket": "passed",
+      "bytecode_fp": "3692fdfb1b5003c5",
+      "len": 2
     },
     {
       "sample": "iseqtest",
@@ -297,8 +296,9 @@
     },
     {
       "sample": "notempty",
-      "bucket": "unsupported",
-      "reason": "matlabc:BytecodeInvalid"
+      "bucket": "passed",
+      "bytecode_fp": "7bd67ed22aff6e36",
+      "len": 1
     },
     {
       "sample": "nzcount",
@@ -489,8 +489,9 @@
     },
     {
       "sample": "transit",
-      "bucket": "unsupported",
-      "reason": "matlabc:BytecodeInvalid"
+      "bucket": "passed",
+      "bytecode_fp": "4b27a9054ac8b89d",
+      "len": 6
     },
     {
       "sample": "trigfns",
