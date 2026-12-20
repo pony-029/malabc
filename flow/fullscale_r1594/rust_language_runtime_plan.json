@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 00:29:33",
+  "generated_at": "2026-12-21 00:34:29",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -104,7 +104,7 @@
     {
       "id": "N2",
       "priority": "P1",
-      "item": "Rust manifest 写入路径去重：Python encoder 收为测试对拍/回退，默认不再生成重复字节",
+      "item": "继续收紧 Rust 权威路径：构建失败不应静默回退，显式告警/失败并保留测试回退开关",
       "status": "next"
     },
     {
@@ -116,7 +116,7 @@
     {
       "id": "N4",
       "priority": "P2",
-      "item": "完整项目门禁回归（固定 verify_all --with-runtime --selftest-red 全绿）",
+      "item": "完整项目门禁回归（CI 已固定 verify_all --with-runtime --selftest-red）",
       "status": "next"
     }
   ],
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer; rust_contracts_independent_generate_byte_parity; string_string_ops_conversions_strcat_strcmp_logic; structured_failure_samples_machine_checked; ast_cell_slice; verify_all_with_runtime_rebuild_selftest_red_crosscheck_green; full_value_enum_pending",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer_python_encoder_test_only; rust_contracts_independent_generate_byte_parity; string_conversions_strcmpi_assign_boundary; all_failure_samples_classified_machine_checked; ast_cell_slice; ci_fixed_gate_added; verify_all_green; full_value_enum_pending",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "5f0d636d4b6ac91e8903c79018d0e835ed6d629c1ca36a226bb1b615b5b993e5"
+      "wiki_sha256": "25dbea1f0e0de690b43983c546e2698b811d2882358802a05fc0d811125e4cb6"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -594,7 +594,10 @@
         "pilot_hcat2": "rust",
         "pilot_plus1": "rust",
         "pilot_sum_by_row": "rust"
-      }
+      },
+      "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
+      "python_encoder_parity": true,
+      "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
     }
   },
   "rust_contracts": {
@@ -631,6 +634,9 @@
       "pilot_hcat2": "rust",
       "pilot_plus1": "rust",
       "pilot_sum_by_row": "rust"
-    }
+    },
+    "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
+    "python_encoder_parity": true,
+    "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
   }
 }

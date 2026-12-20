@@ -2,8 +2,11 @@
 """Pilot L1(TOML)->L3(SQLite) contract loader/validator. No runtime JSON dependency."""
 import glob, hashlib, io, json, os, sqlite3, sys, time
 import typed_schema as TS
-try: import tomli as toml
-except Exception: import toml as _t; toml=type('T',(),{'loads':staticmethod(_t.loads)})
+try: import tomllib as toml
+except Exception:
+  try: import tomli as toml
+  except Exception:
+    import toml as _t; toml=type('T',(),{'loads':staticmethod(_t.loads)})
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def canon_file(p):
  b=io.open(p,'rb').read(); return b,hashlib.sha256(b).hexdigest()

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """End-to-end consistency gate for contracts pilot: DB <-> TOML <-> generated <-> manifest <-> Wiki <-> linker."""
 import hashlib, io, json, os, sqlite3, subprocess, sys, tempfile, time
-try: import tomli as toml
-except Exception: import toml
+try: import tomllib as toml
+except Exception:
+    try: import tomli as toml
+    except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts'))
 import contract_manifest as CM

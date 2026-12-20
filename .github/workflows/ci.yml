@@ -55,6 +55,13 @@ jobs:
       - name: Static gates (33, each self-proving)
         run: python tools/check_all.py --quiet
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Contracts + CoreVM fixed acceptance
+        timeout-minutes: 15
+        run: python contracts/verify_all.py --with-runtime --selftest-red
+
       - name: VS Code extension tests
         # 双栏对照的命令注册与函数定位纯函数；不需要真的开 VS Code 窗口。
         run: node vscode/test_extension.js

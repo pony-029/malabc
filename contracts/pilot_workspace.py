@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + 5 red samples."""
 import glob, hashlib, io, json, os, sqlite3, subprocess, sys, time
-try: import tomli as toml
-except Exception: import toml
+try: import tomllib as toml
+except Exception:
+    try: import tomli as toml
+    except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM; import typed_schema as TS
 def validate(path, con, is_red=False):
@@ -82,12 +84,18 @@ def compile_checks(outdir):
     for p in (cfile,os.path.join(outdir,'_syntax_check.rmeta')):
         if os.path.isfile(p): os.remove(p)
     return {'c_header_rc':cr.returncode,'rust_config_rc':rr.returncode,'c_stderr_tail':cr.stdout.decode('utf-8','replace')[-200:],'rust_stderr_tail':rr.stdout.decode('utf-8','replace')[-200:]}
+def cargo_build_contracts():
+    mp=os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml')
+    for extra in (['--offline'],[]):
+        try:
+            r=subprocess.run(['cargo','build','--manifest-path',mp,'--quiet']+extra,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=300)
+            if r.returncode==0: return True
+        except Exception: pass
+    return False
 def rust_writer(workspace_toml, outdir, rule_set_hash, evidence_root, c_rc, rust_rc):
     if os.environ.get('MATLABC_CONTRACT_WRITER')=='python': return None
     exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
-    if not os.path.isfile(exe):
-        try: subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml'),'--offline','--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=180)
-        except Exception: return None
+    if not os.path.isfile(exe) and not cargo_build_contracts(): return None
     if not os.path.isfile(exe): return None
     tmp=os.path.join(outdir,'.manifest_rust.tmp')
     if os.path.isfile(tmp): os.remove(tmp)
@@ -116,14 +124,12 @@ def main():
         evidence_root=hashlib.sha256(json.dumps(evs,separators=(',',':')).encode('utf-8')).hexdigest()
         payload={'workspace_id':d['id'],'workspace_version':d['version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'allocations':d['allocations'],'scratch_pools':d.get('scratch_pools',[]),'generated_sha256_16':gen_hashes,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']}}
         meta={'target_profile_id':d['target_profile_id'],'target_profile_version':d['target_profile_version'],'workspace_id':d['id'],'workspace_version':d['version'],'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH}
-        mbytes=CM.encode(meta,payload); parsed=CM.decode(mbytes)
+        rbytes=rust_writer(vp,outdir,rule_set_hash,evidence_root,cc['c_header_rc'],cc['rust_config_rc'])
+        if rbytes is not None: mbytes=rbytes; writer='rust'
+        else: mbytes=CM.encode(meta,payload); writer='python-fallback'
+        parsed=CM.decode(mbytes)
         m_ok=all(parsed[k]==v for k,v in meta.items()) and parsed['payload']==payload
         if not m_ok: raise SystemExit('MANIFEST roundtrip mismatch '+d['id'])
-        rbytes=rust_writer(vp,outdir,rule_set_hash,evidence_root,cc['c_header_rc'],cc['rust_config_rc'])
-        if rbytes is not None:
-            if rbytes!=mbytes: raise SystemExit('MANIFEST rust/python byte mismatch '+d['id'])
-            mbytes=rbytes; writer='rust'
-        else: writer='python-fallback'
         io.open(os.path.join(outdir,'manifest.mcbc'),'wb').write(mbytes)
         msha=hashlib.sha256(mbytes).hexdigest()
         audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':now}

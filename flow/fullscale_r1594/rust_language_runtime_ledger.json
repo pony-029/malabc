@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-21 00:29:33",
+  "ts": "2026-12-21 00:34:29",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 38,
+      "passed": 39,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 166,
+  "passed": 167,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -143,7 +143,8 @@
       "DType::Char + ischar AST/CoreVM + MakeCharRow; Rust matlabc-contracts crate (serde/toml typed schema v2, schema_hash match, manifest v2 verifier, 3 tests); runtime 35/35",
       "DType::String + double-quoted string literal + MakeStringRow + isstring AST/CoreVM + string numeric TypeError + disp text; Rust contracts encode_manifest roundtrip byte-identical for all 3 manifests; zero Rust warnings; runtime 36/36",
       "String concat/compare/class AST+CoreVM; Rust independent manifest generation byte-identical to Python for 3 workspaces; failure_samples(44)+registry(9) machine-checked in Rust integration tests; contracts tests 6/6, runtime 37/37",
-      "pilot_workspace uses Rust generate-manifest as authoritative writer(manifest_writer=rust, Python parity check/fallback env); char/string conversions/strcat/strcmp/isrow/iscolumn/string indexing AST+CoreVM; structured failure samples(45) machine-checked; verify_all builds runtime binary before parity; runtime 38/38, parity 114/114, contracts 6/6"
+      "pilot_workspace uses Rust generate-manifest as authoritative writer(manifest_writer=rust, Python parity check/fallback env); char/string conversions/strcat/strcmp/isrow/iscolumn/string indexing AST+CoreVM; structured failure samples(45) machine-checked; verify_all builds runtime binary before parity; runtime 38/38, parity 114/114, contracts 6/6",
+      "Python encoder demoted to fallback/test parity; default Rust authoritative manifest writer; strcmpi/string indexed assign/multi-row string boundary AST+CoreVM; all 47 failure_samples classified(20 structured+7 executable actually run, rest verified_by); CI fixed acceptance step; verify_all python encoder parity green; runtime 39/39"
     ]
   },
   "octave_reference": {
@@ -199,7 +200,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "5f0d636d4b6ac91e8903c79018d0e835ed6d629c1ca36a226bb1b615b5b993e5",
+    "wiki_sha256": "25dbea1f0e0de690b43983c546e2698b811d2882358802a05fc0d811125e4cb6",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -300,7 +301,10 @@
         "pilot_hcat2": "rust",
         "pilot_plus1": "rust",
         "pilot_sum_by_row": "rust"
-      }
+      },
+      "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
+      "python_encoder_parity": true,
+      "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
     },
     "verify_all_rust_contracts": {
       "schema_hash": "14df3265dd5df6be",
@@ -343,7 +347,8 @@
     "char_dtype": "DType::Char distinct from numeric; char literal preserves Char in AST+CoreVM(MakeCharRow); ischar AST/CoreVM; arithmetic promotes to F64",
     "string_dtype": "DType::String distinct from Char/F64; double-quoted string literal preserves String in AST/CoreVM(MakeStringRow); isstring AST/CoreVM; String numeric operator -> matlabc:TypeError; disp renders text",
     "string_ops": "String concat (+) and comparisons (==/~=/<...), class dtype names, isstring/ischar; mixed string+non-string TypeError",
-    "string_more": "char()/string() conversions, strcat/strcmp, isrow/iscolumn, string indexing preserves String dtype"
+    "string_more": "char()/string() conversions, strcat/strcmp, isrow/iscolumn, string indexing preserves String dtype",
+    "string_more2": "strcmpi, mixed strcat(char/string), 1-char string indexed assignment, multi-row string arrays explicit UnsupportedSyntax"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -379,11 +384,21 @@
       "pilot_hcat2": "rust",
       "pilot_plus1": "rust",
       "pilot_sum_by_row": "rust"
-    }
+    },
+    "python_encoder_role": "fallback + verify_all byte-parity regression only (default path no Python encode)",
+    "python_encoder_parity": true,
+    "ci_gate": ".github/workflows/ci.yml: python contracts/verify_all.py --with-runtime --selftest-red"
   },
   "behavior_spec_counts": {
-    "failure_samples": 45,
+    "failure_samples": 47,
     "unsupported_registry_entries": 9,
-    "structured_or_executable_checked": 11
+    "check_kinds": {
+      "structured": 20,
+      "executable": 7,
+      "runtime_unit": 2,
+      "unimplemented": 1,
+      "tool_suite": 16,
+      "registry_behavior": 1
+    }
   }
 }

@@ -2,8 +2,10 @@
 """Pilot L2 mapping: functions TOML + MIR -> stable IDs -> SQLite mappings/aliases + evidence anchors."""
 import hashlib, io, json, os, sqlite3, subprocess, sys, tempfile, time
 import typed_schema as TS
-try: import tomli as toml
-except Exception: import toml
+try: import tomllib as toml
+except Exception:
+    try: import tomli as toml
+    except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'translate')); import mir_eval as E
 def hid(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()[:32]

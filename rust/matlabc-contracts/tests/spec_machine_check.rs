@@ -32,16 +32,27 @@ fn failure_samples_structure_and_expect_error_behavior() {
         let e=eval(src).expect_err("expected error");
         assert_eq!(e.identifier,want,"case {} source {}",id,src);
     }
-    let mut checked=0usize;
+    let mut checked=0usize; let mut classified=0usize;
     for c in cases {
         let id=c["id"].as_str().unwrap(); let src=c["source"].as_str().unwrap_or("");
-        if c.get("expect_vars").is_some() || c.get("expect_text_vars").is_some() || c.get("expect_output").is_some() || c.get("expect_output_contains").is_some() {
+        if c["implemented"]==Value::Bool(true) {
+            let ck=c["check_kind"].as_str().unwrap_or("");
+            assert!(["structured","executable","runtime_unit","tool_suite","registry_behavior","integration_test"].contains(&ck), "implemented case {} invalid check_kind {:?}",id,ck);
+            if ck!="structured" && ck!="executable" { assert!(!c["verified_by"].as_str().unwrap_or("").is_empty(),"case {} missing verified_by",id); }
+        }
+        if c["check_kind"]=="structured" {
             let mut rt=Runtime::new(); let out=rt.eval_str(src).unwrap_or_else(|e| panic!("case {} eval failed: {}",id,e));
             if let Some(m)=c["expect_vars"].as_object() {
                 for (k,v) in m {
                     let got=rt.get_var(k).unwrap_or_else(|| panic!("case {} missing var {}",id,k));
                     if let Some(arr)=v.as_array() { let want:Vec<f64>=arr.iter().map(|x|x.as_f64().unwrap()).collect(); assert_eq!(got.values(),want.as_slice(),"case {} var {}",id,k); }
                     else { assert_eq!(got.scalar_value().unwrap(),v.as_f64().unwrap(),"case {} var {}",id,k); }
+                }
+            }
+            if let Some(m)=c["expect_vars_min"].as_object() {
+                for (k,v) in m {
+                    let got=rt.get_var(k).unwrap_or_else(|| panic!("case {} missing var {}",id,k));
+                    assert!(got.scalar_value().unwrap()>=v.as_f64().unwrap(),"case {} var {} min",id,k);
                 }
             }
             if let Some(m)=c["expect_text_vars"].as_object() {
@@ -54,12 +65,13 @@ fn failure_samples_structure_and_expect_error_behavior() {
             if let Some(x)=c["expect_output"].as_str() { assert_eq!(out.output,x,"case {} output",id); }
             if let Some(x)=c["expect_output_contains"].as_str() { assert!(out.output.contains(x),"case {} output {:?} lacks {}",id,out.output,x); }
             checked+=1;
-        } else if c["executable"]==Value::Bool(true) {
+        } else if c["check_kind"]=="executable" {
             let want=c["expect_error"].as_str().unwrap(); let e=eval(src).expect_err("expected executable error");
             assert_eq!(e.identifier,want,"case {} source {}",id,src); checked+=1;
-        }
+        } else if c["implemented"]==Value::Bool(true) { classified+=1; }
     }
-    assert!(checked>=11,"expected structured/executable samples, checked {}",checked);
+    assert!(checked>=16,"expected structured/executable samples, checked {}",checked);
+    assert!(classified>=10,"expected classified tool/runtime cases, classified {}",classified);
     // our implemented non-error behavior samples not covered by structured fields
     let mut rt=Runtime::new(); rt.eval_str("c={1,2}; c{end+1}=3; c{4}=4; n=length(c);").unwrap();
     assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),4.0);

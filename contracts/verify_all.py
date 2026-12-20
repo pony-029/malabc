@@ -3,7 +3,7 @@
 Optional --with-runtime also runs cargo tests and CoreVM parity, printing all key readings."""
 import argparse, io, json, os, shutil, subprocess, sys, tempfile
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0,os.path.join(ROOT,'contracts')); import typed_schema as TS
+sys.path.insert(0,os.path.join(ROOT,'contracts')); import typed_schema as TS; import contract_manifest as CM
 def load(p):
     fp=os.path.join(ROOT,p)
     return json.load(io.open(fp,encoding='utf-8'))
@@ -26,6 +26,18 @@ def selftest_red():
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
+def python_encoder_parity():
+    res={}
+    try:
+        for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
+            raw=io.open(os.path.join(ROOT,'contracts','generated',wid,'manifest.mcbc'),'rb').read()
+            m=CM.decode(raw)
+            meta={k:m[k] for k in ('target_profile_id','target_profile_version','workspace_id','workspace_version','rule_set_hash','evidence_root','schema_version','schema_hash')}
+            en=CM.encode(meta,m['payload'])
+            res[wid]=(en==raw)
+        return all(res.values()), res
+    except Exception as e:
+        return False, {'error':str(e)}
 def cross_check_runtime():
     try:
         par=load('flow/fullscale_r1594/corevm_parity_ledger.json'); led=load('flow/fullscale_r1594/rust_language_runtime_ledger.json'); plan=load('flow/fullscale_r1594/rust_language_runtime_plan.json')
@@ -37,9 +49,15 @@ def cross_check_runtime():
         return False, {'error':str(e)}
 def rust_contract_checks():
     mp=os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml')
-    t=subprocess.run(['cargo','test','--manifest-path',mp,'--offline','--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    def cargo_run(sub):
+        r=None
+        for extra in (['--offline'],[]):
+            r=subprocess.run(['cargo',sub,'--manifest-path',mp,'--quiet']+extra,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            if r.returncode==0: return r,extra
+        return r,None
+    t,tmode=cargo_run('test')
     if t.returncode!=0: return False,{'cargo_test_rc':t.returncode,'tail':t.stdout.decode('utf-8','replace')[-300:]}
-    b=subprocess.run(['cargo','build','--manifest-path',mp,'--offline','--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    b,bmode=cargo_run('build')
     if b.returncode!=0: return False,{'cargo_build_rc':b.returncode,'tail':b.stdout.decode('utf-8','replace')[-300:]}
     exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
     if not os.path.isfile(exe): return False,{'error':'binary missing '+exe}
@@ -66,7 +84,7 @@ def rust_contract_checks():
         wsl=load('flow/fullscale_r1594/workspace_pilot_ledger.json'); writers={x['workspace']:x.get('manifest_writer','') for x in wsl['workspaces']}; writer_ok=all(v=='rust' for v in writers.values())
     except Exception: writers={}; writer_ok=False
     ok=hash_ok and all(man.values()) and all(rts.values()) and all(gen.values()) and valid.returncode==0 and invalid_ok and sel.returncode==0 and writer_ok
-    return ok,{'cargo_test_ok':True,'schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'roundtrip_manifests':rts,'generated_manifests_match':gen,'manifest_writers':writers,'rust_writer_ok':writer_ok,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
+    return ok,{'cargo_test_ok':True,'cargo_mode':tmode or 'online','schema_hash':h[:16],'hash_match':hash_ok,'manifests':man,'roundtrip_manifests':rts,'generated_manifests_match':gen,'manifest_writers':writers,'rust_writer_ok':writer_ok,'valid_ws_rc':valid.returncode,'invalid_rejected':invalid_ok,'selftest_ok':sel.returncode==0}
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); ap.add_argument('--selftest-red',action='store_true'); a=ap.parse_args()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','export_wiki.py')])
@@ -97,6 +115,7 @@ def main():
         r_ok,r_info=rust_contract_checks(); print('VERIFY-ALL-RUST-CONTRACTS:',{'checks':r_info,'ok':r_ok}); good=good and r_ok
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
+    pyok,pyd=python_encoder_parity(); print('VERIFY-ALL-PY-ENCODER-PARITY:',{'checks':pyd,'ok':pyok}); good=good and pyok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1
