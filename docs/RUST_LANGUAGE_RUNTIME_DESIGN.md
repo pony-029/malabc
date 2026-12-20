@@ -89,3 +89,5 @@ CORE1
 ...`；`Runtime::dump_core_mcbc/load_core_mcbc` 校验 header/版本/ABI/checksum/opcode 行（`BadOp`→`matlabc:BytecodeInvalid`、版本→`matlabc:BytecodeVersionMismatch`），`run_core_module` 解码+verifier+执行；`bytecode_fp` 往返一致，AST oracle 仍 mismatch=0。范围仍仅 Core 脚本子集；完整 runtime opcode payload/函数/索引范围/EndCtx/类/source-backed 主容器 fallback 整合待做。测试 runtime **28/28**、kernel **14/14**。
 
 - 追加实现（M4 多帧 ErrorObject stack）：函数调用边界在错误向上传播时压入调用帧 `at function (file:line:col)`；`catch err.stack` 可获得多帧文本（测试 `a()->b()` 错误链 `length(err.stack)>=2`、`last_error.identifier=my:E`）；`cause/value-class/cell` 字段仍显式 planned；测试 runtime **29/29**、kernel **14/14**。
+
+- 追加实现（M2 CoreVM 函数/调用/递归/多返回）：`CoreModule` 内 `CoreFunc` 表；`CoreOp::CallUser(name,argc,nout)` 编解码/verifier 栈效应；代码编译顶层函数体（参数/返回），VM 调用时保存调用者 env、绑定参数局部 env、递归深度 64、返回变量收集/缺失 UndefinedVariable/TooManyOutputs、输出透传；`MultiAssign` 调用户函数多输出；AST oracle vs CoreVM：`sq(4)=16`、`[a,b]=sp(2,3)` → 5/6、`fact(5)=120` mismatch=0。函数 `.mcbc` payload 序列化尚不支持（`dump_core_mcbc` 含函数显式 `matlabc:UnsupportedSyntax`），索引范围/EndCtx/类/动态 Value 仍 planned。测试 runtime **30/30**、kernel **14/14**。

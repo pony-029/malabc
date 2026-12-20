@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-20 20:31:57",
+  "generated_at": "2026-12-20 20:36:07",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -61,7 +61,7 @@
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
-      "reason": "CoreVM functions/params/calls/multi-return/index range/EndCtx/classes planned; Core script subset opcode .mcbc payload done; dynamic Value enum/cell/cs-list/string/struct/ErrorObject value-class/cause pending; multi-frame function-call stack now implemented",
+      "reason": "CoreVM user functions/params/calls/recursion/multi-return implemented and AST-matched; remaining: index range/EndCtx/classes, function payload serialization in .mcbc, source-backed main payload integration, full dynamic Value/cell/string/struct/ErrorObject value-class/cause planned",
       "owner": "M2/M3",
       "re_eval_date": "2026-12-26"
     }

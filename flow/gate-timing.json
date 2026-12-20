@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-20 20:33:01",
- "total_s": 27.9,
+ "ts": "2026-12-20 20:37:12",
+ "total_s": 27.6,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.3,
+   "s": 13.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,6 +24,13 @@
    "why": ""
   },
   {
+   "gate": "check_hir_two_paths.py",
+   "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_incremental_parity.py",
    "s": 0.8,
    "ok": true,
@@ -31,31 +38,24 @@
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 0.5,
+   "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_facts_replay.py",
-   "s": 0.5,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -84,13 +84,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -192,6 +185,13 @@
    "why": ""
   },
   {
+   "gate": "check_help_contract.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
    "gate": "check_import_graph.py",
    "s": 0.2,
    "ok": true,
@@ -235,13 +235,6 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,13 +311,6 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -375,6 +361,20 @@
   },
   {
    "gate": "check_version_scheme.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

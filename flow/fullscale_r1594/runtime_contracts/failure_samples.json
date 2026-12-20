@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:31:57",
+  "generated_at": "2026-12-20 20:36:07",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -154,6 +154,13 @@
       "category": "multi-frame ErrorObject stack",
       "source": "function y=b(); error('my:E','deep'); y=1; end; function y=a(); b(); y=2; end; try; z=a(); catch err; slen=length(err.stack); end;",
       "expect": "slen>=2; last_error.identifier=my:E",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-04",
+      "category": "M2 CoreVM functions/calls/recursion/multi-return",
+      "source": "function y=sq(x); y=x*x; end; function [s,p]=sp(a,b); s=a+b; p=a*b; end; function y=fact(n); if n<=1; y=1; else; y=n*fact(n-1); end; end; q=sq(4); [a,b]=sp(2,3); f=fact(5);",
+      "expect": "AST==CoreVM: q=16,a=5,b=6,f=120; dump_core_mcbc with functions -> matlabc:UnsupportedSyntax (function payload planned)",
       "implemented": true
     }
   ]

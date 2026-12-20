@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 20:31:57",
+  "ts": "2026-12-20 20:36:07",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -62,7 +62,8 @@
       "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test",
       "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip",
       "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
-      "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain"
+      "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
+      "CoreVM user functions: CoreFunc table, CallUser(name,argc,nout), param binding/local env/call depth64, recursion and multi-return/multi-assign; AST==CoreVM q/a/b/f mismatch=0; function .mcbc payload serialization explicit Unsupported"
     ],
     "unicode_unsupported": [
       "string/char & transpose '",
@@ -79,7 +80,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 29,
+      "passed": 30,
       "failed": 0,
       "ignored": 0
     },
@@ -92,7 +93,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 43,
+  "passed": 44,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -112,7 +113,8 @@
     "pending": [
       "full opcode set for functions/multi-output/index range/EndCtx/calls/classes",
       "dag/dual reference comparison if any",
-      "full runtime opcode payload (functions/index range/EndCtx/calls/classes) + source-backed fallback integration"
+      "function payload serialization in .mcbc (currently dump with functions explicit Unsupported) + main source-backed integration",
+      "CoreVM index range/EndCtx/classes"
     ],
     "completed": [
       "in-memory CompiledModule",
@@ -121,7 +123,8 @@
       "source-backed .mcbc disk container encode/decode with checksum/version checks",
       "eval_file_cached disk cache with source-hash key and invalidation",
       "core script subset unique lowering + verifier + stack VM (CORE1 payload, bytecode_fp) with AST-oracle mismatch=0 on control-flow test",
-      "core opcode .mcbc payload encode/decode/checksum/verifier/load/run (CORE1)"
+      "core opcode .mcbc payload encode/decode/checksum/verifier/load/run (CORE1)",
+      "CoreVM user functions/calls/recursion/multi-output + AST-oracle match"
     ]
   },
   "octave_reference": {
