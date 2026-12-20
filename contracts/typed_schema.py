@@ -6,6 +6,9 @@ This is the interim typed contract layer until a future Cap'n Proto / serde code
 """
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+import hashlib, json
+
+SCHEMA_VERSION=2
 
 class SchemaError(ValueError):
     def __init__(self, msg, code='MW-SCHEMA-010'):
@@ -147,6 +150,12 @@ _BUDGET_KEYS={'section','bytes','stack_bytes','heap_bytes'}
 _ALLOC_KEYS={'id','name','section','dtype','rows','cols','elem_bytes','bytes','align_bytes','dma','dynamic','dynamic_bounds'}
 _SCRATCH_KEYS={'pool_id','section','bytes','align_bytes','reuse_group','live_from','live_to'}
 _FUNC_KEYS={'name','source','target_profile','c_symbol','rust_symbol','calling_conv','return_slot','nargout_min','nargout_max','varargin','varargout','reentrant','isr_safe','overflow_policy','rules','evidence'}
+
+def schema_signature():
+    return {'schema_version':SCHEMA_VERSION,'target':sorted(_TARGET_KEYS),'section':sorted(_SECTION_KEYS),'workspace':sorted(_WS_KEYS),'budget':sorted(_BUDGET_KEYS),'allocation':sorted(_ALLOC_KEYS),'scratch':sorted(_SCRATCH_KEYS),'function':sorted(_FUNC_KEYS)}
+def schema_hash():
+    return hashlib.sha256(json.dumps(schema_signature(),sort_keys=True,separators=(',',':')).encode('utf-8')).hexdigest()
+SCHEMA_HASH=schema_hash()
 
 def validate_target_profile(d) -> TargetProfile:
     _check_keys(d, _TARGET_KEYS, 'target')

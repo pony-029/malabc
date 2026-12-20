@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 23:25:20",
+  "generated_at": "2026-12-20 23:28:32",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "完整动态 Value 枚举（先 Char/String 再 Cell/struct）与失败样本",
+      "item": "完整 Value 枚举/Char/String 独立于数值数组并给失败样本",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "L2 强类型 Schema 落 Rust 侧（capnp 不可用则 serde+Postcard/CBOR）并复用 typed_schema 字段",
+      "item": "Rust 侧 serde+Postcard/CBOR 复刻 typed_schema v2 字段与 hash",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; ast_minimal_cell_slice; typed_schema_dataclass; verify_all_with_runtime_and_selftest_red_green; f084_closed; l2_capnp_dynamic_value_pending",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; ast_cell_slice_growth_disp_iscell_unpack; typed_schema_v2_manifest_binding; verify_all_crosscheck_selftest_red_green; f084_closed; full_value_rust_serde_pending",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -507,9 +507,9 @@
         "pilot_sum_by_row"
       ],
       "manifest_sha16": {
-        "pilot_hcat2": "356ebe7f96dad9a1",
-        "pilot_plus1": "0a8e00f7fa3f9a86",
-        "pilot_sum_by_row": "e5023019b4aa8b88"
+        "pilot_hcat2": "79139e6329c9f3d8",
+        "pilot_plus1": "050911189a91bb85",
+        "pilot_sum_by_row": "937bc8dd07f888a0"
       },
       "compile_checks": {
         "pilot_hcat2": {
@@ -553,8 +553,12 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "9e42f1637cab9ba520dc3278deddd9149212174ca03a8d34c80901798678aad1"
+      "wiki_sha256": "91b3f248bc1421797ccb2e4dfbb945d89089ac081da6c2605e14b3e7d02f9ab3"
     },
-    "typed_schema": "contracts/typed_schema.py"
+    "typed_schema": "contracts/typed_schema.py",
+    "manifest_format_version": 2,
+    "schema_version": 2,
+    "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+    "verify_all_crosscheck": true
   }
 }

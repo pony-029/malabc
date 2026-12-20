@@ -25,6 +25,15 @@ def selftest_red():
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
+def cross_check_runtime():
+    try:
+        par=load('flow/fullscale_r1594/corevm_parity_ledger.json'); led=load('flow/fullscale_r1594/rust_language_runtime_ledger.json'); plan=load('flow/fullscale_r1594/rust_language_runtime_plan.json')
+        c=led.get('corevm_python_parity',{}); p=plan.get('corevm_python_parity',{})
+        keys=['compared','passed','failed','unsupported','mismatch','bytecode_fps_unique']
+        pm=all(c.get(k)==par.get(k) for k in keys); plm=all(p.get(k)==par.get(k) for k in keys)
+        return pm and plm, {'parity_ledger':par.get('passed'),'runtime_ledger':c.get('passed'),'plan':p.get('passed'),'parity_match':pm,'plan_match':plm}
+    except Exception as e:
+        return False, {'error':str(e)}
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--with-runtime',action='store_true'); ap.add_argument('--selftest-red',action='store_true'); a=ap.parse_args()
     r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','export_wiki.py')])
@@ -52,6 +61,7 @@ def main():
         good=good and rt_ok and pr.returncode==0
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
+    xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1
 if __name__=='__main__': raise SystemExit(main())

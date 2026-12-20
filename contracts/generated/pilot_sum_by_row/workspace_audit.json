@@ -37,8 +37,10 @@
     "linker.ld": "b0b3918544307f8f",
     "config.rs": "8ffd3a1db917f893"
   },
-  "manifest_sha256": "e5023019b4aa8b887f6c555de73802a2624829d039325c62b06831a02eb5e68b",
-  "manifest_sha256_16": "e5023019b4aa8b88",
+  "manifest_sha256": "937bc8dd07f888a068b4aa6afb22c41c2dd47789b414d70e3d1d7f91d7a1f61c",
+  "manifest_sha256_16": "937bc8dd07f888a0",
+  "schema_version": 2,
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "rule_set_hash": "66166a058a75771713cfa5f5a07907ccca6b0e69cb0e8e5fbcd0d5c45b17c4a0",
   "evidence_root": "6851bd8c27c47d161231d9dcf458c3465e79e5a68482a2e31ef802308d53d556",
   "compile_checks": {
@@ -56,5 +58,5 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-20 23:24:39"
+  "ts": "2026-12-20 23:28:55"
 }

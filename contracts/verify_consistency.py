@@ -6,6 +6,7 @@ except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts'))
 import contract_manifest as CM
+import typed_schema as TS
 
 def h16(path):
     return hashlib.sha256(io.open(path,'rb').read()).hexdigest()[:16]
@@ -92,6 +93,10 @@ def main():
         m=CM.decode(mb)
         if (m.get('workspace_id')!=wid or m.get('workspace_version')!=wver or m.get('target_profile_id')!=pid or m.get('target_profile_version')!=pver or m.get('rule_set_hash')!=audit.get('rule_set_hash') or m.get('evidence_root')!=audit.get('evidence_root')):
             we.append('manifest meta mismatch')
+        if m.get('schema_version')!=TS.SCHEMA_VERSION or m.get('schema_hash')!=TS.SCHEMA_HASH:
+            we.append('manifest schema binding mismatch')
+        if audit.get('schema_version')!=TS.SCHEMA_VERSION or audit.get('schema_hash')!=TS.SCHEMA_HASH:
+            we.append('audit schema binding mismatch')
         pl=m.get('payload',{})
         if pl.get('used_bytes')!=audit.get('used_bytes') or pl.get('budgets')!=audit.get('budgets') or pl.get('generated_sha256_16')!=audit.get('generated_sha256_16') or pl.get('compile_checks')!=audit.get('compile_checks'):
             we.append('manifest payload mismatch')

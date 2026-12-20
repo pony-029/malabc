@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 23:25:20",
+  "ts": "2026-12-20 23:28:32",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -138,7 +138,8 @@
       "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args for i64/shapeless + multi-function entry selection; parity expanded 87->107 passed mismatch0 unsupported7; runtime tests 32/32",
       "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args/multi-function entry + oracle scalar boxing; parity 108/108 passed mismatch0 unsupported6; runtime tests 32/32",
       "Directory MIR bundle parity + 1D vector * elementwise AST/CoreVM + oracle 1D transpose/linear slice + AST reducers (sum/mean/max/min/any/all/diff); parity 114/114 passed mismatch0 unsupported0; runtime tests 33/33",
-      "Minimal dynamic slice: AST constrained Cell literal {..}, c{i}, length/numel(cell); type errors explicit; CoreVM Cell unsupported; runtime tests 34/34"
+      "Minimal dynamic slice: AST constrained Cell literal {..}, c{i}, length/numel(cell); type errors explicit; CoreVM Cell unsupported; runtime tests 34/34",
+      "Cell slice expanded: c{end+1}=v growth, disp(c), iscell(c), [c{:}] unpack; manifest format v2 binds typed_schema version/hash; verify_all cross-checks parity/runtime/plan ledgers; runtime 34/34, parity 114/114"
     ]
   },
   "octave_reference": {
@@ -194,7 +195,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "9e42f1637cab9ba520dc3278deddd9149212174ca03a8d34c80901798678aad1",
+    "wiki_sha256": "91b3f248bc1421797ccb2e4dfbb945d89089ac081da6c2605e14b3e7d02f9ab3",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -220,9 +221,9 @@
       }
     },
     "manifest_sha16": {
-      "pilot_hcat2": "356ebe7f96dad9a1",
-      "pilot_plus1": "0a8e00f7fa3f9a86",
-      "pilot_sum_by_row": "e5023019b4aa8b88"
+      "pilot_hcat2": "79139e6329c9f3d8",
+      "pilot_plus1": "050911189a91bb85",
+      "pilot_sum_by_row": "937bc8dd07f888a0"
     },
     "consistency_all_green": true,
     "linker_checks": {
@@ -250,6 +251,16 @@
       "bad_hash_rc": 1,
       "bad_linker_rc": 1,
       "ok": true
+    },
+    "manifest_format_version": 2,
+    "schema_version": 2,
+    "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+    "verify_all_crosscheck": {
+      "parity_ledger": 114,
+      "runtime_ledger": 114,
+      "plan": 114,
+      "parity_match": true,
+      "plan_match": true
     }
   },
   "known_issues": [],
@@ -267,10 +278,12 @@
   "dynamic_value_slice": {
     "status": "partial_minimal",
     "implemented": [
-      "AST cell literal assign {1,ab,[...]}",
-      "c{i} index with badsubscript out-of-range",
-      "length/numel on cell",
-      "cell as numeric value -> matlabc:UnsupportedSyntax"
+      "AST cell literal assign {..}",
+      "c{i} read and c{end+1}/c{k}=v growth assignment",
+      "length/numel/iscell/disp on cell",
+      "[c{:}] comma-separated unpack inside matrix literal",
+      "cell as numeric value -> matlabc:UnsupportedSyntax",
+      "CoreVM cell -> matlabc:UnsupportedSyntax"
     ],
     "pending": [
       "full Value enum",

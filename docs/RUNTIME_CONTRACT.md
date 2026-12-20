@@ -5,7 +5,7 @@
 
 ## 2. 当前实现边界（不虚构）
 - 当前 `rust/matlabc-runtime` 是 AST 解释器 + CoreVM 栈式 VM 垂直切片（CORE1 opcode payload/lowering/verifier/FUNCS）；`rust/matlabc-rt` 是数值 Kernel；主 `.mcbc` 仍是 source-backed 校验容器，CoreVM 使用独立 CORE1 opcode payload；Python VM（`translate/mir_eval.py`）是 clean-room 语义原点，不是仓库第二套执行 VM。
-- 已实现：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/`nargin/nargout`/受限数值 varargs/`try-catch`+受限 `catch err`（identifier/message/file/line/col）/error/warning/rethrow/early-return/char 行 ASCII/转置/`A(lo:hi)` 范围/矩阵空格负号消歧/Octave 参照 mappers/REPL JSONL/历史/CLI/source-backed mcbc 缓存；CoreVM 另实现 `switch/case/otherwise`、短路 `||/&&`、逻辑 mask/向量 gather/1D/2D 索引与赋值、`end`/切片/colon、多函数调用与多输出、常用内建（sum/mean/max/min/any/all/diff/zeros/ones/find/size/逻辑/谓词等）；AST 另支持受限 Cell 最小切片（`c={...}` 字面量赋值、`c{i}`、`c` 的 `length/numel`；非数值使用/CoreVM 显式 UnsupportedSyntax）。
+- 已实现：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/`nargin/nargout`/受限数值 varargs/`try-catch`+受限 `catch err`（identifier/message/file/line/col）/error/warning/rethrow/early-return/char 行 ASCII/转置/`A(lo:hi)` 范围/矩阵空格负号消歧/Octave 参照 mappers/REPL JSONL/历史/CLI/source-backed mcbc 缓存；CoreVM 另实现 `switch/case/otherwise`、短路 `||/&&`、逻辑 mask/向量 gather/1D/2D 索引与赋值、`end`/切片/colon、多函数调用与多输出、常用内建（sum/mean/max/min/any/all/diff/zeros/ones/find/size/逻辑/谓词等）；AST 另支持受限 Cell 最小切片（`c={...}` 字面量赋值、`c{i}` 读取、`c{end+1}/c{k}=v` 增长/覆写、`length/numel/iscell/disp`、矩阵内 `[c{:}]` 解包；非数值使用/CoreVM 显式 UnsupportedSyntax）。
 - 未实现/planned（显式登记）：完整动态 `Value` 枚举对齐（当前仅受限 Cell 最小切片，cell/cs-list 完整语义、双引号 string、struct、ErrorObject stack/value-class、classdef/包、完整 REPL 事件/能力策略仍待做）；当前 114 项多目录对拍全部 passed、unsupported=0，未实现项仍不计 pass。
 
 ## 3. 输入/输出/错误契约

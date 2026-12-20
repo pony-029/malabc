@@ -1,7 +1,7 @@
 {
   "schema": "contracts-consistency/v1",
   "run_id": "FS-R1594-CONTRACTS-CONSISTENCY-20261220",
-  "ts": "2026-12-20 23:24:40",
+  "ts": "2026-12-20 23:28:57",
   "counts": {
     "target_profiles": 2,
     "mappings": 6,
@@ -26,7 +26,7 @@
       "used_bytes": {
         "tcm": 368
       },
-      "manifest_sha16": "356ebe7f96dad9a1",
+      "manifest_sha16": "79139e6329c9f3d8",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,
@@ -38,7 +38,7 @@
       "used_bytes": {
         "tcm": 224
       },
-      "manifest_sha16": "0a8e00f7fa3f9a86",
+      "manifest_sha16": "050911189a91bb85",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,
@@ -50,7 +50,7 @@
       "used_bytes": {
         "dtcm": 240
       },
-      "manifest_sha16": "e5023019b4aa8b88",
+      "manifest_sha16": "937bc8dd07f888a0",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,
