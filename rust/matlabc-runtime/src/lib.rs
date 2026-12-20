@@ -516,7 +516,7 @@ impl Runtime {
                 let av=self.eval_expr(a,end_ctx,line,col)?; let bv=self.eval_expr(b,end_ctx,line,col)?;
                 let r = match op.as_str() {
                     "+"|"+=" => av.add(&bv), "-"|"-=" => av.sub(&bv), ".*" => av.mul(&bv), "./" => av.div(&bv), ".^" => av.pow(&bv),
-                    "*" => if av.numel()==1 || bv.numel()==1 { av.mul(&bv) } else if av.shape().len()==2 && bv.shape().len()==2 { av.matmul(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix/vector * not in vertical slice",line,col)); },
+                    "*" => if av.numel()==1 || bv.numel()==1 { av.mul(&bv) } else if av.shape().len()==2 && bv.shape().len()==2 { av.matmul(&bv) } else if av.shape().len()<=1 && bv.shape().len()<=1 { av.mul(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix/vector * not in vertical slice",line,col)); },
                     "/" => if av.numel()==1 || bv.numel()==1 { av.div(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix division not in slice",line,col)); },
                     "^" => av.pow(&bv), "=="=>av.eq(&bv), "~="=>av.ne(&bv), "<"=>av.lt(&bv), "<="=>av.le(&bv), ">"=>av.gt(&bv), ">="=>av.ge(&bv), "&"=>av.and(&bv), "|"=>av.or(&bv),
                     _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)),
@@ -616,6 +616,15 @@ impl Runtime {
                         if dims.len()>2 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",">2-D zeros/ones not in slice",line,col)); }
                         return Ok(MdArray::filled(&dims, if name=="ones" {1.0} else {0.0})); }
                     "numel"|"length" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","numel/length expects 1 arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; let r=if name=="numel" { v.numel() as f64 } else { *v.shape().iter().max().unwrap_or(&0) as f64 }; return Ok(MdArray::scalar(r)); }
+                    "sum"|"mean"|"max"|"min"|"any"|"all"|"diff" => {
+                        if name=="sum" { if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","sum expects 1 or 2 args",line,col)); } }
+                        else if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),line,col)); }
+                        let v=self.eval_expr(&args[0],None,line,col)?;
+                        let out=match name.as_str() {
+                            "sum" => if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; let d=self.index_int(&dv)?; if d==2 { v.sum_dim2().map_err(map_kerr)? } else { v.sum_auto() } } else { v.sum_auto() },
+                            "mean" => v.mean_auto(), "max" => v.max_auto(), "min" => v.min_auto(), "any" => v.any_all(), "all" => v.all_all(), "diff" => v.diff().map_err(map_kerr)?, _=>unreachable!() };
+                        return Ok(out);
+                    }
                     _=> Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function {name}"),line,col)),
                 }
             }
@@ -835,7 +844,7 @@ impl Runtime {
                 CoreOp::Store(name)=>{ let v=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Store",0,0))?; self.env.insert(name.clone(),v); }
                 CoreOp::Pop=>{ stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Pop",0,0))?; }
                 CoreOp::Unary(op)=>{ let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Unary",0,0))?; let r=match op.as_str(){"-"=>a.neg().map_err(map_kerr)?,"+"=>a,"~"=>MdArray::scalar(if a.scalar_value().map_err(map_kerr)?==0.0{1.0}else{0.0}), _=>a.transpose().map_err(map_kerr)?}; stack.push(r); }
-                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>(if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));}),"/"|"./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); }
+                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>(if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else if a.shape().len()<=1&&b.shape().len()<=1 {a.mul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));}),"/"|"./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); }
                 CoreOp::Range=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; stack.push(MdArray::range(a.scalar_value().map_err(map_kerr)?,b.scalar_value().map_err(map_kerr)?).map_err(map_kerr)?); }
                 CoreOp::MakeRow(k)=>{ if *k==0 { stack.push(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?); } else { let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeRow",0,0))?); } vals.reverse(); let mut acc=vals.remove(0); for v in vals { acc=acc.hcat(&v).map_err(map_kerr)?; } stack.push(acc); } }
                 CoreOp::MakeMatrix(k)=>{ let mut rows=Vec::new(); for _ in 0..*k { rows.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeMatrix",0,0))?); } rows.reverse(); if rows.len()==1 { stack.push(rows.remove(0)); } else { let dims:Vec<(usize,usize)>=rows.iter().map(|r| if r.shape().len()==1 {(1,r.shape()[0])} else if r.shape().len()==2 {(r.shape()[0],r.shape()[1])} else {(0,0)}).collect(); if dims.iter().any(|&(a,b)|a==0||b==0) { return Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","bad matrix block rank",0,0)); } let cols=dims[0].1; if dims.iter().any(|&(_,c)|c!=cols) { return Err(RtError::new(ErrKind::Shape,"MATLAB:dimagree","vcat width mismatch",0,0)); } let total_r:usize=dims.iter().map(|&(r,_)|r).sum(); let mut data=Vec::with_capacity(total_r*cols); for j in 0..cols { for (bi,r) in rows.iter().enumerate() { let br=dims[bi].0; data.extend_from_slice(&r.values()[j*br..(j+1)*br]); } } stack.push(MdArray::from_vec(&[total_r,cols],data).map_err(map_kerr)?); } }
@@ -1164,6 +1173,14 @@ mod tests {
         for (k,exp) in [("a",90.0),("b",80.0),("c",60.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
         let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap();
         let mut vm2=Runtime::new(); vm2.run_core_module(&lm).unwrap(); assert_eq!(vm2.get_var("c").unwrap().scalar_value().unwrap(),60.0);
+    }
+    #[test] fn one_dim_vector_mul_elementwise_ast_corevm() {
+        let src="x=[1 2 3 4]; e=sum(x*x); y=[1 2 3 4]*2;";
+        let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
+        let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
+        for (k,exp) in [("e",30.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
+        assert_eq!(ast.get_var("y").unwrap().values(),&[2.0,4.0,6.0,8.0]);
+        assert_eq!(vm.get_var("y").unwrap().values(),&[2.0,4.0,6.0,8.0]);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

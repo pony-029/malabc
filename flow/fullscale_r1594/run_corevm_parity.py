@@ -21,22 +21,47 @@ def lit(shape, vals_rowmajor):
 def nums_from_output(txt):
     return [float(x) for x in re.findall(r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", txt)]
 
+def default_args(fn):
+    args=[]
+    for an,sh in fn.args:
+        if fn.arg_dtypes.get(an)=="i64" and not sh: args.append(2); continue
+        if not sh: args.append(2); continue
+        n=1
+        for d in sh: n*=d
+        args.append(E.Arr([float(i+1) for i in range(n)], sh))
+    return args
+
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(ROOT,"flow","fullscale_r1594","corevm_parity_ledger.json")); ap.add_argument("--exe", default=os.path.join(ROOT,"rust","matlabc-runtime","target","debug","matlabc-runtime.exe")); ap.add_argument("--dirs", default="numeric,edge,kern,multi,multi_fn,nouns,proj"); a=ap.parse_args()
     dirs=[d.strip() for d in a.dirs.split(',') if d.strip()]; files=[]
     for d in dirs: files+=glob.glob(os.path.join(ROOT,"translate","examples",d,"*.m"))
     files=sorted(set(files))
     tmp=tempfile.mkdtemp(prefix="corevm_parity_"); cases=[]; buckets={}; passed=0; failed=0; unsupported=0; mism=0; fps=[]; sample_hashes=[]; compared=0
+    # Directory MIR bundles resolve cross-file function calls so Python VM can drive them too.
+    dir_by={}; dir_src={}
+    for d in dirs:
+        dfiles=sorted(glob.glob(os.path.join(ROOT,"translate","examples",d,"*.m")))
+        dmir=os.path.join(tmp,"__dir_"+d+".mir")
+        r=subprocess.run([sys.executable,os.path.join(ROOT,"translate","mir.py"),os.path.join(ROOT,"translate","examples",d),"-o",dmir],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=60)
+        if r.returncode==0 and os.path.isfile(dmir):
+            try: dir_by[d]={f.name:f for f in E.parse(io.open(dmir,encoding="utf-8").read())}
+            except Exception: dir_by[d]={}
+            dir_src[d]="\n".join(io.open(f,encoding="utf-8",errors="replace").read().rstrip() for f in dfiles)+"\n"
     for src in files:
-        name=os.path.splitext(os.path.basename(src))[0]; src_text=io.open(src,encoding="utf-8",errors="replace").read(); sample_hashes.append(name+":"+hashlib.sha256(src_text.encode()).hexdigest()[:16])
+        name=os.path.splitext(os.path.basename(src))[0]; dirname=os.path.basename(os.path.dirname(src)); src_text=io.open(src,encoding="utf-8",errors="replace").read(); sample_hashes.append(name+":"+hashlib.sha256(src_text.encode()).hexdigest()[:16])
         mf=os.path.join(tmp,name+".mir"); r=subprocess.run([sys.executable,os.path.join(ROOT,"translate","mir.py"),src,"-o",mf],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
         if r.returncode!=0 or not os.path.isfile(mf): unsupported+=1; buckets["mir_failed"]=buckets.get("mir_failed",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"mir_failed"}); continue
         mir=io.open(mf,encoding="utf-8").read()
         try:
-            funcs=E.parse(mir); vmout=E.run_all(funcs)
+            funcs=E.parse(mir); fn0=funcs[0]
+            by=dir_by.get(dirname) or {f.name:f for f in funcs}
+            fn=by.get(fn0.name,fn0)
+            if not E.drivable(fn): out=None
+            else:
+                try: out=E.call(fn,default_args(fn),by)
+                except Exception: out=None
         except Exception as e:
             unsupported+=1; buckets["vm_parse"]=buckets.get("vm_parse",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"vm_parse"}); continue
-        fn=funcs[0]; out=vmout.get(fn.name)
         if not out or len(out)!=len(fn.rets):
             unsupported+=1; buckets["multi_or_no_output"]=buckets.get("multi_or_no_output",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_or_no_output"}); continue
         ok_shape=True; arglits=[]
@@ -53,7 +78,7 @@ def main():
             arglits.append(lit(sh, vals))
         if not ok_shape:
             unsupported+=1; buckets["arg_shape_or_dtype"]=buckets.get("arg_shape_or_dtype",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"arg_shape_or_dtype"}); continue
-        callname=fn.name; lhs = "result" if len(out)==1 else "[" + ", ".join("r%d"%i for i in range(len(out))) + "]"; disps = "\n".join("disp(r%d);"%i for i in range(len(out))) if len(out)>1 else "disp(result);"; script=src_text.rstrip()+"\n%s = %s(%s);\n%s\n"%(lhs, callname, ", ".join(arglits), disps)
+        callname=fn.name; lhs = "result" if len(out)==1 else "[" + ", ".join("r%d"%i for i in range(len(out))) + "]"; disps = "\n".join("disp(r%d);"%i for i in range(len(out))) if len(out)>1 else "disp(result);"; base_src=(dir_src.get(dirname) if getattr(fn0,"unmapped",0) else src_text); script=base_src.rstrip()+"\n%s = %s(%s);\n%s\n"%(lhs, callname, ", ".join(arglits), disps)
         try:
             rr=subprocess.run([a.exe,"--core-eval-json",script],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10)
         except Exception as e:

@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220230227",
-  "ts": "2026-12-20 23:02:27",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220231543",
+  "ts": "2026-12-20 23:15:43",
   "dirs": [
     "numeric",
     "edge",
@@ -11,21 +11,18 @@
     "nouns",
     "proj"
   ],
-  "commit": "f4d43c82",
+  "commit": "02c15bae",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "e2c82438e34ebf88",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 114,
-  "compared": 108,
-  "passed": 108,
+  "compared": 114,
+  "passed": 114,
   "failed": 0,
-  "unsupported": 6,
+  "unsupported": 0,
   "mismatch": 0,
-  "buckets": {
-    "multi_or_no_output": 5,
-    "matlabc:UnsupportedOperator": 1
-  },
-  "bytecode_fps_unique": 108,
+  "buckets": {},
+  "bytecode_fps_unique": 114,
   "sample_bytecode_fp": "c90fbd959e8dfe6e",
   "cases": [
     {
@@ -54,8 +51,9 @@
     },
     {
       "sample": "edge_ops",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "c99a9d0d21dc2764",
+      "len": 4
     },
     {
       "sample": "edge_scalar",
@@ -77,8 +75,9 @@
     },
     {
       "sample": "energy",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedOperator"
+      "bucket": "passed",
+      "bytecode_fp": "1bc148a8d0902e1a",
+      "len": 1
     },
     {
       "sample": "grade",
@@ -100,8 +99,9 @@
     },
     {
       "sample": "pipeline",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "a64b838aa4b5430c",
+      "len": 1
     },
     {
       "sample": "relu",
@@ -111,8 +111,9 @@
     },
     {
       "sample": "saturate",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "a544b421be9db30b",
+      "len": 6
     },
     {
       "sample": "spread",
@@ -128,8 +129,9 @@
     },
     {
       "sample": "userange",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "0469009d29c49510",
+      "len": 1
     },
     {
       "sample": "orphan",
@@ -697,8 +699,9 @@
     },
     {
       "sample": "combine",
-      "bucket": "unsupported",
-      "reason": "multi_or_no_output"
+      "bucket": "passed",
+      "bytecode_fp": "52f57df25abb0fab",
+      "len": 3
     },
     {
       "sample": "scale2",

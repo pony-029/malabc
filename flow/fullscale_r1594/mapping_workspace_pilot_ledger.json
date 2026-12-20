@@ -1,8 +1,8 @@
 {
   "schema": "mapping-workspace-pilot-ledger/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-20 23:01:57",
-  "commit": "f4d43c82",
+  "ts": "2026-12-20 23:16:28",
+  "commit": "02c15bae",
   "stage": "P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)",
   "profiles": [
     {
@@ -29,8 +29,6 @@
   },
   "all_green": true,
   "pending": [
-    "CapnProto schema codegen/Rust typed contract (capnp toolchain absent)",
-    "workspace/mappings pilot rows",
-    "C workspace_config.h/linker.ld/Rust config.rs generation"
+    "CapnProto schema codegen/Rust typed contract (capnp toolchain absent); L2 typed model remains Python strict validator + deterministic binary manifest pilot"
   ]
 }

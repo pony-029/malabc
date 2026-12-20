@@ -539,9 +539,13 @@ def _apply_op(oid, args):
         return Arr(list(a.data[base:base + cols]), [cols])
     if oid == "OP-SLICE":
         a, lo, hi = args[0], _i(args[1]), _i(args[2])
-        if len(a.shape) != 1 or lo < 1 or hi < lo or hi > a.shape[0]:
+        n = numel(a.shape) if a.shape else len(a.data)
+        if lo < 1 or hi < lo or hi > n:
             return None
-        return Arr(a.data[lo - 1:hi], [hi - lo + 1])
+        if len(a.shape) == 1:
+            return Arr(a.data[lo - 1:hi], [hi - lo + 1])
+        return Arr([a.data[_linear_offset(a.shape, k)] for k in range(lo - 1, hi)],
+                   [hi - lo + 1])
     if oid == "OP-FLATTEN":
         a = args[0]
         if len(a.shape) == 1:
@@ -563,6 +567,8 @@ def _apply_op(oid, args):
         return Arr(out, [len(out)])
     if oid == "OP-TRANSPOSE":
         a = args[0]
+        if len(a.shape) == 1:
+            return Arr(a.data, [1, a.shape[0]])
         if len(a.shape) != 2:
             return None
         m, n = a.shape

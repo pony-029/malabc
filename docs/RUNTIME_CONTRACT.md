@@ -6,7 +6,7 @@
 ## 2. 当前实现边界（不虚构）
 - 当前 `rust/matlabc-runtime` 是 AST 解释器 + CoreVM 栈式 VM 垂直切片（CORE1 opcode payload/lowering/verifier/FUNCS）；`rust/matlabc-rt` 是数值 Kernel；主 `.mcbc` 仍是 source-backed 校验容器，CoreVM 使用独立 CORE1 opcode payload；Python VM（`translate/mir_eval.py`）是 clean-room 语义原点，不是仓库第二套执行 VM。
 - 已实现：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/`nargin/nargout`/受限数值 varargs/`try-catch`+受限 `catch err`（identifier/message/file/line/col）/error/warning/rethrow/early-return/char 行 ASCII/转置/`A(lo:hi)` 范围/矩阵空格负号消歧/Octave 参照 mappers/REPL JSONL/历史/CLI/source-backed mcbc 缓存；CoreVM 另实现 `switch/case/otherwise`、短路 `||/&&`、逻辑 mask/向量 gather/1D/2D 索引与赋值、`end`/切片/colon、多函数调用与多输出、常用内建（sum/mean/max/min/any/all/diff/zeros/ones/find/size/逻辑/谓词等）。
-- 未实现/planned（显式登记）：动态 Value 完整类型族、cell/cs-list、双引号 string、ErrorObject stack/value-class、classdef/包、完整 REPL 事件/能力策略、完整语言覆盖面；对拍中 6 项显式 unsupported（5 项 Python VM 不可驱动/unmapped + 1 项向量 `*` 不在切片），未实现项不计 pass。
+- 未实现/planned（显式登记）：动态 Value 完整类型族、cell/cs-list、双引号 string、ErrorObject stack/value-class、classdef/包、完整 REPL 事件/能力策略、完整语言覆盖面；当前 114 项多目录对拍全部 passed、unsupported=0（不再有显式跳过样例），未实现项仍不计 pass。
 
 ## 3. 输入/输出/错误契约
 `Runtime::new(RuntimeConfig)`；`eval_str/eval_file/load_module/call/repl_submit/repl_event_json`；返回 `Result<OutputList/EvalOutput, RtError>`；`RtError{identifier,message,file,line,col,stack,kind}`；错误显式、可捕获、不静默 except/pass、不 panic 跨 FFI。
@@ -21,7 +21,7 @@ Resolver 顺序：workspace→local/nested→class/parent→cwd→path/pkg/priva
 Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 Session 独立、内建表启动后不可变；中断协作、资源限额；内部禁止静默失败。Octave 源码仅仓库外只读语义参考（GPL-3.0-or-later，不复制/不直译/不链接/不入库/不作运行时神谕）；clean-room 规范来自 `failure_samples.json`，真值链为 Python VM 语义原点 + 黄金语料/corpus_fp + 契约 + 红蓝注入。
 
 ## 7. 行为样本与追溯
-`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 32/32、kernel 14/14、CoreVM 多目录对拍 108/108 passed mismatch=0 unsupported=6、passed 154），未实现项显式 planned/unsupported/显式分桶，不计 pass。
+`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 33/33、kernel 14/14、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、passed 161），未实现项显式 planned/unsupported/显式分桶，不计 pass。
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。

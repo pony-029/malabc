@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 23:01:23",
+  "generated_at": "2026-12-20 23:15:59",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,32 +98,26 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "L1 Lexer/Parser/AST 以 MATLAB 语法表逐项落地；每个 Unsupported 节点带 identifier/span",
+      "item": "动态 Value 最小切片（char/string/cell）与失败样本先行",
       "status": "next"
     },
     {
       "id": "N2",
-      "priority": "P0",
-      "item": "L2/L3 打通 eval_str/eval_file 垂直切片：解析→编译→VM 执行矩阵/控制流/索引/end/多返回/异常",
+      "priority": "P1",
+      "item": "L2 强类型 Schema 决策（capnp 不可用则 serde+Postcard/CBOR）",
       "status": "next"
     },
     {
       "id": "N3",
       "priority": "P1",
-      "item": "L4 Heap/GC + 动态值族 + REPL/workspace + path loader",
+      "item": "交叉工具链 arm-none-eabi 实机链接矩阵（环境可用时）",
       "status": "next"
     },
     {
       "id": "N4",
-      "priority": "P1",
-      "item": "L5 classdef/@class/包/私有目录 + 方法/运算符分派",
-      "status": "next"
-    },
-    {
-      "id": "N5",
       "priority": "P2",
-      "item": "L6/L7 stdlib/capability/AOT 共享 Runtime Core；C 继续冻结分层",
-      "status": "next"
+      "item": "仓库级门禁回归与 verify_all --with-runtime 固定入口",
+      "status": "done_for_pilot"
     }
   ],
   "redlines": [
@@ -230,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_108_108_parity_mismatch0_unsupported6_switch_case; mapping_workspace_3_workspaces_manifest_mcbc_consistency_gate_green; f084_closed; l2_capnp_pending_no_toolchain; dynamic_value_planned",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; mapping_workspace_3_workspaces_manifest_mcbc_consistency_gate_green; f084_closed; verify_all_single_entry; l2_capnp_dynamic_value_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -424,7 +418,7 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220225222",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220231543",
     "dirs": [
       "numeric",
       "edge",
@@ -435,19 +429,16 @@
       "proj"
     ],
     "samples_total": 114,
-    "compared": 108,
-    "passed": 108,
+    "compared": 114,
+    "passed": 114,
     "failed": 0,
-    "unsupported": 6,
+    "unsupported": 0,
     "mismatch": 0,
-    "bytecode_fps_unique": 108,
+    "bytecode_fps_unique": 114,
     "sample_set_fp": "e2c82438e34ebf88",
-    "buckets": {
-      "multi_or_no_output": 5,
-      "matlabc:UnsupportedOperator": 1
-    },
+    "buckets": {},
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "multi-directory parity 108/108 passed mismatch0 unsupported6 (5 Python VM non-drivable: unmapped cross-file/HCAT/slice + 1 vector * not in slice); switch/case added; oracle scalar boxing fixed for i64/shapeless default scalar args"
+    "note": "all 114 parity passed mismatch0 unsupported0; directory MIR bundles resolve cross-file calls (pipeline/saturate/combine/userange); 1D * elementwise aligned; oracle 1D transpose/linear slice fixed"
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
@@ -481,7 +472,8 @@
       "contracts/export_wiki.py",
       "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
       "contracts/verify_consistency.py",
-      "flow/fullscale_r1594/contracts_consistency_ledger.json"
+      "flow/fullscale_r1594/contracts_consistency_ledger.json",
+      "contracts/verify_all.py"
     ],
     "pilot_result": {
       "profiles": 2,
@@ -560,7 +552,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "0a2cf3a2836655b579d420a56885b5b894b4f024ba1911fbf5696cf0708e53c4"
+      "wiki_sha256": "c9778d7ef80343b87b42c9314b491a0e000cfbc92e1b583668f979e23c0e3925"
     }
   }
 }
