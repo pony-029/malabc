@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-21 00:45:03",
+  "generated_at": "2026-12-21 00:48:47",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -79,7 +79,7 @@
       "kind": "operator",
       "identifier": "matlabc:TypeError",
       "source_pattern": "numeric operator on double-quoted string",
-      "reason": "String +/comparisons/class/disp/char/string/strcat/strcmp/strcmpi/strrep/strfind/strtrim/isrow/iscolumn/string indexed assign and cell-of-string unpack implemented; multi-row string arrays and remaining class methods/cellstr pending M4",
+      "reason": "String +/comparisons/class/disp/char/string/strcat/strcmp/strcmpi/strrep/strfind/strtrim/strsplit/strjoin/isrow/iscolumn/string indexed assign and cell-of-string unpack implemented; multi-row string arrays and remaining class methods/cellstr pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }

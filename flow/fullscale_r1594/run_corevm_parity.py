@@ -20,6 +20,12 @@ def lit(shape, vals_rowmajor):
 
 def nums_from_output(txt):
     return [float(x) for x in re.findall(r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", txt)]
+def source_digest():
+    rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
+    h=hashlib.sha256()
+    for rel in rels:
+        p=os.path.join(ROOT,rel); h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(io.open(p,'rb').read()); h.update(b'\0')
+    return h.hexdigest()
 
 def default_args(fn):
     args=[]
@@ -95,6 +101,7 @@ def main():
         else: failed+=1; mism+=1; buckets["mismatch"]=buckets.get("mismatch",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"mismatch","bytecode_fp":fp,"got":got[:8],"exp":exp[:8]})
     led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),"dirs":dirs,
          "commit":subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=ROOT).decode().strip(),
+         "source_digest":source_digest(),
          "corpus_fp":"8a1289387318441d","sample_set_fp":hashlib.sha256("\n".join(sample_hashes).encode()).hexdigest()[:16],
          "semantic_origin":"Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
          "samples_total":len(files),"compared":compared,"passed":passed,"failed":failed,"unsupported":unsupported,"mismatch":mism,

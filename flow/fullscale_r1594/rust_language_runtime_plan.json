@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 00:46:00",
+  "generated_at": "2026-12-21 00:49:43",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -104,7 +104,7 @@
     {
       "id": "N2",
       "priority": "P1",
-      "item": "扩展 string 方法与 string 数组 / Cell 混合语义，或开始 Value 枚举收口",
+      "item": "strsplit/strjoin 迁入 CoreVM 或明确边界/registry + string 边界样本",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer_strict_no_silent_fallback; rust_contracts_independent_generate_byte_parity; string_strrep_strfind_strtrim_cell_string_mix; failure_samples48_verifier_evidence_checked; ast_cell_slice; ci_fixed_gate_added; verify_all_green; full_value_enum_pending",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; rust_authoritative_manifest_writer_strict_no_silent_fallback; rust_contracts_independent_generate_byte_parity; string_strsplit_strjoin_cell_bridge; verifier_fresh_source_digest_checked; failure_samples50; ast_cell_slice; ci_fixed_gate_added; verify_all_green; full_value_enum_pending",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "b891ee5015969e040ea898bf9f1693c48be2155ca7ee7d5a389ab00b5324a2be"
+      "wiki_sha256": "0e93ef394a087b29c4a855230460378c652fda6bf708ef4593729299a57ab488"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -607,7 +607,19 @@
           "runtime_unit_tests"
         ],
         "ok": true
-      }
+      },
+      "verifier_freshness": {
+        "mode": "with-runtime requires cargo tests ran this invocation + parity source_digest matches current sources",
+        "classified_cases": 19,
+        "fresh": {
+          "contracts_tests": true,
+          "corevm_parity_ledger": true,
+          "runtime_unit_tests": true
+        },
+        "stale_or_missing": [],
+        "tests_not_run": []
+      },
+      "parity_source_digest": "03413bc9dfba8c80"
     }
   },
   "rust_contracts": {
@@ -657,6 +669,18 @@
         "runtime_unit_tests"
       ],
       "ok": true
-    }
+    },
+    "verifier_freshness": {
+      "mode": "with-runtime requires cargo tests ran this invocation + parity source_digest matches current sources",
+      "classified_cases": 19,
+      "fresh": {
+        "contracts_tests": true,
+        "corevm_parity_ledger": true,
+        "runtime_unit_tests": true
+      },
+      "stale_or_missing": [],
+      "tests_not_run": []
+    },
+    "parity_source_digest": "03413bc9dfba8c80"
   }
 }

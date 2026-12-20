@@ -403,7 +403,21 @@ impl Runtime {
     fn truth(&mut self, e: &Expr) -> RtResult<bool> { let v=self.eval_expr(e, None, 0, 0)?; let vals=v.values(); Ok(!vals.is_empty() && vals.iter().all(|&x| x != 0.0)) }
     fn exec_stmt(&mut self, s: &Stmt, last: &mut Option<MdArray>, flow: &mut Flow) -> RtResult<()> {
         match &s.kind {
-            StmtKind::Assign(n,e) => { let v=self.eval_expr(e,None,s.line,s.col)?; self.env.insert(n.clone(),v); }
+            StmtKind::Assign(n,e) => {
+                if let Expr::Apply(name,args)=e {
+                    if name=="strsplit" {
+                        if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strsplit expects 2 args",s.line,s.col)); }
+                        let sv=self.eval_expr(&args[0],None,s.line,s.col)?; let st=str_text(&sv).map_err(|e| e.at(&self.file,s.line))?;
+                        let dv=self.eval_expr(&args[1],None,s.line,s.col)?; let delim=str_text(&dv).map_err(|e| e.at(&self.file,s.line))?;
+                        if delim.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strsplit empty delimiter not in slice",s.line,s.col)); }
+                        let dt=if sv.dtype()==DType::String {DType::String} else {DType::Char};
+                        let parts:Vec<&str>=if delim==" " { st.split_whitespace().collect() } else { st.split(delim.as_str()).collect() };
+                        let mut outv=Vec::new(); for p in parts { outv.push(text_to_md(p,dt).map_err(|e| e.at(&self.file,s.line))?); }
+                        self.env.remove(n); self.cells.insert(n.clone(),outv); return Ok(());
+                    }
+                }
+                let v=self.eval_expr(e,None,s.line,s.col)?; self.env.insert(n.clone(),v);
+            }
             StmtKind::MultiAssign(names,e) => {
                 let outs=self.eval_multi(e,names.len(),s.line,s.col)?;
                 if names.len()>outs.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("requested {} outputs, got {}",names.len(),outs.len()),s.line,s.col)); }
@@ -637,6 +651,17 @@ impl Runtime {
                 }
                 // builtins
                 match name.as_str() {
+                    "strsplit" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strsplit returns a cell; assign to a variable",line,col)),
+                    "strjoin" => {
+                        if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strjoin expects 1 or 2 args",line,col)); }
+                        let cname=if let Expr::Var(n)=&args[0] { n.clone() } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable",line,col)); };
+                        let vals=self.cells.get(&cname).cloned().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined cell {cname}"),line,col))?;
+                        let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; str_text(&dv).map_err(|e| e.at(&self.file,line))? } else {" ".into()};
+                        let mut any_string=false; let mut parts=Vec::new();
+                        for v in &vals { if v.dtype()!=DType::Char && v.dtype()!=DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strjoin expects char/string cell elements",line,col)); } if v.dtype()==DType::String { any_string=true; } parts.push(str_text(v).map_err(|e| e.at(&self.file,line))?); }
+                        let txt=parts.join(&delim); let dt=if any_string {DType::String} else {DType::Char};
+                        return text_to_md(&txt,dt).map_err(|e| e.at(&self.file,line));
+                    }
                     "abs"|"sqrt"|"exp"|"log"|"log2"|"log10"|"sin"|"cos"|"tan"|"floor"|"ceil"|"round"|"fix"|"isnan"|"isinf"|"isfinite"|"sign"|"log1p"|"expm1"|"sinh"|"cosh"|"tanh"|"asin"|"acos"|"atan" => {
                         if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),line,col)); }
                         let v=self.eval_expr(&args[0],None,line,col)?;
@@ -849,6 +874,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ if rows.is_empty() { out.push(CoreOp::MakeRow(0)); } else { for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); } }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
+            if name=="strsplit" || name=="strjoin" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
             if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
@@ -1439,6 +1465,18 @@ mod tests {
         assert_eq!(rtc.get_var("js").unwrap().scalar_value().unwrap(),1.0);
         let ztxt:String=rtc.get_var("z").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect();
         assert_eq!(ztxt,"ab"); assert_eq!(rtc.get_var("z").unwrap().dtype(),DType::String);
+    }
+    #[test] fn string_cell_strsplit_strjoin_ast() {
+        let mut rt=Runtime::new();
+        rt.eval_str("p=strsplit(\"a,b,c\",\",\"); n=length(p); a=p{1}; q=strjoin(p,\"-\"); cc={\"x\",\"y\"}; j=strjoin(cc,\"+\"); k={'u','v'}; j2=strjoin(k,\"-\");").unwrap();
+        assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),3.0);
+        let txt=|name:&str| -> String { rt.get_var(name).unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect() };
+        assert_eq!(txt("a"),"a"); assert_eq!(txt("q"),"a-b-c"); assert_eq!(txt("j"),"x+y"); assert_eq!(txt("j2"),"u-v");
+        assert_eq!(rt.get_var("q").unwrap().dtype(),DType::String); assert_eq!(rt.get_var("j").unwrap().dtype(),DType::String);
+        assert_eq!(rt.get_var("j2").unwrap().dtype(),DType::Char);
+        let e=rt.eval_str("x=strsplit(\"ab\",\"\");").unwrap_err(); assert_eq!(e.identifier,"matlabc:TypeError");
+        let e2=rt.eval_str("z=strsplit(\"a,b\",\",\");").unwrap(); assert_eq!(e2.output,""); // assignment supported
+        assert_eq!(rt.eval_str("disp(p);").unwrap().output.starts_with("cell(3)"),true);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

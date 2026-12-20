@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Single entry for contracts verification: validate -> mappings -> workspaces -> wiki -> consistency.
 Optional --with-runtime also runs cargo tests and CoreVM parity, printing all key readings."""
-import argparse, io, json, os, shutil, subprocess, sys, tempfile
+import argparse, hashlib, io, json, os, shutil, subprocess, sys, tempfile
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts')); import typed_schema as TS; import contract_manifest as CM
 def load(p):
@@ -26,22 +26,35 @@ def selftest_red():
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
-def samples_verifier_check():
+def parity_source_digest():
+    rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
+    h=hashlib.sha256()
+    for rel in rels:
+        p=os.path.join(ROOT,rel); h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(io.open(p,'rb').read()); h.update(b'\0')
+    return h.hexdigest()
+def samples_verifier_check(fresh):
     try:
-        doc=load('flow/fullscale_r1594/runtime_contracts/failure_samples.json'); vers=doc.get('verifiers',{}); used=set(); ok=True; cases=0
+        doc=load('flow/fullscale_r1594/runtime_contracts/failure_samples.json'); vers=doc.get('verifiers',{}); used=set(); ok=True; cases=0; stale=[]; not_run=[]; fresh_ok={}
         for c in doc.get('cases',[]):
             if not c.get('implemented'): continue
             if c.get('check_kind') in ('tool_suite','runtime_unit','registry_behavior','integration_test'):
                 cases+=1; vid=c.get('verifier_id'); used.add(vid)
                 v=vers.get(vid)
-                if not v: ok=False; continue
+                if not v: ok=False; stale.append(str(vid)+':missing'); fresh_ok[vid]=False; continue
                 if v.get('kind')=='cargo_test':
-                    ok=ok and os.path.isfile(os.path.join(ROOT,v.get('manifest','')))
+                    if not fresh.get(vid): ok=False; not_run.append(vid); fresh_ok[vid]=False
+                    else: fresh_ok[vid]=True
+                    if not os.path.isfile(os.path.join(ROOT,v.get('manifest',''))): ok=False; stale.append(vid+':manifest')
                 elif v.get('kind')=='ledger_all_green':
-                    p=os.path.join(ROOT,v.get('path',''))
-                    ok=ok and os.path.isfile(p) and bool(load(v.get('path','')).get('all_green'))
-                else: ok=False
-        return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x)}
+                    ptxt=v.get('path',''); p=os.path.join(ROOT,ptxt)
+                    if not os.path.isfile(p): ok=False; stale.append(vid+':missing'); fresh_ok[vid]=False; continue
+                    lj=load(ptxt)
+                    digest_ok=lj.get('source_digest')==parity_source_digest() if v.get('fresh')=='parity_source_digest' else True
+                    if not lj.get('all_green'): ok=False; stale.append(vid+':not_green')
+                    if not digest_ok: ok=False; stale.append(vid+':stale_digest')
+                    fresh_ok[vid]=bool(lj.get('all_green') and digest_ok)
+                else: ok=False; stale.append(vid+':kind'); fresh_ok[vid]=False
+        return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x),'fresh':{k:fresh_ok.get(k) for k in sorted(used) if k in fresh_ok},'stale_or_missing':sorted(set(stale)),'tests_not_run':sorted(set(not_run))}
     except Exception as e:
         return False, {'error':str(e)}
 def python_encoder_parity():
@@ -118,6 +131,7 @@ def main():
     counts=cc.get('counts',{})
     red=sum(1 for x in ws.get('red_samples',[]) if x.get('caught'))
     print('VERIFY-ALL:',{'ledgers':summary,'workspaces':counts.get('workspaces'),'mappings':counts.get('mappings'),'allocations':counts.get('allocations'),'red_caught':str(red)+'/'+str(len(ws.get('red_samples',[]))),'consistency':cc.get('all_green'),'all_green':good})
+    fresh={'runtime_unit_tests':False,'contracts_tests':False,'corevm_parity_ledger':False}
     if a.with_runtime:
         t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         out=t.stdout.decode('utf-8','replace')
@@ -131,10 +145,18 @@ def main():
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})
         good=good and rt_ok and pr.returncode==0
         r_ok,r_info=rust_contract_checks(); print('VERIFY-ALL-RUST-CONTRACTS:',{'checks':r_info,'ok':r_ok}); good=good and r_ok
+        fresh={'runtime_unit_tests':rt_ok,'contracts_tests':r_ok,'corevm_parity_ledger':pr.returncode==0}
+    else:
+        rt_t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        cpath=os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml')
+        ct_t=subprocess.run(['cargo','test','--manifest-path',cpath,'--offline','--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        if ct_t.returncode!=0: ct_t=subprocess.run(['cargo','test','--manifest-path',cpath,'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        fresh={'runtime_unit_tests':rt_t.returncode==0,'contracts_tests':ct_t.returncode==0,'corevm_parity_ledger':False}
+        print('VERIFY-ALL-FRESH-TESTS:',{'runtime_unit_tests':fresh['runtime_unit_tests'],'contracts_tests':fresh['contracts_tests']})
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
     pyok,pyd=python_encoder_parity(); print('VERIFY-ALL-PY-ENCODER-PARITY:',{'checks':pyd,'ok':pyok}); good=good and pyok
-    svok,svd=samples_verifier_check(); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
+    svok,svd=samples_verifier_check(fresh); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1

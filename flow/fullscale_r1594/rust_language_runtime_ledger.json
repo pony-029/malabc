@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-21 00:46:00",
+  "ts": "2026-12-21 00:49:43",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 40,
+      "passed": 41,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 168,
+  "passed": 169,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -145,7 +145,8 @@
       "String concat/compare/class AST+CoreVM; Rust independent manifest generation byte-identical to Python for 3 workspaces; failure_samples(44)+registry(9) machine-checked in Rust integration tests; contracts tests 6/6, runtime 37/37",
       "pilot_workspace uses Rust generate-manifest as authoritative writer(manifest_writer=rust, Python parity check/fallback env); char/string conversions/strcat/strcmp/isrow/iscolumn/string indexing AST+CoreVM; structured failure samples(45) machine-checked; verify_all builds runtime binary before parity; runtime 38/38, parity 114/114, contracts 6/6",
       "Python encoder demoted to fallback/test parity; default Rust authoritative manifest writer; strcmpi/string indexed assign/multi-row string boundary AST+CoreVM; all 47 failure_samples classified(20 structured+7 executable actually run, rest verified_by); CI fixed acceptance step; verify_all python encoder parity green; runtime 39/39",
-      "Strict Rust manifest writer fallback policy; strrep/strfind/strtrim + Cell-of-String mix AST/CoreVM; failure_samples 48 all classified, classified samples verifier_id evidence checked by Rust test+verify_all; runtime 40/40, contracts 6/6"
+      "Strict Rust manifest writer fallback policy; strrep/strfind/strtrim + Cell-of-String mix AST/CoreVM; failure_samples 48 all classified, classified samples verifier_id evidence checked by Rust test+verify_all; runtime 40/40, contracts 6/6",
+      "strsplit/strjoin String<->Cell AST bridge; parity source_digest + verify_all fresh verifier checks (cargo tests ran this run, digest matches); failure_samples 50(22 structured+8 executable); runtime 41/41, contracts 6/6"
     ]
   },
   "octave_reference": {
@@ -201,7 +202,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "b891ee5015969e040ea898bf9f1693c48be2155ca7ee7d5a389ab00b5324a2be",
+    "wiki_sha256": "0e93ef394a087b29c4a855230460378c652fda6bf708ef4593729299a57ab488",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -315,7 +316,19 @@
           "runtime_unit_tests"
         ],
         "ok": true
-      }
+      },
+      "verifier_freshness": {
+        "mode": "with-runtime requires cargo tests ran this invocation + parity source_digest matches current sources",
+        "classified_cases": 19,
+        "fresh": {
+          "contracts_tests": true,
+          "corevm_parity_ledger": true,
+          "runtime_unit_tests": true
+        },
+        "stale_or_missing": [],
+        "tests_not_run": []
+      },
+      "parity_source_digest": "03413bc9dfba8c80"
     },
     "verify_all_rust_contracts": {
       "schema_hash": "14df3265dd5df6be",
@@ -360,7 +373,8 @@
     "string_ops": "String concat (+) and comparisons (==/~=/<...), class dtype names, isstring/ischar; mixed string+non-string TypeError",
     "string_more": "char()/string() conversions, strcat/strcmp, isrow/iscolumn, string indexing preserves String dtype",
     "string_more2": "strcmpi, mixed strcat(char/string), 1-char string indexed assignment, multi-row string arrays explicit UnsupportedSyntax",
-    "string_more3": "strrep/strfind/strtrim; Cell of String unpack [c{:}] preserves String dtype; multi-row string arrays still explicit UnsupportedSyntax"
+    "string_more3": "strrep/strfind/strtrim; Cell of String unpack [c{:}] preserves String dtype; multi-row string arrays still explicit UnsupportedSyntax",
+    "string_cell_bridge": "strsplit(String/Char,delim) -> Cell of lines; strjoin(Cell,delim) -> String if any String else Char; AST-only with CoreVM explicit UnsupportedSyntax; empty delimiter TypeError"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -409,14 +423,26 @@
         "runtime_unit_tests"
       ],
       "ok": true
-    }
+    },
+    "verifier_freshness": {
+      "mode": "with-runtime requires cargo tests ran this invocation + parity source_digest matches current sources",
+      "classified_cases": 19,
+      "fresh": {
+        "contracts_tests": true,
+        "corevm_parity_ledger": true,
+        "runtime_unit_tests": true
+      },
+      "stale_or_missing": [],
+      "tests_not_run": []
+    },
+    "parity_source_digest": "03413bc9dfba8c80"
   },
   "behavior_spec_counts": {
-    "failure_samples": 48,
+    "failure_samples": 50,
     "unsupported_registry_entries": 9,
     "check_kinds": {
-      "structured": 21,
-      "executable": 7,
+      "structured": 22,
+      "executable": 8,
       "runtime_unit": 2,
       "unimplemented": 1,
       "tool_suite": 16,
