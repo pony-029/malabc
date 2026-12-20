@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + 5 red samples."""
-import hashlib, io, json, os, sqlite3, subprocess, sys, time
+import glob, hashlib, io, json, os, sqlite3, subprocess, sys, time
 try: import tomli as toml
 except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM
 def validate(path, con, is_red=False):
     d=toml.loads(io.open(path,encoding='utf-8').read()); errs=[]
     d.setdefault('malloc_allowed',False)
@@ -30,7 +31,7 @@ def validate(path, con, is_red=False):
         if a.get('dynamic') and not a.get('dynamic_bounds'): errs.append(('MW-DYNSHAPE-004','dynamic shape missing bound '+a['id']))
         if a.get('bytes', a.get('rows',1)*a.get('cols',1)*a.get('elem_bytes',8))<0: errs.append(('MW-UNIT-009','bad bytes'))
         if a.get('dma') and not secs[sec][2]: errs.append(('MW-DMA-006','dma unsupported in '+sec))
-        if a.get('bytes',0)>secs[sec][3]: errs.append(('MW-BUDGET-002','max array '+a['id']))
+        if secs[sec][3] is not None and a.get('bytes',0)>secs[sec][3]: errs.append(('MW-BUDGET-002','max array '+a['id']))
         used[sec]=used.get(sec,0)+a.get('bytes',0)
         if 'max_array_bytes' not in a and 'rows' not in a: errs.append(('MW-UNIT-009','missing size'))
     # scratch life overlap per reuse_group + budget accounting
@@ -69,23 +70,44 @@ def gen(d,secs,bmap,outdir):
     rs += ['pub const %s_STACK_LIMIT_BYTES: usize = %d;'% (up,d['stack_limit_bytes']),'pub const %s_STACK_PEAK_BYTES: usize = %d;'%(up,d['stack_peak_bytes']),'pub const %s_HEAP_BYTES: usize = %d;'%(up,d['heap_bytes']),'const _: () = assert!(%s_STACK_PEAK_BYTES <= %s_STACK_LIMIT_BYTES);'%(up,up),'const _: () = assert!(%s_HEAP_BYTES == 0);'%up]
     io.open(os.path.join(outdir,'config.rs'),'w',encoding='utf-8',newline='\n').write('\n'.join(rs)+'\n')
     return {f:hashlib.sha256(io.open(os.path.join(outdir,f),'rb').read()).hexdigest()[:16] for f in ('workspace_config.h','linker.ld','config.rs')}
+def compile_checks(outdir):
+    cfile=os.path.join(outdir,'_syntax_check.c')
+    io.open(cfile,'w',encoding='utf-8',newline='\n').write('#include "workspace_config.h"\nint main(void){return 0;}\n')
+    cr=subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-fsyntax-only','-I',outdir,cfile],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    rr=subprocess.run(['rustc','--crate-type','lib','--emit=metadata','-o',os.path.join(outdir,'_syntax_check.rmeta'),os.path.join(outdir,'config.rs')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    for p in (cfile,os.path.join(outdir,'_syntax_check.rmeta')):
+        if os.path.isfile(p): os.remove(p)
+    return {'c_header_rc':cr.returncode,'rust_config_rc':rr.returncode,'c_stderr_tail':cr.stdout.decode('utf-8','replace')[-200:],'rust_stderr_tail':rr.stdout.decode('utf-8','replace')[-200:]}
 def main():
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
     # mapping pilot builds mappings, then reopen DB (else pilot_validate resets)
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_mappings.py')],check=True,stdout=subprocess.DEVNULL)
     con=sqlite3.connect(os.path.join(ROOT,'contracts','index','contracts.sqlite'))
-    vp=os.path.join(ROOT,'contracts','workspaces','pilot_sum_by_row.workspace.toml')
-    d,errs,secs,bmap,used=validate(vp,con)
-    gen_hashes={}
-    if not errs:
-        now=time.strftime('%Y-%m-%d %H:%M:%S')
+    now=time.strftime('%Y-%m-%d %H:%M:%S'); out=[]; errs_all=[]
+    for vp in sorted(glob.glob(os.path.join(ROOT,'contracts','workspaces','pilot_*.workspace.toml'))):
+        d,errs,secs,bmap,used=validate(vp,con)
+        if errs:
+            errs_all.append({'file':os.path.basename(vp),'errors':errs}); continue
         con.execute('INSERT OR REPLACE INTO workspaces VALUES(?,?,?,?,?,?)',(d['id'],d['version'],d['algorithm_id'],d['target_profile_id'],d['target_profile_version'],json.dumps({'malloc_allowed':False,'overflow_policy':d['overflow_policy'],'stack_limit_bytes':d['stack_limit_bytes']})))
         for a in d['allocations']: con.execute('INSERT OR REPLACE INTO allocations VALUES(?,?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],a['id'],a['name'],a['section'],a['dtype'],json.dumps([a.get('rows'),a.get('cols')]),json.dumps(a.get('dynamic_bounds',[])),a['align_bytes'],1 if a.get('dma') else 0))
         for s,b in bmap.items(): con.execute('INSERT OR REPLACE INTO workspace_budgets VALUES(?,?,?,?,?,?)',(d['id'],d['version'],s,b['bytes'],b.get('stack_bytes',0),b.get('heap_bytes',0)))
         for p in d.get('scratch_pools',[]): con.execute('INSERT OR REPLACE INTO scratch_pools VALUES(?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],p['pool_id'],p['section'],p['bytes'],p['align_bytes'],p['reuse_group'],p['live_from'],p['live_to']))
-        con.commit(); gen_hashes=gen(d,secs,bmap,os.path.join(ROOT,'contracts','generated',d['id']))
-        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':time.strftime('%Y-%m-%d %H:%M:%S')}
-        io.open(os.path.join(ROOT,'contracts','generated',d['id'],'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
+        con.commit(); outdir=os.path.join(ROOT,'contracts','generated',d['id'])
+        gen_hashes=gen(d,secs,bmap,outdir); cc=compile_checks(outdir)
+        mrows=con.execute('SELECT rules_json,evidence_json FROM mappings WHERE ms_id IN (SELECT id FROM matlab_symbols WHERE display_name=?) ORDER BY mapping_id',(d['function'],)).fetchall()
+        rules=sorted({r for rj,_ in mrows for r in json.loads(rj)}); evs=sorted({e for _,ej in mrows for e in json.loads(ej)})
+        rule_set_hash=hashlib.sha256(json.dumps(rules,separators=(',',':')).encode('utf-8')).hexdigest()
+        evidence_root=hashlib.sha256(json.dumps(evs,separators=(',',':')).encode('utf-8')).hexdigest()
+        payload={'workspace_id':d['id'],'workspace_version':d['version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'allocations':d['allocations'],'scratch_pools':d.get('scratch_pools',[]),'generated_sha256_16':gen_hashes,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']}}
+        meta={'target_profile_id':d['target_profile_id'],'target_profile_version':d['target_profile_version'],'workspace_id':d['id'],'workspace_version':d['version'],'rule_set_hash':rule_set_hash,'evidence_root':evidence_root}
+        mbytes=CM.encode(meta,payload); parsed=CM.decode(mbytes)
+        m_ok=all(parsed[k]==v for k,v in meta.items()) and parsed['payload']==payload
+        if not m_ok: raise SystemExit('MANIFEST roundtrip mismatch '+d['id'])
+        io.open(os.path.join(outdir,'manifest.mcbc'),'wb').write(mbytes)
+        msha=hashlib.sha256(mbytes).hexdigest()
+        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':now}
+        io.open(os.path.join(outdir,'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
+        out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
     expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005'}
     reds=[]
@@ -93,7 +115,9 @@ def main():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got
         reds.append({'file':os.path.basename(p),'expected':code,'got':got,'caught':ok})
     con.close()
-    led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'workspace':'pilot_sum_by_row','valid':{'errors':errs,'used_bytes':used,'generated_sha256_16':gen_hashes},'red_samples':reds,'all_green':(not errs) and all(r['caught'] for r in reds)}
+    selftest=CM.selftest()
+    all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] for x in out) and all(r['caught'] for r in reds)
+    led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':now,'workspaces':out,'errors':errs_all,'red_samples':reds,'manifest_selftest':selftest,'all_green':all_green}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
-    print('WORKSPACE-PILOT:',{'valid_errors':len(errs),'red_caught':sum(1 for r in reds if r['caught']),'red_total':5,'all_green':led['all_green'],'generated':gen_hashes})
+    print('WORKSPACE-PILOT:',{'workspaces':len(out),'errors':len(errs_all),'red_caught':sum(1 for r in reds if r['caught']),'red_total':len(reds),'manifest_selftest':selftest,'all_green':all_green,'compile_rcs':[(x['workspace'],x['c_header_rc'],x['rust_config_rc'],x['manifest_sha16']) for x in out]})
 if __name__=='__main__': main()

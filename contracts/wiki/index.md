@@ -4,12 +4,22 @@
 
 ## Target Workspaces
 
+- `pilot_hcat2:1.0.0` algorithm=`pilot_hcat2` target=`mcu_256k:1.0.0`
+- `pilot_plus1:1.0.0` algorithm=`pilot_plus1` target=`mcu_256k:1.0.0`
 - `pilot_sum_by_row:1.0.0` algorithm=`sum_by_row` target=`cortex_a_tcm_ddr:1.0.0`
 
 ### Allocations
-- `a` section=`dtcm` dtype=`f64` shape=`[2, 3]` align=8
-- `tmp` section=`dtcm` dtype=`f64` shape=`[2, 3]` align=8
-- `y` section=`dtcm` dtype=`f64` shape=`[2, 1]` align=8
+- `pilot_hcat2:1.0.0/a` section=`tcm` dtype=`f64` shape=`[2, 2]` align=8
+- `pilot_hcat2:1.0.0/b` section=`tcm` dtype=`f64` shape=`[2, 3]` align=8
+- `pilot_hcat2:1.0.0/tmp` section=`tcm` dtype=`f64` shape=`[2, 5]` align=8
+- `pilot_hcat2:1.0.0/y` section=`tcm` dtype=`f64` shape=`[2, 5]` align=8
+- `pilot_plus1:1.0.0/a` section=`tcm` dtype=`f64` shape=`[1, 3]` align=8
+- `pilot_plus1:1.0.0/tmp` section=`tcm` dtype=`f64` shape=`[1, 3]` align=8
+- `pilot_plus1:1.0.0/x` section=`tcm` dtype=`f64` shape=`[1, 3]` align=8
+- `pilot_plus1:1.0.0/y` section=`tcm` dtype=`f64` shape=`[1, 3]` align=8
+- `pilot_sum_by_row:1.0.0/a` section=`dtcm` dtype=`f64` shape=`[2, 3]` align=8
+- `pilot_sum_by_row:1.0.0/tmp` section=`dtcm` dtype=`f64` shape=`[2, 3]` align=8
+- `pilot_sum_by_row:1.0.0/y` section=`dtcm` dtype=`f64` shape=`[2, 1]` align=8
 
 ## Triplet Mappings (stable IDs; path not identity)
 
@@ -26,4 +36,4 @@
 - `ev:019b2c567d2c35567bbe0b8a` (source_anchor)
 
 ## Generation Snapshots
-- `FS-R1594-MAPPING-PILOT-20261220` commit=`73382d40` corpus_fp=`8a1289387318441d` manifest=`53903503511f5cc3b0c07df82d8d4d18187b0a1950807add66631f72dc073a3e`
+- `FS-R1594-MAPPING-PILOT-20261220` commit=`7fe48c96` corpus_fp=`8a1289387318441d` manifest=`53903503511f5cc3b0c07df82d8d4d18187b0a1950807add66631f72dc073a3e`

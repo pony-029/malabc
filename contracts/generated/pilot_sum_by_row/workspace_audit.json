@@ -37,6 +37,14 @@
     "linker.ld": "b0b3918544307f8f",
     "config.rs": "8ffd3a1db917f893"
   },
+  "manifest_sha256": "e5023019b4aa8b887f6c555de73802a2624829d039325c62b06831a02eb5e68b",
+  "manifest_sha256_16": "e5023019b4aa8b88",
+  "rule_set_hash": "66166a058a75771713cfa5f5a07907ccca6b0e69cb0e8e5fbcd0d5c45b17c4a0",
+  "evidence_root": "6851bd8c27c47d161231d9dcf458c3465e79e5a68482a2e31ef802308d53d556",
+  "compile_checks": {
+    "c_header_rc": 0,
+    "rust_config_rc": 0
+  },
   "checks": [
     "MW-ALIGN-001",
     "MW-BUDGET-002",
@@ -48,5 +56,5 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-20 21:56:14"
+  "ts": "2026-12-20 22:50:53"
 }

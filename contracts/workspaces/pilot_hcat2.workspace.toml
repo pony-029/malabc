@@ -1,0 +1,100 @@
+schema_version = 1
+id = "pilot_hcat2"
+version = "1.0.0"
+algorithm_id = "pilot_hcat2"
+target_profile_id = "mcu_256k"
+target_profile_version = "1.0.0"
+function = "hcat2"
+units = "bytes"
+malloc_allowed = false
+stack_limit_bytes = 1024
+stack_peak_bytes = 512
+heap_limit_bytes = 0
+heap_bytes = 0
+overflow_policy = "none_no_int"
+
+[[budgets]]
+section = "tcm"
+bytes = 512
+stack_bytes = 512
+heap_bytes = 0
+
+[[budgets]]
+section = "ddr"
+bytes = 0
+stack_bytes = 0
+heap_bytes = 0
+
+[[allocations]]
+id = "a"
+name = "a"
+section = "tcm"
+dtype = "f64"
+rows = 2
+cols = 2
+elem_bytes = 8
+bytes = 32
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[allocations]]
+id = "b"
+name = "b"
+section = "tcm"
+dtype = "f64"
+rows = 2
+cols = 3
+elem_bytes = 8
+bytes = 48
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[allocations]]
+id = "y"
+name = "y"
+section = "tcm"
+dtype = "f64"
+rows = 2
+cols = 5
+elem_bytes = 8
+bytes = 80
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[allocations]]
+id = "tmp"
+name = "tmp"
+section = "tcm"
+dtype = "f64"
+rows = 2
+cols = 5
+elem_bytes = 8
+bytes = 80
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[scratch_pools]]
+pool_id = "s0"
+section = "tcm"
+bytes = 64
+align_bytes = 16
+reuse_group = "g1"
+live_from = 1
+live_to = 2
+
+[[scratch_pools]]
+pool_id = "s1"
+section = "tcm"
+bytes = 64
+align_bytes = 16
+reuse_group = "g1"
+live_from = 3
+live_to = 4

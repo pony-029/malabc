@@ -1,25 +1,47 @@
 {
   "schema": "wiki-compile-pilot/v1",
   "run_id": "FS-R1594-WIKI-COMPILE-PILOT-20261220",
-  "ts": "2026-12-20 21:56:14",
+  "ts": "2026-12-20 22:50:55",
   "wiki": {
     "path": "contracts/wiki/index.md",
-    "sha256": "2bd1d39d46afe73b246c334283011a24010d332ca2102d3d9db67865b946449e",
+    "sha256": "03d8c5dfceaca8829c5cd77cc51b83df51b0699a41511d29ccb39f2d58f1949b",
     "mappings": 6,
-    "workspaces": 1,
-    "allocations": 3,
+    "workspaces": 3,
+    "allocations": 11,
     "evidence": 1,
     "snapshots": 1,
     "read_only_source": "contracts/index/contracts.sqlite"
   },
   "compile_checks": {
-    "c_header": {
-      "rc": 0,
-      "tail": ""
+    "pilot_hcat2": {
+      "c_header": {
+        "rc": 0,
+        "tail": ""
+      },
+      "rust_config": {
+        "rc": 0,
+        "tail": ""
+      }
     },
-    "rust_config": {
-      "rc": 0,
-      "tail": ""
+    "pilot_plus1": {
+      "c_header": {
+        "rc": 0,
+        "tail": ""
+      },
+      "rust_config": {
+        "rc": 0,
+        "tail": ""
+      }
+    },
+    "pilot_sum_by_row": {
+      "c_header": {
+        "rc": 0,
+        "tail": ""
+      },
+      "rust_config": {
+        "rc": 0,
+        "tail": ""
+      }
     }
   },
   "all_green": true

@@ -276,6 +276,8 @@ def _cmp_op(oid, a, b):
 
 
 def _apply_op(oid, args):
+    # env 允许裸数（i64 默认实参/循环变量），进算子前按契约统一装箱为标量 Arr。
+    args = [Arr([float(x)], [1]) if isinstance(x, (int, float)) else x for x in args]
     if oid in ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-MOD"):
         # `OP-MOD` 补上（R1330）：MATLAB 的 `mod(a,b) = a - floor(a/b)*b`
         # —— 与 C 的 **`fmod` 不是一回事**（负数时结果不同），必须按 floor 写。
@@ -774,7 +776,7 @@ def exec_block(stmts, env, by_name, depth=0):
                 i0 = int(idx) - 1
                 if i0 < 0 or i0 >= len(dst.data):
                     return False
-                dst.data[i0] = float(v.data[0])
+                dst.data[i0] = _f(v)
                 continue
             if oid == "OP-SETIDX2":
                 # `A(i,j) = v` 就地写（R1335：这个分支原先**根本不存在**，
@@ -796,7 +798,7 @@ def exec_block(stmts, env, by_name, depth=0):
                 r0, c0 = int(i) - 1, int(j) - 1
                 if r0 < 0 or r0 >= rows or c0 < 0 or c0 >= cols:
                     return False
-                dst.data[_off(dst.shape, int(i), int(j))] = float(v.data[0])
+                dst.data[_off(dst.shape, int(i), int(j))] = _f(v)
                 continue
             if oid == "OP-IDX2" and len(args) == 3 \
                     and any(re.match(r"^end(?:\s*([+-])\s*(\d+))?$", a)

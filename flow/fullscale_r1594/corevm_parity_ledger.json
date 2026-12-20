@@ -1,21 +1,172 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220223536",
-  "ts": "2026-12-20 22:35:36",
-  "commit": "ce6a51ec",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220225222",
+  "ts": "2026-12-20 22:52:22",
+  "dirs": [
+    "numeric",
+    "edge",
+    "kern",
+    "multi",
+    "multi_fn",
+    "nouns",
+    "proj"
+  ],
+  "commit": "7fe48c96",
   "corpus_fp": "8a1289387318441d",
-  "sample_set_fp": "04684bfafb7eb936",
+  "sample_set_fp": "e2c82438e34ebf88",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-  "samples_total": 87,
-  "compared": 87,
-  "passed": 87,
+  "samples_total": 114,
+  "compared": 108,
+  "passed": 108,
   "failed": 0,
-  "unsupported": 0,
+  "unsupported": 6,
   "mismatch": 0,
-  "buckets": {},
-  "bytecode_fps_unique": 87,
-  "sample_bytecode_fp": "249fd04bbec828a7",
+  "buckets": {
+    "multi_or_no_output": 5,
+    "matlabc:UnsupportedOperator": 1
+  },
+  "bytecode_fps_unique": 108,
+  "sample_bytecode_fp": "c90fbd959e8dfe6e",
   "cases": [
+    {
+      "sample": "edge_big",
+      "bucket": "passed",
+      "bytecode_fp": "c90fbd959e8dfe6e",
+      "len": 1
+    },
+    {
+      "sample": "edge_multi_fn",
+      "bucket": "passed",
+      "bytecode_fp": "8b00bd8f8498d9b6",
+      "len": 6
+    },
+    {
+      "sample": "edge_nested",
+      "bucket": "passed",
+      "bytecode_fp": "a134e0f6f5f96e21",
+      "len": 1
+    },
+    {
+      "sample": "edge_one",
+      "bucket": "passed",
+      "bytecode_fp": "0a771e3f1b164a8e",
+      "len": 1
+    },
+    {
+      "sample": "edge_ops",
+      "bucket": "unsupported",
+      "reason": "multi_or_no_output"
+    },
+    {
+      "sample": "edge_scalar",
+      "bucket": "passed",
+      "bytecode_fp": "9b6168d17fe4c69c",
+      "len": 1
+    },
+    {
+      "sample": "clip",
+      "bucket": "passed",
+      "bytecode_fp": "2ab26e237e76fc42",
+      "len": 6
+    },
+    {
+      "sample": "dot_norm",
+      "bucket": "passed",
+      "bytecode_fp": "9b0929c8183d2bba",
+      "len": 1
+    },
+    {
+      "sample": "energy",
+      "bucket": "unsupported",
+      "reason": "matlabc:UnsupportedOperator"
+    },
+    {
+      "sample": "grade",
+      "bucket": "passed",
+      "bytecode_fp": "c31eec9d53a0be65",
+      "len": 1
+    },
+    {
+      "sample": "lerp",
+      "bucket": "passed",
+      "bytecode_fp": "5fca8411a301f737",
+      "len": 1
+    },
+    {
+      "sample": "moving_avg",
+      "bucket": "passed",
+      "bytecode_fp": "ad454d242b395194",
+      "len": 6
+    },
+    {
+      "sample": "pipeline",
+      "bucket": "unsupported",
+      "reason": "multi_or_no_output"
+    },
+    {
+      "sample": "relu",
+      "bucket": "passed",
+      "bytecode_fp": "eadd0b568c6549d9",
+      "len": 6
+    },
+    {
+      "sample": "saturate",
+      "bucket": "unsupported",
+      "reason": "multi_or_no_output"
+    },
+    {
+      "sample": "spread",
+      "bucket": "passed",
+      "bytecode_fp": "ac5ab45b49d5d2ff",
+      "len": 1
+    },
+    {
+      "sample": "twoout",
+      "bucket": "passed",
+      "bytecode_fp": "258c8be70f5c7f09",
+      "len": 2
+    },
+    {
+      "sample": "userange",
+      "bucket": "unsupported",
+      "reason": "multi_or_no_output"
+    },
+    {
+      "sample": "orphan",
+      "bucket": "passed",
+      "bytecode_fp": "05b4d366c712e6b9",
+      "len": 1
+    },
+    {
+      "sample": "pair",
+      "bucket": "passed",
+      "bytecode_fp": "847311dbab3f77f4",
+      "len": 1
+    },
+    {
+      "sample": "scores",
+      "bucket": "passed",
+      "bytecode_fp": "c0eda06770b0c6f7",
+      "len": 6
+    },
+    {
+      "sample": "solo",
+      "bucket": "passed",
+      "bytecode_fp": "5f7c6a61f5d34e03",
+      "len": 1
+    },
+    {
+      "sample": "addtwo",
+      "bucket": "passed",
+      "bytecode_fp": "564e594c886e6aba",
+      "len": 1
+    },
+    {
+      "sample": "scale2x",
+      "bucket": "passed",
+      "bytecode_fp": "531cc9aaf8ee511c",
+      "len": 1
+    },
     {
       "sample": "above",
       "bucket": "passed",
@@ -537,6 +688,23 @@
       "bucket": "passed",
       "bytecode_fp": "505eb3165405dd4a",
       "len": 1
+    },
+    {
+      "sample": "addone",
+      "bucket": "passed",
+      "bytecode_fp": "e40aa4091b14fba7",
+      "len": 3
+    },
+    {
+      "sample": "combine",
+      "bucket": "unsupported",
+      "reason": "multi_or_no_output"
+    },
+    {
+      "sample": "scale2",
+      "bucket": "passed",
+      "bytecode_fp": "d927df7fd6fb3cb4",
+      "len": 3
     }
   ],
   "all_green": true

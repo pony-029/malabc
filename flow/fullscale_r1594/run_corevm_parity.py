@@ -22,8 +22,10 @@ def nums_from_output(txt):
     return [float(x) for x in re.findall(r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", txt)]
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(ROOT,"flow","fullscale_r1594","corevm_parity_ledger.json")); ap.add_argument("--exe", default=os.path.join(ROOT,"rust","matlabc-runtime","target","debug","matlabc-runtime.exe")); a=ap.parse_args()
-    files=sorted(glob.glob(os.path.join(ROOT,"translate","examples","numeric","*.m")))
+    ap=argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(ROOT,"flow","fullscale_r1594","corevm_parity_ledger.json")); ap.add_argument("--exe", default=os.path.join(ROOT,"rust","matlabc-runtime","target","debug","matlabc-runtime.exe")); ap.add_argument("--dirs", default="numeric,edge,kern,multi,multi_fn,nouns,proj"); a=ap.parse_args()
+    dirs=[d.strip() for d in a.dirs.split(',') if d.strip()]; files=[]
+    for d in dirs: files+=glob.glob(os.path.join(ROOT,"translate","examples",d,"*.m"))
+    files=sorted(set(files))
     tmp=tempfile.mkdtemp(prefix="corevm_parity_"); cases=[]; buckets={}; passed=0; failed=0; unsupported=0; mism=0; fps=[]; sample_hashes=[]; compared=0
     for src in files:
         name=os.path.splitext(os.path.basename(src))[0]; src_text=io.open(src,encoding="utf-8",errors="replace").read(); sample_hashes.append(name+":"+hashlib.sha256(src_text.encode()).hexdigest()[:16])
@@ -34,14 +36,17 @@ def main():
             funcs=E.parse(mir); vmout=E.run_all(funcs)
         except Exception as e:
             unsupported+=1; buckets["vm_parse"]=buckets.get("vm_parse",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"vm_parse"}); continue
-        if len(funcs)!=1:
-            unsupported+=1; buckets["multi_function"]=buckets.get("multi_function",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_function"}); continue
         fn=funcs[0]; out=vmout.get(fn.name)
         if not out or len(out)!=len(fn.rets):
             unsupported+=1; buckets["multi_or_no_output"]=buckets.get("multi_or_no_output",0)+1; cases.append({"sample":name,"bucket":"unsupported","reason":"multi_or_no_output"}); continue
         ok_shape=True; arglits=[]
         for (an,sh) in fn.args:
-            if fn.arg_dtypes.get(an)!="f64" or not sh or len(sh)>2: ok_shape=False; break
+            dt=fn.arg_dtypes.get(an)
+            if dt=="i64" and not sh:
+                arglits.append("2"); continue
+            if dt!="f64" or (sh and len(sh)>2): ok_shape=False; break
+            if not sh:
+                arglits.append("2"); continue
             n=1
             for d in sh: n*=d
             vals=[float(i+1) for i in range(n)]
@@ -63,7 +68,7 @@ def main():
         ok=len(got)==len(exp) and all(abs(x-y)<=1e-8*(1+abs(y)) for x,y in zip(got,exp))
         if ok: passed+=1; cases.append({"sample":name,"bucket":"passed","bytecode_fp":fp,"len":len(got)})
         else: failed+=1; mism+=1; buckets["mismatch"]=buckets.get("mismatch",0)+1; cases.append({"sample":name,"bucket":"failed","reason":"mismatch","bytecode_fp":fp,"got":got[:8],"exp":exp[:8]})
-    led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),
+    led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),"dirs":dirs,
          "commit":subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=ROOT).decode().strip(),
          "corpus_fp":"8a1289387318441d","sample_set_fp":hashlib.sha256("\n".join(sample_hashes).encode()).hexdigest()[:16],
          "semantic_origin":"Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",

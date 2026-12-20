@@ -1,19 +1,58 @@
 {
   "schema": "workspace-pilot/v1",
   "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
-  "ts": "2026-12-20 21:56:14",
-  "workspace": "pilot_sum_by_row",
-  "valid": {
-    "errors": [],
-    "used_bytes": {
-      "dtcm": 240
+  "ts": "2026-12-20 22:50:53",
+  "workspaces": [
+    {
+      "workspace": "pilot_hcat2",
+      "errors": 0,
+      "used_bytes": {
+        "tcm": 368
+      },
+      "generated_sha16": {
+        "workspace_config.h": "d917363412e37dc5",
+        "linker.ld": "46ca947fbbffc80d",
+        "config.rs": "aa1a33609f3da886"
+      },
+      "manifest_sha16": "fc35355520f291a7",
+      "manifest_ok": true,
+      "c_header_rc": 0,
+      "rust_config_rc": 0
     },
-    "generated_sha256_16": {
-      "workspace_config.h": "02466170c1caced9",
-      "linker.ld": "b0b3918544307f8f",
-      "config.rs": "8ffd3a1db917f893"
+    {
+      "workspace": "pilot_plus1",
+      "errors": 0,
+      "used_bytes": {
+        "tcm": 224
+      },
+      "generated_sha16": {
+        "workspace_config.h": "5295802c40efec01",
+        "linker.ld": "46ca947fbbffc80d",
+        "config.rs": "c6826104640305d9"
+      },
+      "manifest_sha16": "68282134c1f25b45",
+      "manifest_ok": true,
+      "c_header_rc": 0,
+      "rust_config_rc": 0
+    },
+    {
+      "workspace": "pilot_sum_by_row",
+      "errors": 0,
+      "used_bytes": {
+        "dtcm": 240
+      },
+      "generated_sha16": {
+        "workspace_config.h": "02466170c1caced9",
+        "linker.ld": "b0b3918544307f8f",
+        "config.rs": "8ffd3a1db917f893"
+      },
+      "manifest_sha16": "e5023019b4aa8b88",
+      "manifest_ok": true,
+      "c_header_rc": 0,
+      "rust_config_rc": 0
     }
-  },
+  ],
+  "errors": [],
   "red_samples": [
     {
       "file": "bad_align.workspace.toml",
@@ -57,5 +96,10 @@
       "caught": true
     }
   ],
+  "manifest_selftest": {
+    "roundtrip": true,
+    "tamper_rejected": true,
+    "selftest_ok": true
+  },
   "all_green": true
 }

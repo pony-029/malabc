@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 22:35:45",
+  "ts": "2026-12-20 22:52:38",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 30,
+      "passed": 32,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 131,
+  "passed": 154,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -113,9 +113,8 @@
     "cache": "in-memory key hash(file,src,versions); hits/misses via cache_stats",
     "pending": [
       "dag/dual reference comparison if any",
-      "source-backed main .mcbc integration",
-      "Python VM/corpus_fp parity",
-      "CoreVM remaining 10: multi/no-output3, UnsupportedOperator3, UndefinedVariable1, arg_shape2, UnsupportedSyntax1 (indexed-assign cumsum_loop); index range/EndCtx done"
+      "source-backed main .mcbc integration (dependency closure/cache invalidation)",
+      "CoreVM remaining 6 unsupported samples: 5 Python VM non-drivable/unmapped (pipeline/saturate/userange/combine/edge_ops) + 1 vector * not in slice; cell/struct/dynamic Value planned"
     ],
     "completed": [
       "in-memory CompiledModule",
@@ -135,7 +134,9 @@
       "CoreVM indexed assignment 1D/2D + ColumnGet vector slice; parity 78/78 mismatch0 unsupported9",
       "CoreVM log10/log2 + multi-output functions/1xn row args parity; 81/81 mismatch0, unsupported6",
       "CoreVM short-circuit &&/|| + general vertical matrix blocks; parity 84/84 mismatch0 unsupported3",
-      "Full 87/87 numeric corpus CoreVM parity passed mismatch0 unsupported0; oracle fixes + CoreVM size single-arg"
+      "Full 87/87 numeric corpus CoreVM parity passed mismatch0 unsupported0; oracle fixes + CoreVM size single-arg",
+      "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args for i64/shapeless + multi-function entry selection; parity expanded 87->107 passed mismatch0 unsupported7; runtime tests 32/32",
+      "CoreVM switch/case/otherwise AST+parser+lowering+VM + runner default args/multi-function entry + oracle scalar boxing; parity 108/108 passed mismatch0 unsupported6; runtime tests 32/32"
     ]
   },
   "octave_reference": {
@@ -163,27 +164,62 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220223151",
-    "samples_total": 87,
-    "compared": 87,
-    "passed": 87,
+    "run_id": "FS-R1594-COREVM-PARITY-20261220225222",
+    "dirs": [
+      "numeric",
+      "edge",
+      "kern",
+      "multi",
+      "multi_fn",
+      "nouns",
+      "proj"
+    ],
+    "samples_total": 114,
+    "compared": 108,
+    "passed": 108,
     "failed": 0,
-    "unsupported": 0,
+    "unsupported": 6,
     "mismatch": 0,
-    "bytecode_fps_unique": 87,
-    "sample_set_fp": "04684bfafb7eb936",
-    "buckets": {},
+    "bytecode_fps_unique": 108,
+    "sample_set_fp": "e2c82438e34ebf88",
+    "buckets": {
+      "multi_or_no_output": 5,
+      "matlabc:UnsupportedOperator": 1
+    },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "ALL 87 numeric examples parity 87/87 passed mismatch0 unsupported0; oracle OP-SETIDX2 order/OP-COLRANGE layout/OP-SIZE single-arg fixed; CoreVM size enabled"
+    "note": "multi-directory parity 108/108 passed mismatch0 unsupported6 (5 Python VM non-drivable: unmapped cross-file/HCAT/slice + 1 vector * not in slice); switch/case added; oracle scalar boxing fixed for i64/shapeless default scalar args"
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
-    "status": "pilot_p0_p1_p2_p3_p4_done; L2_capnp_L4_manifest_pending",
+    "status": "pilot_p0_p4_done_3_workspaces_manifest_mcbc; L2_capnp_pending_no_toolchain; dynamic_value_planned",
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "wiki": "contracts/wiki/index.md",
+    "workspaces": 3,
+    "mappings": 6,
+    "allocations": 11,
+    "manifest_selftest": {
+      "roundtrip": true,
+      "tamper_rejected": true,
+      "selftest_ok": true
+    },
     "compile_checks": {
-      "c_header_rc": 0,
-      "rust_config_rc": 0
+      "pilot_hcat2": {
+        "c_header_rc": 0,
+        "rust_config_rc": 0
+      },
+      "pilot_plus1": {
+        "c_header_rc": 0,
+        "rust_config_rc": 0
+      },
+      "pilot_sum_by_row": {
+        "c_header_rc": 0,
+        "rust_config_rc": 0
+      }
+    },
+    "manifest_sha16": {
+      "pilot_hcat2": "fc35355520f291a7",
+      "pilot_plus1": "68282134c1f25b45",
+      "pilot_sum_by_row": "e5023019b4aa8b88"
     }
   },
   "known_issues": [
@@ -198,6 +234,8 @@
   "oracle_notes": {
     "OP_SETIDX2": "dual call convention compat by __j*/__v* names; legacy tests pass",
     "OP_COLRANGE": "duplicate early branch removed; args via _i; row-major layout fixed",
-    "OP_SIZE": "single-arg returns dims vector [rows,cols]; full numeric parity 87/87 passed"
-  }
+    "OP_SIZE": "single-arg returns dims vector [rows,cols]; full numeric parity 87/87 passed",
+    "MIREVAL_SCALAR_BOXING": "_apply_op boxes bare int/float args to scalar Arr; OP-SETIDX/OP-SETIDX2 use _f(v)"
+  },
+  "corevm_python_parity_note": "see corevm_python_parity"
 }

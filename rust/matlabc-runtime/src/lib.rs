@@ -73,7 +73,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
 #[derive(Debug, Clone)]
 enum Expr { Num(f64), Str(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>) }
 #[derive(Debug, Clone)]
-enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
+enum StmtKind { Assign(String, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), Switch(Expr, Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
 struct Stmt { kind: StmtKind, line: usize, col: usize }
 
@@ -127,7 +127,7 @@ impl Parser {
                 if !self.is_ident("end") { return Err(self.err("matlabc:ParseError","function missing end")); } self.bump(); self.eat_sep();
                 functions.push(FunctionDef{name,rets,params,body,line,col}); continue;
             }
-            if let Tok::Ident(ref k)=self.cur().0 { if ["end","else","elseif"].contains(&k.as_str()) { return Err(self.err("matlabc:ParseError", format!("unexpected {k}"))); } }
+            if let Tok::Ident(ref k)=self.cur().0 { if ["end","else","elseif","case","otherwise"].contains(&k.as_str()) { return Err(self.err("matlabc:ParseError", format!("unexpected {k}"))); } }
             stmts.push(self.parse_stmt()?); self.eat_sep();
         }
         Ok(Program{functions,stmts})
@@ -136,7 +136,7 @@ impl Parser {
         let mut out=Vec::new(); self.eat_sep();
         loop {
             if matches!(self.cur().0, Tok::End) { break; }
-            if let Tok::Ident(ref k)=self.cur().0 { if stops.contains(&k.as_str()) || ["end","else","elseif"].contains(&k.as_str()) { break; } }
+            if let Tok::Ident(ref k)=self.cur().0 { if stops.contains(&k.as_str()) || ["end","else","elseif","case","otherwise"].contains(&k.as_str()) { break; } }
             out.push(self.parse_stmt()?); self.eat_sep();
         }
         Ok(out)
@@ -162,6 +162,17 @@ impl Parser {
             }
             if !self.is_ident("end") { return Err(self.err("matlabc:ParseError","if missing end")); } self.bump();
             return Ok(Stmt{kind:StmtKind::If(arms,els),line,col});
+        }
+        if self.is_ident("switch") {
+            self.bump(); let scrut=self.parse_expr(0)?; self.eat_sep();
+            let mut arms=Vec::new(); let mut els=None;
+            loop {
+                if self.is_ident("case") { self.bump(); let ce=self.parse_expr(0)?; self.eat_sep(); let b=self.parse_block(&["case","otherwise","end"])?; arms.push((ce,b)); }
+                else if self.is_ident("otherwise") { self.bump(); self.eat_sep(); els=Some(self.parse_block(&["case","end"])?); }
+                else { break; }
+            }
+            if !self.is_ident("end") { return Err(self.err("matlabc:ParseError","switch missing end")); } self.bump();
+            return Ok(Stmt{kind:StmtKind::Switch(scrut,arms,els),line,col});
         }
         if self.is_ident("for") {
             self.bump(); let var=self.expect_ident()?; if !self.is_op("=") { return Err(self.err("matlabc:ParseError","for expects =")); } self.bump();
@@ -398,6 +409,17 @@ impl Runtime {
                 }
             }
             StmtKind::If(arms,els) => { let mut done=false; for (c,b) in arms { if self.truth(c)? { let fl=self.exec_block(b,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); } done=true; break; } } if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); } } } }
+            StmtKind::Switch(scrut,arms,els) => {
+                let sv=self.eval_expr(scrut,None,s.line,s.col)?; let mut done=false;
+                for (ce,body) in arms {
+                    let cv=self.eval_expr(ce,None,s.line,s.col)?; let eq=sv.eq(&cv).map_err(map_kerr)?; let vals=eq.values();
+                    if !vals.is_empty() && vals.iter().all(|&x| x != 0.0) {
+                        let fl=self.exec_block(body,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); }
+                        done=true; break;
+                    }
+                }
+                if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Next { *flow=fl; return Ok(()); } } }
+            }
             StmtKind::For(var,rng,body) => {
                 let vals=self.eval_expr(rng,None,s.line,s.col)?; let sh=vals.shape().to_vec(); if sh.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:ForRange","for range must be vector",s.line,s.col)); }
                 let mut guard=0usize;
@@ -695,6 +717,20 @@ fn compile_stmt(s:&Stmt, out:&mut Vec<CoreOp>, n:&mut usize, loops:&mut Vec<(usi
         StmtKind::Expr(e)=>{ compile_expr(e,out,fns)?; out.push(CoreOp::Pop); }
         StmtKind::If(arms,els)=>{ let mut ends=Vec::new(); for (c,b) in arms { compile_expr(c,out,fns)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); for st in b { compile_stmt(st,out,n,loops,fns)?; } let j=out.len(); out.push(CoreOp::Jump(0)); ends.push(j); let next=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=next;} } if let Some(b)=els { for st in b { compile_stmt(st,out,n,loops,fns)?; } } let end=out.len(); for j in ends { if let Some(CoreOp::Jump(t))=out.get_mut(j){*t=end;} } }
         StmtKind::While(c,b)=>{ let start=out.len(); compile_expr(c,out,fns)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); loops.push((start,Vec::new())); let mut inner=Vec::new(); for st in b { compile_stmt(st,out,n,loops,fns)?; if let Some(x)=loops.last_mut(){ inner.extend(x.1.drain(..)); } } let (cont,br)=loops.pop().unwrap(); out.push(CoreOp::Jump(cont)); let end=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=end;} for k in br.into_iter().chain(inner){ if let Some(CoreOp::Jump(t))=out.get_mut(k){*t=end;} } }
+        StmtKind::Switch(scrut,arms,els)=>{
+            let id=*n; *n+=1; let tmp=format!("__core_sw{id}");
+            compile_expr(scrut,out,fns)?; out.push(CoreOp::Store(tmp.clone()));
+            let mut ends=Vec::new();
+            for (ce,body) in arms {
+                out.push(CoreOp::Load(tmp.clone())); compile_expr(ce,out,fns)?; out.push(CoreOp::Binary("==".into()));
+                let jf=out.len(); out.push(CoreOp::JumpFalse(0));
+                for st in body { compile_stmt(st,out,n,loops,fns)?; }
+                let j=out.len(); out.push(CoreOp::Jump(0)); ends.push(j);
+                let next=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=next;}
+            }
+            if let Some(b)=els { for st in b { compile_stmt(st,out,n,loops,fns)?; } }
+            let end=out.len(); for j in ends { if let Some(CoreOp::Jump(t))=out.get_mut(j){*t=end;} }
+        }
         StmtKind::For(v,rng,b)=>{
             let id=*n; *n+=1; let vec=format!("__core_v{id}"); let idx=format!("__core_i{id}");
             compile_expr(rng,out,fns)?; out.push(CoreOp::Store(vec.clone())); out.push(CoreOp::Push(0.0)); out.push(CoreOp::Store(idx.clone()));
@@ -1120,6 +1156,14 @@ mod tests {
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
         for k in ["x","y","w","c","r","z","q"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
+    }
+    #[test] fn switch_case_in_ast_and_core_vm() {
+        let src="function y=grade(s); switch s; case 1; y=90; case 2; y=80; otherwise; y=60; end; end\na=grade(1); b=grade(2); c=grade(7);";
+        let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
+        let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
+        for (k,exp) in [("a",90.0),("b",80.0),("c",60.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
+        let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap();
+        let mut vm2=Runtime::new(); vm2.run_core_module(&lm).unwrap(); assert_eq!(vm2.get_var("c").unwrap().scalar_value().unwrap(),60.0);
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

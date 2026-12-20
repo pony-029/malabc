@@ -1,0 +1,54 @@
+{
+  "schema": "workspace-audit/v1",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "workspace_id": "pilot_plus1",
+  "workspace_version": "1.0.0",
+  "target_profile": "mcu_256k:1.0.0",
+  "unit": "bytes",
+  "used_bytes": {
+    "tcm": 224
+  },
+  "budgets": {
+    "tcm": {
+      "section": "tcm",
+      "bytes": 256,
+      "stack_bytes": 512,
+      "heap_bytes": 0
+    },
+    "ddr": {
+      "section": "ddr",
+      "bytes": 0,
+      "stack_bytes": 0,
+      "heap_bytes": 0
+    }
+  },
+  "stack_peak_bytes": 512,
+  "stack_limit_bytes": 1024,
+  "heap_bytes": 0,
+  "malloc_allowed": false,
+  "generated_sha256_16": {
+    "workspace_config.h": "5295802c40efec01",
+    "linker.ld": "46ca947fbbffc80d",
+    "config.rs": "c6826104640305d9"
+  },
+  "manifest_sha256": "68282134c1f25b4543877cc4384c60f9862dd85595a9fd58407808cdf33c16cb",
+  "manifest_sha256_16": "68282134c1f25b45",
+  "rule_set_hash": "f04caacdb7825a0a78a02b92f04e40c83cf7209a74d2ea5861905ad8b9a8bd91",
+  "evidence_root": "6851bd8c27c47d161231d9dcf458c3465e79e5a68482a2e31ef802308d53d556",
+  "compile_checks": {
+    "c_header_rc": 0,
+    "rust_config_rc": 0
+  },
+  "checks": [
+    "MW-ALIGN-001",
+    "MW-BUDGET-002",
+    "MW-MALLOC-003",
+    "MW-DYNSHAPE-004",
+    "MW-SCRATCH-005",
+    "MW-DMA-006",
+    "MW-OVF-007",
+    "MW-MAP-008",
+    "MW-UNIT-009"
+  ],
+  "ts": "2026-12-20 22:50:53"
+}
