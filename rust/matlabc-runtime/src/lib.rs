@@ -630,13 +630,13 @@ fn fmt_disp(v: &MdArray) -> String {
 
 
 #[derive(Debug, Clone, PartialEq)]
-enum CoreOp { Push(f64), Load(String), Store(String), Pop, Unary(String), Binary(String), Range, MakeRow(usize), MakeMatrix(usize), Jump(usize), JumpFalse(usize), IndexGet, CallBuiltin(String, usize), CallUser(String, usize, usize), Return }
+enum CoreOp { Push(f64), Load(String), Store(String), Pop, Unary(String), Binary(String), Range, MakeRow(usize), MakeMatrix(usize), Jump(usize), JumpFalse(usize), IndexGet, CallBuiltin(String, usize), CallUser(String, usize, usize), SetEndLinear, SetEndRows, SetEndCols, End, SliceRange, IndexGet2, ColumnGet, RowGet, Flatten, Return }
 impl CoreOp {
-    fn to_line(&self)->String { match self { CoreOp::Push(v)=>format!("Push|{:016x}",v.to_bits()), CoreOp::Load(n)=>format!("Load|{n}"), CoreOp::Store(n)=>format!("Store|{n}"), CoreOp::Pop=>"Pop".into(), CoreOp::Unary(o)=>format!("Unary|{o}"), CoreOp::Binary(o)=>format!("Binary|{o}"), CoreOp::Range=>"Range".into(), CoreOp::MakeRow(k)=>format!("MakeRow|{k}"), CoreOp::MakeMatrix(k)=>format!("MakeMatrix|{k}"), CoreOp::Jump(t)=>format!("Jump|{t}"), CoreOp::JumpFalse(t)=>format!("JumpFalse|{t}"), CoreOp::IndexGet=>"IndexGet".into(), CoreOp::CallBuiltin(n,k)=>format!("CallBuiltin|{n}|{k}"), CoreOp::CallUser(n,a,o)=>format!("CallUser|{n}|{a}|{o}"), CoreOp::Return=>"Return".into() } }
+    fn to_line(&self)->String { match self { CoreOp::Push(v)=>format!("Push|{:016x}",v.to_bits()), CoreOp::Load(n)=>format!("Load|{n}"), CoreOp::Store(n)=>format!("Store|{n}"), CoreOp::Pop=>"Pop".into(), CoreOp::Unary(o)=>format!("Unary|{o}"), CoreOp::Binary(o)=>format!("Binary|{o}"), CoreOp::Range=>"Range".into(), CoreOp::MakeRow(k)=>format!("MakeRow|{k}"), CoreOp::MakeMatrix(k)=>format!("MakeMatrix|{k}"), CoreOp::Jump(t)=>format!("Jump|{t}"), CoreOp::JumpFalse(t)=>format!("JumpFalse|{t}"), CoreOp::IndexGet=>"IndexGet".into(), CoreOp::CallBuiltin(n,k)=>format!("CallBuiltin|{n}|{k}"), CoreOp::CallUser(n,a,o)=>format!("CallUser|{n}|{a}|{o}"), CoreOp::SetEndLinear=>"SetEndLinear".into(), CoreOp::SetEndRows=>"SetEndRows".into(), CoreOp::SetEndCols=>"SetEndCols".into(), CoreOp::End=>"End".into(), CoreOp::SliceRange=>"SliceRange".into(), CoreOp::IndexGet2=>"IndexGet2".into(), CoreOp::ColumnGet=>"ColumnGet".into(), CoreOp::RowGet=>"RowGet".into(), CoreOp::Flatten=>"Flatten".into(), CoreOp::Return=>"Return".into() } }
     fn from_line(l:&str)->RtResult<Self> {
         let p:Vec<&str>=l.split('|').collect();
         let bad=||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("invalid core op '{l}'"),0,0);
-        Ok(match p[0] { "Push"=>CoreOp::Push(f64::from_bits(u64::from_str_radix(p.get(1).ok_or_else(bad)?,16).map_err(|_|bad())?)), "Load"=>CoreOp::Load(p.get(1).ok_or_else(bad)?.to_string()), "Store"=>CoreOp::Store(p.get(1).ok_or_else(bad)?.to_string()), "Pop"=>CoreOp::Pop, "Unary"=>CoreOp::Unary(p.get(1).ok_or_else(bad)?.to_string()), "Binary"=>CoreOp::Binary(p.get(1).ok_or_else(bad)?.to_string()), "Range"=>CoreOp::Range, "MakeRow"=>CoreOp::MakeRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeMatrix"=>CoreOp::MakeMatrix(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Jump"=>CoreOp::Jump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "JumpFalse"=>CoreOp::JumpFalse(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "IndexGet"=>CoreOp::IndexGet, "CallBuiltin"=>CoreOp::CallBuiltin(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?), "CallUser"=>CoreOp::CallUser(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?, p.get(3).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Return"=>CoreOp::Return, _=>return Err(bad()), })
+        Ok(match p[0] { "Push"=>CoreOp::Push(f64::from_bits(u64::from_str_radix(p.get(1).ok_or_else(bad)?,16).map_err(|_|bad())?)), "Load"=>CoreOp::Load(p.get(1).ok_or_else(bad)?.to_string()), "Store"=>CoreOp::Store(p.get(1).ok_or_else(bad)?.to_string()), "Pop"=>CoreOp::Pop, "Unary"=>CoreOp::Unary(p.get(1).ok_or_else(bad)?.to_string()), "Binary"=>CoreOp::Binary(p.get(1).ok_or_else(bad)?.to_string()), "Range"=>CoreOp::Range, "MakeRow"=>CoreOp::MakeRow(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "MakeMatrix"=>CoreOp::MakeMatrix(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "Jump"=>CoreOp::Jump(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "JumpFalse"=>CoreOp::JumpFalse(p.get(1).ok_or_else(bad)?.parse().map_err(|_|bad())?), "IndexGet"=>CoreOp::IndexGet, "CallBuiltin"=>CoreOp::CallBuiltin(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?), "CallUser"=>CoreOp::CallUser(p.get(1).ok_or_else(bad)?.to_string(), p.get(2).ok_or_else(bad)?.parse().map_err(|_|bad())?, p.get(3).ok_or_else(bad)?.parse().map_err(|_|bad())?), "SetEndLinear"=>CoreOp::SetEndLinear, "SetEndRows"=>CoreOp::SetEndRows, "SetEndCols"=>CoreOp::SetEndCols, "End"=>CoreOp::End, "SliceRange"=>CoreOp::SliceRange, "IndexGet2"=>CoreOp::IndexGet2, "ColumnGet"=>CoreOp::ColumnGet, "RowGet"=>CoreOp::RowGet, "Flatten"=>CoreOp::Flatten, "Return"=>CoreOp::Return, _=>return Err(bad()), })
     }
 }
 fn decode_core_ops(lines:&[String])->RtResult<Vec<CoreOp>> { let mut v=Vec::new(); for l in lines { v.push(CoreOp::from_line(l)?); } verify_core_ops(&v)?; Ok(v) }
@@ -655,41 +655,54 @@ impl CoreModule {
     }
 }
 
-fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>) -> RtResult<()> {
+fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<String>) -> RtResult<()> {
     match e {
         Expr::Num(v)=>out.push(CoreOp::Push(*v)),
         Expr::Str(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeRow(t.chars().count())); }
         Expr::Var(v)=>out.push(CoreOp::Load(v.clone())),
-        Expr::Unary(o,a)=>{ compile_expr(a,out)?; out.push(CoreOp::Unary(o.clone())); }
-        Expr::Binary(o,a,b)=>{ compile_expr(a,out)?; compile_expr(b,out)?; out.push(CoreOp::Binary(o.clone())); }
-        Expr::Range(a,b)=>{ compile_expr(a,out)?; compile_expr(b,out)?; out.push(CoreOp::Range); }
-        Expr::Matrix(rows)=>{ for r in rows { let len=r.len(); for e in r { compile_expr(e,out)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); }
-        Expr::Transpose(a)=>{ compile_expr(a,out)?; out.push(CoreOp::Unary("'".into())); }
+        Expr::Unary(o,a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary(o.clone())); }
+        Expr::Binary(o,a,b)=>{ compile_expr(a,out,fns)?; compile_expr(b,out,fns)?; out.push(CoreOp::Binary(o.clone())); }
+        Expr::Range(a,b)=>{ compile_expr(a,out,fns)?; compile_expr(b,out,fns)?; out.push(CoreOp::Range); }
+        Expr::End=>out.push(CoreOp::End),
+        Expr::Colon=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","colon only supported in index slice in core slice",0,0)),
+        Expr::Matrix(rows)=>{ for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); }
+        Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
-            else { for a in args { compile_expr(a,out)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
+            else {
+                out.push(CoreOp::Load(name.clone()));
+                match args.as_slice() {
+                    [Expr::Colon]=>{ out.push(CoreOp::Flatten); }
+                    [a]=>{ out.push(CoreOp::SetEndLinear); if let Expr::Range(_,_)=a { compile_expr(a,out,fns)?; out.push(CoreOp::SliceRange); } else { compile_expr(a,out,fns)?; out.push(CoreOp::IndexGet); } }
+                    [Expr::Colon,b]=>{ out.push(CoreOp::SetEndCols); compile_expr(b,out,fns)?; out.push(CoreOp::ColumnGet); }
+                    [a,Expr::Colon]=>{ out.push(CoreOp::SetEndRows); compile_expr(a,out,fns)?; out.push(CoreOp::RowGet); }
+                    [a,b]=>{ out.push(CoreOp::SetEndRows); compile_expr(a,out,fns)?; out.push(CoreOp::SetEndCols); compile_expr(b,out,fns)?; out.push(CoreOp::IndexGet2); }
+                    _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm index arity >2 or pattern unsupported",0,0)),
+                }
+            }
         }
         _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm expr planned",0,0)),
     }
     Ok(())
 }
-fn compile_stmt(s:&Stmt, out:&mut Vec<CoreOp>, n:&mut usize, loops:&mut Vec<(usize,Vec<usize>)>) -> RtResult<()> {
+fn compile_stmt(s:&Stmt, out:&mut Vec<CoreOp>, n:&mut usize, loops:&mut Vec<(usize,Vec<usize>)>, fns:&std::collections::HashSet<String>) -> RtResult<()> {
     match &s.kind {
-        StmtKind::Assign(v,e)=>{ compile_expr(e,out)?; out.push(CoreOp::Store(v.clone())); }
-        StmtKind::Expr(e)=>{ compile_expr(e,out)?; out.push(CoreOp::Pop); }
-        StmtKind::If(arms,els)=>{ let mut ends=Vec::new(); for (c,b) in arms { compile_expr(c,out)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); for st in b { compile_stmt(st,out,n,loops)?; } let j=out.len(); out.push(CoreOp::Jump(0)); ends.push(j); let next=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=next;} } if let Some(b)=els { for st in b { compile_stmt(st,out,n,loops)?; } } let end=out.len(); for j in ends { if let Some(CoreOp::Jump(t))=out.get_mut(j){*t=end;} } }
-        StmtKind::While(c,b)=>{ let start=out.len(); compile_expr(c,out)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); loops.push((start,Vec::new())); let mut inner=Vec::new(); for st in b { compile_stmt(st,out,n,loops)?; if let Some(x)=loops.last_mut(){ inner.extend(x.1.drain(..)); } } let (cont,br)=loops.pop().unwrap(); out.push(CoreOp::Jump(cont)); let end=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=end;} for k in br.into_iter().chain(inner){ if let Some(CoreOp::Jump(t))=out.get_mut(k){*t=end;} } }
+        StmtKind::Assign(v,e)=>{ compile_expr(e,out,fns)?; out.push(CoreOp::Store(v.clone())); }
+        StmtKind::Expr(e)=>{ compile_expr(e,out,fns)?; out.push(CoreOp::Pop); }
+        StmtKind::If(arms,els)=>{ let mut ends=Vec::new(); for (c,b) in arms { compile_expr(c,out,fns)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); for st in b { compile_stmt(st,out,n,loops,fns)?; } let j=out.len(); out.push(CoreOp::Jump(0)); ends.push(j); let next=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=next;} } if let Some(b)=els { for st in b { compile_stmt(st,out,n,loops,fns)?; } } let end=out.len(); for j in ends { if let Some(CoreOp::Jump(t))=out.get_mut(j){*t=end;} } }
+        StmtKind::While(c,b)=>{ let start=out.len(); compile_expr(c,out,fns)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); loops.push((start,Vec::new())); let mut inner=Vec::new(); for st in b { compile_stmt(st,out,n,loops,fns)?; if let Some(x)=loops.last_mut(){ inner.extend(x.1.drain(..)); } } let (cont,br)=loops.pop().unwrap(); out.push(CoreOp::Jump(cont)); let end=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=end;} for k in br.into_iter().chain(inner){ if let Some(CoreOp::Jump(t))=out.get_mut(k){*t=end;} } }
         StmtKind::For(v,rng,b)=>{
             let id=*n; *n+=1; let vec=format!("__core_v{id}"); let idx=format!("__core_i{id}");
-            compile_expr(rng,out)?; out.push(CoreOp::Store(vec.clone())); out.push(CoreOp::Push(0.0)); out.push(CoreOp::Store(idx.clone()));
+            compile_expr(rng,out,fns)?; out.push(CoreOp::Store(vec.clone())); out.push(CoreOp::Push(0.0)); out.push(CoreOp::Store(idx.clone()));
             let start=out.len(); out.push(CoreOp::Load(idx.clone())); out.push(CoreOp::Push(1.0)); out.push(CoreOp::Binary("+".into())); out.push(CoreOp::Store(idx.clone())); out.push(CoreOp::Load(idx.clone())); out.push(CoreOp::Load(vec.clone())); out.push(CoreOp::CallBuiltin("numel".into(),1)); out.push(CoreOp::Binary(">".into())); let jf=out.len(); out.push(CoreOp::JumpFalse(0)); let skip=out.len(); out.push(CoreOp::Jump(0));
             let body=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=body;} out.push(CoreOp::Load(vec)); out.push(CoreOp::Load(idx)); out.push(CoreOp::IndexGet); out.push(CoreOp::Store(v.clone()));
-            loops.push((start,Vec::new())); let mut inner=Vec::new(); for st in b { compile_stmt(st,out,n,loops)?; if let Some(x)=loops.last_mut(){ inner.extend(x.1.drain(..)); } } let (cont,br)=loops.pop().unwrap(); out.push(CoreOp::Jump(cont)); let end=out.len(); if let Some(CoreOp::Jump(t))=out.get_mut(skip){*t=end;} for k in br.into_iter().chain(inner){ if let Some(CoreOp::Jump(t))=out.get_mut(k){*t=end;} }
+            loops.push((start,Vec::new())); let mut inner=Vec::new(); for st in b { compile_stmt(st,out,n,loops,fns)?; if let Some(x)=loops.last_mut(){ inner.extend(x.1.drain(..)); } } let (cont,br)=loops.pop().unwrap(); out.push(CoreOp::Jump(cont)); let end=out.len(); if let Some(CoreOp::Jump(t))=out.get_mut(skip){*t=end;} for k in br.into_iter().chain(inner){ if let Some(CoreOp::Jump(t))=out.get_mut(k){*t=end;} }
         }
         StmtKind::Break=>{ if let Some((_,b))=loops.last_mut(){ let k=out.len(); out.push(CoreOp::Jump(0)); b.push(k); } else { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","break outside loop",s.line,s.col)); } }
         StmtKind::Continue=>{ if let Some((cont,_))=loops.last(){ out.push(CoreOp::Jump(*cont)); } else { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","continue outside loop",s.line,s.col)); } }
         StmtKind::Return=>out.push(CoreOp::Return),
-        StmtKind::MultiAssign(names,rhs)=>{ if let Expr::Apply(fname,args)=rhs { for a in args { compile_expr(a,out)?; } out.push(CoreOp::CallUser(fname.clone(),args.len(),names.len())); for n in names.iter().rev() { out.push(CoreOp::Store(n.clone())); } } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm multi-assign only supports user calls",s.line,s.col)); } }
+        StmtKind::MultiAssign(names,rhs)=>{ if let Expr::Apply(fname,args)=rhs { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(fname.clone(),args.len(),names.len())); for n in names.iter().rev() { out.push(CoreOp::Store(n.clone())); } } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm multi-assign only supports user calls",s.line,s.col)); } }
         _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","core vm stmt planned",s.line,s.col)),
     }
     Ok(())
@@ -701,6 +714,11 @@ fn verify_core_ops(ops:&[CoreOp]) -> RtResult<()> {
             CoreOp::Push(_) => d+=1, CoreOp::Load(_) => d+=1, CoreOp::Store(_)|CoreOp::Pop=>d-=1, CoreOp::Unary(_)|CoreOp::Range=>d-=1, CoreOp::Binary(_)|CoreOp::IndexGet=>d-=1,
             CoreOp::MakeRow(k)|CoreOp::MakeMatrix(k)|CoreOp::CallBuiltin(_,k)=>{ d-=*k as i64; d+=1; }
             CoreOp::CallUser(_,a,o)=>{ d-=*a as i64; d+=*o as i64; }
+            CoreOp::SetEndLinear|CoreOp::SetEndRows|CoreOp::SetEndCols|CoreOp::Flatten=>{},
+            CoreOp::End=>{ d+=1; }
+            CoreOp::SliceRange=>{ d-=1; }
+            CoreOp::IndexGet2=>{ d-=2; }
+            CoreOp::ColumnGet|CoreOp::RowGet=>{ d-=1; }
             CoreOp::Jump(t)=>{ if *t>n { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("jump {} out of range",t),0,0)); } },
             CoreOp::JumpFalse(t)=>{ if *t>n { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid",format!("jump {} out of range",t),0,0)); } d-=1; },
             CoreOp::Return=>{ if d<0 { return Err(RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow at return",0,0)); } }
@@ -712,9 +730,10 @@ fn verify_core_ops(ops:&[CoreOp]) -> RtResult<()> {
 impl Runtime {
     pub fn compile_core(&self, src:&str, file:&str) -> RtResult<CoreModule> {
         let ts=lex(src).map_err(|e|e.at(file,0))?; let mut ps=Parser::new(ts); let prog=ps.parse_program().map_err(|e|e.at(file,0))?;
+        let fns:std::collections::HashSet<String>=prog.functions.iter().map(|f|f.name.clone()).collect();
         let mut funcs=Vec::new();
-        for fd in &prog.functions { let mut fops=Vec::new(); let mut fn_n=0usize; let mut fl=Vec::new(); for st in &fd.body { compile_stmt(st,&mut fops,&mut fn_n,&mut fl).map_err(|e|e.at(file,st.line))?; } verify_core_ops(&fops)?; funcs.push(CoreFunc{name:fd.name.clone(),params:fd.params.clone(),rets:fd.rets.clone(),ops:fops.iter().map(|o|o.to_line()).collect()}); }
-        let mut ops=Vec::new(); let mut n=0usize; let mut loops=Vec::new(); for st in &prog.stmts { compile_stmt(st,&mut ops,&mut n,&mut loops).map_err(|e|e.at(file,st.line))?; }
+        for fd in &prog.functions { let mut fops=Vec::new(); let mut fn_n=0usize; let mut fl=Vec::new(); for st in &fd.body { compile_stmt(st,&mut fops,&mut fn_n,&mut fl,&fns).map_err(|e|e.at(file,st.line))?; } verify_core_ops(&fops)?; funcs.push(CoreFunc{name:fd.name.clone(),params:fd.params.clone(),rets:fd.rets.clone(),ops:fops.iter().map(|o|o.to_line()).collect()}); }
+        let mut ops=Vec::new(); let mut n=0usize; let mut loops=Vec::new(); for st in &prog.stmts { compile_stmt(st,&mut ops,&mut n,&mut loops,&fns).map_err(|e|e.at(file,st.line))?; }
         verify_core_ops(&ops)?;
         let opstr:Vec<String>=ops.iter().map(|o|o.to_line()).collect();
         let mut body=format!("CORE1\n{}\nFUNCS|{}\n",opstr.join("\n"),funcs.len());
@@ -757,7 +776,7 @@ impl Runtime {
     pub fn eval_core_vm(&mut self, src:&str) -> RtResult<EvalOutput> { let m=self.compile_core(src,"<eval>")?; self.run_core_module(&m) }
     pub fn run_core_module(&mut self, m:&CoreModule) -> RtResult<EvalOutput> {
         let ops=decode_core_ops(&m.ops)?;
-        let mut stack:Vec<MdArray>=Vec::new(); let mut output=String::new(); let mut ip=0usize; let mut steps=0usize;
+        let mut stack:Vec<MdArray>=Vec::new(); let mut output=String::new(); let mut ip=0usize; let mut steps=0usize; let mut end_ctx:usize=0;
         while ip<ops.len() {
             steps+=1; if steps>200_000 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","core vm step limit",0,0)); }
             match &ops[ip] {
@@ -783,6 +802,15 @@ impl Runtime {
                     };
                     stack.push(r);
                 }
+                CoreOp::SetEndLinear=>{ if let Some(a)=stack.last(){ end_ctx=a.numel(); } }
+                CoreOp::SetEndRows=>{ if let Some(a)=stack.last(){ end_ctx=if a.shape().len()==1 {1} else {a.shape()[0]}; } }
+                CoreOp::SetEndCols=>{ let idx=if stack.len()>=2 {stack.len()-2} else {stack.len().saturating_sub(1)}; if let Some(a)=stack.get(idx){ end_ctx=if a.shape().len()==1 {a.shape()[0]} else {a.shape()[1]}; } }
+                CoreOp::End=>stack.push(MdArray::scalar(end_ctx as f64)),
+                CoreOp::Flatten=>{ let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Flatten",0,0))?; stack.push(a.flatten()); }
+                CoreOp::SliceRange=>{ let rng=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow SliceRange rng",0,0))?; let arr=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow SliceRange arr",0,0))?; let rv=rng.values(); if rv.is_empty() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","empty slice range",0,0)); } let lo=rv[0].round() as usize; let hi=rv[rv.len()-1].round() as usize; stack.push(arr.slice_linear(lo,hi).map_err(map_kerr)?); }
+                CoreOp::IndexGet2=>{ let jv=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow IndexGet2 j",0,0))?; let iv=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow IndexGet2 i",0,0))?; let arr=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow IndexGet2 arr",0,0))?; let i=iv.scalar_value().map_err(map_kerr)?.round() as usize; let j=jv.scalar_value().map_err(map_kerr)?.round() as usize; if i==0||j==0 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","bad subscript",0,0)); } stack.push(arr.get1(&[i,j]).map_err(map_kerr)?); }
+                CoreOp::ColumnGet=>{ let jv=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow ColumnGet j",0,0))?; let arr=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow ColumnGet arr",0,0))?; let j=jv.scalar_value().map_err(map_kerr)?.round() as usize; let sh=arr.shape().to_vec(); let rows=if sh.len()==2 {sh[0]} else {sh[0]}; let mut vals=Vec::with_capacity(rows); for r in 1..=rows { vals.push(arr.get1(&[r,j]).map_err(map_kerr)?.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec(&[rows,1],vals).map_err(map_kerr)?); }
+                CoreOp::RowGet=>{ let iv=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow RowGet i",0,0))?; let arr=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow RowGet arr",0,0))?; let i=iv.scalar_value().map_err(map_kerr)?.round() as usize; let sh=arr.shape().to_vec(); let cols=if sh.len()==2 {sh[1]} else {sh[0]}; let mut vals=Vec::with_capacity(cols); for c in 1..=cols { vals.push(arr.get1(&[i,c]).map_err(map_kerr)?.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec(&[1,cols],vals).map_err(map_kerr)?); }
                 CoreOp::CallUser(name,argc,nout)=>{
                     let mut args=Vec::new(); for _ in 0..*argc { args.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow CallUser",0,0))?); } args.reverse();
                     let fd=m.functions.iter().find(|f|f.name==*name).cloned().ok_or_else(||RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function {name}"),0,0))?;
@@ -1057,6 +1085,12 @@ mod tests {
         for (k,exp) in [("q",16.0),("a",5.0),("b",6.0),("f",120.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
         let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap(); assert_eq!(lm.functions.len(),3);
         let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
+    }
+    #[test] fn core_vm_index_end_slice_colon_2d_parity() {
+        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:);";
+        let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
+        let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
+        for k in ["x","y","w","c","r","z","q"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

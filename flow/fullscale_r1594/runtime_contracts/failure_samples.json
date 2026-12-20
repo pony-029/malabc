@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:54:50",
+  "generated_at": "2026-12-20 20:58:33",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,9 +175,9 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "31 compared/passed, mismatch=0; 56 explicit unsupported buckets (31 UndefinedFunction builtins, 6 dimagree, 10 UnsupportedSyntax, 1 UnsupportedOperator, multi/no-output/parse); 31 unique bytecode_fps",
+      "expect": "43 compared/passed, mismatch=0; 44 explicit unsupported buckets (12 dimagree, 22 UndefinedVariable, 3 multi/no-output, 1 each operator/syntax/parse/mcbc/arg); 43 unique bytecode_fps",
       "implemented": true,
-      "note": "sample_set_fp 04684bfafb7eb936; builtins added numel/length/zeros/ones/sum(dim2)/mean/max/min/any/all/diff; size withheld: Python VM OP-SIZE single-arg returns scalar dim1 vs MATLAB/AST [dims] (known oracle divergence, reeval)"
+      "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D indexing added; builtins numel..diff; size withheld oracle divergence; dimagree increases as more functions reach matrix shape rules"
     },
     {
       "id": "COREVM-07",
@@ -186,6 +186,13 @@
       "expect": "sum_by_row fixed via sum_dim2 -> 6,15; sizeall withheld as core builtin due Python VM OP-SIZE single-arg returning scalar 1 vs MATLAB/AST [1,4] -> explicit UndefinedFunction bucket, not silent mismatch",
       "implemented": true,
       "note": "red mismatches caught by parity runner; no assertion/oracle weakening"
+    },
+    {
+      "id": "COREVM-08",
+      "category": "CoreVM index/end/slice/colon/2D",
+      "source": "A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:);",
+      "expect": "AST values == CoreVM values for x,y,w,c,r,z,q; parity runner compared 31->43, mismatch=0, unsupported 56->44",
+      "implemented": true
     }
   ]
 }

@@ -1,34 +1,34 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220205437",
-  "ts": "2026-12-20 20:54:37",
-  "commit": "2b5eb28f",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220205819",
+  "ts": "2026-12-20 20:58:19",
+  "commit": "67f5156a",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 31,
-  "passed": 31,
+  "compared": 43,
+  "passed": 43,
   "failed": 0,
-  "unsupported": 56,
+  "unsupported": 44,
   "mismatch": 0,
   "buckets": {
-    "MATLAB:UndefinedFunction": 31,
-    "MATLAB:dimagree": 6,
+    "MATLAB:dimagree": 12,
+    "MATLAB:UndefinedVariable": 22,
     "matlabc:UnsupportedOperator": 1,
-    "matlabc:UnsupportedSyntax": 10,
+    "matlabc:UnsupportedSyntax": 1,
     "matlabc:ParseError": 1,
     "multi_or_no_output": 3,
     "matlabc:BytecodeInvalid": 2,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 31,
+  "bytecode_fps_unique": 43,
   "sample_bytecode_fp": "0a5baec6b44c8060",
   "cases": [
     {
       "sample": "above",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "anyv",
@@ -51,7 +51,7 @@
     {
       "sample": "cmp_empty",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "cmp_gt",
@@ -77,13 +77,14 @@
     },
     {
       "sample": "col1",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "bucket": "passed",
+      "bytecode_fp": "90fce62836f17bdd",
+      "len": 2
     },
     {
       "sample": "col2sum",
       "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "colmax_loop",
@@ -93,7 +94,7 @@
     {
       "sample": "colmean",
       "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "colsum_loop",
@@ -103,7 +104,7 @@
     {
       "sample": "condsize",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "copyarr",
@@ -148,8 +149,9 @@
     },
     {
       "sample": "earlyret",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "89ef42949f8f5fb2",
+      "len": 1
     },
     {
       "sample": "emptychk",
@@ -158,18 +160,21 @@
     },
     {
       "sample": "end_col",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "bucket": "passed",
+      "bytecode_fp": "696c5ebe67ab82d6",
+      "len": 2
     },
     {
       "sample": "end_index",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "bucket": "passed",
+      "bytecode_fp": "abde6c71988444ed",
+      "len": 1
     },
     {
       "sample": "endsemi",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "83350c28c542d7b1",
+      "len": 1
     },
     {
       "sample": "filla",
@@ -180,17 +185,17 @@
     {
       "sample": "findeq",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "findfirst",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "findnz",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "fir_lp",
@@ -200,12 +205,13 @@
     {
       "sample": "firstel",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "flatit",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "bucket": "passed",
+      "bytecode_fp": "7971067d96c95543",
+      "len": 4
     },
     {
       "sample": "flit_scale",
@@ -215,8 +221,9 @@
     },
     {
       "sample": "for_acc",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "35f347e709e15f6d",
+      "len": 1
     },
     {
       "sample": "forlen",
@@ -238,23 +245,25 @@
     },
     {
       "sample": "head2",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "afccf3da986630d9",
+      "len": 2
     },
     {
       "sample": "idx2var",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "0b774d8d2aacd859",
+      "len": 1
     },
     {
       "sample": "index_list",
       "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "iseqtest",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "meancols",
@@ -270,7 +279,7 @@
     {
       "sample": "ncols",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "notempty",
@@ -280,7 +289,7 @@
     {
       "sample": "nzcount",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "oneslen",
@@ -309,47 +318,47 @@
     {
       "sample": "pred_char",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_cols",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_finite",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_float",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_matrix",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_rows",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_scalar",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "pred_vector",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "relu",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "rng_demo",
@@ -366,7 +375,7 @@
     {
       "sample": "row1",
       "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "reason": "MATLAB:dimagree"
     },
     {
       "sample": "scalar_cond",
@@ -376,7 +385,7 @@
     {
       "sample": "setdiff1",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "setij",
@@ -398,22 +407,23 @@
     {
       "sample": "sizeall",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "sizerow1d",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "slice_end",
-      "bucket": "unsupported",
-      "reason": "matlabc:UnsupportedSyntax"
+      "bucket": "passed",
+      "bytecode_fp": "3fe52280369dd707",
+      "len": 3
     },
     {
       "sample": "snr",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "sum_by_row",
@@ -462,8 +472,9 @@
     },
     {
       "sample": "varidx",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "c9dcd4cb4aa1fa4f",
+      "len": 1
     },
     {
       "sample": "vcat2",
@@ -473,7 +484,7 @@
     {
       "sample": "wheregt",
       "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "reason": "MATLAB:UndefinedVariable"
     },
     {
       "sample": "while2d",
@@ -482,8 +493,9 @@
     },
     {
       "sample": "while_acc",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "dd40c457199895a1",
+      "len": 1
     },
     {
       "sample": "whilelt",

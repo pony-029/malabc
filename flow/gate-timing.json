@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-20 20:55:53",
- "total_s": 27.1,
+ "ts": "2026-12-20 20:59:36",
+ "total_s": 27.4,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 12.9,
+   "s": 13.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -46,7 +46,7 @@
   },
   {
    "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "s": 0.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,13 +56,6 @@
    "s": 0.4,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {
@@ -95,6 +88,13 @@
   },
   {
    "gate": "check_architecture_docs.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -171,7 +171,7 @@
    "why": ""
   },
   {
-   "gate": "check_gap_attrib.py",
+   "gate": "check_fullflow_classify.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -367,7 +367,7 @@
    "why": ""
   },
   {
-   "gate": "check_fullflow_classify.py",
+   "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
