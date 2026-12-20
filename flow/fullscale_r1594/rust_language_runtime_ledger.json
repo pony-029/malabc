@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 19:43:04",
+  "ts": "2026-12-20 20:31:57",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -61,6 +61,7 @@
       "ErrorObject restricted stack field (single current frame text via err.stack) + JSONL error event stack array",
       "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test",
       "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip",
+      "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
       "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain"
     ],
     "unicode_unsupported": [
@@ -72,6 +73,7 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
+      "ErrorObject cause/value-class/cell fields",
       "ErrorObject cause/value-class/cell fields"
     ]
   },

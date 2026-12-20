@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 19:43:04",
+  "generated_at": "2026-12-20 20:31:57",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -287,6 +287,7 @@
       "ErrorObject restricted stack field (single current frame text via err.stack) + JSONL error event stack array",
       "M2 core script subset: unique AST->CoreOp lowering (Push/Load/Store/Unary/Binary/Range/MakeRow/MakeMatrix/Jump/JumpFalse/IndexGet/CallBuiltin/Return), verifier stack/jump checks (matlabc:BytecodeInvalid), CORE1 payload/bytecode_fp/header, stack VM with if/for/while/break/continue/return; AST oracle mismatch=0 on core test",
       "core opcode .mcbc payload: CoreOp line encode/decode, MCBC header/ABI/checksum, dump_core_mcbc/load_core_mcbc/run_core_module; invalid opcode/version fail-fast; bytecode_fp roundtrip",
+      "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain",
       "multi-frame ErrorObject stack: function call boundaries push frame \"at fn (file:line:col)\"; catch err.stack length>=2 across a->b error chain"
     ],
     "unicode_unsupported": [
@@ -298,6 +299,7 @@
       "cell/struct/classes",
       "matrix division/vector star",
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
+      "ErrorObject cause/value-class/cell fields",
       "ErrorObject cause/value-class/cell fields"
     ]
   },
