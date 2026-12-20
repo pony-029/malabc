@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 21:24:31",
+  "ts": "2026-12-20 21:56:27",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 98,
+  "passed": 109,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -158,26 +158,36 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220212420",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220215542",
     "samples_total": 87,
-    "compared": 54,
-    "passed": 54,
+    "compared": 65,
+    "passed": 65,
     "failed": 0,
-    "unsupported": 33,
+    "unsupported": 22,
     "mismatch": 0,
-    "bytecode_fps_unique": 54,
+    "bytecode_fps_unique": 65,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:UndefinedVariable": 22,
-      "matlabc:UnsupportedOperator": 1,
+      "matlabc:UnsupportedOperator": 3,
       "matlabc:UnsupportedSyntax": 1,
       "matlabc:ParseError": 1,
       "multi_or_no_output": 3,
       "MATLAB:dimagree": 1,
+      "MATLAB:UndefinedVariable": 9,
       "matlabc:BytecodeInvalid": 2,
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "Logical mask indexing + 3+ row MakeMatrix fixed; parity 54/54 mismatch0; unsupported33 (UndefinedVariable22, multi3, dimagree1...)"
+    "note": "builtins expanded; find(x,k) fixed red->green; parity 65/65 mismatch0; unsupported22 explicit"
+  },
+  "mapping_workspace_contract": {
+    "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
+    "status": "pilot_p0_p1_p2_p3_wiki_compile_checks_done",
+    "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
+    "wiki": "contracts/wiki/index.md",
+    "compile_checks": {
+      "c_header_rc": 0,
+      "rust_config_rc": 0
+    }
   }
 }

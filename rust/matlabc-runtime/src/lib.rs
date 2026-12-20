@@ -670,7 +670,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","isempty","isscalar","isvector","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -798,6 +798,11 @@ impl Runtime {
                         "disp"=>{ output.push_str(&fmt_disp(&vals[0])); MdArray::scalar(0.0) }
                         "numel"=>MdArray::scalar(vals[0].numel() as f64), "length"=>MdArray::scalar(*vals[0].shape().iter().max().unwrap_or(&0) as f64),
                         "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?,
+                        "isempty"=>MdArray::scalar(if vals[0].numel()==0 {1.0} else {0.0}), "isscalar"=>MdArray::scalar(if vals[0].numel()==1 {1.0} else {0.0}), "isvector"=>MdArray::scalar(if vals[0].shape().iter().filter(|&&d|d>1).count()<=1 {1.0} else {0.0}),
+                        "logical"=>MdArray::from_vec(vals[0].shape(), vals[0].values().iter().map(|&x|if x!=0.0 {1.0} else {0.0}).collect()).map_err(map_kerr)?,
+                        "nnz"=>MdArray::scalar(vals[0].values().iter().filter(|&&x|x!=0.0).count() as f64),
+                        "find"=>{ let lim=if vals.len()==2 { vals[1].scalar_value().map_err(map_kerr)?.max(0.0).round() as usize } else { usize::MAX }; let idx:Vec<f64>=vals[0].values().iter().enumerate().filter(|(_,&x)|x!=0.0).map(|(i,_)|(i+1) as f64).take(lim).collect(); MdArray::from_vec(&[idx.len()],idx).map_err(map_kerr)? },
+                        "size"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; let sh=vals[0].shape(); let v=if sh.len()==1 { if d==1 {1.0} else if d==2 {sh[0] as f64} else {1.0} } else {*sh.get(d-1).unwrap_or(&1) as f64}; MdArray::scalar(v) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","size single-arg oracle divergence pending",0,0)); } },
                         "zeros"|"ones"=>{ let mut dims=Vec::new(); for v in &vals { let d=v.scalar_value().map_err(map_kerr)? as usize; dims.push(d); } if dims.is_empty(){dims.push(1);} if dims.len()==1 {dims.push(dims[0]);} MdArray::filled(&dims, if name=="ones" {1.0} else {0.0}) },
                         "abs"=>vals[0].abs().map_err(map_kerr)?,"sqrt"=>vals[0].sqrt().map_err(map_kerr)?,"exp"=>vals[0].exp().map_err(map_kerr)?,"log"=>vals[0].log().map_err(map_kerr)?,"sin"=>vals[0].sin().map_err(map_kerr)?,"cos"=>vals[0].cos().map_err(map_kerr)?,"floor"=>vals[0].floor().map_err(map_kerr)?,"ceil"=>vals[0].ceil().map_err(map_kerr)?,"round"=>vals[0].round().map_err(map_kerr)?,
                         _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",format!("core builtin {name}"),0,0)),

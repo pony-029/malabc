@@ -144,3 +144,8 @@ struct FunctionMapping {
 - 新增 `contracts/pilot_workspace.py`：先运行 target/mapping 试点建库；校验单位/对齐(2 的幂且≤section align)/section 预算与峰值/stack/heap/malloc/动态 shape 上界/scratch 生命周期重叠/DMA 能力/overflow/映射存在；校验通过写 SQLite `workspaces/allocations/workspace_budgets/scratch_pools` 并生成 `contracts/generated/pilot_sum_by_row/{workspace_config.h,linker.ld,config.rs,workspace_audit.json}`（C `_Static_assert`、Rust `const assert!`、linker MEMORY/stack/scratch；生成物不依赖运行时 JSON）。
 - 红蓝 5 样本（`contracts/workspaces/invalid/`）：`bad_align→MW-ALIGN-001`、`bad_budget→MW-BUDGET-002`、`bad_dynshape→MW-DYNSHAPE-004`、`bad_malloc→MW-MALLOC-003`、`bad_scratch→MW-SCRATCH-005` 全部 fail-fast 捕获 **5/5**；合法 workspace errors=0；账本 `flow/fullscale_r1594/workspace_pilot_ledger.json` `all_green=True`，生成 sha16：h=`02466170c1caced9`、ld=`b0b3918544307f8f`、rs=`8ffd3a1db917f893`。
 - 仍显式 pending：L2 Cap'n Proto/Rust codegen（缺 capnp 工具链；当前 Python 严格校验过渡）、L4 `.mcbc`/manifest Cap'n Proto 二进制 + SHA 校验、Wiki 只读视图、完整 linker 目标工具链编译验证、系列 3 函数 workspace 扩展。
+
+## 14. 试点 P4 Wiki 只读视图 + 生成物编译校验（原地更新）
+- `contracts/export_wiki.py`：只读 SQLite 导出 `contracts/wiki/index.md`（workspace/allocations/6 triple mappings/evidence/snapshots；声明非执行真源、不可反写）。
+- 编译级校验：`gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only` 检查生成 `workspace_config.h`（含 `_Static_assert`）**rc=0**；`rustc --crate-type lib --emit=metadata` 检查生成 `config.rs`（含 `const assert!`）**rc=0**；账本 `flow/fullscale_r1594/wiki_compile_pilot_ledger.json` `all_green=True`，Wiki sha256=`2bd1d39d46afe73b…`。
+- 仍显式 pending：L2 Cap'n Proto/Rust 强类型 codegen（缺 capnp 工具链）、L4 `.mcbc` manifest 二进制+校验、完整目标 linker/工具链运行、多函数 workspace 扩展。

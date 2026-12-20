@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 21:24:31",
+  "generated_at": "2026-12-20 21:56:27",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,7 +175,7 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "54 compared/passed, mismatch=0; 33 explicit unsupported buckets (UndefinedVariable22, multi/no-output3, dimagree1, operator/syntax/parse/mcbc/arg等); 54 unique bytecode_fps",
+      "expect": "65 compared/passed, mismatch=0; 22 explicit unsupported buckets (UndefinedVariable9, multi/no-output3, operator3, mcbc2, syntax1, parse1, dimagree1, arg2); 65 unique bytecode_fps",
       "implemented": true,
       "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D added; size withheld oracle divergence; dimagree rises as more functions reach shape rules"
     },
@@ -206,6 +206,13 @@
       "category": "logical mask indexing + multidim matrix literal",
       "source": "y=x(x>2); relu; 3-row matrix args colsum_loop/mmul",
       "expect": "IndexGet mask selects nonzeros; MakeMatrix builds 3+ rows column-major correctly; parity 45->54, dimagree 10->1, unsupported 42->33, mismatch=0",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-11",
+      "category": "CoreVM builtins isempty/isscalar/isvector/logical/nnz/find(is)/size(dim)",
+      "source": "findfirst find(x,2); condsize size(A,1); pred_*; nzcount",
+      "expect": "compare 65/65 mismatch=0; find red->green with k limit; size single-arg withheld; unsupported 33->22",
       "implemented": true
     }
   ]

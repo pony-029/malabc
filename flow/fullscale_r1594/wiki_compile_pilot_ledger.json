@@ -1,0 +1,26 @@
+{
+  "schema": "wiki-compile-pilot/v1",
+  "run_id": "FS-R1594-WIKI-COMPILE-PILOT-20261220",
+  "ts": "2026-12-20 21:56:14",
+  "wiki": {
+    "path": "contracts/wiki/index.md",
+    "sha256": "2bd1d39d46afe73b246c334283011a24010d332ca2102d3d9db67865b946449e",
+    "mappings": 6,
+    "workspaces": 1,
+    "allocations": 3,
+    "evidence": 1,
+    "snapshots": 1,
+    "read_only_source": "contracts/index/contracts.sqlite"
+  },
+  "compile_checks": {
+    "c_header": {
+      "rc": 0,
+      "tail": ""
+    },
+    "rust_config": {
+      "rc": 0,
+      "tail": ""
+    }
+  },
+  "all_green": true
+}
