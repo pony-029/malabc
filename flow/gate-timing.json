@@ -1,10 +1,10 @@
 {
- "ts": "2026-12-20 20:59:36",
- "total_s": 27.4,
+ "ts": "2026-12-20 21:01:00",
+ "total_s": 27.7,
  "gates": [
   {
    "gate": "check_flow_figures.py",
-   "s": 13.4,
+   "s": 13.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -38,15 +38,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -59,10 +59,24 @@
    "why": ""
   },
   {
+   "gate": "check_baseline.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -88,13 +102,6 @@
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -178,10 +185,10 @@
    "why": ""
   },
   {
-   "gate": "check_help_contract.py",
+   "gate": "check_gap_attrib.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -311,6 +318,13 @@
    "why": ""
   },
   {
+   "gate": "check_rule_enforcers.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_runtime_static.py",
    "s": 0.2,
    "ok": true,
@@ -362,20 +376,6 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 20:54:50",
+  "generated_at": "2026-12-20 20:59:57",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "m2_corevm_builtins_expanded_parity_31_31_mismatch0; corevm_index_range_endctx_classes_dynamic_value_cell_source_backed_main_planned",
+  "implementation_status": "m2_corevm_functions_index_end_slice_colon_2d_builtins_parity_43_43_mismatch0; shape_rules_undefined_builtins_dynamic_value_cell_source_backed_main_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -334,7 +334,9 @@
       "core script subset unique lowering + verifier + stack VM (CORE1 payload, bytecode_fp) with AST-oracle mismatch=0 on control-flow test",
       "core opcode .mcbc payload encode/decode/checksum/verifier/load/run (CORE1)",
       "CoreVM user functions/calls/recursion/multi-output + AST-oracle match",
-      "function .mcbc payload serialization/deserialization/checksum + run_core_module functions"
+      "function .mcbc payload serialization/deserialization/checksum + run_core_module functions",
+      "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0",
+      "CoreVM index(linear/2D)/end/slice(lo:hi)/colon/flatten opcodes+verifier+AST parity; parity 43/43 mismatch=0"
     ]
   },
   "external_reference": {
@@ -416,26 +418,26 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220205437",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220205819",
     "samples_total": 87,
-    "compared": 31,
-    "passed": 31,
+    "compared": 43,
+    "passed": 43,
     "failed": 0,
-    "unsupported": 56,
+    "unsupported": 44,
     "mismatch": 0,
-    "bytecode_fps_unique": 31,
+    "bytecode_fps_unique": 43,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:UndefinedFunction": 31,
-      "MATLAB:dimagree": 6,
+      "MATLAB:dimagree": 12,
+      "MATLAB:UndefinedVariable": 22,
       "matlabc:UnsupportedOperator": 1,
-      "matlabc:UnsupportedSyntax": 10,
+      "matlabc:UnsupportedSyntax": 1,
       "matlabc:ParseError": 1,
       "multi_or_no_output": 3,
       "matlabc:BytecodeInvalid": 2,
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "CoreVM builtins expanded; red mismatch sum_by_row fixed; size single-arg withheld due Python VM OP-SIZE divergence; 31/31 compared pass"
+    "note": "CoreVM index/end/slice/colon/2D + builtins; compared 43, mismatch0, unsupported44; dimagree12/UndefinedVariable22 explicit buckets; size withheld oracle divergence"
   }
 }

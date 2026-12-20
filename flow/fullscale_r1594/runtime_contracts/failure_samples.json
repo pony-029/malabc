@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:58:33",
+  "generated_at": "2026-12-20 20:59:57",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -177,7 +177,7 @@
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
       "expect": "43 compared/passed, mismatch=0; 44 explicit unsupported buckets (12 dimagree, 22 UndefinedVariable, 3 multi/no-output, 1 each operator/syntax/parse/mcbc/arg); 43 unique bytecode_fps",
       "implemented": true,
-      "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D indexing added; builtins numel..diff; size withheld oracle divergence; dimagree increases as more functions reach matrix shape rules"
+      "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D added; size withheld oracle divergence; dimagree rises as more functions reach shape rules"
     },
     {
       "id": "COREVM-07",
