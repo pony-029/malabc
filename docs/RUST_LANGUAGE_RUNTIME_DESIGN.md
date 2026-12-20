@@ -107,3 +107,4 @@ CORE1
 ## 9. 映射/Wiki/Workspace 内存契约设计（待确认后实现）
 - 分层契约（TOML 人读 → Cap'n Proto 强类型唯一 Schema → SQLite 本地权威索引 + Wiki 只读证据视图 → Cap'n Proto `.mcbc`/manifest 二进制 + SHA-256）与三元稳定 ID 映射、TargetProfile/AlgorithmWorkspace/FunctionContract、生成 `workspace_config.h/linker.ld/config.rs` 试点方案见 `docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md`；当前仅方案，待用户确认后实现。
 - 追加实现（CoreVM 内建扩展第二轮）：新增 isempty/isscalar/isvector/logical/nnz/find(含 k)/size(dim)；对拍先红（findfirst find(x,2) 忽略 k 输出 4 项）后绿（限前 k 项）；对拍 **65/65 passed、mismatch=0、unsupported 22**（UndefinedVariable9/multi3/operator3/mcbc2/syntax1/parse1/dimagree1/arg2）；size 单参 oracle 分歧继续显式 withheld。runtime 31/31、kernel 14/14。
+- 追加实现（CoreVM 内建第三轮）：新增 `ischar/isfloat/ismatrix/isfinite/columns/rows/isequal/setdiff`；对拍 **73/73 passed、mismatch=0、unsupported 14**（operator3、multi3、mcbc2、syntax1、parse1、dimagree1 等）；73 个不同 bytecode_fp。runtime 31/31、kernel 14/14。

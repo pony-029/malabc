@@ -1,16 +1,16 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220215542",
-  "ts": "2026-12-20 21:55:42",
-  "commit": "73382d40",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220215802",
+  "ts": "2026-12-20 21:58:02",
+  "commit": "8be3e2c6",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 65,
-  "passed": 65,
+  "compared": 73,
+  "passed": 73,
   "failed": 0,
-  "unsupported": 22,
+  "unsupported": 14,
   "mismatch": 0,
   "buckets": {
     "matlabc:UnsupportedOperator": 3,
@@ -18,11 +18,11 @@
     "matlabc:ParseError": 1,
     "multi_or_no_output": 3,
     "MATLAB:dimagree": 1,
-    "MATLAB:UndefinedVariable": 9,
     "matlabc:BytecodeInvalid": 2,
+    "MATLAB:UndefinedVariable": 1,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 65,
+  "bytecode_fps_unique": 73,
   "sample_bytecode_fp": "249fd04bbec828a7",
   "cases": [
     {
@@ -273,8 +273,9 @@
     },
     {
       "sample": "iseqtest",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "ad49619dbadafc98",
+      "len": 1
     },
     {
       "sample": "meancols",
@@ -331,33 +332,39 @@
     },
     {
       "sample": "pred_char",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "749dc82dcb7a96c4",
+      "len": 1
     },
     {
       "sample": "pred_cols",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "c6ceb5eed7656106",
+      "len": 1
     },
     {
       "sample": "pred_finite",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "d61e47ed17467353",
+      "len": 3
     },
     {
       "sample": "pred_float",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "5544df9cdc3486b4",
+      "len": 1
     },
     {
       "sample": "pred_matrix",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "6b2d332cb154dd20",
+      "len": 1
     },
     {
       "sample": "pred_rows",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "83409cffd620fc28",
+      "len": 1
     },
     {
       "sample": "pred_scalar",
@@ -403,8 +410,9 @@
     },
     {
       "sample": "setdiff1",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedVariable"
+      "bucket": "passed",
+      "bytecode_fp": "7b4a53b0c3f823cf",
+      "len": 1
     },
     {
       "sample": "setij",

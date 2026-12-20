@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 21:56:27",
+  "generated_at": "2026-12-20 21:58:14",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,9 +175,9 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "65 compared/passed, mismatch=0; 22 explicit unsupported buckets (UndefinedVariable9, multi/no-output3, operator3, mcbc2, syntax1, parse1, dimagree1, arg2); 65 unique bytecode_fps",
+      "expect": "73 compared/passed, mismatch=0; 14 explicit unsupported buckets (operator3,multi3,mcbc2,syntax1,parse1,dimagree1,arg?等); 73 unique bytecode_fps",
       "implemented": true,
-      "note": "sample_set_fp 04684bfafb7eb936; CoreVM index/end/slice/colon/2D added; size withheld oracle divergence; dimagree rises as more functions reach shape rules"
+      "note": "sample_set_fp 04684bfafb7eb936; builtins expanded (predicates/columns/rows/isequal/setdiff); size single-arg withheld oracle divergence"
     },
     {
       "id": "COREVM-07",
@@ -213,6 +213,13 @@
       "category": "CoreVM builtins isempty/isscalar/isvector/logical/nnz/find(is)/size(dim)",
       "source": "findfirst find(x,2); condsize size(A,1); pred_*; nzcount",
       "expect": "compare 65/65 mismatch=0; find red->green with k limit; size single-arg withheld; unsupported 33->22",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-12",
+      "category": "CoreVM predicate/columns/rows/isequal/setdiff builtins",
+      "source": "iseqtest/pred_char/pred_cols/pred_finite/pred_float/pred_matrix/pred_rows/setdiff1",
+      "expect": "compare 73/73 mismatch=0; unsupported 22->14; ischar=0/isfloat=1/ismatrix=1/isfinite elementwise/columns/rows/isequal/setdiff condition buckets",
       "implemented": true
     }
   ]
