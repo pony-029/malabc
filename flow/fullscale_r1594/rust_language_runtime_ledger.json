@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 22:32:01",
+  "ts": "2026-12-20 22:35:45",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -185,5 +185,19 @@
       "c_header_rc": 0,
       "rust_config_rc": 0
     }
+  },
+  "known_issues": [
+    {
+      "id": "GATE-F084",
+      "where": "demo_chain moving_avg C31",
+      "issue": "lo=1 assignment hoisted before if block (pre-existing unrelated to oracle change)",
+      "status": "open",
+      "re_eval_date": "2026-12-26"
+    }
+  ],
+  "oracle_notes": {
+    "OP_SETIDX2": "dual call convention compat by __j*/__v* names; legacy tests pass",
+    "OP_COLRANGE": "duplicate early branch removed; args via _i; row-major layout fixed",
+    "OP_SIZE": "single-arg returns dims vector [rows,cols]; full numeric parity 87/87 passed"
   }
 }

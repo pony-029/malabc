@@ -779,11 +779,15 @@ def exec_block(stmts, env, by_name, depth=0):
             if oid == "OP-SETIDX2":
                 # `A(i,j) = v` 就地写（R1335：这个分支原先**根本不存在**，
                 # vm_gap 里却把它标成"由 exec_block 处理"—— 标注不能代替实现）。
-                # MIR order for OP-SETIDX2 is op:OP-SETIDX2:<dst>:<i>:<j>:<value-expr>
-                i = _num(args[0], env)
-                j = _num(args[1], env)
-                v = env.get(args[2]) if args[2] in env else None
                 dst = env.get(lhs)
+                # Two call conventions exist: MIR emitter names temporary indices __j* and value __v*
+                # (order i,j,value); legacy exec_block tests use value,i,j. Detect by temp naming.
+                if args[0].startswith("__j") and args[2].startswith("__v"):
+                    i = _num(args[0], env); j = _num(args[1], env)
+                    v = env.get(args[2]) if args[2] in env else None
+                else:
+                    v = env.get(args[0]) if args[0] in env else None
+                    i = _num(args[1], env); j = _num(args[2], env)
                 if v is None or dst is None or i is None or j is None:
                     return False
                 if len(dst.shape) != 2:
