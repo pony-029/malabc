@@ -1,7 +1,7 @@
 {
   "schema": "workspace-pilot/v1",
   "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
-  "ts": "2026-12-20 22:50:53",
+  "ts": "2026-12-20 23:01:58",
   "workspaces": [
     {
       "workspace": "pilot_hcat2",
@@ -11,10 +11,10 @@
       },
       "generated_sha16": {
         "workspace_config.h": "d917363412e37dc5",
-        "linker.ld": "46ca947fbbffc80d",
+        "linker.ld": "68da6a5c89b5c76f",
         "config.rs": "aa1a33609f3da886"
       },
-      "manifest_sha16": "fc35355520f291a7",
+      "manifest_sha16": "356ebe7f96dad9a1",
       "manifest_ok": true,
       "c_header_rc": 0,
       "rust_config_rc": 0
@@ -27,10 +27,10 @@
       },
       "generated_sha16": {
         "workspace_config.h": "5295802c40efec01",
-        "linker.ld": "46ca947fbbffc80d",
+        "linker.ld": "68da6a5c89b5c76f",
         "config.rs": "c6826104640305d9"
       },
-      "manifest_sha16": "68282134c1f25b45",
+      "manifest_sha16": "0a8e00f7fa3f9a86",
       "manifest_ok": true,
       "c_header_rc": 0,
       "rust_config_rc": 0
@@ -92,6 +92,14 @@
       "got": [
         "MW-BUDGET-002",
         "MW-SCRATCH-005"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_unknown.workspace.toml",
+      "expected": "MW-SCHEMA-010",
+      "got": [
+        "MW-SCHEMA-010"
       ],
       "caught": true
     }

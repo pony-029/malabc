@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 22:52:38",
+  "ts": "2026-12-20 23:01:23",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -191,12 +191,16 @@
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
-    "status": "pilot_p0_p4_done_3_workspaces_manifest_mcbc; L2_capnp_pending_no_toolchain; dynamic_value_planned",
+    "status": "pilot_p0_p4_done_3_workspaces_manifest_mcbc_consistency_gate_green; L2_capnp_pending_no_toolchain; dynamic_value_planned",
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
+    "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
+    "wiki_sha256": "0a2cf3a2836655b579d420a56885b5b894b4f024ba1911fbf5696cf0708e53c4",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
+    "red_samples_caught": 6,
+    "red_samples_total": 6,
     "manifest_selftest": {
       "roundtrip": true,
       "tamper_rejected": true,
@@ -217,25 +221,37 @@
       }
     },
     "manifest_sha16": {
-      "pilot_hcat2": "fc35355520f291a7",
-      "pilot_plus1": "68282134c1f25b45",
+      "pilot_hcat2": "356ebe7f96dad9a1",
+      "pilot_plus1": "0a8e00f7fa3f9a86",
       "pilot_sum_by_row": "e5023019b4aa8b88"
-    }
+    },
+    "consistency_all_green": true,
+    "linker_checks": {
+      "pilot_hcat2": {
+        "rc": 0,
+        "ok": true,
+        "red_caught": true
+      },
+      "pilot_plus1": {
+        "rc": 0,
+        "ok": true,
+        "red_caught": true
+      },
+      "pilot_sum_by_row": {
+        "rc": 0,
+        "ok": true,
+        "red_caught": true
+      }
+    },
+    "schema_columns": "allocations.bytes/elem_bytes added to SQLite schema; strict L1 deny_unknown_fields MW-SCHEMA-010 with red sample bad_unknown"
   },
-  "known_issues": [
-    {
-      "id": "GATE-F084",
-      "where": "demo_chain moving_avg C31",
-      "issue": "lo=1 assignment hoisted before if block (pre-existing unrelated to oracle change)",
-      "status": "open",
-      "re_eval_date": "2026-12-26"
-    }
-  ],
+  "known_issues": [],
   "oracle_notes": {
     "OP_SETIDX2": "dual call convention compat by __j*/__v* names; legacy tests pass",
     "OP_COLRANGE": "duplicate early branch removed; args via _i; row-major layout fixed",
     "OP_SIZE": "single-arg returns dims vector [rows,cols]; full numeric parity 87/87 passed",
     "MIREVAL_SCALAR_BOXING": "_apply_op boxes bare int/float args to scalar Arr; OP-SETIDX/OP-SETIDX2 use _f(v)"
   },
-  "corevm_python_parity_note": "see corevm_python_parity"
+  "corevm_python_parity_note": "see corevm_python_parity",
+  "known_issues_note": "GATE-F084 resolved: case_block_assign_stays_inside upgraded to semantic block-membership assertion; direct run PASS 2026-12-20"
 }

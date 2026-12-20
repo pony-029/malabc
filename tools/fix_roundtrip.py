@@ -397,10 +397,24 @@ def case_block_assign_stays_inside():
     assert rec.get("clean"), "moving_avg 不是干净通过：%r" % (rec.get("run_out") or "")[:120]
     assert not rec.get("todos"), "还有 TODO：%r" % (rec["todos"][:2],)
     gen = rec.get("gen.c") or ""
-    # 反向验：`lo = 1` 必须出现在 if 里，不能出现在函数头
-    i_if = gen.find("if (((const double *)lo.data)[0] < 1)")
+    # 反向验（语义断言，不绑死旧发射形态）：`lo = 1` 必须留在比较 `lo < 1` 的 if 块体内，
+    # 且块前不得出现被提升的赋值。当前 C 发射器用 mlc_cond_cmp 表达比较。
+    i_if = gen.find("if (mlc_cond_cmp(&lo, 2, ((double)(1)))) {")
     i_set = gen.find("((double *)lo.data)[0] = 1;")
-    assert i_if >= 0 and i_set > i_if, "`lo = 1` 没有落在 if 体内（被提到函数头）"
+    assert i_if >= 0, "没有找到 lo < 1 的条件块"
+    assert i_set > i_if, "`lo = 1` 没有落在 if 体内（被提到函数头）"
+    depth = 0
+    end_if = None
+    for idx in range(i_if, len(gen)):
+        if gen[idx] == "{":
+            depth += 1
+        elif gen[idx] == "}":
+            depth -= 1
+            if depth == 0:
+                end_if = idx
+                break
+    assert end_if is not None and i_set < end_if, "`lo = 1` 逃出了 if 块的闭合括号"
+    assert "((double *)lo.data)[0] = 1;" not in gen[:i_if], "`lo = 1` 被提前提升到条件块之前"
 
 
 def case_multi_verify_all_pass():

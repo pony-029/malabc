@@ -28,11 +28,11 @@
   "malloc_allowed": false,
   "generated_sha256_16": {
     "workspace_config.h": "d917363412e37dc5",
-    "linker.ld": "46ca947fbbffc80d",
+    "linker.ld": "68da6a5c89b5c76f",
     "config.rs": "aa1a33609f3da886"
   },
-  "manifest_sha256": "fc35355520f291a700dd1adf0ff5a24d3152b05fb03c75113908f87eebbd5325",
-  "manifest_sha256_16": "fc35355520f291a7",
+  "manifest_sha256": "356ebe7f96dad9a1b5b3d4539363a051a043b28d3e274f055cba9f52589c43d2",
+  "manifest_sha256_16": "356ebe7f96dad9a1",
   "rule_set_hash": "befe10ab0762a30a7784f33a8de843dbbc37da96b5bff09f357aaca0927d6354",
   "evidence_root": "6851bd8c27c47d161231d9dcf458c3465e79e5a68482a2e31ef802308d53d556",
   "compile_checks": {
@@ -50,5 +50,5 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-20 22:50:53"
+  "ts": "2026-12-20 23:01:58"
 }

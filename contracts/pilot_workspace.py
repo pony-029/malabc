@@ -5,8 +5,23 @@ try: import tomli as toml
 except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM
+ALLOWED_WS={'schema_version','id','version','algorithm_id','target_profile_id','target_profile_version','function','units','malloc_allowed','stack_limit_bytes','stack_peak_bytes','heap_limit_bytes','heap_bytes','overflow_policy','budgets','allocations','scratch_pools','_comment'}
+ALLOWED_BUDGET={'section','bytes','stack_bytes','heap_bytes'}
+ALLOWED_ALLOC={'id','name','section','dtype','rows','cols','elem_bytes','bytes','align_bytes','dma','dynamic','dynamic_bounds'}
+ALLOWED_SCRATCH={'pool_id','section','bytes','align_bytes','reuse_group','live_from','live_to'}
 def validate(path, con, is_red=False):
     d=toml.loads(io.open(path,encoding='utf-8').read()); errs=[]
+    for k in d:
+        if k not in ALLOWED_WS: errs.append(('MW-SCHEMA-010','unknown workspace field '+k))
+    for b in d.get('budgets',[]):
+        for k in b:
+            if k not in ALLOWED_BUDGET: errs.append(('MW-SCHEMA-010','unknown budget field '+k))
+    for a in d.get('allocations',[]):
+        for k in a:
+            if k not in ALLOWED_ALLOC: errs.append(('MW-SCHEMA-010','unknown allocation field '+k))
+    for p in d.get('scratch_pools',[]):
+        for k in p:
+            if k not in ALLOWED_SCRATCH: errs.append(('MW-SCHEMA-010','unknown scratch field '+k))
     d.setdefault('malloc_allowed',False)
     pid=d['target_profile_id']; pv=d['target_profile_version']; prof=con.execute('SELECT * FROM target_profiles WHERE id=? AND version=?',(pid,pv)).fetchone()
     if not prof: errs.append(('MW-MAP-008','target profile missing'))
@@ -63,7 +78,9 @@ def gen(d,secs,bmap,outdir):
     io.open(os.path.join(outdir,'workspace_config.h'),'w',encoding='utf-8',newline='\n').write('\n'.join(hdr)+'\n')
     ld=['/* generated linker script pilot */','MEMORY','{']
     for s,(cap,align,dma,maxarr,kind) in secs.items(): ld.append('  %s (rw) : ORIGIN = 0x00000000, LENGTH = %d'%(s.upper(),cap))
-    ld+=['}','SECTIONS {','  .stack (NOLOAD) : { *(.stack) } > DTCM','  .scratch (NOLOAD) : { *(.scratch) } > DTCM','}']
+    byup={k.upper():k for k in secs}
+    ram=byup.get('DTCM') or byup.get('TCM') or (sorted(secs)[0] if secs else 'RAM')
+    ld+=['}','SECTIONS {','  .stack (NOLOAD) : { *(.stack) } > %s'%ram.upper(),'  .scratch (NOLOAD) : { *(.scratch) } > %s'%ram.upper(),'}']
     io.open(os.path.join(outdir,'linker.ld'),'w',encoding='utf-8',newline='\n').write('\n'.join(ld)+'\n')
     rs=['// generated from workspace contract; do not edit','#![allow(dead_code)]']
     for s,b in bmap.items(): rs.append('pub const %s_%s_BUDGET_BYTES: usize = %d;'%(up,s.upper(),b['bytes']))
@@ -89,7 +106,7 @@ def main():
         if errs:
             errs_all.append({'file':os.path.basename(vp),'errors':errs}); continue
         con.execute('INSERT OR REPLACE INTO workspaces VALUES(?,?,?,?,?,?)',(d['id'],d['version'],d['algorithm_id'],d['target_profile_id'],d['target_profile_version'],json.dumps({'malloc_allowed':False,'overflow_policy':d['overflow_policy'],'stack_limit_bytes':d['stack_limit_bytes']})))
-        for a in d['allocations']: con.execute('INSERT OR REPLACE INTO allocations VALUES(?,?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],a['id'],a['name'],a['section'],a['dtype'],json.dumps([a.get('rows'),a.get('cols')]),json.dumps(a.get('dynamic_bounds',[])),a['align_bytes'],1 if a.get('dma') else 0))
+        for a in d['allocations']: con.execute('INSERT OR REPLACE INTO allocations(workspace_id,workspace_version,alloc_id,name,section,dtype,shape_json,dynamic_bounds_json,align_bytes,dma,bytes,elem_bytes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],a['id'],a['name'],a['section'],a['dtype'],json.dumps([a.get('rows'),a.get('cols')]),json.dumps(a.get('dynamic_bounds',[])),a['align_bytes'],1 if a.get('dma') else 0,a.get('bytes',0),a.get('elem_bytes',0)))
         for s,b in bmap.items(): con.execute('INSERT OR REPLACE INTO workspace_budgets VALUES(?,?,?,?,?,?)',(d['id'],d['version'],s,b['bytes'],b.get('stack_bytes',0),b.get('heap_bytes',0)))
         for p in d.get('scratch_pools',[]): con.execute('INSERT OR REPLACE INTO scratch_pools VALUES(?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],p['pool_id'],p['section'],p['bytes'],p['align_bytes'],p['reuse_group'],p['live_from'],p['live_to']))
         con.commit(); outdir=os.path.join(ROOT,'contracts','generated',d['id'])
@@ -109,7 +126,7 @@ def main():
         io.open(os.path.join(outdir,'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
         out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
-    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005'}
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_unknown':'MW-SCHEMA-010'}
     reds=[]
     for nm,code in expect.items():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got

@@ -1,0 +1,63 @@
+{
+  "schema": "contracts-consistency/v1",
+  "run_id": "FS-R1594-CONTRACTS-CONSISTENCY-20261220",
+  "ts": "2026-12-20 23:02:00",
+  "counts": {
+    "target_profiles": 2,
+    "mappings": 6,
+    "workspaces": 3,
+    "allocations": 11,
+    "evidence_anchors": 1
+  },
+  "checks": {
+    "mapping_ids_deterministic_no_path": true,
+    "alias_rollforward_valid": true,
+    "wiki_contains_all_workspaces_and_mappings": true,
+    "wiki_contains_snapshot": true,
+    "manifest_selftest": {
+      "roundtrip": true,
+      "tamper_rejected": true,
+      "selftest_ok": true
+    }
+  },
+  "workspaces": {
+    "pilot_hcat2": {
+      "checks": [],
+      "used_bytes": {
+        "tcm": 368
+      },
+      "manifest_sha16": "356ebe7f96dad9a1",
+      "linker_rc": 0,
+      "linker_warnings_memory_region": false,
+      "linker_ok": true,
+      "linker_red_caught": true,
+      "tamper_rejected": true
+    },
+    "pilot_plus1": {
+      "checks": [],
+      "used_bytes": {
+        "tcm": 224
+      },
+      "manifest_sha16": "0a8e00f7fa3f9a86",
+      "linker_rc": 0,
+      "linker_warnings_memory_region": false,
+      "linker_ok": true,
+      "linker_red_caught": true,
+      "tamper_rejected": true
+    },
+    "pilot_sum_by_row": {
+      "checks": [],
+      "used_bytes": {
+        "dtcm": 240
+      },
+      "manifest_sha16": "e5023019b4aa8b88",
+      "linker_rc": 0,
+      "linker_warnings_memory_region": false,
+      "linker_ok": true,
+      "linker_red_caught": true,
+      "tamper_rejected": true
+    }
+  },
+  "errors": [],
+  "all_green": true
+}

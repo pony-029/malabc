@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 22:52:38",
+  "generated_at": "2026-12-20 23:01:23",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_108_108_parity_mismatch0_unsupported6_switch_case; mapping_workspace_3_workspaces_manifest_mcbc_wiki_compile_green; l2_capnp_pending_no_toolchain; dynamic_value_planned",
+  "implementation_status": "corevm_multi_dir_108_108_parity_mismatch0_unsupported6_switch_case; mapping_workspace_3_workspaces_manifest_mcbc_consistency_gate_green; f084_closed; l2_capnp_pending_no_toolchain; dynamic_value_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -451,14 +451,16 @@
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
-    "status": "pilot_p0_p4_done_3_workspaces_manifest_mcbc; L2_capnp_pending_no_toolchain; dynamic_value_planned",
+    "status": "pilot_p0_p4_done_3_workspaces_manifest_mcbc_consistency_gate_green; L2_capnp_pending_no_toolchain; dynamic_value_planned",
     "scope": "layered TOML/CapnProto/SQLite/Wiki/.mcbc-manifest + multi-function stable-ID mapping + TargetProfile/AlgorithmWorkspace/FunctionContract + C/Rust generated artifacts",
     "pilot": [
-      "mcu_256k+cortex_a_tcm_ddr TOML/target schema",
-      "3 mappings plus1/hcat2/sum_by_row triple IDs",
+      "mcu_256k+cortex_a_tcm_ddr TOML/target schema with strict unknown-field checks",
+      "3 mappings plus1/hcat2/sum_by_row triple IDs with deterministic map id/alias checks",
       "3 workspaces (sum_by_row/plus1/hcat2) + workspace_config.h/linker.ld/config.rs/workspace_audit.json/manifest.mcbc",
-      "5 invalid-contract fail-fast MW-* samples",
-      "SQLite index snapshot + Wiki read-only anchors (3 workspaces, 11 allocations)"
+      "6 invalid-contract fail-fast samples (MW-* + MW-SCHEMA-010)",
+      "SQLite index snapshot + Wiki read-only anchors (3 workspaces, 11 allocations)",
+      "real gcc+ld linker validation for generated linker.ld + bad-linker reverse test",
+      "end-to-end consistency gate DB<->TOML<->generated<->manifest<->Wiki<->linker"
     ],
     "decision_items": 5,
     "pilot_files": [
@@ -477,7 +479,9 @@
       "contracts/generated/pilot_*/{workspace_config.h,linker.ld,config.rs,workspace_audit.json,manifest.mcbc}",
       "flow/fullscale_r1594/workspace_pilot_ledger.json",
       "contracts/export_wiki.py",
-      "flow/fullscale_r1594/wiki_compile_pilot_ledger.json"
+      "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
+      "contracts/verify_consistency.py",
+      "flow/fullscale_r1594/contracts_consistency_ledger.json"
     ],
     "pilot_result": {
       "profiles": 2,
@@ -496,8 +500,8 @@
     "workspace_pilot_result": {
       "workspaces": 3,
       "valid_errors": 0,
-      "red_caught": 5,
-      "red_total": 5,
+      "red_caught": 6,
+      "red_total": 6,
       "manifest_selftest": {
         "roundtrip": true,
         "tamper_rejected": true,
@@ -510,8 +514,8 @@
         "pilot_sum_by_row"
       ],
       "manifest_sha16": {
-        "pilot_hcat2": "fc35355520f291a7",
-        "pilot_plus1": "68282134c1f25b45",
+        "pilot_hcat2": "356ebe7f96dad9a1",
+        "pilot_plus1": "0a8e00f7fa3f9a86",
         "pilot_sum_by_row": "e5023019b4aa8b88"
       },
       "compile_checks": {
@@ -528,6 +532,35 @@
           "rust_config_rc": 0
         }
       }
+    },
+    "consistency_result": {
+      "ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
+      "all_green": true,
+      "counts": {
+        "target_profiles": 2,
+        "mappings": 6,
+        "workspaces": 3,
+        "allocations": 11,
+        "evidence_anchors": 1
+      },
+      "linker_checks": {
+        "pilot_hcat2": {
+          "rc": 0,
+          "ok": true,
+          "red_caught": true
+        },
+        "pilot_plus1": {
+          "rc": 0,
+          "ok": true,
+          "red_caught": true
+        },
+        "pilot_sum_by_row": {
+          "rc": 0,
+          "ok": true,
+          "red_caught": true
+        }
+      },
+      "wiki_sha256": "0a2cf3a2836655b579d420a56885b5b894b4f024ba1911fbf5696cf0708e53c4"
     }
   }
 }

@@ -15,6 +15,10 @@ def main():
   raw,sha=canon_file(p)
   try: d=toml.loads(raw.decode('utf-8'))
   except Exception as e: errs.append({'file':os.path.basename(p),'error':'MW-PARSE '+str(e)}); continue
+  allowed_top={'schema_version','version','pointer_bits','word_bytes','malloc_allowed','align_bytes','name','id','abi','arch','tcm_max_array','isa','sections','custom_isa','_comment','_isa_comment'}
+  allowed_sec={'name','capacity_bytes','align_bytes','dma_capable','max_array_bytes','kind','note'}
+  bad=[k for k in d if k not in allowed_top]+['sections.'+k for s in d.get('sections',[]) for k in s if k not in allowed_sec]
+  if bad: errs.append({'file':os.path.basename(p),'error':'MW-SCHEMA-010 unknown keys '+str(sorted(bad))}); continue
   name=d.get('name') or d.get('id'); ver=d.get('version'); missing=[k for k in ('schema_version','version','pointer_bits','word_bytes','malloc_allowed','isa','sections') if k not in d]
   if not name or missing: errs.append({'file':os.path.basename(p),'error':'MW-SCHEMA missing '+str(missing)}); continue
   secs=d['sections']; ok=True

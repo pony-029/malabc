@@ -31,4 +31,6 @@ def main():
     led={'schema':'wiki-compile-pilot/v1','run_id':'FS-R1594-WIKI-COMPILE-PILOT-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'wiki':{'path':'contracts/wiki/index.md','sha256':hashlib.sha256(raw.encode('utf-8')).hexdigest(),'mappings':len(maps),'workspaces':len(ws),'allocations':len(alloc),'evidence':len(ev),'snapshots':len(snaps),'read_only_source':'contracts/index/contracts.sqlite'},'compile_checks':checks,'all_green':all_compile and len(maps)==6 and len(ws)==3 and len(alloc)==11}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','wiki_compile_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('WIKI-COMPILE-PILOT:',{w:(c['c_header']['rc'],c['rust_config']['rc']) for w,c in checks.items()},'maps',len(maps),'ws',len(ws),'alloc',len(alloc),'wiki_sha',led['wiki']['sha256'][:16],'all_green',led['all_green'])
+    r=subprocess.run([sys.executable,os.path.join(ROOT,'contracts','verify_consistency.py')])
+    if r.returncode!=0: raise SystemExit(r.returncode)
 if __name__=='__main__': main()

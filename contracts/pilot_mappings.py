@@ -10,8 +10,11 @@ def main():
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
     doc=toml.loads(io.open(os.path.join(ROOT,'contracts','functions','mvp.functions.toml'),encoding='utf-8').read())
     con=sqlite3.connect(os.path.join(ROOT,'contracts','index','contracts.sqlite')); con.execute('PRAGMA foreign_keys=ON')
-    rows=[]; tmp=tempfile.mkdtemp(prefix='mapping_pilot_'); now=time.strftime('%Y-%m-%d %H:%M:%S')
+    rows=[]; tmp=tempfile.mkdtemp(prefix='mapping_pilot_'); now=time.strftime('%Y-%m-%d %H:%M:%S'); merrs=[]
+    allowed_fn={'name','source','target_profile','c_symbol','rust_symbol','calling_conv','return_slot','nargout_min','nargout_max','varargin','varargout','reentrant','isr_safe','overflow_policy','rules','evidence'}
     for fn in doc['functions']:
+        bad=[k for k in fn if k not in allowed_fn]
+        if bad: merrs.append({'function':fn.get('name'),'error':'MW-SCHEMA-010 unknown function keys '+str(sorted(bad))}); continue
         src=os.path.join(ROOT,fn['source']); mf=os.path.join(tmp,fn['name']+'.mir')
         r=subprocess.run([sys.executable,os.path.join(ROOT,'translate','mir.py'),src,'-o',mf],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
         if r.returncode!=0 or not os.path.isfile(mf): raise SystemExit('MIR failed '+fn['name'])
@@ -45,7 +48,7 @@ def main():
     con.commit(); con.close()
     # path independence check: same canonical inputs with different evidence path must yield same IDs
     id1='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1'); id2='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1')
-    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6}
+    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'errors':merrs,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6 and not merrs}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','mapping_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('MAPPING-PILOT:',{'functions':3,'mapping_rows':len(rows),'alias_ok':alias_ok,'all_green':led['all_green']})
 if __name__=='__main__': main()
