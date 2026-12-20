@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-20 20:46:58",
+  "generated_at": "2026-12-20 20:54:50",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -175,9 +175,17 @@
       "id": "COREVM-06",
       "category": "CoreVM vs Python VM parity (numeric subset)",
       "source": "flow/fullscale_r1594/run_corevm_parity.py over 87 numeric examples",
-      "expect": "17 compared/passed, mismatch=0; 70 explicit unsupported buckets (45 UndefinedFunction builtins, 6 dimagree, 10 UnsupportedSyntax, 1 UnsupportedOperator, multi/no-output, parse); 17 unique bytecode_fps",
+      "expect": "31 compared/passed, mismatch=0; 56 explicit unsupported buckets (31 UndefinedFunction builtins, 6 dimagree, 10 UnsupportedSyntax, 1 UnsupportedOperator, multi/no-output/parse); 31 unique bytecode_fps",
       "implemented": true,
-      "note": "sample_set_fp 04684bfafb7eb936; compared subset only, not full 3180"
+      "note": "sample_set_fp 04684bfafb7eb936; builtins added numel/length/zeros/ones/sum(dim2)/mean/max/min/any/all/diff; size withheld: Python VM OP-SIZE single-arg returns scalar dim1 vs MATLAB/AST [dims] (known oracle divergence, reeval)"
+    },
+    {
+      "id": "COREVM-07",
+      "category": "CoreVM rebuiltins parity red->green",
+      "source": "sum(A,2) / size(x) after adding builtins",
+      "expect": "sum_by_row fixed via sum_dim2 -> 6,15; sizeall withheld as core builtin due Python VM OP-SIZE single-arg returning scalar 1 vs MATLAB/AST [1,4] -> explicit UndefinedFunction bucket, not silent mismatch",
+      "implemented": true,
+      "note": "red mismatches caught by parity runner; no assertion/oracle weakening"
     }
   ]
 }

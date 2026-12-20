@@ -1,19 +1,19 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261220204638",
-  "ts": "2026-12-20 20:46:38",
-  "commit": "d314636c",
+  "run_id": "FS-R1594-COREVM-PARITY-20261220205437",
+  "ts": "2026-12-20 20:54:37",
+  "commit": "2b5eb28f",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "04684bfafb7eb936",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
   "samples_total": 87,
-  "compared": 17,
-  "passed": 17,
+  "compared": 31,
+  "passed": 31,
   "failed": 0,
-  "unsupported": 70,
+  "unsupported": 56,
   "mismatch": 0,
   "buckets": {
-    "MATLAB:UndefinedFunction": 45,
+    "MATLAB:UndefinedFunction": 31,
     "MATLAB:dimagree": 6,
     "matlabc:UnsupportedOperator": 1,
     "matlabc:UnsupportedSyntax": 10,
@@ -22,8 +22,8 @@
     "matlabc:BytecodeInvalid": 2,
     "arg_shape_or_dtype": 2
   },
-  "bytecode_fps_unique": 17,
-  "sample_bytecode_fp": "b67b11e46fcb4c68",
+  "bytecode_fps_unique": 31,
+  "sample_bytecode_fp": "0a5baec6b44c8060",
   "cases": [
     {
       "sample": "above",
@@ -32,8 +32,9 @@
     },
     {
       "sample": "anyv",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "0a5baec6b44c8060",
+      "len": 1
     },
     {
       "sample": "cmp_and",
@@ -43,8 +44,9 @@
     },
     {
       "sample": "cmp_call",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "7f140df724c10f5b",
+      "len": 1
     },
     {
       "sample": "cmp_empty",
@@ -122,13 +124,15 @@
     },
     {
       "sample": "diff_basic",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "9d29e351807ddd89",
+      "len": 3
     },
     {
       "sample": "dotp",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "3e8be8cb2109b41f",
+      "len": 1
     },
     {
       "sample": "dynshape",
@@ -138,8 +142,9 @@
     },
     {
       "sample": "dynsum",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "2ed6e45db295daa7",
+      "len": 1
     },
     {
       "sample": "earlyret",
@@ -168,8 +173,9 @@
     },
     {
       "sample": "filla",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "8049a0b140ef61a7",
+      "len": 2
     },
     {
       "sample": "findeq",
@@ -252,8 +258,9 @@
     },
     {
       "sample": "meancols",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "58d97a1a0f279e96",
+      "len": 3
     },
     {
       "sample": "mmul",
@@ -277,13 +284,15 @@
     },
     {
       "sample": "oneslen",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "38886a29d1c8cef9",
+      "len": 3
     },
     {
       "sample": "pickmax",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "0d4f981b965a9f5a",
+      "len": 1
     },
     {
       "sample": "plus1",
@@ -382,8 +391,9 @@
     },
     {
       "sample": "shiftmax",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "bcde6b29b5966d15",
+      "len": 1
     },
     {
       "sample": "sizeall",
@@ -407,8 +417,9 @@
     },
     {
       "sample": "sum_by_row",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "7f8cb9887c92e690",
+      "len": 2
     },
     {
       "sample": "sum_by_row_1xn",
@@ -417,18 +428,21 @@
     },
     {
       "sample": "sum_by_row_vec",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "133cfb36bbab681f",
+      "len": 1
     },
     {
       "sample": "sumcols",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "fe09604174ad99c4",
+      "len": 3
     },
     {
       "sample": "sumsq",
-      "bucket": "unsupported",
-      "reason": "MATLAB:UndefinedFunction"
+      "bucket": "passed",
+      "bytecode_fp": "343c65dbcdf9b3be",
+      "len": 1
     },
     {
       "sample": "tailcols",

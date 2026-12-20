@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 20:46:58",
+  "generated_at": "2026-12-20 20:54:50",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -230,7 +230,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "m2_corevm_functions_recursion_multi_output_function_mcbc_payload_corevm_python_parity_subset_done; corevm_index_range_endctx_classes_source_backed_integration_dynamic_value_cell_planned",
+  "implementation_status": "m2_corevm_builtins_expanded_parity_31_31_mismatch0; corevm_index_range_endctx_classes_dynamic_value_cell_source_backed_main_planned",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -416,17 +416,17 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220204638",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220205437",
     "samples_total": 87,
-    "compared": 17,
-    "passed": 17,
+    "compared": 31,
+    "passed": 31,
     "failed": 0,
-    "unsupported": 70,
+    "unsupported": 56,
     "mismatch": 0,
-    "bytecode_fps_unique": 17,
+    "bytecode_fps_unique": 31,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:UndefinedFunction": 45,
+      "MATLAB:UndefinedFunction": 31,
       "MATLAB:dimagree": 6,
       "matlabc:UnsupportedOperator": 1,
       "matlabc:UnsupportedSyntax": 10,
@@ -436,6 +436,6 @@
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "Python VM semantic origin vs Rust CoreVM (.mcbc CORE1 stack VM) on 17 compatible single-output numeric functions; full 3180/corpus_fp parity not claimed"
+    "note": "CoreVM builtins expanded; red mismatch sum_by_row fixed; size single-arg withheld due Python VM OP-SIZE divergence; 31/31 compared pass"
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-20 20:46:58",
+  "ts": "2026-12-20 20:54:50",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 61,
+  "passed": 75,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -155,17 +155,17 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220204638",
+    "run_id": "FS-R1594-COREVM-PARITY-20261220205437",
     "samples_total": 87,
-    "compared": 17,
-    "passed": 17,
+    "compared": 31,
+    "passed": 31,
     "failed": 0,
-    "unsupported": 70,
+    "unsupported": 56,
     "mismatch": 0,
-    "bytecode_fps_unique": 17,
+    "bytecode_fps_unique": 31,
     "sample_set_fp": "04684bfafb7eb936",
     "buckets": {
-      "MATLAB:UndefinedFunction": 45,
+      "MATLAB:UndefinedFunction": 31,
       "MATLAB:dimagree": 6,
       "matlabc:UnsupportedOperator": 1,
       "matlabc:UnsupportedSyntax": 10,
@@ -175,6 +175,6 @@
       "arg_shape_or_dtype": 2
     },
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "Python VM semantic origin vs Rust CoreVM (.mcbc CORE1 stack VM) on 17 compatible single-output numeric functions; full 3180/corpus_fp parity not claimed"
+    "note": "CoreVM builtins expanded; red mismatch sum_by_row fixed; size single-arg withheld due Python VM OP-SIZE divergence; 31/31 compared pass"
   }
 }
