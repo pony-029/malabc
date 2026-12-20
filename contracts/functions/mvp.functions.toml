@@ -1,0 +1,56 @@
+schema_version = 1
+group = "mvp"
+
+[[functions]]
+name = "plus1"
+source = "translate/examples/numeric/plus1.m"
+target_profile = "mcu_256k"
+c_symbol = "mlc_plus1"
+rust_symbol = "matlabc_generated::matlab::plus1::plus1"
+calling_conv = "c99"
+return_slot = "sret_ptr"
+nargout_min = 1
+nargout_max = 1
+varargin = false
+varargout = false
+reentrant = true
+isr_safe = false
+overflow_policy = "saturate_i64_only"
+rules = ["op:OP-ABS", "op:OP-ADD", "err:MATLAB:dimagree"]
+evidence = "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md:5:1"
+
+[[functions]]
+name = "hcat2"
+source = "translate/examples/numeric/hcat2.m"
+target_profile = "mcu_256k"
+c_symbol = "mlc_hcat2"
+rust_symbol = "matlabc_generated::matlab::hcat2::hcat2"
+calling_conv = "c99"
+return_slot = "sret_ptr"
+nargout_min = 1
+nargout_max = 1
+varargin = false
+varargout = false
+reentrant = true
+isr_safe = false
+overflow_policy = "none_no_int"
+rules = ["op:OP-HCAT", "err:MATLAB:dimagree"]
+evidence = "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md:5:1"
+
+[[functions]]
+name = "sum_by_row"
+source = "translate/examples/numeric/sum_by_row.m"
+target_profile = "cortex_a_tcm_ddr"
+c_symbol = "mlc_sum_by_row"
+rust_symbol = "matlabc_generated::matlab::sum_by_row::sum_by_row"
+calling_conv = "c99"
+return_slot = "sret_ptr"
+nargout_min = 1
+nargout_max = 1
+varargin = false
+varargout = false
+reentrant = true
+isr_safe = false
+overflow_policy = "none_no_int"
+rules = ["op:OP-SUM2", "err:MATLAB:dimagree"]
+evidence = "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md:5:1"

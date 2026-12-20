@@ -1,0 +1,76 @@
+{
+  "schema": "mapping-pilot/v1",
+  "run_id": "FS-R1594-MAPPING-PILOT-20261220",
+  "ts": "2026-12-20 21:46:49",
+  "functions": 3,
+  "mapping_rows": 6,
+  "rows": [
+    {
+      "function": "plus1",
+      "backend": "c",
+      "ms_id": "ms:f85000252d2f54491ccad57df02100f3",
+      "mir_func_id": "mir:c9172adc1b42aa97b29b35bc49ad68c8",
+      "target_symbol_id": "ts:0e7bd1e1e5871dd7c02cd2e5330094ab",
+      "mapping_id": "map:bdec02316f7ccd8a1029e14c",
+      "target_profile": "mcu_256k:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    },
+    {
+      "function": "plus1",
+      "backend": "rust",
+      "ms_id": "ms:f85000252d2f54491ccad57df02100f3",
+      "mir_func_id": "mir:c9172adc1b42aa97b29b35bc49ad68c8",
+      "target_symbol_id": "ts:2733d44b3c2889c8220d44bb3ea9d260",
+      "mapping_id": "map:a7fa1fdce6ecd3dbdea31fdb",
+      "target_profile": "mcu_256k:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    },
+    {
+      "function": "hcat2",
+      "backend": "c",
+      "ms_id": "ms:a37e3b01578c77b21234130b88f9ce6e",
+      "mir_func_id": "mir:b6d87dffbb3dbd4af2d698a1359df839",
+      "target_symbol_id": "ts:7f30c1b39fbf3fd4d2cc15b3043967dc",
+      "mapping_id": "map:68dc58d7a687420f9b858b75",
+      "target_profile": "mcu_256k:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    },
+    {
+      "function": "hcat2",
+      "backend": "rust",
+      "ms_id": "ms:a37e3b01578c77b21234130b88f9ce6e",
+      "mir_func_id": "mir:b6d87dffbb3dbd4af2d698a1359df839",
+      "target_symbol_id": "ts:4f274c5fa2a97eb9dc521be0e1db47b2",
+      "mapping_id": "map:c2ecd1753ac49787524a0af4",
+      "target_profile": "mcu_256k:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    },
+    {
+      "function": "sum_by_row",
+      "backend": "c",
+      "ms_id": "ms:299f1f55093466a719fb931ce58ecad0",
+      "mir_func_id": "mir:f82aaef31e1d9a6c0bd069fa5d56c8e2",
+      "target_symbol_id": "ts:8ea0b580503b95cfb23e4a749c087ded",
+      "mapping_id": "map:07b4ad047e3685dfa04fbd69",
+      "target_profile": "cortex_a_tcm_ddr:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    },
+    {
+      "function": "sum_by_row",
+      "backend": "rust",
+      "ms_id": "ms:299f1f55093466a719fb931ce58ecad0",
+      "mir_func_id": "mir:f82aaef31e1d9a6c0bd069fa5d56c8e2",
+      "target_symbol_id": "ts:0570b0b886700af7ec2ce674727098ba",
+      "mapping_id": "map:338c8628769e709f36edb4cc",
+      "target_profile": "cortex_a_tcm_ddr:1.0.0",
+      "evidence_anchor": "ev:019b2c567d2c35567bbe0b8a"
+    }
+  ],
+  "checks": {
+    "path_in_id": false,
+    "alias_ok": true,
+    "id_deterministic": true,
+    "hash_note": "pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation"
+  },
+  "all_green": true
+}

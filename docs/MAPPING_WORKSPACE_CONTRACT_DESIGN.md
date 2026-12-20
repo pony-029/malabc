@@ -132,3 +132,9 @@ struct FunctionMapping {
 - **已完成（L1→L3 最小试点）**：`contracts/targets/mcu_256k.target.toml`、`cortex_a_tcm_ddr.target.toml`（从 `tools/targets/*.json` 原字段转换）；`contracts/schema/sqlite_schema.sql`（target_profiles/target_sections/mappings/workspaces/allocations/rules/evidence_anchors/unsupported/generation_snapshots 等表）；`contracts/pilot_validate.py` 用 `tomli` 严格解析 TOML 并写入 `contracts/index/contracts.sqlite`，校验 `schema_version/version/pointer_bits/word_bytes/malloc_allowed/sections/align_bytes`，并做旧 JSON 字段对拍。
 - **实测**：profiles=2、errors=0、`legacy_json_same=True`（mcu_256k 2 sections；cortex_a_tcm_ddr 3 sections）；账本 `flow/fullscale_r1594/mapping_workspace_pilot_ledger.json`。注意：`pointer_bits/word_bytes/malloc_allowed` 为试点默认假设（mcu 32/4/false，cortex 64/8/false），硬件事实需确认后修正。
 - **显式待做（不伪造完成）**：Cap'n Proto Schema/Rust 强类型 codegen（本机无 `capnp` 工具链，L2 暂以 Python 严格校验器托管）；三元映射/3 函数试点、Workspace/allocations 与 5 类 `MW-*` 红样本、`.mcbc` manifest、C `workspace_config.h`/`linker.ld` 与 Rust `config.rs` 生成、SQLite snapshot/Wiki 只读视图；按确认后的试点 2→5 继续。
+
+## 12. 试点 P1 映射落地（原地更新）
+- 新增人读映射源 `contracts/functions/mvp.functions.toml`：`plus1/hcat2/sum_by_row` 三函数（profile、C/Rust 目标符号、调用约定、返回槽、nargout/varargin/varargout、reentrant/ISR、溢出策略、规则 ID、证据锚点）。
+- `contracts/pilot_mappings.py`：MIR/`mir_eval.parse` 提取规范化签名 → 内容派生三元稳定 ID（`ms:/mir:/ts:`；pilot 用 SHA-256-128 作为哈希实现，最终哈希算法待 Schema 确认）→ SQLite 写入 `matlab_symbols/mir_functions/target_symbols/mappings/evidence_anchors/aliases/generation_snapshots`。
+- 实测：3 函数 × C/Rust = **6 条 mapping 行**；`alias_ok=True`（改名 alias 解析）；ID 不含路径、同规范输入确定性一致；账本 `flow/fullscale_r1594/mapping_pilot_ledger.json`（`all_green=True`）。
+- 仍未做：Cap'n Proto/L2 codegen（无 `capnp` 工具链）、L4 二进制 manifest、Workspace/allocations 5 类红样本、C `workspace_config.h/linker.ld` 与 Rust `config.rs` 生成、Wiki 只读视图。
