@@ -1,0 +1,61 @@
+{
+  "schema": "workspace-pilot/v1",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "ts": "2026-12-20 21:48:48",
+  "workspace": "pilot_sum_by_row",
+  "valid": {
+    "errors": [],
+    "used_bytes": {
+      "dtcm": 240
+    },
+    "generated_sha256_16": {
+      "workspace_config.h": "02466170c1caced9",
+      "linker.ld": "b0b3918544307f8f",
+      "config.rs": "8ffd3a1db917f893"
+    }
+  },
+  "red_samples": [
+    {
+      "file": "bad_align.workspace.toml",
+      "expected": "MW-ALIGN-001",
+      "got": [
+        "MW-ALIGN-001"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_budget.workspace.toml",
+      "expected": "MW-BUDGET-002",
+      "got": [
+        "MW-BUDGET-002"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_dynshape.workspace.toml",
+      "expected": "MW-DYNSHAPE-004",
+      "got": [
+        "MW-DYNSHAPE-004"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_malloc.workspace.toml",
+      "expected": "MW-MALLOC-003",
+      "got": [
+        "MW-MALLOC-003"
+      ],
+      "caught": true
+    },
+    {
+      "file": "bad_scratch.workspace.toml",
+      "expected": "MW-SCRATCH-005",
+      "got": [
+        "MW-BUDGET-002",
+        "MW-SCRATCH-005"
+      ],
+      "caught": true
+    }
+  ],
+  "all_green": true
+}

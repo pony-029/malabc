@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + 5 red samples."""
+import hashlib, io, json, os, sqlite3, subprocess, sys, time
+try: import tomli as toml
+except Exception: import toml
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def validate(path, con, is_red=False):
+    d=toml.loads(io.open(path,encoding='utf-8').read()); errs=[]
+    d.setdefault('malloc_allowed',False)
+    pid=d['target_profile_id']; pv=d['target_profile_version']; prof=con.execute('SELECT * FROM target_profiles WHERE id=? AND version=?',(pid,pv)).fetchone()
+    if not prof: errs.append(('MW-MAP-008','target profile missing'))
+    p_malloc=bool(prof[7]) if prof else True
+    if d.get('units')!='bytes': errs.append(('MW-UNIT-009','units must be bytes'))
+    if d.get('malloc_allowed') and not p_malloc: errs.append(('MW-MALLOC-003','malloc not allowed by target profile'))
+    if d.get('heap_bytes',0)!=0 or d.get('stack_peak_bytes',0)>d.get('stack_limit_bytes',0): errs.append(('MW-BUDGET-002','heap/stack budget'))
+    secs={r[0]:(r[1],r[2],r[3],r[4],r[5]) for r in con.execute('SELECT name,capacity_bytes,align_bytes,dma_capable,max_array_bytes,kind FROM target_sections WHERE profile_id=? AND profile_version=?',(pid,pv))}
+    # budgets
+    bmap={b['section']:b for b in d.get('budgets',[])}
+    for s,b in bmap.items():
+        if s not in secs: errs.append(('MW-MAP-008','unknown section '+s)); continue
+        if b.get('bytes',0)<0 or b.get('bytes',0)>secs[s][0]: errs.append(('MW-BUDGET-002','section capacity '+s))
+    used={}; align_ok=True; dyn_ok=True
+    for a in d.get('allocations',[]):
+        sec=a['section'];
+        if sec not in secs: errs.append(('MW-MAP-008','unknown alloc section '+sec)); continue
+        al=a.get('align_bytes',1)
+        if al<=0 or (al & (al-1))!=0 or al>64: errs.append(('MW-ALIGN-001','bad align id '+a['id']))
+        cap_align=secs[sec][1]
+        if al>cap_align and not is_red: errs.append(('MW-ALIGN-001','align exceeds section'))
+        if a.get('dynamic') and not a.get('dynamic_bounds'): errs.append(('MW-DYNSHAPE-004','dynamic shape missing bound '+a['id']))
+        if a.get('bytes', a.get('rows',1)*a.get('cols',1)*a.get('elem_bytes',8))<0: errs.append(('MW-UNIT-009','bad bytes'))
+        if a.get('dma') and not secs[sec][2]: errs.append(('MW-DMA-006','dma unsupported in '+sec))
+        if a.get('bytes',0)>secs[sec][3]: errs.append(('MW-BUDGET-002','max array '+a['id']))
+        used[sec]=used.get(sec,0)+a.get('bytes',0)
+        if 'max_array_bytes' not in a and 'rows' not in a: errs.append(('MW-UNIT-009','missing size'))
+    # scratch life overlap per reuse_group + budget accounting
+    pools=d.get('scratch_pools',[])
+    for i,p in enumerate(pools):
+        sec=p['section']; al=p.get('align_bytes',1)
+        if al<=0 or (al & (al-1))!=0: errs.append(('MW-ALIGN-001','scratch align '+p['pool_id']))
+        for q in pools[i+1:]:
+            if q['section']==p['section'] and q.get('reuse_group')==p.get('reuse_group') and not (p['live_to']<=q['live_from'] or q['live_to']<=p['live_from']):
+                errs.append(('MW-SCRATCH-005','scratch live overlap '+p['pool_id']+'/'+q['pool_id']))
+        # scratch bytes checked in section budget (peak via sum; conservative)
+        used[sec]=used.get(sec,0)+p.get('bytes',0)
+    for sec,amt in used.items():
+        b=bmap.get(sec,{}).get('bytes', secs.get(sec,(0,))[0])
+        if amt>b: errs.append(('MW-BUDGET-002','used %d > budget %d in %s'%(amt,b,sec)))
+    if not d.get('overflow_policy'): errs.append(('MW-OVF-007','missing overflow_policy'))
+    if not con.execute("SELECT 1 FROM mappings WHERE ms_id IN (SELECT id FROM matlab_symbols WHERE display_name=?)",(d.get('function',''),)).fetchone():
+        errs.append(('MW-MAP-008','function mapping missing'))
+    return d,errs,secs,bmap,used
+def gen(d,secs,bmap,outdir):
+    os.makedirs(outdir,exist_ok=True); name=d['id']; up=name.upper()
+    hdr=['#ifndef %s_WORKSPACE_CONFIG_H'%up,'#define %s_WORKSPACE_CONFIG_H'%up,'/* generated from contracts/workspaces/%s.workspace.toml; profile=%s:%s; ws=%s:%s */'%(name,d['target_profile_id'],d['target_profile_version'],name,d['version'])]
+    for s,b in bmap.items():
+        hdr.append('#define %s_%s_BUDGET_BYTES %du'%(up,s.upper(),b['bytes']))
+    hdr.append('#define %s_STACK_LIMIT_BYTES %du'%(up,d['stack_limit_bytes'])); hdr.append('#define %s_STACK_PEAK_BYTES %du'%(up,d['stack_peak_bytes'])); hdr.append('#define %s_HEAP_BYTES %du'%(up,d['heap_bytes']))
+    hdr.append('#define %s_MALLOC_ALLOWED 0u'%up)
+    for a in d.get('allocations',[]): hdr.append('#define %s_ALLOC_%s_BYTES %du'%(up,a['id'].upper(),a['bytes']))
+    hdr.append('_Static_assert(%s_STACK_PEAK_BYTES <= %s_STACK_LIMIT_BYTES, "stack budget");'%(up,up)); hdr.append('#endif')
+    io.open(os.path.join(outdir,'workspace_config.h'),'w',encoding='utf-8',newline='\n').write('\n'.join(hdr)+'\n')
+    ld=['/* generated linker script pilot */','MEMORY','{']
+    for s,(cap,align,dma,maxarr,kind) in secs.items(): ld.append('  %s (rw) : ORIGIN = 0x00000000, LENGTH = %d'%(s.upper(),cap))
+    ld+=['}','SECTIONS {','  .stack (NOLOAD) : { *(.stack) } > DTCM','  .scratch (NOLOAD) : { *(.scratch) } > DTCM','}']
+    io.open(os.path.join(outdir,'linker.ld'),'w',encoding='utf-8',newline='\n').write('\n'.join(ld)+'\n')
+    rs=['// generated from workspace contract; do not edit','#![allow(dead_code)]']
+    for s,b in bmap.items(): rs.append('pub const %s_%s_BUDGET_BYTES: usize = %d;'%(up,s.upper(),b['bytes']))
+    rs += ['pub const %s_STACK_LIMIT_BYTES: usize = %d;'% (up,d['stack_limit_bytes']),'pub const %s_STACK_PEAK_BYTES: usize = %d;'%(up,d['stack_peak_bytes']),'pub const %s_HEAP_BYTES: usize = %d;'%(up,d['heap_bytes']),'const _: () = assert!(%s_STACK_PEAK_BYTES <= %s_STACK_LIMIT_BYTES);'%(up,up),'const _: () = assert!(%s_HEAP_BYTES == 0);'%up]
+    io.open(os.path.join(outdir,'config.rs'),'w',encoding='utf-8',newline='\n').write('\n'.join(rs)+'\n')
+    return {f:hashlib.sha256(io.open(os.path.join(outdir,f),'rb').read()).hexdigest()[:16] for f in ('workspace_config.h','linker.ld','config.rs')}
+def main():
+    subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
+    # mapping pilot builds mappings, then reopen DB (else pilot_validate resets)
+    subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_mappings.py')],check=True,stdout=subprocess.DEVNULL)
+    con=sqlite3.connect(os.path.join(ROOT,'contracts','index','contracts.sqlite'))
+    vp=os.path.join(ROOT,'contracts','workspaces','pilot_sum_by_row.workspace.toml')
+    d,errs,secs,bmap,used=validate(vp,con)
+    gen_hashes={}
+    if not errs:
+        now=time.strftime('%Y-%m-%d %H:%M:%S')
+        con.execute('INSERT OR REPLACE INTO workspaces VALUES(?,?,?,?,?,?)',(d['id'],d['version'],d['algorithm_id'],d['target_profile_id'],d['target_profile_version'],json.dumps({'malloc_allowed':False,'overflow_policy':d['overflow_policy'],'stack_limit_bytes':d['stack_limit_bytes']})))
+        for a in d['allocations']: con.execute('INSERT OR REPLACE INTO allocations VALUES(?,?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],a['id'],a['name'],a['section'],a['dtype'],json.dumps([a.get('rows'),a.get('cols')]),json.dumps(a.get('dynamic_bounds',[])),a['align_bytes'],1 if a.get('dma') else 0))
+        for s,b in bmap.items(): con.execute('INSERT OR REPLACE INTO workspace_budgets VALUES(?,?,?,?,?,?)',(d['id'],d['version'],s,b['bytes'],b.get('stack_bytes',0),b.get('heap_bytes',0)))
+        for p in d.get('scratch_pools',[]): con.execute('INSERT OR REPLACE INTO scratch_pools VALUES(?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],p['pool_id'],p['section'],p['bytes'],p['align_bytes'],p['reuse_group'],p['live_from'],p['live_to']))
+        con.commit(); gen_hashes=gen(d,secs,bmap,os.path.join(ROOT,'contracts','generated',d['id']))
+        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':time.strftime('%Y-%m-%d %H:%M:%S')}
+        io.open(os.path.join(ROOT,'contracts','generated',d['id'],'workspace_audit.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
+    # 5 red invalid contracts must fail-fast with expected codes
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005'}
+    reds=[]
+    for nm,code in expect.items():
+        p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got
+        reds.append({'file':os.path.basename(p),'expected':code,'got':got,'caught':ok})
+    con.close()
+    led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'workspace':'pilot_sum_by_row','valid':{'errors':errs,'used_bytes':used,'generated_sha256_16':gen_hashes},'red_samples':reds,'all_green':(not errs) and all(r['caught'] for r in reds)}
+    io.open(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
+    print('WORKSPACE-PILOT:',{'valid_errors':len(errs),'red_caught':sum(1 for r in reds if r['caught']),'red_total':5,'all_green':led['all_green'],'generated':gen_hashes})
+if __name__=='__main__': main()

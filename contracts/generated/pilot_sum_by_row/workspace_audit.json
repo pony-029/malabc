@@ -1,0 +1,52 @@
+{
+  "schema": "workspace-audit/v1",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "workspace_id": "pilot_sum_by_row",
+  "workspace_version": "1.0.0",
+  "target_profile": "cortex_a_tcm_ddr:1.0.0",
+  "unit": "bytes",
+  "used_bytes": {
+    "dtcm": 240
+  },
+  "budgets": {
+    "itcm": {
+      "section": "itcm",
+      "bytes": 0,
+      "stack_bytes": 0,
+      "heap_bytes": 0
+    },
+    "dtcm": {
+      "section": "dtcm",
+      "bytes": 256,
+      "stack_bytes": 1024,
+      "heap_bytes": 0
+    },
+    "ddr": {
+      "section": "ddr",
+      "bytes": 0,
+      "stack_bytes": 0,
+      "heap_bytes": 0
+    }
+  },
+  "stack_peak_bytes": 1024,
+  "stack_limit_bytes": 2048,
+  "heap_bytes": 0,
+  "malloc_allowed": false,
+  "generated_sha256_16": {
+    "workspace_config.h": "02466170c1caced9",
+    "linker.ld": "b0b3918544307f8f",
+    "config.rs": "8ffd3a1db917f893"
+  },
+  "checks": [
+    "MW-ALIGN-001",
+    "MW-BUDGET-002",
+    "MW-MALLOC-003",
+    "MW-DYNSHAPE-004",
+    "MW-SCRATCH-005",
+    "MW-DMA-006",
+    "MW-OVF-007",
+    "MW-MAP-008",
+    "MW-UNIT-009"
+  ],
+  "ts": "2026-12-20 21:48:48"
+}

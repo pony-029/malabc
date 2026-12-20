@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-20 21:46:58",
+  "generated_at": "2026-12-20 21:48:57",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -443,7 +443,7 @@
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",
-    "status": "pilot_p0_target_and_p1_mapping_implemented",
+    "status": "pilot_p0_target_p1_mapping_p2_workspace_p3_redgen_implemented",
     "scope": "layered TOML/CapnProto/SQLite/Wiki/.mcbc-manifest + multi-function stable-ID mapping + TargetProfile/AlgorithmWorkspace/FunctionContract + C/Rust generated artifacts",
     "pilot": [
       "mcu_256k+cortex_a_tcm_ddr TOML/target schema",
@@ -461,7 +461,12 @@
       "flow/fullscale_r1594/mapping_workspace_pilot_ledger.json",
       "contracts/functions/mvp.functions.toml",
       "contracts/pilot_mappings.py",
-      "flow/fullscale_r1594/mapping_pilot_ledger.json"
+      "flow/fullscale_r1594/mapping_pilot_ledger.json",
+      "contracts/workspaces/pilot_sum_by_row.workspace.toml",
+      "contracts/workspaces/invalid/*.workspace.toml",
+      "contracts/pilot_workspace.py",
+      "contracts/generated/pilot_sum_by_row/{workspace_config.h,linker.ld,config.rs,workspace_audit.json}",
+      "flow/fullscale_r1594/workspace_pilot_ledger.json"
     ],
     "pilot_result": {
       "profiles": 2,
@@ -476,6 +481,17 @@
       "alias_ok": true,
       "all_green": true,
       "hash_note": "pilot SHA-256-128 pending Schema confirmation"
+    },
+    "workspace_pilot_result": {
+      "valid_errors": 0,
+      "red_caught": 5,
+      "red_total": 5,
+      "all_green": true,
+      "generated_sha16": {
+        "workspace_config.h": "02466170c1caced9",
+        "linker.ld": "b0b3918544307f8f",
+        "config.rs": "8ffd3a1db917f893"
+      }
     }
   }
 }

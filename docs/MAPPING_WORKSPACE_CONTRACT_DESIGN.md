@@ -138,3 +138,9 @@ struct FunctionMapping {
 - `contracts/pilot_mappings.py`：MIR/`mir_eval.parse` 提取规范化签名 → 内容派生三元稳定 ID（`ms:/mir:/ts:`；pilot 用 SHA-256-128 作为哈希实现，最终哈希算法待 Schema 确认）→ SQLite 写入 `matlab_symbols/mir_functions/target_symbols/mappings/evidence_anchors/aliases/generation_snapshots`。
 - 实测：3 函数 × C/Rust = **6 条 mapping 行**；`alias_ok=True`（改名 alias 解析）；ID 不含路径、同规范输入确定性一致；账本 `flow/fullscale_r1594/mapping_pilot_ledger.json`（`all_green=True`）。
 - 仍未做：Cap'n Proto/L2 codegen（无 `capnp` 工具链）、L4 二进制 manifest、Workspace/allocations 5 类红样本、C `workspace_config.h/linker.ld` 与 Rust `config.rs` 生成、Wiki 只读视图。
+
+## 13. 试点 P2/P3 Workspace 预算与红蓝/生成落地（原地更新）
+- 新增人读 `contracts/workspaces/pilot_sum_by_row.workspace.toml`（target `cortex_a_tcm_ddr:1.0.0`、algorithm `sum_by_row`、bytes 单位、malloc_allowed=false、stack_limit=2048/peak=1024、heap=0、overflow_policy、budgets itcm/dtcm/ddr、allocations A/y/tmp、scratch pools s0/s1 生命周期）。
+- 新增 `contracts/pilot_workspace.py`：先运行 target/mapping 试点建库；校验单位/对齐(2 的幂且≤section align)/section 预算与峰值/stack/heap/malloc/动态 shape 上界/scratch 生命周期重叠/DMA 能力/overflow/映射存在；校验通过写 SQLite `workspaces/allocations/workspace_budgets/scratch_pools` 并生成 `contracts/generated/pilot_sum_by_row/{workspace_config.h,linker.ld,config.rs,workspace_audit.json}`（C `_Static_assert`、Rust `const assert!`、linker MEMORY/stack/scratch；生成物不依赖运行时 JSON）。
+- 红蓝 5 样本（`contracts/workspaces/invalid/`）：`bad_align→MW-ALIGN-001`、`bad_budget→MW-BUDGET-002`、`bad_dynshape→MW-DYNSHAPE-004`、`bad_malloc→MW-MALLOC-003`、`bad_scratch→MW-SCRATCH-005` 全部 fail-fast 捕获 **5/5**；合法 workspace errors=0；账本 `flow/fullscale_r1594/workspace_pilot_ledger.json` `all_green=True`，生成 sha16：h=`02466170c1caced9`、ld=`b0b3918544307f8f`、rs=`8ffd3a1db917f893`。
+- 仍显式 pending：L2 Cap'n Proto/Rust codegen（缺 capnp 工具链；当前 Python 严格校验过渡）、L4 `.mcbc`/manifest Cap'n Proto 二进制 + SHA 校验、Wiki 只读视图、完整 linker 目标工具链编译验证、系列 3 函数 workspace 扩展。

@@ -1,0 +1,15 @@
+#ifndef PILOT_SUM_BY_ROW_WORKSPACE_CONFIG_H
+#define PILOT_SUM_BY_ROW_WORKSPACE_CONFIG_H
+/* generated from contracts/workspaces/pilot_sum_by_row.workspace.toml; profile=cortex_a_tcm_ddr:1.0.0; ws=pilot_sum_by_row:1.0.0 */
+#define PILOT_SUM_BY_ROW_ITCM_BUDGET_BYTES 0u
+#define PILOT_SUM_BY_ROW_DTCM_BUDGET_BYTES 256u
+#define PILOT_SUM_BY_ROW_DDR_BUDGET_BYTES 0u
+#define PILOT_SUM_BY_ROW_STACK_LIMIT_BYTES 2048u
+#define PILOT_SUM_BY_ROW_STACK_PEAK_BYTES 1024u
+#define PILOT_SUM_BY_ROW_HEAP_BYTES 0u
+#define PILOT_SUM_BY_ROW_MALLOC_ALLOWED 0u
+#define PILOT_SUM_BY_ROW_ALLOC_A_BYTES 48u
+#define PILOT_SUM_BY_ROW_ALLOC_Y_BYTES 16u
+#define PILOT_SUM_BY_ROW_ALLOC_TMP_BYTES 48u
+_Static_assert(PILOT_SUM_BY_ROW_STACK_PEAK_BYTES <= PILOT_SUM_BY_ROW_STACK_LIMIT_BYTES, "stack budget");
+#endif
