@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 23:19:42",
+  "generated_at": "2026-12-21 23:31:38",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -826,6 +826,22 @@
         "s": ",a,"
       },
       "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELL-09",
+      "category": "cell/paren-assign-error",
+      "source": "c={1,2}; c(1)=9;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-27",
+      "category": "string/index-growth-error",
+      "source": "s=\"ab\"; s(5)=\"X\";",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
       "implemented": true
     }
   ],

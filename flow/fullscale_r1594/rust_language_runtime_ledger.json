@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-21 23:20:44",
+  "ts": "2026-12-21 23:33:27",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -152,7 +152,8 @@
       "eval_value returns Value and Assign/Cell copy/strsplit/strjoin/CellLit migrated; nested cell boundary U-NESTED-CELL; generated_artifacts_sha256 aggregate check in verify_all; 62 samples, registry 14; runtime 43/43, parity 114/114",
       "Cell branches migrated to eval_value/Value (CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/unpack; env_cell removed); STR-23/24 empty-cell/cell-value errors; verify_consistency validates generated_artifacts_sha256 vs recomputation+per-file hashes; 64 samples/14 registry; runtime 44/44 parity 114/114",
       "eval_expr converges through eval_value_expr; env_md/env_cell removed; AST isempty; STR-25/CELL-08 empty-cell/growth-fill boundaries; generated_artifacts digest in consistency ledger + three-way check; 66 samples/14 registry; runtime 45/45 parity 114/114",
-      "eval_expr_md Cell fallback arms hardened to internal ValuePathViolation guards; selftest_red tampered generated_artifacts digest caught(bad_artifacts_rc=1); STR-26 leading/trailing empty strsplit segments+strjoin empty elems; 67 samples/14 registry; runtime 45/45 parity 114/114"
+      "eval_expr_md Cell fallback arms hardened to internal ValuePathViolation guards; selftest_red tampered generated_artifacts digest caught(bad_artifacts_rc=1); STR-26 leading/trailing empty strsplit segments+strjoin empty elems; 67 samples/14 registry; runtime 45/45 parity 114/114",
+      "selftest-red tamper catches consistency-ledger + workspace-ledger artifact digests; Cell paren assignment guard U-CELL-PAREN-ASSIGN(registry15); STR-27 string index growth error; 69 samples; runtime 45/45 parity 114/114"
     ]
   },
   "octave_reference": {
@@ -208,7 +209,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "b3dc556c20efc8816a9570a6adae4f44acc99e77761068197c4c765f1f5648d2",
+    "wiki_sha256": "459ce8c28c2abe451c140059ba47159c740586720c31034ab462a5234cfd7e2c",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -334,10 +335,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "fc014c44cf505071",
+      "parity_source_digest": "8f105ff73d7e78a6",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "1e6bcfe0c1e6d4f8",
+      "runtime_binary_sha256": "5969153e8bf773c0",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -348,6 +349,9 @@
         "bad_hash_rc": 1,
         "bad_linker_rc": 1,
         "bad_artifacts_rc": 1,
+        "clean_generated_check": true,
+        "ledger_digest_caught": true,
+        "workspace_ledger_digest_caught": true,
         "ok": true
       }
     },
@@ -402,7 +406,8 @@
     "string_more4": "strsplit(s) single-arg default whitespace; strjoin accepts direct Cell literal Expr::CellLit; Cell literal only in assignment/strjoin else UnsupportedSyntax",
     "eval_value": "Runtime::eval_value/eval_value_expr returns Value; Assign uses Value path (Cell copy d=c supported); CellLit/strsplit/strjoin migrated into eval_value; nested cell {{1},2} explicit UnsupportedSyntax",
     "eval_value_migration": "CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/[c{:}] unpack use eval_value_expr/Value; env_cell helper removed; helper eval_cell_index_md shared; nested Cell value assignment explicit UnsupportedSyntax",
-    "eval_expr_convergence": "eval_expr wrapper -> eval_value_expr -> Value -> MdArray; eval_expr_md Cell fallback arms now internal ValuePathViolation guards; public path returns UnsupportedSyntax; env_md/env_cell removed"
+    "eval_expr_convergence": "eval_expr wrapper -> eval_value_expr -> Value -> MdArray; eval_expr_md Cell fallback arms now internal ValuePathViolation guards; public path returns UnsupportedSyntax; env_md/env_cell removed",
+    "cell_paren_guard": "c(i)=v on Cell returns matlabc:UnsupportedSyntax (U-CELL-PAREN-ASSIGN); string indexed growth beyond length returns MATLAB:badsubscript"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -463,10 +468,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "fc014c44cf505071",
+    "parity_source_digest": "8f105ff73d7e78a6",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "1e6bcfe0c1e6d4f8",
+    "runtime_binary_sha256": "5969153e8bf773c0",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -477,15 +482,18 @@
       "bad_hash_rc": 1,
       "bad_linker_rc": 1,
       "bad_artifacts_rc": 1,
+      "clean_generated_check": true,
+      "ledger_digest_caught": true,
+      "workspace_ledger_digest_caught": true,
       "ok": true
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 67,
-    "unsupported_registry_entries": 14,
+    "failure_samples": 69,
+    "unsupported_registry_entries": 15,
     "check_kinds": {
       "structured": 32,
-      "executable": 15,
+      "executable": 17,
       "runtime_unit": 2,
       "unimplemented": 1,
       "tool_suite": 16,

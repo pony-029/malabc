@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 23:20:44",
+  "generated_at": "2026-12-21 23:33:27",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续收紧索引赋值/字符串索引表达式路径到 Value 或明确核心边界与错误测试",
+      "item": "继续收紧 IdxAssign/字符串索引与 CoreVM 边界，或为剩余 md 专用分支建明确边界测试",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "String/Cell 深层边界（空段、越界增长、string 数组）继续样本/registry 推进",
+      "item": "String/Cell 深层语义（多行 string 数组/cellstr/空段增长）继续样本/registry 推进",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_expr_converged_guarded; generated_artifacts_negative_tamper_caught; runtime_binary_digest_freshness; failure_samples67_registry14; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_expr_converged_guarded; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples69_registry15; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "b3dc556c20efc8816a9570a6adae4f44acc99e77761068197c4c765f1f5648d2"
+      "wiki_sha256": "459ce8c28c2abe451c140059ba47159c740586720c31034ab462a5234cfd7e2c"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +619,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "fc014c44cf505071",
+      "parity_source_digest": "8f105ff73d7e78a6",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "1e6bcfe0c1e6d4f8",
+      "runtime_binary_sha256": "5969153e8bf773c0",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -633,6 +633,9 @@
         "bad_hash_rc": 1,
         "bad_linker_rc": 1,
         "bad_artifacts_rc": 1,
+        "clean_generated_check": true,
+        "ledger_digest_caught": true,
+        "workspace_ledger_digest_caught": true,
         "ok": true
       }
     }
@@ -696,10 +699,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "fc014c44cf505071",
+    "parity_source_digest": "8f105ff73d7e78a6",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "1e6bcfe0c1e6d4f8",
+    "runtime_binary_sha256": "5969153e8bf773c0",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -710,6 +713,9 @@
       "bad_hash_rc": 1,
       "bad_linker_rc": 1,
       "bad_artifacts_rc": 1,
+      "clean_generated_check": true,
+      "ledger_digest_caught": true,
+      "workspace_ledger_digest_caught": true,
       "ok": true
     }
   }

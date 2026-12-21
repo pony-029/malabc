@@ -462,6 +462,7 @@ impl Runtime {
                 for (n,v) in names.iter().zip(outs.into_iter()) { self.set_md(n,v); }
             }
             StmtKind::IdxAssign(n,args,e) => {
+                if matches!(self.env.get(n),Some(Value::Cell(_))) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment not in slice",s.line,s.col)); }
                 let val=self.eval_expr(e,None,s.line,s.col)?; let mut a=self.env.get(n).and_then(md_ref).cloned().unwrap_or_else(|| MdArray::scalar(0.0));
                 if a.dtype()==DType::String {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string indexed assign arity",s.line,s.col)); }

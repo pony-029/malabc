@@ -23,8 +23,19 @@ def selftest_red():
         io.open(lp,'w',encoding='utf-8',newline='\n').write(ol.replace('} > ','} > NOPE_')); bad_l=run(); io.open(lp,'w',encoding='utf-8',newline='\n').write(ol)
         ap=os.path.join(tmp,'contracts','generated','pilot_plus1','workspace_audit.json'); ao=io.open(ap,'rb').read()
         aj=json.loads(ao.decode('utf-8')); aj['generated_artifacts_sha256']='0'*64; io.open(ap,'w',encoding='utf-8',newline='\n').write(json.dumps(aj,ensure_ascii=False,indent=2)+'\n'); bad_a=run(); io.open(ap,'wb').write(ao)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode}
-        ok=clean.returncode==0 and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        clean=run()
+        wled=os.path.join(tmp,'flow','fullscale_r1594','workspace_pilot_ledger.json'); shutil.copyfile(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),wled)
+        clean_gen,_=generated_artifacts_check(tmp)
+        ccp=os.path.join(tmp,'flow','fullscale_r1594','contracts_consistency_ledger.json'); cco=io.open(ccp,'rb').read()
+        cj=json.loads(cco.decode('utf-8')); cj['generated_artifacts']['pilot_plus1']='0'*64; io.open(ccp,'w',encoding='utf-8',newline='\n').write(json.dumps(cj,ensure_ascii=False,indent=2)+'\n')
+        ledger_tamper,_=generated_artifacts_check(tmp); io.open(ccp,'wb').write(cco)
+        wao=io.open(wled,'rb').read(); wj=json.loads(wao.decode('utf-8'))
+        for x in wj.get('workspaces',[]):
+            if x.get('workspace')=='pilot_plus1': x['generated_artifacts_sha256']='0'*64
+        io.open(wled,'w',encoding='utf-8',newline='\n').write(json.dumps(wj,ensure_ascii=False,indent=2)+'\n')
+        wsledger_tamper,_=generated_artifacts_check(tmp); io.open(wled,'wb').write(wao)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -64,19 +75,21 @@ def samples_verifier_check(fresh):
         return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x),'fresh':{k:fresh_ok.get(k) for k in sorted(used) if k in fresh_ok},'stale_or_missing':sorted(set(stale)),'tests_not_run':sorted(set(not_run))}
     except Exception as e:
         return False, {'error':str(e)}
-def generated_artifacts_sha(wid):
-    gdir=os.path.join(ROOT,'contracts','generated',wid); h=hashlib.sha256()
+def generated_artifacts_sha(wid, root=None):
+    root=root or ROOT
+    gdir=os.path.join(root,'contracts','generated',wid); h=hashlib.sha256()
     for f in ('manifest.mcbc','workspace_config.h','linker.ld','config.rs'):
         h.update(f.encode()); h.update(b'\0'); h.update(io.open(os.path.join(gdir,f),'rb').read()); h.update(b'\0')
     return h.hexdigest()
-def generated_artifacts_check():
-    res={}
+def generated_artifacts_check(root=None):
+    root=root or ROOT; res={}
     try:
-        cc=load('flow/fullscale_r1594/contracts_consistency_ledger.json'); wsl=load('flow/fullscale_r1594/workspace_pilot_ledger.json')
+        cc=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','contracts_consistency_ledger.json'),encoding='utf-8'))
+        wsl=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','workspace_pilot_ledger.json'),encoding='utf-8'))
         wmap={x.get('workspace'):x.get('generated_artifacts_sha256') for x in wsl.get('workspaces',[])}
         for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
-            audit=json.load(io.open(os.path.join(ROOT,'contracts','generated',wid,'workspace_audit.json'),encoding='utf-8'))
-            actual=generated_artifacts_sha(wid)
+            audit=json.load(io.open(os.path.join(root,'contracts','generated',wid,'workspace_audit.json'),encoding='utf-8'))
+            actual=generated_artifacts_sha(wid,root)
             asha=audit.get('generated_artifacts_sha256'); csha=cc.get('generated_artifacts',{}).get(wid); wsha=wmap.get(wid)
             res[wid]=(asha==actual and csha==actual and wsha==actual)
         return all(res.values()),res
