@@ -115,18 +115,20 @@
       "note": "Empty delimiter explicit TypeError"
     },
     {
-      "id": "V-MD-NumericIndexing",
-      "status": "md_core",
-      "source_path": "eval_expr_md numeric/string indexing and arithmetic (wrapped by eval_expr -> Value)",
+      "id": "V-Alignment-NumericIndexing",
+      "status": "value_migrated",
+      "source_path": "eval_value_expr Apply numeric/char/string scalar/range/colon/gather/mask/2D and 1D row-vector two-arg indexing via Value adapter",
       "evidence_samples": [
         "IDX-01",
         "IDX-03",
+        "IDX-06",
+        "IDX-07",
         "BCAST-01",
-        "STR-27",
-        "STR-29"
+        "STR-35",
+        "STR-41"
       ],
       "registry_id": null,
-      "note": "Numeric MdArray core remains; public eval_expr returns through Value and Cell is guarded"
+      "note": "All numeric/char/string indexing including 1D row-vector two-arg handled via Value adapter; bad row/column index badsubscript"
     },
     {
       "id": "V-Storage-StringDtype",
@@ -144,13 +146,13 @@
     {
       "id": "V-MD-CoreVM",
       "status": "md_core",
-      "source_path": "CoreVM stack/opcodes (numeric/char/string only; Cell unsupported)",
+      "source_path": "CoreVM executor stack/opcodes (MdArray stack; Cell/StringArray unsupported by design)",
       "evidence_samples": [
         "CELL-06",
         "STRING-01"
       ],
       "registry_id": null,
-      "note": "CoreVM remains MdArray stack; Cell/CellLit/strsplit/strjoin/cellstr explicit unsupported"
+      "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray UnsupportedSyntax; evidence via CoreVM tests/parity ledger"
     },
     {
       "id": "V-Alignment-StringIndex",
@@ -194,14 +196,14 @@
     {
       "id": "V-Alignment-StringArrayMinimal",
       "status": "value_migrated",
-      "source_path": "Value::StringArray: string(2D char)->rows, row scalar/range/mask index, row assign/concat, ==/~= compare, cellstr->Cell, length/numel/isempty/class/isstring/disp",
+      "source_path": "Value::StringArray: creation, row scalar/range/mask index, row assign, + concat(scalar/array), ==/~= compare, strjoin, cellstr/class/isstring/length/isempty/disp",
       "evidence_samples": [
         "STR-38",
         "STR-39",
         "STR-41"
       ],
       "registry_id": null,
-      "note": "Row scalar/range/mask indexing, assignment/concat and equality comparisons implemented; other string array operators/advanced ops guarded by U-STR-ARRAY (STR-08)"
+      "note": "StringArray minimal ops including range/mask, + concat, ==/~= and strjoin implemented; other operators like s*2 remain U-STR-ARRAY (STR-08)"
     }
   ],
   "registry_allowlist": {
@@ -311,9 +313,9 @@
   },
   "summary": {
     "entries": 17,
-    "value_migrated": 7,
+    "value_migrated": 8,
     "guarded_unsupported": 7,
-    "md_core": 2,
+    "md_core": 1,
     "implementation_detail": 1,
     "registry_total": 16,
     "registry_guarded": 7,
@@ -324,7 +326,7 @@
     "registry_id": "U-STR-ARRAY",
     "sample_id": "STR-41",
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
-    "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + row scalar/range/mask index + assign/concat + ==/~= compare + cellstr/class/isstring/length/isempty/disp; other operators/advanced ops remain U-STR-ARRAY"
+    "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat + ==/~= + strjoin + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "2d18fd152f27a33bad7845022bc484567a6674ea959aee579cce1981692e2b72"
+  "content_sha256": "2286f18b194ab5f61bd79a6d6a6f3cc5892d72adab150b2324b600671427ed75"
 }

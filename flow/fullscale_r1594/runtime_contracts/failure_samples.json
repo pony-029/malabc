@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 00:49:14",
+  "generated_at": "2026-12-22 00:52:49",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1071,7 +1071,7 @@
     {
       "id": "STR-41",
       "category": "string/array-range-mask-eq",
-      "source": "s=string(['ab';'cd';'ef']); r=s(2:3); m=s([1 0 1]); e=(s==\"ab\"); ne=(r~=\"cd\"); r1=r(1); r2=r(2); m1=m(1); m2=m(2); nr=length(r); nm=length(m);",
+      "source": "s=string(['ab';'cd';'ef']); r=s(2:3); m=s([1 0 1]); e=(s==\"ab\"); ne=(r~=\"cd\"); ra=r(1); rb=r(2); ma=m(1); mb=m(2); nr=length(r); nm=length(m); sj=strjoin(s,\"-\"); sc=s+\"!\"; sc1=sc(1); sc2=sc(2); ee=(s==s); en=(s~=s);",
       "expect": "StringArray range/mask/equality implemented",
       "expect_vars": {
         "e": [
@@ -1084,15 +1084,47 @@
           1
         ],
         "nr": 2,
-        "nm": 2
+        "nm": 2,
+        "ee": [
+          1,
+          1,
+          1
+        ],
+        "en": [
+          0,
+          0,
+          0
+        ]
       },
       "expect_text_vars": {
-        "r1": "cd",
-        "r2": "ef",
-        "m1": "ab",
-        "m2": "ef"
+        "ra": "cd",
+        "rb": "ef",
+        "ma": "ab",
+        "mb": "ef",
+        "sj": "ab-cd-ef",
+        "sc1": "ab!",
+        "sc2": "cd!"
       },
       "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "IDX-06",
+      "category": "index/1d-two-arg-fallback",
+      "source": "v=[10 20 30]; x=v(1,2);",
+      "expect": "1D row vector two-arg (row,col) Valid",
+      "expect_vars": {
+        "x": 20
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "IDX-07",
+      "category": "index/1d-two-arg-oob",
+      "source": "v=[10 20 30]; x=v(2,1);",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
       "implemented": true
     }
   ],
@@ -1110,5 +1142,6 @@
       "path": "flow/fullscale_r1594/corevm_parity_ledger.json",
       "fresh": "parity_source_digest"
     }
-  }
+  },
+  "content_sha256": "19ebcd11176f5cb93c8fbcfd20548b05d949c277096e7a0c854d6f89226e7f4c"
 }

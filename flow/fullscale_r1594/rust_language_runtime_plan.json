@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 00:50:34",
+  "generated_at": "2026-12-22 00:53:50",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续推进剩余 guarded(7)/md_core(2)，或完善 StringArray 运算符/索引与 CoreVM 边界",
+      "item": "继续收敛剩余 guarded(7)/CoreVM(1) 边界或按样本/registry 推进 StringArray/Cell 能力",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "继续强化 content_sha256/canonical 证据与更多负向注入（如 failure_samples 摘要）",
+      "item": "继续扩展 content_sha256 绑定（如 wiki/ledger 或样本内关键字段摘要）与更多负向注入",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; kernel_vcat_mixed_1d_2d_fixed; string_array_range_mask_compare; value_boundary_17(7/7/2+1_storage_detail)+content_sha256_self_digest; registry_content_sha256; selftest_content_sha_tamper_caught; value_text_methods_all_utilities; canonical_ledger_digest_checked; value_index_full_char_string_migrated; value_env_hashmap_value_migrated; eval_expr_converged_guarded; freshness_stale_source_binary_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; failure_samples89_registry16; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; numeric_index_1d_twoarg_value_migrated; md_core_only_corevm; string_array_concat_compare_strjoin; failure_samples_content_sha256_verified; value_boundary_17(8/7/1+1)+content_sha256; registry_content_sha256; selftest_content_sha_tamper_caught; value_text_methods_all_utilities; canonical_ledger_digest_checked; value_env_hashmap_value_migrated; eval_expr_converged_guarded; freshness_end_to_end_caught; generated_artifacts_four_way_tamper_caught; failure_samples91_registry16; rust_authoritative_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "f30f7e1d1cbc34fef04c7ae32a65c78d757bbf088c894727cf225c4e929fbcce"
+      "wiki_sha256": "4c9b12c06842ee40ec145cc87cc0344bd9d04b62aeb179cf9c437d6f1674c911"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +619,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "fa18a8e14b9d2816",
+      "parity_source_digest": "6d026fbf7c55d91c",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "5ae551c5044260e1",
+      "runtime_binary_sha256": "aae94e1bd1fd914d",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -658,6 +658,7 @@
         "boundary_ledger_canonical_caught": true,
         "boundary_content_sha_caught": true,
         "registry_content_sha_caught": true,
+        "failure_samples_content_sha_caught": true,
         "ok": true
       }
     }
@@ -721,10 +722,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "fa18a8e14b9d2816",
+    "parity_source_digest": "6d026fbf7c55d91c",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "5ae551c5044260e1",
+    "runtime_binary_sha256": "aae94e1bd1fd914d",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -760,6 +761,7 @@
       "boundary_ledger_canonical_caught": true,
       "boundary_content_sha_caught": true,
       "registry_content_sha_caught": true,
+      "failure_samples_content_sha_caught": true,
       "ok": true
     }
   }

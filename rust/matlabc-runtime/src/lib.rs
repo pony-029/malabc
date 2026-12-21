@@ -474,7 +474,7 @@ impl Runtime {
                 }
                 return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string array indexing beyond row scalar/range not in slice",line,col));
             }
-            Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Char(_)|Value::String(_))) => {
+            Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Numeric(_)|Value::Char(_)|Value::String(_))) => {
                 if args.len()==1 {
                     let len=self.env.get(name).and_then(md_ref).map(|m|m.numel()).unwrap_or(0);
                     match &args[0] {
@@ -507,6 +507,13 @@ impl Runtime {
                             (Expr::Colon, jx)=>{ let jv=self.eval_expr_md(jx,Some(c),line,col)?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.col_value(j) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","column index out of range",line,col)); }
                             (ix, Expr::Colon)=>{ let iv=self.eval_expr_md(ix,Some(r),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.row_value(i) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","row index out of range",line,col)); }
                             (ix, jx)=>{ let iv=self.eval_expr_md(ix,Some(r),line,col)?; let jv=self.eval_expr_md(jx,Some(c),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.index_2d(i,j) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","2d index out of range",line,col)); }
+                        }
+                    } else if sh.len()==1 {
+                        let n=sh[0]; let v=self.env.get(name).cloned().unwrap();
+                        match (&args[0],&args[1]) {
+                            (Expr::Colon, jx)=>{ let jv=self.eval_expr_md(jx,Some(n),line,col)?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if j>=1 && j<=n { if let Some(out)=v.index_linear(j) { return Ok(out); } } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","row vector column index out of range",line,col)); }
+                            (ix, Expr::Colon)=>{ let iv=self.eval_expr_md(ix,Some(1),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if i==1 { return Ok(v.clone()); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","row vector row index out of range",line,col)); }
+                            (ix, jx)=>{ let iv=self.eval_expr_md(ix,Some(1),line,col)?; let jv=self.eval_expr_md(jx,Some(n),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if i==1 && j>=1 && j<=n { if let Some(out)=v.index_linear(j) { return Ok(out); } } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","row vector 2d index out of range",line,col)); }
                         }
                     }
                 }
@@ -542,15 +549,26 @@ impl Runtime {
                 Ok(Value::Cell(outv))
             }
             Expr::Binary(op,a,b) if matches!(&**a,Expr::Var(n) if matches!(self.env.get(n),Some(Value::StringArray(_)))) || matches!(&**b,Expr::Var(n) if matches!(self.env.get(n),Some(Value::StringArray(_)))) => {
-                if op!="==" && op!="~=" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string array operator not in slice",line,col)); }
+                if op!="==" && op!="~=" && op!="+" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string array operator not in slice",line,col)); }
                 let av=self.eval_value_expr(a,end_ctx,line,col)?; let bv=self.eval_value_expr(b,end_ctx,line,col)?;
-                let (rows, other)=match (&av,&bv) { (Value::StringArray(r),o)=>(r,o), (o,Value::StringArray(r))=>(r,o), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison operands",line,col)) };
+                let (rows, other, flipped)=match (&av,&bv) { (Value::StringArray(r),o)=>(r,o,false), (o,Value::StringArray(r))=>(r,o,true), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison operands",line,col)) };
                 let other_texts:Vec<String>=match other {
                     Value::StringArray(orows)=>orows.iter().map(|m| as_ascii_string(m).unwrap_or_default()).collect(),
-                    Value::Char(m)|Value::String(m)=>vec![as_ascii_string(m).ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison expects row text",line,col))?],
-                    _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison expects string/char",line,col)),
+                    Value::Char(m)|Value::String(m)=>vec![as_ascii_string(m).ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","string array operator expects row text",line,col))?],
+                    _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array operator expects string/char",line,col)),
                 };
-                if other_texts.len()!=1 && other_texts.len()!=rows.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison size mismatch",line,col)); }
+                if other_texts.len()!=1 && other_texts.len()!=rows.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array operator size mismatch",line,col)); }
+                if op=="+" {
+                    let mut out_rows=Vec::with_capacity(rows.len());
+                    for (i,row) in rows.iter().enumerate() {
+                        let rs=as_ascii_string(row).ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","string array row invalid",line,col))?;
+                        let os=&other_texts[if other_texts.len()==1 {0} else {i}];
+                        let txt=if flipped { format!("{}{}",os,rs) } else { format!("{}{}",rs,os) };
+                        let n=txt.chars().count();
+                        out_rows.push(MdArray::from_vec_dtype(DType::String,&[1,n],txt.chars().map(|c|c as u32 as f64).collect()).map_err(map_kerr)?);
+                    }
+                    return Ok(Value::StringArray(out_rows));
+                }
                 let mut vals=Vec::with_capacity(rows.len());
                 for (i,row) in rows.iter().enumerate() {
                     let rs=as_ascii_string(row).ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","string array row invalid",line,col))?;
@@ -882,7 +900,7 @@ impl Runtime {
                     "strsplit" => return Err(value_path_guard("strsplit",line,col)),
                     "strjoin" => {
                         if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strjoin expects 1 or 2 args",line,col)); }
-                        let vals=match self.eval_value_expr(&args[0],None,line,col)? { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
+                        let vals=match self.eval_value_expr(&args[0],None,line,col)? { Value::Cell(v)=>v, Value::StringArray(rows)=>rows, _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
                         let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; str_text(&dv).map_err(|e| e.at(&self.file,line))? } else {" ".into()};
                         let mut any_string=false; let mut parts=Vec::new();
                         for v in &vals { if v.dtype()!=DType::Char && v.dtype()!=DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strjoin expects char/string cell elements",line,col)); } if v.dtype()==DType::String { any_string=true; } parts.push(str_text(v).map_err(|e| e.at(&self.file,line))?); }
@@ -1791,11 +1809,13 @@ mod tests {
         rt.eval_str("z=s(1:2);").unwrap(); assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn string_array_range_mask_compare() {
-        let mut rt=Runtime::new(); rt.eval_str("s=string(['ab';'cd';'ef']); r=s(2:3); m=s([1 0 1]); e=(s==\"ab\"); ne=(r~=\"cd\"); ra=r(1); rb=r(2); ma=m(1); mb=m(2); nr=length(r); nm=length(m);").unwrap();
+        let mut rt=Runtime::new(); rt.eval_str("s=string(['ab';'cd';'ef']); r=s(2:3); m=s([1 0 1]); e=(s==\"ab\"); ne=(r~=\"cd\"); ra=r(1); rb=r(2); ma=m(1); mb=m(2); nr=length(r); nm=length(m); sj=strjoin(s,\"-\"); sc=s+\"!\"; sc1=sc(1); sc2=sc(2); ee=(s==s); en=(s~=s);").unwrap();
         let txt=|n:&str| -> String { rt.get_var(n).unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect() };
         assert_eq!(txt("ra"),"cd"); assert_eq!(txt("rb"),"ef"); assert_eq!(txt("ma"),"ab"); assert_eq!(txt("mb"),"ef");
         assert_eq!(rt.get_var("e").unwrap().values(),&[1.0,0.0,0.0]); assert_eq!(rt.get_var("ne").unwrap().values(),&[0.0,1.0]);
         assert_eq!(rt.get_var("nr").unwrap().scalar_value().unwrap(),2.0); assert_eq!(rt.get_var("nm").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(txt("sj"),"ab-cd-ef"); assert_eq!(txt("sc1"),"ab!"); assert_eq!(txt("sc2"),"cd!");
+        assert_eq!(rt.get_var("ee").unwrap().values(),&[1.0,1.0,1.0]); assert_eq!(rt.get_var("en").unwrap().values(),&[0.0,0.0,0.0]);
         assert_eq!(rt.eval_str("z=s(4:5);").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }

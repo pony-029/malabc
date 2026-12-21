@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 00:49:14",
+  "generated_at": "2026-12-22 00:52:22",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -97,7 +97,7 @@
       "kind": "type",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "multi-row string arrays",
-      "reason": "Minimal string(2D char)->StringArray, row scalar/range/mask indexing, row assignment/concat, ==/~= comparison, cellstr/class/isstring/length/isempty/disp implemented; other string array operators/advanced ops remain explicit UnsupportedSyntax",
+      "reason": "Minimal StringArray: creation, row scalar/range/mask index, row assign, row concat via + with String/Char/StringArray, ==/~= comparison, strjoin(StringArray), cellstr/class/isstring/length/isempty/disp implemented; other operators (e.g. s*2) remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -106,7 +106,7 @@
       "kind": "type",
       "identifier": "matlabc:TypeError",
       "source_pattern": "strjoin non-cell or non-char/string elements",
-      "reason": "strjoin requires a Cell variable whose elements are row char/string",
+      "reason": "strjoin accepts Cell or StringArray of char/string rows; other inputs/non-text elements explicit TypeError/UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -147,5 +147,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "eba7f7a882b94f6a1dc84c52acb228ed4ebc2989929c6cab1a7a1e72dbbb900d"
+  "content_sha256": "b13bde3c1bf40563c053774f24d5b7b5d8269a4f4f13afdf5af37aca392d57ec"
 }

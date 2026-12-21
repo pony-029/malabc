@@ -144,6 +144,7 @@ fn value_boundary_table_consistent() {
     assert!(entries.len()>=10,"boundary table too small");
     let fsraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/failure_samples.json",root())).unwrap();
     let fsdoc: Value=serde_json::from_str(&fsraw).unwrap();
+    assert_content_sha(&fsdoc,"failure_samples");
     let cases: std::collections::HashMap<String,&Value>=fsdoc["cases"].as_array().unwrap().iter().map(|c|(c["id"].as_str().unwrap().to_string(),c)).collect();
     let regraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/unsupported.registry.json",root())).unwrap();
     let regdoc: Value=serde_json::from_str(&regraw).unwrap();

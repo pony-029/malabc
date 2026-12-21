@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261222005018",
-  "ts": "2026-12-22 00:50:18",
+  "run_id": "FS-R1594-COREVM-PARITY-20261222005332",
+  "ts": "2026-12-22 00:53:32",
   "dirs": [
     "numeric",
     "edge",
@@ -11,9 +11,9 @@
     "nouns",
     "proj"
   ],
-  "commit": "af0a8755",
-  "source_digest": "fa18a8e14b9d2816f4f312aa12fae76994d261559c3d60c68e1b59dc9ca4db5d",
-  "runtime_binary_sha256": "5ae551c5044260e16efcd6077e2b7d0ed64c9dc7ca8f34cb0200fb493dc1c23b",
+  "commit": "b718aff9",
+  "source_digest": "6d026fbf7c55d91c18c7b5456705c5e6af2b5e717a445fd4be3d079b6475d3d6",
+  "runtime_binary_sha256": "aae94e1bd1fd914dc89c2b9dbdd61b43f04b8f0bfabf5ade8b1d30533faf4c8f",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "e2c82438e34ebf88",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
