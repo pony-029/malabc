@@ -160,4 +160,26 @@ fn value_boundary_table_consistent() {
     assert!(entries.iter().any(|e| e["status"]=="value_migrated"));
     assert!(entries.iter().any(|e| e["status"]=="guarded_unsupported"));
     assert!(entries.iter().any(|e| e["status"]=="md_core"));
+    let count=entries.iter().filter(|e|e["status"]=="value_migrated").count();
+    let gcount=entries.iter().filter(|e|e["status"]=="guarded_unsupported").count();
+    let mcount=entries.iter().filter(|e|e["status"]=="md_core").count();
+    let sum=doc["summary"].as_object().expect("summary object");
+    assert_eq!(sum["entries"].as_u64().unwrap() as usize,entries.len());
+    assert_eq!(sum["value_migrated"].as_u64().unwrap() as usize,count);
+    assert_eq!(sum["guarded_unsupported"].as_u64().unwrap() as usize,gcount);
+    assert_eq!(sum["md_core"].as_u64().unwrap() as usize,mcount);
+    let guarded_ids: HashSet<&str>=entries.iter().filter(|e|e["status"]=="guarded_unsupported").map(|e|e["registry_id"].as_str().unwrap()).collect();
+    let allow=doc["registry_allowlist"].as_object().expect("registry_allowlist");
+    for (rid,reason) in allow {
+        assert!(reason.as_str().unwrap_or("").len()>0,"allowlist {} empty reason",rid);
+        assert!(regs.contains_key(rid),"allowlist {} not in registry",rid);
+        assert!(!guarded_ids.contains(rid.as_str()),"{} both guarded and allowlisted",rid);
+    }
+    for rid in regs.keys() {
+        assert!(guarded_ids.contains(rid.as_str()) || allow.contains_key(rid),"registry {} neither guarded nor allowlisted",rid);
+    }
+    assert_eq!(sum["registry_total"].as_u64().unwrap() as usize,regs.len());
+    assert_eq!(sum["registry_guarded"].as_u64().unwrap() as usize,guarded_ids.len());
+    assert_eq!(sum["registry_allowlisted"].as_u64().unwrap() as usize,allow.len());
+    assert_eq!(regs.len(),guarded_ids.len()+allow.len());
 }

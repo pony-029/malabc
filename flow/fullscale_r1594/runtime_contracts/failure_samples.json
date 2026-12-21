@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 00:09:11",
+  "generated_at": "2026-12-22 00:16:47",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -915,6 +915,29 @@
         "c2": "char"
       },
       "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-31",
+      "category": "string/index-scalar-dtype",
+      "source": "s=\"abcd\"; c=s(2); k=isstring(c); ch='abc'; ch2=ch(2);",
+      "expect": "string index scalar preserves String dtype, char index preserves Char",
+      "expect_vars": {
+        "k": 1
+      },
+      "expect_text_vars": {
+        "c": "b",
+        "ch2": "b"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-32",
+      "category": "string/index-out-of-range",
+      "source": "s=\"ab\"; x=s(5);",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
       "implemented": true
     }
   ],

@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 00:14:17",
+  "generated_at": "2026-12-22 00:18:02",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,7 +98,7 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续从 guarded/md_core 迁出一个真实能力或补齐 CoreVM 对应边界并保持边界表机检",
+      "item": "从剩余 guarded(7)/md_core(3) 再迁出一个真实能力或缩小边界并同步 allowlist/summary",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cellstr_ast_minimal_implemented; value_boundary_table_machine_checked_13(4/6/3)+verify_all_gate; value_env_hashmap_value_migrated; eval_expr_converged_guarded; selftest_boundary_tamper_caught; freshness_stale_source_binary_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples76_registry16; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_index_linear_string_char_migrated; value_boundary_table_15_summary_allowlist_machine_checked+verify_all_gate; cellstr_ast_minimal_implemented; value_env_hashmap_value_migrated; eval_expr_converged_guarded; selftest_boundary_summary_status_type_tamper_caught; freshness_stale_source_binary_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples78_registry16; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "301324a158d26a74434bae5a1713ce7665b31fbc2dbd074c55aca0685f17f22c"
+      "wiki_sha256": "b78b3154b62b1aae412f9dc3ec2b5439b2fae374e791b60537715c5d8d80766a"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +619,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "0400ad5a9ca5379a",
+      "parity_source_digest": "7ff7660f081159e5",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "ecc45fdc30abd331",
+      "runtime_binary_sha256": "2ebefd7e4e3c05ed",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -645,6 +645,9 @@
         "boundary_clean": true,
         "boundary_evidence_caught": true,
         "boundary_registry_caught": true,
+        "boundary_summary_caught": true,
+        "boundary_status_caught": true,
+        "boundary_type_caught": true,
         "ok": true
       }
     }
@@ -708,10 +711,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "0400ad5a9ca5379a",
+    "parity_source_digest": "7ff7660f081159e5",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "ecc45fdc30abd331",
+    "runtime_binary_sha256": "2ebefd7e4e3c05ed",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -734,6 +737,9 @@
       "boundary_clean": true,
       "boundary_evidence_caught": true,
       "boundary_registry_caught": true,
+      "boundary_summary_caught": true,
+      "boundary_status_caught": true,
+      "boundary_type_caught": true,
       "ok": true
     }
   }

@@ -130,7 +130,7 @@
     {
       "id": "V-MD-StringOps",
       "status": "md_core",
-      "source_path": "String dtype on MdArray (char/string ops, class, indexing)",
+      "source_path": "String dtype on MdArray (non-scalar indexing, ops/class, ranges)",
       "evidence_samples": [
         "STR-01",
         "STR-04",
@@ -138,7 +138,7 @@
         "STR-26"
       ],
       "registry_id": null,
-      "note": "String remains dtype tag on MdArray; string arrays/cellstr locked by registry"
+      "note": "String remains dtype tag on MdArray; scalar linear indexing migrated to Value::index_linear; string arrays/cellstr locked by registry"
     },
     {
       "id": "V-MD-CoreVM",
@@ -150,6 +150,48 @@
       ],
       "registry_id": null,
       "note": "CoreVM remains MdArray stack; Cell/CellLit/strsplit/strjoin/cellstr explicit unsupported"
+    },
+    {
+      "id": "V-Alignment-StringIndex",
+      "status": "value_migrated",
+      "source_path": "eval_value_expr Apply(var, scalar_idx) on Char/String via Value::index_linear",
+      "evidence_samples": [
+        "STR-31",
+        "STR-32",
+        "STRING-01"
+      ],
+      "registry_id": null,
+      "note": "Char/String scalar indexing returns Value::Char/String preserving dtype; out-of-range badsubscript; numeric/range indexing stays MD core"
+    },
+    {
+      "id": "V-Guard-CoreCell",
+      "status": "guarded_unsupported",
+      "source_path": "CoreVM Cell literal/index assignment compile guard",
+      "evidence_samples": [
+        "CELL-06"
+      ],
+      "registry_id": "U-CORE-CELL",
+      "note": "CoreVM has no Cell value support; explicit UnsupportedSyntax"
     }
-  ]
+  ],
+  "registry_allowlist": {
+    "U-CORE-STRCELL": "CoreVM strsplit/strjoin/cellstr compile boundary covered by U-CORE-STRCELL tests, not part of AST Value table rows",
+    "U-M2-BYTECODE": "CoreVM bytecode container/source-backed mcbc boundary tracked by CoreVM parity ledger",
+    "U-OP-IDX2-GROWTH": "2-D indexed growth boundary tracked by indexing samples/tests, no Cell/String Value row",
+    "U-OP-MATDIV": "matrix division operator boundary tracked by operator tests/registry",
+    "U-STR-OP": "String operator/class method boundary overarching registry entry, specific guarded rows are separate",
+    "U-SYN-CELL-STRUCT": "language-level full cell/struct syntax vs restricted slice boundary",
+    "U-SYN-CLASSDEF": "classdef/@class syntax planned M5",
+    "U-SYN-NESTED": "nested functions/closures parser boundary planned M4",
+    "U-SYN-STR-TRANSPOSE": "string transpose/space-disambiguation syntax boundary"
+  },
+  "summary": {
+    "entries": 15,
+    "value_migrated": 5,
+    "guarded_unsupported": 7,
+    "md_core": 3,
+    "registry_total": 16,
+    "registry_guarded": 7,
+    "registry_allowlisted": 9
+  }
 }

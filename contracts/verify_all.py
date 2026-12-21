@@ -59,8 +59,16 @@ def selftest_red():
         for e in vj.get('entries',[]):
             if e.get('status')=='guarded_unsupported': e['registry_id']='NOPE-REGISTRY'; break
         io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_reg,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        vj=json.loads(vbo.decode('utf-8')); vj['summary']['entries']=999
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_sum,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8')); vj['entries'][0]['status']='bogus-status'
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_status,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8'))
+        for e in vj.get('entries',[]):
+            if e.get('id')=='V-Guard-StrsplitEmptyDelim': e['registry_id']='U-CELL-PAREN-READ'
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_type,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -111,8 +119,8 @@ def value_boundary_check(root=None):
         ur=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','unsupported.registry.json'),encoding='utf-8'))
         cases={c.get('id'):c for c in fs.get('cases',[])}
         regs={e.get('id'):e.get('identifier') for e in ur.get('entries',[])}
-        counts={}; errs=[]; ok=True; guarded=0
-        for e in vb.get('entries',[]):
+        entries=vb.get('entries',[]); counts={}; errs=[]; ok=True; guarded=0; guarded_ids=set()
+        for e in entries:
             eid=e.get('id'); st=e.get('status'); counts[st]=counts.get(st,0)+1
             if st not in ('value_migrated','guarded_unsupported','md_core'): ok=False; errs.append(str(eid)+':status')
             ev=e.get('evidence_samples',[])
@@ -122,8 +130,23 @@ def value_boundary_check(root=None):
             if st=='guarded_unsupported':
                 guarded+=1; rid=e.get('registry_id'); ident=regs.get(rid)
                 if not ident: ok=False; errs.append(str(eid)+':missing_registry:'+str(rid))
-                elif not any(cases.get(sid,{}).get('expect_error')==ident for sid in ev): ok=False; errs.append(str(eid)+':no_matching_sample')
-        return ok,{'entries':len(vb.get('entries',[])),'statuses':counts,'guarded':guarded,'errors':errs}
+                else:
+                    guarded_ids.add(rid)
+                    if not any(cases.get(sid,{}).get('expect_error')==ident for sid in ev): ok=False; errs.append(str(eid)+':no_matching_sample')
+        allow=vb.get('registry_allowlist',{})
+        for rid,reason in allow.items():
+            if not isinstance(reason,str) or not reason: ok=False; errs.append('allowlist:'+str(rid)+':empty_reason')
+            if rid not in regs: ok=False; errs.append('allowlist:'+str(rid)+':not_in_registry')
+            if rid in guarded_ids: ok=False; errs.append('allowlist:'+str(rid)+':also_guarded')
+        for rid in regs:
+            if rid not in guarded_ids and rid not in allow: ok=False; errs.append('registry_uncovered:'+str(rid))
+        for rid in guarded_ids:
+            if rid not in regs: ok=False; errs.append('guarded_not_in_registry:'+str(rid))
+        expected={'entries':len(entries),'value_migrated':counts.get('value_migrated',0),'guarded_unsupported':counts.get('guarded_unsupported',0),'md_core':counts.get('md_core',0),'registry_total':len(regs),'registry_guarded':len(guarded_ids),'registry_allowlisted':len(allow)}
+        summary=vb.get('summary',{})
+        for k,v in expected.items():
+            if summary.get(k)!=v: ok=False; errs.append('summary:'+k+':expected_'+str(v)+'_got_'+str(summary.get(k)))
+        return ok,{'entries':len(entries),'statuses':counts,'guarded':guarded,'registry_total':len(regs),'registry_guarded':len(guarded_ids),'registry_allowlisted':len(allow),'summary_ok':all(summary.get(k)==v for k,v in expected.items()),'errors':errs}
     except Exception as e:
         return False, {'error':str(e)}
 def generated_artifacts_sha(wid, root=None):

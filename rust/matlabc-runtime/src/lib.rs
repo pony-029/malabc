@@ -295,6 +295,11 @@ impl Value {
     pub fn to_mdarray(self) -> Result<MdArray, ()> { match self { Value::Numeric(v) | Value::Char(v) | Value::String(v) => Ok(v), Value::Cell(_) => Err(()) } }
     pub fn cell_items(&self) -> Option<&[MdArray]> { if let Value::Cell(v)=self { Some(v) } else { None } }
     pub fn type_name(&self) -> &'static str { match self { Value::Numeric(v) => v.dtype().name(), Value::Char(_) => "char", Value::String(_) => "string", Value::Cell(_) => "cell" } }
+    pub fn index_linear(&self, idx: usize) -> Option<Value> {
+        let m=match self { Value::Numeric(m)|Value::Char(m)|Value::String(m)=>m, Value::Cell(_)=>return None };
+        if idx<1 || idx>m.numel() { return None; }
+        m.get_linear_i64(idx as i64).ok().map(Value::from_mdarray)
+    }
 }
 pub struct Runtime { env: HashMap<String, Value>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Runtime {
@@ -366,6 +371,19 @@ impl Runtime {
             Expr::CellLit(items)=>{ let mut vals=Vec::new(); for it in items { let vv=self.eval_value_expr(it,end_ctx,line,col)?; match vv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell literal not in slice",line,col)), other=>vals.push(other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",line,col))?) } } Ok(Value::Cell(vals)) }
             Expr::CellIndex(base,idx)=>{ let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::Var(n)=>{ if let Some(Value::Cell(cs))=self.env.get(n) { return Ok(Value::Cell(cs.clone())); } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
+            Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Char(_)|Value::String(_))) => {
+                if args.len()==1 && !matches!(args[0], Expr::Range(_,_) | Expr::Colon) {
+                    let len=self.env.get(name).and_then(md_ref).map(|m|m.numel()).unwrap_or(0);
+                    let iv=self.eval_expr_md(&args[0],Some(len),line,col)?;
+                    if iv.numel()==1 {
+                        let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
+                        let v=self.env.get(name).cloned().unwrap();
+                        if let Some(out)=v.index_linear(idx) { return Ok(out); }
+                        return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("index {} out of range",idx),line,col));
+                    }
+                }
+                let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v))
+            }
             Expr::Apply(name,args) if name=="cellstr" => {
                 if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","cellstr expects 1 arg",line,col)); }
                 let v=self.eval_value_expr(&args[0],None,line,col)?;
@@ -1583,6 +1601,15 @@ mod tests {
         assert!(out.output.starts_with("cell(2)"));
         assert_eq!(rt.eval_str("z=cellstr([1 2]);").unwrap_err().identifier,"matlabc:TypeError");
         rt.eval_str("z=cellstr(\"a\"); p=z{1};").unwrap(); assert_eq!(rt.get_var("p").unwrap().values(),&[97.0]);
+    }
+    #[test] fn value_string_index_adapter() {
+        let mut rt=Runtime::new(); rt.eval_str("s=\"abcd\"; c=s(2); ch='abc'; b=ch(3); e=s(end);").unwrap();
+        assert_eq!(rt.get_var("c").unwrap().values(),&[98.0]); assert_eq!(rt.get_var("c").unwrap().dtype(),DType::String);
+        assert_eq!(rt.get_var("b").unwrap().values(),&[99.0]); assert_eq!(rt.get_var("b").unwrap().dtype(),DType::Char);
+        assert!(matches!(rt.eval_value("s(4)").unwrap(),Value::String(_)));
+        assert!(matches!(rt.eval_value("s(end)").unwrap(),Value::String(_)));
+        let e=rt.eval_str("z=s(9);").unwrap_err(); assert_eq!(e.identifier,"MATLAB:badsubscript");
+        let e2=rt.eval_str("z=s(0);").unwrap_err(); assert_eq!(e2.identifier,"MATLAB:badsubscript");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
