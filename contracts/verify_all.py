@@ -67,8 +67,14 @@ def selftest_red():
         for e in vj.get('entries',[]):
             if e.get('id')=='V-Guard-StrsplitEmptyDelim': e['registry_id']='U-CELL-PAREN-READ'
         io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_type,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        vj=json.loads(vbo.decode('utf-8')); vj['registry_allowlist']['U-SYN-CLASSDEF']['reason']=''
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_areason,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8')); vj['registry_allowlist']['U-OP-MATDIV']['evidence']={'samples':['MISSING-ALLOW-SAMPLE']}
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_aev,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8')); del vj['registry_allowlist']['U-SYN-CLASSDEF']
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_acov,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -134,10 +140,37 @@ def value_boundary_check(root=None):
                     guarded_ids.add(rid)
                     if not any(cases.get(sid,{}).get('expect_error')==ident for sid in ev): ok=False; errs.append(str(eid)+':no_matching_sample')
         allow=vb.get('registry_allowlist',{})
-        for rid,reason in allow.items():
+        owners={e.get('id'):{'owner':e.get('owner',''),'re_eval_date':e.get('re_eval_date','')} for e in ur.get('entries',[])}
+        for rid,item in allow.items():
+            if not isinstance(item,dict): ok=False; errs.append('allowlist:'+str(rid)+':not_object'); continue
+            reason=item.get('reason')
             if not isinstance(reason,str) or not reason: ok=False; errs.append('allowlist:'+str(rid)+':empty_reason')
             if rid not in regs: ok=False; errs.append('allowlist:'+str(rid)+':not_in_registry')
             if rid in guarded_ids: ok=False; errs.append('allowlist:'+str(rid)+':also_guarded')
+            ev=item.get('evidence',{})
+            if not isinstance(ev,dict): ok=False; errs.append('allowlist:'+str(rid)+':evidence_not_object'); continue
+            has=False
+            if 'samples' in ev:
+                smp=ev.get('samples',[])
+                if not isinstance(smp,list) or not smp: ok=False; errs.append('allowlist:'+str(rid)+':empty_samples')
+                else:
+                    has=True
+                    for sid in smp:
+                        if sid not in cases: ok=False; errs.append('allowlist:'+str(rid)+':missing_sample:'+str(sid))
+            if 'ledger' in ev:
+                has=True; lp=os.path.join(root,ev.get('ledger',''))
+                if not os.path.isfile(lp): ok=False; errs.append('allowlist:'+str(rid)+':missing_ledger')
+                else:
+                    try:
+                        lj=json.load(io.open(lp,encoding='utf-8'))
+                        if not lj.get('all_green'): ok=False; errs.append('allowlist:'+str(rid)+':ledger_not_green')
+                    except Exception: ok=False; errs.append('allowlist:'+str(rid)+':ledger_unreadable')
+            if 'registry_cycle' in ev:
+                has=True; cyc=ev.get('registry_cycle')
+                own=owners.get(rid,{})
+                if not cyc or cyc not in str(own.get('owner','')): ok=False; errs.append('allowlist:'+str(rid)+':owner_mismatch')
+                if not own.get('re_eval_date'): ok=False; errs.append('allowlist:'+str(rid)+':missing_re_eval_date')
+            if not has: ok=False; errs.append('allowlist:'+str(rid)+':no_verifiable_evidence')
         for rid in regs:
             if rid not in guarded_ids and rid not in allow: ok=False; errs.append('registry_uncovered:'+str(rid))
         for rid in guarded_ids:

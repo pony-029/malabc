@@ -296,9 +296,17 @@ impl Value {
     pub fn cell_items(&self) -> Option<&[MdArray]> { if let Value::Cell(v)=self { Some(v) } else { None } }
     pub fn type_name(&self) -> &'static str { match self { Value::Numeric(v) => v.dtype().name(), Value::Char(_) => "char", Value::String(_) => "string", Value::Cell(_) => "cell" } }
     pub fn index_linear(&self, idx: usize) -> Option<Value> {
-        let m=match self { Value::Numeric(m)|Value::Char(m)|Value::String(m)=>m, Value::Cell(_)=>return None };
+        let m=md_ref(self)?;
         if idx<1 || idx>m.numel() { return None; }
         m.get_linear_i64(idx as i64).ok().map(Value::from_mdarray)
+    }
+    pub fn slice_linear(&self, start:usize, end:usize) -> Option<Value> {
+        let m=md_ref(self)?;
+        m.slice_linear(start,end).ok().map(Value::from_mdarray)
+    }
+    pub fn flatten_value(&self) -> Option<Value> {
+        let m=md_ref(self)?;
+        MdArray::from_vec_dtype(m.dtype(),&[m.numel()],m.values().to_vec()).ok().map(Value::from_mdarray)
     }
 }
 pub struct Runtime { env: HashMap<String, Value>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
@@ -372,14 +380,26 @@ impl Runtime {
             Expr::CellIndex(base,idx)=>{ let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::Var(n)=>{ if let Some(Value::Cell(cs))=self.env.get(n) { return Ok(Value::Cell(cs.clone())); } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Char(_)|Value::String(_))) => {
-                if args.len()==1 && !matches!(args[0], Expr::Range(_,_) | Expr::Colon) {
+                if args.len()==1 {
                     let len=self.env.get(name).and_then(md_ref).map(|m|m.numel()).unwrap_or(0);
-                    let iv=self.eval_expr_md(&args[0],Some(len),line,col)?;
-                    if iv.numel()==1 {
-                        let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
-                        let v=self.env.get(name).cloned().unwrap();
-                        if let Some(out)=v.index_linear(idx) { return Ok(out); }
-                        return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("index {} out of range",idx),line,col));
+                    match &args[0] {
+                        Expr::Colon=>{ let v=self.env.get(name).cloned().unwrap(); if let Some(out)=v.flatten_value() { return Ok(out); } }
+                        Expr::Range(lo,hi)=>{
+                            let lv=self.eval_expr_md(lo,Some(len),line,col)?; let hv=self.eval_expr_md(hi,Some(len),line,col)?;
+                            let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?;
+                            let v=self.env.get(name).cloned().unwrap();
+                            if let Some(out)=v.slice_linear(l,h) { return Ok(out); }
+                            return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("slice {}:{} out of range",l,h),line,col));
+                        }
+                        _=>{
+                            let iv=self.eval_expr_md(&args[0],Some(len),line,col)?;
+                            if iv.numel()==1 {
+                                let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
+                                let v=self.env.get(name).cloned().unwrap();
+                                if let Some(out)=v.index_linear(idx) { return Ok(out); }
+                                return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("index {} out of range",idx),line,col));
+                            }
+                        }
                     }
                 }
                 let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v))
@@ -1610,6 +1630,15 @@ mod tests {
         assert!(matches!(rt.eval_value("s(end)").unwrap(),Value::String(_)));
         let e=rt.eval_str("z=s(9);").unwrap_err(); assert_eq!(e.identifier,"MATLAB:badsubscript");
         let e2=rt.eval_str("z=s(0);").unwrap_err(); assert_eq!(e2.identifier,"MATLAB:badsubscript");
+    }
+    #[test] fn value_string_range_colon_adapter() {
+        let mut rt=Runtime::new(); rt.eval_str("s=\"abcd\"; r=s(2:3); f=s(:); ch='wxyz'; cr=ch(1:3);").unwrap();
+        let txt=|n:&str| -> String { rt.get_var(n).unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect() };
+        assert_eq!(txt("r"),"bc"); assert_eq!(txt("f"),"abcd"); assert_eq!(txt("cr"),"wxy");
+        assert_eq!(rt.get_var("r").unwrap().dtype(),DType::String); assert_eq!(rt.get_var("cr").unwrap().dtype(),DType::Char);
+        assert!(matches!(rt.eval_value("s(2:end)").unwrap(),Value::String(_)));
+        assert_eq!(rt.eval_str("z=s(1:5);").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("z=ch(4:2);").unwrap_err().identifier,"MATLAB:badsubscript");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

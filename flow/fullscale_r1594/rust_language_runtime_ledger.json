@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 00:18:02",
+  "ts": "2026-12-22 00:24:58",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 47,
+      "passed": 48,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 175,
+  "passed": 176,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -157,7 +157,8 @@
       "Cell paren read/cellstr/stridx boundaries U-CELL-PAREN-READ/U-STR-CELLSTR(registry17); freshness stale source/binary negative selftests caught; 74 samples(32 structured+22 executable); runtime 45/45 parity 114/114",
       "value_boundary.json 13 entries machine-checked(4 lib+3 integration=7/7); selftest fresh_ledger_source/binary tamper via full samples_verifier_check path caught; STR-30 strjoin string literal; 75 samples/17 registry; runtime 45/45 parity 114/114",
       "cellstr minimal slice implemented AST(Char row/2D char matrix->Cell, String row->Char cell, numeric TypeError) + CELLSTR-01/02 samples; value_boundary 4 migrated/6 guarded/3 md_core; VERIFY-ALL-VALUE-BOUNDARY output; selftest boundary evidence/registry tamper caught; registry16, samples76, runtime46/46, parity114/114, contracts7/7",
-      "Value::index_linear Char/String scalar index adapter; value_boundary 15 entries(5/7/3) with summary+registry allowlist covering all 16 registry; selftest boundary summary/status/type tamper caught; STR-31/32 samples(78 total); runtime47/47 parity114/114 contracts7/7"
+      "Value::index_linear Char/String scalar index adapter; value_boundary 15 entries(5/7/3) with summary+registry allowlist covering all 16 registry; selftest boundary summary/status/type tamper caught; STR-31/32 samples(78 total); runtime47/47 parity114/114 contracts7/7",
+      "Char/String Range+Colon indexing via Value(slice_linear/flatten_value); registry_allowlist 9 entries upgraded to verifiable evidence(samples/ledger/registry_cycle) checked Rust+verify_all; selftest allowlist reason/evidence/coverage tamper caught; IDX-05/OP-01/STR-33/34 samples(82 total); runtime48/48 parity114/114 contracts7/7"
     ]
   },
   "octave_reference": {
@@ -213,7 +214,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "b78b3154b62b1aae412f9dc3ec2b5439b2fae374e791b60537715c5d8d80766a",
+    "wiki_sha256": "e3486d4529b4a1c0f775d6ad383345056624ad1becc0466ef88ebbda035e46be",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -339,10 +340,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "7ff7660f081159e5",
+      "parity_source_digest": "f1019df306c60635",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "2ebefd7e4e3c05ed",
+      "runtime_binary_sha256": "85878e78a01c21a8",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -368,6 +369,9 @@
         "boundary_summary_caught": true,
         "boundary_status_caught": true,
         "boundary_type_caught": true,
+        "boundary_allow_reason_caught": true,
+        "boundary_allow_evidence_caught": true,
+        "boundary_allow_coverage_caught": true,
         "ok": true
       }
     },
@@ -442,12 +446,13 @@
         "registry_guarded": 7,
         "registry_allowlisted": 9
       },
-      "registry_allowlist": 9,
+      "registry_allowlist_verifiable": 9,
       "verify_all_gate": "VERIFY-ALL-VALUE-BOUNDARY",
       "machine_checked": "spec_machine_check::value_boundary_table_consistent"
     },
     "cellstr": "AST cellstr implemented: Char row/2D Char matrix -> Cell of Char rows; String row -> Char cell; numeric TypeError; multi-row string arrays UnsupportedSyntax; CoreVM cellstr UnsupportedSyntax via U-CORE-STRCELL",
-    "value_index_linear": "Value::index_linear added; Char/String scalar linear indexing (incl end) routed via eval_value_expr -> Value preserving Char/String dtype; out-of-range badsubscript; numeric/range indexing remains md_core"
+    "value_index_linear": "Value::index_linear added; Char/String scalar linear indexing (incl end) routed via eval_value_expr -> Value preserving Char/String dtype; out-of-range badsubscript; numeric/range indexing remains md_core",
+    "value_range_colon": "Char/String Range and Colon indexing via Value::slice_linear/flatten_value preserving dtype; scalar already Value::index_linear; out-of-range badsubscript; gather/mask/2D row-col remain md_core"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -508,10 +513,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "7ff7660f081159e5",
+    "parity_source_digest": "f1019df306c60635",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "2ebefd7e4e3c05ed",
+    "runtime_binary_sha256": "85878e78a01c21a8",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -537,16 +542,19 @@
       "boundary_summary_caught": true,
       "boundary_status_caught": true,
       "boundary_type_caught": true,
+      "boundary_allow_reason_caught": true,
+      "boundary_allow_evidence_caught": true,
+      "boundary_allow_coverage_caught": true,
       "ok": true
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 78,
+    "failure_samples": 82,
     "unsupported_registry_entries": 16,
     "value_boundary_entries": 15,
     "check_kinds": {
-      "structured": 35,
-      "executable": 23,
+      "structured": 36,
+      "executable": 26,
       "runtime_unit": 2,
       "unimplemented": 1,
       "tool_suite": 16,

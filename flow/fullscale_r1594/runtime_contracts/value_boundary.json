@@ -130,7 +130,7 @@
     {
       "id": "V-MD-StringOps",
       "status": "md_core",
-      "source_path": "String dtype on MdArray (non-scalar indexing, ops/class, ranges)",
+      "source_path": "String dtype on MdArray (vector gather/mask, 2D row/col, ops/class)",
       "evidence_samples": [
         "STR-01",
         "STR-04",
@@ -138,7 +138,7 @@
         "STR-26"
       ],
       "registry_id": null,
-      "note": "String remains dtype tag on MdArray; scalar linear indexing migrated to Value::index_linear; string arrays/cellstr locked by registry"
+      "note": "String remains dtype tag on MdArray; scalar/range/colon linear indexing migrated to Value; string arrays locked by registry"
     },
     {
       "id": "V-MD-CoreVM",
@@ -154,14 +154,16 @@
     {
       "id": "V-Alignment-StringIndex",
       "status": "value_migrated",
-      "source_path": "eval_value_expr Apply(var, scalar_idx) on Char/String via Value::index_linear",
+      "source_path": "eval_value_expr Apply(var, scalar/range/colon index) on Char/String via Value::index_linear/slice_linear/flatten_value",
       "evidence_samples": [
         "STR-31",
         "STR-32",
+        "STR-33",
+        "STR-34",
         "STRING-01"
       ],
       "registry_id": null,
-      "note": "Char/String scalar indexing returns Value::Char/String preserving dtype; out-of-range badsubscript; numeric/range indexing stays MD core"
+      "note": "Char/String scalar, Range and Colon indexing return Value preserving dtype; out-of-range badsubscript; vector gather/mask and 2D row/col stay md_core"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -175,15 +177,71 @@
     }
   ],
   "registry_allowlist": {
-    "U-CORE-STRCELL": "CoreVM strsplit/strjoin/cellstr compile boundary covered by U-CORE-STRCELL tests, not part of AST Value table rows",
-    "U-M2-BYTECODE": "CoreVM bytecode container/source-backed mcbc boundary tracked by CoreVM parity ledger",
-    "U-OP-IDX2-GROWTH": "2-D indexed growth boundary tracked by indexing samples/tests, no Cell/String Value row",
-    "U-OP-MATDIV": "matrix division operator boundary tracked by operator tests/registry",
-    "U-STR-OP": "String operator/class method boundary overarching registry entry, specific guarded rows are separate",
-    "U-SYN-CELL-STRUCT": "language-level full cell/struct syntax vs restricted slice boundary",
-    "U-SYN-CLASSDEF": "classdef/@class syntax planned M5",
-    "U-SYN-NESTED": "nested functions/closures parser boundary planned M4",
-    "U-SYN-STR-TRANSPOSE": "string transpose/space-disambiguation syntax boundary"
+    "U-CORE-STRCELL": {
+      "reason": "CoreVM strsplit/strjoin/cellstr compile boundary tracked by CoreVM parity ledger",
+      "evidence": {
+        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json"
+      }
+    },
+    "U-M2-BYTECODE": {
+      "reason": "CoreVM bytecode container/source-backed mcbc boundary tracked by CoreVM parity ledger",
+      "evidence": {
+        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json"
+      }
+    },
+    "U-OP-IDX2-GROWTH": {
+      "reason": "2-D indexed growth explicit badsubscript sample",
+      "evidence": {
+        "samples": [
+          "IDX-05"
+        ]
+      }
+    },
+    "U-OP-MATDIV": {
+      "reason": "matrix division operator explicit UnsupportedOperator sample",
+      "evidence": {
+        "samples": [
+          "OP-01"
+        ]
+      }
+    },
+    "U-STR-OP": {
+      "reason": "String numeric operator TypeError samples",
+      "evidence": {
+        "samples": [
+          "STR-02",
+          "STR-05"
+        ]
+      }
+    },
+    "U-SYN-CELL-STRUCT": {
+      "reason": "full cell/struct syntax beyond restricted slice sample",
+      "evidence": {
+        "samples": [
+          "CELL-01"
+        ]
+      }
+    },
+    "U-SYN-CLASSDEF": {
+      "reason": "classdef/@class planned M5; tracked by registry owner cycle",
+      "evidence": {
+        "registry_cycle": "M5"
+      }
+    },
+    "U-SYN-NESTED": {
+      "reason": "nested functions/closures planned M4; tracked by registry owner cycle",
+      "evidence": {
+        "registry_cycle": "M4"
+      }
+    },
+    "U-SYN-STR-TRANSPOSE": {
+      "reason": "string transpose/space ambiguity tracked by STRING-01 sample",
+      "evidence": {
+        "samples": [
+          "STRING-01"
+        ]
+      }
+    }
   },
   "summary": {
     "entries": 15,

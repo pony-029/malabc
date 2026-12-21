@@ -170,10 +170,30 @@ fn value_boundary_table_consistent() {
     assert_eq!(sum["md_core"].as_u64().unwrap() as usize,mcount);
     let guarded_ids: HashSet<&str>=entries.iter().filter(|e|e["status"]=="guarded_unsupported").map(|e|e["registry_id"].as_str().unwrap()).collect();
     let allow=doc["registry_allowlist"].as_object().expect("registry_allowlist");
-    for (rid,reason) in allow {
-        assert!(reason.as_str().unwrap_or("").len()>0,"allowlist {} empty reason",rid);
+    for (rid,item) in allow {
+        let obj=item.as_object().unwrap_or_else(|| panic!("allowlist {} must be object",rid));
+        let reason=obj.get("reason").and_then(|x|x.as_str()).unwrap_or("");
+        assert!(!reason.is_empty(),"allowlist {} empty reason",rid);
         assert!(regs.contains_key(rid),"allowlist {} not in registry",rid);
         assert!(!guarded_ids.contains(rid.as_str()),"{} both guarded and allowlisted",rid);
+        let ev=obj.get("evidence").and_then(|x|x.as_object()).unwrap_or_else(|| panic!("allowlist {} missing evidence",rid));
+        let mut has=false;
+        if let Some(samples)=ev.get("samples").and_then(|x|x.as_array()) {
+            assert!(!samples.is_empty(),"allowlist {} empty samples evidence",rid);
+            has=true;
+            for sid in samples { let s=sid.as_str().unwrap(); assert!(cases.contains_key(s),"allowlist {} missing evidence sample {}",rid,s); }
+        }
+        if let Some(ledger)=ev.get("ledger").and_then(|x|x.as_str()) {
+            has=true; let lp=format!("{}/{}",root(),ledger); assert!(std::path::Path::new(&lp).is_file(),"allowlist {} missing ledger {}",rid,ledger);
+            let lraw=fs::read_to_string(&lp).unwrap(); let lj:Value=serde_json::from_str(&lraw).unwrap();
+            assert_eq!(lj["all_green"],Value::Bool(true),"allowlist {} ledger not all_green",rid);
+        }
+        if let Some(cycle)=ev.get("registry_cycle").and_then(|x|x.as_str()) {
+            has=true; let re=regs.get(rid).unwrap();
+            assert!(re["owner"].as_str().unwrap_or("").contains(cycle),"allowlist {} registry owner mismatch cycle {}",rid,cycle);
+            assert!(!re["re_eval_date"].as_str().unwrap_or("").is_empty(),"allowlist {} registry missing re_eval_date",rid);
+        }
+        assert!(has,"allowlist {} has no verifiable evidence",rid);
     }
     for rid in regs.keys() {
         assert!(guarded_ids.contains(rid.as_str()) || allow.contains_key(rid),"registry {} neither guarded nor allowlisted",rid);
