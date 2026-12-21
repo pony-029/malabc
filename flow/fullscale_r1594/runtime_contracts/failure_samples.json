@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 00:52:49",
+  "generated_at": "2026-12-22 00:59:28",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -849,11 +849,16 @@
     },
     {
       "id": "CELL-10",
-      "category": "cell/paren-read-error",
-      "source": "c={1,2}; x=c(1);",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "check_kind": "executable",
-      "implemented": true
+      "category": "cell/paren-read",
+      "source": "c={1,2}; x=c(1); k=iscell(x); n=length(x); y=x{1};",
+      "check_kind": "structured",
+      "implemented": true,
+      "expect": "cell() read returns 1x1 cell subset",
+      "expect_vars": {
+        "k": 1,
+        "n": 1,
+        "y": 1
+      }
     },
     {
       "id": "IDX-04",
@@ -1126,6 +1131,46 @@
       "expect_error": "MATLAB:badsubscript",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELL-11",
+      "category": "cell/paren-range-mask",
+      "source": "c={1,2,3}; d=c(2:3); k=iscell(d); n=length(d); a=d{1}; b=d{2}; m=c([1 0 1]); km=iscell(m); nm=length(m);",
+      "expect": "cell() range/mask returns Cell subset",
+      "expect_vars": {
+        "k": 1,
+        "n": 2,
+        "a": 2,
+        "b": 3,
+        "km": 1,
+        "nm": 2
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-42",
+      "category": "string/array-compare-size-mismatch",
+      "source": "a=string(['ab';'cd']); b=string(['ab';'cd';'ef']); q=(a==b);",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-43",
+      "category": "string/array-char-concat-empty-strjoin",
+      "source": "s=string(['ab';'cd']); z=s+'x'; z1=z(1); z2=z(2); em=s([0 0]); sj=strjoin(em,\"-\"); ks=isstring(sj);",
+      "expect": "StringArray char concat and empty strjoin",
+      "expect_vars": {
+        "ks": 1
+      },
+      "expect_text_vars": {
+        "z1": "abx",
+        "z2": "cdx",
+        "sj": ""
+      },
+      "check_kind": "structured",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1143,5 +1188,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "19ebcd11176f5cb93c8fbcfd20548b05d949c277096e7a0c854d6f89226e7f4c"
+  "content_sha256": "bfc830fb6ff9531b4be85e9833aab6dd91ffeb659a6579bc52e025ce38369bf6"
 }

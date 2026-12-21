@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 00:52:22",
+  "generated_at": "2026-12-22 00:59:28",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -97,7 +97,7 @@
       "kind": "type",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "multi-row string arrays",
-      "reason": "Minimal StringArray: creation, row scalar/range/mask index, row assign, row concat via + with String/Char/StringArray, ==/~= comparison, strjoin(StringArray), cellstr/class/isstring/length/isempty/disp implemented; other operators (e.g. s*2) remain explicit UnsupportedSyntax",
+      "reason": "StringArray minimal: creation, row scalar/range/mask index, assign, + concat with String/Char/StringArray, ==/~= comparison (same length), strjoin, cellstr/class/isstring/length/isempty/disp implemented; other operators (e.g. s*2) remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -133,19 +133,10 @@
       "kind": "operator",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "cell () indexed assignment",
-      "reason": "Cell elements must use {}; c(i)=v on Cell explicit unsupported; use c{i}=v",
-      "owner": "M4",
-      "re_eval_date": "2026-12-26"
-    },
-    {
-      "id": "U-CELL-PAREN-READ",
-      "kind": "index",
-      "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cell () indexing read",
-      "reason": "Cell elements must use {}; c(i) read on Cell explicit unsupported; use c{i}",
+      "reason": "Cell () read/range/mask implemented returning Cell subset; cell () assignment c(i)=v explicit UnsupportedSyntax; use c{i}=v",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "b13bde3c1bf40563c053774f24d5b7b5d8269a4f4f13afdf5af37aca392d57ec"
+  "content_sha256": "40d2380c54fdc1a6034f45c76a9ae2d46f4d93bc35e5f601b65e6b4b25b650c2"
 }

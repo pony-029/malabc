@@ -1,0 +1,9 @@
+{
+  "schema": "runtime-contracts-bundle/v1",
+  "generated_at": "2026-12-22 00:59:28",
+  "files": {
+    "failure_samples.json": "bfc830fb6ff9531b4be85e9833aab6dd91ffeb659a6579bc52e025ce38369bf6",
+    "value_boundary.json": "eef81762b0b719db398cc87569d429defbc75d4558d4375e60c759231ca6f414",
+    "unsupported.registry.json": "40d2380c54fdc1a6034f45c76a9ae2d46f4d93bc35e5f601b65e6b4b25b650c2"
+  }
+}

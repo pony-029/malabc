@@ -104,7 +104,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
         assert!(ids.insert(id.to_string()), "duplicate registry id {}", id);
         for k in ["id","kind","identifier","source_pattern","reason","owner","re_eval_date"] { assert!(e[k].is_string() && !e[k].as_str().unwrap().is_empty(), "registry {} missing {}", id, k); }
     }
-    assert_eq!(entries.len(),16);
+    assert_eq!(entries.len(),15);
     let e=entries.iter().find(|x| x["id"]=="U-CORE-CELL").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     let mut vm=Runtime::new(); let err=vm.eval_core_vm("c={1}; x=c{1};").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-OP").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
@@ -117,8 +117,6 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(vm.eval_core_vm("x=strjoin({\"a\",\"b\"},\"-\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-ASSIGN").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
-    let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-READ").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("c={1,2}; x=c(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("s=string(['ab';'cd']); x=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
@@ -149,6 +147,12 @@ fn value_boundary_table_consistent() {
     let regraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/unsupported.registry.json",root())).unwrap();
     let regdoc: Value=serde_json::from_str(&regraw).unwrap();
     assert_content_sha(&regdoc,"unsupported_registry");
+    let braw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/content_binding.json",root())).unwrap();
+    let bdoc: Value=serde_json::from_str(&braw).unwrap();
+    assert_eq!(bdoc["schema"],"runtime-contracts-bundle/v1");
+    for (k,doc) in [("failure_samples.json",&fsdoc),("value_boundary.json",&doc),("unsupported.registry.json",&regdoc)] {
+        assert_eq!(bdoc["files"][k],doc["content_sha256"],"bundle hash mismatch for {}",k);
+    }
     let regs: std::collections::HashMap<String,&Value>=regdoc["entries"].as_array().unwrap().iter().map(|e|(e["id"].as_str().unwrap().to_string(),e)).collect();
     let mut seen=HashSet::new();
     for e in entries {
