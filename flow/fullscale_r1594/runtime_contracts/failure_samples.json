@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 23:31:38",
+  "generated_at": "2026-12-21 23:59:53",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -797,7 +797,7 @@
     {
       "id": "CELL-08",
       "category": "cell/growth-fill-empty",
-      "source": "c={1}; c{3}=4; n=length(c); c2=c{2}; l2=length(c2); e2=isempty(c2); k2=iscell(c2);",
+      "source": "c={1}; c{3}=4; n=length(c); c2=c{2}; l2=length(c2); e2=isempty(c2); k2=iscell(c2); cls=class(c2);",
       "expect": "growth gap filled with empty array",
       "expect_vars": {
         "n": 3,
@@ -806,7 +806,10 @@
         "k2": 0
       },
       "check_kind": "structured",
-      "implemented": true
+      "implemented": true,
+      "expect_text_vars": {
+        "cls": "double"
+      }
     },
     {
       "id": "STR-26",
@@ -841,6 +844,46 @@
       "category": "string/index-growth-error",
       "source": "s=\"ab\"; s(5)=\"X\";",
       "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELL-10",
+      "category": "cell/paren-read-error",
+      "source": "c={1,2}; x=c(1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "IDX-04",
+      "category": "index/arity-error",
+      "source": "A=[1 2;3 4]; x=A(1,2,3);",
+      "expect_error": "matlabc:UnsupportedOperator",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-28",
+      "category": "string/index-zero-error",
+      "source": "s=\"ab\"; x=s(0);",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-29",
+      "category": "string/index-assign-multichar-error",
+      "source": "s=\"ab\"; s(2)=\"XY\";",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLSTR-01",
+      "category": "string/cellstr-unsupported",
+      "source": "x=cellstr(\"ab\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
     }

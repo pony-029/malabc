@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-21 23:31:38",
+  "generated_at": "2026-12-21 23:59:53",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -134,6 +134,24 @@
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "cell () indexed assignment",
       "reason": "Cell elements must use {}; c(i)=v on Cell explicit unsupported; use c{i}=v",
+      "owner": "M4",
+      "re_eval_date": "2026-12-26"
+    },
+    {
+      "id": "U-CELL-PAREN-READ",
+      "kind": "index",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "cell () indexing read",
+      "reason": "Cell elements must use {}; c(i) read on Cell explicit unsupported; use c{i}",
+      "owner": "M4",
+      "re_eval_date": "2026-12-26"
+    },
+    {
+      "id": "U-STR-CELLSTR",
+      "kind": "function",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "cellstr conversion",
+      "reason": "cellstr conversion not in slice; AST explicit UnsupportedSyntax, CoreVM unsupported",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }

@@ -34,14 +34,20 @@ def selftest_red():
             if x.get('workspace')=='pilot_plus1': x['generated_artifacts_sha256']='0'*64
         io.open(wled,'w',encoding='utf-8',newline='\n').write(json.dumps(wj,ensure_ascii=False,indent=2)+'\n')
         wsledger_tamper,_=generated_artifacts_check(tmp); io.open(wled,'wb').write(wao)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        sd=parity_source_digest(); bd=runtime_binary_digest()
+        fresh_ok=fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':bd},sd,bd)
+        stale_src_caught=not fresh_digests_match({'source_digest':'0'*64,'runtime_binary_sha256':bd},sd,bd)
+        stale_bin_caught=not fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':'0'*64},sd,bd)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
 def runtime_binary_digest():
     p=os.path.join(ROOT,'rust','matlabc-runtime','target','debug','matlabc-runtime'+('.exe' if os.name=='nt' else ''))
     return hashlib.sha256(io.open(p,'rb').read()).hexdigest() if os.path.isfile(p) else ''
+def fresh_digests_match(lj, src_d, bin_d):
+    return lj.get('source_digest')==src_d and lj.get('runtime_binary_sha256')==bin_d
 def parity_source_digest():
     rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","rust/matlabc-runtime/Cargo.toml","rust/matlabc-rt/Cargo.toml","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
     h=hashlib.sha256()

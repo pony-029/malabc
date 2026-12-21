@@ -656,6 +656,7 @@ impl Runtime {
                 let mut acc=row_vals.remove(0); for v in row_vals { acc=acc.vcat(&v).map_err(map_kerr)?; } Ok(acc)
             }
             Expr::Apply(name,args)=>{
+                if matches!(self.env.get(name),Some(Value::Cell(_))) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell () indexing not in slice; use c{i}",line,col)); }
                 if let Some(a)=self.env.get(name).and_then(md_ref).cloned() {
                     if args.len()==1 {
                         if let Expr::Range(lo,hi)=&args[0] {
@@ -776,6 +777,7 @@ impl Runtime {
                             "mean" => v.mean_auto(), "max" => v.max_auto(), "min" => v.min_auto(), "any" => v.any_all(), "all" => v.all_all(), "diff" => v.diff().map_err(map_kerr)?, _=>unreachable!() };
                         return Ok(out);
                     }
+                    "cellstr" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellstr not in slice",line,col)),
                     _=> Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function {name}"),line,col)),
                 }
             }
@@ -912,7 +914,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Matrix(rows)=>{ if rows.is_empty() { out.push(CoreOp::MakeRow(0)); } else { for r in rows { let len=r.len(); for e in r { compile_expr(e,out,fns)?; } out.push(CoreOp::MakeRow(len)); } out.push(CoreOp::MakeMatrix(rows.len())); } }
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
-            if name=="strsplit" || name=="strjoin" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
+            if name=="strsplit" || name=="strjoin" || name=="cellstr" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
             if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
