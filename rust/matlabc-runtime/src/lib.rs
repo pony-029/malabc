@@ -288,6 +288,7 @@ enum Flow { Next, Break, Continue, Return }
 
 #[derive(Debug, Clone)]
 pub enum Value { Numeric(MdArray), Char(MdArray), String(MdArray), Cell(Vec<MdArray>) }
+fn value_path_guard(what:&str, line:usize, col:usize)->RtError { RtError::new(ErrKind::Internal,"matlabc:ValuePathViolation",format!("{what} reached numeric core path; use Value API"),line,col) }
 fn md_ref(v:&Value)->Option<&MdArray> { match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Some(a), Value::Cell(_)=>None } }
 impl Value {
     pub fn from_mdarray(v: MdArray) -> Value { match v.dtype() { DType::Char => Value::Char(v), DType::String => Value::String(v), _ => Value::Numeric(v) } }
@@ -613,13 +614,13 @@ impl Runtime {
                 Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field access only supports catch err ErrorObject fields",line,col))
             }
             Expr::Var(n)=>{
-                if let Some(v)=self.env.get(n) { return match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Ok(a.clone()), Value::Cell(_)=>Err(RtError::new(ErrKind::Type,"matlabc:UnsupportedSyntax",format!("cell variable {n} cannot be used as numeric value"),line,col)) }; }
+                if let Some(v)=self.env.get(n) { return match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Ok(a.clone()), Value::Cell(_)=>Err(value_path_guard("cell variable",line,col)) }; }
                 if n=="nargin" { return Ok(MdArray::scalar(self.cur_nargin as f64)); }
                 if n=="nargout" { return Ok(MdArray::scalar(self.cur_nargout as f64)); }
                 Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),line,col))
             }
-            Expr::CellLit(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell literal only in assignment or strjoin",line,col)),
-            Expr::CellIndex(base, idx) => self.eval_cell_index_md(base,idx,line,col),
+            Expr::CellLit(_)=>return Err(value_path_guard("cell literal",line,col)),
+            Expr::CellIndex(_, _) => return Err(value_path_guard("cell index",line,col)),
             Expr::Unary(op,a)=>{ let v=self.eval_expr(a,end_ctx,line,col)?; if v.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","numeric operator on string",line,col)); } match op.as_str() { "-"=>v.neg().map_err(map_kerr), "+"=>Ok(v), "~"=>{ let x=v.scalar_value().map_err(map_kerr)?; Ok(MdArray::scalar(if x==0.0 {1.0} else {0.0})) }, _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)) } }
             Expr::Binary(op,a,b)=>{
                 if op=="&&" { let av=self.eval_expr(a,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; if av==0.0 { return Ok(MdArray::scalar(0.0)); } let bv=self.eval_expr(b,end_ctx,line,col)?.scalar_value().map_err(map_kerr)?; return Ok(MdArray::scalar(if bv!=0.0 {1.0} else {0.0})); }
@@ -687,7 +688,7 @@ impl Runtime {
                 }
                 // builtins
                 match name.as_str() {
-                    "strsplit" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strsplit returns a cell; assign to a variable",line,col)),
+                    "strsplit" => return Err(value_path_guard("strsplit",line,col)),
                     "strjoin" => {
                         if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strjoin expects 1 or 2 args",line,col)); }
                         let vals=match self.eval_value_expr(&args[0],None,line,col)? { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
@@ -1554,6 +1555,7 @@ mod tests {
         let e=rt.eval_str("c={1}; z=c+1;").unwrap_err(); assert_eq!(e.identifier,"matlabc:UnsupportedSyntax");
         assert!(matches!(rt.eval_value("c{1}").unwrap(),Value::Numeric(_)));
         assert!(matches!(rt.eval_value("disp(c)").unwrap(),Value::Numeric(_)));
+        let e2=rt.eval_str("c={1}; w=c; q=w+1;").unwrap_err(); assert_eq!(e2.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

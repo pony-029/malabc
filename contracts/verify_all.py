@@ -21,8 +21,10 @@ def selftest_red():
         io.open(hp,'wb').write(oh+b'\n'); bad_h=run(); io.open(hp,'wb').write(oh)
         lp=os.path.join(tmp,'contracts','generated','pilot_plus1','linker.ld'); ol=io.open(lp,encoding='utf-8').read()
         io.open(lp,'w',encoding='utf-8',newline='\n').write(ol.replace('} > ','} > NOPE_')); bad_l=run(); io.open(lp,'w',encoding='utf-8',newline='\n').write(ol)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode}
-        ok=clean.returncode==0 and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc'))
+        ap=os.path.join(tmp,'contracts','generated','pilot_plus1','workspace_audit.json'); ao=io.open(ap,'rb').read()
+        aj=json.loads(ao.decode('utf-8')); aj['generated_artifacts_sha256']='0'*64; io.open(ap,'w',encoding='utf-8',newline='\n').write(json.dumps(aj,ensure_ascii=False,indent=2)+'\n'); bad_a=run(); io.open(ap,'wb').write(ao)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode}
+        ok=clean.returncode==0 and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)

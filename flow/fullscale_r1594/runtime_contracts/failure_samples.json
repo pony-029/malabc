@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 22:53:12",
+  "generated_at": "2026-12-21 23:19:42",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -804,6 +804,26 @@
         "l2": 0,
         "e2": 1,
         "k2": 0
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-26",
+      "category": "string/strsplit-empty-segments",
+      "source": "p=strsplit(\"a,b,\",\",\"); n=length(p); pa=p{1}; pb=p{2}; pe=p{3}; q=strsplit(\",a\",\",\"); qn=length(q); qa=q{1}; qb=q{2}; c={\"\",\"a\",\"\"}; s=strjoin(c,\",\");",
+      "expect": "leading/trailing empty segments preserved; strjoin joins empty elements",
+      "expect_vars": {
+        "n": 3,
+        "qn": 2
+      },
+      "expect_text_vars": {
+        "pa": "a",
+        "pb": "b",
+        "pe": "",
+        "qa": "",
+        "qb": "a",
+        "s": ",a,"
       },
       "check_kind": "structured",
       "implemented": true
