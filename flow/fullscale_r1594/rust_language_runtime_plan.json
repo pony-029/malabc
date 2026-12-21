@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 00:07:16",
+  "generated_at": "2026-12-22 00:14:17",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "按 value_boundary 表继续迁移/登记剩余 MD 分支（索引/赋值/字符串表达式）并保持表机检",
+      "item": "继续从 guarded/md_core 迁出一个真实能力或补齐 CoreVM 对应边界并保持边界表机检",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "String/Cell 深层语义（多行 string 数组/cellstr 实现或锁定/增长填充）继续样本/registry",
+      "item": "String/Cell 深层语义（多行 string 数组/cellstr 扩展/增长填充）继续样本/registry",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_boundary_table_machine_checked_13; value_env_hashmap_value_migrated; eval_expr_converged_guarded; fresh_ledger_tamper_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples75_registry17; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cellstr_ast_minimal_implemented; value_boundary_table_machine_checked_13(4/6/3)+verify_all_gate; value_env_hashmap_value_migrated; eval_expr_converged_guarded; selftest_boundary_tamper_caught; freshness_stale_source_binary_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples76_registry16; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "4c3d3fd08e1542420f3e5932d5002b267a27b09fa34dae809b6a482cca32775d"
+      "wiki_sha256": "301324a158d26a74434bae5a1713ce7665b31fbc2dbd074c55aca0685f17f22c"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +619,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "bb4e0e2aa2615010",
+      "parity_source_digest": "0400ad5a9ca5379a",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "37ba18b5741a3213",
+      "runtime_binary_sha256": "ecc45fdc30abd331",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -642,6 +642,9 @@
         "fresh_check_clean": true,
         "fresh_ledger_source_caught": true,
         "fresh_ledger_binary_caught": true,
+        "boundary_clean": true,
+        "boundary_evidence_caught": true,
+        "boundary_registry_caught": true,
         "ok": true
       }
     }
@@ -705,10 +708,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "bb4e0e2aa2615010",
+    "parity_source_digest": "0400ad5a9ca5379a",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "37ba18b5741a3213",
+    "runtime_binary_sha256": "ecc45fdc30abd331",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -728,6 +731,9 @@
       "fresh_check_clean": true,
       "fresh_ledger_source_caught": true,
       "fresh_ledger_binary_caught": true,
+      "boundary_clean": true,
+      "boundary_evidence_caught": true,
+      "boundary_registry_caught": true,
       "ok": true
     }
   }

@@ -103,7 +103,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
         assert!(ids.insert(id.to_string()), "duplicate registry id {}", id);
         for k in ["id","kind","identifier","source_pattern","reason","owner","re_eval_date"] { assert!(e[k].is_string() && !e[k].as_str().unwrap().is_empty(), "registry {} missing {}", id, k); }
     }
-    assert_eq!(entries.len(),17);
+    assert_eq!(entries.len(),16);
     let e=entries.iter().find(|x| x["id"]=="U-CORE-CELL").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     let mut vm=Runtime::new(); let err=vm.eval_core_vm("c={1}; x=c{1};").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-OP").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
@@ -118,8 +118,6 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-READ").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("c={1,2}; x=c(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
-    let e=entries.iter().find(|x| x["id"]=="U-STR-CELLSTR").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("z=string(['ab';'cd']);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");

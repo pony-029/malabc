@@ -38,7 +38,7 @@ def selftest_red():
         fresh_ok=fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':bd},sd,bd)
         stale_src_caught=not fresh_digests_match({'source_digest':'0'*64,'runtime_binary_sha256':bd},sd,bd)
         stale_bin_caught=not fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':'0'*64},sd,bd)
-        for rel in ('rust/matlabc-runtime/Cargo.toml','rust/matlabc-contracts/Cargo.toml','flow/fullscale_r1594/runtime_contracts/failure_samples.json'):
+        for rel in ('rust/matlabc-runtime/Cargo.toml','rust/matlabc-contracts/Cargo.toml','flow/fullscale_r1594/runtime_contracts/failure_samples.json','flow/fullscale_r1594/runtime_contracts/unsupported.registry.json','flow/fullscale_r1594/runtime_contracts/value_boundary.json'):
             dst=os.path.join(tmp,rel); os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copyfile(os.path.join(ROOT,rel),dst)
         fresh={k:True for k in ('runtime_unit_tests','contracts_tests','corevm_parity_ledger')}
         pl=os.path.join(tmp,'flow','fullscale_r1594','corevm_parity_ledger.json')
@@ -50,8 +50,17 @@ def selftest_red():
         fresh_real_src,_=samples_verifier_check(fresh,tmp,sd,bd)
         pj['source_digest']=sd; pj['runtime_binary_sha256']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         fresh_real_bin,_=samples_verifier_check(fresh,tmp,sd,bd)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        boundary_clean,_=value_boundary_check(tmp)
+        vbp=os.path.join(tmp,'flow','fullscale_r1594','runtime_contracts','value_boundary.json'); vbo=io.open(vbp,'rb').read(); vj=json.loads(vbo.decode('utf-8'))
+        for e in vj.get('entries',[]):
+            if e.get('id')=='V-Alignment-Cellstr': e['evidence_samples']=['MISSING-SAMPLE']
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_ev,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8'))
+        for e in vj.get('entries',[]):
+            if e.get('status')=='guarded_unsupported': e['registry_id']='NOPE-REGISTRY'; break
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_reg,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -92,6 +101,29 @@ def samples_verifier_check(fresh, root=None, src_digest=None, bin_digest=None):
                     fresh_ok[vid]=bool(lj.get('all_green') and digest_ok and bin_ok)
                 else: ok=False; stale.append(vid+':kind'); fresh_ok[vid]=False
         return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x),'fresh':{k:fresh_ok.get(k) for k in sorted(used) if k in fresh_ok},'stale_or_missing':sorted(set(stale)),'tests_not_run':sorted(set(not_run))}
+    except Exception as e:
+        return False, {'error':str(e)}
+def value_boundary_check(root=None):
+    root=root or ROOT
+    try:
+        vb=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','value_boundary.json'),encoding='utf-8'))
+        fs=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','failure_samples.json'),encoding='utf-8'))
+        ur=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','unsupported.registry.json'),encoding='utf-8'))
+        cases={c.get('id'):c for c in fs.get('cases',[])}
+        regs={e.get('id'):e.get('identifier') for e in ur.get('entries',[])}
+        counts={}; errs=[]; ok=True; guarded=0
+        for e in vb.get('entries',[]):
+            eid=e.get('id'); st=e.get('status'); counts[st]=counts.get(st,0)+1
+            if st not in ('value_migrated','guarded_unsupported','md_core'): ok=False; errs.append(str(eid)+':status')
+            ev=e.get('evidence_samples',[])
+            if not ev: ok=False; errs.append(str(eid)+':no_evidence')
+            for sid in ev:
+                if sid not in cases: ok=False; errs.append(str(eid)+':missing_sample:'+str(sid))
+            if st=='guarded_unsupported':
+                guarded+=1; rid=e.get('registry_id'); ident=regs.get(rid)
+                if not ident: ok=False; errs.append(str(eid)+':missing_registry:'+str(rid))
+                elif not any(cases.get(sid,{}).get('expect_error')==ident for sid in ev): ok=False; errs.append(str(eid)+':no_matching_sample')
+        return ok,{'entries':len(vb.get('entries',[])),'statuses':counts,'guarded':guarded,'errors':errs}
     except Exception as e:
         return False, {'error':str(e)}
 def generated_artifacts_sha(wid, root=None):
@@ -215,6 +247,7 @@ def main():
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
     pyok,pyd=python_encoder_parity(); print('VERIFY-ALL-PY-ENCODER-PARITY:',{'checks':pyd,'ok':pyok}); good=good and pyok
+    bdok,bdd=value_boundary_check(); print('VERIFY-ALL-VALUE-BOUNDARY:',{'checks':bdd,'ok':bdok}); good=good and bdok
     gaok,gad=generated_artifacts_check(); print('VERIFY-ALL-GENERATED-ARTIFACTS:',{'checks':gad,'ok':gaok}); good=good and gaok
     svok,svd=samples_verifier_check(fresh); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok

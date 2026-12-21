@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-21 23:59:53",
+  "generated_at": "2026-12-22 00:09:11",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -87,8 +87,8 @@
       "id": "U-CORE-STRCELL",
       "kind": "executor",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "strsplit/strjoin in CoreVM",
-      "reason": "Cell/string bridge AST-only; CoreVM Cell operations explicitly unsupported",
+      "source_pattern": "strsplit/strjoin/cellstr in CoreVM",
+      "reason": "Cell/string bridge (strsplit/strjoin/cellstr) AST-only; CoreVM Cell operations explicitly unsupported",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -143,15 +143,6 @@
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "cell () indexing read",
       "reason": "Cell elements must use {}; c(i) read on Cell explicit unsupported; use c{i}",
-      "owner": "M4",
-      "re_eval_date": "2026-12-26"
-    },
-    {
-      "id": "U-STR-CELLSTR",
-      "kind": "function",
-      "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellstr conversion",
-      "reason": "cellstr conversion not in slice; AST explicit UnsupportedSyntax, CoreVM unsupported",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
