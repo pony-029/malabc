@@ -186,7 +186,14 @@ fn value_boundary_table_consistent() {
         if let Some(ledger)=ev.get("ledger").and_then(|x|x.as_str()) {
             has=true; let lp=format!("{}/{}",root(),ledger); assert!(std::path::Path::new(&lp).is_file(),"allowlist {} missing ledger {}",rid,ledger);
             let lraw=fs::read_to_string(&lp).unwrap(); let lj:Value=serde_json::from_str(&lraw).unwrap();
+            let lc=ev.get("ledger_checks").and_then(|x|x.as_object()).unwrap_or_else(|| panic!("allowlist {} ledger evidence needs ledger_checks",rid));
+            assert_eq!(lc["all_green"],Value::Bool(true),"allowlist {} ledger_checks.all_green required",rid);
+            assert_eq!(lc["match_current_digests"],Value::Bool(true),"allowlist {} ledger_checks.match_current_digests required",rid);
             assert_eq!(lj["all_green"],Value::Bool(true),"allowlist {} ledger not all_green",rid);
+            let pmin=lc["passed_min"].as_u64().expect("passed_min");
+            assert!(lj["passed"].as_u64().unwrap()>=pmin,"allowlist {} ledger passed below threshold",rid);
+            let umax=lc["unsupported_max"].as_u64().expect("unsupported_max");
+            assert!(lj["unsupported"].as_u64().unwrap()<=umax,"allowlist {} ledger unsupported above threshold",rid);
         }
         if let Some(cycle)=ev.get("registry_cycle").and_then(|x|x.as_str()) {
             has=true; let re=regs.get(rid).unwrap();
@@ -202,4 +209,9 @@ fn value_boundary_table_consistent() {
     assert_eq!(sum["registry_guarded"].as_u64().unwrap() as usize,guarded_ids.len());
     assert_eq!(sum["registry_allowlisted"].as_u64().unwrap() as usize,allow.len());
     assert_eq!(regs.len(),guarded_ids.len()+allow.len());
+    let des=doc["string_array_design"].as_object().expect("string_array_design");
+    for k in ["status","registry_id","sample_id","rationale","candidate_variant"] { assert!(!des[k].as_str().unwrap_or("").is_empty(),"string_array_design missing {}",k); }
+    assert_eq!(des["status"],"designed_not_implemented");
+    assert!(regs.contains_key(des["registry_id"].as_str().unwrap()),"string_array_design unknown registry");
+    assert!(cases.contains_key(des["sample_id"].as_str().unwrap()),"string_array_design missing sample");
 }

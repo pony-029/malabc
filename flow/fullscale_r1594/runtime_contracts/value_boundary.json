@@ -130,7 +130,7 @@
     {
       "id": "V-MD-StringOps",
       "status": "md_core",
-      "source_path": "String dtype on MdArray (vector gather/mask, 2D row/col, ops/class)",
+      "source_path": "String dtype on MdArray (operators/class methods only; indexing adapted via Value)",
       "evidence_samples": [
         "STR-01",
         "STR-04",
@@ -138,7 +138,7 @@
         "STR-26"
       ],
       "registry_id": null,
-      "note": "String remains dtype tag on MdArray; scalar/range/colon linear indexing migrated to Value; string arrays locked by registry"
+      "note": "String remains dtype tag on MdArray; scalar/range/colon/gather/mask/2D indexing migrated to Value adapter; true string arrays locked by registry/design"
     },
     {
       "id": "V-MD-CoreVM",
@@ -154,16 +154,18 @@
     {
       "id": "V-Alignment-StringIndex",
       "status": "value_migrated",
-      "source_path": "eval_value_expr Apply(var, scalar/range/colon index) on Char/String via Value::index_linear/slice_linear/flatten_value",
+      "source_path": "eval_value_expr Apply(var, scalar/range/colon/gather/mask/2D-rowcol) on Char/String via Value::index_linear/slice_linear/flatten_value/gather_linear/row_value/col_value/index_2d",
       "evidence_samples": [
         "STR-31",
         "STR-32",
         "STR-33",
         "STR-34",
+        "STR-35",
+        "STR-36",
         "STRING-01"
       ],
       "registry_id": null,
-      "note": "Char/String scalar, Range and Colon indexing return Value preserving dtype; out-of-range badsubscript; vector gather/mask and 2D row/col stay md_core"
+      "note": "Char/String scalar, Range, Colon, vector gather/mask and 2D scalar/row/col indexing return Value preserving dtype; out-of-range badsubscript; operators/class methods remain md_core"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -180,13 +182,25 @@
     "U-CORE-STRCELL": {
       "reason": "CoreVM strsplit/strjoin/cellstr compile boundary tracked by CoreVM parity ledger",
       "evidence": {
-        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json"
+        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
+        "ledger_checks": {
+          "all_green": true,
+          "passed_min": 114,
+          "unsupported_max": 0,
+          "match_current_digests": true
+        }
       }
     },
     "U-M2-BYTECODE": {
       "reason": "CoreVM bytecode container/source-backed mcbc boundary tracked by CoreVM parity ledger",
       "evidence": {
-        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json"
+        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
+        "ledger_checks": {
+          "all_green": true,
+          "passed_min": 114,
+          "unsupported_max": 0,
+          "match_current_digests": true
+        }
       }
     },
     "U-OP-IDX2-GROWTH": {
@@ -251,5 +265,12 @@
     "registry_total": 16,
     "registry_guarded": 7,
     "registry_allowlisted": 9
+  },
+  "string_array_design": {
+    "status": "designed_not_implemented",
+    "registry_id": "U-STR-ARRAY",
+    "sample_id": "STR-08",
+    "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
+    "candidate_variant": "Value::StringArray(Vec<MdArray>) or Value::StringScalar(MdArray) with independent element extents"
   }
 }

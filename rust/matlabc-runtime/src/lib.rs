@@ -308,6 +308,27 @@ impl Value {
         let m=md_ref(self)?;
         MdArray::from_vec_dtype(m.dtype(),&[m.numel()],m.values().to_vec()).ok().map(Value::from_mdarray)
     }
+    pub fn gather_linear(&self, idx:&[usize]) -> Option<Value> {
+        let m=md_ref(self)?; let mut data=Vec::with_capacity(idx.len());
+        for &k in idx { if k<1 || k>m.numel() { return None; } let v=m.get_linear_i64(k as i64).ok()?; data.push(v.values()[0]); }
+        MdArray::from_vec_dtype(m.dtype(),&[data.len()],data).ok().map(Value::from_mdarray)
+    }
+    pub fn row_value(&self, row:usize) -> Option<Value> {
+        let m=md_ref(self)?; let sh=m.shape(); if sh.len()!=2 || row<1 || row>sh[0] { return None; }
+        let (r,c)=(sh[0],sh[1]); let mut data=Vec::with_capacity(c);
+        for j in 0..c { data.push(m.values()[row-1+j*r]); }
+        MdArray::from_vec_dtype(m.dtype(),&[1,c],data).ok().map(Value::from_mdarray)
+    }
+    pub fn col_value(&self, col:usize) -> Option<Value> {
+        let m=md_ref(self)?; let sh=m.shape(); if sh.len()!=2 || col<1 || col>sh[1] { return None; }
+        let r=sh[0]; let mut data=Vec::with_capacity(r);
+        for i in 0..r { data.push(m.values()[i+(col-1)*r]); }
+        MdArray::from_vec_dtype(m.dtype(),&[r,1],data).ok().map(Value::from_mdarray)
+    }
+    pub fn index_2d(&self, row:usize, col:usize) -> Option<Value> {
+        let m=md_ref(self)?; let sh=m.shape(); if sh.len()!=2 || row<1 || row>sh[0] || col<1 || col>sh[1] { return None; }
+        let k=(row-1)+(col-1)*sh[0]+1; m.get_linear_i64(k as i64).ok().map(Value::from_mdarray)
+    }
 }
 pub struct Runtime { env: HashMap<String, Value>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Runtime {
@@ -399,6 +420,19 @@ impl Runtime {
                                 if let Some(out)=v.index_linear(idx) { return Ok(out); }
                                 return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("index {} out of range",idx),line,col));
                             }
+                            let v=self.env.get(name).cloned().unwrap();
+                            let idxs:Vec<usize>=if iv.numel()==len && len>1 { iv.values().iter().enumerate().filter(|(_,x)|**x!=0.0).map(|(i,_)|i+1).collect() } else { let mut vv=Vec::new(); for &x in iv.values() { let k=self.index_int(&MdArray::scalar(x)).map_err(|e| e.at(&self.file,line))?; vv.push(k); } vv };
+                            if let Some(out)=v.gather_linear(&idxs) { return Ok(out); }
+                            return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","index out of range",line,col));
+                        }
+                    }
+                } else if args.len()==2 {
+                    let sh=self.env.get(name).and_then(md_ref).map(|m|m.shape().to_vec()).unwrap_or_default();
+                    if sh.len()==2 { let (r,c)=(sh[0],sh[1]); let v=self.env.get(name).cloned().unwrap();
+                        match (&args[0],&args[1]) {
+                            (Expr::Colon, jx)=>{ let jv=self.eval_expr_md(jx,Some(c),line,col)?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.col_value(j) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","column index out of range",line,col)); }
+                            (ix, Expr::Colon)=>{ let iv=self.eval_expr_md(ix,Some(r),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.row_value(i) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","row index out of range",line,col)); }
+                            (ix, jx)=>{ let iv=self.eval_expr_md(ix,Some(r),line,col)?; let jv=self.eval_expr_md(jx,Some(c),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; if let Some(out)=v.index_2d(i,j) { return Ok(out); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","2d index out of range",line,col)); }
                         }
                     }
                 }
@@ -1639,6 +1673,15 @@ mod tests {
         assert!(matches!(rt.eval_value("s(2:end)").unwrap(),Value::String(_)));
         assert_eq!(rt.eval_str("z=s(1:5);").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("z=ch(4:2);").unwrap_err().identifier,"MATLAB:badsubscript");
+    }
+    #[test] fn value_string_gather_and_2d_adapter() {
+        let mut rt=Runtime::new(); rt.eval_str("s=\"abcd\"; g=s([1 3]); p=s([1 0 1 0]); ch=['ab';'cd']; r=ch(2,:); col=ch(:,2); e=ch(1,2);").unwrap();
+        let txt=|n:&str| -> String { rt.get_var(n).unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect() };
+        assert_eq!(txt("g"),"ac"); assert_eq!(txt("p"),"ac"); assert_eq!(txt("r"),"cd"); assert_eq!(txt("col"),"bd"); assert_eq!(txt("e"),"b");
+        assert_eq!(rt.get_var("g").unwrap().dtype(),DType::String); assert_eq!(rt.get_var("p").unwrap().dtype(),DType::String);
+        assert_eq!(rt.get_var("r").unwrap().dtype(),DType::Char); assert_eq!(rt.get_var("e").unwrap().dtype(),DType::Char);
+        assert_eq!(rt.eval_str("z=s([1 2 5]);").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("z=ch(3,:);").unwrap_err().identifier,"MATLAB:badsubscript");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

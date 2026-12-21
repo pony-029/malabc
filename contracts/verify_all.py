@@ -50,6 +50,8 @@ def selftest_red():
         fresh_real_src,_=samples_verifier_check(fresh,tmp,sd,bd)
         pj['source_digest']=sd; pj['runtime_binary_sha256']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         fresh_real_bin,_=samples_verifier_check(fresh,tmp,sd,bd)
+        pj['source_digest']=sd; pj['runtime_binary_sha256']=bd; pj['all_green']=True; pj['passed']=114; pj['unsupported']=0
+        io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         boundary_clean,_=value_boundary_check(tmp)
         vbp=os.path.join(tmp,'flow','fullscale_r1594','runtime_contracts','value_boundary.json'); vbo=io.open(vbp,'rb').read(); vj=json.loads(vbo.decode('utf-8'))
         for e in vj.get('entries',[]):
@@ -73,8 +75,14 @@ def selftest_red():
         io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_aev,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
         vj=json.loads(vbo.decode('utf-8')); del vj['registry_allowlist']['U-SYN-CLASSDEF']
         io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_acov,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        vj=json.loads(vbo.decode('utf-8')); vj['registry_allowlist']['U-CORE-STRCELL']['evidence']['ledger_checks']['passed_min']=999
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_aledger,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        vj=json.loads(vbo.decode('utf-8')); vj['string_array_design']['sample_id']='MISSING'
+        io.open(vbp,'w',encoding='utf-8',newline='\n').write(json.dumps(vj,ensure_ascii=False,indent=2)+'\n'); boundary_design,_=value_boundary_check(tmp); io.open(vbp,'wb').write(vbo)
+        pjo=io.open(pl,'rb').read(); pjt=json.loads(pjo.decode('utf-8')); pjt['passed']=0
+        io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pjt,ensure_ascii=False,indent=2)+'\n'); boundary_ledger_thresh,_=value_boundary_check(tmp); io.open(pl,'wb').write(pjo)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_design) and (not boundary_ledger_thresh) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -163,7 +171,16 @@ def value_boundary_check(root=None):
                 else:
                     try:
                         lj=json.load(io.open(lp,encoding='utf-8'))
-                        if not lj.get('all_green'): ok=False; errs.append('allowlist:'+str(rid)+':ledger_not_green')
+                        lc=ev.get('ledger_checks')
+                        if not isinstance(lc,dict): ok=False; errs.append('allowlist:'+str(rid)+':missing_ledger_checks')
+                        else:
+                            if lc.get('all_green') is not True: ok=False; errs.append('allowlist:'+str(rid)+':ledger_checks_all_green')
+                            if not lj.get('all_green'): ok=False; errs.append('allowlist:'+str(rid)+':ledger_not_green')
+                            pmin=lc.get('passed_min'); umax=lc.get('unsupported_max')
+                            if not isinstance(pmin,int) or lj.get('passed',-1)<pmin: ok=False; errs.append('allowlist:'+str(rid)+':ledger_passed_threshold')
+                            if not isinstance(umax,int) or lj.get('unsupported',10**9)>umax: ok=False; errs.append('allowlist:'+str(rid)+':ledger_unsupported_threshold')
+                            if lc.get('match_current_digests') is not True: ok=False; errs.append('allowlist:'+str(rid)+':ledger_checks_digest_binding')
+                            elif not fresh_digests_match(lj,parity_source_digest(),runtime_binary_digest()): ok=False; errs.append('allowlist:'+str(rid)+':ledger_digest_mismatch')
                     except Exception: ok=False; errs.append('allowlist:'+str(rid)+':ledger_unreadable')
             if 'registry_cycle' in ev:
                 has=True; cyc=ev.get('registry_cycle')
@@ -179,7 +196,13 @@ def value_boundary_check(root=None):
         summary=vb.get('summary',{})
         for k,v in expected.items():
             if summary.get(k)!=v: ok=False; errs.append('summary:'+k+':expected_'+str(v)+'_got_'+str(summary.get(k)))
-        return ok,{'entries':len(entries),'statuses':counts,'guarded':guarded,'registry_total':len(regs),'registry_guarded':len(guarded_ids),'registry_allowlisted':len(allow),'summary_ok':all(summary.get(k)==v for k,v in expected.items()),'errors':errs}
+        des=vb.get('string_array_design',{})
+        for k in ('status','registry_id','sample_id','rationale','candidate_variant'):
+            if not des.get(k): ok=False; errs.append('string_array_design:missing:'+k)
+        if des.get('status') and des.get('status')!='designed_not_implemented': ok=False; errs.append('string_array_design:status')
+        if des.get('registry_id') and des.get('registry_id') not in regs: ok=False; errs.append('string_array_design:registry_missing')
+        if des.get('sample_id') and des.get('sample_id') not in cases: ok=False; errs.append('string_array_design:sample_missing')
+        return ok,{'entries':len(entries),'statuses':counts,'guarded':guarded,'registry_total':len(regs),'registry_guarded':len(guarded_ids),'registry_allowlisted':len(allow),'summary_ok':all(summary.get(k)==v for k,v in expected.items()),'string_array_design':bool(des),'errors':errs}
     except Exception as e:
         return False, {'error':str(e)}
 def generated_artifacts_sha(wid, root=None):
