@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 00:48:47",
+  "generated_at": "2026-12-21 21:41:54",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -629,6 +629,83 @@
       "expect_error": "matlabc:TypeError",
       "implemented": true,
       "check_kind": "executable"
+    },
+    {
+      "id": "STR-12",
+      "category": "string/strsplit-whitespace",
+      "source": "p=strsplit(\" a  b \",\" \"); n=length(p); a=p{1}; b=p{2};",
+      "expect": "whitespace split",
+      "expect_vars": {
+        "n": 2
+      },
+      "expect_text_vars": {
+        "a": "a",
+        "b": "b"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-13",
+      "category": "string/strsplit-multichar",
+      "source": "p=strsplit(\"a--b--c\",\"--\"); n=length(p); a=p{1}; c=p{3};",
+      "expect": "multi-char delimiter",
+      "expect_vars": {
+        "n": 3
+      },
+      "expect_text_vars": {
+        "a": "a",
+        "c": "c"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-14",
+      "category": "string/strjoin-default",
+      "source": "c={\"x\",\"y\"}; j=strjoin(c);",
+      "expect": "default delimiter space",
+      "expect_text_vars": {
+        "j": "x y"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-15",
+      "category": "string/strjoin-nonnumeric-error",
+      "source": "c={1,2}; x=strjoin(c,\",\");",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-16",
+      "category": "string/strjoin-noncell-error",
+      "source": "x=strjoin(1,\",\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-17",
+      "category": "string/strcat-matrix-error",
+      "source": "x=strcat(\"ab\", ['cd'; 'ef']);",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-18",
+      "category": "string/strfind-empty",
+      "source": "f=strfind(\"abc\",\"\"); n=length(f);",
+      "expect": "empty pattern -> empty result",
+      "expect_vars": {
+        "f": [],
+        "n": 0
+      },
+      "check_kind": "structured",
+      "implemented": true
     }
   ],
   "verifiers": {

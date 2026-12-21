@@ -280,10 +280,23 @@ impl WorkspaceEntry { pub fn format(&self) -> String { format!("{}: {:?} (numel=
 #[derive(Debug, Clone, PartialEq)]
 enum Flow { Next, Break, Continue, Return }
 
+#[derive(Debug, Clone)]
+pub enum Value { Numeric(MdArray), Char(MdArray), String(MdArray), Cell(Vec<MdArray>) }
+impl Value {
+    pub fn from_mdarray(v: MdArray) -> Value { match v.dtype() { DType::Char => Value::Char(v), DType::String => Value::String(v), _ => Value::Numeric(v) } }
+    pub fn to_mdarray(self) -> Result<MdArray, ()> { match self { Value::Numeric(v) | Value::Char(v) | Value::String(v) => Ok(v), Value::Cell(_) => Err(()) } }
+    pub fn cell_items(&self) -> Option<&[MdArray]> { if let Value::Cell(v)=self { Some(v) } else { None } }
+    pub fn type_name(&self) -> &'static str { match self { Value::Numeric(v) => v.dtype().name(), Value::Char(_) => "char", Value::String(_) => "string", Value::Cell(_) => "cell" } }
+}
 pub struct Runtime { env: HashMap<String, MdArray>, cells: HashMap<String, Vec<MdArray>>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Runtime {
     pub fn new() -> Self { Runtime { env: HashMap::new(), cells: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, last_error: None, error_vars: HashMap::new(), warnings: Vec::new(), output: String::new(), file: "<eval>".into() } }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name) }
+    pub fn get_value(&self, name: &str) -> Option<Value> {
+        if let Some(v)=self.env.get(name) { return Some(Value::from_mdarray(v.clone())); }
+        if let Some(cs)=self.cells.get(name) { return Some(Value::Cell(cs.clone())); }
+        None
+    }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
         let ts=lex(src).map_err(|e| e.at(file,0))?; let mut ps=Parser::new(ts); let program=ps.parse_program().map_err(|e| e.at(file,0))?;
@@ -1477,6 +1490,17 @@ mod tests {
         let e=rt.eval_str("x=strsplit(\"ab\",\"\");").unwrap_err(); assert_eq!(e.identifier,"matlabc:TypeError");
         let e2=rt.eval_str("z=strsplit(\"a,b\",\",\");").unwrap(); assert_eq!(e2.output,""); // assignment supported
         assert_eq!(rt.eval_str("disp(p);").unwrap().output.starts_with("cell(3)"),true);
+    }
+    #[test] fn value_enum_adapter_minimal() {
+        let mut rt=Runtime::new(); rt.eval_str("a=1; b='hi'; c=\"hi\"; d={1,'x'};").unwrap();
+        assert!(matches!(rt.get_value("a"),Some(Value::Numeric(_))));
+        assert!(matches!(rt.get_value("b"),Some(Value::Char(_))));
+        assert!(matches!(rt.get_value("c"),Some(Value::String(_))));
+        assert!(matches!(rt.get_value("d"),Some(Value::Cell(_))));
+        assert!(rt.get_value("missing").is_none());
+        assert_eq!(rt.get_value("a").unwrap().type_name(),"f64");
+        let vb=rt.get_value("b").unwrap(); assert_eq!(vb.type_name(),"char"); assert!(vb.to_mdarray().is_ok());
+        let vd=rt.get_value("d").unwrap(); assert_eq!(vd.cell_items().unwrap().len(),2); assert!(vd.to_mdarray().is_err());
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

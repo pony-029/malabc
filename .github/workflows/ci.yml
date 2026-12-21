@@ -56,7 +56,14 @@ jobs:
         run: python tools/check_all.py --quiet
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.89.0
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust/matlabc-runtime -> target
+            rust/matlabc-contracts -> target
 
       - name: Contracts + CoreVM fixed acceptance
         timeout-minutes: 15

@@ -27,10 +27,10 @@ def selftest_red():
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
 def parity_source_digest():
-    rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
+    rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","rust/matlabc-runtime/Cargo.toml","rust/matlabc-rt/Cargo.toml","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
     h=hashlib.sha256()
     for rel in rels:
-        p=os.path.join(ROOT,rel); h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(io.open(p,'rb').read()); h.update(b'\0')
+        p=os.path.join(ROOT,rel); h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(io.open(p,'rb').read().replace(b'\r\n', b'\n')); h.update(b'\0')
     return h.hexdigest()
 def samples_verifier_check(fresh):
     try:
