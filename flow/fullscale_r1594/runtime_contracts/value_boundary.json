@@ -59,17 +59,17 @@
         "CELL-11"
       ],
       "registry_id": null,
-      "note": "Cell () read scalar/range/mask/colon implemented; assignment still guarded by U-CELL-PAREN-ASSIGN"
+      "note": "Cell () read scalar/range/mask/colon implemented; scalar c(i)={v} assignment also implemented; non-cell RHS remains guarded U-CELL-PAREN-ASSIGN"
     },
     {
       "id": "V-Guard-CellParenAssign",
       "status": "guarded_unsupported",
-      "source_path": "StmtKind::IdxAssign target Cell variable (c(i)=v)",
+      "source_path": "Cell () assignment invalid cases: non-cell RHS, multi-element RHS, out-of-range (scalar c(i)={v} implemented)",
       "evidence_samples": [
         "CELL-09"
       ],
       "registry_id": "U-CELL-PAREN-ASSIGN",
-      "note": "Cell indexed assignment must use c{i}=v; explicit UnsupportedSyntax"
+      "note": "c(i)={v} implemented; non-cell RHS/multi RHS raises matlabc:TypeError (CELL-09), out-of-range badsubscript; c(i)=v numeric explicit TypeError"
     },
     {
       "id": "V-Alignment-Cellstr",
@@ -330,5 +330,5 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "eef81762b0b719db398cc87569d429defbc75d4558d4375e60c759231ca6f414"
+  "content_sha256": "9096f05a2be7269110d3af292fa327ba9e33694fafebd0c9824755b5a0bb8c6b"
 }

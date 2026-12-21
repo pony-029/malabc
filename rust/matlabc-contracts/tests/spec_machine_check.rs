@@ -115,8 +115,8 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={{1},2};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(eval("c={}; c{1}={\"a\"};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=strjoin({\"a\",\"b\"},\"-\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
-    let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-ASSIGN").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-ASSIGN").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
+    assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("s=string(['ab';'cd']); x=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
@@ -149,6 +149,7 @@ fn value_boundary_table_consistent() {
     assert_content_sha(&regdoc,"unsupported_registry");
     let braw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/content_binding.json",root())).unwrap();
     let bdoc: Value=serde_json::from_str(&braw).unwrap();
+    assert_content_sha(&bdoc,"content_binding");
     assert_eq!(bdoc["schema"],"runtime-contracts-bundle/v1");
     for (k,doc) in [("failure_samples.json",&fsdoc),("value_boundary.json",&doc),("unsupported.registry.json",&regdoc)] {
         assert_eq!(bdoc["files"][k],doc["content_sha256"],"bundle hash mismatch for {}",k);

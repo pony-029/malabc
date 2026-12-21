@@ -205,6 +205,7 @@ impl Parser {
                 match e {
                     Expr::Var(n)=>return Ok(Stmt{kind:StmtKind::CellAssign(n,items),line,col}),
                     Expr::CellIndex(base,idx)=>{ if let Expr::Var(n)=*base { return Ok(Stmt{kind:StmtKind::CellIdxAssign(n,*idx,Expr::CellLit(items)),line,col}); } }
+                    Expr::Apply(n,args)=>return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,Expr::CellLit(items)),line,col}),
                     _=>{}
                 }
                 return Err(self.err("matlabc:ParseError","cell literal must assign to variable or cell element"));
@@ -690,7 +691,15 @@ impl Runtime {
                     let repl=match rv { Value::String(m)|Value::Char(m)=> { let sh=m.shape(); let shape=if sh.len()==2 && sh[0]==1 { sh.to_vec() } else if sh.len()==1 { vec![1,sh[0]] } else { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array row assignment expects 1-row string/char",s.line,s.col)); }; MdArray::from_vec_dtype(DType::String,&shape,m.values().to_vec()).map_err(map_kerr)? }, Value::StringArray(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested string array assignment not in slice",s.line,s.col)), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array row assignment expects string/char row",s.line,s.col)) };
                     let mut rows=rows; rows[idx-1]=repl; self.env.insert(n.clone(),Value::StringArray(rows)); return Ok(());
                 }
-                if matches!(self.env.get(n),Some(Value::Cell(_))) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment not in slice",s.line,s.col)); }
+                if let Some(Value::Cell(mut rows))=self.env.get(n).cloned() {
+                    if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment arity not in slice",s.line,s.col)); }
+                    let rv=self.eval_value_expr(e,None,s.line,s.col)?;
+                    let newcells=match rv { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment expects cell RHS",s.line,s.col)) };
+                    let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
+                    if idx<1 || idx>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren assignment out of range",s.line,s.col)); }
+                    if newcells.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment scalar index expects 1 cell RHS element",s.line,s.col)); }
+                    rows[idx-1]=newcells[0].clone(); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                }
                 let val=self.eval_expr(e,None,s.line,s.col)?; let mut a=self.env.get(n).and_then(md_ref).cloned().unwrap_or_else(|| MdArray::scalar(0.0));
                 if a.dtype()==DType::String {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string indexed assign arity",s.line,s.col)); }
@@ -1850,6 +1859,14 @@ mod tests {
         assert!(matches!(rt.get_value("one"),Some(Value::Cell(v)) if v.len()==1));
         assert_eq!(rt.eval_str("z=c(4:5);").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("z=c(1,2);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    }
+    #[test] fn cell_paren_assign_requires_cell_rhs() {
+        let mut rt=Runtime::new(); rt.eval_str("c={1,2}; c(1)={9}; a=c{1}; b=c{2}; n=length(c);").unwrap();
+        assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(),9.0); assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(),2.0); assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.eval_str("c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("c(1)={7,8};").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("c(3)={1};").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert!(matches!(rt.get_value("c"),Some(Value::Cell(v)) if v.len()==2));
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
