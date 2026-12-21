@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 00:34:39",
+  "generated_at": "2026-12-22 00:40:07",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -580,7 +580,7 @@
     {
       "id": "STR-08",
       "category": "string/array-boundary",
-      "source": "s=string(['ab';'cd']); x=s(1);",
+      "source": "s=string(['ab';'cd']); x=s(1:2);",
       "expect_error": "matlabc:UnsupportedSyntax",
       "implemented": true,
       "executable": true,
@@ -1040,6 +1040,32 @@
         "b": "cd"
       },
       "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-39",
+      "category": "string/array-row-index-assign",
+      "source": "s=string(['ab'; 'cd']); a=s(1); s(2)=\"xy\"; b=s(2); c=a+b; n=length(s); ka=isstring(a); ks=isstring(c);",
+      "expect": "StringArray row index/assign/concat preserve String",
+      "expect_vars": {
+        "n": 2,
+        "ka": 1,
+        "ks": 1
+      },
+      "expect_text_vars": {
+        "a": "ab",
+        "b": "xy",
+        "c": "abxy"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-40",
+      "category": "string/array-row-assign-oob",
+      "source": "s=string(['ab'; 'cd']); s(3)=\"x\";",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
       "implemented": true
     }
   ],

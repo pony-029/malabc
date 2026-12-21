@@ -1,4 +1,5 @@
 use matlabc_runtime::Runtime;
+use matlabc_contracts::{sha256, hex};
 use serde_json::Value;
 use std::collections::HashSet;
 use std::fs;
@@ -120,7 +121,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; x=c(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("s=string(['ab';'cd']); x=s(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert_eq!(eval("s=string(['ab';'cd']); x=s(1:2);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-JOIN-INPUT").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
     assert_eq!(eval("c={1,2}; x=strjoin(c,\",\");").unwrap_err().identifier,"matlabc:TypeError");
     let e=entries.iter().find(|x| x["id"]=="U-STR-SPLIT-ARGS").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
@@ -200,6 +201,11 @@ fn value_boundary_table_consistent() {
             assert!(lj["failed"].as_u64().unwrap()<=fmax,"allowlist {} ledger failed above threshold",rid);
             let mmax=lc["mismatch_max"].as_u64().expect("mismatch_max");
             assert!(lj["mismatch"].as_u64().unwrap()<=mmax,"allowlist {} ledger mismatch above threshold",rid);
+            let cf=lc["canonical_fields"].as_array().expect("canonical_fields");
+            let mut map=serde_json::Map::new();
+            for k in cf { let ks=k.as_str().expect("field name"); assert!(lj.get(ks).is_some(),"allowlist {} ledger missing canonical field {}",rid,ks); map.insert(ks.to_string(), lj[ks].clone()); }
+            let cj=serde_json::to_string(&Value::Object(map)).unwrap();
+            assert_eq!(hex(&sha256(cj.as_bytes())),lc["canonical_digest"].as_str().expect("canonical_digest"),"allowlist {} canonical ledger digest mismatch",rid);
         }
         if let Some(cycle)=ev.get("registry_cycle").and_then(|x|x.as_str()) {
             has=true; let re=regs.get(rid).unwrap();
