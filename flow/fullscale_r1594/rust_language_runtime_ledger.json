@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-21 22:49:46",
+  "ts": "2026-12-21 22:54:22",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 44,
+      "passed": 45,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 172,
+  "passed": 173,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -150,7 +150,8 @@
       "Value enum minimal adapter(Numeric/Char/String/Cell, get_value) with zero numeric regression; Cell/String boundary registry 13 entries + STR-12..18 samples; source_digest includes Cargo.toml + CI Rust pinned 1.89.0/cache; runtime 42/42, parity 114/114, contracts 6/6",
       "True Value storage migration: Runtime.env HashMap<String,Value>, Cell merged into Value::Cell, zero numeric/parity regression; CellLit for strjoin direct literal + strsplit default whitespace; runtime_binary_sha256 freshness; 59 samples, runtime 42/42, parity 114/114",
       "eval_value returns Value and Assign/Cell copy/strsplit/strjoin/CellLit migrated; nested cell boundary U-NESTED-CELL; generated_artifacts_sha256 aggregate check in verify_all; 62 samples, registry 14; runtime 43/43, parity 114/114",
-      "Cell branches migrated to eval_value/Value (CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/unpack; env_cell removed); STR-23/24 empty-cell/cell-value errors; verify_consistency validates generated_artifacts_sha256 vs recomputation+per-file hashes; 64 samples/14 registry; runtime 44/44 parity 114/114"
+      "Cell branches migrated to eval_value/Value (CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/unpack; env_cell removed); STR-23/24 empty-cell/cell-value errors; verify_consistency validates generated_artifacts_sha256 vs recomputation+per-file hashes; 64 samples/14 registry; runtime 44/44 parity 114/114",
+      "eval_expr converges through eval_value_expr; env_md/env_cell removed; AST isempty; STR-25/CELL-08 empty-cell/growth-fill boundaries; generated_artifacts digest in consistency ledger + three-way check; 66 samples/14 registry; runtime 45/45 parity 114/114"
     ]
   },
   "octave_reference": {
@@ -206,7 +207,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "9e242128445d6a2192061962f4aea7ea0dbc50a65313bf4e8f36394af9d76010",
+    "wiki_sha256": "4677863b23cc38df0168502ffef1fdfd017181b534442025affbeb602f83f9a2",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -332,13 +333,14 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "5256903b02b3f875",
+      "parity_source_digest": "af75041b849a1ebc",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "4838ab31e06f7e5c",
+      "runtime_binary_sha256": "70f21fd7cf7a05e1",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
-      "consistency_generated_digest_checked": true
+      "consistency_generated_digest_checked": true,
+      "generated_artifacts_three_way": "audit + consistency ledger + workspace ledger + recomputed files all equal; verify_consistency gen_art_sha + verify_all GENERATED-ARTIFACTS"
     },
     "verify_all_rust_contracts": {
       "schema_hash": "14df3265dd5df6be",
@@ -390,7 +392,8 @@
     "value_env_migration": "Runtime.env is now HashMap<String,Value> (Numeric/Char/String/Cell); cells side table merged into Value::Cell; get_var/get_value same source; numeric MdArray paths unchanged; zero regression 42/42 + parity 114/114",
     "string_more4": "strsplit(s) single-arg default whitespace; strjoin accepts direct Cell literal Expr::CellLit; Cell literal only in assignment/strjoin else UnsupportedSyntax",
     "eval_value": "Runtime::eval_value/eval_value_expr returns Value; Assign uses Value path (Cell copy d=c supported); CellLit/strsplit/strjoin migrated into eval_value; nested cell {{1},2} explicit UnsupportedSyntax",
-    "eval_value_migration": "CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/[c{:}] unpack use eval_value_expr/Value; env_cell helper removed; helper eval_cell_index_md shared; nested Cell value assignment explicit UnsupportedSyntax"
+    "eval_value_migration": "CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/[c{:}] unpack use eval_value_expr/Value; env_cell helper removed; helper eval_cell_index_md shared; nested Cell value assignment explicit UnsupportedSyntax",
+    "eval_expr_convergence": "eval_expr wrapper -> eval_value_expr -> Value -> MdArray; old implementation renamed eval_expr_md; env_md/env_cell both removed; AST isempty added (Cell-aware) matching CoreVM"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -451,19 +454,20 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "5256903b02b3f875",
+    "parity_source_digest": "af75041b849a1ebc",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "4838ab31e06f7e5c",
+    "runtime_binary_sha256": "70f21fd7cf7a05e1",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
-    "consistency_generated_digest_checked": true
+    "consistency_generated_digest_checked": true,
+    "generated_artifacts_three_way": "audit + consistency ledger + workspace ledger + recomputed files all equal; verify_consistency gen_art_sha + verify_all GENERATED-ARTIFACTS"
   },
   "behavior_spec_counts": {
-    "failure_samples": 64,
+    "failure_samples": 66,
     "unsupported_registry_entries": 14,
     "check_kinds": {
-      "structured": 29,
+      "structured": 31,
       "executable": 15,
       "runtime_unit": 2,
       "unimplemented": 1,

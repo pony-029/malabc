@@ -1,7 +1,7 @@
 {
   "schema": "contracts-consistency/v1",
   "run_id": "FS-R1594-CONTRACTS-CONSISTENCY-20261220",
-  "ts": "2026-12-21 22:50:13",
+  "ts": "2026-12-21 22:54:50",
   "counts": {
     "target_profiles": 2,
     "mappings": 6,
@@ -20,6 +20,11 @@
       "selftest_ok": true
     }
   },
+  "generated_artifacts": {
+    "pilot_hcat2": "28f45d971fe3494f419e9a8e7a4f2ff3666590c8f1654573478c4c7c328cc1c6",
+    "pilot_plus1": "65ffcf09b021210e196519a1b01e2438f089f7f42b8b65431c95fde8feed6ebb",
+    "pilot_sum_by_row": "782372316b1daa43654c91333fc4056ef00d2e7abd09b51a6d24ac6f8f76f59d"
+  },
   "workspaces": {
     "pilot_hcat2": {
       "checks": [],
@@ -27,6 +32,7 @@
         "tcm": 368
       },
       "manifest_sha16": "79139e6329c9f3d8",
+      "generated_artifacts_sha256": "28f45d971fe3494f419e9a8e7a4f2ff3666590c8f1654573478c4c7c328cc1c6",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,
@@ -39,6 +45,7 @@
         "tcm": 224
       },
       "manifest_sha16": "050911189a91bb85",
+      "generated_artifacts_sha256": "65ffcf09b021210e196519a1b01e2438f089f7f42b8b65431c95fde8feed6ebb",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,
@@ -51,6 +58,7 @@
         "dtcm": 240
       },
       "manifest_sha16": "937bc8dd07f888a0",
+      "generated_artifacts_sha256": "782372316b1daa43654c91333fc4056ef00d2e7abd09b51a6d24ac6f8f76f59d",
       "linker_rc": 0,
       "linker_warnings_memory_region": false,
       "linker_ok": true,

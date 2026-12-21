@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 22:49:46",
+  "generated_at": "2026-12-21 22:54:22",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "将 eval_expr 的 Cell 失败/剩余特判彻底收敛到 Value API，或让 eval_expr 直接返回 Value 兼容包装",
+      "item": "移除 eval_expr_md 中残留 Cell 失败辅助分支，或迁移剩余特殊字符串/索引路径逐步统一",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "空 Cell/空字符串/strsplit/strjoin 更深语义及 string 数组边界按 registry 推进",
+      "item": "继续推进 String 数组/empty-cell 深层语义或 CoreVM Cell 边界决策（先样本/registry）",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_value_cell_branches_migrated_env_cell_removed; generated_artifacts_digest_consistency_checked; runtime_binary_digest_freshness; failure_samples64_registry14; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_expr_converged_no_env_helpers; generated_artifacts_three_way_checked; runtime_binary_digest_freshness; failure_samples66_registry14; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "9e242128445d6a2192061962f4aea7ea0dbc50a65313bf4e8f36394af9d76010"
+      "wiki_sha256": "4677863b23cc38df0168502ffef1fdfd017181b534442025affbeb602f83f9a2"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,13 +619,14 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "5256903b02b3f875",
+      "parity_source_digest": "af75041b849a1ebc",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "4838ab31e06f7e5c",
+      "runtime_binary_sha256": "70f21fd7cf7a05e1",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
-      "consistency_generated_digest_checked": true
+      "consistency_generated_digest_checked": true,
+      "generated_artifacts_three_way": "audit + consistency ledger + workspace ledger + recomputed files all equal; verify_consistency gen_art_sha + verify_all GENERATED-ARTIFACTS"
     }
   },
   "rust_contracts": {
@@ -687,12 +688,13 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "5256903b02b3f875",
+    "parity_source_digest": "af75041b849a1ebc",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "4838ab31e06f7e5c",
+    "runtime_binary_sha256": "70f21fd7cf7a05e1",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
-    "consistency_generated_digest_checked": true
+    "consistency_generated_digest_checked": true,
+    "generated_artifacts_three_way": "audit + consistency ledger + workspace ledger + recomputed files all equal; verify_consistency gen_art_sha + verify_all GENERATED-ARTIFACTS"
   }
 }

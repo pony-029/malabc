@@ -70,9 +70,13 @@ def generated_artifacts_sha(wid):
 def generated_artifacts_check():
     res={}
     try:
+        cc=load('flow/fullscale_r1594/contracts_consistency_ledger.json'); wsl=load('flow/fullscale_r1594/workspace_pilot_ledger.json')
+        wmap={x.get('workspace'):x.get('generated_artifacts_sha256') for x in wsl.get('workspaces',[])}
         for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
             audit=json.load(io.open(os.path.join(ROOT,'contracts','generated',wid,'workspace_audit.json'),encoding='utf-8'))
-            res[wid]=(audit.get('generated_artifacts_sha256')==generated_artifacts_sha(wid))
+            actual=generated_artifacts_sha(wid)
+            asha=audit.get('generated_artifacts_sha256'); csha=cc.get('generated_artifacts',{}).get(wid); wsha=wmap.get(wid)
+            res[wid]=(asha==actual and csha==actual and wsha==actual)
         return all(res.values()),res
     except Exception as e:
         return False,{'error':str(e)}

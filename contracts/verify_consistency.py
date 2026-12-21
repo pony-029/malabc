@@ -136,12 +136,12 @@ def main():
         bout=br.stdout.decode('utf-8','replace').lower()
         linker_red_caught=(br.returncode!=0 or 'not declared' in bout or 'cannot find' in bout)
         if not linker_red_caught: we.append('linker red sample not rejected')
-        per_ws[wid]={'checks':we,'used_bytes':used,'manifest_sha16':msha[:16],'linker_rc':ld.returncode,'linker_warnings_memory_region':('not declared' in lout),'linker_ok':link_ok,'linker_red_caught':linker_red_caught,'tamper_rejected':tamper_ok}
+        per_ws[wid]={'checks':we,'used_bytes':used,'manifest_sha16':msha[:16],'generated_artifacts_sha256':audit.get('generated_artifacts_sha256',''),'linker_rc':ld.returncode,'linker_warnings_memory_region':('not declared' in lout),'linker_ok':link_ok,'linker_red_caught':linker_red_caught,'tamper_rejected':tamper_ok}
         if we: errors.append(wid+': '+'; '.join(we))
     selftest=CM.selftest(); checks['manifest_selftest']=selftest
     if not selftest.get('selftest_ok'): errors.append('manifest selftest failed')
     con.close()
-    let={'schema':'contracts-consistency/v1','run_id':'FS-R1594-CONTRACTS-CONSISTENCY-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'counts':counts,'checks':checks,'workspaces':per_ws,'errors':errors,'all_green':not errors}
+    let={'schema':'contracts-consistency/v1','run_id':'FS-R1594-CONTRACTS-CONSISTENCY-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'counts':counts,'checks':checks,'generated_artifacts':{k:v.get('generated_artifacts_sha256','') for k,v in per_ws.items()},'workspaces':per_ws,'errors':errors,'all_green':not errors}
     lp=os.path.join(ROOT,'flow','fullscale_r1594','contracts_consistency_ledger.json'); os.makedirs(os.path.dirname(lp),exist_ok=True)
     io.open(lp,'w',encoding='utf-8',newline='\n').write(json.dumps(let,ensure_ascii=False,indent=2)+'\n')
     print('CONTRACTS-CONSISTENCY:',{'counts':counts,'checks':checks,'workspaces':{k:{'linker_rc':v['linker_rc'],'linker_ok':v['linker_ok'],'manifest_sha16':v['manifest_sha16']} for k,v in per_ws.items()},'errors':len(errors),'all_green':let['all_green']})
