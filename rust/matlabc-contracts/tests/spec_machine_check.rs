@@ -128,3 +128,38 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     let e=entries.iter().find(|x| x["id"]=="U-STR-SPLIT-ARGS").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
     assert_eq!(eval("x=strsplit(\"ab\",\"\");").unwrap_err().identifier,"matlabc:TypeError");
 }
+
+#[test]
+fn value_boundary_table_consistent() {
+    let raw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/value_boundary.json",root())).unwrap();
+    let doc: Value=serde_json::from_str(&raw).unwrap();
+    assert_eq!(doc["schema"],"runtime-value-boundary/v1");
+    let entries=doc["entries"].as_array().expect("boundary entries");
+    assert!(entries.len()>=10,"boundary table too small");
+    let fsraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/failure_samples.json",root())).unwrap();
+    let fsdoc: Value=serde_json::from_str(&fsraw).unwrap();
+    let cases: std::collections::HashMap<String,&Value>=fsdoc["cases"].as_array().unwrap().iter().map(|c|(c["id"].as_str().unwrap().to_string(),c)).collect();
+    let regraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/unsupported.registry.json",root())).unwrap();
+    let regdoc: Value=serde_json::from_str(&regraw).unwrap();
+    let regs: std::collections::HashMap<String,&Value>=regdoc["entries"].as_array().unwrap().iter().map(|e|(e["id"].as_str().unwrap().to_string(),e)).collect();
+    let mut seen=HashSet::new();
+    for e in entries {
+        let id=e["id"].as_str().expect("id"); assert!(seen.insert(id.to_string()),"duplicate boundary id {}",id);
+        for k in ["id","status","source_path","note"] { assert!(!e[k].as_str().unwrap_or("").is_empty(),"boundary {} missing {}",id,k); }
+        let status=e["status"].as_str().unwrap();
+        assert!(["value_migrated","guarded_unsupported","md_core"].contains(&status),"boundary {} bad status {}",id,status);
+        let ev=e["evidence_samples"].as_array().expect("evidence_samples"); assert!(!ev.is_empty(),"boundary {} no evidence",id);
+        for sid in ev {
+            let s=sid.as_str().unwrap(); assert!(cases.contains_key(s),"boundary {} references missing sample {}",id,s);
+        }
+        if status=="guarded_unsupported" {
+            let rid=e["registry_id"].as_str().expect("guarded boundary needs registry_id");
+            let re=regs.get(rid).unwrap_or_else(|| panic!("boundary {} unknown registry {}",id,rid));
+            let ident=re["identifier"].as_str().unwrap();
+            assert!(ev.iter().any(|sid| cases[sid.as_str().unwrap()]["expect_error"]==ident),"boundary {} has no evidence sample expecting {}",id,ident);
+        }
+    }
+    assert!(entries.iter().any(|e| e["status"]=="value_migrated"));
+    assert!(entries.iter().any(|e| e["status"]=="guarded_unsupported"));
+    assert!(entries.iter().any(|e| e["status"]=="md_core"));
+}

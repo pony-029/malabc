@@ -21,7 +21,7 @@ Resolver 顺序：workspace→local/nested→class/parent→cwd→path/pkg/priva
 Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 Session 独立、内建表启动后不可变；中断协作、资源限额；内部禁止静默失败。Octave 源码仅仓库外只读语义参考（GPL-3.0-or-later，不复制/不直译/不链接/不入库/不作运行时神谕）；clean-room 规范来自 `failure_samples.json`，真值链为 Python VM 语义原点 + 黄金语料/corpus_fp + 契约 + 红蓝注入。
 
 ## 7. 行为样本与追溯
-`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 45/45、kernel 14/14、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 6/6 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 74 例结构化/分类+fresh verifier 19/19（source_digest+runtime_binary_sha256）通过/registry 17 条、selftest-red 4 项篡改+两端 ledger 摘要+source/binary 摘要过期全捕获、passed 173），未实现项显式 planned/unsupported/显式分桶，不计 pass。
+`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 45/45、kernel 14/14、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 75 例结构化/分类+fresh verifier 19/19（source_digest+runtime_binary_sha256）通过/registry 17 条/value_boundary 13 项机检、selftest-red 4 项篡改+两端 ledger 摘要+helper/真实 ledger source/binary 过期全捕获、passed 173），未实现项显式 planned/unsupported/显式分桶，不计 pass。
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。

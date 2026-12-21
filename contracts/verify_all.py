@@ -38,8 +38,20 @@ def selftest_red():
         fresh_ok=fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':bd},sd,bd)
         stale_src_caught=not fresh_digests_match({'source_digest':'0'*64,'runtime_binary_sha256':bd},sd,bd)
         stale_bin_caught=not fresh_digests_match({'source_digest':sd,'runtime_binary_sha256':'0'*64},sd,bd)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        for rel in ('rust/matlabc-runtime/Cargo.toml','rust/matlabc-contracts/Cargo.toml','flow/fullscale_r1594/runtime_contracts/failure_samples.json'):
+            dst=os.path.join(tmp,rel); os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copyfile(os.path.join(ROOT,rel),dst)
+        fresh={k:True for k in ('runtime_unit_tests','contracts_tests','corevm_parity_ledger')}
+        pl=os.path.join(tmp,'flow','fullscale_r1594','corevm_parity_ledger.json')
+        pj=json.load(io.open(os.path.join(ROOT,'flow','fullscale_r1594','corevm_parity_ledger.json'),encoding='utf-8'))
+        pj['all_green']=True; pj['source_digest']=sd; pj['runtime_binary_sha256']=bd
+        io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
+        fresh_clean,_=samples_verifier_check(fresh,tmp,sd,bd)
+        pj['source_digest']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
+        fresh_real_src,_=samples_verifier_check(fresh,tmp,sd,bd)
+        pj['source_digest']=sd; pj['runtime_binary_sha256']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
+        fresh_real_bin,_=samples_verifier_check(fresh,tmp,sd,bd)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -54,9 +66,10 @@ def parity_source_digest():
     for rel in rels:
         p=os.path.join(ROOT,rel); h.update(rel.encode('utf-8')); h.update(b'\0'); h.update(io.open(p,'rb').read().replace(b'\r\n', b'\n')); h.update(b'\0')
     return h.hexdigest()
-def samples_verifier_check(fresh):
+def samples_verifier_check(fresh, root=None, src_digest=None, bin_digest=None):
+    root=root or ROOT; src_digest=parity_source_digest() if src_digest is None else src_digest; bin_digest=runtime_binary_digest() if bin_digest is None else bin_digest
     try:
-        doc=load('flow/fullscale_r1594/runtime_contracts/failure_samples.json'); vers=doc.get('verifiers',{}); used=set(); ok=True; cases=0; stale=[]; not_run=[]; fresh_ok={}
+        doc=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','failure_samples.json'),encoding='utf-8')); vers=doc.get('verifiers',{}); used=set(); ok=True; cases=0; stale=[]; not_run=[]; fresh_ok={}
         for c in doc.get('cases',[]):
             if not c.get('implemented'): continue
             if c.get('check_kind') in ('tool_suite','runtime_unit','registry_behavior','integration_test'):
@@ -66,13 +79,13 @@ def samples_verifier_check(fresh):
                 if v.get('kind')=='cargo_test':
                     if not fresh.get(vid): ok=False; not_run.append(vid); fresh_ok[vid]=False
                     else: fresh_ok[vid]=True
-                    if not os.path.isfile(os.path.join(ROOT,v.get('manifest',''))): ok=False; stale.append(vid+':manifest')
+                    if not os.path.isfile(os.path.join(root,v.get('manifest',''))): ok=False; stale.append(vid+':manifest')
                 elif v.get('kind')=='ledger_all_green':
-                    ptxt=v.get('path',''); p=os.path.join(ROOT,ptxt)
+                    ptxt=v.get('path',''); p=os.path.join(root,ptxt)
                     if not os.path.isfile(p): ok=False; stale.append(vid+':missing'); fresh_ok[vid]=False; continue
-                    lj=load(ptxt)
-                    digest_ok=lj.get('source_digest')==parity_source_digest() if v.get('fresh')=='parity_source_digest' else True
-                    bin_ok=lj.get('runtime_binary_sha256')==runtime_binary_digest() if v.get('fresh')=='parity_source_digest' else True
+                    lj=json.load(io.open(p,encoding='utf-8'))
+                    digest_ok=lj.get('source_digest')==src_digest if v.get('fresh')=='parity_source_digest' else True
+                    bin_ok=lj.get('runtime_binary_sha256')==bin_digest if v.get('fresh')=='parity_source_digest' else True
                     if not lj.get('all_green'): ok=False; stale.append(vid+':not_green')
                     if not digest_ok: ok=False; stale.append(vid+':stale_digest')
                     if not bin_ok: ok=False; stale.append(vid+':stale_binary')

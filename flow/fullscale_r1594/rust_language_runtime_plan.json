@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 00:04:16",
+  "generated_at": "2026-12-22 00:07:16",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,7 +98,7 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "收敛剩余 md 索引/字符串表达式或为 CoreVM/Value 边界建立完整对照矩阵",
+      "item": "按 value_boundary 表继续迁移/登记剩余 MD 分支（索引/赋值/字符串表达式）并保持表机检",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_expr_converged_guarded; index_cell_string_boundaries_locked; freshness_stale_source_binary_selftested; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples74_registry17; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_boundary_table_machine_checked_13; value_env_hashmap_value_migrated; eval_expr_converged_guarded; fresh_ledger_tamper_end_to_end_caught; generated_artifacts_four_way_tamper_caught_both_ledgers; runtime_binary_digest_freshness; failure_samples75_registry17; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "67f92650d1764c59d26ad33db36edc7702f11374ce8bfb855b85d06381e31740"
+      "wiki_sha256": "4c3d3fd08e1542420f3e5932d5002b267a27b09fa34dae809b6a482cca32775d"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -568,7 +568,7 @@
         "toml"
       ],
       "offline": true,
-      "tests_passed": 6,
+      "tests_passed": 7,
       "schema_version": 2,
       "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
       "schema_hash_matches_python": true,
@@ -584,7 +584,7 @@
         "pilot_plus1",
         "pilot_sum_by_row"
       ],
-      "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+      "test_breakdown": "4 lib + 3 integration (failure/registry machine checks, value_boundary table consistency)",
       "generated_manifests_match_python": true,
       "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3",
       "manifest_writer": "rust",
@@ -639,6 +639,9 @@
         "fresh_digests_match": true,
         "stale_source_digest_caught": true,
         "stale_binary_digest_caught": true,
+        "fresh_check_clean": true,
+        "fresh_ledger_source_caught": true,
+        "fresh_ledger_binary_caught": true,
         "ok": true
       }
     }
@@ -651,7 +654,7 @@
       "toml"
     ],
     "offline": true,
-    "tests_passed": 6,
+    "tests_passed": 7,
     "schema_version": 2,
     "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
     "schema_hash_matches_python": true,
@@ -667,7 +670,7 @@
       "pilot_plus1",
       "pilot_sum_by_row"
     ],
-    "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+    "test_breakdown": "4 lib + 3 integration (failure/registry machine checks, value_boundary table consistency)",
     "generated_manifests_match_python": true,
     "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3",
     "manifest_writer": "rust",
@@ -722,6 +725,9 @@
       "fresh_digests_match": true,
       "stale_source_digest_caught": true,
       "stale_binary_digest_caught": true,
+      "fresh_check_clean": true,
+      "fresh_ledger_source_caught": true,
+      "fresh_ledger_binary_caught": true,
       "ok": true
     }
   }

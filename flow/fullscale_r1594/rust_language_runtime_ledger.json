@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 00:04:16",
+  "ts": "2026-12-22 00:07:16",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -154,7 +154,8 @@
       "eval_expr converges through eval_value_expr; env_md/env_cell removed; AST isempty; STR-25/CELL-08 empty-cell/growth-fill boundaries; generated_artifacts digest in consistency ledger + three-way check; 66 samples/14 registry; runtime 45/45 parity 114/114",
       "eval_expr_md Cell fallback arms hardened to internal ValuePathViolation guards; selftest_red tampered generated_artifacts digest caught(bad_artifacts_rc=1); STR-26 leading/trailing empty strsplit segments+strjoin empty elems; 67 samples/14 registry; runtime 45/45 parity 114/114",
       "selftest-red tamper catches consistency-ledger + workspace-ledger artifact digests; Cell paren assignment guard U-CELL-PAREN-ASSIGN(registry15); STR-27 string index growth error; 69 samples; runtime 45/45 parity 114/114",
-      "Cell paren read/cellstr/stridx boundaries U-CELL-PAREN-READ/U-STR-CELLSTR(registry17); freshness stale source/binary negative selftests caught; 74 samples(32 structured+22 executable); runtime 45/45 parity 114/114"
+      "Cell paren read/cellstr/stridx boundaries U-CELL-PAREN-READ/U-STR-CELLSTR(registry17); freshness stale source/binary negative selftests caught; 74 samples(32 structured+22 executable); runtime 45/45 parity 114/114",
+      "value_boundary.json 13 entries machine-checked(4 lib+3 integration=7/7); selftest fresh_ledger_source/binary tamper via full samples_verifier_check path caught; STR-30 strjoin string literal; 75 samples/17 registry; runtime 45/45 parity 114/114"
     ]
   },
   "octave_reference": {
@@ -210,7 +211,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "67f92650d1764c59d26ad33db36edc7702f11374ce8bfb855b85d06381e31740",
+    "wiki_sha256": "4c3d3fd08e1542420f3e5932d5002b267a27b09fa34dae809b6a482cca32775d",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -285,7 +286,7 @@
         "toml"
       ],
       "offline": true,
-      "tests_passed": 6,
+      "tests_passed": 7,
       "schema_version": 2,
       "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
       "schema_hash_matches_python": true,
@@ -301,7 +302,7 @@
         "pilot_plus1",
         "pilot_sum_by_row"
       ],
-      "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+      "test_breakdown": "4 lib + 3 integration (failure/registry machine checks, value_boundary table consistency)",
       "generated_manifests_match_python": true,
       "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3",
       "manifest_writer": "rust",
@@ -356,6 +357,9 @@
         "fresh_digests_match": true,
         "stale_source_digest_caught": true,
         "stale_binary_digest_caught": true,
+        "fresh_check_clean": true,
+        "fresh_ledger_source_caught": true,
+        "fresh_ledger_binary_caught": true,
         "ok": true
       }
     },
@@ -412,7 +416,17 @@
     "eval_value_migration": "CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/[c{:}] unpack use eval_value_expr/Value; env_cell helper removed; helper eval_cell_index_md shared; nested Cell value assignment explicit UnsupportedSyntax",
     "eval_expr_convergence": "eval_expr wrapper -> eval_value_expr -> Value -> MdArray; eval_expr_md Cell fallback arms now internal ValuePathViolation guards; public path returns UnsupportedSyntax; env_md/env_cell removed",
     "cell_paren_guard": "c(i)=v on Cell returns matlabc:UnsupportedSyntax (U-CELL-PAREN-ASSIGN); string indexed growth beyond length returns MATLAB:badsubscript",
-    "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check"
+    "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check",
+    "value_boundary_table": {
+      "file": "flow/fullscale_r1594/runtime_contracts/value_boundary.json",
+      "entries": 13,
+      "statuses": {
+        "value_migrated": 3,
+        "guarded_unsupported": 7,
+        "md_core": 3
+      },
+      "machine_checked": "spec_machine_check::value_boundary_table_consistent"
+    }
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -422,7 +436,7 @@
       "toml"
     ],
     "offline": true,
-    "tests_passed": 6,
+    "tests_passed": 7,
     "schema_version": 2,
     "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
     "schema_hash_matches_python": true,
@@ -438,7 +452,7 @@
       "pilot_plus1",
       "pilot_sum_by_row"
     ],
-    "test_breakdown": "4 lib (sha256/schema hash, TOML strict, manifest verify/tamper, independent TOML->manifest byte parity) + 2 integration (failure_samples/registry machine checks)",
+    "test_breakdown": "4 lib + 3 integration (failure/registry machine checks, value_boundary table consistency)",
     "generated_manifests_match_python": true,
     "independent_generation": "Rust generate_manifest(workspace.toml, generated_dir, rule/evidence) + encode -> bytes equal Python manifest for all 3",
     "manifest_writer": "rust",
@@ -493,15 +507,19 @@
       "fresh_digests_match": true,
       "stale_source_digest_caught": true,
       "stale_binary_digest_caught": true,
+      "fresh_check_clean": true,
+      "fresh_ledger_source_caught": true,
+      "fresh_ledger_binary_caught": true,
       "ok": true
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 74,
+    "failure_samples": 75,
     "unsupported_registry_entries": 17,
+    "value_boundary_entries": 13,
     "check_kinds": {
       "structured": 32,
-      "executable": 22,
+      "executable": 23,
       "runtime_unit": 2,
       "unimplemented": 1,
       "tool_suite": 16,

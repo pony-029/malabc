@@ -1,0 +1,111 @@
+{
+  "schema": "runtime-value-boundary/v1",
+  "version": 1,
+  "description": "Explicit boundary map for Value migration vs guarded UnsupportedSyntax vs MD core paths in matlabc-runtime.",
+  "entries": [
+    {
+      "id": "V-Alignment-CellAssign",
+      "status": "value_migrated",
+      "source_path": "StmtKind::Assign / StmtKind::CellAssign via eval_value_expr",
+      "evidence_samples": ["CELL-03", "STR-10", "STR-21"],
+      "registry_id": null,
+      "note": "Cell literals, cell copy and strsplit assignment run through Value::Cell"
+    },
+    {
+      "id": "V-Alignment-CellIndex",
+      "status": "value_migrated",
+      "source_path": "Expr::CellIndex via eval_value_expr / eval_cell_index_md",
+      "evidence_samples": ["CELL-04", "STR-06", "STR-23"],
+      "registry_id": null,
+      "note": "Cell element read and [] unpack use Value path, numeric result wrapped via Value"
+    },
+    {
+      "id": "V-Alignment-CellBuiltins",
+      "status": "value_migrated",
+      "source_path": "disp/length/numel/iscell/isempty via eval_value_expr",
+      "evidence_samples": ["CELL-03", "CELL-08", "STR-01"],
+      "registry_id": null,
+      "note": "Cell-aware builtins share eval_value_expr instead of env side-table probes"
+    },
+    {
+      "id": "V-Guard-NestedCell",
+      "status": "guarded_unsupported",
+      "source_path": "CellLit nested / cell value assigned into cell element",
+      "evidence_samples": ["CELL-07", "STR-24"],
+      "registry_id": "U-NESTED-CELL",
+      "note": "Flat cell only; nested cell literal/value-in-cell explicit UnsupportedSyntax"
+    },
+    {
+      "id": "V-Guard-CellParenRead",
+      "status": "guarded_unsupported",
+      "source_path": "Expr::Apply on Cell variable (c(i) read)",
+      "evidence_samples": ["CELL-10"],
+      "registry_id": "U-CELL-PAREN-READ",
+      "note": "Use c{i} instead of c(i); explicit UnsupportedSyntax"
+    },
+    {
+      "id": "V-Guard-CellParenAssign",
+      "status": "guarded_unsupported",
+      "source_path": "StmtKind::IdxAssign target Cell variable (c(i)=v)",
+      "evidence_samples": ["CELL-09"],
+      "registry_id": "U-CELL-PAREN-ASSIGN",
+      "note": "Cell indexed assignment must use c{i}=v; explicit UnsupportedSyntax"
+    },
+    {
+      "id": "V-Guard-Cellstr",
+      "status": "guarded_unsupported",
+      "source_path": "cellstr() AST and CoreVM",
+      "evidence_samples": ["CELLSTR-01"],
+      "registry_id": "U-STR-CELLSTR",
+      "note": "cellstr conversion not in slice; explicit UnsupportedSyntax in AST/CoreVM"
+    },
+    {
+      "id": "V-Guard-MultiRowString",
+      "status": "guarded_unsupported",
+      "source_path": "string() on multi-row char matrix",
+      "evidence_samples": ["STR-08"],
+      "registry_id": "U-STR-ARRAY",
+      "note": "String scalar/1-row slice only; multi-row string arrays explicit UnsupportedSyntax"
+    },
+    {
+      "id": "V-Guard-StrjoinInput",
+      "status": "guarded_unsupported",
+      "source_path": "strjoin non-cell/non-string or mixed elements",
+      "evidence_samples": ["STR-15", "STR-16", "STR-30"],
+      "registry_id": "U-STR-JOIN-INPUT",
+      "note": "strjoin requires Cell variable/literal of row char/string elements"
+    },
+    {
+      "id": "V-Guard-StrsplitEmptyDelim",
+      "status": "guarded_unsupported",
+      "source_path": "strsplit empty delimiter",
+      "evidence_samples": ["STR-11"],
+      "registry_id": "U-STR-SPLIT-ARGS",
+      "note": "Empty delimiter explicit TypeError"
+    },
+    {
+      "id": "V-MD-NumericIndexing",
+      "status": "md_core",
+      "source_path": "eval_expr_md numeric/string indexing and arithmetic (wrapped by eval_expr -> Value)",
+      "evidence_samples": ["IDX-01", "IDX-03", "BCAST-01", "STR-27", "STR-29"],
+      "registry_id": null,
+      "note": "Numeric MdArray core remains; public eval_expr returns through Value and Cell is guarded"
+    },
+    {
+      "id": "V-MD-StringOps",
+      "status": "md_core",
+      "source_path": "String dtype on MdArray (char/string ops, class, indexing)",
+      "evidence_samples": ["STR-01", "STR-04", "STR-07", "STR-26"],
+      "registry_id": null,
+      "note": "String remains dtype tag on MdArray; string arrays/cellstr locked by registry"
+    },
+    {
+      "id": "V-MD-CoreVM",
+      "status": "md_core",
+      "source_path": "CoreVM stack/opcodes (numeric/char/string only; Cell unsupported)",
+      "evidence_samples": ["CELL-06", "STRING-01"],
+      "registry_id": null,
+      "note": "CoreVM remains MdArray stack; Cell/CellLit/strsplit/strjoin/cellstr explicit unsupported"
+    }
+  ]
+}

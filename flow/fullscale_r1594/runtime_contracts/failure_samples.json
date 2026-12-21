@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-21 23:59:53",
+  "generated_at": "2026-12-22 00:06:06",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -883,6 +883,14 @@
       "id": "CELLSTR-01",
       "category": "string/cellstr-unsupported",
       "source": "x=cellstr(\"ab\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STR-30",
+      "category": "string/strjoin-string-literal-error",
+      "source": "x=strjoin(\"ab\",\",\");",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
