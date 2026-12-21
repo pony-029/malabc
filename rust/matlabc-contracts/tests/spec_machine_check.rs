@@ -120,7 +120,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; x=c(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("z=string(['ab';'cd']);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert_eq!(eval("s=string(['ab';'cd']); x=s(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-JOIN-INPUT").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
     assert_eq!(eval("c={1,2}; x=strjoin(c,\",\");").unwrap_err().identifier,"matlabc:TypeError");
     let e=entries.iter().find(|x| x["id"]=="U-STR-SPLIT-ARGS").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
@@ -194,6 +194,12 @@ fn value_boundary_table_consistent() {
             assert!(lj["passed"].as_u64().unwrap()>=pmin,"allowlist {} ledger passed below threshold",rid);
             let umax=lc["unsupported_max"].as_u64().expect("unsupported_max");
             assert!(lj["unsupported"].as_u64().unwrap()<=umax,"allowlist {} ledger unsupported above threshold",rid);
+            let cmin=lc["compared_min"].as_u64().expect("compared_min");
+            assert!(lj["compared"].as_u64().unwrap()>=cmin,"allowlist {} ledger compared below threshold",rid);
+            let fmax=lc["failed_max"].as_u64().expect("failed_max");
+            assert!(lj["failed"].as_u64().unwrap()<=fmax,"allowlist {} ledger failed above threshold",rid);
+            let mmax=lc["mismatch_max"].as_u64().expect("mismatch_max");
+            assert!(lj["mismatch"].as_u64().unwrap()<=mmax,"allowlist {} ledger mismatch above threshold",rid);
         }
         if let Some(cycle)=ev.get("registry_cycle").and_then(|x|x.as_str()) {
             has=true; let re=regs.get(rid).unwrap();
@@ -211,7 +217,7 @@ fn value_boundary_table_consistent() {
     assert_eq!(regs.len(),guarded_ids.len()+allow.len());
     let des=doc["string_array_design"].as_object().expect("string_array_design");
     for k in ["status","registry_id","sample_id","rationale","candidate_variant"] { assert!(!des[k].as_str().unwrap_or("").is_empty(),"string_array_design missing {}",k); }
-    assert_eq!(des["status"],"designed_not_implemented");
+    assert!(["implemented_minimal_rows","designed_not_implemented"].contains(&des["status"].as_str().unwrap()));
     assert!(regs.contains_key(des["registry_id"].as_str().unwrap()),"string_array_design unknown registry");
     assert!(cases.contains_key(des["sample_id"].as_str().unwrap()),"string_array_design missing sample");
 }

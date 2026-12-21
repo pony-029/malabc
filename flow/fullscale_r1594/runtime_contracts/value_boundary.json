@@ -84,12 +84,13 @@
     {
       "id": "V-Guard-MultiRowString",
       "status": "guarded_unsupported",
-      "source_path": "string() on multi-row char matrix",
+      "source_path": "String array indexing/advanced ops beyond minimal creation/cellstr",
       "evidence_samples": [
         "STR-08"
       ],
       "registry_id": "U-STR-ARRAY",
-      "note": "String scalar/1-row slice only; multi-row string arrays explicit UnsupportedSyntax"
+      "note": "String scalar/1-row slice only; multi-row string arrays explicit UnsupportedSyntax",
+      "reason": "Minimal string(2D char)->Value::StringArray and cellstr roundtrip implemented; array indexing/advanced string array ops explicit UnsupportedSyntax"
     },
     {
       "id": "V-Guard-StrjoinInput",
@@ -130,7 +131,7 @@
     {
       "id": "V-MD-StringOps",
       "status": "md_core",
-      "source_path": "String dtype on MdArray (operators/class methods only; indexing adapted via Value)",
+      "source_path": "String dtype storage/text utility builtins (strcat/strcmp/strcmpi/strrep/strfind/strtrim/strsplit/strjoin) on MdArray",
       "evidence_samples": [
         "STR-01",
         "STR-04",
@@ -138,7 +139,7 @@
         "STR-26"
       ],
       "registry_id": null,
-      "note": "String remains dtype tag on MdArray; scalar/range/colon/gather/mask/2D indexing migrated to Value adapter; true string arrays locked by registry/design"
+      "note": "String +/comparisons/class/predicates and indexing route through Value methods/adapter; text utility builtins and flat String dtype storage remain md_core; true StringArray minimal rows exist as Value::StringArray"
     },
     {
       "id": "V-MD-CoreVM",
@@ -176,6 +177,29 @@
       ],
       "registry_id": "U-CORE-CELL",
       "note": "CoreVM has no Cell value support; explicit UnsupportedSyntax"
+    },
+    {
+      "id": "V-Alignment-StringClassOps",
+      "status": "value_migrated",
+      "source_path": "Value::binary_op/class_name/is_string/is_char/is_cell used by AST/CoreVM string operators/class/predicates",
+      "evidence_samples": [
+        "STR-01",
+        "STR-04",
+        "STR-07",
+        "STR-37"
+      ],
+      "registry_id": null,
+      "note": "String +/comparisons/class/isstring/ischar/iscell delegate to Value methods; remaining text utility builtins remain md_core"
+    },
+    {
+      "id": "V-Alignment-StringArrayMinimal",
+      "status": "value_migrated",
+      "source_path": "Value::StringArray minimal: string(2D char)->rows, cellstr->Cell, length/numel/isempty/class/isstring/disp",
+      "evidence_samples": [
+        "STR-38"
+      ],
+      "registry_id": null,
+      "note": "Indexing/advanced string array ops still guarded by U-STR-ARRAY (STR-08)"
     }
   ],
   "registry_allowlist": {
@@ -187,6 +211,9 @@
           "all_green": true,
           "passed_min": 114,
           "unsupported_max": 0,
+          "compared_min": 114,
+          "failed_max": 0,
+          "mismatch_max": 0,
           "match_current_digests": true
         }
       }
@@ -199,6 +226,9 @@
           "all_green": true,
           "passed_min": 114,
           "unsupported_max": 0,
+          "compared_min": 114,
+          "failed_max": 0,
+          "mismatch_max": 0,
           "match_current_digests": true
         }
       }
@@ -258,8 +288,8 @@
     }
   },
   "summary": {
-    "entries": 15,
-    "value_migrated": 5,
+    "entries": 17,
+    "value_migrated": 7,
     "guarded_unsupported": 7,
     "md_core": 3,
     "registry_total": 16,
@@ -267,10 +297,10 @@
     "registry_allowlisted": 9
   },
   "string_array_design": {
-    "status": "designed_not_implemented",
+    "status": "implemented_minimal_rows",
     "registry_id": "U-STR-ARRAY",
-    "sample_id": "STR-08",
+    "sample_id": "STR-38",
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
-    "candidate_variant": "Value::StringArray(Vec<MdArray>) or Value::StringScalar(MdArray) with independent element extents"
+    "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented for string(2D char rows) + cellstr/class/isstring/length/isempty/disp; advanced indexing/ops remain U-STR-ARRAY"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 00:27:27",
+  "generated_at": "2026-12-22 00:34:39",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -97,7 +97,7 @@
       "kind": "type",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "multi-row string arrays",
-      "reason": "String scalar/1-row slice only; multi-row string arrays locked and documented in value_boundary.json string_array_design (needs per-element string boundary Value variant)",
+      "reason": "Minimal string(2D char)->Value::StringArray + cellstr/class/isstring/length/isempty/disp implemented; string array indexing and advanced string array ops remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
