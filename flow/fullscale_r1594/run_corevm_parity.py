@@ -105,6 +105,7 @@ def main():
     led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),"dirs":dirs,
          "commit":subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=ROOT).decode().strip(),
          "source_digest":source_digest(),
+         "contracts_bundle_sha256":(json.load(io.open(os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json'),encoding='utf-8')).get('content_sha256','') if os.path.isfile(os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')) else ''),
          "runtime_binary_sha256":runtime_binary_digest(),
          "corpus_fp":"8a1289387318441d","sample_set_fp":hashlib.sha256("\n".join(sample_hashes).encode()).hexdigest()[:16],
          "semantic_origin":"Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",

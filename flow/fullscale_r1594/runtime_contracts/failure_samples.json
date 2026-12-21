@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 01:02:10",
+  "generated_at": "2026-12-22 01:08:39",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1184,6 +1184,29 @@
       },
       "check_kind": "structured",
       "implemented": true
+    },
+    {
+      "id": "CELL-13",
+      "category": "cell/paren-range-colon-assign",
+      "source": "c={1,2,3}; c(2:3)={9,8}; a=c{1}; b=c{2}; d=c{3}; c(:)={7,6,5}; e=c{1}; f=c{3};",
+      "expect": "cell range/colon assign with cell RHS",
+      "expect_vars": {
+        "a": 1,
+        "b": 9,
+        "d": 8,
+        "e": 7,
+        "f": 5
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELL-14",
+      "category": "cell/paren-range-assign-count-mismatch",
+      "source": "c={1,2,3}; c(1:2)={9};",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1201,5 +1224,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "9b124d0f4c948c42ea2b70c8eea16de51daab7fcc5d0952d280e3c916c62294b"
+  "content_sha256": "743b6c3d6c9975df6444f7a2f3761ec69773e92b40a7feda45f053f65453e6d3"
 }

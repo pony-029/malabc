@@ -141,7 +141,7 @@ def main():
     selftest=CM.selftest(); checks['manifest_selftest']=selftest
     if not selftest.get('selftest_ok'): errors.append('manifest selftest failed')
     con.close()
-    let={'schema':'contracts-consistency/v1','run_id':'FS-R1594-CONTRACTS-CONSISTENCY-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'counts':counts,'checks':checks,'generated_artifacts':{k:v.get('generated_artifacts_sha256','') for k,v in per_ws.items()},'workspaces':per_ws,'errors':errors,'all_green':not errors}
+    let={'schema':'contracts-consistency/v1','run_id':'FS-R1594-CONTRACTS-CONSISTENCY-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'counts':counts,'checks':checks,'generated_artifacts':{k:v.get('generated_artifacts_sha256','') for k,v in per_ws.items()},'contracts_bundle_sha256':(json.load(io.open(os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json'),encoding='utf-8')).get('content_sha256','') if os.path.isfile(os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')) else ''),'workspaces':per_ws,'errors':errors,'all_green':not errors}
     lp=os.path.join(ROOT,'flow','fullscale_r1594','contracts_consistency_ledger.json'); os.makedirs(os.path.dirname(lp),exist_ok=True)
     io.open(lp,'w',encoding='utf-8',newline='\n').write(json.dumps(let,ensure_ascii=False,indent=2)+'\n')
     print('CONTRACTS-CONSISTENCY:',{'counts':counts,'checks':checks,'workspaces':{k:{'linker_rc':v['linker_rc'],'linker_ok':v['linker_ok'],'manifest_sha16':v['manifest_sha16']} for k,v in per_ws.items()},'errors':len(errors),'all_green':let['all_green']})

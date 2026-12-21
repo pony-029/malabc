@@ -12,6 +12,10 @@ def selftest_red():
     try:
         shutil.copytree(os.path.join(ROOT,'contracts'),os.path.join(tmp,'contracts'))
         os.makedirs(os.path.join(tmp,'flow','fullscale_r1594'),exist_ok=True)
+        tb_src=os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
+        tb_dst=os.path.join(tmp,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
+        if os.path.isfile(tb_src):
+            os.makedirs(os.path.dirname(tb_dst),exist_ok=True); shutil.copyfile(tb_src,tb_dst)
         cmd=[sys.executable,os.path.join(ROOT,'contracts','verify_consistency.py'),'--root',tmp]
         def run(): return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         clean=run()
@@ -44,6 +48,8 @@ def selftest_red():
         pl=os.path.join(tmp,'flow','fullscale_r1594','corevm_parity_ledger.json')
         pj=json.load(io.open(os.path.join(ROOT,'flow','fullscale_r1594','corevm_parity_ledger.json'),encoding='utf-8'))
         pj['all_green']=True; pj['source_digest']=sd; pj['runtime_binary_sha256']=bd
+        tmp_bundle=json.load(io.open(os.path.join(tmp,'flow','fullscale_r1594','runtime_contracts','content_binding.json'),encoding='utf-8'))
+        pj['contracts_bundle_sha256']=tmp_bundle.get('content_sha256','')
         io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         fresh_clean,_=samples_verifier_check(fresh,tmp,sd,bd)
         pj['source_digest']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
@@ -98,8 +104,13 @@ def selftest_red():
         io.open(bp,'w',encoding='utf-8',newline='\n').write(json.dumps(bj,ensure_ascii=False,indent=2)+'\n'); bundle_csha,_=value_boundary_check(tmp); io.open(bp,'wb').write(bo)
         bj=json.loads(bo.decode('utf-8')); bj['content_sha256']='0'*64
         io.open(bp,'w',encoding='utf-8',newline='\n').write(json.dumps(bj,ensure_ascii=False,indent=2)+'\n'); bundle_self,_=value_boundary_check(tmp); io.open(bp,'wb').write(bo)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self}
-        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
+        ccp=os.path.join(tmp,'flow','fullscale_r1594','contracts_consistency_ledger.json'); cco=io.open(ccp,'rb').read(); cj=json.loads(cco.decode('utf-8'))
+        cj['contracts_bundle_sha256']='0'*64
+        io.open(ccp,'w',encoding='utf-8',newline='\n').write(json.dumps(cj,ensure_ascii=False,indent=2)+'\n'); consistency_link,_=value_boundary_check(tmp); io.open(ccp,'wb').write(cco)
+        pjo2=io.open(pl,'rb').read(); pjt2=json.loads(pjo2.decode('utf-8')); pjt2['contracts_bundle_sha256']='0'*64
+        io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pjt2,ensure_ascii=False,indent=2)+'\n'); parity_link,_=value_boundary_check(tmp); io.open(pl,'wb').write(pjo2)
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
+        ok=clean.returncode==0 and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -157,6 +168,12 @@ def value_boundary_check(root=None):
             h=hashlib.sha256(json.dumps(copy,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')).hexdigest()
             if claimed!=h: ok=False; errs.append(label+':content_sha256_mismatch')
             if fname!='content_binding.json' and bundle.get('files',{}).get(fname)!=claimed: ok=False; errs.append(label+':bundle_binding_mismatch')
+        for lname,lrel in (('parity_ledger','flow/fullscale_r1594/corevm_parity_ledger.json'),('consistency_ledger','flow/fullscale_r1594/contracts_consistency_ledger.json')):
+            lp=os.path.join(root,lrel)
+            if not os.path.isfile(lp): ok=False; errs.append(lname+':missing')
+            else:
+                lj=json.load(io.open(lp,encoding='utf-8'))
+                if lj.get('contracts_bundle_sha256')!=bundle.get('content_sha256'): ok=False; errs.append(lname+':bundle_link_mismatch')
         entries=vb.get('entries',[]); counts={}; errs=[]; ok=True; guarded=0; guarded_ids=set()
         for e in entries:
             eid=e.get('id'); st=e.get('status'); counts[st]=counts.get(st,0)+1

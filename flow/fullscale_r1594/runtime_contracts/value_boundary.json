@@ -59,17 +59,17 @@
         "CELL-11"
       ],
       "registry_id": null,
-      "note": "Cell () read scalar/range/mask/colon implemented; scalar c(i)={v} assignment also implemented; non-cell RHS remains guarded U-CELL-PAREN-ASSIGN"
+      "note": "Cell () read scalar/range/mask/colon implemented; scalar/range/colon cell-RHS assignment implemented; non-cell/count-mismatch guarded U-CELL-PAREN-ASSIGN"
     },
     {
       "id": "V-Guard-CellParenAssign",
       "status": "guarded_unsupported",
-      "source_path": "Cell () assignment invalid cases: non-cell RHS, multi-element RHS, out-of-range (scalar c(i)={v} implemented)",
+      "source_path": "Cell () assignment invalid cases: non-cell RHS, count mismatch, out-of-range (scalar/range/colon cell RHS implemented)",
       "evidence_samples": [
         "CELL-09"
       ],
       "registry_id": "U-CELL-PAREN-ASSIGN",
-      "note": "c(i)={v} implemented; non-cell RHS/multi RHS raises matlabc:TypeError (CELL-09), out-of-range badsubscript; c(i)=v numeric explicit TypeError"
+      "note": "c(i)={v}/c(lo:hi)={...}/c(:)={...} implemented; non-cell RHS or count mismatch TypeError (CELL-09/14), out-of-range badsubscript"
     },
     {
       "id": "V-Alignment-Cellstr",
@@ -311,6 +311,31 @@
           "STRING-01"
         ]
       }
+    },
+    "U-CORE-STRARRAY": {
+      "reason": "CoreVM StringArray/Cell string data explicit unsupported; tracked by CoreVM parity ledger",
+      "evidence": {
+        "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
+        "ledger_checks": {
+          "all_green": true,
+          "passed_min": 114,
+          "unsupported_max": 0,
+          "compared_min": 114,
+          "failed_max": 0,
+          "mismatch_max": 0,
+          "match_current_digests": true,
+          "canonical_fields": [
+            "bytecode_fps_unique",
+            "compared",
+            "failed",
+            "mismatch",
+            "passed",
+            "sample_set_fp",
+            "unsupported"
+          ],
+          "canonical_digest": "4b5e8b2937713b91b1b5826641d8810f14cfffe48146e42fdf8fe02b4e3c1251"
+        }
+      }
     }
   },
   "summary": {
@@ -319,9 +344,9 @@
     "guarded_unsupported": 6,
     "md_core": 1,
     "implementation_detail": 1,
-    "registry_total": 15,
+    "registry_total": 16,
     "registry_guarded": 6,
-    "registry_allowlisted": 9
+    "registry_allowlisted": 10
   },
   "string_array_design": {
     "status": "implemented_minimal_rows",
@@ -330,5 +355,5 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "9096f05a2be7269110d3af292fa327ba9e33694fafebd0c9824755b5a0bb8c6b"
+  "content_sha256": "86e1b475e6953bd9335c7f901100c50d3223fe7afba007a30b40d1920a71961f"
 }

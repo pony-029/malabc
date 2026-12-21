@@ -695,10 +695,26 @@ impl Runtime {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment arity not in slice",s.line,s.col)); }
                     let rv=self.eval_value_expr(e,None,s.line,s.col)?;
                     let newcells=match rv { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment expects cell RHS",s.line,s.col)) };
-                    let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
-                    if idx<1 || idx>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren assignment out of range",s.line,s.col)); }
-                    if newcells.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment scalar index expects 1 cell RHS element",s.line,s.col)); }
-                    rows[idx-1]=newcells[0].clone(); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                    match &args[0] {
+                        Expr::Colon=>{
+                            if newcells.len()!=rows.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren colon assignment count mismatch",s.line,s.col)); }
+                            self.env.insert(n.clone(),Value::Cell(newcells)); return Ok(());
+                        }
+                        Expr::Range(lo,hi)=>{
+                            let lv=self.eval_expr(lo,Some(rows.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(rows.len()),s.line,s.col)?;
+                            let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?;
+                            if l<1 || h<l || h>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren range assignment out of range",s.line,s.col)); }
+                            if newcells.len()!=h-l+1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren range assignment count mismatch",s.line,s.col)); }
+                            for (k,item) in newcells.into_iter().enumerate() { rows[l-1+k]=item; }
+                            self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                        }
+                        _=>{
+                            let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
+                            if idx<1 || idx>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren assignment out of range",s.line,s.col)); }
+                            if newcells.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment scalar index expects 1 cell RHS element",s.line,s.col)); }
+                            rows[idx-1]=newcells[0].clone(); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                        }
+                    }
                 }
                 let val=self.eval_expr(e,None,s.line,s.col)?; let mut a=self.env.get(n).and_then(md_ref).cloned().unwrap_or_else(|| MdArray::scalar(0.0));
                 if a.dtype()==DType::String {
@@ -1867,6 +1883,15 @@ mod tests {
         assert_eq!(rt.eval_str("c(1)={7,8};").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("c(3)={1};").unwrap_err().identifier,"MATLAB:badsubscript");
         assert!(matches!(rt.get_value("c"),Some(Value::Cell(v)) if v.len()==2));
+    }
+    #[test] fn cell_paren_range_colon_assign() {
+        let mut rt=Runtime::new(); rt.eval_str("c={1,2,3}; c(2:3)={9,8}; a=c{1}; b=c{2}; d=c{3}; c(:)={7,6,5}; e=c{1}; f=c{3};").unwrap();
+        let val=|n:&str| rt.get_var(n).unwrap().scalar_value().unwrap();
+        assert_eq!(val("a"),1.0); assert_eq!(val("b"),9.0); assert_eq!(val("d"),8.0); assert_eq!(val("e"),7.0); assert_eq!(val("f"),5.0);
+        assert_eq!(rt.eval_str("c(1:2)={1};").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("c(1:2)={1,2,3};").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("c(4:5)={1,2};").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("c(:)={1,2};").unwrap_err().identifier,"matlabc:TypeError");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
