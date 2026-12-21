@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-21 21:44:19",
+  "ts": "2026-12-21 22:02:58",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -147,7 +147,8 @@
       "Python encoder demoted to fallback/test parity; default Rust authoritative manifest writer; strcmpi/string indexed assign/multi-row string boundary AST+CoreVM; all 47 failure_samples classified(20 structured+7 executable actually run, rest verified_by); CI fixed acceptance step; verify_all python encoder parity green; runtime 39/39",
       "Strict Rust manifest writer fallback policy; strrep/strfind/strtrim + Cell-of-String mix AST/CoreVM; failure_samples 48 all classified, classified samples verifier_id evidence checked by Rust test+verify_all; runtime 40/40, contracts 6/6",
       "strsplit/strjoin String<->Cell AST bridge; parity source_digest + verify_all fresh verifier checks (cargo tests ran this run, digest matches); failure_samples 50(22 structured+8 executable); runtime 41/41, contracts 6/6",
-      "Value enum minimal adapter(Numeric/Char/String/Cell, get_value) with zero numeric regression; Cell/String boundary registry 13 entries + STR-12..18 samples; source_digest includes Cargo.toml + CI Rust pinned 1.89.0/cache; runtime 42/42, parity 114/114, contracts 6/6"
+      "Value enum minimal adapter(Numeric/Char/String/Cell, get_value) with zero numeric regression; Cell/String boundary registry 13 entries + STR-12..18 samples; source_digest includes Cargo.toml + CI Rust pinned 1.89.0/cache; runtime 42/42, parity 114/114, contracts 6/6",
+      "True Value storage migration: Runtime.env HashMap<String,Value>, Cell merged into Value::Cell, zero numeric/parity regression; CellLit for strjoin direct literal + strsplit default whitespace; runtime_binary_sha256 freshness; 59 samples, runtime 42/42, parity 114/114"
     ]
   },
   "octave_reference": {
@@ -203,7 +204,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "810a45b3b678f2d127f47c157693dd57e76857b722108d1f38e77103e188bc5a",
+    "wiki_sha256": "9057db987a703f13f7288d0dca03d354e06b3b9431de5b6753d8bdbe484b65b0",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -329,8 +330,11 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "d8254962dabb391c",
-      "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained"
+      "parity_source_digest": "715bfa893e6e30ba",
+      "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
+      "source_digest_eol_normalized": true,
+      "runtime_binary_sha256": "8656e6c9e3c529b1",
+      "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation"
     },
     "verify_all_rust_contracts": {
       "schema_hash": "14df3265dd5df6be",
@@ -378,7 +382,9 @@
     "string_more3": "strrep/strfind/strtrim; Cell of String unpack [c{:}] preserves String dtype; multi-row string arrays still explicit UnsupportedSyntax",
     "string_cell_bridge": "strsplit(String/Char,delim) -> Cell of lines; strjoin(Cell,delim) -> String if any String else Char; AST-only with CoreVM explicit UnsupportedSyntax; empty delimiter TypeError",
     "value_enum": "Value{Numeric,Char,String,Cell} minimal adapter via Runtime::get_value + from_mdarray/to_mdarray/type_name/cell_items; internal env/cells paths unchanged (zero numeric regression)",
-    "string_boundaries": "strsplit whitespace/multichar, strjoin default/non-cell/numeric elem, strcat matrix arg, strfind empty pattern structured/executable samples + registry U-CORE-STRCELL/U-STR-ARRAY/U-STR-JOIN-INPUT/U-STR-SPLIT-ARGS"
+    "string_boundaries": "strsplit whitespace/multichar, strjoin default/non-cell/numeric elem, strcat matrix arg, strfind empty pattern structured/executable samples + registry U-CORE-STRCELL/U-STR-ARRAY/U-STR-JOIN-INPUT/U-STR-SPLIT-ARGS",
+    "value_env_migration": "Runtime.env is now HashMap<String,Value> (Numeric/Char/String/Cell); cells side table merged into Value::Cell; get_var/get_value same source; numeric MdArray paths unchanged; zero regression 42/42 + parity 114/114",
+    "string_more4": "strsplit(s) single-arg default whitespace; strjoin accepts direct Cell literal Expr::CellLit; Cell literal only in assignment/strjoin else UnsupportedSyntax"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -439,16 +445,18 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "a05506fe4d50b32f",
+    "parity_source_digest": "715bfa893e6e30ba",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
-    "source_digest_eol_normalized": true
+    "source_digest_eol_normalized": true,
+    "runtime_binary_sha256": "8656e6c9e3c529b1",
+    "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation"
   },
   "behavior_spec_counts": {
-    "failure_samples": 57,
+    "failure_samples": 59,
     "unsupported_registry_entries": 13,
     "check_kinds": {
-      "structured": 26,
-      "executable": 11,
+      "structured": 27,
+      "executable": 12,
       "runtime_unit": 2,
       "unimplemented": 1,
       "tool_suite": 16,

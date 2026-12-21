@@ -26,6 +26,9 @@ def selftest_red():
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
+def runtime_binary_digest():
+    p=os.path.join(ROOT,'rust','matlabc-runtime','target','debug','matlabc-runtime'+('.exe' if os.name=='nt' else ''))
+    return hashlib.sha256(io.open(p,'rb').read()).hexdigest() if os.path.isfile(p) else ''
 def parity_source_digest():
     rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","rust/matlabc-runtime/Cargo.toml","rust/matlabc-rt/Cargo.toml","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
     h=hashlib.sha256()
@@ -50,9 +53,11 @@ def samples_verifier_check(fresh):
                     if not os.path.isfile(p): ok=False; stale.append(vid+':missing'); fresh_ok[vid]=False; continue
                     lj=load(ptxt)
                     digest_ok=lj.get('source_digest')==parity_source_digest() if v.get('fresh')=='parity_source_digest' else True
+                    bin_ok=lj.get('runtime_binary_sha256')==runtime_binary_digest() if v.get('fresh')=='parity_source_digest' else True
                     if not lj.get('all_green'): ok=False; stale.append(vid+':not_green')
                     if not digest_ok: ok=False; stale.append(vid+':stale_digest')
-                    fresh_ok[vid]=bool(lj.get('all_green') and digest_ok)
+                    if not bin_ok: ok=False; stale.append(vid+':stale_binary')
+                    fresh_ok[vid]=bool(lj.get('all_green') and digest_ok and bin_ok)
                 else: ok=False; stale.append(vid+':kind'); fresh_ok[vid]=False
         return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x),'fresh':{k:fresh_ok.get(k) for k in sorted(used) if k in fresh_ok},'stale_or_missing':sorted(set(stale)),'tests_not_run':sorted(set(not_run))}
     except Exception as e:
@@ -147,7 +152,9 @@ def main():
         r_ok,r_info=rust_contract_checks(); print('VERIFY-ALL-RUST-CONTRACTS:',{'checks':r_info,'ok':r_ok}); good=good and r_ok
         fresh={'runtime_unit_tests':rt_ok,'contracts_tests':r_ok,'corevm_parity_ledger':pr.returncode==0}
     else:
-        rt_t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        rmp=os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml')
+        subprocess.run(['cargo','build','--manifest-path',rmp,'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+        rt_t=subprocess.run(['cargo','test','--manifest-path',rmp,'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
         cpath=os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml')
         ct_t=subprocess.run(['cargo','test','--manifest-path',cpath,'--offline','--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
         if ct_t.returncode!=0: ct_t=subprocess.run(['cargo','test','--manifest-path',cpath,'--quiet'],stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)

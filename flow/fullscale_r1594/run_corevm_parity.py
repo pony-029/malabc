@@ -20,6 +20,9 @@ def lit(shape, vals_rowmajor):
 
 def nums_from_output(txt):
     return [float(x) for x in re.findall(r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", txt)]
+def runtime_binary_digest():
+    p=os.path.join(ROOT,'rust','matlabc-runtime','target','debug','matlabc-runtime'+('.exe' if os.name=='nt' else ''))
+    return hashlib.sha256(io.open(p,'rb').read()).hexdigest() if os.path.isfile(p) else ''
 def source_digest():
     rels=["rust/matlabc-runtime/src/lib.rs","rust/matlabc-rt/src/lib.rs","rust/matlabc-runtime/Cargo.toml","rust/matlabc-rt/Cargo.toml","translate/mir.py","translate/mir_eval.py","translate/hir_ops.py","flow/fullscale_r1594/run_corevm_parity.py"]
     h=hashlib.sha256()
@@ -102,6 +105,7 @@ def main():
     led={"schema":"corevm-parity-ledger/v1","run_id":"FS-R1594-COREVM-PARITY-"+time.strftime("%Y%m%d%H%M%S"),"ts":time.strftime("%Y-%m-%d %H:%M:%S"),"dirs":dirs,
          "commit":subprocess.check_output(["git","rev-parse","--short=8","HEAD"],cwd=ROOT).decode().strip(),
          "source_digest":source_digest(),
+         "runtime_binary_sha256":runtime_binary_digest(),
          "corpus_fp":"8a1289387318441d","sample_set_fp":hashlib.sha256("\n".join(sample_hashes).encode()).hexdigest()[:16],
          "semantic_origin":"Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
          "samples_total":len(files),"compared":compared,"passed":passed,"failed":failed,"unsupported":unsupported,"mismatch":mism,
