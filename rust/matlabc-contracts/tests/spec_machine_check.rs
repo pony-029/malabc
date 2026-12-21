@@ -121,17 +121,24 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; x=c(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("s=string(['ab';'cd']); x=s(1:2);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert_eq!(eval("s=string(['ab';'cd']); x=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-JOIN-INPUT").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
     assert_eq!(eval("c={1,2}; x=strjoin(c,\",\");").unwrap_err().identifier,"matlabc:TypeError");
     let e=entries.iter().find(|x| x["id"]=="U-STR-SPLIT-ARGS").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
     assert_eq!(eval("x=strsplit(\"ab\",\"\");").unwrap_err().identifier,"matlabc:TypeError");
 }
 
+fn assert_content_sha(doc:&Value,label:&str) {
+    let claimed=doc["content_sha256"].as_str().unwrap_or_else(|| panic!("{} missing content_sha256",label));
+    let mut obj=doc.as_object().unwrap().clone(); obj.remove("content_sha256");
+    let canon=serde_json::to_string(&Value::Object(obj)).unwrap();
+    assert_eq!(hex(&sha256(canon.as_bytes())),claimed,"{} content_sha256 mismatch",label);
+}
 #[test]
 fn value_boundary_table_consistent() {
     let raw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/value_boundary.json",root())).unwrap();
     let doc: Value=serde_json::from_str(&raw).unwrap();
+    assert_content_sha(&doc,"value_boundary");
     assert_eq!(doc["schema"],"runtime-value-boundary/v1");
     let entries=doc["entries"].as_array().expect("boundary entries");
     assert!(entries.len()>=10,"boundary table too small");
@@ -140,13 +147,14 @@ fn value_boundary_table_consistent() {
     let cases: std::collections::HashMap<String,&Value>=fsdoc["cases"].as_array().unwrap().iter().map(|c|(c["id"].as_str().unwrap().to_string(),c)).collect();
     let regraw=fs::read_to_string(format!("{}/flow/fullscale_r1594/runtime_contracts/unsupported.registry.json",root())).unwrap();
     let regdoc: Value=serde_json::from_str(&regraw).unwrap();
+    assert_content_sha(&regdoc,"unsupported_registry");
     let regs: std::collections::HashMap<String,&Value>=regdoc["entries"].as_array().unwrap().iter().map(|e|(e["id"].as_str().unwrap().to_string(),e)).collect();
     let mut seen=HashSet::new();
     for e in entries {
         let id=e["id"].as_str().expect("id"); assert!(seen.insert(id.to_string()),"duplicate boundary id {}",id);
         for k in ["id","status","source_path","note"] { assert!(!e[k].as_str().unwrap_or("").is_empty(),"boundary {} missing {}",id,k); }
         let status=e["status"].as_str().unwrap();
-        assert!(["value_migrated","guarded_unsupported","md_core"].contains(&status),"boundary {} bad status {}",id,status);
+        assert!(["value_migrated","guarded_unsupported","md_core","implementation_detail"].contains(&status),"boundary {} bad status {}",id,status);
         let ev=e["evidence_samples"].as_array().expect("evidence_samples"); assert!(!ev.is_empty(),"boundary {} no evidence",id);
         for sid in ev {
             let s=sid.as_str().unwrap(); assert!(cases.contains_key(s),"boundary {} references missing sample {}",id,s);
@@ -164,11 +172,14 @@ fn value_boundary_table_consistent() {
     let count=entries.iter().filter(|e|e["status"]=="value_migrated").count();
     let gcount=entries.iter().filter(|e|e["status"]=="guarded_unsupported").count();
     let mcount=entries.iter().filter(|e|e["status"]=="md_core").count();
+    let icount=entries.iter().filter(|e|e["status"]=="implementation_detail").count();
+    assert!(icount>=1,"expected implementation_detail storage entry");
     let sum=doc["summary"].as_object().expect("summary object");
     assert_eq!(sum["entries"].as_u64().unwrap() as usize,entries.len());
     assert_eq!(sum["value_migrated"].as_u64().unwrap() as usize,count);
     assert_eq!(sum["guarded_unsupported"].as_u64().unwrap() as usize,gcount);
     assert_eq!(sum["md_core"].as_u64().unwrap() as usize,mcount);
+    assert_eq!(sum["implementation_detail"].as_u64().unwrap() as usize,icount);
     let guarded_ids: HashSet<&str>=entries.iter().filter(|e|e["status"]=="guarded_unsupported").map(|e|e["registry_id"].as_str().unwrap()).collect();
     let allow=doc["registry_allowlist"].as_object().expect("registry_allowlist");
     for (rid,item) in allow {

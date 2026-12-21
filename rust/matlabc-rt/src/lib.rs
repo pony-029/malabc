@@ -283,6 +283,18 @@ impl MdArray {
             for i in 0..n { d.push(self.data[i]); d.push(o.data[i]); }
             return Self::from_vec_dtype(dt, &[2, n], d);
         }
+        if self.shape.len() == 1 && o.shape.len() == 2 {
+            let c = self.shape[0]; if c != o.shape[1] { return Err(shape_err(format!("vcat shape mismatch {:?} {:?}", self.shape, o.shape))); }
+            let r2 = o.shape[0]; let mut d = Vec::with_capacity((1 + r2) * c);
+            for cc in 0..c { d.push(self.data[cc]); d.extend_from_slice(&o.data[cc * r2..(cc + 1) * r2]); }
+            return Self::from_vec_dtype(dt, &[1 + r2, c], d);
+        }
+        if self.shape.len() == 2 && o.shape.len() == 1 {
+            let (r1, c) = (self.shape[0], self.shape[1]); if c != o.shape[0] { return Err(shape_err(format!("vcat shape mismatch {:?} {:?}", self.shape, o.shape))); }
+            let mut d = Vec::with_capacity((r1 + 1) * c);
+            for cc in 0..c { d.extend_from_slice(&self.data[cc * r1..(cc + 1) * r1]); d.push(o.data[cc]); }
+            return Self::from_vec_dtype(dt, &[r1 + 1, c], d);
+        }
         if self.shape.len() != 2 || o.shape.len() != 2 || self.shape[1] != o.shape[1] {
             return Err(shape_err(format!("vcat shape mismatch {:?} {:?}", self.shape, o.shape)));
         }
@@ -371,6 +383,12 @@ mod tests {
         assert_eq!(i.dtype(), DType::F64); assert_eq!(i.scalar_value().unwrap(), 7.5);
         let j = MdArray::scalar(2.9).cast(DType::I64); assert_eq!(j.scalar_value().unwrap(), 2.0);
         assert_eq!(MdArray::scalar_dtype(DType::F32, 0.1).dtype(), DType::F32);
+    }
+    #[test] fn vcat_mixes_row_vector_and_matrix() {
+        let r1=MdArray::from_vec(&[2],vec![97.0,98.0]).unwrap(); let r2=MdArray::from_vec(&[2],vec![99.0,100.0]).unwrap(); let r3=MdArray::from_vec(&[2],vec![101.0,102.0]).unwrap();
+        let two=r1.vcat(&r2).unwrap(); assert_eq!(two.shape(),&[2,2]); assert_eq!(two.values(),&[97.0,99.0,98.0,100.0]);
+        let three=two.vcat(&r3).unwrap(); assert_eq!(three.shape(),&[3,2]); assert_eq!(three.values(),&[97.0,99.0,101.0,98.0,100.0,102.0]);
+        let wide=MdArray::from_vec(&[2,3],vec![0.0;6]).unwrap(); let rev=r1.vcat(&wide).unwrap_err(); assert!(matches!(rev, MatlabError::ShapeMismatch(_)));
     }
     #[test] fn transpose_flatten_hcat_vcat() {
         let a = m(2, 3, &[1., 2., 3., 4., 5., 6.]);

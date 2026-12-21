@@ -84,13 +84,13 @@
     {
       "id": "V-Guard-MultiRowString",
       "status": "guarded_unsupported",
-      "source_path": "String array range/advanced indexing/ops beyond row scalar",
+      "source_path": "String array unsupported operators/advanced vector ops beyond row range/mask/==/~=",
       "evidence_samples": [
         "STR-08"
       ],
       "registry_id": "U-STR-ARRAY",
       "note": "String scalar/1-row slice only; multi-row string arrays explicit UnsupportedSyntax",
-      "reason": "Row scalar indexing/assignment/concat and minimal creation/cellstr implemented; range/advanced string array ops explicit UnsupportedSyntax"
+      "reason": "StringArray minimal ops implemented; string array arithmetic e.g. s*2 and advanced ops explicit UnsupportedSyntax"
     },
     {
       "id": "V-Guard-StrjoinInput",
@@ -129,9 +129,9 @@
       "note": "Numeric MdArray core remains; public eval_expr returns through Value and Cell is guarded"
     },
     {
-      "id": "V-MD-StringOps",
-      "status": "md_core",
-      "source_path": "String dtype storage on MdArray (all string operators/class/predicates/text builtins delegated to Value methods)",
+      "id": "V-Storage-StringDtype",
+      "status": "implementation_detail",
+      "source_path": "Flat MdArray String dtype storage internal carrier for Value::String/StringArray",
       "evidence_samples": [
         "STR-01",
         "STR-04",
@@ -139,7 +139,7 @@
         "STR-26"
       ],
       "registry_id": null,
-      "note": "String storage remains flat MdArray dtype; String +/comparisons/class/predicates, indexing, text utilities (strcat/strcmp/strcmpi/strrep/strfind/strtrim) and minimal StringArray are Value methods/adapters"
+      "note": "Implementation storage detail, not a semantic boundary: string operators/class/predicates/indexing/text builtins and StringArray are Value methods/adapters"
     },
     {
       "id": "V-MD-CoreVM",
@@ -194,13 +194,14 @@
     {
       "id": "V-Alignment-StringArrayMinimal",
       "status": "value_migrated",
-      "source_path": "Value::StringArray minimal: string(2D char)->rows, row scalar index/assign/concat, cellstr->Cell, length/numel/isempty/class/isstring/disp",
+      "source_path": "Value::StringArray: string(2D char)->rows, row scalar/range/mask index, row assign/concat, ==/~= compare, cellstr->Cell, length/numel/isempty/class/isstring/disp",
       "evidence_samples": [
         "STR-38",
-        "STR-39"
+        "STR-39",
+        "STR-41"
       ],
       "registry_id": null,
-      "note": "Row scalar indexing/assignment and String row concat implemented; range/advanced string array ops guarded by U-STR-ARRAY (STR-08)"
+      "note": "Row scalar/range/mask indexing, assignment/concat and equality comparisons implemented; other string array operators/advanced ops guarded by U-STR-ARRAY (STR-08)"
     }
   ],
   "registry_allowlist": {
@@ -312,7 +313,8 @@
     "entries": 17,
     "value_migrated": 7,
     "guarded_unsupported": 7,
-    "md_core": 3,
+    "md_core": 2,
+    "implementation_detail": 1,
     "registry_total": 16,
     "registry_guarded": 7,
     "registry_allowlisted": 9
@@ -320,8 +322,9 @@
   "string_array_design": {
     "status": "implemented_minimal_rows",
     "registry_id": "U-STR-ARRAY",
-    "sample_id": "STR-38",
+    "sample_id": "STR-41",
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
-    "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + row scalar index/assign/concat + cellstr/class/isstring/length/isempty/disp; range/advanced ops remain U-STR-ARRAY"
-  }
+    "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + row scalar/range/mask index + assign/concat + ==/~= compare + cellstr/class/isstring/length/isempty/disp; other operators/advanced ops remain U-STR-ARRAY"
+  },
+  "content_sha256": "2d18fd152f27a33bad7845022bc484567a6674ea959aee579cce1981692e2b72"
 }

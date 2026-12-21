@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 00:41:36",
+  "ts": "2026-12-22 00:50:34",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,12 +81,12 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 51,
+      "passed": 52,
       "failed": 0,
       "ignored": 0
     },
     "kernel": {
-      "passed": 14,
+      "passed": 15,
       "failed": 0,
       "ignored": 0
     }
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 179,
+  "passed": 181,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -161,7 +161,8 @@
       "Char/String Range+Colon indexing via Value(slice_linear/flatten_value); registry_allowlist 9 entries upgraded to verifiable evidence(samples/ledger/registry_cycle) checked Rust+verify_all; selftest allowlist reason/evidence/coverage tamper caught; IDX-05/OP-01/STR-33/34 samples(82 total); runtime48/48 parity114/114 contracts7/7",
       "Char/String gather/mask/2D indexing via Value; allowlist ledger_checks(passed>=114,unsupported<=0,all_green,digest match) verified Rust+verify_all; string_array_design documented+validated; selftest ledger/design tamper caught; STR-35/36 samples(84 total); runtime49/49 parity114/114 contracts7/7",
       "Value method layer binary_op/class_name/predicates for String + minimal Value::StringArray rows + cellstr roundtrip; boundary17(7/7/3)+design implemented_minimal_rows; allowlist ledger_checks compared/failed/mismatch verified; selftest boundary_ledger_content_caught; STR-37/38 samples(86 total); runtime50/50 parity114/114 contracts7/7",
-      "StringArray row index/assign/concat + Value text methods(strcat/strcmp/strcmpi/strrep/strfind/strtrim) AST+CoreVM; V-MD-StringOps narrowed to flat storage; ledger_checks canonical_fields+digest verified + selftest canonical tamper caught; STR-39/40 samples(88 total); runtime51/51 parity114/114 contracts7/7"
+      "StringArray row index/assign/concat + Value text methods(strcat/strcmp/strcmpi/strrep/strfind/strtrim) AST+CoreVM; V-MD-StringOps narrowed to flat storage; ledger_checks canonical_fields+digest verified + selftest canonical tamper caught; STR-39/40 samples(88 total); runtime51/51 parity114/114 contracts7/7",
+      "MdArray::vcat mixed 1D/2D fix(3-row char matrices); StringArray range/mask/==/~= + sample STR-41(89 samples); V-MD-StringOps reclassified implementation_detail(md_core2+impl_detail1); value_boundary/registry content_sha256 self-digest verified + selftest tamper caught; runtime52/52 kernel15/15 parity114/114 contracts7/7"
     ]
   },
   "octave_reference": {
@@ -217,7 +218,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "083029eaad251c8197607a1d7a35284a3fb5bb447ca062e408cbf377e7776bed",
+    "wiki_sha256": "f30f7e1d1cbc34fef04c7ae32a65c78d757bbf088c894727cf225c4e929fbcce",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -343,10 +344,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "e2026a7ea0e7e6ea",
+      "parity_source_digest": "fa18a8e14b9d2816",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "a9d6042a780649b2",
+      "runtime_binary_sha256": "5ae551c5044260e1",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -380,6 +381,8 @@
         "boundary_design_caught": true,
         "boundary_ledger_threshold_caught": true,
         "boundary_ledger_canonical_caught": true,
+        "boundary_content_sha_caught": true,
+        "registry_content_sha_caught": true,
         "ok": true
       }
     },
@@ -443,36 +446,21 @@
       "statuses": {
         "value_migrated": 7,
         "guarded_unsupported": 7,
-        "md_core": 3
+        "md_core": 2,
+        "implementation_detail": 1
       },
       "summary": {
         "entries": 17,
         "value_migrated": 7,
         "guarded_unsupported": 7,
-        "md_core": 3,
+        "md_core": 2,
+        "implementation_detail": 1,
         "registry_total": 16,
         "registry_guarded": 7,
         "registry_allowlisted": 9
       },
-      "ledger_checks": {
-        "all_green": true,
-        "passed_min": 114,
-        "unsupported_max": 0,
-        "compared_min": 114,
-        "failed_max": 0,
-        "mismatch_max": 0,
-        "match_current_digests": true,
-        "canonical_fields": [
-          "bytecode_fps_unique",
-          "compared",
-          "failed",
-          "mismatch",
-          "passed",
-          "sample_set_fp",
-          "unsupported"
-        ],
-        "canonical_digest": "4b5e8b2937713b91b1b5826641d8810f14cfffe48146e42fdf8fe02b4e3c1251"
-      },
+      "content_sha256": "2d18fd152f27a33b",
+      "registry_content_sha256": "eba7f7a882b94f6a",
       "string_array_design_status": "implemented_minimal_rows",
       "verify_all_gate": "VERIFY-ALL-VALUE-BOUNDARY"
     },
@@ -481,8 +469,9 @@
     "value_range_colon": "Char/String Range and Colon indexing via Value::slice_linear/flatten_value preserving dtype; scalar already Value::index_linear; out-of-range badsubscript; gather/mask/2D row-col remain md_core",
     "value_index_full": "Char/String scalar/Range/Colon/vector gather/mask/2D scalar/row/col indexing via Value(index_linear/slice_linear/flatten_value/gather_linear/row_value/col_value/index_2d) preserving dtype; out-of-range badsubscript; operators/class methods remain md_core",
     "value_methods_string_array": "Value methods binary_op/class_name/is_string/is_char/is_cell used by AST/CoreVM; minimal Value::StringArray(Vec<MdArray>) via string(2D char)->rows, cellstr roundtrip->Cell, length/numel/isempty/class/isstring/disp; array indexing remains guarded U-STR-ARRAY",
-    "string_array_rows": "Value::StringArray row scalar index s(i), row assignment s(i)=str/char (preserve String, OOB badsubscript), row concat via String +; range/advanced ops still UnsupportedSyntax U-STR-ARRAY",
-    "value_text_methods": "Value::as_text/strcat_with/strcmp_with/strrep_with/strfind_with/strtrim_with used by AST/CoreVM; V-MD-StringOps narrowed to flat String dtype storage"
+    "string_array_rows": "Value::StringArray row scalar/range/mask indexing, row assign/concat, ==/~= elementwise comparison, cellstr/class/isstring/length/numel/isempty/disp; other operators e.g. s*2 remain guarded U-STR-ARRAY",
+    "value_text_methods": "Value::as_text/strcat_with/strcmp_with/strrep_with/strfind_with/strtrim_with used by AST/CoreVM; V-MD-StringOps narrowed to flat String dtype storage",
+    "kernel_vcat_fix": "MdArray::vcat mixed 1D row vector + 2D matrix support; 3+ row char matrices / StringArray rows now build correctly; kernel test vcat_mixes_row_vector_and_matrix"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -543,10 +532,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "e2026a7ea0e7e6ea",
+    "parity_source_digest": "fa18a8e14b9d2816",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "a9d6042a780649b2",
+    "runtime_binary_sha256": "5ae551c5044260e1",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -580,15 +569,17 @@
       "boundary_design_caught": true,
       "boundary_ledger_threshold_caught": true,
       "boundary_ledger_canonical_caught": true,
+      "boundary_content_sha_caught": true,
+      "registry_content_sha_caught": true,
       "ok": true
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 88,
+    "failure_samples": 89,
     "unsupported_registry_entries": 16,
     "value_boundary_entries": 17,
     "check_kinds": {
-      "structured": 40,
+      "structured": 41,
       "executable": 28,
       "runtime_unit": 2,
       "unimplemented": 1,
