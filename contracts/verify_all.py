@@ -62,6 +62,20 @@ def samples_verifier_check(fresh):
         return ok,{'classified_cases':cases,'verifiers_used':sorted(x for x in used if x),'fresh':{k:fresh_ok.get(k) for k in sorted(used) if k in fresh_ok},'stale_or_missing':sorted(set(stale)),'tests_not_run':sorted(set(not_run))}
     except Exception as e:
         return False, {'error':str(e)}
+def generated_artifacts_sha(wid):
+    gdir=os.path.join(ROOT,'contracts','generated',wid); h=hashlib.sha256()
+    for f in ('manifest.mcbc','workspace_config.h','linker.ld','config.rs'):
+        h.update(f.encode()); h.update(b'\0'); h.update(io.open(os.path.join(gdir,f),'rb').read()); h.update(b'\0')
+    return h.hexdigest()
+def generated_artifacts_check():
+    res={}
+    try:
+        for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
+            audit=json.load(io.open(os.path.join(ROOT,'contracts','generated',wid,'workspace_audit.json'),encoding='utf-8'))
+            res[wid]=(audit.get('generated_artifacts_sha256')==generated_artifacts_sha(wid))
+        return all(res.values()),res
+    except Exception as e:
+        return False,{'error':str(e)}
 def python_encoder_parity():
     res={}
     try:
@@ -163,6 +177,7 @@ def main():
     if a.selftest_red:
         ok,checks=selftest_red(); print('VERIFY-ALL-SELFTEST-RED:',{'checks':checks,'ok':ok}); good=good and ok
     pyok,pyd=python_encoder_parity(); print('VERIFY-ALL-PY-ENCODER-PARITY:',{'checks':pyd,'ok':pyok}); good=good and pyok
+    gaok,gad=generated_artifacts_check(); print('VERIFY-ALL-GENERATED-ARTIFACTS:',{'checks':gad,'ok':gaok}); good=good and gaok
     svok,svd=samples_verifier_check(fresh); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     print('VERIFY-ALL-RESULT:',{'all_green':good})

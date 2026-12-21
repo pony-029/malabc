@@ -344,6 +344,28 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    pub fn eval_value(&mut self, src:&str) -> RtResult<Value> {
+        let ts=lex(src)?; let mut p=Parser::new(ts); let e=p.parse_expr(0)?;
+        if !matches!(p.cur().0, Tok::End|Tok::Semi|Tok::Newline) { let (l,c)=(p.cur().1,p.cur().2); return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","trailing tokens in value expression",l,c)); }
+        self.eval_value_expr(&e,None,1,1)
+    }
+    fn eval_value_expr(&mut self, e:&Expr, end_ctx: Option<usize>, line:usize, col:usize) -> RtResult<Value> {
+        match e {
+            Expr::CellLit(items)=>{ let mut vals=Vec::new(); for it in items { vals.push(self.eval_expr(it,end_ctx,line,col)?); } Ok(Value::Cell(vals)) }
+            Expr::Var(n)=>{ if let Some(Value::Cell(cs))=self.env.get(n) { return Ok(Value::Cell(cs.clone())); } let v=self.eval_expr(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
+            Expr::Apply(name,args) if name=="strsplit" => {
+                if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strsplit expects 1 or 2 args",line,col)); }
+                let sv=self.eval_expr(&args[0],None,line,col)?; let st=str_text(&sv).map_err(|e| e.at(&self.file,line))?;
+                let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; str_text(&dv).map_err(|e| e.at(&self.file,line))? } else {" ".into()};
+                if delim.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strsplit empty delimiter not in slice",line,col)); }
+                let dt=if sv.dtype()==DType::String {DType::String} else {DType::Char};
+                let parts:Vec<&str>=if delim==" " { st.split_whitespace().collect() } else { st.split(delim.as_str()).collect() };
+                let mut outv=Vec::new(); for p in parts { outv.push(text_to_md(p,dt).map_err(|e| e.at(&self.file,line))?); }
+                Ok(Value::Cell(outv))
+            }
+            _=>{ let v=self.eval_expr(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
+        }
+    }
     pub fn runtime_version(&self) -> &'static str { "matlabc-runtime 0.1.0" }
     pub fn manifest(&self) -> String {
         format!("{{\"runtime\":\"matlabc-runtime 0.1.0\",\"contract_abi\":\"0.2\",\"runtime_abi\":\"0.1\",\"compiler_version\":\"0.1\",\"bytecode_magic\":\"MCBC\",\"bytecode_format\":1,\"bytecode_payload\":\"source-backed-container\",\"interpreter\":\"AST\",\"unsupported_registry\":\"flow/fullscale_r1594/runtime_contracts/unsupported.registry.json\"}}")
@@ -418,19 +440,8 @@ impl Runtime {
     fn exec_stmt(&mut self, s: &Stmt, last: &mut Option<MdArray>, flow: &mut Flow) -> RtResult<()> {
         match &s.kind {
             StmtKind::Assign(n,e) => {
-                if let Expr::Apply(name,args)=e {
-                    if name=="strsplit" {
-                        if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strsplit expects 1 or 2 args",s.line,s.col)); }
-                        let sv=self.eval_expr(&args[0],None,s.line,s.col)?; let st=str_text(&sv).map_err(|e| e.at(&self.file,s.line))?;
-                        let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,s.line,s.col)?; str_text(&dv).map_err(|e| e.at(&self.file,s.line))? } else {" ".into()};
-                        if delim.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strsplit empty delimiter not in slice",s.line,s.col)); }
-                        let dt=if sv.dtype()==DType::String {DType::String} else {DType::Char};
-                        let parts:Vec<&str>=if delim==" " { st.split_whitespace().collect() } else { st.split(delim.as_str()).collect() };
-                        let mut outv=Vec::new(); for p in parts { outv.push(text_to_md(p,dt).map_err(|e| e.at(&self.file,s.line))?); }
-                        self.set_cell(n,outv); return Ok(());
-                    }
-                }
-                let v=self.eval_expr(e,None,s.line,s.col)?; self.set_md(n,v);
+                let val=self.eval_value_expr(e,None,s.line,s.col)?;
+                match val { Value::Cell(v)=>self.set_cell(n,v), other=> { let v=other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",s.line,s.col))?; self.set_md(n,v); } }
             }
             StmtKind::MultiAssign(names,e) => {
                 let outs=self.eval_multi(e,names.len(),s.line,s.col)?;
@@ -668,7 +679,7 @@ impl Runtime {
                     "strsplit" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strsplit returns a cell; assign to a variable",line,col)),
                     "strjoin" => {
                         if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strjoin expects 1 or 2 args",line,col)); }
-                        let vals=if let Expr::CellLit(items)=&args[0] { let mut v=Vec::new(); for it in items { v.push(self.eval_expr(it,None,line,col)?); } v } else if let Expr::Var(n)=&args[0] { self.env_cell(n).cloned().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined cell {n}"),line,col))? } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)); };
+                        let vals=match self.eval_value_expr(&args[0],None,line,col)? { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
                         let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; str_text(&dv).map_err(|e| e.at(&self.file,line))? } else {" ".into()};
                         let mut any_string=false; let mut parts=Vec::new();
                         for v in &vals { if v.dtype()!=DType::Char && v.dtype()!=DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strjoin expects char/string cell elements",line,col)); } if v.dtype()==DType::String { any_string=true; } parts.push(str_text(v).map_err(|e| e.at(&self.file,line))?); }
@@ -1503,6 +1514,16 @@ mod tests {
         assert_eq!(rt.get_value("a").unwrap().type_name(),"f64");
         let vb=rt.get_value("b").unwrap(); assert_eq!(vb.type_name(),"char"); assert!(vb.to_mdarray().is_ok());
         let vd=rt.get_value("d").unwrap(); assert_eq!(vd.cell_items().unwrap().len(),2); assert!(vd.to_mdarray().is_err());
+    }
+    #[test] fn eval_value_unified_and_cell_copy() {
+        let mut rt=Runtime::new();
+        assert!(matches!(rt.eval_value("strjoin({\"a\",\"b\"},\"-\")").unwrap(),Value::String(_)));
+        assert!(matches!(rt.eval_value("strsplit(\"a b\")").unwrap(),Value::Cell(v) if v.len()==2));
+        assert!(matches!(rt.eval_value("{\"x\",1}").unwrap(),Value::Cell(v) if v.len()==2));
+        rt.eval_str("c={\"a\",\"b\"}; d=c; q=strjoin(d,\"-\");").unwrap();
+        assert!(matches!(rt.get_value("d"),Some(Value::Cell(v)) if v.len()==2));
+        assert_eq!(rt.get_var("q").unwrap().values(),&[97.0,45.0,98.0]);
+        let err=rt.eval_str("x={{\"a\"},2};").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

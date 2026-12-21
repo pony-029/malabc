@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-21 22:02:58",
+  "generated_at": "2026-12-21 22:41:14",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "eval_expr/索引返回 Value 或让 Cell 表达式化，消除剩余特殊分支",
+      "item": "继续将 Cell 索引/disp/length 等分支迁入 eval_value 统一路径并消除特殊分支",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "freshness 摘要纳入 contracts 生成物全部文件指纹",
+      "item": "String/Cell 嵌套数组、空 Cell、struct 等边界按 registry 推进或锁定",
       "status": "next"
     },
     {
@@ -116,7 +116,7 @@
     {
       "id": "N4",
       "priority": "P2",
-      "item": "完整项目门禁回归（CI 固定 verify_all --with-runtime --selftest-red）",
+      "item": "完整项目门禁回归与 CI 固定验收实跑观察",
       "status": "next"
     }
   ],
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; string_cell_lit_split_default; runtime_binary_digest_freshness; rust_authoritative_manifest_writer_strict; failure_samples59_registry13; ci_rust_1_89_0_cache; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; value_env_hashmap_value_migrated; eval_value_unified_value_path; generated_artifacts_sha256_checked; runtime_binary_digest_freshness; string_cell_lit_split_default; failure_samples62_registry14; rust_authoritative_manifest_writer_strict; ci_rust_1_89_0_cache; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "9057db987a703f13f7288d0dca03d354e06b3b9431de5b6753d8bdbe484b65b0"
+      "wiki_sha256": "93019455374c326d124a6be1339abdddcef5690e8dc9d9a92ec60c293f859f4b"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,11 +619,12 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "715bfa893e6e30ba",
+      "parity_source_digest": "5ae45194ffdb81ea",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "8656e6c9e3c529b1",
-      "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation"
+      "runtime_binary_sha256": "b0dad027afe8063b",
+      "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
+      "generated_artifacts_sha256": "65ffcf09b021210e"
     }
   },
   "rust_contracts": {
@@ -685,10 +686,11 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "715bfa893e6e30ba",
+    "parity_source_digest": "5ae45194ffdb81ea",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "8656e6c9e3c529b1",
-    "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation"
+    "runtime_binary_sha256": "b0dad027afe8063b",
+    "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
+    "generated_artifacts_sha256": "65ffcf09b021210e"
   }
 }
