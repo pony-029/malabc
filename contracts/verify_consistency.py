@@ -12,6 +12,13 @@ import typed_schema as TS
 
 def h16(path):
     return hashlib.sha256(io.open(path,'rb').read()).hexdigest()[:16]
+def gen_art_sha(gdir):
+    h=hashlib.sha256()
+    for fn in ('manifest.mcbc','workspace_config.h','linker.ld','config.rs'):
+        p=os.path.join(gdir,fn)
+        if not os.path.isfile(p): return None
+        h.update(fn.encode()); h.update(b'\0'); h.update(io.open(p,'rb').read()); h.update(b'\0')
+    return h.hexdigest()
 
 def main():
     global ROOT
@@ -92,6 +99,7 @@ def main():
         if not os.path.isfile(mp): we.append('manifest.mcbc missing'); continue
         mb=io.open(mp,'rb').read(); msha=hashlib.sha256(mb).hexdigest()
         if msha!=audit.get('manifest_sha256'): we.append('manifest sha mismatch')
+        if gen_art_sha(gdir)!=audit.get('generated_artifacts_sha256'): we.append('generated artifacts digest mismatch')
         m=CM.decode(mb)
         if (m.get('workspace_id')!=wid or m.get('workspace_version')!=wver or m.get('target_profile_id')!=pid or m.get('target_profile_version')!=pver or m.get('rule_set_hash')!=audit.get('rule_set_hash') or m.get('evidence_root')!=audit.get('evidence_root')):
             we.append('manifest meta mismatch')

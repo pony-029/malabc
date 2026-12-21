@@ -112,6 +112,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     let err=vm.eval_core_vm("p=strsplit(\"a\",\",\");").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-NESTED-CELL").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("c={{1},2};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert_eq!(eval("c={}; c{1}={\"a\"};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=strjoin({\"a\",\"b\"},\"-\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("z=string(['ab';'cd']);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
