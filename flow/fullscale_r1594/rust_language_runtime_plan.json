@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 01:10:21",
+  "generated_at": "2026-12-22 21:37:46",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续推进剩余 guarded(6)/CoreVM(1)+storage_detail，优先可选 Cell/StringArray 能力或明确锁定",
+      "item": "继续推进剩余 guarded(6)/CoreVM(1)/storage_detail 或扩展 Cell/StringArray 能力并同步证据链",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "继续强化跨账本/自摘要证据链与更多负向注入",
+      "item": "最终验收链摘要（workspace/consistency/parity/bundle 聚合）与更多负向注入",
       "status": "next"
     },
     {
@@ -224,7 +224,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cell_paren_range_colon_assign_implemented; corevm_strarray_registry_boundary; registry16(6+10); content_binding_self_sha256_in_parity_consistency_ledgers+links_caught; value_boundary_17(9/6/1+1)+content_sha256; failure_samples97; selftest_all_caught; value_env_hashmap_value_migrated; eval_expr_converged_guarded; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cell_paren_assign_growth_implemented; boundary18(10/6/1+1); workspace_audit_bundle_link_verified; content_binding_self_in_parity_consistency; registry16(6+10); failure_samples98; selftest_all_caught; runtime55/55 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +553,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "285c299b5db6d24df44d43398cfb17ba57c8d731cf2edc67332203704d13e752"
+      "wiki_sha256": "0ba55d9e15d1e89b58d5399500f7237ff3fb6fa51de415bb1ea376788004cf8f"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +619,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "6e18576accc641d3",
+      "parity_source_digest": "52df80582039b454",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "1b46f330a0fe2686",
+      "runtime_binary_sha256": "18d8bd7341ee4b0c",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -633,6 +633,7 @@
         "bad_hash_rc": 1,
         "bad_linker_rc": 1,
         "bad_artifacts_rc": 1,
+        "bad_workspace_bundle_rc": 1,
         "clean_generated_check": true,
         "ledger_digest_caught": true,
         "workspace_ledger_digest_caught": true,
@@ -726,10 +727,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "6e18576accc641d3",
+    "parity_source_digest": "52df80582039b454",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "1b46f330a0fe2686",
+    "runtime_binary_sha256": "18d8bd7341ee4b0c",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -740,6 +741,7 @@
       "bad_hash_rc": 1,
       "bad_linker_rc": 1,
       "bad_artifacts_rc": 1,
+      "bad_workspace_bundle_rc": 1,
       "clean_generated_check": true,
       "ledger_digest_caught": true,
       "workspace_ledger_digest_caught": true,

@@ -62,14 +62,26 @@
       "note": "Cell () read scalar/range/mask/colon implemented; scalar/range/colon cell-RHS assignment implemented; non-cell/count-mismatch guarded U-CELL-PAREN-ASSIGN"
     },
     {
+      "id": "V-Alignment-CellParenAssign",
+      "status": "value_migrated",
+      "source_path": "Cell () assignment scalar c(i)={v}, range c(lo:hi)={...}, colon c(:)={...} with gap growth by empty arrays",
+      "evidence_samples": [
+        "CELL-12",
+        "CELL-13",
+        "CELL-15"
+      ],
+      "registry_id": null,
+      "note": "Cell RHS assignment replaces elements; scalar/range out-of-range grows with empty arrays; colon requires exact length"
+    },
+    {
       "id": "V-Guard-CellParenAssign",
       "status": "guarded_unsupported",
-      "source_path": "Cell () assignment invalid cases: non-cell RHS, count mismatch, out-of-range (scalar/range/colon cell RHS implemented)",
+      "source_path": "Cell () assignment invalid cases: non-cell RHS, count mismatch, invalid range (valid assignment+growth implemented)",
       "evidence_samples": [
         "CELL-09"
       ],
       "registry_id": "U-CELL-PAREN-ASSIGN",
-      "note": "c(i)={v}/c(lo:hi)={...}/c(:)={...} implemented; non-cell RHS or count mismatch TypeError (CELL-09/14), out-of-range badsubscript"
+      "note": "Non-cell RHS/count mismatch TypeError (CELL-09/14); valid scalar/range/colon assignment+growth tracked by V-Alignment-CellParenAssign"
     },
     {
       "id": "V-Alignment-Cellstr",
@@ -339,8 +351,8 @@
     }
   },
   "summary": {
-    "entries": 17,
-    "value_migrated": 9,
+    "entries": 18,
+    "value_migrated": 10,
     "guarded_unsupported": 6,
     "md_core": 1,
     "implementation_detail": 1,
@@ -355,5 +367,5 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "86e1b475e6953bd9335c7f901100c50d3223fe7afba007a30b40d1920a71961f"
+  "content_sha256": "a152d65a5aadef0864227ae8eec2bced121006dca95be9439531bcc115255e60"
 }

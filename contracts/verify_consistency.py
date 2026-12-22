@@ -100,6 +100,9 @@ def main():
         mb=io.open(mp,'rb').read(); msha=hashlib.sha256(mb).hexdigest()
         if msha!=audit.get('manifest_sha256'): we.append('manifest sha mismatch')
         if gen_art_sha(gdir)!=audit.get('generated_artifacts_sha256'): we.append('generated artifacts digest mismatch')
+        _cb=os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
+        _bundle_sha=json.load(io.open(_cb,encoding='utf-8')).get('content_sha256','') if os.path.isfile(_cb) else ''
+        if audit.get('runtime_bundle_sha256')!=_bundle_sha: we.append('workspace runtime bundle link mismatch')
         m=CM.decode(mb)
         if (m.get('workspace_id')!=wid or m.get('workspace_version')!=wver or m.get('target_profile_id')!=pid or m.get('target_profile_version')!=pver or m.get('rule_set_hash')!=audit.get('rule_set_hash') or m.get('evidence_root')!=audit.get('evidence_root')):
             we.append('manifest meta mismatch')

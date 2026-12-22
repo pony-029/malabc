@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 01:10:21",
+  "ts": "2026-12-22 21:37:46",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -166,7 +166,8 @@
       "Numeric/1D-two-arg indexing migrated via Value adapter; md_core only CoreVM; StringArray + concat/== arrays/strjoin + STR-41 extended; IDX-06/07 samples(91 total); failure_samples content_sha256 verified+selftest caught; boundary17(8/7/1+1 content sha); runtime52/52 kernel15/15 parity114/114 contracts7/7",
       "Cell() read range/mask/colon implemented reducing guarded to6/registry15; StringArray char concat/empty strjoin/length-mismatch compare; content_binding.json cross-file content_sha256 binding + selftest tamper caught; boundary17(9/6/1+1); samples94(45 structured+29 executable); runtime53/53 kernel15/15 parity114/114 contracts7/7",
       "Cell c(i)={v} scalar assignment implemented with non-cell RHS TypeError/out-of-range badsubscript; U-CELL-PAREN-ASSIGN narrowed(identifier TypeError); CELL-12 sample(95 total,46 structured); content_binding self content_sha256 verified + selftest bundle_self_sha_caught; runtime54/54 kernel15/15 parity114/114 contracts7/7",
-      "Cell range/colon assignment c(lo:hi)={...}/c(:)={...} + count mismatch TypeError/CELL-13/14(97 samples); U-CORE-STRARRAY(registry16=6+10); content_binding self sha linked into parity/consistency ledgers + tamper injection caught; runtime55/55 kernel15/15 parity114/114 contracts7/7"
+      "Cell range/colon assignment c(lo:hi)={...}/c(:)={...} + count mismatch TypeError/CELL-13/14(97 samples); U-CORE-STRARRAY(registry16=6+10); content_binding self sha linked into parity/consistency ledgers + tamper injection caught; runtime55/55 kernel15/15 parity114/114 contracts7/7",
+      "Cell () scalar/range growth with empty fill + sample CELL-15(98 samples); V-Alignment-CellParenAssign added(boundary18=10/6/1+1); workspace audit runtime_bundle_sha256 linked to bundle self digest + selftest bad_workspace_bundle_rc=1; runtime55/55 kernel15/15 parity114/114 contracts7/7"
     ]
   },
   "octave_reference": {
@@ -222,7 +223,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "285c299b5db6d24df44d43398cfb17ba57c8d731cf2edc67332203704d13e752",
+    "wiki_sha256": "0ba55d9e15d1e89b58d5399500f7237ff3fb6fa51de415bb1ea376788004cf8f",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -348,10 +349,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "6e18576accc641d3",
+      "parity_source_digest": "52df80582039b454",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "1b46f330a0fe2686",
+      "runtime_binary_sha256": "18d8bd7341ee4b0c",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -362,6 +363,7 @@
         "bad_hash_rc": 1,
         "bad_linker_rc": 1,
         "bad_artifacts_rc": 1,
+        "bad_workspace_bundle_rc": 1,
         "clean_generated_check": true,
         "ledger_digest_caught": true,
         "workspace_ledger_digest_caught": true,
@@ -451,16 +453,16 @@
     "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check",
     "value_boundary_table": {
       "file": "flow/fullscale_r1594/runtime_contracts/value_boundary.json",
-      "entries": 17,
+      "entries": 18,
       "statuses": {
-        "value_migrated": 9,
+        "value_migrated": 10,
         "guarded_unsupported": 6,
         "implementation_detail": 1,
         "md_core": 1
       },
       "summary": {
-        "entries": 17,
-        "value_migrated": 9,
+        "entries": 18,
+        "value_migrated": 10,
         "guarded_unsupported": 6,
         "md_core": 1,
         "implementation_detail": 1,
@@ -468,13 +470,14 @@
         "registry_guarded": 6,
         "registry_allowlisted": 10
       },
-      "content_sha256": "86e1b475e6953bd9",
-      "registry_content_sha256": "dbd83352ff2199fa",
-      "failure_samples_content_sha256": "743b6c3d6c9975df",
-      "bundle_self_sha256": "d32449cf3654bfdb",
+      "content_sha256": "a152d65a5aadef08",
+      "registry_content_sha256": "dac65f93a87bd84d",
+      "failure_samples_content_sha256": "3404325dadbe6be0",
+      "bundle_self_sha256": "beb65923e5bfbba9",
+      "workspace_audit_bundle_sha256": "beb65923e5bfbba9",
       "ledger_links": {
-        "parity": "d32449cf3654bfdb",
-        "consistency": "d32449cf3654bfdb"
+        "parity": "beb65923e5bfbba9",
+        "consistency": "beb65923e5bfbba9"
       },
       "string_array_design_status": "implemented_minimal_rows",
       "verify_all_gate": "VERIFY-ALL-VALUE-BOUNDARY"
@@ -490,8 +493,9 @@
     "numeric_index_migrated": "Numeric/Char/String scalar/range/colon/gather/mask/2D and 1D row-vector two-arg indexing handled via Value adapter; md_core reduced to CoreVM executor boundary only",
     "cell_paren_read": "Cell () read scalar c(i)->1x1 Cell, range c(lo:hi), mask, colon return Cell subsets; assignment c(i)=v still guarded U-CELL-PAREN-ASSIGN",
     "string_array_more": "StringArray + concat with String/Char/StringArray; empty mask strjoin returns empty String; same-length ==/~= arrays; mismatch TypeError; other ops s*2 remain U-STR-ARRAY",
-    "cell_paren_assign": "Cell paren assignment c(i)={v}, c(lo:hi)={...}, c(:)={...} implemented replacing Cell elements; non-cell RHS/count mismatch matlabc:TypeError; out-of-range badsubscript; U-CELL-PAREN-ASSIGN narrowed invalid RHS only",
-    "corevm_strarray_boundary": "U-CORE-STRARRAY added: CoreVM string(2D char)->StringArray/Cell string data explicit UnsupportedSyntax; registry16=6 guarded+10 allowlisted"
+    "cell_paren_assign": "Cell () assignment scalar/range/colon with growth: c(i)={v}/c(lo:hi)={...} grow cells with empty arrays; c(:)={...} exact length; non-cell RHS/count mismatch TypeError; invalid index badsubscript",
+    "corevm_strarray_boundary": "U-CORE-STRARRAY added: CoreVM string(2D char)->StringArray/Cell string data explicit UnsupportedSyntax; registry16=6 guarded+10 allowlisted",
+    "workspace_bundle_link": "workspace audit/ledger runtime_bundle_sha256 bound to content_binding content_sha256; verify_consistency checks; selftest bad_workspace_bundle_rc=1"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -552,10 +556,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "6e18576accc641d3",
+    "parity_source_digest": "52df80582039b454",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "1b46f330a0fe2686",
+    "runtime_binary_sha256": "18d8bd7341ee4b0c",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -566,6 +570,7 @@
       "bad_hash_rc": 1,
       "bad_linker_rc": 1,
       "bad_artifacts_rc": 1,
+      "bad_workspace_bundle_rc": 1,
       "clean_generated_check": true,
       "ledger_digest_caught": true,
       "workspace_ledger_digest_caught": true,
@@ -600,11 +605,11 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 97,
+    "failure_samples": 98,
     "unsupported_registry_entries": 16,
-    "value_boundary_entries": 17,
+    "value_boundary_entries": 18,
     "check_kinds": {
-      "structured": 47,
+      "structured": 48,
       "executable": 30,
       "runtime_unit": 2,
       "unimplemented": 1,
