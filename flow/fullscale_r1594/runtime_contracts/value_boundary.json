@@ -400,7 +400,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "4773c56c111b0e1a36be46d478b6428b1877953aa99ef069c17b14431364dbd1",
+  "content_sha256": "12121f61001b09e923881f2b12e0fba9a66a64fbbf5f254bfa11a7329c918512",
   "nested_cell_design": {
     "status": "stage4_canonical_tree_adapter_implemented",
     "registry_id": "U-NESTED-CELL",
@@ -427,7 +427,7 @@
     "stage3c_evidence": "tests::nested_cell_stage3c_assignment; samples CELL-20/21",
     "stage3c_scope": "nested index assignment and deletion implemented; multi-arg nested indexing guarded; flat paths preserved",
     "stage4_type": "canonical ValueTree adapter: Value::to_tree/from_tree unifies flat Cell and CellTree roundtrip",
-    "stage4_evidence": "tests::stage4_canonical_tree_adapter",
-    "stage4_scope": "flat Cell and flat-equivalent CellTree share canonical ValueTree conversion; from_tree canonicalizes all-flat to flat Cell, nested to CellTree; env flat paths unchanged"
+    "stage4_evidence": "tests::stage4_canonical_tree_adapter; tests::stage4_dual_path_equivalence",
+    "stage4_scope": "canonical ValueTree adapter unifies flat Cell and CellTree; Runtime::snapshot_trees exports canonical recursive env snapshot; flat env paths unchanged"
   }
 }

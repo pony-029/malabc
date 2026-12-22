@@ -400,6 +400,7 @@ impl Runtime {
     fn set_cell(&mut self, name:&str, v:Vec<MdArray>) { self.env.insert(name.to_string(), Value::Cell(v)); }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name).and_then(md_ref) }
     pub fn get_value(&self, name: &str) -> Option<Value> { self.env.get(name).cloned() }
+    pub fn snapshot_trees(&self) -> HashMap<String,ValueTree> { self.env.iter().map(|(k,v)|(k.clone(),v.to_tree())).collect() }
     pub fn cache_stats(&self) -> (u64, u64) { (self.cache_hits, self.cache_misses) }
     pub fn compile(&self, src: &str, file: &str) -> RtResult<CompiledModule> {
         let ts=lex(src).map_err(|e| e.at(file,0))?; let mut ps=Parser::new(ts); let program=ps.parse_program().map_err(|e| e.at(file,0))?;
@@ -2075,6 +2076,16 @@ mod tests {
         assert!(matches!(Value::from_tree(&flat.to_tree()),Some(Value::Cell(v)) if v.len()==2));
         let nested=ValueTree::Cell(vec![ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(3.0))])]);
         assert!(matches!(Value::from_tree(&nested),Some(Value::CellTree(_))));
+    }
+    #[test] fn stage4_dual_path_equivalence() {
+        let mut rt=Runtime::new(); rt.eval_str("flat={1,2}; c={{1,2}}; nested={{\"x\"},3}; s=string(['ab';'cd']);").unwrap();
+        let trees=rt.snapshot_trees();
+        assert!(!trees["flat"].is_nested()); assert!(trees["c"].is_nested()); assert!(trees["nested"].is_nested());
+        assert!(matches!(Value::from_tree(&trees["flat"]),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(Value::from_tree(&trees["c"]),Some(Value::CellTree(_))));
+        assert!(matches!(Value::from_tree(&trees["s"]),Some(Value::StringArray(v)) if v.len()==2));
+        let flat_tree=rt.get_value("flat").unwrap().to_tree(); let ct=Value::CellTree(flat_tree.clone());
+        assert_eq!(ct.to_tree().is_nested(),flat_tree.is_nested());
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-22 22:50:28",
-  "prev_chain_sha256": "4f6b422488e2c058b865ad0746608c5abb7436a7167035f5e3d47dcdbf097f19",
+  "generated_at": "2026-12-22 22:56:55",
+  "prev_chain_sha256": "47807a8926dc97617a7310dc90c40b1e87800e44dc1302c9376aa058cfab628c",
   "inputs": {
-    "content_binding": "30a880a0e685ccf8c52ec8aef2e3395aac15908255ae4f9580fa825085a34d32",
+    "content_binding": "bae9c7d2c57e7f5606aaa36924f3fce5c39e481f722a3a6cde5e003c4af9246b",
     "failure_samples": "d89c97cfe5ed117713901965cabf306ddc8a283acd0c4f99ecb3abb0e30e1a5a",
-    "value_boundary": "d391ac32adf6493dbaa712be79b8d7f2f63eb8cf7e9cefcc4da1a3d2ee1b8c36",
+    "value_boundary": "5972c5815d3cdbfffdf0e96ef9d733444c62d39df1363828bda56d0bf18c682d",
     "unsupported_registry": "e33ca9cc7da28ebb7bdbbd10f64601c3b255ed10b0b86e698445ea666da2fd5d",
-    "corevm_parity_ledger": "4ea9fd9cdcf2b813ee7143d957c353d5fc66e2dd303f1a698269920942b0a703",
-    "contracts_consistency_ledger": "f6e50f4593f4b75a6a75aab0c484783424a4a287cfa230f15f046a64e82a8fa8",
-    "workspace_pilot_ledger": "d96dc03430bc1bed7b203984a5cb06d53f8c5bd0d50b6db6ff090f3a2085a34b",
-    "wiki_compile_pilot_ledger": "10d3d80489eb00462e8ab7cc43e867085a0056e865f74e2ced70a796f0138b3b",
-    "rust_language_runtime_ledger": "b22d3e9793f0490940c16e6c54301d477a4493653cbf9e15a8ce3d8a71994bdd",
+    "corevm_parity_ledger": "079b364b51d50dc896efbf1ce3916ffe49cf25bbc2ffaf750bea92ac169e3aca",
+    "contracts_consistency_ledger": "d579ccf0dcef117e61d34f8b8b14c769ce136efb8e44a4c1b2702c9abf33756f",
+    "workspace_pilot_ledger": "89480b1ae90873e7ab34fbc6f8862bb4a4fe4a44a908c8c8af1b398cb406071b",
+    "wiki_compile_pilot_ledger": "b784e43989c9d1b687682394661b02259c3b3cf57e103658a9f689f183f90d3f",
+    "rust_language_runtime_ledger": "9fe5998a776fb6e96d2a1cc4b5a2cbb3378668b4a71a73c2e9ece6604467b2db",
     "rust_language_runtime_plan": "b881f21c05bf8335e83b9cfab6bc388695a780477460e1fa65e552dea1dd0017",
-    "bundle_self_sha256": "2de564e4e268cc7e1362de0c1c538a6b2a196b363de981bf0382698ad5f4273f"
+    "bundle_self_sha256": "b2128ec9a75bc5a11db4ae96decf5e29f9b37551aea9e0b97b13adc9e9705417"
   },
-  "chain_sha256": "8a3294fa61c2b01fe6c525e2d20474b3fd79e18b055f2e2d0584f6d4ccdf273d",
+  "chain_sha256": "3502517c78a759489dcac1294c67d6659f053ef38ff587977ca9e5a9f43cfde3",
   "all_green": true
 }

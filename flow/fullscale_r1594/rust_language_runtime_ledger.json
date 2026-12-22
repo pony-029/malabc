@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 22:50:20",
+  "ts": "2026-12-22 22:56:49",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 62,
+      "passed": 63,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 191,
+  "passed": 192,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -175,7 +175,8 @@
       "Nested Cell stage3a: Value::CellTree(ValueTree) assignment env + length/numel/iscell/class/isempty/disp + CELL-07/17/18 samples(107 total); boundary19(11/6/1+1); runtime59/59 kernel15/15 parity114/114 contracts7/7; chain gen10",
       "Nested Cell stage3b read c{i}/c(i)/recursive disp; CELL-18/19 samples(108); boundary20(12/6/1+1); runtime60/60 kernel15/15 parity114/114 contracts7/7; chain gen12",
       "Nested Cell stage3c mutation/delete + CELL-20/21(110 samples); boundary21(13/6/1+1); signed acceptance report verify_acceptance_report.json + selftest report_*; runtime61/61 kernel15/15 parity114/114 contracts7/7",
-      "Stage4 canonical tree adapter + external acceptance key/rotation (env/key file/prev key/key_id) + selftest rotation/wrong-key caught; runtime62/62 kernel15/15 parity114/114 contracts7/7; node hash vb 4773c56c111b bundle 2de564e4e268"
+      "Stage4 canonical tree adapter + external acceptance key/rotation (env/key file/prev key/key_id) + selftest rotation/wrong-key caught; runtime62/62 kernel15/15 parity114/114 contracts7/7; node hash vb 4773c56c111b bundle 2de564e4e268",
+      "Stage4 snapshot_trees dual-path equivalence test; external acceptance mode enforcement + selftest; runtime63/63 kernel15/15 parity114/114 contracts7/7; chain gen21"
     ]
   },
   "octave_reference": {
@@ -524,7 +525,9 @@
     "nested_cell_stage3c": "CellTree c{i} element replace (value/cell), c(i) scalar/range/colon cell RHS assign, [] delete; multi-arg guarded; tests nested_cell_stage3c_assignment",
     "acceptance_report": "verify_acceptance_report.json schema runtime-verify-acceptance/v1 with report_sha256+HMAC signature; startup verifies generation/chain link+signature, end writes; selftest report_clean/report_signature_caught/report_link_caught",
     "stage4_canonical_tree": "Value::to_tree/from_tree canonical ValueTree adapter unifies flat Cell and CellTree conversion; flat-equivalent CellTree canonicalizes to flat Cell; nested stays CellTree",
-    "acceptance_key_rotation": "acceptance report key externalized via MATLABC_ACCEPTANCE_KEY[_PREV]/_KEY_FILE; key_id fingerprint; current+previous rotation window; embedded fallback only when no env/file; selftest report_key_rotation_ok/report_key_wrong_caught"
+    "acceptance_key_rotation": "acceptance report key externalized via MATLABC_ACCEPTANCE_KEY[_PREV]/_KEY_FILE; key_id fingerprint; current+previous rotation window; embedded fallback only when no env/file; selftest report_key_rotation_ok/report_key_wrong_caught",
+    "stage4_snapshot": "Runtime::snapshot_trees exports canonical recursive ValueTree env snapshot; test stage4_dual_path_equivalence flat Cell/CellTree/StringArray",
+    "acceptance_external_mode": "MATLABC_ACCEPTANCE_MODE=external disables embedded fallback: requires external env/file key and existing signed report; selftest acceptance_external_nokey_rejected/external_envkey_ok"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
