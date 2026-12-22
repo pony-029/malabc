@@ -309,8 +309,8 @@ def value_boundary_check(root=None):
         nd=vb.get('nested_cell_design',{})
         for k in ('status','registry_id','rationale','candidate_variant','staged_plan'):
             if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'): ok=False; errs.append('nested_cell_design:status')
-        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'):
+        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'): ok=False; errs.append('nested_cell_design:status')
+        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'):
             for k in ('stage1_type','stage1_evidence','stage1_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('status') in ('stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'):
@@ -325,8 +325,11 @@ def value_boundary_check(root=None):
         if nd.get('status') in ('stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'):
             for k in ('stage3c_type','stage3c_evidence','stage3c_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status')=='stage4_canonical_tree_adapter_implemented':
+        if nd.get('status') in ('stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'):
             for k in ('stage4_type','stage4_evidence','stage4_scope'):
+                if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
+        if nd.get('status')=='stage4_env_celltree_unified_implemented':
+            for k in ('stage4_unify_type','stage4_unify_evidence','stage4_unify_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('registry_id') and nd.get('registry_id') not in regs: ok=False; errs.append('nested_cell_design:registry_missing')
         for sid in nd.get('sample_ids',[]):

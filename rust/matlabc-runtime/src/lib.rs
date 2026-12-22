@@ -448,6 +448,7 @@ impl Runtime {
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
     fn eval_cell_tree_index(&mut self, name:&str, idx:&Expr, line:usize, col:usize) -> RtResult<Value> {
+        if matches!(idx, Expr::Colon) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell colon brace not in slice",line,col)); }
         let items=if let Some(Value::CellTree(ValueTree::Cell(v)))=self.env.get(name) { v.clone() } else { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined nested cell {name}"),line,col)); };
         let iv=self.eval_expr_md(idx,Some(items.len()),line,col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
         let item=items.get(k-1).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("nested cell index {k} out of range"),line,col))?;
@@ -492,7 +493,7 @@ impl Runtime {
                     match &args[0] {
                         Expr::Colon=>return Ok(Value::CellTree(ValueTree::Cell(items))),
                         Expr::Range(lo,hi)=>{ let lv=self.eval_expr_md(lo,Some(items.len()),line,col)?; let hv=self.eval_expr_md(hi,Some(items.len()),line,col)?; let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?; if l<1||h<l||h>items.len(){return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell range out of bounds",line,col));} return Ok(Value::CellTree(ValueTree::Cell(items[l-1..h].to_vec()))); }
-                        _=>{ let iv=self.eval_expr_md(&args[0],Some(items.len()),line,col)?; if iv.numel()==1 { let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if k>=1 && k<=items.len() { return Ok(Value::CellTree(ValueTree::Cell(vec![items[k-1].clone()]))); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell index out of range",line,col)); } return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell paren vector index not in slice",line,col)); }
+                        _=>{ let iv=self.eval_expr_md(&args[0],Some(items.len()),line,col)?; if iv.numel()==1 { let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if k>=1 && k<=items.len() { return Ok(Value::CellTree(ValueTree::Cell(vec![items[k-1].clone()]))); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell index out of range",line,col)); } if iv.numel()==items.len() && items.len()>1 { let selected:Vec<ValueTree>=items.iter().enumerate().filter(|(i,_)| iv.values()[*i]!=0.0).map(|(_,it)|it.clone()).collect(); return Ok(Value::CellTree(ValueTree::Cell(selected))); } return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell paren vector index not in slice",line,col)); }
                     }
                 }
                 return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell indexing beyond read not in slice",line,col));
@@ -752,8 +753,8 @@ impl Runtime {
                     let new_items:Vec<ValueTree>=match rv { Value::CellTree(ValueTree::Cell(v))=>v, Value::Cell(v)=>v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect(), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell paren assignment expects cell RHS",s.line,s.col)) };
                     match &args[0] {
                         Expr::Colon=>{ if new_items.len()!=items.len(){return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell colon assignment count mismatch",s.line,s.col));} self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(new_items))); return Ok(()); }
-                        Expr::Range(lo,hi)=>{ let lv=self.eval_expr(lo,Some(items.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(items.len()),s.line,s.col)?; let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?; if l<1||h<l||h>items.len(){return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell range assignment out of bounds",s.line,s.col));} if new_items.len()!=h-l+1{return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell range assignment count mismatch",s.line,s.col));} for (k,it) in new_items.into_iter().enumerate(){ items[l-1+k]=it; } self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(()); }
-                        _=>{ let iv=self.eval_expr(&args[0],Some(items.len()),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?; if k<1||k>items.len(){return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell assignment out of bounds",s.line,s.col));} if new_items.len()!=1{return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell scalar assignment expects 1 RHS element",s.line,s.col));} items[k-1]=new_items.into_iter().next().unwrap(); self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(()); }
+                        Expr::Range(lo,hi)=>{ let lv=self.eval_expr(lo,Some(items.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(items.len()),s.line,s.col)?; let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?; if l<1||h<l{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell range assignment out of bounds",s.line,s.col));} if new_items.len()!=h-l+1{return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell range assignment count mismatch",s.line,s.col));} while items.len()<h { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } for (k,it) in new_items.into_iter().enumerate(){ items[l-1+k]=it; } self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(()); }
+                        _=>{ let iv=self.eval_expr(&args[0],Some(items.len()),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?; if k<1{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell assignment out of bounds",s.line,s.col));} if new_items.len()!=1{return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell scalar assignment expects 1 RHS element",s.line,s.col));} let it=new_items.into_iter().next().unwrap(); if k>items.len(){ while items.len()<k-1 { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } items.push(it); } else { items[k-1]=it; } self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(()); }
                     }
                 }
                 if let Some(Value::Cell(mut rows))=self.env.get(n).cloned() {
@@ -825,17 +826,16 @@ impl Runtime {
             }
             StmtKind::CellAssign(n,items) => {
                 let mut trees=Vec::new(); for it in items { trees.push(self.eval_tree_expr(it,s.line,s.col)?); }
-                let mut vals=Vec::new(); let mut all_flat=true;
-                for t in &trees { match t { ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>vals.push(m.clone()), _=>{ all_flat=false; break; } } }
-                if all_flat { self.set_cell(n,vals); } else { self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(trees))); }
+                self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(trees)));
             }
             StmtKind::CellIdxAssign(n,idx_e,rhs) => {
                 if let Some(Value::CellTree(ValueTree::Cell(mut items)))=self.env.get(n).cloned() {
                     let iv=self.eval_expr(idx_e,Some(items.len()),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
-                    if k<1||k>items.len(){return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell brace assignment out of bounds",s.line,s.col));}
+                    if k<1{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell brace assignment out of bounds",s.line,s.col));}
                     let rv=self.eval_value_expr(rhs,None,s.line,s.col)?;
                     let item=match rv { Value::CellTree(t)=>t, Value::Cell(v)=>{ let sub:Vec<ValueTree>=v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect(); ValueTree::Cell(sub) }, other=>other.to_tree() };
-                    items[k-1]=item; self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(());
+                    if k>items.len(){ while items.len()<k-1 { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } items.push(item); } else { items[k-1]=item; }
+                    self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(());
                 }
                 let rv=self.eval_value_expr(rhs,None,s.line,s.col)?;
                 let rhs_v=match rv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell element assignment of cell value not in slice",s.line,s.col)), other=>other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",s.line,s.col))? };
@@ -997,6 +997,10 @@ impl Runtime {
                                     for v in cs { acc=Some(match acc { None=>v, Some(a)=>a.hcat(&v).map_err(map_kerr)? }); }
                                     continue;
                                 }
+                                if let Some(Value::CellTree(ValueTree::Cell(items)))=self.env.get(n).cloned() {
+                                    for it in items { let v=match it { ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>m, _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell unpack not in slice",line,col)) }; acc=Some(match acc { None=>v, Some(a)=>a.hcat(&v).map_err(map_kerr)? }); }
+                                    continue;
+                                }
                             }
                         }
                     }
@@ -1042,7 +1046,10 @@ impl Runtime {
                     "strsplit" => return Err(value_path_guard("strsplit",line,col)),
                     "strjoin" => {
                         if args.is_empty() || args.len()>2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strjoin expects 1 or 2 args",line,col)); }
-                        let (vals,mut any_string)=match self.eval_value_expr(&args[0],None,line,col)? { Value::Cell(v)=>(v,false), Value::StringArray(rows)=>(rows,true), _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
+                        let (vals,mut any_string)=match self.eval_value_expr(&args[0],None,line,col)? {
+                            Value::Cell(v)=>(v,false), Value::StringArray(rows)=>(rows,true),
+                            Value::CellTree(ValueTree::Cell(items))=>{ let mut out=Vec::new(); for it in items { match it { ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>out.push(m), _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin nested cell not in slice",line,col)) } } (out,false) },
+                            _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","strjoin expects cell variable or literal",line,col)) };
                         let delim=if args.len()==2 { let dv=self.eval_expr(&args[1],None,line,col)?; str_text(&dv).map_err(|e| e.at(&self.file,line))? } else {" ".into()};
                         let mut parts=Vec::new();
                         for v in &vals { if v.dtype()!=DType::Char && v.dtype()!=DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","strjoin expects char/string cell elements",line,col)); } if v.dtype()==DType::String { any_string=true; } parts.push(str_text(v).map_err(|e| e.at(&self.file,line))?); }
@@ -1862,11 +1869,11 @@ mod tests {
         assert!(matches!(rt.get_value("a"),Some(Value::Numeric(_))));
         assert!(matches!(rt.get_value("b"),Some(Value::Char(_))));
         assert!(matches!(rt.get_value("c"),Some(Value::String(_))));
-        assert!(matches!(rt.get_value("d"),Some(Value::Cell(_))));
+        assert!(matches!(rt.get_value("d"),Some(Value::CellTree(_))));
         assert!(rt.get_value("missing").is_none());
         assert_eq!(rt.get_value("a").unwrap().type_name(),"f64");
         let vb=rt.get_value("b").unwrap(); assert_eq!(vb.type_name(),"char"); assert!(vb.to_mdarray().is_ok());
-        let vd=rt.get_value("d").unwrap(); assert_eq!(vd.cell_items().unwrap().len(),2); assert!(vd.to_mdarray().is_err());
+        let vd=rt.get_value("d").unwrap(); assert_eq!(vd.type_name(),"cell"); match &vd { Value::CellTree(ValueTree::Cell(v))=>assert_eq!(v.len(),2), _=>panic!("celltree expected") } assert!(vd.to_mdarray().is_err());
     }
     #[test] fn eval_value_unified_and_cell_copy() {
         let mut rt=Runtime::new();
@@ -1874,10 +1881,10 @@ mod tests {
         assert!(matches!(rt.eval_value("strsplit(\"a b\")").unwrap(),Value::Cell(v) if v.len()==2));
         assert!(matches!(rt.eval_value("{\"x\",1}").unwrap(),Value::Cell(v) if v.len()==2));
         rt.eval_str("c={\"a\",\"b\"}; d=c; q=strjoin(d,\"-\");").unwrap();
-        assert!(matches!(rt.get_value("d"),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(rt.get_value("d"),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         assert_eq!(rt.get_var("q").unwrap().values(),&[97.0,45.0,98.0]);
         rt.eval_str("x={{\"a\"},2};").unwrap(); assert!(matches!(rt.get_value("x"),Some(Value::CellTree(_))));
-        let err=rt.eval_str("x={}; x{1}={\"a\"};").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
+        rt.eval_str("x={}; x{1}={\"a\"};").unwrap(); let err=rt.eval_str("x={1}; x(1,2)={9};").unwrap_err(); assert_eq!(err.identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn value_eval_cell_builtins_migrated() {
         let mut rt=Runtime::new(); let out=rt.eval_str("e={}; ne=length(e); ke=iscell(e); c={\"a\",\"b\"}; x=c{2}; d=c; disp(d); md=numel(d); kd=iscell(d); kx=iscell(x);").unwrap();
@@ -1978,7 +1985,7 @@ mod tests {
         assert_eq!(rt.get_var("k").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),2.0);
         assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(),2.0); assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(),3.0);
         assert_eq!(rt.get_var("k1").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("km").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("nm").unwrap().scalar_value().unwrap(),2.0);
-        assert!(matches!(rt.get_value("one"),Some(Value::Cell(v)) if v.len()==1));
+        assert!(matches!(rt.get_value("one"),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==1));
         assert_eq!(rt.eval_str("z=c(4:5);").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("z=c(1,2);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
@@ -1989,7 +1996,7 @@ mod tests {
         assert_eq!(rt.eval_str("c(1)={7,8};").unwrap_err().identifier,"matlabc:TypeError");
         rt.eval_str("g={1}; g(3)={9}; gv=g{3};").unwrap();
         assert_eq!(rt.get_var("gv").unwrap().scalar_value().unwrap(),9.0);
-        assert!(matches!(rt.get_value("g"),Some(Value::Cell(v)) if v.len()==3));
+        assert!(matches!(rt.get_value("g"),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==3));
         rt.eval_str("h={1}; h(4:5)={8,9}; k=h{3}; kk=isempty(k);").unwrap();
         assert_eq!(rt.get_var("kk").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(rt.eval_str("z={1}; z(0)={9};").unwrap_err().identifier,"MATLAB:badsubscript");
@@ -2021,7 +2028,7 @@ mod tests {
             let v=rt.get_value(name).unwrap(); let t=v.to_tree(); assert!(!t.is_nested(),"{} should be flat",name);
             let back=Value::from_tree(&t).unwrap_or_else(|| panic!("{} flat tree should convert back",name));
             assert_eq!(back.type_name(),v.type_name(),"{} type_name",name);
-            match (&v,&back) { (Value::Cell(a),Value::Cell(b))=>assert_eq!(a.len(),b.len()), (Value::StringArray(a),Value::StringArray(b))=>assert_eq!(a.len(),b.len()), (Value::Numeric(a),Value::Numeric(b))=>assert_eq!(a.values(),b.values()), (Value::Char(a),Value::Char(b))=>assert_eq!(a.values(),b.values()), (Value::String(a),Value::String(b))=>assert_eq!(a.values(),b.values()), _=>panic!("{} kind mismatch",name) }
+            match (&v,&back) { (Value::Cell(a),Value::Cell(b))=>assert_eq!(a.len(),b.len()), (Value::CellTree(ValueTree::Cell(a)),Value::CellTree(ValueTree::Cell(b)))=>assert_eq!(a.len(),b.len()), (Value::CellTree(ValueTree::Cell(a)),Value::Cell(b))=>assert_eq!(a.len(),b.len()), (Value::StringArray(a),Value::StringArray(b))=>assert_eq!(a.len(),b.len()), (Value::Numeric(a),Value::Numeric(b))=>assert_eq!(a.values(),b.values()), (Value::Char(a),Value::Char(b))=>assert_eq!(a.values(),b.values()), (Value::String(a),Value::String(b))=>assert_eq!(a.values(),b.values()), _=>panic!("{} kind mismatch",name) }
         }
         let nested=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Cell(vec![ValueTree::String(MdArray::scalar(2.0))])]);
         assert!(nested.is_nested()); assert_eq!(nested.node_kind(),"cell_tree"); assert!(matches!(Value::from_tree(&nested),Some(Value::CellTree(_))));
@@ -2062,7 +2069,8 @@ mod tests {
         let mut rt=Runtime::new(); rt.eval_str("c={{1},2}; c{2}=9; c(1:2)={7,8}; c2=c{2}; c{1}={3}; x=c{1}; kx=iscell(x); nx=length(x); y=x{1}; d={{1},2}; d(2)=[]; nd=length(d);").unwrap();
         let sv=|n:&str| rt.get_var(n).unwrap().scalar_value().unwrap();
         assert_eq!(sv("c2"),8.0); assert_eq!(sv("kx"),1.0); assert_eq!(sv("nx"),1.0); assert_eq!(sv("y"),3.0); assert_eq!(sv("nd"),1.0);
-        assert_eq!(rt.eval_str("c(3)={9};").unwrap_err().identifier,"MATLAB:badsubscript");
+        rt.eval_str("c(3)={9};").unwrap(); assert_eq!(rt.get_var("c").is_some(),false);
+        assert_eq!(rt.eval_str("c(0)={9};").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("c(1,2)={9};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
@@ -2086,6 +2094,13 @@ mod tests {
         assert!(matches!(Value::from_tree(&trees["s"]),Some(Value::StringArray(v)) if v.len()==2));
         let flat_tree=rt.get_value("flat").unwrap().to_tree(); let ct=Value::CellTree(flat_tree.clone());
         assert_eq!(ct.to_tree().is_nested(),flat_tree.is_nested());
+    }
+    #[test] fn stage4_env_cells_celltree_unified() {
+        let mut rt=Runtime::new(); rt.eval_str("c={1,2}; c(3)={9}; s={\"a\",\"b\"}; j=strjoin(s,\"-\"); z=[c{:}];").unwrap();
+        assert!(matches!(rt.get_value("c"),Some(Value::CellTree(_)))); assert!(matches!(rt.get_value("s"),Some(Value::CellTree(_))));
+        assert_eq!(rt.get_var("j").unwrap().values(),&[97.0,45.0,98.0]);
+        assert_eq!(rt.get_var("z").unwrap().values(),&[1.0,2.0,9.0]);
+        assert_eq!(rt.eval_str("n=length(c);").unwrap().output,"");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

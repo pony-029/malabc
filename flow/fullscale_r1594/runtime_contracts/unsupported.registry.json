@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 22:39:43",
+  "generated_at": "2026-12-22 22:59:10",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -124,7 +124,7 @@
       "kind": "syntax",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "nested CellTree index assignment / assigning cell into c{i}",
-      "reason": "Nested CellTree assignment/read/delete/mutation implemented; multi-arg nested indexing and flat cell-value-into-c{i} (STR-24) remain explicit UnsupportedSyntax",
+      "reason": "All env cells unified as Value::CellTree (flat/nested assignment/read/delete/disp implemented); multi-arg nested indexing/assignment remains explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -147,5 +147,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "92b8d6859e0a9bb0d5025f74eb12ae068da2aeb39c43254d07c90f6126e5450e"
+  "content_sha256": "6e356a2291cffd8ffde85ddc430ce7e7a8c16cb755619c7238f9aae53094d1f4"
 }

@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 22:39:43",
+  "generated_at": "2026-12-22 22:59:27",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -782,8 +782,8 @@
     },
     {
       "id": "STR-24",
-      "category": "cell/element-cell-value-error",
-      "source": "c={}; c{1}={\"a\"};",
+      "category": "cell/nested-multiarg-assign-boundary",
+      "source": "c={{1},2}; c(1,2)={9};",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
@@ -1360,8 +1360,8 @@
     },
     {
       "id": "CELL-21",
-      "category": "cell/nested-assign-oob",
-      "source": "c={{1},2}; c(3)={9};",
+      "category": "cell/nested-assign-invalid-index",
+      "source": "c={{1},2}; c(0)={9};",
       "expect_error": "MATLAB:badsubscript",
       "check_kind": "executable",
       "implemented": true
@@ -1382,5 +1382,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "c610ffbf7f15ea00d1ff72f4463791db917942d434a9e3a493605c28b17cb807"
+  "content_sha256": "2abd54d940039a4fe04b55d4fc1ec953589a9fe7f2a01224f84537d4b5c33e37"
 }

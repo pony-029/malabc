@@ -48,7 +48,7 @@
         "CELL-17"
       ],
       "registry_id": null,
-      "note": "Nested CellLit assignment stored recursively via ValueTree; flat Cell literals remain MdArray-backed; nested indexing guarded"
+      "note": "All Cell literals assigned into env as CellTree (flat or nested); flat Cell value canonicalizes via ValueTree"
     },
     {
       "id": "V-Alignment-NestedCellRead",
@@ -74,13 +74,13 @@
     {
       "id": "V-Guard-NestedCell",
       "status": "guarded_unsupported",
-      "source_path": "nested CellTree multi-arg indexing / flat Cell value-into-c{i}",
+      "source_path": "nested multi-arg indexing/assignment (c(1,2))",
       "evidence_samples": [
         "CELL-19",
         "STR-24"
       ],
       "registry_id": "U-NESTED-CELL",
-      "note": "Nested CellTree assignment/read/delete implemented; multi-arg nested indexing and flat cell-value-into-c{i} remain explicit UnsupportedSyntax"
+      "note": "All env Cell values stored as CellTree with scalar/range/mask read, mutation, delete, recursive disp; multi-arg nested indexing/assignment remains UnsupportedSyntax"
     },
     {
       "id": "V-Alignment-CellParenRead",
@@ -400,9 +400,9 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "12121f61001b09e923881f2b12e0fba9a66a64fbbf5f254bfa11a7329c918512",
+  "content_sha256": "323964381229f8c08b0948bca7c835f2df524e146df8e97c13786437a0920ff7",
   "nested_cell_design": {
-    "status": "stage4_canonical_tree_adapter_implemented",
+    "status": "stage4_env_celltree_unified_implemented",
     "registry_id": "U-NESTED-CELL",
     "sample_ids": [
       "CELL-07",
@@ -428,6 +428,9 @@
     "stage3c_scope": "nested index assignment and deletion implemented; multi-arg nested indexing guarded; flat paths preserved",
     "stage4_type": "canonical ValueTree adapter: Value::to_tree/from_tree unifies flat Cell and CellTree roundtrip",
     "stage4_evidence": "tests::stage4_canonical_tree_adapter; tests::stage4_dual_path_equivalence",
-    "stage4_scope": "canonical ValueTree adapter unifies flat Cell and CellTree; Runtime::snapshot_trees exports canonical recursive env snapshot; flat env paths unchanged"
+    "stage4_scope": "canonical ValueTree adapter unifies flat Cell and CellTree; Runtime::snapshot_trees exports canonical recursive env snapshot; flat env paths unchanged",
+    "stage4_unify_type": "Runtime.env Cell values unified to Value::CellTree(ValueTree::Cell); flat Value::Cell only transient literal/argument",
+    "stage4_unify_evidence": "tests::stage4_env_cells_celltree_unified",
+    "stage4_unify_scope": "CellAssign always stores CellTree; growth/mask/strjoin/unpack handle CellTree; flat env Cell branches kept as compatibility fallback only"
   }
 }
