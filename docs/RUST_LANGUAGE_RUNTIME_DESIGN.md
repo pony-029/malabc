@@ -177,3 +177,4 @@ CORE1
 - 追加清理（Stage5 死分支）：删除已不可达的 `Expr::Apply` flat `Value::Cell(_)` 兼容分支（约 1.8KB），env 仅 CellTree；runtime 66/66、parity 114/114、contracts 7/7；链 gen32 `c4af261cd4d075e3…`、验收报告 ok。
 - 追加清理：删除 flat `CellIdxAssign` 分支、`set_cell` 方法及尾部不可达 RHS 代码；runtime 66/66、parity 114/114、contracts 7/7；链 gen33 `0c9adf711aed13b8…`，验收报告 ok。
 - 追加清理：删除 `IdxAssign` 中不可达的 flat `Value::Cell` 兼容分支（约 4.4KB）；runtime 66/66、parity 114/114、contracts 7/7、全绿。
+- 追加清理：删除 `IdxAssign` 中不可达的 flat `Value::Cell` 兼容分支（约 4.4KB）；runtime 66/66、parity 114/114、contracts 7/7、全绿。
