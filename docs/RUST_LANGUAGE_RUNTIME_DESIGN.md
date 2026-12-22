@@ -178,3 +178,4 @@ CORE1
 - 追加清理：删除 flat `CellIdxAssign` 分支、`set_cell` 方法及尾部不可达 RHS 代码；runtime 66/66、parity 114/114、contracts 7/7；链 gen33 `0c9adf711aed13b8…`，验收报告 ok。
 - 追加清理：删除 `IdxAssign` 中不可达的 flat `Value::Cell` 兼容分支（约 4.4KB）；runtime 66/66、parity 114/114、contracts 7/7、全绿。
 - 追加清理：删除 `IdxAssign` 中不可达的 flat `Value::Cell` 兼容分支（约 4.4KB）；runtime 66/66、parity 114/114、contracts 7/7、全绿。
+- 追加清理：移除未使用的 flat `Value::cell_items` 辅助；runtime 66/66、parity 114/114、contracts 7/7；链 gen35 `5a5fc1d648739cc2…`，验收全绿。

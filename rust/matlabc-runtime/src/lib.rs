@@ -300,7 +300,6 @@ fn md_ref(v:&Value)->Option<&MdArray> { match v { Value::Numeric(a)|Value::Char(
 impl Value {
     pub fn from_mdarray(v: MdArray) -> Value { match v.dtype() { DType::Char => Value::Char(v), DType::String => Value::String(v), _ => Value::Numeric(v) } }
     pub fn to_mdarray(self) -> Result<MdArray, ()> { match self { Value::Numeric(v) | Value::Char(v) | Value::String(v) => Ok(v), Value::Cell(_) | Value::StringArray(_) | Value::CellTree(_) => Err(()) } }
-    pub fn cell_items(&self) -> Option<&[MdArray]> { if let Value::Cell(v)=self { Some(v) } else { None } }
     pub fn type_name(&self) -> &'static str { match self { Value::Numeric(v) => v.dtype().name(), Value::Char(_) => "char", Value::String(_) => "string", Value::Cell(_) => "cell", Value::StringArray(_) => "string", Value::CellTree(_) => "cell" } }
     pub fn class_name(&self) -> &'static str { match self { Value::Numeric(v) => match v.dtype() { DType::F64=>"double", DType::F32=>"single", DType::I64=>"int64", DType::I32=>"int32", DType::U32=>"uint32", DType::Bool=>"logical", DType::Char=>"char", DType::String=>"string" }, Value::Char(_)=>"char", Value::String(_)=>"string", Value::Cell(_)=>"cell", Value::StringArray(_)=>"string", Value::CellTree(_)=>"cell" } }
     pub fn is_string(&self) -> bool { matches!(self, Value::String(_) | Value::StringArray(_)) }
