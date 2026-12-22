@@ -458,6 +458,19 @@ impl Runtime {
         if !matches!(p.cur().0, Tok::End|Tok::Semi|Tok::Newline) { let (l,c)=(p.cur().1,p.cur().2); return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","trailing tokens in value expression",l,c)); }
         self.eval_value_expr(&e,None,1,1)
     }
+    pub fn eval_tree(&mut self, src:&str) -> RtResult<ValueTree> {
+        let ts=lex(src)?; let mut p=Parser::new(ts); let e=p.parse_expr(0)?;
+        if !matches!(p.cur().0, Tok::End|Tok::Semi|Tok::Newline) { let (l,c)=(p.cur().1,p.cur().2); return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","trailing tokens in tree expression",l,c)); }
+        self.eval_tree_expr(&e,1,1)
+    }
+    fn eval_tree_expr(&mut self, e:&Expr, line:usize, col:usize) -> RtResult<ValueTree> {
+        match e {
+            Expr::CellLit(items)=>{ let mut out=Vec::new(); for it in items { out.push(self.eval_tree_expr(it,line,col)?); } Ok(ValueTree::Cell(out)) }
+            Expr::Var(n)=>{ if let Some(v)=self.env.get(n) { return Ok(v.to_tree()); } let m=self.eval_expr_md(e,None,line,col)?; Ok(Value::from_mdarray(m).to_tree()) }
+            Expr::CellIndex(base,idx)=>{ let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v).to_tree()) }
+            _=>{ let v=self.eval_expr_md(e,None,line,col)?; Ok(Value::from_mdarray(v).to_tree()) }
+        }
+    }
     fn eval_value_expr(&mut self, e:&Expr, end_ctx: Option<usize>, line:usize, col:usize) -> RtResult<Value> {
         match e {
             Expr::CellLit(items)=>{ let mut vals=Vec::new(); for it in items { let vv=self.eval_value_expr(it,end_ctx,line,col)?; match vv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell literal not in slice",line,col)), other=>vals.push(other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",line,col))?) } } Ok(Value::Cell(vals)) }
@@ -1956,6 +1969,15 @@ mod tests {
         let flat=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Char(MdArray::scalar(2.0))]);
         assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::Cell(v)) if v.len()==2));
         let tree_from_cell=rt.get_value("c").unwrap().to_tree(); match tree_from_cell { ValueTree::Cell(items)=>assert_eq!(items.len(),2), _=>panic!("cell tree") }
+    }
+    #[test] fn value_tree_nested_literal_stage2() {
+        let mut rt=Runtime::new();
+        let t=rt.eval_tree("{{1,2},{\"x\"},\"ab\"}").unwrap();
+        assert!(t.is_nested()); assert_eq!(t.node_kind(),"cell_tree");
+        match &t { ValueTree::Cell(items)=>{ assert_eq!(items.len(),3); assert!(matches!(&items[0],ValueTree::Cell(v) if v.len()==2)); assert!(matches!(&items[1],ValueTree::Cell(v) if v.len()==1)); assert!(matches!(&items[2],ValueTree::String(_))); }, _=>panic!("expected cell tree") }
+        assert!(Value::from_tree(&t).is_none());
+        let flat=rt.eval_tree("{1,'a'}").unwrap(); assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::Cell(v)) if v.len()==2));
+        let num=rt.eval_tree("1+2").unwrap(); assert_eq!(num.node_kind(),"f64");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

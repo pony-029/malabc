@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 22:16:27",
+  "generated_at": "2026-12-22 22:23:19",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "推进 nested_cell_design stage2（解析/求值嵌套字面量并切换到 ValueTree/递归 Cell）或继续消化 guarded；CI暂不动",
+      "item": "推进嵌套 Cell stage3（递归 Cell 进入 env/赋值/索引/display，逐步替代 flat 路径）或继续消化 guarded；CI暂不动",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "链锚点再分布到独立路径并加多锚点不一致篡改注入",
+      "item": "继续加固三位置锚点与外部不可回滚锚（如签名/发布产物）",
       "status": "next"
     },
     {
@@ -218,7 +218,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_design_stage1_valuetree; chain_anchor_multi_location_workspace_audits+anchor_file; corevm_executable_classified25; verify_chain_history; boundary18(10/6/1+1); registry16(6+10); failure_samples105; runtime57/57 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_design_stage2_eval_tree; chain_anchor_three_locations_audits_file_doc; corevm_executable_classified25; verify_chain_history; boundary18(10/6/1+1); registry16(6+10); failure_samples105; runtime58/58 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -547,7 +547,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "cfe21131d0a410ddc23109e8a57c9f2f27ea379fac07520a0903d409acfca767"
+      "wiki_sha256": "6d98090dc1150e106dad0e5c03e7157e2adb5df00fd92ca34b0322dff09cb62d"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,

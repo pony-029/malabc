@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 22:16:27",
+  "ts": "2026-12-22 22:23:19",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 57,
+      "passed": 58,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 186,
+  "passed": 187,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -170,7 +170,8 @@
       "Cell () scalar/range growth with empty fill + sample CELL-15(98 samples); V-Alignment-CellParenAssign added(boundary18=10/6/1+1); workspace audit runtime_bundle_sha256 linked to bundle self digest + selftest bad_workspace_bundle_rc=1; runtime55/55 kernel15/15 parity114/114 contracts7/7",
       "Cell [] deletion scalar/range/colon + CELL-16(99 samples); CoreVM string(matrix) compile guard with message check; verify_chain_ledger.json 11 inputs chain digest + selftest chain_clean/chain_digest_caught; workspace bundle link; runtime56/56 kernel15/15 parity114/114 contracts7/7",
       "StringArray unsupported operator -> TypeError (U-STR-ARRAY); CoreVM all Cell/String compile-time boundary assertions with core message; verify_chain ledger prev linkage (prev 052e2ae7f3cb8bb2 -> e5dc7cac4e7d381a) + selftest chain_prev_link_caught; runtime56/56 kernel15/15 parity114/114 contracts7/7",
-      "verify_chain_history.jsonl multi-generation chain (seeded gen1 from existing chain, appends gen); selftest history digest/prev/fork tamper caught; 6 corevm_executable boundary samples unified in failure_samples(105 total); runtime56/56 kernel15/15 parity114/114 contracts7/7"
+      "verify_chain_history.jsonl multi-generation chain (seeded gen1 from existing chain, appends gen); selftest history digest/prev/fork tamper caught; 6 corevm_executable boundary samples unified in failure_samples(105 total); runtime56/56 kernel15/15 parity114/114 contracts7/7",
+      "ValueTree stage2a eval_tree nested CellLit recursive evaluation; doc anchor marker in RUNTIME_CONTRACT verified/updated; selftest doc_anchor_clean/tamper caught; runtime58/58 kernel15/15 parity114/114 contracts7/7"
     ]
   },
   "octave_reference": {
@@ -226,7 +227,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "cfe21131d0a410ddc23109e8a57c9f2f27ea379fac07520a0903d409acfca767",
+    "wiki_sha256": "6d98090dc1150e106dad0e5c03e7157e2adb5df00fd92ca34b0322dff09cb62d",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -506,36 +507,29 @@
     "corevm_compile_guard": "CoreVM compile_expr rejects string(Matrix rows>1) with UnsupportedSyntax message containing core vm slice; U-CORE-STRARRAY registry evidence; spec test checks message",
     "verify_chain": {
       "schema": "runtime-verify-chain/v1",
-      "prev_chain_sha256": "bdea6869cec47ca7",
-      "chain_sha256": "1ed193f74aee84d6",
+      "prev_chain_sha256": "e20532e92a47de91",
+      "chain_sha256": "1b8d2957607159d3",
       "inputs": 11,
-      "history_records": 6,
-      "history_generations": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
       "audit_anchor": {
-        "generation": 6,
-        "chain_sha256": "1ed193f74aee84d6ef8b862d171f8f184001789c8aa57eaea71ad5a05a00c2cc",
-        "prev_chain_sha256": "bdea6869cec47ca73dfdf021ad67d723ca91f287fc1b3c1cf155596cc6aae3ab"
+        "generation": 8,
+        "chain_sha256": "1b8d2957607159d3a5f7ca45e9e0661ccdeaf43a50c05efcbf31a5d739946afe",
+        "prev_chain_sha256": "e20532e92a47de910aef37a485861a10966e3701837754c63f9004006559ebb6"
       },
       "anchor_file": {
         "schema": "runtime-verify-chain-anchor/v1",
-        "generation": 6,
-        "chain_sha256": "1ed193f74aee84d6ef8b862d171f8f184001789c8aa57eaea71ad5a05a00c2cc",
-        "prev_chain_sha256": "bdea6869cec47ca73dfdf021ad67d723ca91f287fc1b3c1cf155596cc6aae3ab",
-        "ts": "2026-12-22 22:16:12"
-      }
+        "generation": 8,
+        "chain_sha256": "1b8d2957607159d3a5f7ca45e9e0661ccdeaf43a50c05efcbf31a5d739946afe",
+        "prev_chain_sha256": "e20532e92a47de910aef37a485861a10966e3701837754c63f9004006559ebb6",
+        "ts": "2026-12-22 22:23:06"
+      },
+      "doc_anchor": "marker in docs/RUNTIME_CONTRACT.md"
     },
     "string_array_unsupported_operator": "StringArray unsupported operators (e.g. s*2) return matlabc:TypeError (U-STR-ARRAY identifier updated); minimal ops remain supported",
     "corevm_compile_guards": "Rust spec asserts compile-time UnsupportedSyntax for CoreVM strsplit/strjoin/cellstr/string(matrix)/Cell/CellLit/CellIndex; messages contain core vm boundary; U-CORE-* registry evidence aligned",
     "corevm_boundary_samples": "6 corevm_executable cases counted in classified_cases (25 total) via verifier contracts_tests; unified freshness gate",
     "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all",
-    "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip"
+    "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip",
+    "value_tree_stage2": "Runtime::eval_tree/eval_tree_expr evaluates nested CellLit recursively to ValueTree; flat env/assignment unchanged; test value_tree_nested_literal_stage2"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",

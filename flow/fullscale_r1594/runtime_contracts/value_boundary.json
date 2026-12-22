@@ -368,9 +368,9 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "5c518fb5966d62b2a81471f7a7c29437da1993633910e1df1663ce462ec99df3",
+  "content_sha256": "9d5185e718f8e771de475240f5eb36d4623986bf62448c89834c449b59db53a5",
   "nested_cell_design": {
-    "status": "stage1_value_tree_implemented",
+    "status": "stage2_nested_literal_eval_implemented",
     "registry_id": "U-NESTED-CELL",
     "sample_ids": [
       "CELL-07",
@@ -381,6 +381,9 @@
     "staged_plan": "stage1 add recursive Value::Cell(Vec<Value>) type + conversions; stage2 parser/eval CellLit nesting; stage3 indexing/assignment/display; keep flat slices and parity green",
     "stage1_type": "runtime::ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray }",
     "stage1_evidence": "tests::value_tree_stage1_flat_roundtrip",
-    "stage1_scope": "flat Value <-> ValueTree roundtrip preserved; nested Cell tree constructible; from_tree rejects nested back to flat; existing flat Value::Cell paths untouched"
+    "stage1_scope": "flat Value <-> ValueTree roundtrip preserved; nested Cell tree constructible; from_tree rejects nested back to flat; existing flat Value::Cell paths untouched",
+    "stage2_type": "Runtime::eval_tree + eval_tree_expr -> ValueTree",
+    "stage2_evidence": "tests::value_tree_nested_literal_stage2",
+    "stage2_scope": "nested CellLit expressions recursively evaluated into ValueTree; parser nested braces supported; existing env/assignment flat paths unchanged"
   }
 }
