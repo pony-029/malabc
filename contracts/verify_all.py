@@ -153,15 +153,16 @@ def selftest_red():
         write_acceptance_path(rap,3,'c'*64,'',True,key=k2,key_id=kid2)
         rot_ok=verify_acceptance_path(rap,3,'c'*64,[(kid2,k2),(kid1,k1)])[0]
         rot_wrong=verify_acceptance_path(rap,3,'c'*64,[(kid1,k1)])[0]
-        _env_save={n:os.environ.get(n) for n in ('MATLABC_ACCEPTANCE_MODE','MATLABC_ACCEPTANCE_KEY','MATLABC_ACCEPTANCE_KEY_PREV','MATLABC_ACCEPTANCE_KEY_FILE')}
+        _env_save={n:os.environ.get(n) for n in ('MATLABC_ACCEPTANCE_MODE','MATLABC_ACCEPTANCE_PROFILE','MATLABC_ACCEPTANCE_KEY','MATLABC_ACCEPTANCE_KEY_PREV','MATLABC_ACCEPTANCE_KEY_FILE')}
         for n in _env_save: os.environ.pop(n,None)
         os.environ['MATLABC_ACCEPTANCE_MODE']='external'; ext_nokey=(len(acceptance_key_entries())==0 and verify_acceptance_path(os.path.join(tmp,'no_such_report.json'),1,'a'*64)[0]==False)
+        os.environ.pop('MATLABC_ACCEPTANCE_MODE',None); os.environ['MATLABC_ACCEPTANCE_PROFILE']='release'; ext_profile=(len(acceptance_key_entries())==0)
         os.environ['MATLABC_ACCEPTANCE_KEY']='env-secret-key'; ext_envkey=(len(acceptance_key_entries())==1 and acceptance_key_entries()[0][0]!=hashlib.sha256(ACCEPT_FALLBACK).hexdigest()[:16])
         for n,v in _env_save.items():
             os.environ.pop(n,None)
             if v is not None: os.environ[n]=v
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'chain_history_clean':hh_ok and hh_gen==2 and hh_n==2 and hh_last==rec2['chain_sha256'],'chain_anchor_clean':anchor_clean and nanch==3,'chain_anchor_rollback_caught':not anchor_rollback,'anchor_file_clean':anchor_file_clean,'anchor_file_tamper_caught':not anchor_file_tamper,'doc_anchor_clean':doc_anchor_clean,'doc_anchor_tamper_caught':not doc_anchor_tamper,'report_clean':rep_clean,'report_signature_caught':not rep_sig,'report_link_caught':not rep_link,'report_key_rotation_ok':rot_ok,'report_key_wrong_caught':not rot_wrong,'acceptance_external_nokey_rejected':ext_nokey,'acceptance_external_envkey_ok':ext_envkey,'chain_history_digest_caught':hh_digest,'chain_history_prev_caught':hh_prev,'chain_history_fork_caught':hh_fork,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
-        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and hh_ok and hh_gen==2 and hh_digest and hh_prev and hh_fork and anchor_clean and nanch==3 and (not anchor_rollback) and anchor_file_clean and (not anchor_file_tamper) and doc_anchor_clean and (not doc_anchor_tamper) and rep_clean and (not rep_sig) and (not rep_link) and rot_ok and (not rot_wrong) and ext_nokey and ext_envkey and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'chain_history_clean':hh_ok and hh_gen==2 and hh_n==2 and hh_last==rec2['chain_sha256'],'chain_anchor_clean':anchor_clean and nanch==3,'chain_anchor_rollback_caught':not anchor_rollback,'anchor_file_clean':anchor_file_clean,'anchor_file_tamper_caught':not anchor_file_tamper,'doc_anchor_clean':doc_anchor_clean,'doc_anchor_tamper_caught':not doc_anchor_tamper,'report_clean':rep_clean,'report_signature_caught':not rep_sig,'report_link_caught':not rep_link,'report_key_rotation_ok':rot_ok,'report_key_wrong_caught':not rot_wrong,'acceptance_external_nokey_rejected':ext_nokey,'acceptance_external_envkey_ok':ext_envkey,'acceptance_release_profile_rejected':ext_profile,'chain_history_digest_caught':hh_digest,'chain_history_prev_caught':hh_prev,'chain_history_fork_caught':hh_fork,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
+        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and hh_ok and hh_gen==2 and hh_digest and hh_prev and hh_fork and anchor_clean and nanch==3 and (not anchor_rollback) and anchor_file_clean and (not anchor_file_tamper) and doc_anchor_clean and (not doc_anchor_tamper) and rep_clean and (not rep_sig) and (not rep_link) and rot_ok and (not rot_wrong) and ext_nokey and ext_envkey and ext_profile and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -309,8 +310,8 @@ def value_boundary_check(root=None):
         nd=vb.get('nested_cell_design',{})
         for k in ('status','registry_id','rationale','candidate_variant','staged_plan'):
             if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'): ok=False; errs.append('nested_cell_design:status')
-        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'):
+        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented','stage5_cell_literal_celltree_implemented'): ok=False; errs.append('nested_cell_design:status')
+        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented','stage5_cell_literal_celltree_implemented'):
             for k in ('stage1_type','stage1_evidence','stage1_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('status') in ('stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'):
@@ -328,8 +329,11 @@ def value_boundary_check(root=None):
         if nd.get('status') in ('stage4_canonical_tree_adapter_implemented','stage4_env_celltree_unified_implemented'):
             for k in ('stage4_type','stage4_evidence','stage4_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status')=='stage4_env_celltree_unified_implemented':
+        if nd.get('status') in ('stage4_env_celltree_unified_implemented','stage5_cell_literal_celltree_implemented'):
             for k in ('stage4_unify_type','stage4_unify_evidence','stage4_unify_scope'):
+                if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
+        if nd.get('status')=='stage5_cell_literal_celltree_implemented':
+            for k in ('stage5_type','stage5_evidence','stage5_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('registry_id') and nd.get('registry_id') not in regs: ok=False; errs.append('nested_cell_design:registry_missing')
         for sid in nd.get('sample_ids',[]):
@@ -377,6 +381,8 @@ def verify_chain_history(path):
     except Exception:
         return False,'',0,0
 ACCEPT_FALLBACK=b'matlabc-acceptance-v1'
+def acceptance_external_required():
+    return os.environ.get('MATLABC_ACCEPTANCE_MODE','dev').strip().lower()=='external' or os.environ.get('MATLABC_ACCEPTANCE_PROFILE','dev').strip().lower() in ('release','acceptance')
 def acceptance_key_entries():
     entries=[]
     for envn in ('MATLABC_ACCEPTANCE_KEY','MATLABC_ACCEPTANCE_KEY_PREV'):
@@ -387,7 +393,7 @@ def acceptance_key_entries():
         kb=io.open(kf,'rb').read().strip()
         if kb: entries.append((hashlib.sha256(kb).hexdigest()[:16],kb))
     if not entries:
-        if os.environ.get('MATLABC_ACCEPTANCE_MODE','dev').strip().lower()=='external': return []
+        if acceptance_external_required(): return []
         entries.append((hashlib.sha256(ACCEPT_FALLBACK).hexdigest()[:16],ACCEPT_FALLBACK))
     return entries
 def accept_core(gen,sha,prev,ag):
@@ -398,7 +404,7 @@ def accept_vals(gen,sha,prev,ag,key=None,key_id=None):
     if key_id is None: key_id=hashlib.sha256(key).hexdigest()[:16]
     return hashlib.sha256(core.encode()).hexdigest(),hmac.new(key,core.encode(),hashlib.sha256).hexdigest(),key_id
 def verify_acceptance_path(path,gen,sha,keys=None):
-    if not os.path.isfile(path): return (os.environ.get('MATLABC_ACCEPTANCE_MODE','dev').strip().lower()!='external'),False
+    if not os.path.isfile(path): return (not acceptance_external_required()),False
     try:
         d=json.load(io.open(path,encoding='utf-8'))
         if d.get('schema')!='runtime-verify-acceptance/v1' or d.get('generation')!=gen or d.get('chain_sha256')!=sha or d.get('all_green') is not True: return False,True

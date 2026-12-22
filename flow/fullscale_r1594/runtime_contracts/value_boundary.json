@@ -400,9 +400,9 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "323964381229f8c08b0948bca7c835f2df524e146df8e97c13786437a0920ff7",
+  "content_sha256": "1238e12d301961ab4ff5deb197f3780ccceb1c79fa719b5954ab32557c34fe4c",
   "nested_cell_design": {
-    "status": "stage4_env_celltree_unified_implemented",
+    "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
     "sample_ids": [
       "CELL-07",
@@ -431,6 +431,9 @@
     "stage4_scope": "canonical ValueTree adapter unifies flat Cell and CellTree; Runtime::snapshot_trees exports canonical recursive env snapshot; flat env paths unchanged",
     "stage4_unify_type": "Runtime.env Cell values unified to Value::CellTree(ValueTree::Cell); flat Value::Cell only transient literal/argument",
     "stage4_unify_evidence": "tests::stage4_env_cells_celltree_unified",
-    "stage4_unify_scope": "CellAssign always stores CellTree; growth/mask/strjoin/unpack handle CellTree; flat env Cell branches kept as compatibility fallback only"
+    "stage4_unify_scope": "CellAssign always stores CellTree; growth/mask/strjoin/unpack handle CellTree; flat env Cell branches kept as compatibility fallback only",
+    "stage5_type": "eval_value_expr CellLit -> Value::CellTree(eval_tree_expr) directly; Value::Cell only canonical flat conversion/compat",
+    "stage5_evidence": "tests::stage5_cell_literal_celltree",
+    "stage5_scope": "all Cell literal expressions evaluate to recursive CellTree (flat or nested); Value::Cell remains canonical flat conversion/back-compat; env already CellTree"
   }
 }

@@ -481,7 +481,7 @@ impl Runtime {
     }
     fn eval_value_expr(&mut self, e:&Expr, end_ctx: Option<usize>, line:usize, col:usize) -> RtResult<Value> {
         match e {
-            Expr::CellLit(items)=>{ let mut vals=Vec::new(); for it in items { let vv=self.eval_value_expr(it,end_ctx,line,col)?; match vv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell literal not in slice",line,col)), other=>vals.push(other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",line,col))?) } } Ok(Value::Cell(vals)) }
+            Expr::CellLit(items)=>{ let mut trees=Vec::new(); for it in items { trees.push(self.eval_tree_expr(it,line,col)?); } Ok(Value::CellTree(ValueTree::Cell(trees))) }
             Expr::CellIndex(base,idx)=>{
                 if let Expr::Var(n)=&**base { if matches!(self.env.get(n),Some(Value::CellTree(_))) { return self.eval_cell_tree_index(n,idx,line,col); } }
                 let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v))
@@ -1879,7 +1879,7 @@ mod tests {
         let mut rt=Runtime::new();
         assert!(matches!(rt.eval_value("strjoin({\"a\",\"b\"},\"-\")").unwrap(),Value::String(_)));
         assert!(matches!(rt.eval_value("strsplit(\"a b\")").unwrap(),Value::Cell(v) if v.len()==2));
-        assert!(matches!(rt.eval_value("{\"x\",1}").unwrap(),Value::Cell(v) if v.len()==2));
+        assert!(matches!(rt.eval_value("{\"x\",1}").unwrap(),Value::CellTree(ValueTree::Cell(v)) if v.len()==2));
         rt.eval_str("c={\"a\",\"b\"}; d=c; q=strjoin(d,\"-\");").unwrap();
         assert!(matches!(rt.get_value("d"),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         assert_eq!(rt.get_var("q").unwrap().values(),&[97.0,45.0,98.0]);
@@ -2101,6 +2101,14 @@ mod tests {
         assert_eq!(rt.get_var("j").unwrap().values(),&[97.0,45.0,98.0]);
         assert_eq!(rt.get_var("z").unwrap().values(),&[1.0,2.0,9.0]);
         assert_eq!(rt.eval_str("n=length(c);").unwrap().output,"");
+    }
+    #[test] fn stage5_cell_literal_celltree() {
+        let mut rt=Runtime::new();
+        assert!(matches!(rt.eval_value("{\"a\",1}").unwrap(),Value::CellTree(ValueTree::Cell(v)) if v.len()==2));
+        assert!(matches!(rt.eval_value("{{1},2}").unwrap(),Value::CellTree(ValueTree::Cell(v)) if v.iter().any(|x|matches!(x,ValueTree::Cell(_)))));
+        let j=rt.eval_str("j=strjoin({\"a\",\"b\"},\"-\");").unwrap(); let _=j; assert_eq!(rt.get_var("j").unwrap().values(),&[97.0,45.0,98.0]);
+        let flat_tree=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Numeric(MdArray::scalar(2.0))]);
+        assert!(matches!(Value::from_tree(&flat_tree),Some(Value::Cell(v)) if v.len()==2));
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
