@@ -183,3 +183,4 @@ CORE1
 - Stage6 增量：`cellfun` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-CELLFUN` registry（17 条，含 reason/owner/复评日）与 `V-Guard-Cellfun` 边界项（22 条=13/7/1+1，registry 17=7+10），样本 `CELLFUN-01`（总 114）；kernel15/runtime66/parity114/contracts7/7、全绿。
 - Stage6 增量：`cellfun` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-CELLFUN` registry（17 条，含 reason/owner/复评日）与 `V-Guard-Cellfun` 边界项（22 条=13/7/1+1，registry 17=7+10），样本 `CELLFUN-01`（总 114）；kernel15/runtime66/parity114/contracts7/7、全绿。
 - Stage6 STRACT 边界：`struct()` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-STRUCT` registry（18=8+10）、`V-Guard-Struct` 边界（23=13/8/1+1）、样本 `STRUCT-01`（总 115）；kernel15/runtime66/parity114/contracts7/7、全绿。
+- Stage6 STRACT 边界：`struct()` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-STRUCT` registry（18=8+10）、`V-Guard-Struct` 边界（23=13/8/1+1）、样本 `STRUCT-01`（总 115）；kernel15/runtime66/parity114/contracts7/7、全绿。
