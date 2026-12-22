@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 22:26:19",
+  "generated_at": "2026-12-22 22:33:47",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1324,8 +1324,21 @@
     },
     {
       "id": "CELL-18",
-      "category": "cell/nested-indexing-boundary",
-      "source": "c={{1},2}; x=c{1};",
+      "category": "cell/nested-read",
+      "source": "c={{1},2}; x=c{1}; kx=iscell(x); nx=length(x); y=x{1};",
+      "check_kind": "structured",
+      "implemented": true,
+      "expect": "nested CellTree c{i} read returns nested cell/scalar",
+      "expect_vars": {
+        "kx": 1,
+        "nx": 1,
+        "y": 1
+      }
+    },
+    {
+      "id": "CELL-19",
+      "category": "cell/nested-index-assign-boundary",
+      "source": "c={{1},2}; c(1)={9};",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
@@ -1346,5 +1359,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "5a2e3aea284556da83ac65bdf2a45327c12af572290475f1b0061346a00b7b57"
+  "content_sha256": "b4d1027c9ec5a616750c578a43e16f9e96cef69f33ab6772829f96cc13b0efe0"
 }

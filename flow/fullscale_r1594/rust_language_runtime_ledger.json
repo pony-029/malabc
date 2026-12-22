@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 22:27:32",
+  "ts": "2026-12-22 22:34:53",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 59,
+      "passed": 60,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 188,
+  "passed": 189,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -172,7 +172,8 @@
       "StringArray unsupported operator -> TypeError (U-STR-ARRAY); CoreVM all Cell/String compile-time boundary assertions with core message; verify_chain ledger prev linkage (prev 052e2ae7f3cb8bb2 -> e5dc7cac4e7d381a) + selftest chain_prev_link_caught; runtime56/56 kernel15/15 parity114/114 contracts7/7",
       "verify_chain_history.jsonl multi-generation chain (seeded gen1 from existing chain, appends gen); selftest history digest/prev/fork tamper caught; 6 corevm_executable boundary samples unified in failure_samples(105 total); runtime56/56 kernel15/15 parity114/114 contracts7/7",
       "ValueTree stage2a eval_tree nested CellLit recursive evaluation; doc anchor marker in RUNTIME_CONTRACT verified/updated; selftest doc_anchor_clean/tamper caught; runtime58/58 kernel15/15 parity114/114 contracts7/7",
-      "Nested Cell stage3a: Value::CellTree(ValueTree) assignment env + length/numel/iscell/class/isempty/disp + CELL-07/17/18 samples(107 total); boundary19(11/6/1+1); runtime59/59 kernel15/15 parity114/114 contracts7/7; chain gen10"
+      "Nested Cell stage3a: Value::CellTree(ValueTree) assignment env + length/numel/iscell/class/isempty/disp + CELL-07/17/18 samples(107 total); boundary19(11/6/1+1); runtime59/59 kernel15/15 parity114/114 contracts7/7; chain gen10",
+      "Nested Cell stage3b read c{i}/c(i)/recursive disp; CELL-18/19 samples(108); boundary20(12/6/1+1); runtime60/60 kernel15/15 parity114/114 contracts7/7; chain gen12"
     ]
   },
   "octave_reference": {
@@ -228,7 +229,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "bdc90661b96cd6c4526902c96cd5c073a13e3215a699623a347cfb3961594871",
+    "wiki_sha256": "ca7de59376c0465f2f8a560c5b16b8a602450d8e55c3765eac7e897faa1c1de1",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -461,16 +462,16 @@
     "cell_paren_guard": "c(i)=v on Cell returns matlabc:UnsupportedSyntax (U-CELL-PAREN-ASSIGN); string indexed growth beyond length returns MATLAB:badsubscript",
     "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check",
     "value_boundary_table": {
-      "entries": 19,
+      "entries": 20,
       "statuses": {
-        "value_migrated": 11,
+        "value_migrated": 12,
         "guarded_unsupported": 6,
         "implementation_detail": 1,
         "md_core": 1
       },
       "summary": {
-        "entries": 19,
-        "value_migrated": 11,
+        "entries": 20,
+        "value_migrated": 12,
         "guarded_unsupported": 6,
         "md_core": 1,
         "implementation_detail": 1,
@@ -478,11 +479,9 @@
         "registry_guarded": 6,
         "registry_allowlisted": 10
       },
-      "content_sha256": "f1c02479b43a9f99",
-      "bundle_self_sha256": "3e9d3500d14b6382",
-      "failure_samples_content_sha256": "5a2e3aea284556da",
-      "registry_content_sha256": "a362aa7fcdabe114",
-      "nested_cell_design_status": "stage3_nested_assignment_env_implemented"
+      "content_sha256": "a58bf690ddf9545c",
+      "bundle_self_sha256": "1cab277498c3c37f",
+      "nested_cell_design_status": "stage3b_nested_read_disp_implemented"
     },
     "cellstr": "AST cellstr implemented: Char row/2D Char matrix -> Cell of Char rows; String row -> Char cell; numeric TypeError; multi-row string arrays UnsupportedSyntax; CoreVM cellstr UnsupportedSyntax via U-CORE-STRCELL",
     "value_index_linear": "Value::index_linear added; Char/String scalar linear indexing (incl end) routed via eval_value_expr -> Value preserving Char/String dtype; out-of-range badsubscript; numeric/range indexing remains md_core",
@@ -518,7 +517,8 @@
     "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all",
     "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip",
     "value_tree_stage2": "Runtime::eval_tree/eval_tree_expr evaluates nested CellLit recursively to ValueTree; flat env/assignment unchanged; test value_tree_nested_literal_stage2",
-    "nested_cell_stage3": "Value::CellTree(ValueTree) added; nested CellLit assignment enters env via CellAssign; length/numel/iscell/class/isempty/disp supported; nested index c{1} explicit UnsupportedSyntax; flat Cell path preserved"
+    "nested_cell_stage3": "Value::CellTree(ValueTree) added; nested CellLit assignment enters env via CellAssign; length/numel/iscell/class/isempty/disp supported; nested index c{1} explicit UnsupportedSyntax; flat Cell path preserved",
+    "nested_cell_stage3b": "CellTree c{i} read nested/scalar + c(i) subset/colon/range read + recursive fmt_disp_tree; index assignment guarded"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -632,11 +632,11 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 107,
+    "failure_samples": 108,
     "unsupported_registry_entries": 16,
-    "value_boundary_entries": 19,
+    "value_boundary_entries": 20,
     "check_kinds": {
-      "structured": 51,
+      "structured": 52,
       "executable": 30,
       "runtime_unit": 2,
       "unimplemented": 1,

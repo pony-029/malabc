@@ -446,6 +446,12 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    fn eval_cell_tree_index(&mut self, name:&str, idx:&Expr, line:usize, col:usize) -> RtResult<Value> {
+        let items=if let Some(Value::CellTree(ValueTree::Cell(v)))=self.env.get(name) { v.clone() } else { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined nested cell {name}"),line,col)); };
+        let iv=self.eval_expr_md(idx,Some(items.len()),line,col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
+        let item=items.get(k-1).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("nested cell index {k} out of range"),line,col))?;
+        Ok(match item { ValueTree::Numeric(m)=>Value::Numeric(m.clone()), ValueTree::Char(m)=>Value::Char(m.clone()), ValueTree::String(m)=>Value::String(m.clone()), ValueTree::StringArray(r)=>Value::StringArray(r.clone()), ValueTree::Cell(sub)=>Value::CellTree(ValueTree::Cell(sub.clone())) })
+    }
     fn eval_cell_index_md(&mut self, base:&Expr, idx:&Expr, line:usize, col:usize) -> RtResult<MdArray> {
         let name = if let Expr::Var(n)=base { n.clone() } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell index base must be variable",line,col)); };
         if matches!(idx, Expr::Colon) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","comma-separated list c{:} only inside matrix literal",line,col)); }
@@ -474,9 +480,22 @@ impl Runtime {
     fn eval_value_expr(&mut self, e:&Expr, end_ctx: Option<usize>, line:usize, col:usize) -> RtResult<Value> {
         match e {
             Expr::CellLit(items)=>{ let mut vals=Vec::new(); for it in items { let vv=self.eval_value_expr(it,end_ctx,line,col)?; match vv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell literal not in slice",line,col)), other=>vals.push(other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",line,col))?) } } Ok(Value::Cell(vals)) }
-            Expr::CellIndex(base,idx)=>{ let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v)) }
+            Expr::CellIndex(base,idx)=>{
+                if let Expr::Var(n)=&**base { if matches!(self.env.get(n),Some(Value::CellTree(_))) { return self.eval_cell_tree_index(n,idx,line,col); } }
+                let v=self.eval_cell_index_md(base,idx,line,col)?; Ok(Value::from_mdarray(v))
+            }
             Expr::Var(n)=>{ if let Some(v)=self.env.get(n) { if matches!(v,Value::Cell(_)|Value::StringArray(_)|Value::CellTree(_)) { return Ok(v.clone()); } } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
-            Expr::Apply(name,_args) if matches!(self.env.get(name),Some(Value::CellTree(_))) => { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell indexing not in slice",line,col)); }
+            Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::CellTree(_))) => {
+                let items=if let Some(Value::CellTree(ValueTree::Cell(v)))=self.env.get(name) { v.clone() } else { return Err(RtError::new(ErrKind::Internal,"matlabc:ValueError","cell tree expected",line,col)); };
+                if args.len()==1 {
+                    match &args[0] {
+                        Expr::Colon=>return Ok(Value::CellTree(ValueTree::Cell(items))),
+                        Expr::Range(lo,hi)=>{ let lv=self.eval_expr_md(lo,Some(items.len()),line,col)?; let hv=self.eval_expr_md(hi,Some(items.len()),line,col)?; let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?; if l<1||h<l||h>items.len(){return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell range out of bounds",line,col));} return Ok(Value::CellTree(ValueTree::Cell(items[l-1..h].to_vec()))); }
+                        _=>{ let iv=self.eval_expr_md(&args[0],Some(items.len()),line,col)?; if iv.numel()==1 { let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if k>=1 && k<=items.len() { return Ok(Value::CellTree(ValueTree::Cell(vec![items[k-1].clone()]))); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell index out of range",line,col)); } return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell paren vector index not in slice",line,col)); }
+                    }
+                }
+                return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell indexing beyond read not in slice",line,col));
+            }
             Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Cell(_))) => {
                 let rows=if let Some(Value::Cell(v))=self.env.get(name) { v.clone() } else { unreachable!() };
                 if args.len()==1 {
@@ -719,6 +738,7 @@ impl Runtime {
                     let repl=match rv { Value::String(m)|Value::Char(m)=> { let sh=m.shape(); let shape=if sh.len()==2 && sh[0]==1 { sh.to_vec() } else if sh.len()==1 { vec![1,sh[0]] } else { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array row assignment expects 1-row string/char",s.line,s.col)); }; MdArray::from_vec_dtype(DType::String,&shape,m.values().to_vec()).map_err(map_kerr)? }, Value::StringArray(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested string array assignment not in slice",s.line,s.col)), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array row assignment expects string/char row",s.line,s.col)) };
                     let mut rows=rows; rows[idx-1]=repl; self.env.insert(n.clone(),Value::StringArray(rows)); return Ok(());
                 }
+                if matches!(self.env.get(n),Some(Value::CellTree(_))) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell indexing assignment not in slice",s.line,s.col)); }
                 if let Some(Value::Cell(mut rows))=self.env.get(n).cloned() {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment arity not in slice",s.line,s.col)); }
                     let rv=self.eval_value_expr(e,None,s.line,s.col)?;
@@ -1049,7 +1069,7 @@ impl Runtime {
                         if !args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 0 args"),line,col)); }
                         return Ok(MdArray::scalar(if name=="nargin" { self.cur_nargin as f64 } else { self.cur_nargout as f64 }));
                     }
-                    "disp" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","disp expects 1 arg",line,col)); } let val=self.eval_value_expr(&args[0],None,line,col)?; match val { Value::Cell(cs)=>self.output.push_str(&fmt_disp_cell(&cs)), Value::CellTree(ValueTree::Cell(items))=>{ self.output.push_str(&format!("cell({})\n",items.len())); }, Value::StringArray(rows)=>{ for r in rows { let txt=as_ascii_string(&r).unwrap_or_default(); self.output.push_str(&txt); self.output.push('\n'); } }, other=> { let v=other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cannot convert value to array",line,col))?; self.output.push_str(&fmt_disp(&v)); } } Ok(MdArray::scalar(0.0)) }
+                    "disp" => { if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","disp expects 1 arg",line,col)); } let val=self.eval_value_expr(&args[0],None,line,col)?; match val { Value::Cell(cs)=>self.output.push_str(&fmt_disp_cell(&cs)), Value::CellTree(t)=>{ self.output.push_str(&fmt_disp_tree(&t)); }, Value::StringArray(rows)=>{ for r in rows { let txt=as_ascii_string(&r).unwrap_or_default(); self.output.push_str(&txt); self.output.push('\n'); } }, other=> { let v=other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cannot convert value to array",line,col))?; self.output.push_str(&fmt_disp(&v)); } } Ok(MdArray::scalar(0.0)) }
                     "size" => { if args.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","size expects arg",line,col)); } let v=self.eval_expr(&args[0],None,line,col)?; let sh=v.shape(); let dims:Vec<f64> = if sh.len()==1 { vec![1.0, sh[0] as f64] } else { sh.iter().map(|&x|x as f64).collect() };
                         if args.len()==1 { return MdArray::from_vec(&[dims.len()],dims).map_err(map_kerr); }
                         if args.len()==2 { let _tv=self.eval_expr(&args[1],None,line,col)?; let d=self.index_int(&_tv)?; let val=if d<=dims.len(){dims[d-1]}else{1.0}; return Ok(MdArray::scalar(val)); }
@@ -1145,6 +1165,14 @@ fn fmt_disp_cell(cs: &[MdArray]) -> String {
     let mut s=format!("cell({})\n", cs.len());
     for el in cs { for line in fmt_disp(el).lines() { s.push_str("  "); s.push_str(line); s.push('\n'); } }
     s
+}
+fn fmt_disp_tree(t:&ValueTree)->String {
+    match t {
+        ValueTree::Cell(items)=>{ let mut s=format!("cell({})\n",items.len()); for it in items { for line in fmt_disp_tree(it).lines() { s.push_str("  "); s.push_str(line); s.push('\n'); } } s }
+        ValueTree::Numeric(m)=>fmt_disp(m),
+        ValueTree::Char(m)|ValueTree::String(m)=>fmt_disp(m),
+        ValueTree::StringArray(rows)=>{ let mut s=String::new(); for r in rows { s.push_str(&as_ascii_string(r).unwrap_or_default()); s.push('\n'); } s }
+    }
 }
 fn fmt_disp(v: &MdArray) -> String {
     if v.dtype()==DType::String { let txt:String = v.values().iter().map(|&x| char::from_u32(x.round() as u32).unwrap_or('?')).collect(); return format!("{}\n", txt); }
@@ -1991,9 +2019,20 @@ mod tests {
         assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),3.0); assert_eq!(rt.get_var("k").unwrap().scalar_value().unwrap(),1.0);
         let cl:String=rt.get_var("cl").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect(); assert_eq!(cl,"cell");
         assert!(matches!(rt.get_value("c"),Some(Value::CellTree(ValueTree::Cell(items))) if items.len()==3));
-        assert_eq!(rt.eval_str("c={{1}}; disp(c);").unwrap().output,"cell(1)\n");
-        assert_eq!(rt.eval_str("z=c{1};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        let dout=rt.eval_str("c={{1}}; disp(c);").unwrap().output; assert!(dout.starts_with("cell(1)\n"));
+        rt.eval_str("z=c{1}; kz=iscell(z); nz=length(z); zz=z{1};").unwrap();
+        assert_eq!(rt.get_var("kz").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("nz").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("zz").unwrap().scalar_value().unwrap(),1.0);
         rt.eval_str("f={1,2}; fn=length(f);").unwrap(); assert_eq!(rt.get_var("fn").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.eval_str("c(1)={9};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    }
+    #[test] fn nested_cell_stage3b_index_and_disp() {
+        let mut rt=Runtime::new(); rt.eval_str("c={{1,2},{\"x\"},\"ab\"}; a=c{1}; ka=iscell(a); na=length(a); aa=a{1}; b=c{3}; sub=c(2); ks=iscell(sub); ns=length(sub); d=c(2:3); nd=length(d);").unwrap();
+        assert_eq!(rt.get_var("ka").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("na").unwrap().scalar_value().unwrap(),2.0); assert_eq!(rt.get_var("aa").unwrap().scalar_value().unwrap(),1.0);
+        let b:String=rt.get_var("b").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect(); assert_eq!(b,"ab");
+        assert_eq!(rt.get_var("ks").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("ns").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("nd").unwrap().scalar_value().unwrap(),2.0);
+        assert!(matches!(rt.get_value("sub"),Some(Value::CellTree(_)))); assert!(matches!(rt.get_value("d"),Some(Value::CellTree(_))));
+        let out=rt.eval_str("disp(c);").unwrap().output; assert!(out.starts_with("cell(3)\n")); assert!(out.contains("  cell(2)\n")); assert!(out.contains("  ab\n"));
+        assert_eq!(rt.eval_str("z=c(4);").unwrap_err().identifier,"MATLAB:badsubscript");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

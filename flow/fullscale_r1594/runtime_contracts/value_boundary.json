@@ -51,15 +51,26 @@
       "note": "Nested CellLit assignment stored recursively via ValueTree; flat Cell literals remain MdArray-backed; nested indexing guarded"
     },
     {
+      "id": "V-Alignment-NestedCellRead",
+      "status": "value_migrated",
+      "source_path": "CellTree c{i} read nested/scalar, c(i) paren subset, recursive disp",
+      "evidence_samples": [
+        "CELL-17",
+        "CELL-18"
+      ],
+      "registry_id": null,
+      "note": "Nested CellTree reads and recursive display implemented; nested index assignment guarded"
+    },
+    {
       "id": "V-Guard-NestedCell",
       "status": "guarded_unsupported",
-      "source_path": "nested CellTree indexing / cell value assigned into c{i}",
+      "source_path": "nested CellTree index assignment / assigning cell value into c{i}",
       "evidence_samples": [
-        "CELL-18",
+        "CELL-19",
         "STR-24"
       ],
       "registry_id": "U-NESTED-CELL",
-      "note": "Nested CellLit assignment now CellTree (V-Alignment-NestedCellAssign); nested CellTree indexing and cell-value-into-c{i} remain Explicit UnsupportedSyntax"
+      "note": "Nested CellTree assignment/read/disp implemented (V-Alignment-NestedCellAssign/Read); nested CellTree index assignment and cell-value-into-c{i} remain explicit UnsupportedSyntax"
     },
     {
       "id": "V-Alignment-CellParenRead",
@@ -363,8 +374,8 @@
     }
   },
   "summary": {
-    "entries": 19,
-    "value_migrated": 11,
+    "entries": 20,
+    "value_migrated": 12,
     "guarded_unsupported": 6,
     "md_core": 1,
     "implementation_detail": 1,
@@ -379,9 +390,9 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "f1c02479b43a9f99bcd68b90850e2ac11af2c83cc9be5a86c10803afe23c096c",
+  "content_sha256": "a58bf690ddf9545cb09346d6b41f60d92a1a7b3c25cbbacf033671ea58b47e78",
   "nested_cell_design": {
-    "status": "stage3_nested_assignment_env_implemented",
+    "status": "stage3b_nested_read_disp_implemented",
     "registry_id": "U-NESTED-CELL",
     "sample_ids": [
       "CELL-07",
@@ -398,6 +409,9 @@
     "stage2_scope": "nested CellLit expressions recursively evaluated into ValueTree; parser nested braces supported; existing env/assignment flat paths unchanged",
     "stage3_type": "Value::CellTree(ValueTree) + CellAssign/class/iscell/length/numel/isempty/disp",
     "stage3_evidence": "tests::nested_cell_stage3_env_assignment; samples CELL-07/17/18",
-    "stage3_scope": "nested CellLit assignment enters env as Value::CellTree; inspection/disp supported; nested CellTree indexing remains explicit UnsupportedSyntax; flat paths preserved"
+    "stage3_scope": "nested CellLit assignment enters env as Value::CellTree; inspection/disp supported; nested CellTree indexing remains explicit UnsupportedSyntax; flat paths preserved",
+    "stage3b_type": "CellTree c{i} read nested/scalar; c(i) subset; recursive fmt_disp_tree",
+    "stage3b_evidence": "tests::nested_cell_stage3b_index_and_disp; samples CELL-17/18",
+    "stage3b_scope": "nested CellTree read c{i}/c(i) and recursive disp implemented; nested CellTree index assignment remains explicit UnsupportedSyntax; flat paths preserved"
   }
 }

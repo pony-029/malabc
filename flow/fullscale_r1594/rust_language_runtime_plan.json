@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 22:27:32",
+  "generated_at": "2026-12-22 22:34:53",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "推进 nested Cell stage3b：CellTree 索引 c{...}/c(...) 读取与嵌套 disp 格式，保持 flat 零回归；CI暂不动",
+      "item": "嵌套 Cell stage3c/d：CellTree 索引赋值与递归显示细节/迁移路线；CI暂不动",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "仓库外/签名锚点（发布产物或签名报告）与篡改注入",
+      "item": "仓库外/签名验收报告锚点与跨轮校验",
       "status": "next"
     },
     {
@@ -218,7 +218,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_stage3_celltree_assignment_inspection_disp; boundary19(11/6/1+1); chain_anchor_three_locations; classified25; failure_samples107; runtime59/59 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_stage3b_read_subset_disp; boundary20(12/6/1+1); chain_anchor_three_locations; failure_samples108; runtime60/60 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -547,7 +547,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "bdc90661b96cd6c4526902c96cd5c073a13e3215a699623a347cfb3961594871"
+      "wiki_sha256": "ca7de59376c0465f2f8a560c5b16b8a602450d8e55c3765eac7e897faa1c1de1"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,

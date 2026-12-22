@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-22 22:27:38",
-  "prev_chain_sha256": "8e7b0aee4dc26d040b61e3270c1e4bc4c0fe8234886e9cae05fdc5660e97a794",
+  "generated_at": "2026-12-22 22:35:00",
+  "prev_chain_sha256": "3a8015036e2fdcd737e62ac4eeedd0fb1242b25ff797a0e2512dbee32b923b4f",
   "inputs": {
-    "content_binding": "bc73ccea763c7b0e49656f976836bed5bc4b0e268690700562c410071fab7d48",
-    "failure_samples": "40a2a07cdfbe7ecc529f22b614a1f279e7131b78e6ea3f0ade45369c8af0122b",
-    "value_boundary": "50e9bafd87ef2e7e7c7369b28121eb0b8b2be939cae26cfa4272dc098acda9be",
-    "unsupported_registry": "db6591f593f244be85601d4c5f048f6ad555e59c25d3b2b44fd713d0933756f3",
-    "corevm_parity_ledger": "12b915e79368f88a6878c593f28ebfebb53017a2daecf90f894b9459ea8675a7",
-    "contracts_consistency_ledger": "f0167d05c60b059588d89510114e5c9c63e7d2a64040f027150a16e3beace362",
-    "workspace_pilot_ledger": "bd00e1288006082a8451c5285ff0f6c40cab73a793d7fb1159af7bc19bcc3f57",
-    "wiki_compile_pilot_ledger": "c7a45f5f577a96603046a82cabdf18ae930a7e74e60068ef48eb0db4fbef4b05",
-    "rust_language_runtime_ledger": "8173dcd10aa80b40162e792a5110da7f5f658c79e090c1e16f4547a41ec4bcc5",
-    "rust_language_runtime_plan": "177dba7411baff91240c7f63bc1b482d9adb2f9ff6d675d8ab8715a78bc87aab",
-    "bundle_self_sha256": "3e9d3500d14b63828409254d6f121e4fe0943f1517150d69cfa8cad46a203c40"
+    "content_binding": "80dabb1461631fd60d3cac150d43984cf688482141380ad6f4dc5d2f3e383120",
+    "failure_samples": "e97af75a44602d3d5880ee0903ce15f0e2e32fbe69d5e61fc143cbbe62009b44",
+    "value_boundary": "30d400c914b02d9ecf57ad05cd921161405de6730b283d78339fe0d00bf10ecc",
+    "unsupported_registry": "ff848f96833ffa9620fd305a16daf3b42187887fa305d9c169a935c5bb0dad77",
+    "corevm_parity_ledger": "cfc841a32bf7fea7778bc7e38270989c2d325c156edc33ca0789ff8ead26c6f8",
+    "contracts_consistency_ledger": "5eaa8a56046d22d155c71de92f78d4b1e09033764587bcce7d49784e96b05919",
+    "workspace_pilot_ledger": "7dbf56abf699fd99eab3b8cfae6ae63fdfec9ab5d4f9d0b6990ff66bae5e85ab",
+    "wiki_compile_pilot_ledger": "618388ee6902e6b889565102cf1fc254722f8fc46a504deaf3f8987795167b98",
+    "rust_language_runtime_ledger": "f433fa4b5c0007ef8be929b70e171c3965bc560509d6d1530048dfa17b8629a8",
+    "rust_language_runtime_plan": "a16d39e1416fbc68e51a6b155dbf9bbff00a607c00e01f48ab7577ca83079cd9",
+    "bundle_self_sha256": "1cab277498c3c37f3593fed1542b1dd498c4120910cfe14a9f86b37133e50049"
   },
-  "chain_sha256": "5eac3ce38b958e3dccea11d05f3c0b3192a532bb11fa5eaf102b82c8647efa2e",
+  "chain_sha256": "31505f3dc367b1bda4cc3d15a33c17ab088b093dfc76feba3b6a2209848fbbab",
   "all_green": true
 }

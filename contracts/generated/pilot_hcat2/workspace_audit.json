@@ -35,7 +35,7 @@
   "manifest_sha256_16": "79139e6329c9f3d8",
   "manifest_writer": "rust",
   "generated_artifacts_sha256": "28f45d971fe3494f419e9a8e7a4f2ff3666590c8f1654573478c4c7c328cc1c6",
-  "runtime_bundle_sha256": "3e9d3500d14b63828409254d6f121e4fe0943f1517150d69cfa8cad46a203c40",
+  "runtime_bundle_sha256": "1cab277498c3c37f3593fed1542b1dd498c4120910cfe14a9f86b37133e50049",
   "schema_version": 2,
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "rule_set_hash": "befe10ab0762a30a7784f33a8de843dbbc37da96b5bff09f357aaca0927d6354",
@@ -55,10 +55,10 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-22 22:27:36",
+  "ts": "2026-12-22 22:34:57",
   "verify_chain_anchor": {
-    "generation": 11,
-    "chain_sha256": "5eac3ce38b958e3dccea11d05f3c0b3192a532bb11fa5eaf102b82c8647efa2e",
-    "prev_chain_sha256": "8e7b0aee4dc26d040b61e3270c1e4bc4c0fe8234886e9cae05fdc5660e97a794"
+    "generation": 13,
+    "chain_sha256": "31505f3dc367b1bda4cc3d15a33c17ab088b093dfc76feba3b6a2209848fbbab",
+    "prev_chain_sha256": "3a8015036e2fdcd737e62ac4eeedd0fb1242b25ff797a0e2512dbee32b923b4f"
   }
 }
