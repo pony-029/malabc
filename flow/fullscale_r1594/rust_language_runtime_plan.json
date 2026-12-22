@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 22:03:49",
+  "generated_at": "2026-12-22 22:06:47",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -104,7 +104,7 @@
     {
       "id": "N2",
       "priority": "P1",
-      "item": "把 verify_chain 历史保留为链条（多代 prev）并加跨轮/多代篡改注入",
+      "item": "链历史防截断（用外部锚点/提交记录绑定最新 generation）与历史保留策略",
       "status": "next"
     },
     {
@@ -218,7 +218,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; verify_chain_prev_linked; corevm_all_string_cell_compile_guards_asserted; string_array_operator_typeerror; cell_paren_assign_delete_and_growth; value_boundary18(10/6/1+1); registry16(6+10); failure_samples99; selftest_all_caught; runtime56/56 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; verify_chain_history_multigen_added; corevm_executable_samples_6_added; string_array_operator_typeerror; cell_paren_assign_delete_and_growth; boundary18(10/6/1+1); registry16(6+10); failure_samples105; runtime56/56 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -547,7 +547,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "d8f3d1c14c49e5ff57c11cdfc01f33f31237e209bdc033d6a58db2ccd932896e"
+      "wiki_sha256": "6d0e898fbe3538bbc661db46b34200a8636d878104bd2945f82bc25afa776608"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,

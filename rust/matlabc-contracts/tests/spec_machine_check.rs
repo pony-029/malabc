@@ -47,8 +47,8 @@ fn failure_samples_structure_and_expect_error_behavior() {
         let id=c["id"].as_str().unwrap(); let src=c["source"].as_str().unwrap_or("");
         if c["implemented"]==Value::Bool(true) {
             let ck=c["check_kind"].as_str().unwrap_or("");
-            assert!(["structured","executable","runtime_unit","tool_suite","registry_behavior","integration_test"].contains(&ck), "implemented case {} invalid check_kind {:?}",id,ck);
-            if ck!="structured" && ck!="executable" {
+            assert!(["structured","executable","corevm_executable","runtime_unit","tool_suite","registry_behavior","integration_test"].contains(&ck), "implemented case {} invalid check_kind {:?}",id,ck);
+            if ck!="structured" && ck!="executable" && ck!="corevm_executable" {
                 assert!(!c["verified_by"].as_str().unwrap_or("").is_empty(),"case {} missing verified_by",id);
                 let vid=c["verifier_id"].as_str().unwrap_or_else(|| panic!("case {} missing verifier_id",id));
                 assert!(vers.contains_key(vid),"case {} unknown verifier_id {}",id,vid);
@@ -82,6 +82,12 @@ fn failure_samples_structure_and_expect_error_behavior() {
         } else if c["check_kind"]=="executable" {
             let want=c["expect_error"].as_str().unwrap(); let e=eval(src).expect_err("expected executable error");
             assert_eq!(e.identifier,want,"case {} source {}",id,src); checked+=1;
+        } else if c["check_kind"]=="corevm_executable" {
+            let want=c["expect_error"].as_str().unwrap(); let mut vm=Runtime::new();
+            let e=vm.eval_core_vm(src).err().unwrap_or_else(|| panic!("case {} expected corevm error",id));
+            assert_eq!(e.identifier,want,"case {} corevm source {}",id,src);
+            if let Some(sub)=c["expect_message_contains"].as_str() { assert!(e.message.contains(sub),"case {} message {} lacks {}",id,e.message,sub); }
+            checked+=1;
         } else if c["implemented"]==Value::Bool(true) { classified+=1; }
     }
     assert!(checked>=16,"expected structured/executable samples, checked {}",checked);

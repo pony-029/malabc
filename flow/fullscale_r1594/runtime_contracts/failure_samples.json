@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 22:02:48",
+  "generated_at": "2026-12-22 22:05:25",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1234,6 +1234,60 @@
       },
       "check_kind": "structured",
       "implemented": true
+    },
+    {
+      "id": "COREVM-B01",
+      "category": "corevm/strsplit-boundary",
+      "source": "p=strsplit(\"a\",\",\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-B02",
+      "category": "corevm/strjoin-boundary",
+      "source": "x=strjoin({\"a\"},\"-\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-B03",
+      "category": "corevm/cellstr-boundary",
+      "source": "x=cellstr(\"ab\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-B04",
+      "category": "corevm/string-array-compile-boundary",
+      "source": "x=string(['ab';'cd']);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-B05",
+      "category": "corevm/cell-assign-compile-boundary",
+      "source": "c={1};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
+    },
+    {
+      "id": "COREVM-B06",
+      "category": "corevm/cell-index-compile-boundary",
+      "source": "c={1}; x=c{1};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core",
+      "check_kind": "corevm_executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1251,5 +1305,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "f88372b2a78a8fe449ea8182528361e3b95e1d0887fc01a77a00a3859d2ee50a"
+  "content_sha256": "6eed47e05dadcb27657fc5870a8721611b80fa5c90c4571ec59223c02bcdcf90"
 }

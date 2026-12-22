@@ -119,8 +119,16 @@ def selftest_red():
         io.open(cinp,'w',encoding='utf-8',newline='\n').write(json.dumps(c2p,ensure_ascii=False,indent=2)+'\n'); chain_prev_bad=verify_chain_ledger(cinp,cin,h1)
         c2b=dict(c2); c2b['chain_sha256']='0'*64
         io.open(cinp,'w',encoding='utf-8',newline='\n').write(json.dumps(c2b,ensure_ascii=False,indent=2)+'\n'); chain_bad=verify_chain_ledger(cinp,cin,h1)
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
-        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
+        hpath=os.path.join(tmp,'hist_test.jsonl')
+        rec1={'generation':1,'schema':'runtime-verify-chain/v1','prev_chain_sha256':'','inputs':cin,'chain_sha256':chain_digest(cin,''),'all_green':True}
+        rec2={'generation':2,'schema':'runtime-verify-chain/v1','prev_chain_sha256':rec1['chain_sha256'],'inputs':cin,'chain_sha256':chain_digest(cin,rec1['chain_sha256']),'all_green':True}
+        def wh(recs): io.open(hpath,'w',encoding='utf-8',newline='\n').write('\n'.join(json.dumps(r,separators=(',',':'),sort_keys=True) for r in recs)+'\n')
+        wh([rec1,rec2]); hh_ok,hh_last,hh_gen,hh_n=verify_chain_history(hpath)
+        r2d=dict(rec2); r2d['chain_sha256']='0'*64; wh([rec1,r2d]); hh_digest=not verify_chain_history(hpath)[0]
+        r2p=dict(rec2); r2p['prev_chain_sha256']='0'*64; r2p['chain_sha256']=chain_digest(cin,'0'*64); wh([rec1,r2p]); hh_prev=not verify_chain_history(hpath)[0]
+        r3=dict(rec2); r3['generation']=3; wh([rec1,r3]); hh_fork=not verify_chain_history(hpath)[0]
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'chain_history_clean':hh_ok and hh_gen==2 and hh_n==2 and hh_last==rec2['chain_sha256'],'chain_history_digest_caught':hh_digest,'chain_history_prev_caught':hh_prev,'chain_history_fork_caught':hh_fork,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
+        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and hh_ok and hh_gen==2 and hh_digest and hh_prev and hh_fork and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -291,6 +299,22 @@ def verify_chain_ledger(path, inputs, prev=None):
         return d.get('chain_sha256')==chain_digest(inputs,pv)
     except Exception:
         return False
+def verify_chain_history(path):
+    if not os.path.isfile(path): return True,'',0,0
+    try:
+        lines=[l for l in io.open(path,encoding='utf-8').read().splitlines() if l.strip()]
+        prev=None; last_sha=''; last_gen=0; count=0
+        for i,line in enumerate(lines):
+            rec=json.loads(line); gen=rec.get('generation'); count+=1
+            if gen!=last_gen+1: return False,last_sha,last_gen,len(lines)
+            if rec.get('schema')!='runtime-verify-chain/v1': return False,last_sha,last_gen,len(lines)
+            rp=rec.get('prev_chain_sha256','')
+            if i>0 and rp!=prev: return False,last_sha,last_gen,len(lines)
+            if rec.get('chain_sha256')!=chain_digest(rec.get('inputs',{}),rp): return False,last_sha,last_gen,len(lines)
+            prev=rec.get('chain_sha256'); last_sha=prev; last_gen=gen
+        return True,last_sha,last_gen,len(lines)
+    except Exception:
+        return False,'',0,0
 def generated_artifacts_sha(wid, root=None):
     root=root or ROOT
     gdir=os.path.join(root,'contracts','generated',wid); h=hashlib.sha256()
@@ -417,17 +441,34 @@ def main():
     svok,svd=samples_verifier_check(fresh); print('VERIFY-ALL-SAMPLES-VERIFIERS:',{'checks':svd,'ok':svok}); good=good and svok
     xok,xinfo=cross_check_runtime(); print('VERIFY-ALL-CROSSCHECK:',{'checks':xinfo,'ok':xok}); good=good and xok
     cpath=os.path.join(ROOT,'flow','fullscale_r1594','verify_chain_ledger.json')
-    old_prev=''; prev_ok=True
+    hpath=os.path.join(ROOT,'flow','fullscale_r1594','verify_chain_history.jsonl')
+    old_prev=''; prev_ok=True; oldd=None
     if os.path.isfile(cpath):
         try:
             oldd=json.load(io.open(cpath,encoding='utf-8')); old_prev=oldd.get('chain_sha256','')
             prev_ok=bool(old_prev) and verify_chain_ledger(cpath,oldd.get('inputs',{}),oldd.get('prev_chain_sha256',''))
         except Exception:
-            prev_ok=False; old_prev=''
+            prev_ok=False; old_prev=''; oldd=None
+    hist_ok,hist_last,hist_gen,hist_count=verify_chain_history(hpath)
+    if not os.path.isfile(hpath):
+        if oldd is not None and old_prev:
+            rec={'generation':1,'schema':'runtime-verify-chain/v1','generated_at':oldd.get('generated_at',''),'prev_chain_sha256':oldd.get('prev_chain_sha256',''),'inputs':oldd.get('inputs',{}),'chain_sha256':old_prev,'all_green':bool(oldd.get('all_green'))}
+            io.open(hpath,'a',encoding='utf-8',newline='\n').write(json.dumps(rec,separators=(',',':'),sort_keys=True)+'\n')
+            hist_ok,hist_last,hist_gen,hist_count=verify_chain_history(hpath)
+        else:
+            hist_ok=True; hist_last=''; hist_gen=0; hist_count=0
+    elif oldd is not None and hist_last!=old_prev:
+        hist_ok=False
+    elif oldd is None and hist_count>0:
+        hist_ok=False
     print('VERIFY-ALL-CHAIN-PREV:',{'prev_chain_sha256':old_prev[:16],'ok':prev_ok}); good=good and prev_ok
-    cin=chain_inputs(); cd=chain_digest(cin,old_prev)
-    io.open(cpath,'w',encoding='utf-8',newline='\n').write(json.dumps({'schema':'runtime-verify-chain/v1','generated_at':__import__('time').strftime('%Y-%m-%d %H:%M:%S'),'prev_chain_sha256':old_prev,'inputs':cin,'chain_sha256':cd,'all_green':good},ensure_ascii=False,indent=2)+'\n')
-    cok=verify_chain_ledger(cpath,cin,old_prev); print('VERIFY-ALL-CHAIN:',{'schema':'runtime-verify-chain/v1','prev_chain_sha256':old_prev[:16],'inputs':len(cin),'chain_sha256':cd[:16],'ok':cok}); good=good and cok
+    print('VERIFY-ALL-CHAIN-HISTORY:',{'records':hist_count,'generation':hist_gen,'last_chain_sha256':hist_last[:16],'ok':hist_ok}); good=good and hist_ok
+    cin=chain_inputs(); cd=chain_digest(cin,old_prev); gen_at=__import__('time').strftime('%Y-%m-%d %H:%M:%S')
+    io.open(cpath,'w',encoding='utf-8',newline='\n').write(json.dumps({'schema':'runtime-verify-chain/v1','generated_at':gen_at,'prev_chain_sha256':old_prev,'inputs':cin,'chain_sha256':cd,'all_green':good},ensure_ascii=False,indent=2)+'\n')
+    rec={'generation':hist_gen+1,'schema':'runtime-verify-chain/v1','generated_at':gen_at,'prev_chain_sha256':old_prev,'inputs':cin,'chain_sha256':cd,'all_green':good}
+    io.open(hpath,'a',encoding='utf-8',newline='\n').write(json.dumps(rec,separators=(',',':'),sort_keys=True)+'\n')
+    cok=verify_chain_ledger(cpath,cin,old_prev); hok2,hlast2,hgen2,hn2=verify_chain_history(hpath)
+    print('VERIFY-ALL-CHAIN:',{'schema':'runtime-verify-chain/v1','prev_chain_sha256':old_prev[:16],'inputs':len(cin),'generation':hgen2,'chain_sha256':cd[:16],'ok':cok and hok2 and hlast2==cd}); good=good and cok and hok2 and hlast2==cd
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1
 if __name__=='__main__': raise SystemExit(main())
