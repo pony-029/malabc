@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 22:13:35",
+  "ts": "2026-12-22 22:16:27",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 56,
+      "passed": 57,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 185,
+  "passed": 186,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -226,7 +226,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "f66768e83b0c8d52fb17723f65f384f6c3fd7db22075a6570a1a94a71f436069",
+    "wiki_sha256": "cfe21131d0a410ddc23109e8a57c9f2f27ea379fac07520a0903d409acfca767",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -506,27 +506,36 @@
     "corevm_compile_guard": "CoreVM compile_expr rejects string(Matrix rows>1) with UnsupportedSyntax message containing core vm slice; U-CORE-STRARRAY registry evidence; spec test checks message",
     "verify_chain": {
       "schema": "runtime-verify-chain/v1",
-      "prev_chain_sha256": "3d15ca3b1d78eebc",
-      "chain_sha256": "b44619f2f32aa957",
+      "prev_chain_sha256": "bdea6869cec47ca7",
+      "chain_sha256": "1ed193f74aee84d6",
       "inputs": 11,
-      "history_records": 4,
+      "history_records": 6,
       "history_generations": [
         1,
         2,
         3,
-        4
+        4,
+        5,
+        6
       ],
       "audit_anchor": {
-        "generation": 4,
-        "chain_sha256": "b44619f2f32aa957dad237fb0c0eaaa83a7027352da01552496f758d738bcd54",
-        "prev_chain_sha256": "3d15ca3b1d78eebc9da386e5c99e5ebebdfdbf784d39c92fcbc89b0f0efcad48"
+        "generation": 6,
+        "chain_sha256": "1ed193f74aee84d6ef8b862d171f8f184001789c8aa57eaea71ad5a05a00c2cc",
+        "prev_chain_sha256": "bdea6869cec47ca73dfdf021ad67d723ca91f287fc1b3c1cf155596cc6aae3ab"
       },
-      "selftest": "chain_history_* + chain_anchor_clean/chain_anchor_rollback_caught"
+      "anchor_file": {
+        "schema": "runtime-verify-chain-anchor/v1",
+        "generation": 6,
+        "chain_sha256": "1ed193f74aee84d6ef8b862d171f8f184001789c8aa57eaea71ad5a05a00c2cc",
+        "prev_chain_sha256": "bdea6869cec47ca73dfdf021ad67d723ca91f287fc1b3c1cf155596cc6aae3ab",
+        "ts": "2026-12-22 22:16:12"
+      }
     },
     "string_array_unsupported_operator": "StringArray unsupported operators (e.g. s*2) return matlabc:TypeError (U-STR-ARRAY identifier updated); minimal ops remain supported",
     "corevm_compile_guards": "Rust spec asserts compile-time UnsupportedSyntax for CoreVM strsplit/strjoin/cellstr/string(matrix)/Cell/CellLit/CellIndex; messages contain core vm boundary; U-CORE-* registry evidence aligned",
     "corevm_boundary_samples": "6 corevm_executable cases counted in classified_cases (25 total) via verifier contracts_tests; unified freshness gate",
-    "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all"
+    "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all",
+    "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",

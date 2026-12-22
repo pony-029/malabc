@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261222221317",
-  "ts": "2026-12-22 22:13:17",
+  "run_id": "FS-R1594-COREVM-PARITY-20261222221607",
+  "ts": "2026-12-22 22:16:07",
   "dirs": [
     "numeric",
     "edge",
@@ -11,10 +11,10 @@
     "nouns",
     "proj"
   ],
-  "commit": "89030f87",
-  "source_digest": "c0007e3324d847798a4b541f5b1648a31d8f192060bf117242001454b9994976",
-  "contracts_bundle_sha256": "23de385c9b2ad059cabebea384343388dcab00a6f395e637a4107f13b782104e",
-  "runtime_binary_sha256": "47b355afee934b1af2a02ebe3dcf81d4ff78facfe2bb307359e1cb50e40ed8a2",
+  "commit": "e54dadc1",
+  "source_digest": "c75e67404ddbad7df784eeca7b54a4b9c90a611907e0f82edf1f8c818a79d6bd",
+  "contracts_bundle_sha256": "6ebc29e0f193650cdbfb58d85b0a4382b929be213fee2e0f9899a7ff1cb62b96",
+  "runtime_binary_sha256": "3355ec5145007435adfbbdb317f04d3f7052c260addea557ff8b31d3a850597e",
   "corpus_fp": "8a1289387318441d",
   "sample_set_fp": "e2c82438e34ebf88",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",

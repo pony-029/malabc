@@ -368,9 +368,9 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "d650d966b0c49562a76da6acbf0b2d54716198d46f7e4b64f69bc582083b690a",
+  "content_sha256": "5c518fb5966d62b2a81471f7a7c29437da1993633910e1df1663ce462ec99df3",
   "nested_cell_design": {
-    "status": "designed_not_implemented",
+    "status": "stage1_value_tree_implemented",
     "registry_id": "U-NESTED-CELL",
     "sample_ids": [
       "CELL-07",
@@ -378,6 +378,9 @@
     ],
     "rationale": "flat Value::Cell(Vec<MdArray>) cannot hold nested cell elements; nested cells require recursive Value::Cell(Vec<Value>) while flat slices stay MdArray-backed",
     "candidate_variant": "Value::Cell(Vec<Value>) recursive cell with MdArray->Value adapter for flat elements",
-    "staged_plan": "stage1 add recursive Value::Cell(Vec<Value>) type + conversions; stage2 parser/eval CellLit nesting; stage3 indexing/assignment/display; keep flat slices and parity green"
+    "staged_plan": "stage1 add recursive Value::Cell(Vec<Value>) type + conversions; stage2 parser/eval CellLit nesting; stage3 indexing/assignment/display; keep flat slices and parity green",
+    "stage1_type": "runtime::ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray }",
+    "stage1_evidence": "tests::value_tree_stage1_flat_roundtrip",
+    "stage1_scope": "flat Value <-> ValueTree roundtrip preserved; nested Cell tree constructible; from_tree rejects nested back to flat; existing flat Value::Cell paths untouched"
   }
 }

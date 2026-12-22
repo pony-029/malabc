@@ -289,6 +289,12 @@ enum Flow { Next, Break, Continue, Return }
 
 #[derive(Debug, Clone)]
 pub enum Value { Numeric(MdArray), Char(MdArray), String(MdArray), Cell(Vec<MdArray>), StringArray(Vec<MdArray>) }
+#[derive(Debug, Clone)]
+pub enum ValueTree { Numeric(MdArray), Char(MdArray), String(MdArray), Cell(Vec<ValueTree>), StringArray(Vec<MdArray>) }
+impl ValueTree {
+    pub fn is_nested(&self) -> bool { match self { ValueTree::Cell(items)=>items.iter().any(|x| matches!(x,ValueTree::Cell(_)) || x.is_nested()), _=>false } }
+    pub fn node_kind(&self) -> &'static str { match self { ValueTree::Numeric(v)=>v.dtype().name(), ValueTree::Char(_)=>"char", ValueTree::String(_)=>"string", ValueTree::Cell(_)=>"cell_tree", ValueTree::StringArray(_)=>"string_array" } }
+}
 fn value_path_guard(what:&str, line:usize, col:usize)->RtError { RtError::new(ErrKind::Internal,"matlabc:ValuePathViolation",format!("{what} reached numeric core path; use Value API"),line,col) }
 fn md_ref(v:&Value)->Option<&MdArray> { match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Some(a), Value::Cell(_)|Value::StringArray(_)=>None } }
 impl Value {
@@ -344,6 +350,14 @@ impl Value {
         let txt=self.as_text().ok_or_else(||RtError::new(ErrKind::Type,"matlabc:TypeError","strtrim expects row char/string",0,0))?;
         Ok(Value::from_mdarray(text_to_md(txt.trim(),dt)?))
     }
+    pub fn to_tree(&self) -> ValueTree { match self {
+        Value::Numeric(m)=>ValueTree::Numeric(m.clone()), Value::Char(m)=>ValueTree::Char(m.clone()), Value::String(m)=>ValueTree::String(m.clone()),
+        Value::Cell(v)=>ValueTree::Cell(v.iter().cloned().map(Value::from_mdarray).map(|x|x.to_tree()).collect()), Value::StringArray(rows)=>ValueTree::StringArray(rows.clone()),
+    } }
+    pub fn from_tree(t:&ValueTree) -> Option<Value> { match t {
+        ValueTree::Numeric(m)=>Some(Value::Numeric(m.clone())), ValueTree::Char(m)=>Some(Value::Char(m.clone())), ValueTree::String(m)=>Some(Value::String(m.clone())), ValueTree::StringArray(rows)=>Some(Value::StringArray(rows.clone())),
+        ValueTree::Cell(items)=>{ let mut out=Vec::new(); for it in items { match it { ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>out.push(m.clone()), _=>return None } } Some(Value::Cell(out)) }
+    } }
     pub fn index_linear(&self, idx: usize) -> Option<Value> {
         let m=md_ref(self)?;
         if idx<1 || idx>m.numel() { return None; }
@@ -1928,6 +1942,20 @@ mod tests {
         rt.eval_str("e={1,2}; e(:)=[]; en=length(e);").unwrap(); assert_eq!(rt.get_var("en").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(rt.eval_str("c(5)=[];").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
+    }
+    #[test] fn value_tree_stage1_flat_roundtrip() {
+        let mut rt=Runtime::new(); rt.eval_str("c={1,\"x\"}; s=string(['ab';'cd']); ch='ab'; q=\"hi\"; n=7;").unwrap();
+        for name in ["c","s","ch","q","n"] {
+            let v=rt.get_value(name).unwrap(); let t=v.to_tree(); assert!(!t.is_nested(),"{} should be flat",name);
+            let back=Value::from_tree(&t).unwrap_or_else(|| panic!("{} flat tree should convert back",name));
+            assert_eq!(back.type_name(),v.type_name(),"{} type_name",name);
+            match (&v,&back) { (Value::Cell(a),Value::Cell(b))=>assert_eq!(a.len(),b.len()), (Value::StringArray(a),Value::StringArray(b))=>assert_eq!(a.len(),b.len()), (Value::Numeric(a),Value::Numeric(b))=>assert_eq!(a.values(),b.values()), (Value::Char(a),Value::Char(b))=>assert_eq!(a.values(),b.values()), (Value::String(a),Value::String(b))=>assert_eq!(a.values(),b.values()), _=>panic!("{} kind mismatch",name) }
+        }
+        let nested=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Cell(vec![ValueTree::String(MdArray::scalar(2.0))])]);
+        assert!(nested.is_nested()); assert_eq!(nested.node_kind(),"cell_tree"); assert!(Value::from_tree(&nested).is_none());
+        let flat=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Char(MdArray::scalar(2.0))]);
+        assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::Cell(v)) if v.len()==2));
+        let tree_from_cell=rt.get_value("c").unwrap().to_tree(); match tree_from_cell { ValueTree::Cell(items)=>assert_eq!(items.len(),2), _=>panic!("cell tree") }
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
