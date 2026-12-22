@@ -149,8 +149,12 @@ def selftest_red():
         rd=json.load(io.open(rap,encoding='utf-8')); rd['signature']='0'*64
         io.open(rap,'w',encoding='utf-8',newline='\n').write(json.dumps(rd,indent=2)+'\n'); rep_sig=verify_acceptance_path(rap,1,'a'*64)[0]
         write_acceptance_path(rap,2,'b'*64,'',True); rep_link=verify_acceptance_path(rap,1,'a'*64)[0]
-        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'chain_history_clean':hh_ok and hh_gen==2 and hh_n==2 and hh_last==rec2['chain_sha256'],'chain_anchor_clean':anchor_clean and nanch==3,'chain_anchor_rollback_caught':not anchor_rollback,'anchor_file_clean':anchor_file_clean,'anchor_file_tamper_caught':not anchor_file_tamper,'doc_anchor_clean':doc_anchor_clean,'doc_anchor_tamper_caught':not doc_anchor_tamper,'report_clean':rep_clean,'report_signature_caught':not rep_sig,'report_link_caught':not rep_link,'chain_history_digest_caught':hh_digest,'chain_history_prev_caught':hh_prev,'chain_history_fork_caught':hh_fork,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
-        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and hh_ok and hh_gen==2 and hh_digest and hh_prev and hh_fork and anchor_clean and nanch==3 and (not anchor_rollback) and anchor_file_clean and (not anchor_file_tamper) and doc_anchor_clean and (not doc_anchor_tamper) and rep_clean and (not rep_sig) and (not rep_link) and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
+        k1=b'old-key'; k2=b'new-key'; kid1=hashlib.sha256(k1).hexdigest()[:16]; kid2=hashlib.sha256(k2).hexdigest()[:16]
+        write_acceptance_path(rap,3,'c'*64,'',True,key=k2,key_id=kid2)
+        rot_ok=verify_acceptance_path(rap,3,'c'*64,[(kid2,k2),(kid1,k1)])[0]
+        rot_wrong=verify_acceptance_path(rap,3,'c'*64,[(kid1,k1)])[0]
+        checks={'clean_rc':clean.returncode,'bad_manifest_rc':bad_m.returncode,'bad_hash_rc':bad_h.returncode,'bad_linker_rc':bad_l.returncode,'bad_artifacts_rc':bad_a.returncode,'bad_workspace_bundle_rc':bad_wb.returncode,'chain_clean':chain_clean,'chain_prev_clean':chain_prev_clean,'chain_prev_link_caught':not chain_prev_bad,'chain_digest_caught':not chain_bad,'chain_history_clean':hh_ok and hh_gen==2 and hh_n==2 and hh_last==rec2['chain_sha256'],'chain_anchor_clean':anchor_clean and nanch==3,'chain_anchor_rollback_caught':not anchor_rollback,'anchor_file_clean':anchor_file_clean,'anchor_file_tamper_caught':not anchor_file_tamper,'doc_anchor_clean':doc_anchor_clean,'doc_anchor_tamper_caught':not doc_anchor_tamper,'report_clean':rep_clean,'report_signature_caught':not rep_sig,'report_link_caught':not rep_link,'report_key_rotation_ok':rot_ok,'report_key_wrong_caught':not rot_wrong,'chain_history_digest_caught':hh_digest,'chain_history_prev_caught':hh_prev,'chain_history_fork_caught':hh_fork,'clean_generated_check':clean_gen,'ledger_digest_caught':not ledger_tamper,'workspace_ledger_digest_caught':not wsledger_tamper,'fresh_digests_match':fresh_ok,'stale_source_digest_caught':stale_src_caught,'stale_binary_digest_caught':stale_bin_caught,'fresh_check_clean':fresh_clean,'fresh_ledger_source_caught':not fresh_real_src,'fresh_ledger_binary_caught':not fresh_real_bin,'boundary_clean':boundary_clean,'boundary_evidence_caught':not boundary_ev,'boundary_registry_caught':not boundary_reg,'boundary_summary_caught':not boundary_sum,'boundary_status_caught':not boundary_status,'boundary_type_caught':not boundary_type,'boundary_allow_reason_caught':not boundary_areason,'boundary_allow_evidence_caught':not boundary_aev,'boundary_allow_coverage_caught':not boundary_acov,'boundary_allow_ledger_caught':not boundary_aledger,'boundary_ledger_content_caught':not boundary_aledger_content,'boundary_design_caught':not boundary_design,'boundary_ledger_threshold_caught':not boundary_ledger_thresh,'boundary_ledger_canonical_caught':not boundary_ledger_canon,'boundary_content_sha_caught':not boundary_csha,'registry_content_sha_caught':not registry_csha,'failure_samples_content_sha_caught':not fs_csha,'bundle_content_binding_caught':not bundle_csha,'bundle_self_sha_caught':not bundle_self,'consistency_bundle_link_caught':not consistency_link,'parity_bundle_link_caught':not parity_link}
+        ok=clean.returncode==0 and chain_clean and chain_prev_clean and chain_prev_bad==False and chain_bad==False and hh_ok and hh_gen==2 and hh_digest and hh_prev and hh_fork and anchor_clean and nanch==3 and (not anchor_rollback) and anchor_file_clean and (not anchor_file_tamper) and doc_anchor_clean and (not doc_anchor_tamper) and rep_clean and (not rep_sig) and (not rep_link) and rot_ok and (not rot_wrong) and clean_gen and (not ledger_tamper) and (not wsledger_tamper) and fresh_ok and stale_src_caught and stale_bin_caught and fresh_clean and (not fresh_real_src) and (not fresh_real_bin) and boundary_clean and (not boundary_ev) and (not boundary_reg) and (not boundary_sum) and (not boundary_status) and (not boundary_type) and (not boundary_areason) and (not boundary_aev) and (not boundary_acov) and (not boundary_aledger) and (not boundary_aledger_content) and (not boundary_design) and (not boundary_ledger_thresh) and (not boundary_ledger_canon) and (not boundary_csha) and (not registry_csha) and (not fs_csha) and (not bundle_csha) and (not bundle_self) and (not consistency_link) and (not parity_link) and all(checks[k]!=0 for k in ('bad_manifest_rc','bad_hash_rc','bad_linker_rc','bad_artifacts_rc','bad_workspace_bundle_rc'))
         return ok,checks
     finally:
         shutil.rmtree(tmp,ignore_errors=True)
@@ -298,8 +302,8 @@ def value_boundary_check(root=None):
         nd=vb.get('nested_cell_design',{})
         for k in ('status','registry_id','rationale','candidate_variant','staged_plan'):
             if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented'): ok=False; errs.append('nested_cell_design:status')
-        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented'):
+        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'): ok=False; errs.append('nested_cell_design:status')
+        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented','stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'):
             for k in ('stage1_type','stage1_evidence','stage1_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('status') in ('stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'):
@@ -311,8 +315,11 @@ def value_boundary_check(root=None):
         if nd.get('status') in ('stage3b_nested_read_disp_implemented','stage3c_nested_mutation_implemented'):
             for k in ('stage3b_type','stage3b_evidence','stage3b_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status')=='stage3c_nested_mutation_implemented':
+        if nd.get('status') in ('stage3c_nested_mutation_implemented','stage4_canonical_tree_adapter_implemented'):
             for k in ('stage3c_type','stage3c_evidence','stage3c_scope'):
+                if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
+        if nd.get('status')=='stage4_canonical_tree_adapter_implemented':
+            for k in ('stage4_type','stage4_evidence','stage4_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('registry_id') and nd.get('registry_id') not in regs: ok=False; errs.append('nested_cell_design:registry_missing')
         for sid in nd.get('sample_ids',[]):
@@ -359,22 +366,44 @@ def verify_chain_history(path):
         return True,last_sha,last_gen,len(lines)
     except Exception:
         return False,'',0,0
-ACCEPT_KEY=b'matlabc-acceptance-v1'
-def accept_vals(gen, sha, prev, ag):
-    core=json.dumps({'generation':gen,'chain_sha256':sha,'prev_chain_sha256':prev,'all_green':bool(ag)},separators=(',',':'),sort_keys=True)
-    return hashlib.sha256(core.encode()).hexdigest(), hmac.new(ACCEPT_KEY,core.encode(),hashlib.sha256).hexdigest()
-def verify_acceptance_path(path, gen, sha):
+ACCEPT_FALLBACK=b'matlabc-acceptance-v1'
+def acceptance_key_entries():
+    entries=[]
+    for envn in ('MATLABC_ACCEPTANCE_KEY','MATLABC_ACCEPTANCE_KEY_PREV'):
+        v=os.environ.get(envn,'').strip()
+        if v: entries.append((hashlib.sha256(v.encode()).hexdigest()[:16],v.encode()))
+    kf=os.environ.get('MATLABC_ACCEPTANCE_KEY_FILE','').strip()
+    if kf and os.path.isfile(kf):
+        kb=io.open(kf,'rb').read().strip()
+        if kb: entries.append((hashlib.sha256(kb).hexdigest()[:16],kb))
+    if not entries: entries.append((hashlib.sha256(ACCEPT_FALLBACK).hexdigest()[:16],ACCEPT_FALLBACK))
+    return entries
+def accept_core(gen,sha,prev,ag):
+    return json.dumps({'generation':gen,'chain_sha256':sha,'prev_chain_sha256':prev,'all_green':bool(ag)},separators=(',',':'),sort_keys=True)
+def accept_vals(gen,sha,prev,ag,key=None,key_id=None):
+    core=accept_core(gen,sha,prev,ag); entries=acceptance_key_entries()
+    if key is None: key_id,key=entries[0]
+    if key_id is None: key_id=hashlib.sha256(key).hexdigest()[:16]
+    return hashlib.sha256(core.encode()).hexdigest(),hmac.new(key,core.encode(),hashlib.sha256).hexdigest(),key_id
+def verify_acceptance_path(path,gen,sha,keys=None):
     if not os.path.isfile(path): return True,False
     try:
         d=json.load(io.open(path,encoding='utf-8'))
         if d.get('schema')!='runtime-verify-acceptance/v1' or d.get('generation')!=gen or d.get('chain_sha256')!=sha or d.get('all_green') is not True: return False,True
-        rs,sig=accept_vals(d.get('generation'),d.get('chain_sha256'),d.get('prev_chain_sha256',''),d.get('all_green'))
-        return d.get('report_sha256')==rs and d.get('signature')==sig, True
+        core=accept_core(d.get('generation'),d.get('chain_sha256'),d.get('prev_chain_sha256',''),d.get('all_green'))
+        if d.get('report_sha256')!=hashlib.sha256(core.encode()).hexdigest(): return False,True
+        entries=keys if keys is not None else acceptance_key_entries(); kid=d.get('key_id'); sig=d.get('signature','')
+        for ek,key in entries:
+            if kid and ek!=kid: continue
+            if hmac.new(key,core.encode(),hashlib.sha256).hexdigest()==sig: return True,True
+        return False,True
     except Exception:
         return False,True
-def write_acceptance_path(path, gen, sha, prev, ag):
-    rs,sig=accept_vals(gen,sha,prev,ag)
-    io.open(path,'w',encoding='utf-8',newline='\n').write(json.dumps({'schema':'runtime-verify-acceptance/v1','generation':gen,'chain_sha256':sha,'prev_chain_sha256':prev,'all_green':bool(ag),'report_sha256':rs,'signature':sig},ensure_ascii=False,indent=2)+'\n')
+def write_acceptance_path(path,gen,sha,prev,ag,key=None,key_id=None):
+    entries=acceptance_key_entries()
+    if key is None: key_id,key=entries[0]
+    rs,sig,kid=accept_vals(gen,sha,prev,ag,key=key,key_id=key_id)
+    io.open(path,'w',encoding='utf-8',newline='\n').write(json.dumps({'schema':'runtime-verify-acceptance/v1','generation':gen,'chain_sha256':sha,'prev_chain_sha256':prev,'all_green':bool(ag),'report_sha256':rs,'signature_algorithm':'hmac-sha256','key_id':kid,'signature':sig},ensure_ascii=False,indent=2)+'\n')
 def verify_doc_anchor_file(path, gen, sha):
     import re
     if not os.path.isfile(path): return True,False
@@ -586,8 +615,8 @@ def main():
     update_chain_anchors(hgen2,cd,old_prev); write_anchor_file(hgen2,cd,old_prev); update_doc_anchor(hgen2,cd)
     anch2_ok,anch2_n=verify_chain_anchors(ROOT,hgen2,cd); af2_ok,_=verify_anchor_file(ROOT,hgen2,cd); doc2_ok,_=verify_doc_anchor_file(os.path.join(ROOT,'docs','RUNTIME_CONTRACT.md'),hgen2,cd)
     print('VERIFY-ALL-CHAIN:',{'schema':'runtime-verify-chain/v1','prev_chain_sha256':old_prev[:16],'inputs':len(cin),'generation':hgen2,'chain_sha256':cd[:16],'anchors':anch2_n,'anchor_file':af2_ok,'doc_anchor':doc2_ok,'ok':cok and hok2 and hlast2==cd and anch2_ok and af2_ok and doc2_ok}); good=good and cok and hok2 and hlast2==cd and anch2_ok and af2_ok and doc2_ok
-    write_acceptance_path(rep_path,hgen2,cd,old_prev,good); rep2_ok,_=verify_acceptance_path(rep_path,hgen2,cd); rsha,rsig=accept_vals(hgen2,cd,old_prev,good)
-    print('VERIFY-ALL-ACCEPTANCE-REPORT:',{'schema':'runtime-verify-acceptance/v1','generation':hgen2,'report_sha256':rsha[:16],'signature':rsig[:16],'ok':rep2_ok}); good=good and rep2_ok
+    write_acceptance_path(rep_path,hgen2,cd,old_prev,good); rep2_ok,_=verify_acceptance_path(rep_path,hgen2,cd); rsha,rsig,rkid=accept_vals(hgen2,cd,old_prev,good)
+    print('VERIFY-ALL-ACCEPTANCE-REPORT:',{'schema':'runtime-verify-acceptance/v1','generation':hgen2,'report_sha256':rsha[:16],'key_id':rkid,'signature':rsig[:16],'ok':rep2_ok}); good=good and rep2_ok
     print('VERIFY-ALL-RESULT:',{'all_green':good})
     return 0 if good else 1
 if __name__=='__main__': raise SystemExit(main())

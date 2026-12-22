@@ -2065,6 +2065,17 @@ mod tests {
         assert_eq!(rt.eval_str("c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("c(1,2)={9};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
+    #[test] fn stage4_canonical_tree_adapter() {
+        let flat=Value::Cell(vec![MdArray::scalar(1.0), MdArray::scalar(2.0)]);
+        let canonical=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Numeric(MdArray::scalar(2.0))]);
+        assert_eq!(flat.to_tree().is_nested(),canonical.is_nested());
+        match (flat.to_tree(),&canonical) { (ValueTree::Cell(a),ValueTree::Cell(b))=>{ assert_eq!(a.len(),b.len()); assert_eq!(a[0].node_kind(),b[0].node_kind()); }, _=>panic!("canonical cell") }
+        let as_tree=Value::CellTree(canonical.clone());
+        assert!(matches!(Value::from_tree(&as_tree.to_tree()),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(Value::from_tree(&flat.to_tree()),Some(Value::Cell(v)) if v.len()==2));
+        let nested=ValueTree::Cell(vec![ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(3.0))])]);
+        assert!(matches!(Value::from_tree(&nested),Some(Value::CellTree(_))));
+    }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
         let o=rt.eval_file(&p).unwrap(); assert_eq!(o.output,"6\n"); let _=std::fs::remove_file(p);

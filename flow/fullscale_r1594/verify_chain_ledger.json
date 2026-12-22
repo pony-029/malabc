@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-22 22:43:17",
-  "prev_chain_sha256": "4b1cddb21d5b56fd6ffbe7e340293ef7d7589cd0da2814202c975aadec6c8c3b",
+  "generated_at": "2026-12-22 22:50:28",
+  "prev_chain_sha256": "4f6b422488e2c058b865ad0746608c5abb7436a7167035f5e3d47dcdbf097f19",
   "inputs": {
-    "content_binding": "33e172cf0f9fdbedcd1d3055d100228684d36499fb2f67f87655d42310803d2d",
+    "content_binding": "30a880a0e685ccf8c52ec8aef2e3395aac15908255ae4f9580fa825085a34d32",
     "failure_samples": "d89c97cfe5ed117713901965cabf306ddc8a283acd0c4f99ecb3abb0e30e1a5a",
-    "value_boundary": "6780a884448b25d40066fe20d3c69ca4e53b4dfd87fae3427cc0e46490ed0e3f",
+    "value_boundary": "d391ac32adf6493dbaa712be79b8d7f2f63eb8cf7e9cefcc4da1a3d2ee1b8c36",
     "unsupported_registry": "e33ca9cc7da28ebb7bdbbd10f64601c3b255ed10b0b86e698445ea666da2fd5d",
-    "corevm_parity_ledger": "954abe7eb90cf3128f6378d91d2ea0a4017138a9b4adbef28497868da613160b",
-    "contracts_consistency_ledger": "882c13ee3b54b45b05b945ef51e343833a1ca521b910d80029c6e7ddbd3dcef2",
-    "workspace_pilot_ledger": "4f92b014982a0ac624ca6bc9c032a3e69b96bba0c87802c0091f8220a8a43791",
-    "wiki_compile_pilot_ledger": "6a6d2aa857afd637f1047f526d8f2d7f3884d4f52fd50a02e3d51769cead8238",
-    "rust_language_runtime_ledger": "fb0557137cfaffb26535d776094695cebb3a18893677faadd03243b46cf14c57",
+    "corevm_parity_ledger": "4ea9fd9cdcf2b813ee7143d957c353d5fc66e2dd303f1a698269920942b0a703",
+    "contracts_consistency_ledger": "f6e50f4593f4b75a6a75aab0c484783424a4a287cfa230f15f046a64e82a8fa8",
+    "workspace_pilot_ledger": "d96dc03430bc1bed7b203984a5cb06d53f8c5bd0d50b6db6ff090f3a2085a34b",
+    "wiki_compile_pilot_ledger": "10d3d80489eb00462e8ab7cc43e867085a0056e865f74e2ced70a796f0138b3b",
+    "rust_language_runtime_ledger": "b22d3e9793f0490940c16e6c54301d477a4493653cbf9e15a8ce3d8a71994bdd",
     "rust_language_runtime_plan": "b881f21c05bf8335e83b9cfab6bc388695a780477460e1fa65e552dea1dd0017",
-    "bundle_self_sha256": "5b0266c877751f9bc05391b12362fb7df12f2f11095e1b85370fb33a1f9350d2"
+    "bundle_self_sha256": "2de564e4e268cc7e1362de0c1c538a6b2a196b363de981bf0382698ad5f4273f"
   },
-  "chain_sha256": "4c407882c3631fead210db5c4a73363cf65b5e39c81f2e27166816578440bc76",
+  "chain_sha256": "8a3294fa61c2b01fe6c525e2d20474b3fd79e18b055f2e2d0584f6d4ccdf273d",
   "all_green": true
 }
