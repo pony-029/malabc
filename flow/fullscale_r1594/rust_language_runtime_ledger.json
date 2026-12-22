@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 23:15:35",
+  "ts": "2026-12-22 23:22:57",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -179,7 +179,8 @@
       "Stage4 snapshot_trees dual-path equivalence test; external acceptance mode enforcement + selftest; runtime63/63 kernel15/15 parity114/114 contracts7/7; chain gen21",
       "Stage4 env Cell unified to CellTree(flat literal transient only); CELL-21 invalid index; samples110; runtime64/64 kernel15/15 parity114/114 contracts7/7; chain gen23",
       "Stage5 Cell literal -> CellTree; release profile external signing enforcement; runtime65/65 kernel15/15 parity114/114 contracts7/7; chain gen25",
-      "Stage5b from_tree/Assign normalize to CellTree; runtime66/66 kernel15/15 parity114/114 contracts7/7"
+      "Stage5b from_tree/Assign normalize to CellTree; runtime66/66 kernel15/15 parity114/114 contracts7/7",
+      "verify_all --release external required + acceptance key file selftest; runtime66/66 kernel15/15 parity114/114 contracts7/7; chain gen29 0f03a118055e150f"
     ]
   },
   "octave_reference": {
@@ -534,7 +535,8 @@
     "stage4_env_unified": "Runtime.env Cell values unified to Value::CellTree; CellAssign stores CellTree; growth/mask/unpack/strjoin handle CellTree; test stage4_env_cells_celltree_unified",
     "stage5_cell_literal": "eval_value_expr CellLit -> CellTree directly; Value::Cell only canonical compat; test stage5_cell_literal_celltree",
     "acceptance_release_profile": "MATLABC_ACCEPTANCE_PROFILE=release forces external key/no embedded fallback like external mode; selftest acceptance_release_profile_rejected",
-    "stage5b_from_tree": "from_tree always returns CellTree for Cell trees; Assign normalizes any transient Value::Cell to CellTree; runtime env all CellTree; test stage5b_from_tree_always_celltree"
+    "stage5b_from_tree": "from_tree always returns CellTree for Cell trees; Assign normalizes any transient Value::Cell to CellTree; runtime env all CellTree; test stage5b_from_tree_always_celltree",
+    "acceptance_release_cli": "verify_all --release sets MATLABC_ACCEPTANCE_PROFILE=release (external required); key file env/prev rotation covered; selftest acceptance_key_file_ok/release_profile_rejected"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
