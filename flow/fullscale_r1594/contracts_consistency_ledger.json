@@ -1,7 +1,7 @@
 {
   "schema": "contracts-consistency/v1",
   "run_id": "FS-R1594-CONTRACTS-CONSISTENCY-20261220",
-  "ts": "2026-12-22 21:38:00",
+  "ts": "2026-12-22 21:57:07",
   "counts": {
     "target_profiles": 2,
     "mappings": 6,
@@ -25,7 +25,7 @@
     "pilot_plus1": "65ffcf09b021210e196519a1b01e2438f089f7f42b8b65431c95fde8feed6ebb",
     "pilot_sum_by_row": "782372316b1daa43654c91333fc4056ef00d2e7abd09b51a6d24ac6f8f76f59d"
   },
-  "contracts_bundle_sha256": "beb65923e5bfbba94a10f8ee8fd45502ae042578087ab115bd2dbadf3bbafe96",
+  "contracts_bundle_sha256": "daff4640073fa692aef3b82b2c2fa0eecd41a8c8d2decb2112e8782f422e0c9b",
   "workspaces": {
     "pilot_hcat2": {
       "checks": [],

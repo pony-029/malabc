@@ -119,7 +119,7 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-CORE-STRARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(vm.eval_core_vm("x=string(['ab';'cd']);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    let cv_err=vm.eval_core_vm("x=string(['ab';'cd']);").unwrap_err(); assert_eq!(cv_err.identifier,"matlabc:UnsupportedSyntax"); assert!(cv_err.message.contains("core vm"),"corevm string array should fail at compile guard: {}",cv_err.message);
     let e=entries.iter().find(|x| x["id"]=="U-STR-ARRAY").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert_eq!(eval("s=string(['ab';'cd']); x=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STR-JOIN-INPUT").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");

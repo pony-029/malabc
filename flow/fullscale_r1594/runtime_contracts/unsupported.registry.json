@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 21:36:43",
+  "generated_at": "2026-12-22 21:55:53",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -133,7 +133,7 @@
       "kind": "operator",
       "identifier": "matlabc:TypeError",
       "source_pattern": "cell () assignment non-cell RHS / count mismatch (valid scalar/range/colon + growth implemented)",
-      "reason": "c(i)={v}, c(lo:hi)={...}, c(:)={...} with growth gap filled by empty arrays implemented; non-cell RHS or count mismatch TypeError; invalid indexes badsubscript",
+      "reason": "c(i)={v}/c(lo:hi)={...}/c(:)={...} assignment + growth implemented; c(i)=[] / c(lo:hi)=[] / c(:)=[] deletion implemented; non-cell non-empty RHS or count mismatch TypeError; out-of-range delete/subscript badsubscript",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -147,5 +147,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "dac65f93a87bd84da544cd3d613b4e3053ee4991826c08317b6eea997184fbcc"
+  "content_sha256": "8644155f049accb3dce1f6898490501217e049751463858dff063a7840c00b8d"
 }

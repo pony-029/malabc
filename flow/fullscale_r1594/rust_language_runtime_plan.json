@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 21:37:46",
+  "generated_at": "2026-12-22 21:57:01",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,25 +98,19 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续推进剩余 guarded(6)/CoreVM(1)/storage_detail 或扩展 Cell/StringArray 能力并同步证据链",
+      "item": "继续推进剩余 guarded(6)/CoreVM(1)/storage_detail 或扩展 Cell/StringArray 能力；CI暂不动",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "最终验收链摘要（workspace/consistency/parity/bundle 聚合）与更多负向注入",
+      "item": "让 verify_chain_ledger 在下次运行前接受链摘要自校验（当前生成后在同轮校验）与更多跨轮篡改注入",
       "status": "next"
     },
     {
       "id": "N3",
       "priority": "P1",
       "item": "交叉工具链 arm-none-eabi 实机链接矩阵（环境可用时）",
-      "status": "next"
-    },
-    {
-      "id": "N4",
-      "priority": "P2",
-      "item": "完整项目门禁回归与 CI 固定验收实跑观察",
       "status": "next"
     }
   ],
@@ -224,7 +218,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cell_paren_assign_growth_implemented; boundary18(10/6/1+1); workspace_audit_bundle_link_verified; content_binding_self_in_parity_consistency; registry16(6+10); failure_samples98; selftest_all_caught; runtime55/55 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; cell_paren_assign_delete_empty_rhs; corevm_string_matrix_compile_guard; verify_chain_ledger_11_inputs_verified; boundary18(10/6/1+1); workspace_audit_bundle_link; registry16(6+10); failure_samples99; selftest_all_caught; runtime56/56 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",
@@ -553,7 +547,7 @@
           "red_caught": true
         }
       },
-      "wiki_sha256": "0ba55d9e15d1e89b58d5399500f7237ff3fb6fa51de415bb1ea376788004cf8f"
+      "wiki_sha256": "0ca313016449e7ea2b512143ad6af49f99c0d2a5e9672b30845522fded2e9a16"
     },
     "typed_schema": "contracts/typed_schema.py",
     "manifest_format_version": 2,
@@ -619,10 +613,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "52df80582039b454",
+      "parity_source_digest": "1bb7863c66307842",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "18d8bd7341ee4b0c",
+      "runtime_binary_sha256": "6a364cfe85c64ef4",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -634,6 +628,8 @@
         "bad_linker_rc": 1,
         "bad_artifacts_rc": 1,
         "bad_workspace_bundle_rc": 1,
+        "chain_clean": true,
+        "chain_digest_caught": true,
         "clean_generated_check": true,
         "ledger_digest_caught": true,
         "workspace_ledger_digest_caught": true,
@@ -727,10 +723,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "52df80582039b454",
+    "parity_source_digest": "1bb7863c66307842",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "18d8bd7341ee4b0c",
+    "runtime_binary_sha256": "6a364cfe85c64ef4",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -742,6 +738,8 @@
       "bad_linker_rc": 1,
       "bad_artifacts_rc": 1,
       "bad_workspace_bundle_rc": 1,
+      "chain_clean": true,
+      "chain_digest_caught": true,
       "clean_generated_check": true,
       "ledger_digest_caught": true,
       "workspace_ledger_digest_caught": true,

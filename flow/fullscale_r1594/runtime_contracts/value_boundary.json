@@ -64,14 +64,15 @@
     {
       "id": "V-Alignment-CellParenAssign",
       "status": "value_migrated",
-      "source_path": "Cell () assignment scalar c(i)={v}, range c(lo:hi)={...}, colon c(:)={...} with gap growth by empty arrays",
+      "source_path": "Cell () assignment scalar/range/colon with growth + empty-RHS [] deletion",
       "evidence_samples": [
         "CELL-12",
         "CELL-13",
-        "CELL-15"
+        "CELL-15",
+        "CELL-16"
       ],
       "registry_id": null,
-      "note": "Cell RHS assignment replaces elements; scalar/range out-of-range grows with empty arrays; colon requires exact length"
+      "note": "Cell RHS assignment replaces elements and scalar/range growth fills empty arrays; RHS [] deletes scalar/range/colon elements; colon assignment requires exact length"
     },
     {
       "id": "V-Guard-CellParenAssign",
@@ -81,7 +82,7 @@
         "CELL-09"
       ],
       "registry_id": "U-CELL-PAREN-ASSIGN",
-      "note": "Non-cell RHS/count mismatch TypeError (CELL-09/14); valid scalar/range/colon assignment+growth tracked by V-Alignment-CellParenAssign"
+      "note": "Non-cell non-empty RHS/count mismatch TypeError (CELL-09/14); valid assignment/growth/deletion tracked by V-Alignment-CellParenAssign"
     },
     {
       "id": "V-Alignment-Cellstr",
@@ -367,5 +368,5 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "a152d65a5aadef0864227ae8eec2bced121006dca95be9439531bcc115255e60"
+  "content_sha256": "6d60e1b8df3aec23c83b6f219334a1e67f2b8d487cfbc7db843673ac0a6acae2"
 }

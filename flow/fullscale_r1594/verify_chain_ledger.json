@@ -1,0 +1,19 @@
+{
+  "schema": "runtime-verify-chain/v1",
+  "generated_at": "2026-12-22 21:57:08",
+  "inputs": {
+    "content_binding": "096ffc2baf60df2c80140ee762be5e214905fa17e1b5d5f6ad68200f59663914",
+    "failure_samples": "691170d7f267fe149272fa7b0cd189fc943e45787d853b96b258a73731b5e93c",
+    "value_boundary": "ef0d53d476ab54c33cc39cd7a9e4c10aa4b1554e475920ec13b7327c63fa5e5a",
+    "unsupported_registry": "bb47f6b1b00fa277fa69855de6120b8ed097b13eaf15fc548e3cdfb031760bb1",
+    "corevm_parity_ledger": "a238e839b979e1e08ac1ec907734449357ff5cb1ff6ed3f7fbfa2578710ef4e0",
+    "contracts_consistency_ledger": "9824d1c7cc6b026734b96501999320bfc108fcb99335915fded3d2a8abf7f8b5",
+    "workspace_pilot_ledger": "1dde879b52dd5be168e57965772a6ec114c8a438667374028054b9ade46eea23",
+    "wiki_compile_pilot_ledger": "55f6e614da7e7c44f35a8952a557681cb3ff5767b7690c278df0102501b4b9f1",
+    "rust_language_runtime_ledger": "ec2dce3b67f220882d95d1d950331c7abeb4fab111e74787f98c020cac636efc",
+    "rust_language_runtime_plan": "162b8dc18488d692dc40e683220df3f2fdbb231fe6534f1b6299b0456f1996b6",
+    "bundle_self_sha256": "daff4640073fa692aef3b82b2c2fa0eecd41a8c8d2decb2112e8782f422e0c9b"
+  },
+  "chain_sha256": "052e2ae7f3cb8bb2de0d99127c012674e8cc5df226cecfba05623be63790d556",
+  "all_green": true
+}

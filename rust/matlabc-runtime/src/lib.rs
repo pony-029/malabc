@@ -694,6 +694,22 @@ impl Runtime {
                 if let Some(Value::Cell(mut rows))=self.env.get(n).cloned() {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment arity not in slice",s.line,s.col)); }
                     let rv=self.eval_value_expr(e,None,s.line,s.col)?;
+                    if let Value::Numeric(ref m)=rv { if m.numel()==0 {
+                        match &args[0] {
+                            Expr::Colon=>{ rows.clear(); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(()); }
+                            Expr::Range(lo,hi)=>{
+                                let lv=self.eval_expr(lo,Some(rows.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(rows.len()),s.line,s.col)?;
+                                let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?;
+                                if l<1 || h<l || h>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren delete range out of bounds",s.line,s.col)); }
+                                rows.drain(l-1..h); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                            }
+                            _=>{
+                                let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
+                                if idx<1 || idx>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren delete index out of range",s.line,s.col)); }
+                                rows.remove(idx-1); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
+                            }
+                        }
+                    }}
                     let newcells=match rv { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment expects cell RHS",s.line,s.col)) };
                     match &args[0] {
                         Expr::Colon=>{
@@ -1146,6 +1162,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Transpose(a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary("'".into())); }
         Expr::Apply(name,args)=>{
             if name=="strsplit" || name=="strjoin" || name=="cellstr" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
+            if name=="string" { if let Some(Expr::Matrix(rows))=args.first() { if rows.len()>1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string arrays >1 row not in core vm slice",0,0)); } } }
             if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
@@ -1902,6 +1919,15 @@ mod tests {
         assert_eq!(val2("g4"),1.0); assert_eq!(val2("g5"),2.0);
         assert_eq!(rt.eval_str("c(3:2)={1,2};").unwrap_err().identifier,"MATLAB:badsubscript");
         assert_eq!(rt.eval_str("c(:)={1,2};").unwrap_err().identifier,"matlabc:TypeError");
+    }
+    #[test] fn cell_paren_delete_empty_rhs() {
+        let mut rt=Runtime::new(); rt.eval_str("c={1,2,3}; c(2)=[]; a=c{1}; b=c{2}; n=length(c);").unwrap();
+        assert_eq!(rt.get_var("a").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("b").unwrap().scalar_value().unwrap(),3.0); assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),2.0);
+        rt.eval_str("d={1,2,3,4}; d(2:3)=[]; d1=d{1}; d2=d{2}; dn=length(d);").unwrap();
+        assert_eq!(rt.get_var("d1").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("d2").unwrap().scalar_value().unwrap(),4.0); assert_eq!(rt.get_var("dn").unwrap().scalar_value().unwrap(),2.0);
+        rt.eval_str("e={1,2}; e(:)=[]; en=length(e);").unwrap(); assert_eq!(rt.get_var("en").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(rt.eval_str("c(5)=[];").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();
