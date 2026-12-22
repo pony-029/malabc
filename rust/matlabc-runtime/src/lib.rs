@@ -1060,6 +1060,7 @@ impl Runtime {
                         return Ok(out);
                     }
                     "cellfun" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun not in slice",line,col)),
+                    "struct" => return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in slice",line,col)),
                     _=> Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function {name}"),line,col)),
                 }
             }
@@ -1183,6 +1184,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
             if name=="strsplit" || name=="strjoin" || name=="cellstr" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
             if name=="string" { if let Some(Expr::Matrix(rows))=args.first() { if rows.len()>1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string arrays >1 row not in core vm slice",0,0)); } } }
             if name=="cellfun" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun not in core vm slice",0,0)); }
+            if name=="struct" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in core vm slice",0,0)); }
             if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {

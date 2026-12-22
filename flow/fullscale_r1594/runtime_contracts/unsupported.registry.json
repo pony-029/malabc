@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-23 00:03:13",
+  "generated_at": "2026-12-23 00:06:45",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -154,7 +154,16 @@
       "reason": "cellfun/function-handle iteration not in slice; AST/CoreVM explicit UnsupportedSyntax; Stage6 gap",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
+    },
+    {
+      "id": "U-STRUCT",
+      "kind": "function",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "struct() / struct field semantics",
+      "reason": "Struct type/field access not implemented in runtime; AST/CoreVM struct() explicit UnsupportedSyntax; field assignment remains ParseError",
+      "owner": "M4",
+      "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "0541e3ee58f8fab531cebf0a8458ab382bff0de37bc083f12e65820289e905fe"
+  "content_sha256": "5437ed3c62d4d397e2f52b65dc857738264c863e1ed48adc4400ecd7ec3d4ac7"
 }

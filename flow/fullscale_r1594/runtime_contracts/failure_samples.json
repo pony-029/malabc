@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 00:03:13",
+  "generated_at": "2026-12-23 00:06:45",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1402,6 +1402,14 @@
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "STRUCT-01",
+      "category": "struct/explicit-boundary",
+      "source": "s=struct('a',1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1419,5 +1427,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "6d81f22e7b02639fc4ba81131af78be994258da110a640fe1ec3d1e218a29691"
+  "content_sha256": "4caae59f390a88c8db2020c77131a26e8d44bdabd0705d14ac3071830358344a"
 }

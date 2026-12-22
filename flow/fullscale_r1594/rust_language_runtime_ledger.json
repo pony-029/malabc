@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-23 00:05:35",
+  "ts": "2026-12-23 00:12:30",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -550,7 +550,8 @@
       "registry_entries": 16,
       "overdue_gate": "registry reason/owner/re_eval_date required; overdue => red"
     },
-    "stage6_cellfun_boundary": "cellfun explicit UnsupportedSyntax AST/CoreVM; U-CELLFUN registry entry with reason/owner/re_eval_date; sample CELLFUN-01; boundary22=13/7/1+1 registry17=7+10"
+    "stage6_cellfun_boundary": "cellfun explicit UnsupportedSyntax AST/CoreVM; U-CELLFUN registry entry with reason/owner/re_eval_date; sample CELLFUN-01; boundary22=13/7/1+1 registry17=7+10",
+    "stage6_struct_boundary": "struct() explicit UnsupportedSyntax AST/CoreVM; U-STRUCT registry(18 entries,reason/owner/re_eval); STRUCT-01 sample(115); boundary23=13/8/1+1 registry18=8+10"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -664,8 +665,8 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 114,
-    "unsupported_registry_entries": 17,
-    "value_boundary_entries": 22
+    "failure_samples": 115,
+    "unsupported_registry_entries": 18,
+    "value_boundary_entries": 23
   }
 }

@@ -227,6 +227,16 @@
       "note": "cellfun/function-handle iteration not in slice; explicit UnsupportedSyntax"
     },
     {
+      "id": "V-Guard-Struct",
+      "status": "guarded_unsupported",
+      "source_path": "struct() builtin explicit boundary (AST/CoreVM)",
+      "evidence_samples": [
+        "STRUCT-01"
+      ],
+      "registry_id": "U-STRUCT",
+      "note": "Struct type/field semantics not in slice; explicit UnsupportedSyntax"
+    },
+    {
       "id": "V-Guard-CoreCell",
       "status": "guarded_unsupported",
       "source_path": "CoreVM Cell literal/index assignment compile guard",
@@ -394,13 +404,13 @@
     }
   },
   "summary": {
-    "entries": 22,
+    "entries": 23,
     "value_migrated": 13,
-    "guarded_unsupported": 7,
+    "guarded_unsupported": 8,
     "md_core": 1,
     "implementation_detail": 1,
-    "registry_total": 17,
-    "registry_guarded": 7,
+    "registry_total": 18,
+    "registry_guarded": 8,
     "registry_allowlisted": 10
   },
   "string_array_design": {
@@ -410,7 +420,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "a836302afce6ea171c6002517da3412a609f15dc6199089d9948d48f87a87ba0",
+  "content_sha256": "9620e692c4836d0a381bfc572f72b90210ca5af05f2378d8b35f960a890ec6fe",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
