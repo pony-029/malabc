@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 22:23:19",
+  "ts": "2026-12-22 22:27:32",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -81,7 +81,7 @@
   },
   "tests": {
     "runtime_slice": {
-      "passed": 58,
+      "passed": 59,
       "failed": 0,
       "ignored": 0
     },
@@ -94,7 +94,7 @@
   "skipped": 0,
   "known": 7,
   "rejected": 0,
-  "passed": 187,
+  "passed": 188,
   "failed": 0,
   "all_green": true,
   "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
@@ -171,7 +171,8 @@
       "Cell [] deletion scalar/range/colon + CELL-16(99 samples); CoreVM string(matrix) compile guard with message check; verify_chain_ledger.json 11 inputs chain digest + selftest chain_clean/chain_digest_caught; workspace bundle link; runtime56/56 kernel15/15 parity114/114 contracts7/7",
       "StringArray unsupported operator -> TypeError (U-STR-ARRAY); CoreVM all Cell/String compile-time boundary assertions with core message; verify_chain ledger prev linkage (prev 052e2ae7f3cb8bb2 -> e5dc7cac4e7d381a) + selftest chain_prev_link_caught; runtime56/56 kernel15/15 parity114/114 contracts7/7",
       "verify_chain_history.jsonl multi-generation chain (seeded gen1 from existing chain, appends gen); selftest history digest/prev/fork tamper caught; 6 corevm_executable boundary samples unified in failure_samples(105 total); runtime56/56 kernel15/15 parity114/114 contracts7/7",
-      "ValueTree stage2a eval_tree nested CellLit recursive evaluation; doc anchor marker in RUNTIME_CONTRACT verified/updated; selftest doc_anchor_clean/tamper caught; runtime58/58 kernel15/15 parity114/114 contracts7/7"
+      "ValueTree stage2a eval_tree nested CellLit recursive evaluation; doc anchor marker in RUNTIME_CONTRACT verified/updated; selftest doc_anchor_clean/tamper caught; runtime58/58 kernel15/15 parity114/114 contracts7/7",
+      "Nested Cell stage3a: Value::CellTree(ValueTree) assignment env + length/numel/iscell/class/isempty/disp + CELL-07/17/18 samples(107 total); boundary19(11/6/1+1); runtime59/59 kernel15/15 parity114/114 contracts7/7; chain gen10"
     ]
   },
   "octave_reference": {
@@ -227,7 +228,7 @@
     "wiki_compile_ledger": "flow/fullscale_r1594/wiki_compile_pilot_ledger.json",
     "consistency_ledger": "flow/fullscale_r1594/contracts_consistency_ledger.json",
     "wiki": "contracts/wiki/index.md",
-    "wiki_sha256": "6d98090dc1150e106dad0e5c03e7157e2adb5df00fd92ca34b0322dff09cb62d",
+    "wiki_sha256": "bdc90661b96cd6c4526902c96cd5c073a13e3215a699623a347cfb3961594871",
     "workspaces": 3,
     "mappings": 6,
     "allocations": 11,
@@ -353,10 +354,10 @@
         "stale_or_missing": [],
         "tests_not_run": []
       },
-      "parity_source_digest": "c0007e3324d84779",
+      "parity_source_digest": "72d1d9f99676231f",
       "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
       "source_digest_eol_normalized": true,
-      "runtime_binary_sha256": "47b355afee934b1a",
+      "runtime_binary_sha256": "12b0b7ecb5c08bf2",
       "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
       "generated_artifacts_sha256": "65ffcf09b021210e",
       "consistency_generated_digest_checked": true,
@@ -460,17 +461,16 @@
     "cell_paren_guard": "c(i)=v on Cell returns matlabc:UnsupportedSyntax (U-CELL-PAREN-ASSIGN); string indexed growth beyond length returns MATLAB:badsubscript",
     "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check",
     "value_boundary_table": {
-      "file": "flow/fullscale_r1594/runtime_contracts/value_boundary.json",
-      "entries": 18,
+      "entries": 19,
       "statuses": {
-        "value_migrated": 10,
+        "value_migrated": 11,
         "guarded_unsupported": 6,
         "implementation_detail": 1,
         "md_core": 1
       },
       "summary": {
-        "entries": 18,
-        "value_migrated": 10,
+        "entries": 19,
+        "value_migrated": 11,
         "guarded_unsupported": 6,
         "md_core": 1,
         "implementation_detail": 1,
@@ -478,17 +478,11 @@
         "registry_guarded": 6,
         "registry_allowlisted": 10
       },
-      "content_sha256": "945bce0126089978",
-      "registry_content_sha256": "9738dc4703456075",
-      "failure_samples_content_sha256": "f88372b2a78a8fe4",
-      "bundle_self_sha256": "cf1e70c3b7b15d55",
-      "workspace_audit_bundle_sha256": "cf1e70c3b7b15d55",
-      "ledger_links": {
-        "parity": "cf1e70c3b7b15d55",
-        "consistency": "cf1e70c3b7b15d55"
-      },
-      "string_array_design_status": "implemented_minimal_rows",
-      "verify_all_gate": "VERIFY-ALL-VALUE-BOUNDARY"
+      "content_sha256": "f1c02479b43a9f99",
+      "bundle_self_sha256": "3e9d3500d14b6382",
+      "failure_samples_content_sha256": "5a2e3aea284556da",
+      "registry_content_sha256": "a362aa7fcdabe114",
+      "nested_cell_design_status": "stage3_nested_assignment_env_implemented"
     },
     "cellstr": "AST cellstr implemented: Char row/2D Char matrix -> Cell of Char rows; String row -> Char cell; numeric TypeError; multi-row string arrays UnsupportedSyntax; CoreVM cellstr UnsupportedSyntax via U-CORE-STRCELL",
     "value_index_linear": "Value::index_linear added; Char/String scalar linear indexing (incl end) routed via eval_value_expr -> Value preserving Char/String dtype; out-of-range badsubscript; numeric/range indexing remains md_core",
@@ -507,21 +501,15 @@
     "corevm_compile_guard": "CoreVM compile_expr rejects string(Matrix rows>1) with UnsupportedSyntax message containing core vm slice; U-CORE-STRARRAY registry evidence; spec test checks message",
     "verify_chain": {
       "schema": "runtime-verify-chain/v1",
-      "prev_chain_sha256": "e20532e92a47de91",
-      "chain_sha256": "1b8d2957607159d3",
+      "prev_chain_sha256": "1fa78c5b232e3cbe",
+      "chain_sha256": "8e7b0aee4dc26d04",
       "inputs": 11,
       "audit_anchor": {
-        "generation": 8,
-        "chain_sha256": "1b8d2957607159d3a5f7ca45e9e0661ccdeaf43a50c05efcbf31a5d739946afe",
-        "prev_chain_sha256": "e20532e92a47de910aef37a485861a10966e3701837754c63f9004006559ebb6"
+        "generation": 10,
+        "chain_sha256": "8e7b0aee4dc26d040b61e3270c1e4bc4c0fe8234886e9cae05fdc5660e97a794",
+        "prev_chain_sha256": "1fa78c5b232e3cbea21b39f4dd2efd0060df6690494d9478f227ce5adc9e28f1"
       },
-      "anchor_file": {
-        "schema": "runtime-verify-chain-anchor/v1",
-        "generation": 8,
-        "chain_sha256": "1b8d2957607159d3a5f7ca45e9e0661ccdeaf43a50c05efcbf31a5d739946afe",
-        "prev_chain_sha256": "e20532e92a47de910aef37a485861a10966e3701837754c63f9004006559ebb6",
-        "ts": "2026-12-22 22:23:06"
-      },
+      "anchor_file": 10,
       "doc_anchor": "marker in docs/RUNTIME_CONTRACT.md"
     },
     "string_array_unsupported_operator": "StringArray unsupported operators (e.g. s*2) return matlabc:TypeError (U-STR-ARRAY identifier updated); minimal ops remain supported",
@@ -529,7 +517,8 @@
     "corevm_boundary_samples": "6 corevm_executable cases counted in classified_cases (25 total) via verifier contracts_tests; unified freshness gate",
     "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all",
     "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip",
-    "value_tree_stage2": "Runtime::eval_tree/eval_tree_expr evaluates nested CellLit recursively to ValueTree; flat env/assignment unchanged; test value_tree_nested_literal_stage2"
+    "value_tree_stage2": "Runtime::eval_tree/eval_tree_expr evaluates nested CellLit recursively to ValueTree; flat env/assignment unchanged; test value_tree_nested_literal_stage2",
+    "nested_cell_stage3": "Value::CellTree(ValueTree) added; nested CellLit assignment enters env via CellAssign; length/numel/iscell/class/isempty/disp supported; nested index c{1} explicit UnsupportedSyntax; flat Cell path preserved"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -590,10 +579,10 @@
       "stale_or_missing": [],
       "tests_not_run": []
     },
-    "parity_source_digest": "c0007e3324d84779",
+    "parity_source_digest": "72d1d9f99676231f",
     "ci": "Rust pinned 1.89.0 + Swatinem/rust-cache@v2 for runtime/contracts workspaces; fixed acceptance step retained",
     "source_digest_eol_normalized": true,
-    "runtime_binary_sha256": "47b355afee934b1a",
+    "runtime_binary_sha256": "12b0b7ecb5c08bf2",
     "freshness": "parity ledger source_digest (EOL-normalized, includes Cargo.toml) + runtime_binary_sha256 must match current; cargo tests must run this invocation",
     "generated_artifacts_sha256": "65ffcf09b021210e",
     "consistency_generated_digest_checked": true,
@@ -643,11 +632,11 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 105,
+    "failure_samples": 107,
     "unsupported_registry_entries": 16,
-    "value_boundary_entries": 18,
+    "value_boundary_entries": 19,
     "check_kinds": {
-      "structured": 49,
+      "structured": 51,
       "executable": 30,
       "runtime_unit": 2,
       "unimplemented": 1,

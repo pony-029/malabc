@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-22 22:02:48",
+  "generated_at": "2026-12-22 22:26:19",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -123,8 +123,8 @@
       "id": "U-NESTED-CELL",
       "kind": "syntax",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "nested cell literal / CellLit as cell element / cell value assignment into cell element",
-      "reason": "flat Cell only; nested Cell literals and assigning a Cell value into c{i} explicit unsupported; CoreVM CellLit unsupported",
+      "source_pattern": "nested CellTree indexing / assigning cell into c{i} / nested index access",
+      "reason": "nested CellLit assignment stored as Value::CellTree and supports length/numel/iscell/class/isempty/disp; nested indexing c{...} on CellTree and cell-value-into-c{i} remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -147,5 +147,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "9738dc47034560752f04cf1f9ec7cde6da84482a1c9dd26f635af323cf178ed8"
+  "content_sha256": "a362aa7fcdabe11428a9244f92dadf5fd7525912a1b0c79294fe2a8f8cacc92c"
 }

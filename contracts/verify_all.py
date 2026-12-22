@@ -293,12 +293,15 @@ def value_boundary_check(root=None):
         nd=vb.get('nested_cell_design',{})
         for k in ('status','registry_id','rationale','candidate_variant','staged_plan'):
             if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented'): ok=False; errs.append('nested_cell_design:status')
-        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented'):
+        if nd.get('status') and nd.get('status') not in ('designed_not_implemented','stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'): ok=False; errs.append('nested_cell_design:status')
+        if nd.get('status') in ('stage1_value_tree_implemented','stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'):
             for k in ('stage1_type','stage1_evidence','stage1_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
-        if nd.get('status')=='stage2_nested_literal_eval_implemented':
+        if nd.get('status') in ('stage2_nested_literal_eval_implemented','stage3_nested_assignment_env_implemented'):
             for k in ('stage2_type','stage2_evidence','stage2_scope'):
+                if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
+        if nd.get('status')=='stage3_nested_assignment_env_implemented':
+            for k in ('stage3_type','stage3_evidence','stage3_scope'):
                 if not nd.get(k): ok=False; errs.append('nested_cell_design:missing:'+k)
         if nd.get('registry_id') and nd.get('registry_id') not in regs: ok=False; errs.append('nested_cell_design:registry_missing')
         for sid in nd.get('sample_ids',[]):
