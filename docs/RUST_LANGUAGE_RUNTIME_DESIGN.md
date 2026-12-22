@@ -174,3 +174,4 @@ CORE1
 - 追加实现（Stage5b CellTree 统一边界）：`Value::from_tree` 对所有 Cell 树统一返回 `Value::CellTree`；`StmtKind::Assign` 将任何瞬态 `Value::Cell` 规范化为 `CellTree`，runtime env 值全为 CellTree（flat `Value::Cell` 仅留旧 canonical 兼容分支）；新增测试 `stage5b_from_tree_always_celltree`，runtime **66/66**、零 warning、parity 114/114。
 - 追加实现（发布验收闭环）：`verify_all` 新增 `--release` 开关，等价 `MATLABC_ACCEPTANCE_PROFILE=release`，强制外部密钥并禁用内嵌回退；selftest 增加 `acceptance_key_file_ok`（密钥文件 key_id 校验）与既有 `acceptance_release_profile_rejected`；最终链 gen29 `0f03a118055e150f…`，`all_green=True`。
 - 追加实现（发布签名轮换过渡演练）：`selftest-red` 新增 `report_release_transition_ok`：先用旧内嵌密钥签名报告，再以“新外部密钥 + 旧密钥作为 prev”验证通过，随后用新密钥重签并仅用新密钥验证通过，证明 dev→release 外部签名迁移路径可用；链 gen30 `eb7e53942afd9387…`，全绿。
+- 追加清理（Stage5 死分支）：删除已不可达的 `Expr::Apply` flat `Value::Cell(_)` 兼容分支（约 1.8KB），env 仅 CellTree；runtime 66/66、parity 114/114、contracts 7/7；链 gen32 `c4af261cd4d075e3…`、验收报告 ok。

@@ -498,27 +498,6 @@ impl Runtime {
                 }
                 return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","nested cell indexing beyond read not in slice",line,col));
             }
-            Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::Cell(_))) => {
-                let rows=if let Some(Value::Cell(v))=self.env.get(name) { v.clone() } else { unreachable!() };
-                if args.len()==1 {
-                    let len=rows.len();
-                    match &args[0] {
-                        Expr::Colon=>return Ok(Value::Cell(rows)),
-                        Expr::Range(lo,hi)=>{
-                            let lv=self.eval_expr_md(lo,Some(len),line,col)?; let hv=self.eval_expr_md(hi,Some(len),line,col)?;
-                            let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?;
-                            if l<1 || h<l || h>len { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell range out of bounds",line,col)); }
-                            return Ok(Value::Cell(rows[l-1..h].to_vec()));
-                        }
-                        _=>{
-                            let iv=self.eval_expr_md(&args[0],Some(len),line,col)?;
-                            if iv.numel()==1 { let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if idx>=1 && idx<=len { return Ok(Value::Cell(vec![rows[idx-1].clone()])); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("cell index {} out of range",idx),line,col)); }
-                            if iv.numel()==len && len>1 { let selected:Vec<MdArray>=rows.iter().enumerate().filter(|(i,_)| iv.values()[*i]!=0.0).map(|(_,r)|r.clone()).collect(); return Ok(Value::Cell(selected)); }
-                        }
-                    }
-                }
-                return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell () indexing beyond scalar/range/mask not in slice",line,col));
-            }
             Expr::Apply(name,args) if matches!(self.env.get(name),Some(Value::StringArray(_))) => {
                 let rows=if let Some(Value::StringArray(v))=self.env.get(name) { v.clone() } else { unreachable!() };
                 if args.len()==1 {
