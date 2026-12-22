@@ -98,13 +98,13 @@
     {
       "id": "V-Guard-MultiRowString",
       "status": "guarded_unsupported",
-      "source_path": "String array unsupported operators/advanced vector ops beyond row range/mask/==/~=",
+      "source_path": "StringArray unsupported operators (e.g. s*2) / advanced array operations",
       "evidence_samples": [
         "STR-08"
       ],
       "registry_id": "U-STR-ARRAY",
       "note": "String scalar/1-row slice only; multi-row string arrays explicit UnsupportedSyntax",
-      "reason": "StringArray minimal ops implemented; string array arithmetic e.g. s*2 and advanced ops explicit UnsupportedSyntax"
+      "reason": "StringArray minimal ops implemented; other operators TypeError; advanced ops explicit errors"
     },
     {
       "id": "V-Guard-StrjoinInput",
@@ -368,5 +368,5 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "6d60e1b8df3aec23c83b6f219334a1e67f2b8d487cfbc7db843673ac0a6acae2"
+  "content_sha256": "945bce0126089978c66af39266a63a0660f4cd67f0f56aac98b5fe70c56a71bb"
 }

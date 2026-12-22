@@ -571,7 +571,7 @@ impl Runtime {
                 Ok(Value::Cell(outv))
             }
             Expr::Binary(op,a,b) if matches!(&**a,Expr::Var(n) if matches!(self.env.get(n),Some(Value::StringArray(_)))) || matches!(&**b,Expr::Var(n) if matches!(self.env.get(n),Some(Value::StringArray(_)))) => {
-                if op!="==" && op!="~=" && op!="+" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string array operator not in slice",line,col)); }
+                if op!="==" && op!="~=" && op!="+" { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("operator {op} not supported on string array"),line,col)); }
                 let av=self.eval_value_expr(a,end_ctx,line,col)?; let bv=self.eval_value_expr(b,end_ctx,line,col)?;
                 let (rows, other, flipped)=match (&av,&bv) { (Value::StringArray(r),o)=>(r,o,false), (o,Value::StringArray(r))=>(r,o,true), _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","string array comparison operands",line,col)) };
                 let other_texts:Vec<String>=match other {
@@ -1863,7 +1863,7 @@ mod tests {
         assert!(matches!(rt.get_value("a"),Some(Value::StringArray(v)) if v.len()==2));
         assert_eq!(rt.eval_str("disp(a);").unwrap().output,"ab\ncd\n");
         rt.eval_str("z=a(2);").unwrap(); let ztxt:String=rt.get_var("z").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect(); assert_eq!(ztxt,"cd");
-        rt.eval_str("z=a(1:2);").unwrap(); assert_eq!(rt.eval_str("z=a*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        rt.eval_str("z=a(1:2);").unwrap(); assert_eq!(rt.eval_str("z=a*2;").unwrap_err().identifier,"matlabc:TypeError");
     }
     #[test] fn string_array_row_index_assign_concat() {
         let mut rt=Runtime::new(); rt.eval_str("s=string(['ab';'cd']); a=s(1); s(2)=\"xy\"; b=s(2); c=a+b; n=length(s); ka=isstring(a); ks=isstring(c);").unwrap();
@@ -1872,7 +1872,7 @@ mod tests {
         assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),2.0); assert_eq!(rt.get_var("ka").unwrap().scalar_value().unwrap(),1.0); assert_eq!(rt.get_var("ks").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(rt.get_var("a").unwrap().dtype(),DType::String);
         assert_eq!(rt.eval_str("s(3)=\"x\";").unwrap_err().identifier,"MATLAB:badsubscript");
-        rt.eval_str("z=s(1:2);").unwrap(); assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        rt.eval_str("z=s(1:2);").unwrap(); assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:TypeError");
     }
     #[test] fn string_array_range_mask_compare() {
         let mut rt=Runtime::new(); rt.eval_str("s=string(['ab';'cd';'ef']); r=s(2:3); m=s([1 0 1]); e=(s==\"ab\"); ne=(r~=\"cd\"); ra=r(1); rb=r(2); ma=m(1); mb=m(2); nr=length(r); nm=length(m); sj=strjoin(s,\"-\"); sc=s+\"!\"; sc1=sc(1); sc2=sc(2); ee=(s==s); en=(s~=s); zc=s+'x'; z1=zc(1); z2=zc(2); em=s([0 0 0]); sje=strjoin(em,\"-\"); kse=isstring(sje);").unwrap();
@@ -1885,7 +1885,7 @@ mod tests {
         assert_eq!(txt("z1"),"abx"); assert_eq!(txt("z2"),"cdx"); assert_eq!(rt.get_var("kse").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(rt.eval_str("a=string(['ab';'cd']); b=string(['ab';'cd';'ef']); q=(a==b);").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("z=s(4:5);").unwrap_err().identifier,"MATLAB:badsubscript");
-        assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("z=s*2;").unwrap_err().identifier,"matlabc:TypeError");
     }
     #[test] fn cell_paren_read_slice_mask() {
         let mut rt=Runtime::new(); rt.eval_str("c={1,2,3}; d=c(2:3); k=iscell(d); n=length(d); a=d{1}; b=d{2}; one=c(1); k1=iscell(one); m=c([1 0 1]); km=iscell(m); nm=length(m);").unwrap();
