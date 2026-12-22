@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 23:22:57",
+  "ts": "2026-12-22 23:30:44",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -536,7 +536,8 @@
     "stage5_cell_literal": "eval_value_expr CellLit -> CellTree directly; Value::Cell only canonical compat; test stage5_cell_literal_celltree",
     "acceptance_release_profile": "MATLABC_ACCEPTANCE_PROFILE=release forces external key/no embedded fallback like external mode; selftest acceptance_release_profile_rejected",
     "stage5b_from_tree": "from_tree always returns CellTree for Cell trees; Assign normalizes any transient Value::Cell to CellTree; runtime env all CellTree; test stage5b_from_tree_always_celltree",
-    "acceptance_release_cli": "verify_all --release sets MATLABC_ACCEPTANCE_PROFILE=release (external required); key file env/prev rotation covered; selftest acceptance_key_file_ok/release_profile_rejected"
+    "acceptance_release_cli": "verify_all --release sets MATLABC_ACCEPTANCE_PROFILE=release (external required); key file env/prev rotation covered; selftest acceptance_key_file_ok/release_profile_rejected",
+    "acceptance_release_transition": "selftest report_release_transition_ok: old fallback-signed report verified with [new external key, fallback prev], then re-signed with new key and verified with new key only"
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
