@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-23 00:13:14",
-  "prev_chain_sha256": "1cb10cdf42dfbe776a619142652132cf4515594bd7e1983abdf6bec63fb6dd12",
+  "generated_at": "2026-12-23 00:23:49",
+  "prev_chain_sha256": "9e20761d189d6af38372cb23d7fe78af0a3b41c86fe6f91fa87e745425b5dfb5",
   "inputs": {
-    "content_binding": "b68c7999428dfa5f15e1c4a1d88d088f0723a61f197e5d22e62bdfd725958955",
-    "failure_samples": "cf87a87dcf5d2240a6bb0a1bb9a70ce98bf26210a80b97b581e268079670c672",
+    "content_binding": "245423b76b28fbed6b905cfc3ecdfd360ff2087c08e2ca1fe77d8210fde7216b",
+    "failure_samples": "fc9753543a3bccc73f8df4968f80f0dd5f3c9e316f1cac7d678adaad54091e46",
     "value_boundary": "bedf3af2a59ab9e1c294549753314d2c4c0c9e939f14d28e953da208f9d8c014",
-    "unsupported_registry": "6c16c1b64bb600807520d9119714e87488fe4299f083a708932aa66f4ed73d6c",
-    "corevm_parity_ledger": "4296f8fa0e84302b4ea750454390abf644913ef2359204faaf2afdd23afca109",
-    "contracts_consistency_ledger": "53939a67fe739d972eda9b19b2b2949a388f7aebc733549d0b1602b21980e92d",
-    "workspace_pilot_ledger": "17ad62349eb2b734f5e712b9617650ad58b7540d537d573090da4f1f5cbafee2",
-    "wiki_compile_pilot_ledger": "c372905197224e087ab411ea9be2aa7727613e2a5207e2f7d3b57e3737ac8673",
-    "rust_language_runtime_ledger": "a18844047ab11bfd4d2c83cbe5a77a10a4ccf1f819be0003aac6f755c393264e",
+    "unsupported_registry": "0bd4f83b83cd641e42edfd798853c4f81d9cd8a28a546fc78688b05c60d086dc",
+    "corevm_parity_ledger": "86cbe360611fb0b51d029a28d34e5792531b70156b0977dad4d38dfc7f54913e",
+    "contracts_consistency_ledger": "65364305f38e08946657fb06a0d41f7dea780405b2b78771b125640978cbfda2",
+    "workspace_pilot_ledger": "21e34ada76df35f125e33a1856ae2166158990d9c5a6a0db3344ea8955ac937d",
+    "wiki_compile_pilot_ledger": "fed55fe19543d65cf9706676328c0e49fdcdcd7f02eec260450d293343f2d5d5",
+    "rust_language_runtime_ledger": "65456852514d5f5e5fb71ea823525ce4bccdd8d25fc88b61a555f2f5df391f95",
     "rust_language_runtime_plan": "b881f21c05bf8335e83b9cfab6bc388695a780477460e1fa65e552dea1dd0017",
-    "bundle_self_sha256": "d3714f378134e6a6bb14897873a03cb7aa52954ea88f58bc0cb08213fd2d24f4"
+    "bundle_self_sha256": "080e3a716e649ccbecd034290eedcb41e25b4c28f565c7d3c231b48f003d4e77"
   },
-  "chain_sha256": "3eacd2ab4bac155dcdd30f0b7c641801232ec06bf19a6e4ae79e5a93049ee4ab",
+  "chain_sha256": "17a1a75349dd199ddde8e69558edaa9b8589e1244589e9c2cd650100050fc09f",
   "all_green": true
 }

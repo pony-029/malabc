@@ -184,3 +184,4 @@ CORE1
 - Stage6 增量：`cellfun` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-CELLFUN` registry（17 条，含 reason/owner/复评日）与 `V-Guard-Cellfun` 边界项（22 条=13/7/1+1，registry 17=7+10），样本 `CELLFUN-01`（总 114）；kernel15/runtime66/parity114/contracts7/7、全绿。
 - Stage6 STRACT 边界：`struct()` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-STRUCT` registry（18=8+10）、`V-Guard-Struct` 边界（23=13/8/1+1）、样本 `STRUCT-01`（总 115）；kernel15/runtime66/parity114/contracts7/7、全绿。
 - Stage6 STRACT 边界：`struct()` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-STRUCT` registry（18=8+10）、`V-Guard-Struct` 边界（23=13/8/1+1）、样本 `STRUCT-01`（总 115）；kernel15/runtime66/parity114/contracts7/7、全绿。
+- Stage6 增量：新增 `STRUCT-02`（`s.a=1;` → `matlabc:ParseError`，总 116 样本）明确字段赋值解析边界；修复 `contracts/verify_all.py` 中 `value_boundary_check` 的 `ok/errs` 初始化顺序（registry_meta 到期门禁前置）与签收报告 `all_green=false` 毒化问题（校验完整性与签名，不再把历史失败状态当永久门禁），新增自检 `report_false_valid`/`report_false_tamper_caught`；验收 gen46 全绿。
