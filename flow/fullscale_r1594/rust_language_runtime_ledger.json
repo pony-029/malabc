@@ -1,7 +1,7 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-22 23:53:11",
+  "ts": "2026-12-23 00:02:06",
   "layers": {
     "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
     "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
@@ -539,7 +539,17 @@
     "acceptance_release_cli": "verify_all --release sets MATLABC_ACCEPTANCE_PROFILE=release (external required); key file env/prev rotation covered; selftest acceptance_key_file_ok/release_profile_rejected",
     "acceptance_release_transition": "selftest report_release_transition_ok: old fallback-signed report verified with [new external key, fallback prev], then re-signed with new key and verified with new key only",
     "flat_cell_dead_branch_cleanup": "removed flat IdxAssign Value::Cell branch (~4.4KB); env only CellTree; runtime66/66 parity114/114 contracts7/7",
-    "flat_cell_api_cleanup": "removed unused Value::cell_items flat helper; runtime66/66 parity114/114 contracts7/7; chain gen35 5a5fc1d648739cc2"
+    "flat_cell_api_cleanup": "removed unused Value::cell_items flat helper; runtime66/66 parity114/114 contracts7/7; chain gen35 5a5fc1d648739cc2",
+    "stage6_closure": {
+      "snapshot": "flow/fullscale_r1594/stage6_base_snapshot.json",
+      "tag_base": "r1594-stage6-base",
+      "tag_closure": "r1594-stage6-closure-1",
+      "base_commit": "bc4c3a6b",
+      "worktree_at_base": "clean 0 changes",
+      "samples": 113,
+      "registry_entries": 16,
+      "overdue_gate": "registry reason/owner/re_eval_date required; overdue => red"
+    }
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -653,7 +663,7 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 110,
+    "failure_samples": 113,
     "unsupported_registry_entries": 16,
     "value_boundary_entries": 21,
     "check_kinds": {

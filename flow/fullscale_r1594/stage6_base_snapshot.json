@@ -1,0 +1,29 @@
+{
+  "schema": "r1594-stage6-snapshot/v1",
+  "generated_at": "2026-12-23 00:01:16",
+  "base_commit": "bc4c3a6b9eb6b82fd94fc9a621889eefd18c4dc7",
+  "tag_base": "r1594-stage6-base",
+  "tag_closure": "r1594-stage6-closure-1",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "corpus_fp": "e2c82438e34ebf88",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "ledger_digest": "403bb8af94520d60d0dc6e05a1f3fa9cd7213ce9e37ad3ee02f3373f62c1a2cf",
+  "bundle_self_sha256": "60971d9ad5e54d1541676f99c1c91404149e4fe9bfa764a46ea534d9322f212e",
+  "workspace_status_at_base": "clean (0 changes; user-reported 119 changes not present on disk)",
+  "layers": {
+    "runtime": "66/66",
+    "kernel": "15/15",
+    "corevm_parity": "114/114 mismatch=0 unsupported=0",
+    "rust_contracts": "7/7",
+    "pilot_workspace": "3 workspaces / 6 mappings / 11 allocations / red 7/7",
+    "c_legacy_baseline": "separate, not merged into runtime denominator",
+    "unsupported": "16 entries, reason/owner/re_eval_date required and overdue=>red"
+  },
+  "stage6_gap": {
+    "nested_cell": "CellTree unified; nested empty/mixed samples CELL-22/STR-44/CELL-23",
+    "struct_fields": "not implemented in runtime (Expr::Field only for catch err); explicit gap planned",
+    "cellfun": "not implemented; explicit gap planned"
+  },
+  "sample_count": 113,
+  "registry_entries": 16
+}

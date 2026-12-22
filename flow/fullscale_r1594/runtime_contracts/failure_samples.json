@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 22:59:27",
+  "generated_at": "2026-12-22 23:56:36",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1365,6 +1365,35 @@
       "expect_error": "MATLAB:badsubscript",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELL-22",
+      "category": "cell/nested-empty-mixed",
+      "source": "c={{},{1},{{2}}}; n=length(c); k=iscell(c); d=c{1}; e=length(d);",
+      "expect": "nested empty/mixed CellTree length/read",
+      "expect_vars": {
+        "n": 3,
+        "k": 1,
+        "e": 0
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STR-44",
+      "category": "string/strjoin-nested-cell-error",
+      "source": "x=strjoin({\"a\",{\"b\"}},\"-\");",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELL-23",
+      "category": "cell/nested-unpack-error",
+      "source": "c={{1}}; x=[c{:}];",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1382,5 +1411,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "2abd54d940039a4fe04b55d4fc1ec953589a9fe7f2a01224f84537d4b5c33e37"
+  "content_sha256": "23b1b1d2571ffe3ef03fb3ab9587ad24b9372c19b0bd0e4a4c818c3a95bb1ca2"
 }

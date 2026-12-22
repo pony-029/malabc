@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import hmac
+import datetime
 """Single entry for contracts verification: validate -> mappings -> workspaces -> wiki -> consistency.
 Optional --with-runtime also runs cargo tests and CoreVM parity, printing all key readings."""
 import argparse, hashlib, io, json, os, shutil, subprocess, sys, tempfile
@@ -227,6 +228,13 @@ def value_boundary_check(root=None):
         ur=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','unsupported.registry.json'),encoding='utf-8'))
         cases={c.get('id'):c for c in fs.get('cases',[])}
         regs={e.get('id'):e.get('identifier') for e in ur.get('entries',[])}
+        today=datetime.date.today().isoformat()
+        for e in ur.get('entries',[]):
+            eid=e.get('id')
+            for k in ('reason','owner','re_eval_date'):
+                if not e.get(k): ok=False; errs.append('registry_meta:'+str(eid)+':missing_'+k)
+            rd=e.get('re_eval_date')
+            if rd and rd < today: ok=False; errs.append('registry_meta:'+str(eid)+':overdue_'+str(rd))
         bundle=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','runtime_contracts','content_binding.json'),encoding='utf-8'))
         if bundle.get('schema')!='runtime-contracts-bundle/v1': ok=False; errs.append('content_binding:schema')
         for label,obj,fname in (('value_boundary',vb,'value_boundary.json'),('unsupported_registry',ur,'unsupported.registry.json'),('failure_samples',fs,'failure_samples.json'),('content_binding',bundle,'content_binding.json')):
