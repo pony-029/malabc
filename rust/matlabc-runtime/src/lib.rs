@@ -356,7 +356,7 @@ impl Value {
     } }
     pub fn from_tree(t:&ValueTree) -> Option<Value> { match t {
         ValueTree::Numeric(m)=>Some(Value::Numeric(m.clone())), ValueTree::Char(m)=>Some(Value::Char(m.clone())), ValueTree::String(m)=>Some(Value::String(m.clone())), ValueTree::StringArray(rows)=>Some(Value::StringArray(rows.clone())),
-        ValueTree::Cell(items)=>{ let mut out=Vec::new(); let mut all_flat=true; for it in items { match it { ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>out.push(m.clone()), _=>{ all_flat=false; break; } } } if all_flat { Some(Value::Cell(out)) } else { Some(Value::CellTree(t.clone())) } }
+        ValueTree::Cell(_)=>Some(Value::CellTree(t.clone()))
     } }
     pub fn index_linear(&self, idx: usize) -> Option<Value> {
         let m=md_ref(self)?;
@@ -725,7 +725,7 @@ impl Runtime {
     fn truth(&mut self, e: &Expr) -> RtResult<bool> { let v=self.eval_expr(e, None, 0, 0)?; let vals=v.values(); Ok(!vals.is_empty() && vals.iter().all(|&x| x != 0.0)) }
     fn exec_stmt(&mut self, s: &Stmt, last: &mut Option<MdArray>, flow: &mut Flow) -> RtResult<()> {
         match &s.kind {
-            StmtKind::Assign(n,e) => { let val=self.eval_value_expr(e,None,s.line,s.col)?; self.env.insert(n.clone(),val); }
+            StmtKind::Assign(n,e) => { let val=self.eval_value_expr(e,None,s.line,s.col)?; let val=match val { Value::Cell(v)=>Value::CellTree(ValueTree::Cell(v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect())), other=>other }; self.env.insert(n.clone(),val); }
             StmtKind::MultiAssign(names,e) => {
                 let outs=self.eval_multi(e,names.len(),s.line,s.col)?;
                 if names.len()>outs.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("requested {} outputs, got {}",names.len(),outs.len()),s.line,s.col)); }
@@ -2033,7 +2033,7 @@ mod tests {
         let nested=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Cell(vec![ValueTree::String(MdArray::scalar(2.0))])]);
         assert!(nested.is_nested()); assert_eq!(nested.node_kind(),"cell_tree"); assert!(matches!(Value::from_tree(&nested),Some(Value::CellTree(_))));
         let flat=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Char(MdArray::scalar(2.0))]);
-        assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::Cell(v)) if v.len()==2));
+        assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         let tree_from_cell=rt.get_value("c").unwrap().to_tree(); match tree_from_cell { ValueTree::Cell(items)=>assert_eq!(items.len(),2), _=>panic!("cell tree") }
     }
     #[test] fn value_tree_nested_literal_stage2() {
@@ -2042,7 +2042,7 @@ mod tests {
         assert!(t.is_nested()); assert_eq!(t.node_kind(),"cell_tree");
         match &t { ValueTree::Cell(items)=>{ assert_eq!(items.len(),3); assert!(matches!(&items[0],ValueTree::Cell(v) if v.len()==2)); assert!(matches!(&items[1],ValueTree::Cell(v) if v.len()==1)); assert!(matches!(&items[2],ValueTree::String(_))); }, _=>panic!("expected cell tree") }
         assert!(matches!(Value::from_tree(&t),Some(Value::CellTree(_))));
-        let flat=rt.eval_tree("{1,'a'}").unwrap(); assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::Cell(v)) if v.len()==2));
+        let flat=rt.eval_tree("{1,'a'}").unwrap(); assert!(!flat.is_nested()); assert!(matches!(Value::from_tree(&flat),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         let num=rt.eval_tree("1+2").unwrap(); assert_eq!(num.node_kind(),"f64");
     }
     #[test] fn nested_cell_stage3_env_assignment() {
@@ -2080,8 +2080,8 @@ mod tests {
         assert_eq!(flat.to_tree().is_nested(),canonical.is_nested());
         match (flat.to_tree(),&canonical) { (ValueTree::Cell(a),ValueTree::Cell(b))=>{ assert_eq!(a.len(),b.len()); assert_eq!(a[0].node_kind(),b[0].node_kind()); }, _=>panic!("canonical cell") }
         let as_tree=Value::CellTree(canonical.clone());
-        assert!(matches!(Value::from_tree(&as_tree.to_tree()),Some(Value::Cell(v)) if v.len()==2));
-        assert!(matches!(Value::from_tree(&flat.to_tree()),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(Value::from_tree(&as_tree.to_tree()),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
+        assert!(matches!(Value::from_tree(&flat.to_tree()),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         let nested=ValueTree::Cell(vec![ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(3.0))])]);
         assert!(matches!(Value::from_tree(&nested),Some(Value::CellTree(_))));
     }
@@ -2089,7 +2089,7 @@ mod tests {
         let mut rt=Runtime::new(); rt.eval_str("flat={1,2}; c={{1,2}}; nested={{\"x\"},3}; s=string(['ab';'cd']);").unwrap();
         let trees=rt.snapshot_trees();
         assert!(!trees["flat"].is_nested()); assert!(trees["c"].is_nested()); assert!(trees["nested"].is_nested());
-        assert!(matches!(Value::from_tree(&trees["flat"]),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(Value::from_tree(&trees["flat"]),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
         assert!(matches!(Value::from_tree(&trees["c"]),Some(Value::CellTree(_))));
         assert!(matches!(Value::from_tree(&trees["s"]),Some(Value::StringArray(v)) if v.len()==2));
         let flat_tree=rt.get_value("flat").unwrap().to_tree(); let ct=Value::CellTree(flat_tree.clone());
@@ -2108,7 +2108,18 @@ mod tests {
         assert!(matches!(rt.eval_value("{{1},2}").unwrap(),Value::CellTree(ValueTree::Cell(v)) if v.iter().any(|x|matches!(x,ValueTree::Cell(_)))));
         let j=rt.eval_str("j=strjoin({\"a\",\"b\"},\"-\");").unwrap(); let _=j; assert_eq!(rt.get_var("j").unwrap().values(),&[97.0,45.0,98.0]);
         let flat_tree=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Numeric(MdArray::scalar(2.0))]);
-        assert!(matches!(Value::from_tree(&flat_tree),Some(Value::Cell(v)) if v.len()==2));
+        assert!(matches!(Value::from_tree(&flat_tree),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
+    }
+    #[test] fn stage5b_from_tree_always_celltree() {
+        let mut rt=Runtime::new();
+        let flat=ValueTree::Cell(vec![ValueTree::Numeric(MdArray::scalar(1.0)),ValueTree::Char(MdArray::scalar(97.0))]);
+        assert!(matches!(Value::from_tree(&flat),Some(Value::CellTree(ValueTree::Cell(v))) if v.len()==2));
+        assert!(matches!(rt.eval_value("{\"a\",1}").unwrap(),Value::CellTree(_)));
+        let v=rt.eval_str("c={1,2}; j=strjoin({\"a\",\"b\"},\"-\");").unwrap(); let _=v;
+        assert_eq!(rt.get_var("j").unwrap().values(),&[97.0,45.0,98.0]);
+        assert!(matches!(rt.get_value("c"),Some(Value::CellTree(_))));
+        rt.eval_str("s=string(['ab';'cd']); cs=cellstr(s);").unwrap();
+        assert!(matches!(rt.get_value("cs"),Some(Value::CellTree(_))));
     }
     #[test] fn eval_file_script() {
         let mut rt=Runtime::new(); let p=std::env::temp_dir().join("matlabc_runtime_slice_test.m"); std::fs::write(&p,"x = 2; y = x * 3;\ndisp(y);\n").unwrap();

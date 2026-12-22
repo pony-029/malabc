@@ -400,7 +400,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "1238e12d301961ab4ff5deb197f3780ccceb1c79fa719b5954ab32557c34fe4c",
+  "content_sha256": "f7fe8f958506e22b2b5980c11f2ff662f929b8f6cefce689a129eb29542129b2",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
@@ -433,7 +433,7 @@
     "stage4_unify_evidence": "tests::stage4_env_cells_celltree_unified",
     "stage4_unify_scope": "CellAssign always stores CellTree; growth/mask/strjoin/unpack handle CellTree; flat env Cell branches kept as compatibility fallback only",
     "stage5_type": "eval_value_expr CellLit -> Value::CellTree(eval_tree_expr) directly; Value::Cell only canonical flat conversion/compat",
-    "stage5_evidence": "tests::stage5_cell_literal_celltree",
-    "stage5_scope": "all Cell literal expressions evaluate to recursive CellTree (flat or nested); Value::Cell remains canonical flat conversion/back-compat; env already CellTree"
+    "stage5_evidence": "tests::stage5_cell_literal_celltree; tests::stage5b_from_tree_always_celltree",
+    "stage5_scope": "Cell literal expressions and from_tree all return CellTree; Assign normalizes any transient Cell to CellTree; env values all CellTree; Value::Cell only legacy canonical compatibility"
   }
 }
