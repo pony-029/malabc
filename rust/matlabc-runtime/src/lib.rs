@@ -735,50 +735,6 @@ impl Runtime {
                         _=>{ let iv=self.eval_expr(&args[0],Some(items.len()),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?; if k<1{return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","nested cell assignment out of bounds",s.line,s.col));} if new_items.len()!=1{return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","nested cell scalar assignment expects 1 RHS element",s.line,s.col));} let it=new_items.into_iter().next().unwrap(); if k>items.len(){ while items.len()<k-1 { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } items.push(it); } else { items[k-1]=it; } self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(()); }
                     }
                 }
-                if let Some(Value::Cell(mut rows))=self.env.get(n).cloned() {
-                    if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell paren assignment arity not in slice",s.line,s.col)); }
-                    let rv=self.eval_value_expr(e,None,s.line,s.col)?;
-                    if let Value::Numeric(ref m)=rv { if m.numel()==0 {
-                        match &args[0] {
-                            Expr::Colon=>{ rows.clear(); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(()); }
-                            Expr::Range(lo,hi)=>{
-                                let lv=self.eval_expr(lo,Some(rows.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(rows.len()),s.line,s.col)?;
-                                let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?;
-                                if l<1 || h<l || h>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren delete range out of bounds",s.line,s.col)); }
-                                rows.drain(l-1..h); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
-                            }
-                            _=>{
-                                let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
-                                if idx<1 || idx>rows.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren delete index out of range",s.line,s.col)); }
-                                rows.remove(idx-1); self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
-                            }
-                        }
-                    }}
-                    let newcells=match rv { Value::Cell(v)=>v, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment expects cell RHS",s.line,s.col)) };
-                    match &args[0] {
-                        Expr::Colon=>{
-                            if newcells.len()!=rows.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren colon assignment count mismatch",s.line,s.col)); }
-                            self.env.insert(n.clone(),Value::Cell(newcells)); return Ok(());
-                        }
-                        Expr::Range(lo,hi)=>{
-                            let lv=self.eval_expr(lo,Some(rows.len()),s.line,s.col)?; let hv=self.eval_expr(hi,Some(rows.len()),s.line,s.col)?;
-                            let l=self.index_int(&lv).map_err(|e| e.at(&self.file,s.line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,s.line))?;
-                            if l<1 || h<l { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren range assignment out of range",s.line,s.col)); }
-                            if newcells.len()!=h-l+1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren range assignment count mismatch",s.line,s.col)); }
-                            if h>rows.len() { let empty=MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?; while rows.len()<h { rows.push(empty.clone()); } }
-                            for (k,item) in newcells.into_iter().enumerate() { rows[l-1+k]=item; }
-                            self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
-                        }
-                        _=>{
-                            let iv=self.eval_expr(&args[0],Some(rows.len()),s.line,s.col)?; let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
-                            if idx<1 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","cell paren assignment out of range",s.line,s.col)); }
-                            if newcells.len()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cell paren assignment scalar index expects 1 cell RHS element",s.line,s.col)); }
-                            if idx>rows.len() { let empty=MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?; while rows.len()<idx-1 { rows.push(empty.clone()); } rows.push(newcells[0].clone()); }
-                            else { rows[idx-1]=newcells[0].clone(); }
-                            self.env.insert(n.clone(),Value::Cell(rows)); return Ok(());
-                        }
-                    }
-                }
                 let val=self.eval_expr(e,None,s.line,s.col)?; let mut a=self.env.get(n).and_then(md_ref).cloned().unwrap_or_else(|| MdArray::scalar(0.0));
                 if a.dtype()==DType::String {
                     if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string indexed assign arity",s.line,s.col)); }
