@@ -256,4 +256,10 @@ fn value_boundary_table_consistent() {
     assert!(["implemented_minimal_rows","designed_not_implemented"].contains(&des["status"].as_str().unwrap()));
     assert!(regs.contains_key(des["registry_id"].as_str().unwrap()),"string_array_design unknown registry");
     assert!(cases.contains_key(des["sample_id"].as_str().unwrap()),"string_array_design missing sample");
+    let nd=doc["nested_cell_design"].as_object().expect("nested_cell_design");
+    for k in ["status","registry_id","rationale","candidate_variant","staged_plan"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design missing {}",k); }
+    assert_eq!(nd["status"],"designed_not_implemented");
+    assert!(regs.contains_key(nd["registry_id"].as_str().unwrap()),"nested_cell_design unknown registry");
+    let ns=nd["sample_ids"].as_array().expect("nested_cell_design sample_ids"); assert!(!ns.is_empty());
+    for sid in ns { assert!(cases.contains_key(sid.as_str().unwrap()),"nested_cell_design missing sample {}",sid); }
 }

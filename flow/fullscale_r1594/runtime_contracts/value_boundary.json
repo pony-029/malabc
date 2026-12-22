@@ -368,5 +368,16 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "945bce0126089978c66af39266a63a0660f4cd67f0f56aac98b5fe70c56a71bb"
+  "content_sha256": "d650d966b0c49562a76da6acbf0b2d54716198d46f7e4b64f69bc582083b690a",
+  "nested_cell_design": {
+    "status": "designed_not_implemented",
+    "registry_id": "U-NESTED-CELL",
+    "sample_ids": [
+      "CELL-07",
+      "STR-24"
+    ],
+    "rationale": "flat Value::Cell(Vec<MdArray>) cannot hold nested cell elements; nested cells require recursive Value::Cell(Vec<Value>) while flat slices stay MdArray-backed",
+    "candidate_variant": "Value::Cell(Vec<Value>) recursive cell with MdArray->Value adapter for flat elements",
+    "staged_plan": "stage1 add recursive Value::Cell(Vec<Value>) type + conversions; stage2 parser/eval CellLit nesting; stage3 indexing/assignment/display; keep flat slices and parity green"
+  }
 }
