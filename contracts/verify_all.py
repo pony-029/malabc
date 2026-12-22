@@ -597,6 +597,9 @@ def main():
     counts=cc.get('counts',{})
     red=sum(1 for x in ws.get('red_samples',[]) if x.get('caught'))
     print('VERIFY-ALL:',{'ledgers':summary,'workspaces':counts.get('workspaces'),'mappings':counts.get('mappings'),'allocations':counts.get('allocations'),'red_caught':str(red)+'/'+str(len(ws.get('red_samples',[]))),'consistency':cc.get('all_green'),'all_green':good})
+    mp=load('flow/fullscale_r1594/mapping_pilot_ledger.json'); mcs=mp.get('conflict_samples',[])
+    mc_ok=bool(mp.get('all_green')) and mp.get('checks',{}).get('conflict_ok') is True and len(mcs)>=6 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in mcs) and isinstance(mp.get('call_graph'),dict)
+    print('VERIFY-ALL-MAPPING-CONFLICTS:',{'conflict_samples':len(mcs),'caught':sum(1 for x in mcs if x.get('caught')),'ok':mc_ok}); good=good and mc_ok
     fresh={'runtime_unit_tests':False,'contracts_tests':False,'corevm_parity_ledger':False}
     if a.with_runtime:
         t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)

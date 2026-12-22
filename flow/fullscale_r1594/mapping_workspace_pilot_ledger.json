@@ -1,8 +1,8 @@
 {
   "schema": "mapping-workspace-pilot-ledger/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-23 00:23:46",
-  "commit": "5df5e3ef",
+  "ts": "2026-12-23 00:26:11",
+  "commit": "536758fd",
   "stage": "P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)",
   "profiles": [
     {

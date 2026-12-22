@@ -9,18 +9,72 @@ except Exception:
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'translate')); import mir_eval as E
 def hid(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()[:32]
+RETURN_SLOTS=('sret_ptr','ptr','ptrptr','result')
+def function_conflicts(fn, ret_count, seen_symbols):
+    errs=[]; lo=fn.get('nargout_min'); hi=fn.get('nargout_max')
+    if not isinstance(lo,int) or not isinstance(hi,int) or lo<1 or hi<lo:
+        errs.append(('MW-NARGOUT-011','nargout range %r..%r'%(lo,hi)))
+    elif not fn.get('varargout') and hi>ret_count:
+        errs.append(('MW-NARGOUT-011','nargout_max %d > MIR returns %d without varargout'%(hi,ret_count)))
+    if fn.get('return_slot') not in RETURN_SLOTS:
+        errs.append(('MW-RETSLOT-012','unknown return_slot '+str(fn.get('return_slot'))))
+    elif (ret_count>1 or (isinstance(hi,int) and hi>1)) and fn.get('return_slot') not in ('ptrptr','result'):
+        errs.append(('MW-RETSLOT-012','multi-output requires ptrptr/result'))
+    for backend,field in (('c','c_symbol'),('rust','rust_symbol')):
+        k=(backend,fn.get('target_profile'),fn.get(field))
+        if k in seen_symbols: errs.append(('MW-SYMBOL-013','duplicate %s symbol %s'%(backend,fn.get(field))))
+    return errs
+def extract_calls(mir_text, caller, known):
+    edges=[]
+    for ln in mir_text.splitlines():
+        if ln.startswith('call2:'):
+            p=ln[6:].split(':'); callee=p[1] if len(p)>1 else ''
+        elif ln.startswith('call:'):
+            p=ln[5:].split(':'); callee=p[1] if len(p)>1 else ''
+        else: continue
+        if callee in known: edges.append((caller,callee))
+    return edges
+def find_cycles(edges):
+    graph={}
+    for a,b in edges: graph.setdefault(a,set()).add(b)
+    cycles=[]; state={}; stack=[]; seen=set()
+    def dfs(n):
+        state[n]=1; stack.append(n)
+        for m in sorted(graph.get(n,())):
+            if state.get(m,0)==0: dfs(m)
+            elif state.get(m)==1:
+                i=stack.index(m); cyc=tuple(stack[i:]+[m])
+                if cyc not in seen: seen.add(cyc); cycles.append(cyc)
+        stack.pop(); state[n]=2
+    for n in sorted(graph):
+        if state.get(n,0)==0: dfs(n)
+    return cycles
+def call_graph_conflicts(edges, funcs_by_name):
+    errs=[]
+    for cyc in find_cycles(edges):
+        nodes=sorted(set(cyc))
+        if any(not funcs_by_name.get(n,{}).get('reentrant') for n in nodes):
+            errs.append(('MW-CALLGRAPH-014','non-reentrant cycle '+'->'.join(cyc)))
+    return errs
 def main():
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
     doc=toml.loads(io.open(os.path.join(ROOT,'contracts','functions','mvp.functions.toml'),encoding='utf-8').read())
     con=sqlite3.connect(os.path.join(ROOT,'contracts','index','contracts.sqlite')); con.execute('PRAGMA foreign_keys=ON')
-    rows=[]; tmp=tempfile.mkdtemp(prefix='mapping_pilot_'); now=time.strftime('%Y-%m-%d %H:%M:%S'); merrs=[]
+    rows=[]; tmp=tempfile.mkdtemp(prefix='mapping_pilot_'); now=time.strftime('%Y-%m-%d %H:%M:%S'); merrs=[]; seen_symbols=set(); edges=[]; funcs_by_name={}; ret_counts={}
     for fn in doc['functions']:
         try: TS.validate_function_mapping(fn)
         except TS.SchemaError as e: merrs.append({'function':fn.get('name'),'error':e.code+' '+str(e)}); continue
         src=os.path.join(ROOT,fn['source']); mf=os.path.join(tmp,fn['name']+'.mir')
         r=subprocess.run([sys.executable,os.path.join(ROOT,'translate','mir.py'),src,'-o',mf],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
         if r.returncode!=0 or not os.path.isfile(mf): raise SystemExit('MIR failed '+fn['name'])
-        funcs=E.parse(io.open(mf,encoding='utf-8').read()); f=funcs[0]
+        raw_mir=io.open(mf,encoding='utf-8').read(); funcs=E.parse(raw_mir); f=funcs[0]
+        ret_counts[fn['name']]=len(f.rets); funcs_by_name[fn['name']]=fn
+        cerrs=function_conflicts(fn,len(f.rets),seen_symbols)
+        if cerrs:
+            for code,detail in cerrs: merrs.append({'function':fn['name'],'error':code+' '+detail})
+            continue
+        for backend,field in (('c','c_symbol'),('rust','rust_symbol')): seen_symbols.add((backend,fn['target_profile'],fn[field]))
+        edges.extend(extract_calls(raw_mir,fn['name'],set(x['name'] for x in doc['functions'])))
         sig={'name':f.name,'args':[(n,list(sh) if sh else None) for n,sh in f.args],'arg_dtypes':f.arg_dtypes,'rets':[(n,list(sh) if sh else None) for n,sh in f.rets]}
         canon_sig=json.dumps(sig,sort_keys=True,separators=(',',':'))
         fqn=fn['name']; ms='ms:'+hid('matlab-symbol/v1\0'+fqn+'\0'+canon_sig)
@@ -41,6 +95,21 @@ def main():
             mid='map:'+hid(ms+'\0'+mir+'\0'+ts)[:24]
             con.execute('INSERT OR REPLACE INTO mappings VALUES(?,?,?,?,?,?,?,?,?,?)',(mid,ms,mir,ts,'mapped',None,None,'0.2',json.dumps(fn['rules']),json.dumps([evanchor])))
             rows.append({'function':fqn,'backend':backend,'ms_id':ms,'mir_func_id':mir,'target_symbol_id':ts,'mapping_id':mid,'target_profile':fn['target_profile']+':'+pver,'evidence_anchor':evanchor})
+    # conflict rejection samples (real helpers, mutated copies of valid mappings)
+    cs=[]
+    f0=dict(doc['functions'][0]); f1=dict(doc['functions'][1])
+    def _cs(name,got,expected):
+        got=sorted(set(got)); cs.append({'id':name,'expected':expected,'got':got,'caught':expected in got})
+    m=dict(f0); m['nargout_max']=2; m['varargout']=False; m['return_slot']='ptrptr'; _cs('nargout_max_exceeds_returns',[c for c,_ in function_conflicts(m,1,set())],'MW-NARGOUT-011')
+    m=dict(f0); m['nargout_min']=0; _cs('nargout_min_zero',[c for c,_ in function_conflicts(m,1,set())],'MW-NARGOUT-011')
+    m=dict(f0); m['return_slot']='bogus'; _cs('bad_return_slot',[c for c,_ in function_conflicts(m,1,set())],'MW-RETSLOT-012')
+    m=dict(f0); m['nargout_max']=2; m['varargout']=True; _cs('multi_output_single_slot',[c for c,_ in function_conflicts(m,1,set())],'MW-RETSLOT-012')
+    m=dict(f1); m['c_symbol']='mlc_plus1'; _cs('duplicate_c_symbol',[c for c,_ in function_conflicts(m,1,{('c','mcu_256k','mlc_plus1')})],'MW-SYMBOL-013')
+    cyc_edges=[('a','b'),('b','a')]
+    bad_cg=call_graph_conflicts(cyc_edges,{'a':{'reentrant':False},'b':{'reentrant':True}})
+    good_cg=call_graph_conflicts(cyc_edges,{'a':{'reentrant':True},'b':{'reentrant':True}})
+    cs.append({'id':'non_reentrant_cycle','expected':'MW-CALLGRAPH-014','got':[c for c,_ in bad_cg],'caught':any(c=='MW-CALLGRAPH-014' for c,_ in bad_cg)})
+    cg_ok=any(c=='MW-CALLGRAPH-014' for c,_ in bad_cg) and not good_cg and not call_graph_conflicts(edges,funcs_by_name)
     # rename alias simulation: old logical key derives different ms_id -> alias to current, path/name stable policy
     old_ms='ms:'+hid('matlab-symbol/v1\0plus1_old\0'+json.dumps({'args':[['x',[3]]],'rets':[['y',[3]]]},sort_keys=True,separators=(',',':')))
     cur=[r for r in rows if r['function']=='plus1'][0]['ms_id']
@@ -50,7 +119,7 @@ def main():
     con.commit(); con.close()
     # path independence check: same canonical inputs with different evidence path must yield same IDs
     id1='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1'); id2='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1')
-    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'errors':merrs,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6 and not merrs}
+    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'errors':merrs,'call_graph':{'edges':[list(e) for e in edges],'cycles':[list(c) for c in find_cycles(edges)]},'conflict_samples':cs,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'conflict_ok':all(x['caught'] for x in cs) and cg_ok,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6 and not merrs and all(x['caught'] for x in cs) and cg_ok}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','mapping_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('MAPPING-PILOT:',{'functions':3,'mapping_rows':len(rows),'alias_ok':alias_ok,'all_green':led['all_green']})
 if __name__=='__main__': main()

@@ -1,7 +1,7 @@
 {
   "schema": "mapping-pilot/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-23 00:23:46",
+  "ts": "2026-12-23 00:26:11",
   "functions": 3,
   "mapping_rows": 6,
   "rows": [
@@ -67,10 +67,65 @@
     }
   ],
   "errors": [],
+  "call_graph": {
+    "edges": [],
+    "cycles": []
+  },
+  "conflict_samples": [
+    {
+      "id": "nargout_max_exceeds_returns",
+      "expected": "MW-NARGOUT-011",
+      "got": [
+        "MW-NARGOUT-011"
+      ],
+      "caught": true
+    },
+    {
+      "id": "nargout_min_zero",
+      "expected": "MW-NARGOUT-011",
+      "got": [
+        "MW-NARGOUT-011"
+      ],
+      "caught": true
+    },
+    {
+      "id": "bad_return_slot",
+      "expected": "MW-RETSLOT-012",
+      "got": [
+        "MW-RETSLOT-012"
+      ],
+      "caught": true
+    },
+    {
+      "id": "multi_output_single_slot",
+      "expected": "MW-RETSLOT-012",
+      "got": [
+        "MW-RETSLOT-012"
+      ],
+      "caught": true
+    },
+    {
+      "id": "duplicate_c_symbol",
+      "expected": "MW-SYMBOL-013",
+      "got": [
+        "MW-SYMBOL-013"
+      ],
+      "caught": true
+    },
+    {
+      "id": "non_reentrant_cycle",
+      "expected": "MW-CALLGRAPH-014",
+      "got": [
+        "MW-CALLGRAPH-014"
+      ],
+      "caught": true
+    }
+  ],
   "checks": {
     "path_in_id": false,
     "alias_ok": true,
     "id_deterministic": true,
+    "conflict_ok": true,
     "hash_note": "pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation"
   },
   "all_green": true
