@@ -181,3 +181,4 @@ CORE1
 - 追加清理：移除未使用的 flat `Value::cell_items` 辅助；runtime 66/66、parity 114/114、contracts 7/7；链 gen35 `5a5fc1d648739cc2…`，验收全绿。
 - Stage6 收口记录：实际 base commit `bc4c3a6b` 工作区干净（0 改动，非 119）；新增快照绑定 `flow/fullscale_r1594/stage6_base_snapshot.json`（run_id/corpus_fp/schema_hash/ledger_digest/layers/tag）与 `r1594-stage6-base`/`r1594-stage6-closure-1` 标签；Registry 增加 reason/owner/re_eval_date 到期门禁；新增嵌套空/混合 Cell 样本 CELL-22/STR-44/CELL-23（总 113）；Struct字段/cellfun 尚未实现（快照中显式记为 gap）；链 gen36 `88873dff91c159bd…`，全绿。
 - Stage6 增量：`cellfun` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-CELLFUN` registry（17 条，含 reason/owner/复评日）与 `V-Guard-Cellfun` 边界项（22 条=13/7/1+1，registry 17=7+10），样本 `CELLFUN-01`（总 114）；kernel15/runtime66/parity114/contracts7/7、全绿。
+- Stage6 增量：`cellfun` AST/CoreVM 显式 `matlabc:UnsupportedSyntax`，新增 `U-CELLFUN` registry（17 条，含 reason/owner/复评日）与 `V-Guard-Cellfun` 边界项（22 条=13/7/1+1，registry 17=7+10），样本 `CELLFUN-01`（总 114）；kernel15/runtime66/parity114/contracts7/7、全绿。

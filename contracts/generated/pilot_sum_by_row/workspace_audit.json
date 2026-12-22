@@ -61,10 +61,10 @@
     "MW-MAP-008",
     "MW-UNIT-009"
   ],
-  "ts": "2026-12-23 00:03:40",
+  "ts": "2026-12-23 00:05:01",
   "verify_chain_anchor": {
-    "generation": 36,
-    "chain_sha256": "88873dff91c159bdfd4dc419b6babd5116ece73cd22d5db2b867125c160f53c0",
-    "prev_chain_sha256": "5a5fc1d648739cc230a7ee12203e7b624c540777151fd03b952fcc22f6eb14f4"
+    "generation": 37,
+    "chain_sha256": "1cb10cdf42dfbe776a619142652132cf4515594bd7e1983abdf6bec63fb6dd12",
+    "prev_chain_sha256": "88873dff91c159bdfd4dc419b6babd5116ece73cd22d5db2b867125c160f53c0"
   }
 }
