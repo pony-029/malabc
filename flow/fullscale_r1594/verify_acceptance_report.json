@@ -1,0 +1,9 @@
+{
+  "schema": "runtime-verify-acceptance/v1",
+  "generation": 18,
+  "chain_sha256": "4c407882c3631fead210db5c4a73363cf65b5e39c81f2e27166816578440bc76",
+  "prev_chain_sha256": "4b1cddb21d5b56fd6ffbe7e340293ef7d7589cd0da2814202c975aadec6c8c3b",
+  "all_green": true,
+  "report_sha256": "8b8fa53acbd5d562385ca3009640bdb60443f43a1a26795b390f437ae71038a3",
+  "signature": "55b3f05da9f4b6b0b95a666210e65aa2b662c91745eac394e752a36ec03f694c"
+}

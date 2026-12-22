@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 22:34:53",
+  "generated_at": "2026-12-22 22:43:10",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -98,13 +98,13 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "嵌套 Cell stage3c/d：CellTree 索引赋值与递归显示细节/迁移路线；CI暂不动",
+      "item": "继续推进嵌套 Cell stage3d/迁移或剩余 guarded；CI暂不动",
       "status": "next"
     },
     {
       "id": "N2",
       "priority": "P1",
-      "item": "仓库外/签名验收报告锚点与跨轮校验",
+      "item": "验收报告签名密钥轮换/外部存证（发布产物或签名记录）",
       "status": "next"
     },
     {
@@ -218,7 +218,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_stage3b_read_subset_disp; boundary20(12/6/1+1); chain_anchor_three_locations; failure_samples108; runtime60/60 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_stage3c_mutation_delete; acceptance_report_hmac_verified; three_anchor_locations; boundary21(13/6/1+1); failure_samples110; runtime61/61 kernel15/15 parity114/114 contracts7/7; verify_all_green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",

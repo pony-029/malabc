@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 22:33:47",
+  "generated_at": "2026-12-22 22:39:43",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1338,8 +1338,31 @@
     {
       "id": "CELL-19",
       "category": "cell/nested-index-assign-boundary",
-      "source": "c={{1},2}; c(1)={9};",
+      "source": "c={{1},2}; x=c(1,2);",
       "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELL-20",
+      "category": "cell/nested-mutation",
+      "source": "c={{1},2}; c{2}=9; c(1:2)={7,8}; a=c{2}; c{1}={3}; x=c{1}; kx=iscell(x); nx=length(x); y=x{1}; d={{1},2}; d(2)=[]; nd=length(d);",
+      "expect": "CellTree brace replace, paren assign/delete",
+      "expect_vars": {
+        "a": 8,
+        "kx": 1,
+        "nx": 1,
+        "y": 3,
+        "nd": 1
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELL-21",
+      "category": "cell/nested-assign-oob",
+      "source": "c={{1},2}; c(3)={9};",
+      "expect_error": "MATLAB:badsubscript",
       "check_kind": "executable",
       "implemented": true
     }
@@ -1359,5 +1382,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "b4d1027c9ec5a616750c578a43e16f9e96cef69f33ab6772829f96cc13b0efe0"
+  "content_sha256": "c610ffbf7f15ea00d1ff72f4463791db917942d434a9e3a493605c28b17cb807"
 }

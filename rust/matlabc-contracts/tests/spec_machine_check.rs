@@ -120,7 +120,8 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     let e=entries.iter().find(|x| x["id"]=="U-NESTED-CELL").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert!(eval("c={{1},2};").is_ok());
     let mut nrt=Runtime::new(); nrt.eval_str("c={{1},2}; x=c{1}; kx=iscell(x);").unwrap(); assert_eq!(nrt.get_var("kx").unwrap().scalar_value().unwrap(),1.0);
-    assert_eq!(eval("c={{1},2}; c(1)={9};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert!(eval("c={{1},2}; c(1)={9};").is_ok());
+    assert_eq!(eval("c={{1},2}; c(1,2)={9};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(eval("c={}; c{1}={\"a\"};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     assert_eq!(vm.eval_core_vm("x=strjoin({\"a\",\"b\"},\"-\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-CELL-PAREN-ASSIGN").unwrap(); assert_eq!(e["identifier"],"matlabc:TypeError");
@@ -260,7 +261,7 @@ fn value_boundary_table_consistent() {
     assert!(cases.contains_key(des["sample_id"].as_str().unwrap()),"string_array_design missing sample");
     let nd=doc["nested_cell_design"].as_object().expect("nested_cell_design");
     for k in ["status","registry_id","rationale","candidate_variant","staged_plan"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design missing {}",k); }
-    assert!(["designed_not_implemented","stage1_value_tree_implemented","stage2_nested_literal_eval_implemented","stage3_nested_assignment_env_implemented","stage3b_nested_read_disp_implemented"].contains(&nd["status"].as_str().unwrap()));
+    assert!(["designed_not_implemented","stage1_value_tree_implemented","stage2_nested_literal_eval_implemented","stage3_nested_assignment_env_implemented","stage3b_nested_read_disp_implemented","stage3c_nested_mutation_implemented"].contains(&nd["status"].as_str().unwrap()));
     if nd["status"]=="stage1_value_tree_implemented" || nd["status"]=="stage2_nested_literal_eval_implemented" {
         for k in ["stage1_type","stage1_evidence","stage1_scope"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design stage1 missing {}",k); }
     }
@@ -270,8 +271,11 @@ fn value_boundary_table_consistent() {
     if nd["status"]=="stage3_nested_assignment_env_implemented" || nd["status"]=="stage3b_nested_read_disp_implemented" {
         for k in ["stage3_type","stage3_evidence","stage3_scope"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design stage3 missing {}",k); }
     }
-    if nd["status"]=="stage3b_nested_read_disp_implemented" {
+    if nd["status"]=="stage3b_nested_read_disp_implemented" || nd["status"]=="stage3c_nested_mutation_implemented" {
         for k in ["stage3b_type","stage3b_evidence","stage3b_scope"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design stage3b missing {}",k); }
+    }
+    if nd["status"]=="stage3c_nested_mutation_implemented" {
+        for k in ["stage3c_type","stage3c_evidence","stage3c_scope"] { assert!(!nd[k].as_str().unwrap_or("").is_empty(),"nested_cell_design stage3c missing {}",k); }
     }
     assert!(regs.contains_key(nd["registry_id"].as_str().unwrap()),"nested_cell_design unknown registry");
     let ns=nd["sample_ids"].as_array().expect("nested_cell_design sample_ids"); assert!(!ns.is_empty());
