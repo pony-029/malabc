@@ -217,6 +217,16 @@
       "note": "Char/String scalar, Range, Colon, vector gather/mask and 2D scalar/row/col indexing return Value preserving dtype; out-of-range badsubscript; operators/class methods remain md_core"
     },
     {
+      "id": "V-Guard-Cellfun",
+      "status": "guarded_unsupported",
+      "source_path": "cellfun builtin explicit boundary (AST/CoreVM)",
+      "evidence_samples": [
+        "CELLFUN-01"
+      ],
+      "registry_id": "U-CELLFUN",
+      "note": "cellfun/function-handle iteration not in slice; explicit UnsupportedSyntax"
+    },
+    {
       "id": "V-Guard-CoreCell",
       "status": "guarded_unsupported",
       "source_path": "CoreVM Cell literal/index assignment compile guard",
@@ -384,13 +394,13 @@
     }
   },
   "summary": {
-    "entries": 21,
+    "entries": 22,
     "value_migrated": 13,
-    "guarded_unsupported": 6,
+    "guarded_unsupported": 7,
     "md_core": 1,
     "implementation_detail": 1,
-    "registry_total": 16,
-    "registry_guarded": 6,
+    "registry_total": 17,
+    "registry_guarded": 7,
     "registry_allowlisted": 10
   },
   "string_array_design": {
@@ -400,7 +410,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "f7fe8f958506e22b2b5980c11f2ff662f929b8f6cefce689a129eb29542129b2",
+  "content_sha256": "a836302afce6ea171c6002517da3412a609f15dc6199089d9948d48f87a87ba0",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

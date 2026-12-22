@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-22 23:56:36",
+  "generated_at": "2026-12-23 00:03:13",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1394,6 +1394,14 @@
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELLFUN-01",
+      "category": "cellfun/explicit-boundary",
+      "source": "x=cellfun('length',{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1411,5 +1419,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "23b1b1d2571ffe3ef03fb3ab9587ad24b9372c19b0bd0e4a4c818c3a95bb1ca2"
+  "content_sha256": "6d81f22e7b02639fc4ba81131af78be994258da110a640fe1ec3d1e218a29691"
 }
