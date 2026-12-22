@@ -397,7 +397,6 @@ pub struct Runtime { env: HashMap<String, Value>, functions: HashMap<String, Fun
 impl Runtime {
     pub fn new() -> Self { Runtime { env: HashMap::new(), functions: HashMap::new(), cache: HashMap::new(), cache_hits: 0, cache_misses: 0, call_depth: 0, cur_nargin: 0, cur_nargout: 0, repl_buffer: String::new(), repl_history: Vec::new(), interrupt: false, last_error: None, error_vars: HashMap::new(), warnings: Vec::new(), output: String::new(), file: "<eval>".into() } }
     fn set_md(&mut self, name:&str, v:MdArray) { self.env.insert(name.to_string(), Value::from_mdarray(v)); }
-    fn set_cell(&mut self, name:&str, v:Vec<MdArray>) { self.env.insert(name.to_string(), Value::Cell(v)); }
     pub fn get_var(&self, name: &str) -> Option<&MdArray> { self.env.get(name).and_then(md_ref) }
     pub fn get_value(&self, name: &str) -> Option<Value> { self.env.get(name).cloned() }
     pub fn snapshot_trees(&self) -> HashMap<String,ValueTree> { self.env.iter().map(|(k,v)|(k.clone(),v.to_tree())).collect() }
@@ -816,13 +815,6 @@ impl Runtime {
                     if k>items.len(){ while items.len()<k-1 { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } items.push(item); } else { items[k-1]=item; }
                     self.env.insert(n.clone(),Value::CellTree(ValueTree::Cell(items))); return Ok(());
                 }
-                let rv=self.eval_value_expr(rhs,None,s.line,s.col)?;
-                let rhs_v=match rv { Value::Cell(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell element assignment of cell value not in slice",s.line,s.col)), other=>other.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","cell cannot convert to array",s.line,s.col))? };
-                let mut cells=match self.env.get(n) { Some(Value::Cell(v))=>v.clone(), _=>Vec::new() };
-                let cur_len=cells.len();
-                let iv=self.eval_expr(idx_e,Some(cur_len),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
-                if k>cells.len() { let empty=MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?; while cells.len()<k-1 { cells.push(empty.clone()); } cells.push(rhs_v); } else { cells[k-1]=rhs_v; }
-                self.set_cell(n,cells);
             }
             StmtKind::Expr(e) => { let v=self.eval_expr(e,None,s.line,s.col)?; *last=Some(v); }
             StmtKind::TryCatch(body,cvar,handler) => {
