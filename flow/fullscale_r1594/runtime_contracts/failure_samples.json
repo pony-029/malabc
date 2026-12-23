@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 22:54:02",
+  "generated_at": "2026-12-23 23:02:19",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1459,6 +1459,46 @@
       "expect_output_contains": "a: 1",
       "check_kind": "structured",
       "implemented": true
+    },
+    {
+      "id": "STRUCT-07",
+      "category": "struct/nested-field-cell-isfield-fieldnames",
+      "source": "u.n.a=2; u.c={1,2}; va=u.n.a; f=isfield(u,'n'); fn=fieldnames(u); nf=length(fn); sc=u.c; nc=length(sc);",
+      "expect_vars": {
+        "va": 2,
+        "f": 1,
+        "nf": 2,
+        "nc": 2
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-08",
+      "category": "struct/field-on-non-struct",
+      "source": "x=1; y=x.a;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-09",
+      "category": "struct/nested-non-struct-intermediate",
+      "source": "u.z=1; w=u.z.q;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-10",
+      "category": "struct/corevm-nested-field-boundary",
+      "source": "x=s.a.b;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -1476,5 +1516,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "2b6319d2af0518e09b07dc2d51bb39e353f6ec4f4b464b59196e9200666895c4"
+  "content_sha256": "3516eb432a19f6c5f758f53c5757a5a2d1f6a5f7c0409bfa37d6aa993e1f7cff"
 }

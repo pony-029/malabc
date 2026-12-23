@@ -35,7 +35,7 @@
   "manifest_sha256_16": "79139e6329c9f3d8",
   "manifest_writer": "rust",
   "generated_artifacts_sha256": "28f45d971fe3494f419e9a8e7a4f2ff3666590c8f1654573478c4c7c328cc1c6",
-  "runtime_bundle_sha256": "e6c9ef33cc5bfc1e950a1693008775470ec999460c5b0fae628ff7e9032fe9ab",
+  "runtime_bundle_sha256": "584e6ed27234252232702f94445fce9705936c919c67bdcc34c14f7c80dcdc82",
   "schema_version": 2,
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "rule_set_hash": "befe10ab0762a30a7784f33a8de843dbbc37da96b5bff09f357aaca0927d6354",
@@ -57,10 +57,10 @@
     "MW-DMAISR-015",
     "MW-CELLPEAK-016"
   ],
-  "ts": "2026-12-23 22:54:06",
+  "ts": "2026-12-23 23:03:45",
   "verify_chain_anchor": {
-    "generation": 55,
-    "chain_sha256": "fc2408eda4a680d0e6997308172d20d35742f459a1a60c95e9c258da35151c3e",
-    "prev_chain_sha256": "97c633914fda7f88df730ad5d6f0a4d737dafd435b9a4551761aa5214e63a381"
+    "generation": 56,
+    "chain_sha256": "bf8787ad4411426f3d085b4727f725bc38af6ded2229c87cec6fefb003f2a582",
+    "prev_chain_sha256": "fc2408eda4a680d0e6997308172d20d35742f459a1a60c95e9c258da35151c3e"
   }
 }

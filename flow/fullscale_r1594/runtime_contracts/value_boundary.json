@@ -275,14 +275,17 @@
     {
       "id": "V-Alignment-StructFields",
       "status": "value_migrated",
-      "source_path": "Value::Struct minimal field assign/read/disp/isstruct/class (AST) + ValueTree::Struct canonical adapter",
+      "source_path": "Value::Struct minimal field path assign/read (nested), cell/char/numeric field values, isfield/fieldnames/disp/class + ValueTree::Struct adapter",
       "evidence_samples": [
         "STRUCT-02",
         "STRUCT-03",
         "STRUCT-04",
-        "STRUCT-06"
+        "STRUCT-06",
+        "STRUCT-07",
+        "STRUCT-08",
+        "STRUCT-09"
       ],
-      "note": "AST struct field slice migrated; struct() builtin and CoreVM struct remain guarded by U-STRUCT"
+      "note": "AST struct field slice migrated (incl. nested path & Cell field); struct() builtin and CoreVM struct remain guarded by U-STRUCT"
     }
   ],
   "registry_allowlist": {
@@ -432,7 +435,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "ccdeff1ec9ac96cbb087f11ebc55d91e753d480aa93488ff35c06f6444bfa52b",
+  "content_sha256": "1ab787fcf07067ee29c85d86920c6426774b59bfb36c7a2cbc22bc1a118f449d",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
