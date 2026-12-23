@@ -1,0 +1,72 @@
+{
+  "schema": "r1594-stage6-closure-snapshot/v1",
+  "generated_at": "2026-12-24 00:11:29",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "corpus_fp": "e2c82438e34ebf88",
+  "commit": "b089882efa47b177b8cad5543670676da9d762ce",
+  "tag": "r1594-stage6-closure-2",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "ledger_digest": "ff7078b94ec6648cebe27b88dcc2f4a27a6efcdbf9c4a35235d225809962799c",
+  "ledger_digest_inputs": {
+    "workspace_pilot_ledger.json": "ca520e96f068b4430ccc87c092ef5eb2f8e5ff4b086cb38698606fd53fbd1e04",
+    "mapping_pilot_ledger.json": "b416a67ec843df321ac98ec76173e9b9c4502216a481477ed46f52038fded36e",
+    "corevm_parity_ledger.json": "93d4ae4a336c57020e059c54c4a2ec8ec9271053332dadc9aa5375d41ba853a2",
+    "contracts_consistency_ledger.json": "a87b62cd2027ad74fd1c702a7f74e172e5bfb23ee4813b4da9984e0e16a3e657",
+    "verify_chain_ledger.json": "b12bc035451e984927b44532c98eeada6ba72ad9378a12444ad528d628011154"
+  },
+  "worktree_status_at_closure": "clean (git status --porcelain empty; 0 uncommitted at inspection; user-reported 17 changes not present on disk)",
+  "uncommitted_at_inspection": 0,
+  "user_reported_uncommitted": 17,
+  "verify_chain": {
+    "generation": 63,
+    "chain_sha256": "abdd3c34c806cee5220e8d39767dba600845a4b322eb0e9bf342243ba4180a0d",
+    "prev_chain_sha256": "8aea18b6766bd8c428739183538a9b97dc167f4a2b3275d5180c0f9dab72b647",
+    "all_green": true
+  },
+  "layers": {
+    "runtime": "74/74 cargo test + clippy -D warnings 0 warning",
+    "kernel": "15/15 separate crate",
+    "corevm_parity": "114/114 mismatch=0 unsupported=0",
+    "rust_contracts": "7/7 schema_hash match",
+    "workspace_embedded": "3 workspaces / 6 mappings / 11 allocations; red 11/11; same_source True",
+    "mapping_conflicts": "6/6; real MIR call_graph samples 1/1",
+    "behavior_samples": "163 cases; classified_cases=34",
+    "value_boundary": "26 entries (16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail)",
+    "unsupported_registry": "18 entries with reason/owner/re_eval_date (2026-12-26)",
+    "g2_small_items": "G2 output buffer provided by caller [OK] (MIR_SEMANTICS.md); not merged into runtime denominator",
+    "legacy_c_baseline": "separate baseline, not merged",
+    "uir_veriloom": "draft_only at docs/UIR_VERILOOM_INTERFACE_DRAFT.md; not in verify_all denominator"
+  },
+  "not_claimed": "NOT complete MATLAB 100%; unsupported/planned entries are not counted as pass",
+  "workspace_red_samples": 11,
+  "workspace_red_caught": 11,
+  "mapping_conflict_samples": 6,
+  "mapping_conflict_caught": 6,
+  "call_graph_samples": [
+    {
+      "id": "mir_multi_function_call_extract",
+      "edges": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "expected": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "caught": true,
+      "mir_rc": 0
+    }
+  ]
+}

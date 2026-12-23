@@ -5332,6 +5332,17 @@
    "symptom": "cellfun参数流同时可含Cell变量与UniformOutput/ErrorHandler字符串，简单按位置切分会把选项当输入",
    "title": "cellfun多Cell扩展须先区分选项字符串与Cell输入并显式校验arity",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "b089882efa47b177b8cad5543670676da9d762ce",
+   "id": "F486",
+   "root_cause": "外部摘要可能与本地最新提交漂移，收口必须从git/ledger/verify实时现读并分层记录",
+   "rule": "收口先跑git status与契约计数；分层写实测值，生成snapshot绑定run_id/commit/corpus_fp/schema_hash/ledger_digest并打tag",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "任务描述称17个未提交改动/runtime66，实际git clean且runtime74/样本163，若照抄会产生虚假收口",
+   "title": "收口任务先核对真实工作区与实测读数再分层绑定",
+   "witness": "flow/fullscale_r1594/stage6_closure_snapshot.json"
   }
  ],
  "groups": {
