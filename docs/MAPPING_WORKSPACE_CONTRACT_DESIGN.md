@@ -185,3 +185,7 @@ struct FunctionMapping {
 - 新增 `generated_same_source_check`：解析 `workspace_config.h` 的 `#define`、`config.rs` 的 `pub const`、`linker.ld` 的 MEMORY LENGTH，与 workspace TOML 预算/段容量逐项比对，结果写入 `workspace_audit.json.same_source_check` 与 workspace ledger `same_source_ok`，失败即构建期 fail-fast；当前 3 workspaces `same_source_ok=True`。
 - `contracts/pilot_mappings.py` 新增真实 MIR 多函数调用图提取样本 `mir_multi_function_call_extract`（`demo_call_graph→plus1/hcat2`，`call:y:plus1:x` / `call:z:hcat2:x,y`），`call_graph_samples` 1/1 捕获；`verify_all` 映射门禁校验调用图样本。
 - 收口层：runtime 74/74、kernel 15/15、parity 114/114、contracts 7/7、workspace 3/6/11 red11/11、samples 163/classified34、boundary 26（16/8/1+1）、chain gen63；UIR/Veriloom 接口草案 `docs/UIR_VERILOOM_INTERFACE_DRAFT.md` 仅留 draft_only。
+
+## 20. Stage6 增量：生成物同源篡改自检与命名句柄边界
+- `verify_consistency.py` 读取 `workspace_audit.json.same_source_check`，`ok` 非 True 或存在 issues 即红；`verify_all.selftest-red` 新增 `bad_same_source_rc=1`（临时副本篡改 same_source_check）与原有坏 manifest/hash/linker/generated digest/workspace bundle 注入全部捕获。
+- `cellfun` 命名 `@` 句柄落地：支持 `@length` 等白名单内置与用户函数（`@twice`/`@add2`），匿名句柄与句柄值赋变量、未知句柄、>2 Cell、ErrorHandler、CoreVM 保持显式 `UnsupportedSyntax`；新增 CELLFUN-18..25、STRUCT-29..31（`s.c{1:2}` 读写赋值/`s(1)` 结构数组索引边界）共 173 样本/分类 34；clippy `-D warnings` 0、runtime 75/75、workspace 11/11、same_source True、签名链 gen64。

@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 00:08:23",
+  "generated_at": "2026-12-24 00:21:08",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1967,8 +1967,109 @@
     },
     {
       "id": "CELLFUN-18",
-      "category": "cellfun/function-handle-boundary",
-      "source": "x=cellfun(@length,{1,2});",
+      "category": "cellfun/anonymous-handle-boundary",
+      "source": "x=cellfun(@(v) v+1,{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-19",
+      "category": "cellfun/named-handle-builtin-and-user-function",
+      "source": "function y = twice(x)\ny = x * 2;\nend\nfunction z = add2(a,b)\nz = a + b;\nend\na=cellfun(@length,{1,2,[1 2 3]}); b=cellfun(@twice,{1,2,3}); c=cellfun(@twice,{1,2},'UniformOutput',false); nc=length(c); c2=c{2}; d=cellfun(@add2,{1,2},{10,20}); e=cellfun(@twice,{1,2},'UniformOutput',true);",
+      "expect_vars": {
+        "a": [
+          1,
+          1,
+          3
+        ],
+        "b": [
+          2,
+          4,
+          6
+        ],
+        "nc": 2,
+        "c2": 4,
+        "d": [
+          11,
+          22
+        ],
+        "e": [
+          2,
+          4
+        ]
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-20",
+      "category": "cellfun/user-function-error-propagation",
+      "source": "function y = boom(x)\nerror('MATLAB:boom','bad');\nend\nz=cellfun(@boom,{1});",
+      "expect_error": "MATLAB:boom",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-21",
+      "category": "cellfun/unknown-named-handle-boundary",
+      "source": "x=cellfun(@nope,{1});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-22",
+      "category": "cellfun/handle-value-assignment-boundary",
+      "source": "f=@length;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-23",
+      "category": "cellfun/user-function-arity-mismatch",
+      "source": "function y = twice(x)\ny = x * 2;\nend\nz=cellfun(@twice,{1},{2});",
+      "expect_error": "MATLAB:TooManyInputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-24",
+      "category": "cellfun/user-function-non-array-element",
+      "source": "function y = twice(x)\ny = x * 2;\nend\ns=struct('a',1); z=cellfun(@twice,{s});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-25",
+      "category": "cellfun/three-cell-inputs-rejected",
+      "source": "x=cellfun('plus',{1},{2},{3});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-29",
+      "category": "struct/brace-range-read-boundary",
+      "source": "s.c={1,2,3}; x=s.c{1:2};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-30",
+      "category": "struct/brace-range-assign-boundary",
+      "source": "s.c={1,2}; s.c{1:2}={8,7};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-31",
+      "category": "struct/array-indexing-boundary",
+      "source": "s=struct('a',1); x=s(1);",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
@@ -1989,5 +2090,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "e166a2fd09eff462e123c80e601aab338e8ae51d292dbe8b3b2a38e0930c7734"
+  "content_sha256": "37d44c49c8b7d6f5b2375d8af43402cc1b6485a8e5b2c629b08ab5a8a77bf4b7"
 }

@@ -103,6 +103,8 @@ def main():
         _cb=os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
         _bundle_sha=json.load(io.open(_cb,encoding='utf-8')).get('content_sha256','') if os.path.isfile(_cb) else ''
         if audit.get('runtime_bundle_sha256')!=_bundle_sha: we.append('workspace runtime bundle link mismatch')
+        _ss=audit.get('same_source_check',{})
+        if not isinstance(_ss,dict) or _ss.get('ok') is not True or _ss.get('issues'): we.append('workspace same_source_check not ok')
         m=CM.decode(mb)
         if (m.get('workspace_id')!=wid or m.get('workspace_version')!=wver or m.get('target_profile_id')!=pid or m.get('target_profile_version')!=pver or m.get('rule_set_hash')!=audit.get('rule_set_hash') or m.get('evidence_root')!=audit.get('evidence_root')):
             we.append('manifest meta mismatch')
