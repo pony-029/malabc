@@ -5354,6 +5354,17 @@
    "symptom": "加入@句柄后eval_expr_md与compile_expr模式不穷尽，且直接值赋变量与cellfun参数路径行为不同",
    "title": "新增@命名句柄须同步lexer/parser/所有eval/CoreVM并锁定值赋变量边界",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "992b36b0",
+   "id": "F488",
+   "root_cause": "eval_expr_md body在self.env中执行，需clone环境绑定参数并在错误返回后无条件还原",
+   "rule": "实现匿名句柄/闭包调用时保存env、绑定参数、执行后无论Ok/Err都恢复并计入call_depth",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "匿名@(x)expr需读闭包变量但body错误或成功都要还原env，否则污染后续语句",
+   "title": "匿名句柄求值必须保存并恢复捕获环境且覆盖异常路径",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
