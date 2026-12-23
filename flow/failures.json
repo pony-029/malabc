@@ -5266,6 +5266,17 @@
    "symptom": "cargo clippy报logic_bug错误: if lines_iter.next()!=Some(\"FUNCS|\") && false",
    "title": "clippy可拦住&& false死代码逻辑错误",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "17a3ea64",
+   "id": "F480",
+   "root_cause": "既有单行代码风格（else if格式、needless return、可疑赋值空格等）未被清理，verify_all未跑clippy",
+   "rule": "每轮改Rust后运行cargo clippy --fix并手工清零剩余warning，在verify_all --with-runtime加入cargo clippy -D warnings硬门禁",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "cargo clippy虽已无error但仍有70条warning，无法把alerts当硬门禁",
+   "title": "clippy warning须机器修复+手工清零并加-D warnings门禁",
+   "witness": "contracts/verify_all.py"
   }
  ],
  "groups": {
