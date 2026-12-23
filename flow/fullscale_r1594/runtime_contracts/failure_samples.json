@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 23:08:15",
+  "generated_at": "2026-12-23 23:17:42",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1554,6 +1554,47 @@
       "expect_error": "matlabc:TypeError",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "STRUCT-16",
+      "category": "struct/field-index-cell-element-assign",
+      "source": "s.a=[10 20 30]; x=s.a(2); r=s.a(1:2); y2=r(2); s.c={1,2}; s.c{2}=9; v=s.c{2}; s.c{3}=4; n=length(s.c); cp=s.c(1:2); ncp=length(cp);",
+      "expect_vars": {
+        "x": 20,
+        "y2": 20,
+        "v": 9,
+        "n": 3,
+        "ncp": 2
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-17",
+      "category": "struct/field-index-out-of-range",
+      "source": "s.a=[1 2]; x=s.a(5);",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-18",
+      "category": "struct/field-cell-assign-non-cell",
+      "source": "s=struct('a',1); s.a{1}=2;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-19",
+      "category": "struct/corevm-field-index-boundary",
+      "source": "x=s.a(1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -1571,5 +1612,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "79f88e6b3a5a0524157d471dee8cd7a95bf8356164a60201b54a4a720ea99697"
+  "content_sha256": "b6d9a4855d8caaf529797919e3934fdbb10b80f55a9c0c1a6f2d44073ba4dcf0"
 }

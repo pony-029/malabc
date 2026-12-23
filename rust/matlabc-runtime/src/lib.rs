@@ -82,9 +82,9 @@ if matches!(t, Tok::RB) { in_mat -= 1; }
 }
 
 #[derive(Debug, Clone)]
-enum Expr { Num(f64), Str(String), StringLit(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>), CellLit(Vec<Expr>) }
+enum Expr { Num(f64), Str(String), StringLit(String), Var(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), FieldIndex(Box<Expr>, Vec<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>), CellLit(Vec<Expr>) }
 #[derive(Debug, Clone)]
-enum StmtKind { Assign(String, Expr), FieldPathAssign(String, Vec<String>, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), CellAssign(String, Vec<Expr>), CellIdxAssign(String, Expr, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), Switch(Expr, Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
+enum StmtKind { Assign(String, Expr), FieldPathAssign(String, Vec<String>, Expr), FieldCellAssign(String, Vec<String>, Expr, Expr), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), CellAssign(String, Vec<Expr>), CellIdxAssign(String, Expr, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), Switch(Expr, Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
 struct Stmt { kind: StmtKind, line: usize, col: usize }
 
@@ -208,7 +208,8 @@ if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","
                 if let Some((root,path))=expr_field_path(&e) { return Ok(Stmt{kind:StmtKind::FieldPathAssign(root,path,Expr::CellLit(items)),line,col}); }
                 match e {
                     Expr::Var(n)=>return Ok(Stmt{kind:StmtKind::CellAssign(n,items),line,col}),
-                    Expr::CellIndex(base,idx)=>{ if let Expr::Var(n)=*base { return Ok(Stmt{kind:StmtKind::CellIdxAssign(n,*idx,Expr::CellLit(items)),line,col}); } }
+                    Expr::CellIndex(base,idx)=>{ if let Expr::Var(n)=*base { return Ok(Stmt{kind:StmtKind::CellIdxAssign(n,*idx,Expr::CellLit(items)),line,col}); }
+ if let Some((root,path))=expr_field_path(&base) { return Ok(Stmt{kind:StmtKind::FieldCellAssign(root,path,*idx,Expr::CellLit(items)),line,col}); } }
                     Expr::Apply(n,args)=>return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,Expr::CellLit(items)),line,col}),
                     _=>{}
                 }
@@ -216,7 +217,9 @@ if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","
             }
             let rhs=self.parse_expr(0)?;
             if let Some((root,path))=expr_field_path(&e) { return Ok(Stmt{kind:StmtKind::FieldPathAssign(root,path,rhs),line,col}); }
-            match e { Expr::Var(n) => return Ok(Stmt{kind:StmtKind::Assign(n,rhs),line,col}), Expr::Field(..) => return Err(self.err("matlabc:ParseError","field assignment base must be variable")), Expr::Apply(n,args) => return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,rhs),line,col}), Expr::CellIndex(base,idx) => { if let Expr::Var(n)=*base { return Ok(Stmt{kind:StmtKind::CellIdxAssign(n,*idx,rhs),line,col}); } return Err(self.err("matlabc:ParseError","cell index assignment base must be variable")); }, Expr::Matrix(rows) if rows.len()==1 && !rows[0].is_empty() && rows[0].iter().all(|x| matches!(x,Expr::Var(_))) => { let names=rows[0].iter().map(|x| if let Expr::Var(n)=x { n.clone() } else { unreachable!() }).collect(); return Ok(Stmt{kind:StmtKind::MultiAssign(names,rhs),line,col}); }, _ => return Err(self.err("matlabc:ParseError","invalid assignment target")) }
+            match e { Expr::Var(n) => return Ok(Stmt{kind:StmtKind::Assign(n,rhs),line,col}), Expr::Field(..) => return Err(self.err("matlabc:ParseError","field assignment base must be variable")), Expr::Apply(n,args) => return Ok(Stmt{kind:StmtKind::IdxAssign(n,args,rhs),line,col}), Expr::CellIndex(base,idx) => { if let Expr::Var(n)=*base { return Ok(Stmt{kind:StmtKind::CellIdxAssign(n,*idx,rhs),line,col}); }
+ if let Some((root,path))=expr_field_path(&base) { return Ok(Stmt{kind:StmtKind::FieldCellAssign(root,path,*idx,rhs),line,col}); }
+ return Err(self.err("matlabc:ParseError","cell index assignment base must be variable")); }, Expr::Matrix(rows) if rows.len()==1 && !rows[0].is_empty() && rows[0].iter().all(|x| matches!(x,Expr::Var(_))) => { let names=rows[0].iter().map(|x| if let Expr::Var(n)=x { n.clone() } else { unreachable!() }).collect(); return Ok(Stmt{kind:StmtKind::MultiAssign(names,rhs),line,col}); }, _ => return Err(self.err("matlabc:ParseError","invalid assignment target")) }
         }
         Ok(Stmt{kind:StmtKind::Expr(e),line,col})
     }
@@ -257,6 +260,13 @@ if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","
             if self.is_op("'") { self.bump(); e = Expr::Transpose(Box::new(e)); }
             else if matches!(self.cur().0, Tok::Dot) { self.bump(); let f=self.expect_ident()?; e = Expr::Field(Box::new(e), f); }
             else if matches!(self.cur().0, Tok::LBrace) { self.bump(); let idx=self.parse_expr(0)?; if !matches!(self.cur().0, Tok::RBrace) { return Err(self.err("matlabc:ParseError","cell index expects }")); } self.bump(); e = Expr::CellIndex(Box::new(e), Box::new(idx)); }
+            else if matches!(self.cur().0, Tok::LP) {
+                if !matches!(&e, Expr::Field(_,_)|Expr::FieldIndex(_,_)|Expr::CellIndex(_,_)) { break; }
+                self.bump(); let mut args=Vec::new();
+                if !matches!(self.cur().0, Tok::RP) { loop { args.push(self.parse_expr(0)?); if matches!(self.cur().0, Tok::Comma) { self.bump(); continue; } break; } }
+                let (t2,l2,c2)=self.bump(); if !matches!(t2,Tok::RP) { return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","expected )",l2,c2)); }
+                e = Expr::FieldIndex(Box::new(e), args);
+            }
             else { break; }
         }
         Ok(e)
@@ -425,6 +435,14 @@ fn set_struct_path(fields:&mut Vec<(String,Value)>, path:&[String], val:Value, l
     let child=match &mut fields[idx].1 { Value::Struct(nested)=>nested, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("field {head} is not a struct"),line,col)) };
     set_struct_path(child,&path[1..],val,line,col)
 }
+fn get_struct_path_mut<'a>(fields:&'a mut [(String,Value)], path:&[String], line:usize, col:usize) -> RtResult<&'a mut Value> {
+    if path.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","empty field path",line,col)); }
+    let head=&path[0];
+    let idx=fields.iter().position(|(k,_)|k==head).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:nonExistentField",format!("reference to non-existent field {head}"),line,col))?;
+    if path.len()==1 { return Ok(&mut fields[idx].1); }
+    let child=match &mut fields[idx].1 { Value::Struct(nested)=>nested, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("field {head} is not a struct"),line,col)) };
+    get_struct_path_mut(child,&path[1..],line,col)
+}
 pub struct Runtime { env: HashMap<String, Value>, functions: HashMap<String, FunctionDef>, cache: HashMap<String, CompiledModule>, cache_hits: u64, cache_misses: u64, call_depth: usize, cur_nargin: usize, cur_nargout: usize, repl_buffer: String, repl_history: Vec<String>, interrupt: bool, last_error: Option<RtError>, error_vars: HashMap<String, RtError>, warnings: Vec<String>, pub output: String, file: String }
 impl Default for Runtime {
     fn default() -> Self {
@@ -484,6 +502,72 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    fn index_md_expr_value(&mut self, v:Value, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
+        if args.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","index expects at least 1 arg",line,col)); }
+        let len=md_ref(&v).map(|m|m.numel()).unwrap_or(0);
+        if args.len()==1 {
+            match &args[0] {
+                Expr::Colon=> return v.flatten_value().ok_or_else(|| RtError::new(ErrKind::Internal,"matlabc:ValueError","colon index failed",line,col)),
+                Expr::Range(lo,hi)=>{
+                    let lv=self.eval_expr(lo,Some(len),line,col)?; let hv=self.eval_expr(hi,Some(len),line,col)?;
+                    let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?;
+                    if let Some(out)=v.slice_linear(l,h) { return Ok(out); }
+                    return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("field slice {}:{} out of range",l,h),line,col));
+                }
+                _=>{
+                    let iv=self.eval_expr(&args[0],Some(len),line,col)?;
+                    if iv.numel()==1 {
+                        let idx=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?;
+                        if let Some(out)=v.index_linear(idx) { return Ok(out); }
+                        return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript",format!("field index {} out of range",idx),line,col));
+                    }
+                    if iv.numel()==len && len>1 {
+                        let idxs:Vec<usize>=iv.values().iter().enumerate().filter(|(_,x)|**x!=0.0).map(|(i,_)|i+1).collect();
+                        if let Some(out)=v.gather_linear(&idxs) { return Ok(out); }
+                    }
+                    return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field vector index not in slice",line,col));
+                }
+            }
+        }
+        if args.len()==2 {
+            let sh=md_ref(&v).map(|m|m.shape().to_vec()).unwrap_or_default();
+            if sh.len()!=2 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","2-d field index on non-2d value",line,col)); }
+            let (r,c)=(sh[0],sh[1]);
+            return match (&args[0],&args[1]) {
+                (Expr::Colon,jx)=>{ let jv=self.eval_expr(jx,Some(c),line,col)?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; v.col_value(j).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript","field column index out of range",line,col)) }
+                (ix,Expr::Colon)=>{ let iv=self.eval_expr(ix,Some(r),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; v.row_value(i).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript","field row index out of range",line,col)) }
+                (ix,jx)=>{ let iv=self.eval_expr(ix,Some(r),line,col)?; let jv=self.eval_expr(jx,Some(c),line,col)?; let i=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; let j=self.index_int(&jv).map_err(|e| e.at(&self.file,line))?; v.index_2d(i,j).ok_or_else(|| RtError::new(ErrKind::Index,"MATLAB:badsubscript","field 2d index out of range",line,col)) }
+            };
+        }
+        Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field index arity >2 not in slice",line,col))
+    }
+    fn index_cell_paren_items(&mut self, items:&[ValueTree], args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
+        if args.len()!=1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field cell paren index arity not in slice",line,col)); }
+        match &args[0] {
+            Expr::Colon=>Ok(Value::CellTree(ValueTree::Cell(items.to_vec()))),
+            Expr::Range(lo,hi)=>{
+                let lv=self.eval_expr(lo,Some(items.len()),line,col)?; let hv=self.eval_expr(hi,Some(items.len()),line,col)?;
+                let l=self.index_int(&lv).map_err(|e| e.at(&self.file,line))?; let h=self.index_int(&hv).map_err(|e| e.at(&self.file,line))?;
+                if l<1 || h<l || h>items.len() { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","field cell range out of range",line,col)); }
+                Ok(Value::CellTree(ValueTree::Cell(items[l-1..h].to_vec())))
+            }
+            _=>{
+                let iv=self.eval_expr(&args[0],Some(items.len()),line,col)?;
+                if iv.numel()==1 { let k=self.index_int(&iv).map_err(|e| e.at(&self.file,line))?; if k>=1 && k<=items.len() { return Ok(Value::CellTree(ValueTree::Cell(vec![items[k-1].clone()]))); } return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","field cell index out of range",line,col)); }
+                if iv.numel()==items.len() && items.len()>1 { let selected:Vec<ValueTree>=items.iter().enumerate().filter(|(i,_)| iv.values()[*i]!=0.0).map(|(_,it)|it.clone()).collect(); return Ok(Value::CellTree(ValueTree::Cell(selected))); }
+                Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field cell vector index not in slice",line,col))
+            }
+        }
+    }
+    fn eval_field_index_value(&mut self, base:&Expr, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
+        let bv=self.eval_value_expr(base,None,line,col)?;
+        match bv {
+            Value::Numeric(_)|Value::Char(_)|Value::String(_)=>self.index_md_expr_value(bv,args,line,col),
+            Value::CellTree(ValueTree::Cell(items))=>self.index_cell_paren_items(&items,args,line,col),
+            Value::Struct(_)=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct array indexing not in slice",line,col)),
+            _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field index type not in slice",line,col)),
+        }
+    }
     fn eval_struct_field(&self, e:&Expr, line:usize, col:usize) -> Option<RtResult<Value>> {
         let (root,path)=expr_field_path(e)?;
         let mut cur=self.env.get(&root)?;
@@ -546,6 +630,7 @@ impl Runtime {
             }
             Expr::Var(n)=>{ if let Some(v)=self.env.get(n) { if matches!(v,Value::Cell(_)|Value::StringArray(_)|Value::CellTree(_)|Value::Struct(_)) { return Ok(v.clone()); } } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::Field(..)=>{ if let Some(res)=self.eval_struct_field(e,line,col) { return res; } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
+            Expr::FieldIndex(base,args)=>self.eval_field_index_value(base,args,line,col),
             Expr::Apply(name,args) if name=="struct" => {
                 if args.is_empty() { return Ok(Value::Struct(Vec::new())); }
                 if args.len()%2!=0 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","struct expects field/value pairs",line,col)); }
@@ -790,8 +875,22 @@ if iv.numel()==items.len() && items.len()>1 { let selected:Vec<ValueTree>=items.
             StmtKind::Assign(n,e) => { let val=self.eval_value_expr(e,None,s.line,s.col)?; let val=match val { Value::Cell(v)=>Value::CellTree(ValueTree::Cell(v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect())), other=>other }; self.env.insert(n.clone(),val); }
             StmtKind::FieldPathAssign(n, path, e) => {
                 let val=self.eval_value_expr(e,None,s.line,s.col)?;
+                let val=match val { Value::Cell(v)=>Value::CellTree(ValueTree::Cell(v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect())), other=>other };
                 let mut fields=match self.env.get(n).cloned() { None=>Vec::new(), Some(Value::Struct(f))=>f, Some(_)=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","field assignment target is not a struct",s.line,s.col)) };
                 set_struct_path(&mut fields,path,val,s.line,s.col)?;
+                self.env.insert(n.clone(),Value::Struct(fields));
+            }
+            StmtKind::FieldCellAssign(n, path, idx_e, rhs_e) => {
+                let rv=self.eval_value_expr(rhs_e,None,s.line,s.col)?;
+                let mut fields=match self.env.get(n).cloned() { Some(Value::Struct(f))=>f, Some(_)=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","field cell assignment target is not a struct",s.line,s.col)), None=>return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("undefined variable {n}"),s.line,s.col)) };
+                {
+                    let slot=get_struct_path_mut(&mut fields,path,s.line,s.col)?;
+                    let items=match slot { Value::CellTree(ValueTree::Cell(items))=>items, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","field cell brace assignment target is not a cell",s.line,s.col)) };
+                    let iv=self.eval_expr(idx_e,Some(items.len()),s.line,s.col)?; let k=self.index_int(&iv).map_err(|e| e.at(&self.file,s.line))?;
+                    if k<1 { return Err(RtError::new(ErrKind::Index,"MATLAB:badsubscript","field cell brace assignment out of bounds",s.line,s.col)); }
+                    let item=match rv { Value::CellTree(t)=>t, Value::Cell(v)=>{ let sub:Vec<ValueTree>=v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect(); ValueTree::Cell(sub) }, other=>other.to_tree() };
+                    if k>items.len() { while items.len()<k-1 { items.push(ValueTree::Numeric(MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)?)); } items.push(item); } else { items[k-1]=item; }
+                }
                 self.env.insert(n.clone(),Value::Struct(fields));
             }
             StmtKind::MultiAssign(names,e) => {
@@ -986,6 +1085,10 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
                     }
                 }
                 Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field access only supports catch err ErrorObject fields",line,col))
+            }
+            Expr::FieldIndex(_,_)=>{
+                let v=self.eval_value_expr(e,None,line,col)?;
+                match v { Value::Numeric(m)|Value::Char(m)|Value::String(m)=>Ok(m), _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","field index result is not numeric array",line,col)) }
             }
             Expr::Var(n)=>{
                 if let Some(v)=self.env.get(n) { return match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Ok(a.clone()), Value::Cell(_)|Value::StringArray(_)|Value::CellTree(_)=>Err(value_path_guard("cell/string-array variable",line,col)), Value::Struct(_)=>Err(RtError::new(ErrKind::Type,"matlabc:TypeError","struct cannot be used as numeric array",line,col)) }; }
@@ -1317,6 +1420,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::CellIndex(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell arrays not in core vm slice",0,0)),
         Expr::CellLit(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell literal not in core vm slice",0,0)),
         Expr::Field(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field access not in core vm slice",0,0)),
+        Expr::FieldIndex(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field indexing not in core vm slice",0,0)),
     }
     Ok(())
 }
@@ -1326,6 +1430,7 @@ fn compile_stmt(s:&Stmt, out:&mut Vec<CoreOp>, n:&mut usize, loops:&mut Vec<(usi
         StmtKind::CellAssign(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell arrays not in core vm slice",s.line,s.col)),
         StmtKind::CellIdxAssign(_,_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell arrays not in core vm slice",s.line,s.col)),
         StmtKind::FieldPathAssign(_,_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field assignment not in core vm slice",s.line,s.col)),
+        StmtKind::FieldCellAssign(_,_,_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field cell assignment not in core vm slice",s.line,s.col)),
         StmtKind::Expr(e)=>{ compile_expr(e,out,fns)?; out.push(CoreOp::Pop); }
         StmtKind::If(arms,els)=>{ let mut ends=Vec::new(); for (c,b) in arms { compile_expr(c,out,fns)?; let jf=out.len(); out.push(CoreOp::JumpFalse(0)); for st in b { compile_stmt(st,out,n,loops,fns)?; } let j=out.len(); out.push(CoreOp::Jump(0)); ends.push(j); let next=out.len(); if let Some(CoreOp::JumpFalse(t))=out.get_mut(jf){*t=next;} }
 if let Some(b)=els { for st in b { compile_stmt(st,out,n,loops,fns)?; } } let end=out.len(); for j in ends { if let Some(CoreOp::Jump(t))=out.get_mut(j){*t=end;} } }
@@ -2223,5 +2328,21 @@ mod tests {
         assert_eq!(rt.eval_str("arr=struct('a',{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         let mut vm=Runtime::new();
         let ce=vm.eval_core_vm("s=struct('a',1);").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
+    }
+    #[test] fn struct_field_index_and_cell_element_assign() {
+        let mut rt=Runtime::new();
+        rt.eval_str("s.a=[10 20 30]; x=s.a(2); r=s.a(1:2); y2=r(2); s.c={1,2}; s.c{2}=9; v=s.c{2}; s.c{3}=4; n=length(s.c); cp=s.c(1:2); ncp=length(cp);").unwrap();
+        assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(),20.0);
+        assert_eq!(rt.get_var("r").unwrap().values(),&[10.0,20.0]);
+        assert_eq!(rt.get_var("y2").unwrap().scalar_value().unwrap(),20.0);
+        assert_eq!(rt.get_var("v").unwrap().scalar_value().unwrap(),9.0);
+        assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),3.0);
+        assert_eq!(rt.get_var("ncp").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.eval_str("s.a(9);").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("s.c{9};").unwrap_err().identifier,"MATLAB:badsubscript");
+        assert_eq!(rt.eval_str("t=struct('a',1); t.a{1}=2;").unwrap_err().identifier,"matlabc:TypeError");
+        let mut vm=Runtime::new();
+        let ce=vm.eval_core_vm("x=s.a(1);").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
+        let ce2=vm.eval_core_vm("s.c{1}=2;").unwrap_err(); assert_eq!(ce2.identifier,"matlabc:UnsupportedSyntax"); assert!(ce2.message.contains("core vm"));
     }
 }
