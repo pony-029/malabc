@@ -5244,6 +5244,17 @@
    "symptom": "嵌套cell峰值784字节超过256字节budget却只报MW-BUDGET-002，未报MW-CELLPEAK-016",
    "title": "workspace约束校验须同时对照工作区预算而非仅段容量",
    "witness": "contracts/pilot_workspace.py"
+  },
+  {
+   "commit": "9a744783",
+   "id": "F478",
+   "root_cause": "samples_verifier_check把缺失verifier_id的None加入used集合后sorted排序崩溃，且fresh_check_clean连带失败",
+   "rule": "新增corevm_executable契约样本必须填verifier_id与verified_by，并用完整verify_all --with-runtime --selftest-red验证",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "新增STRUCT-05后VERIFY-ALL-SAMPLES-VERIFIERS报'<' not supported between NoneType and str",
+   "title": "corevm_executable样本必须带verifier_id/verified_by",
+   "witness": "flow/fullscale_r1594/runtime_contracts/failure_samples.json"
   }
  ],
  "groups": {
