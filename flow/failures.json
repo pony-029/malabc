@@ -5277,6 +5277,17 @@
    "symptom": "cargo clippy虽已无error但仍有70条warning，无法把alerts当硬门禁",
    "title": "clippy warning须机器修复+手工清零并加-D warnings门禁",
    "witness": "contracts/verify_all.py"
+  },
+  {
+   "commit": "a1c809dc",
+   "id": "F481",
+   "root_cause": "语法扩展跨解析/求值/赋值/CoreVM守卫多路径，单行风格插入易触发新clippy告警",
+   "rule": "扩展AST变体必须一次补齐parser/exec/eval/CoreVM显式边界与失败样本，同轮跑cargo clippy -D warnings清零新增告警",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "新增Expr::FieldIndex与FieldCellAssign后需补Expr匹配所有位置，且clippy立即报新增相邻if格式与&mut Vec签名告警",
+   "title": "扩展字段索引/字段Cell赋值须同步parser/exec/CoreVM并复跑clippy",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
