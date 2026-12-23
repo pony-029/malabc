@@ -665,8 +665,8 @@
     }
   },
   "behavior_spec_counts": {
-    "failure_samples": 138,
+    "failure_samples": 145,
     "unsupported_registry_entries": 18,
-    "value_boundary_entries": 24
+    "value_boundary_entries": 25
   }
 }

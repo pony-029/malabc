@@ -504,6 +504,67 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    fn eval_cellfun(&mut self, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
+        if args.len()<2 { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","cellfun expects at least 2 args",line,col)); }
+        let fv=self.eval_value_expr(&args[0],None,line,col)?;
+        let fname=fv.as_text().ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun function name must be char/string",line,col))?;
+        let allowed=["length","numel","isempty","iscell","isstruct","ischar","isstring","class"];
+        if !allowed.contains(&fname.as_str()) { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("cellfun builtin {fname} not in slice"),line,col)); }
+        let cv=self.eval_value_expr(&args[1],None,line,col)?;
+        let items:Vec<ValueTree>=match cv {
+            Value::CellTree(ValueTree::Cell(v))=>v,
+            Value::Cell(v)=>v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect(),
+            _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun expects cell array",line,col)),
+        };
+        let mut uniform=true; let mut idx=2;
+        while idx<args.len() {
+            if idx+1>=args.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun option missing value",line,col)); }
+            let ov=self.eval_value_expr(&args[idx],None,line,col)?;
+            let oname=ov.as_text().ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun option name must be char/string",line,col))?;
+            if oname=="UniformOutput" {
+                let vv=self.eval_value_expr(&args[idx+1],None,line,col)?;
+                uniform=match vv {
+                    Value::Numeric(m)=>{
+                        if m.numel()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects scalar logical",line,col)); }
+                        let x=m.scalar_value().map_err(map_kerr)?;
+                        if x==0.0 { false } else if x==1.0 { true } else { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects 0 or 1",line,col)); }
+                    }
+                    _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects logical scalar",line,col)),
+                };
+            } else if oname=="ErrorHandler" {
+                return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun ErrorHandler not in slice",line,col));
+            } else {
+                return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("unknown cellfun option {oname}"),line,col));
+            }
+            idx+=2;
+        }
+        if fname=="class" && uniform { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun class requires UniformOutput false",line,col)); }
+        let mut nums:Vec<f64>=Vec::new(); let mut outs:Vec<ValueTree>=Vec::new();
+        for t in &items {
+            if fname=="class" {
+                let txt=Value::from_tree(t).map(|v|v.class_name().to_string()).unwrap_or_else(|| "unknown".to_string());
+                let m=text_to_md(&txt,DType::Char).map_err(|e| e.at(&self.file,line))?;
+                outs.push(ValueTree::Char(m)); continue;
+            }
+            let v=match fname.as_str() {
+                "length"=>value_tree_length(t),
+                "numel"=>value_tree_numel(t),
+                "isempty"=>if value_tree_isempty(t) {1.0} else {0.0},
+                "iscell"=>if matches!(t,ValueTree::Cell(_)) {1.0} else {0.0},
+                "isstruct"=>if matches!(t,ValueTree::Struct(_)) {1.0} else {0.0},
+                "ischar"=>if matches!(t,ValueTree::Char(_)) {1.0} else {0.0},
+                "isstring"=>if matches!(t,ValueTree::String(_)|ValueTree::StringArray(_)) {1.0} else {0.0},
+                _=>unreachable!(),
+            };
+            if uniform { nums.push(v); } else { outs.push(ValueTree::Numeric(MdArray::scalar(v))); }
+        }
+        if fname=="class" { return Ok(Value::CellTree(ValueTree::Cell(outs))); }
+        if uniform {
+            let len=nums.len();
+            let arr=if len==0 { MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)? } else { MdArray::from_vec(&[1,len],nums).map_err(map_kerr)? };
+            Ok(Value::Numeric(arr))
+        } else { Ok(Value::CellTree(ValueTree::Cell(outs))) }
+    }
     fn index_md_expr_value(&mut self, v:Value, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
         if args.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","index expects at least 1 arg",line,col)); }
         let len=md_ref(&v).map(|m|m.numel()).unwrap_or(0);
@@ -715,6 +776,7 @@ impl Runtime {
             Expr::Var(n)=>{ if let Some(v)=self.env.get(n) { if matches!(v,Value::Cell(_)|Value::StringArray(_)|Value::CellTree(_)|Value::Struct(_)) { return Ok(v.clone()); } } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::Field(..)=>{ if let Some(res)=self.eval_struct_field(e,line,col) { return res; } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::FieldIndex(base,args)=>self.eval_field_index_value(base,args,line,col),
+            Expr::Apply(name,args) if name=="cellfun" => self.eval_cellfun(args,line,col),
             Expr::Apply(name,args) if name=="struct" => {
                 if args.is_empty() { return Ok(Value::Struct(Vec::new())); }
                 if args.len()%2!=0 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","struct expects field/value pairs",line,col)); }
@@ -1339,7 +1401,6 @@ if dims.len()==1 { dims.push(dims[0]); }
                             "mean" => v.mean_auto(), "max" => v.max_auto(), "min" => v.min_auto(), "any" => v.any_all(), "all" => v.all_all(), "diff" => v.diff().map_err(map_kerr)?, _=>unreachable!() };
                         Ok(out)
                     }
-                    "cellfun" => Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun not in slice",line,col)),
                     "struct" => Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in slice",line,col)),
                     _=> Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function {name}"),line,col)),
                 }
@@ -1424,6 +1485,30 @@ fn fmt_disp_struct(fields:&[(String,Value)]) -> String {
         for ln in it { s.push_str(&format!("    {}\n",ln)); }
     }
     s
+}
+fn value_tree_length(t:&ValueTree)->f64 {
+    match t {
+        ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>*m.shape().iter().max().unwrap_or(&0) as f64,
+        ValueTree::Cell(items)=>items.len() as f64,
+        ValueTree::StringArray(rows)=>rows.len() as f64,
+        ValueTree::Struct(_)=>1.0,
+    }
+}
+fn value_tree_numel(t:&ValueTree)->f64 {
+    match t {
+        ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>m.numel() as f64,
+        ValueTree::Cell(items)=>items.len() as f64,
+        ValueTree::StringArray(rows)=>rows.len() as f64,
+        ValueTree::Struct(_)=>1.0,
+    }
+}
+fn value_tree_isempty(t:&ValueTree)->bool {
+    match t {
+        ValueTree::Numeric(m)|ValueTree::Char(m)|ValueTree::String(m)=>m.numel()==0,
+        ValueTree::Cell(items)=>items.is_empty(),
+        ValueTree::StringArray(rows)=>rows.is_empty(),
+        ValueTree::Struct(_)=>false,
+    }
 }
 fn fmt_disp(v: &MdArray) -> String {
     if v.dtype()==DType::String { let txt:String = v.values().iter().map(|&x| char::from_u32(x.round() as u32).unwrap_or('?')).collect(); return format!("{}\n", txt); }
@@ -2441,5 +2526,28 @@ mod tests {
         let mut vm=Runtime::new();
         let ce=vm.eval_core_vm("s.a(1)=5;").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
         let ce2=vm.eval_core_vm("s.c(1)={9};").unwrap_err(); assert_eq!(ce2.identifier,"matlabc:UnsupportedSyntax"); assert!(ce2.message.contains("core vm"));
+    }
+    #[test] fn cellfun_minimal_whitelist_uniform_and_errors() {
+        let mut rt=Runtime::new();
+        rt.eval_str("s=struct(); x=cellfun('length',{1,2,[1 2 3]}); y=cellfun('isempty',{[],1}); z=cellfun('numel',{1,[1 2 3]}); c=cellfun('class',{1,'hi'},'UniformOutput',0); n=length(c); c1=c{1}; c2=c{2}; u=cellfun('length',{1,2},'UniformOutput',0); nu=length(u); u1=u{1}; ss=cellfun('isstruct',{s,1}); ii=cellfun('iscell',{{1},1}); cc=cellfun('ischar',{'a',1});").unwrap();
+        assert_eq!(rt.get_var("x").unwrap().values(),&[1.0,1.0,3.0]);
+        assert_eq!(rt.get_var("y").unwrap().values(),&[1.0,0.0]);
+        assert_eq!(rt.get_var("z").unwrap().values(),&[1.0,3.0]);
+        assert_eq!(rt.get_var("n").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.get_var("c1").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"double");
+        assert_eq!(rt.get_var("c2").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"char");
+        assert_eq!(rt.get_var("nu").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.get_var("u1").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("ss").unwrap().values(),&[1.0,0.0]);
+        assert_eq!(rt.get_var("ii").unwrap().values(),&[1.0,0.0]);
+        assert_eq!(rt.get_var("cc").unwrap().values(),&[1.0,0.0]);
+        assert_eq!(rt.eval_str("x=cellfun('strjoin',{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("x=cellfun(1,{1,2});").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun('length',5);").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun('class',{1,2});").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun('isempty',{1},'ErrorHandler','e');").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("x=cellfun('isempty',{1},'UniformOutput');").unwrap_err().identifier,"matlabc:TypeError");
+        let mut vm=Runtime::new();
+        let ce=vm.eval_core_vm("x=cellfun('length',{1,2});").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
     }
 }

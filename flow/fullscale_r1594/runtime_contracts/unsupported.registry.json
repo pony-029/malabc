@@ -150,8 +150,8 @@
       "id": "U-CELLFUN",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellfun builtin",
-      "reason": "cellfun/function-handle iteration not in slice; AST/CoreVM explicit UnsupportedSyntax; Stage6 gap",
+      "source_pattern": "cellfun non-whitelist builtin / ErrorHandler / function handle / CoreVM",
+      "reason": "AST cellfun minimal whitelist implemented (text function names length/numel/isempty/iscell/isstruct/ischar/isstring/class, UniformOutput 0/1); function handles/@, ErrorHandler, non-whitelisted builtins and CoreVM cellfun remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -165,5 +165,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "d1ecc7d1ba37eeb12095e679a9454ae978ba5f2be1032728ca1f8b3099290287"
+  "content_sha256": "d2d3ca9ce90be44c0d468fd2aac43871784b86a60fe4cc9124463a521357bb5d"
 }

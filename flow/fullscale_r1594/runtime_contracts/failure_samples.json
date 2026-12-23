@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 23:25:35",
+  "generated_at": "2026-12-23 23:35:46",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1397,10 +1397,43 @@
     },
     {
       "id": "CELLFUN-01",
-      "category": "cellfun/explicit-boundary",
-      "source": "x=cellfun('length',{1,2});",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "check_kind": "executable",
+      "category": "cellfun/minimal-whitelist-uniform",
+      "source": "s=struct(); x=cellfun('length',{1,2,[1 2 3]}); y=cellfun('isempty',{[],1}); z=cellfun('numel',{1,[1 2 3]}); c=cellfun('class',{1,'hi'},'UniformOutput',0); n=length(c); c1=c{1}; c2=c{2}; u=cellfun('length',{1,2},'UniformOutput',0); nu=length(u); u1=u{1}; ss=cellfun('isstruct',{s,1}); ii=cellfun('iscell',{{1},1}); cc=cellfun('ischar',{'a',1});",
+      "expect_vars": {
+        "x": [
+          1,
+          1,
+          3
+        ],
+        "y": [
+          1,
+          0
+        ],
+        "z": [
+          1,
+          3
+        ],
+        "n": 2,
+        "nu": 2,
+        "u1": 1,
+        "ss": [
+          1,
+          0
+        ],
+        "ii": [
+          1,
+          0
+        ],
+        "cc": [
+          1,
+          0
+        ]
+      },
+      "expect_text_vars": {
+        "c1": "double",
+        "c2": "char"
+      },
+      "check_kind": "structured",
       "implemented": true
     },
     {
@@ -1654,6 +1687,65 @@
       "implemented": true,
       "verified_by": "contracts_tests",
       "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-02",
+      "category": "cellfun/non-whitelist-builtin-boundary",
+      "source": "x=cellfun('strjoin',{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-03",
+      "category": "cellfun/corevm-boundary",
+      "source": "x=cellfun('length',{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-04",
+      "category": "cellfun/non-cell-input",
+      "source": "x=cellfun('length',5);",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-05",
+      "category": "cellfun/non-text-function-name",
+      "source": "x=cellfun(1,{1,2});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-06",
+      "category": "cellfun/class-requires-uniform-false",
+      "source": "x=cellfun('class',{1,2});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-07",
+      "category": "cellfun/errorhandler-boundary",
+      "source": "x=cellfun('isempty',{1},'ErrorHandler','e');",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-08",
+      "category": "cellfun/option-missing-value",
+      "source": "x=cellfun('isempty',{1},'UniformOutput');",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1671,5 +1763,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "368940ce0498e076f77935fff946a53c3a274177d9babe08855cfd5e23c09e7c"
+  "content_sha256": "0d7ed7eabc94ebb968ea3230ad2663aab2141e0c7d759e5620ad71e4d6a9a470"
 }

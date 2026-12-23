@@ -128,7 +128,8 @@ fn unsupported_registry_structure_and_boundary_behaviors() {
     assert_eq!(eval("c={1,2}; c(1)=9;").unwrap_err().identifier,"matlabc:TypeError");
     assert_eq!(vm.eval_core_vm("x=cellstr(\"ab\");").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-CELLFUN").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
-    assert_eq!(eval("x=cellfun('length',{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    assert!(eval("x=cellfun('length',{1,2});").is_ok());
+    assert_eq!(eval("x=cellfun('strjoin',{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     let e=entries.iter().find(|x| x["id"]=="U-STRUCT").unwrap(); assert_eq!(e["identifier"],"matlabc:UnsupportedSyntax");
     assert!(eval("s=struct('a',1); y=s.a;").is_ok());
     assert_eq!(eval("s=struct('a',{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");

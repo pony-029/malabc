@@ -219,12 +219,12 @@
     {
       "id": "V-Guard-Cellfun",
       "status": "guarded_unsupported",
-      "source_path": "cellfun builtin explicit boundary (AST/CoreVM)",
+      "source_path": "cellfun non-whitelist builtin / ErrorHandler / CoreVM explicit boundary",
       "evidence_samples": [
-        "CELLFUN-01"
+        "CELLFUN-02"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "cellfun/function-handle iteration not in slice; explicit UnsupportedSyntax"
+      "note": "Minimal cellfun whitelist implemented; handles/ErrorHandler/non-whitelist/CoreVM remain guarded"
     },
     {
       "id": "V-Guard-Struct",
@@ -290,6 +290,16 @@
         "STRUCT-20"
       ],
       "note": "AST scalar struct slice migrated; struct array and CoreVM struct remain guarded by U-STRUCT"
+    },
+    {
+      "id": "V-Alignment-CellfunMinimal",
+      "status": "value_migrated",
+      "source_path": "AST cellfun minimal whitelist (length/numel/isempty/iscell/isstruct/ischar/isstring/class) + UniformOutput 0/1",
+      "evidence_samples": [
+        "CELLFUN-01",
+        "CELLFUN-04"
+      ],
+      "note": "Text-name builtin subset and uniform/non-uniform output migrated; handles/ErrorHandler/non-whitelist/CoreVM guarded by U-CELLFUN"
     }
   ],
   "registry_allowlist": {
@@ -423,8 +433,8 @@
     }
   },
   "summary": {
-    "entries": 24,
-    "value_migrated": 14,
+    "entries": 25,
+    "value_migrated": 15,
     "guarded_unsupported": 8,
     "md_core": 1,
     "implementation_detail": 1,
@@ -439,7 +449,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "8afec7512f7ddcd735029e35d70d333341bc9452530e1d8bb56f7906d9f981a7",
+  "content_sha256": "63404076563b7e95ef0d1d91f3471d461aa561bf05d5150c26c853aa1a2c3196",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
