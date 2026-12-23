@@ -24,8 +24,8 @@
       "id": "U-SYN-CELL-STRUCT",
       "kind": "syntax",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "{} / . field",
-      "reason": "AST restricted cell slice implemented (literal/c{i}/growth/disp/iscell/[c{:}]); CoreVM cell + full cs-list/cellfun/struct object model pending M4",
+      "source_pattern": "{} / nested cs-list / struct object model",
+      "reason": "AST restricted cell slice implemented (literal/c{i}/growth/disp/iscell/[c{:}]) and minimal AST struct fields implemented; CoreVM cell + full cs-list/cellfun/struct object model pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -159,11 +159,11 @@
       "id": "U-STRUCT",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "struct() / struct field access / field assignment s.a=1",
-      "reason": "Struct type/field access not implemented; struct() AST/CoreVM explicit UnsupportedSyntax; field assignment s.a=1 rejected at ParseError",
+      "source_pattern": "struct() builtin / CoreVM struct field access and assignment",
+      "reason": "AST minimal Value::Struct implemented (s.a=1 field assign, s.a read, isstruct/class/disp, ValueTree::Struct); struct() builtin + CoreVM struct operations + nested/array structs pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "454e2b6b97173b420c0aea77501301f67671b6d7018a190a0dc00ca2c8217fd1"
+  "content_sha256": "bd8f76adb615108546a25b58d90e3f377d1ebdcb7711adf0044724b0ab3c1593"
 }

@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 00:14:41",
+  "generated_at": "2026-12-23 22:54:02",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1413,10 +1413,51 @@
     },
     {
       "id": "STRUCT-02",
-      "category": "struct/field-assign-parse-boundary",
-      "source": "s.a=1;",
-      "expect_error": "matlabc:ParseError",
+      "category": "struct/field-assign-read",
+      "source": "s.a=1; s.b=2; s.a=3; y=s.a; n=isstruct(s); cls=class(s);",
+      "expect_vars": {
+        "y": 3,
+        "n": 1
+      },
+      "expect_text_vars": {
+        "cls": "struct"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-03",
+      "category": "struct/missing-field",
+      "source": "s.a=1; z=s.b;",
+      "expect_error": "MATLAB:nonExistentField",
       "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-04",
+      "category": "struct/non-struct-field-assign",
+      "source": "x=1; x.a=2;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-05",
+      "category": "struct/corevm-boundary",
+      "source": "s.a=1;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-06",
+      "category": "struct/disp",
+      "source": "s.a=1; disp(s);",
+      "expect_output_contains": "a: 1",
+      "check_kind": "structured",
       "implemented": true
     }
   ],
@@ -1435,5 +1476,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "510527884d4a257176e007ebe5f287cdf2d149b3235cc60e1cd70012812245f5"
+  "content_sha256": "2b6319d2af0518e09b07dc2d51bb39e353f6ec4f4b464b59196e9200666895c4"
 }

@@ -271,6 +271,18 @@
       ],
       "registry_id": null,
       "note": "StringArray minimal ops: scalar/range/mask index, assign, +concat(String/Char/StringArray), ==/~= same-length, strjoin, cellstr/class/isstring/length/numel/isempty/disp; other operators s*2 remain U-STR-ARRAY (STR-08)"
+    },
+    {
+      "id": "V-Alignment-StructFields",
+      "status": "value_migrated",
+      "source_path": "Value::Struct minimal field assign/read/disp/isstruct/class (AST) + ValueTree::Struct canonical adapter",
+      "evidence_samples": [
+        "STRUCT-02",
+        "STRUCT-03",
+        "STRUCT-04",
+        "STRUCT-06"
+      ],
+      "note": "AST struct field slice migrated; struct() builtin and CoreVM struct remain guarded by U-STRUCT"
     }
   ],
   "registry_allowlist": {
@@ -404,8 +416,8 @@
     }
   },
   "summary": {
-    "entries": 23,
-    "value_migrated": 13,
+    "entries": 24,
+    "value_migrated": 14,
     "guarded_unsupported": 8,
     "md_core": 1,
     "implementation_detail": 1,
@@ -420,7 +432,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "9620e692c4836d0a381bfc572f72b90210ca5af05f2378d8b35f960a890ec6fe",
+  "content_sha256": "ccdeff1ec9ac96cbb087f11ebc55d91e753d480aa93488ff35c06f6444bfa52b",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
