@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 23:51:27",
+  "generated_at": "2026-12-24 00:00:38",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1777,6 +1777,100 @@
       "implemented": true,
       "verified_by": "contracts_tests",
       "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-09",
+      "category": "cellfun/multi-cell-scalar-reductions",
+      "source": "a=cellfun('sum',{[1 2 3],[4 5]}); b=cellfun('mean',{[2 4],[6]}); c=cellfun('plus',{1,2},{10,20}); d=cellfun('max',{3,8},{7,2}); e=cellfun('min',{3,8},{7,2}); m1=cellfun('max',{[1 5 2],[4]}); m2=cellfun('min',{[1 5 2],[4]}); n=cellfun('sum',{1,2},'UniformOutput',false); nn=length(n); n1=n{1};",
+      "expect_vars": {
+        "a": [
+          6,
+          9
+        ],
+        "b": [
+          3,
+          6
+        ],
+        "c": [
+          11,
+          22
+        ],
+        "d": [
+          7,
+          8
+        ],
+        "e": [
+          3,
+          2
+        ],
+        "m1": [
+          5,
+          4
+        ],
+        "m2": [
+          1,
+          4
+        ],
+        "nn": 2,
+        "n1": 1
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-10",
+      "category": "cellfun/multi-cell-size-mismatch",
+      "source": "x=cellfun('plus',{1,2},{10});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-11",
+      "category": "cellfun/unary-extra-cell-input",
+      "source": "x=cellfun('sum',{1},{2});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-12",
+      "category": "cellfun/binary-non-numeric-elements",
+      "source": "x=cellfun('plus',{'a'},{1});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "LOGICAL-03",
+      "category": "logical/logical-islogical-builtins",
+      "source": "l=logical([1 0 2]); il=islogical(l); i5=islogical(5); ilt=islogical(true); cls=class(l);",
+      "expect_vars": {
+        "l": [
+          1,
+          0,
+          1
+        ],
+        "il": 1,
+        "i5": 0,
+        "ilt": 1
+      },
+      "expect_text_vars": {
+        "cls": "logical"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "LOGICAL-04",
+      "category": "logical/islogical-corevm-boundary",
+      "source": "x=islogical(1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -1794,5 +1888,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "7e8c96a13f77660564f17dfcc562b77f1ac20f265228d6c231c6b0858c2491c2"
+  "content_sha256": "e45da579f167972c01253ad9020b0d07b9747204bd828cfadd50d2d346b7e044"
 }

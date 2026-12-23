@@ -196,7 +196,8 @@
       "evidence_samples": [
         "CELL-06",
         "STRING-01",
-        "LOGICAL-02"
+        "LOGICAL-02",
+        "LOGICAL-04"
       ],
       "registry_id": null,
       "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray/Struct/true-false UnsupportedSyntax; evidence via CoreVM tests/parity ledger"
@@ -295,21 +296,23 @@
     {
       "id": "V-Alignment-CellfunMinimal",
       "status": "value_migrated",
-      "source_path": "AST cellfun minimal whitelist (length/numel/isempty/iscell/isstruct/ischar/isstring/class) + UniformOutput 0/1",
+      "source_path": "AST cellfun minimal whitelist (length/numel/isempty/iscell/isstruct/ischar/isstring/class/sum/mean/max/min) + multi-cell inputs (<=2) + UniformOutput 0/1/false/true",
       "evidence_samples": [
         "CELLFUN-01",
-        "CELLFUN-04"
+        "CELLFUN-04",
+        "CELLFUN-09"
       ],
-      "note": "Text-name builtin subset and uniform/non-uniform output migrated; handles/ErrorHandler/non-whitelist/CoreVM guarded by U-CELLFUN"
+      "note": "Text-name builtin subset, scalar reductions and <=2 Cell inputs migrated; handles/ErrorHandler/non-whitelist/>2 cells/CoreVM guarded by U-CELLFUN"
     },
     {
       "id": "V-Alignment-LogicalConstants",
       "status": "value_migrated",
-      "source_path": "AST logical constants true/false (Var and true()/false()/true(m,n) with DType::Bool)",
+      "source_path": "AST logical constants true/false + islogical/logical builtins (DType::Bool)",
       "evidence_samples": [
-        "LOGICAL-01"
+        "LOGICAL-01",
+        "LOGICAL-03"
       ],
-      "note": "Logical constants/functions migrated in AST; CoreVM true/false remains explicit UnsupportedSyntax"
+      "note": "Logical constants/functions and logical/islogical migrated in AST; CoreVM true/false/islogical remains explicit UnsupportedSyntax"
     }
   ],
   "registry_allowlist": {
@@ -459,7 +462,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "ba1b6f44e36c0d8ad8e516fc07e723b395750b02debd60ccc914750528ce9246",
+  "content_sha256": "135ea73d7e06a5d2ae60c7f706ec3d8e46c86ace26a05f026a55351441650da2",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
