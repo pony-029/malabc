@@ -5321,6 +5321,17 @@
    "symptom": "MATLAB中true既可作变量也可作true(m,n)调用，只实现Expr::Var会漏掉true()形式",
    "title": "逻辑常量true/false要同时覆盖裸变量与函数调用两路径",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "be64be98",
+   "id": "F485",
+   "root_cause": "可选参数与多Cell输入共享尾部args，需要先eval识别选项名并分类，再校验输入个数与函数类别",
+   "rule": "实现带选项的多输入cellfun时先按文本识别选项成对消耗，再收集Cell输入并校验最多2个/同长度/一元二元arity",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "cellfun参数流同时可含Cell变量与UniformOutput/ErrorHandler字符串，简单按位置切分会把选项当输入",
+   "title": "cellfun多Cell扩展须先区分选项字符串与Cell输入并显式校验arity",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
