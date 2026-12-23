@@ -5299,6 +5299,17 @@
    "symptom": "新增三个Struct写路径arm后core_vm_functions_calls_recursion_multi_output测试STATUS_STACK_OVERFLOW",
    "title": "exec_stmt大分支会撑大递归栈帧导致栈溢出",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "81ce6e7b",
+   "id": "F483",
+   "root_cause": "运行时切片未实现true/false常量或括号函数，测试直接照搬MATLAB写法",
+   "rule": "实现新选项参数前先查已支持字面量/内建，测试用当前切片已实现形式，并把缺少的常量登记为边界",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "cellfun UniformOutput测试使用false时报MATLAB:UndefinedVariable undefined variable false",
+   "title": "新增选项参数测试先确认常量已实现(true/false缺失用0/1)",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
