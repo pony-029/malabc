@@ -5288,6 +5288,17 @@
    "symptom": "新增Expr::FieldIndex与FieldCellAssign后需补Expr匹配所有位置，且clippy立即报新增相邻if格式与&mut Vec签名告警",
    "title": "扩展字段索引/字段Cell赋值须同步parser/exec/CoreVM并复跑clippy",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "ec27d305",
+   "id": "F482",
+   "root_cause": "大段局部变量和执行逻辑直接内联在exec_stmt中，增大每个递归帧的栈占用",
+   "rule": "exec_stmt等递归热点新增复杂写路径必须抽成独立方法缩小帧，并回归深递归测试",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "新增三个Struct写路径arm后core_vm_functions_calls_recursion_multi_output测试STATUS_STACK_OVERFLOW",
+   "title": "exec_stmt大分支会撑大递归栈帧导致栈溢出",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
