@@ -159,11 +159,11 @@
       "id": "U-STRUCT",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "struct() builtin / CoreVM struct field access and assignment",
-      "reason": "AST minimal Value::Struct implemented (nested s.a.b field path assign/read, cell literal field store, isfield/fieldnames/isstruct/class/disp, ValueTree::Struct); struct() builtin + CoreVM struct ops + struct arrays pending M4",
+      "source_pattern": "struct('a',{1,2}) struct array / CoreVM struct",
+      "reason": "AST scalar Value::Struct implemented (nested field paths, cell field + s.c{i} read, struct() field/value constructor, isfield/fieldnames/isstruct/class/disp, ValueTree::Struct); struct array creation (Cell RHS) and CoreVM struct remain explicit UnsupportedSyntax pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "b7f7e456af86897ed8ccc3e2eb1fd78c8e9a957be04b8336b7ca2e5409d83fe1"
+  "content_sha256": "106db2e7c21394daf43ae0fb9790216a7b10c53654ce267dcc3c7c52dcad1270"
 }

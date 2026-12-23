@@ -633,6 +633,10 @@ def main():
         rt_ok=t.returncode==0 and m is not None and m.group(2)=='0'
         rb=subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         rt_ok=rt_ok and rb.returncode==0
+        cl=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cl_ok=cl.returncode==0
+        print('VERIFY-ALL-CLIPPY:',{'clippy_ok':cl_ok,'tail':cl.stdout.decode('utf-8','replace')[-200:] if not cl_ok else ''})
+        good=good and cl_ok
         pr=subprocess.run([sys.executable,os.path.join(ROOT,'flow','fullscale_r1594','run_corevm_parity.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         pout=pr.stdout.decode('utf-8','replace').strip().splitlines()
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})
