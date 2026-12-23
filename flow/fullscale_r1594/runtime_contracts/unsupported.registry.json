@@ -150,8 +150,8 @@
       "id": "U-CELLFUN",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellfun handle value assignment / non-whitelist builtin / >2 cells / ErrorHandler / CoreVM",
-      "reason": "AST cellfun whitelist + named @handle and anonymous @(args) expr handles implemented (closure env read, <=2 Cell inputs, UniformOutput 0/1/false/true, user/anon error propagation, arity/type validation); handle-value assignment, non-whitelisted builtins, >2 cell inputs, ErrorHandler and CoreVM cellfun remain explicit UnsupportedSyntax",
+      "source_pattern": "cellfun builtin-handle direct call / >2 cells / ErrorHandler / unknown handle / CoreVM",
+      "reason": "AST cellfun whitelist + named/anonymous handles implemented, including handle variables stored in Runtime handles with captured env, cellfun(f/g/h,cells), direct user/anonymous handle call f(args), copy g2=f, error propagation and arity/type validation; builtin handle direct call, unknown handles, >2 cell inputs, ErrorHandler and CoreVM cellfun remain explicit UnsupportedSyntax",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -159,11 +159,11 @@
       "id": "U-STRUCT",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "struct('a',{1,2}) struct array / brace range {1:2} / CoreVM struct",
-      "reason": "AST scalar Value::Struct fully implemented for minimal slice (nested struct/cell, alias copy-on-assign value semantics, subfield errors, field matrix index read/write, field cell read/write/delete/paren assign, scalar struct() constructor, isfield/fieldnames/isstruct/class/logical/disp, ValueTree::Struct); struct array creation/index, brace range {lo:hi} read/write and CoreVM struct remain explicit UnsupportedSyntax pending M4",
+      "source_pattern": "struct('a',{1,2}) struct array / single-output brace range {1:2} / brace range assign / CoreVM struct",
+      "reason": "AST scalar Value::Struct implemented (nested struct/cell, alias copy-on-assign, subfield errors, field matrix index read/write, field cell read/write/delete/paren assign, struct() scalar constructor, isfield/fieldnames/isstruct/class/logical/disp, ValueTree::Struct, [a,b]=s.c{1:2} cs-list multi-assign); struct array creation/index, single-output brace range read, brace range assignment and CoreVM struct remain explicit UnsupportedSyntax pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "d49fe0ce53e9f38ac72ded0c9e13b19703e8029315f9fe3174955386f10b59aa"
+  "content_sha256": "d3d284b17b3d24735e49d44b017c3d6043f9c572b1aea0053c5d827c8a2c3e2c"
 }

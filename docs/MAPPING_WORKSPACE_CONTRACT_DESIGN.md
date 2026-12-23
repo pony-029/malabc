@@ -194,3 +194,8 @@ struct FunctionMapping {
 - `cellfun(@(x) expr, cells)` 最小匿名表达式句柄已实现（闭包读取、最多 2 参数、均匀/非均匀输出、异常传播与 arity/类型校验）；句柄值赋变量、ErrorHandler、未知句柄、>2 Cell 与 CoreVM 保持显式边界。
 - `verify_all --with-runtime` 新增 `VERIFY-ALL-CLIPPY-EXTRA`：对 `matlabc-rt` 与 `matlabc-contracts` 运行 `cargo clippy -- -D warnings`；当前 runtime/kernel/contracts 三者均 0 warning。
 - 当前读数：runtime 75/75、kernel 15/15、parity 114/114、contracts 7/7、samples 177/classified 34、boundary 26（16/8/1+1）、workspace red 11/11、same_source True、call_graph 1/1、验签链 gen66。
+
+## 22. Stage6 增量：句柄变量/直接调用与结构体 cs-list 多输出
+- Runtime 新增句柄表 `HandleDef::Named/Anon`，支持 `f=@twice`、`g=@(x) x+1`、闭包捕获 `h=@(x) x+k`、句柄复制 `g2=f`、`cellfun(f/g/h,...)` 与直接调用 `f(args)`；内置句柄直接调用与内联句柄数值运算保持显式边界。
+- `eval_multi` 支持 `[a,b]=s.c{1:2}` / `[u,v]=c{1:2}` 花括号范围 cs-list 多输出，数量不匹配 `MATLAB:TooManyOutputs`；单输出 `s.c{1:2}` 与范围赋值仍显式边界。
+- 当前读数：runtime 76/76、kernel 15/15、parity 114/114、contracts 7/7、clippy runtime/rt/contracts 全 0 warning，samples 181/classified 34、boundary 26、workspace 11/11、same_source True、chain gen67。

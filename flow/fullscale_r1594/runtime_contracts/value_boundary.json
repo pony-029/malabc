@@ -225,16 +225,16 @@
       "evidence_samples": [
         "CELLFUN-02",
         "CELLFUN-21",
-        "CELLFUN-22",
-        "CELLFUN-26"
+        "CELLFUN-26",
+        "CELLFUN-30"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "Named/anonymous handles and builtin whitelist implemented; handle-value assignment/non-whitelist/>2 cells/ErrorHandler/CoreVM remain guarded by U-CELLFUN"
+      "note": "Named/anonymous handle variables, direct user handle calls and whitelist implemented; builtin handle direct call, non-whitelist/>2 cells/ErrorHandler/CoreVM remain guarded by U-CELLFUN"
     },
     {
       "id": "V-Guard-Struct",
       "status": "guarded_unsupported",
-      "source_path": "struct array creation/index / brace range {lo:hi} / CoreVM struct explicit boundary",
+      "source_path": "struct array creation/index / single-output brace range / brace range assign / CoreVM struct explicit boundary",
       "evidence_samples": [
         "STRUCT-01",
         "STRUCT-29",
@@ -242,7 +242,7 @@
         "STRUCT-31"
       ],
       "registry_id": "U-STRUCT",
-      "note": "Scalar struct fields/index/cell writes implemented; struct array creation/index, brace range read/write and CoreVM struct remain guarded by U-STRUCT"
+      "note": "Scalar struct fields/index/cell writes and [a,b]=s.c{1:2} cs-list multi-assign implemented; struct array creation/index, single-output brace range, range assignment and CoreVM struct remain guarded by U-STRUCT"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -302,14 +302,16 @@
         "STRUCT-28",
         "STRUCT-29",
         "STRUCT-30",
-        "STRUCT-31"
+        "STRUCT-31",
+        "STRUCT-32",
+        "STRUCT-33"
       ],
       "note": "AST scalar struct slice (nested struct/cell, alias value semantics, subfield errors) migrated; struct array and CoreVM struct remain guarded by U-STRUCT"
     },
     {
       "id": "V-Alignment-CellfunMinimal",
       "status": "value_migrated",
-      "source_path": "AST cellfun minimal whitelist + named @handles + anonymous @(args) expr handles (closure env, error propagation, <=2 Cell inputs, UniformOutput 0/1/false/true)",
+      "source_path": "AST cellfun minimal whitelist + named/anonymous direct handles + handle variables/direct calls (captured env, error propagation, <=2 Cell inputs, UniformOutput 0/1/false/true)",
       "evidence_samples": [
         "CELLFUN-01",
         "CELLFUN-04",
@@ -328,7 +330,9 @@
         "CELLFUN-26",
         "CELLFUN-27",
         "CELLFUN-28",
-        "CELLFUN-29"
+        "CELLFUN-29",
+        "CELLFUN-22",
+        "CELLFUN-31"
       ],
       "note": "Whitelist, named/anonymous handles, scalar reductions, empty/mixed dims, <=2 Cell inputs migrated; guarded limits remain explicit"
     },
@@ -490,7 +494,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "08d96dff0d504c771aa2108df6ba6778399055f175d4aa418565f7ce26624653",
+  "content_sha256": "d9a12c397a53bab0337198613b82b5e6ec0fd9b7ad8b0887332317a777c502d8",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
