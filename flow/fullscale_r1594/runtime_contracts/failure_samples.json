@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 23:35:46",
+  "generated_at": "2026-12-23 23:51:27",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1398,7 +1398,7 @@
     {
       "id": "CELLFUN-01",
       "category": "cellfun/minimal-whitelist-uniform",
-      "source": "s=struct(); x=cellfun('length',{1,2,[1 2 3]}); y=cellfun('isempty',{[],1}); z=cellfun('numel',{1,[1 2 3]}); c=cellfun('class',{1,'hi'},'UniformOutput',0); n=length(c); c1=c{1}; c2=c{2}; u=cellfun('length',{1,2},'UniformOutput',0); nu=length(u); u1=u{1}; ss=cellfun('isstruct',{s,1}); ii=cellfun('iscell',{{1},1}); cc=cellfun('ischar',{'a',1});",
+      "source": "s=struct(); x=cellfun('length',{1,2,[1 2 3]}); y=cellfun('isempty',{[],1}); z=cellfun('numel',{1,[1 2 3]}); c=cellfun('class',{1,'hi'},'UniformOutput',false); n=length(c); c1=c{1}; c2=c{2}; u=cellfun('length',{1,2},'UniformOutput',false); nu=length(u); u1=u{1}; ss=cellfun('isstruct',{s,1}); ii=cellfun('iscell',{{1},1}); cc=cellfun('ischar',{'a',1});",
       "expect_vars": {
         "x": [
           1,
@@ -1746,6 +1746,37 @@
       "expect_error": "matlabc:TypeError",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "LOGICAL-01",
+      "category": "logical/true-false-constants",
+      "source": "a=true; b=false; c=true(); d=false(); s=a+b; e=class(a); m=true(2,3); nm=numel(m); mc=class(m); if false; q=1; else; q=2; end;",
+      "expect_vars": {
+        "a": 1,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "s": 1,
+        "nm": 6,
+        "q": 2
+      },
+      "expect_text_vars": {
+        "e": "logical",
+        "mc": "logical"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "LOGICAL-02",
+      "category": "logical/corevm-boundary",
+      "source": "x=true;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -1763,5 +1794,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "0d7ed7eabc94ebb968ea3230ad2663aab2141e0c7d759e5620ad71e4d6a9a470"
+  "content_sha256": "7e8c96a13f77660564f17dfcc562b77f1ac20f265228d6c231c6b0858c2491c2"
 }

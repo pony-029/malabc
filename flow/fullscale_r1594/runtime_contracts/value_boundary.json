@@ -195,10 +195,11 @@
       "source_path": "CoreVM executor stack/opcodes (MdArray stack; Cell/StringArray unsupported by design)",
       "evidence_samples": [
         "CELL-06",
-        "STRING-01"
+        "STRING-01",
+        "LOGICAL-02"
       ],
       "registry_id": null,
-      "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray UnsupportedSyntax; evidence via CoreVM tests/parity ledger"
+      "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray/Struct/true-false UnsupportedSyntax; evidence via CoreVM tests/parity ledger"
     },
     {
       "id": "V-Alignment-StringIndex",
@@ -300,6 +301,15 @@
         "CELLFUN-04"
       ],
       "note": "Text-name builtin subset and uniform/non-uniform output migrated; handles/ErrorHandler/non-whitelist/CoreVM guarded by U-CELLFUN"
+    },
+    {
+      "id": "V-Alignment-LogicalConstants",
+      "status": "value_migrated",
+      "source_path": "AST logical constants true/false (Var and true()/false()/true(m,n) with DType::Bool)",
+      "evidence_samples": [
+        "LOGICAL-01"
+      ],
+      "note": "Logical constants/functions migrated in AST; CoreVM true/false remains explicit UnsupportedSyntax"
     }
   ],
   "registry_allowlist": {
@@ -433,8 +443,8 @@
     }
   },
   "summary": {
-    "entries": 25,
-    "value_migrated": 15,
+    "entries": 26,
+    "value_migrated": 16,
     "guarded_unsupported": 8,
     "md_core": 1,
     "implementation_detail": 1,
@@ -449,7 +459,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "63404076563b7e95ef0d1d91f3471d461aa561bf05d5150c26c853aa1a2c3196",
+  "content_sha256": "ba1b6f44e36c0d8ad8e516fc07e723b395750b02debd60ccc914750528ce9246",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
