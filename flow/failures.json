@@ -5365,6 +5365,17 @@
    "symptom": "匿名@(x)expr需读闭包变量但body错误或成功都要还原env，否则污染后续语句",
    "title": "匿名句柄求值必须保存并恢复捕获环境且覆盖异常路径",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "a50d294e",
+   "id": "F489",
+   "root_cause": "env仅存数值/Struct/Cell，句柄需Runtime.handles表；call_anon需以捕获env为基底、绑定参数、恢复调用者env",
+   "rule": "实现一等函数句柄时与env分离保存定义，匿名句柄赋值时克隆捕获环境，调用/错误后恢复调用者环境并支持句柄复制",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "f=@twice/g=@(x)x+1/h=@(x)x+k需独立于env存储句柄，匿名捕获k值且后续修改k不影响已存h",
+   "title": "闭包句柄须在赋值时捕获环境并在调用时保存恢复调用者env",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
