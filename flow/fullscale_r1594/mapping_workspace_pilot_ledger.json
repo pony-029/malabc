@@ -1,8 +1,8 @@
 {
   "schema": "mapping-workspace-pilot-ledger/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-23 00:26:11",
-  "commit": "536758fd",
+  "ts": "2026-12-23 22:13:18",
+  "commit": "29600645",
   "stage": "P0 target TOML->typed parse->SQLite index (CapnProto codegen pending due no capnp toolchain)",
   "profiles": [
     {
@@ -11,7 +11,7 @@
       "sections": 3,
       "total_capacity_bytes": 134545408,
       "legacy_json_same": true,
-      "sha256": "bff49d73dca2233cfa4f1de6d50a460c9bb4411b1d4a361d1c51979d4900a116"
+      "sha256": "e5fe3d3b904088ae182d9f2121c845f19fba0aeba56635bbfb4556ed93904f3e"
     },
     {
       "profile": "mcu_256k",
@@ -19,7 +19,7 @@
       "sections": 2,
       "total_capacity_bytes": 67371008,
       "legacy_json_same": true,
-      "sha256": "50dafc5692e9dd7b302b5884697f4e42d941fa33055a4f925b9438e05a1f4a06"
+      "sha256": "ff938c9081679521e6e2f4c0a17903f2097e95648bca16de4d97579829cf5207"
     }
   ],
   "errors": [],

@@ -25,6 +25,7 @@ max_array_bytes = 32768
 
 [[sections]]
 name = "ddr"
+dma_capable = true
 capacity_bytes = 134217728
 note = "外挂 128MB，DMA 搬运"
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + 5 red samples."""
+"""Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + red samples (incl. DMA/ISR + nested cell peak)."""
 import glob, hashlib, io, json, os, sqlite3, subprocess, sys, time
 try: import tomllib as toml
 except Exception:
@@ -7,6 +7,49 @@ except Exception:
     except Exception: import toml
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'contracts')); import contract_manifest as CM; import typed_schema as TS
+_FUNC_CACHE=None
+def load_function_contracts():
+    global _FUNC_CACHE
+    if _FUNC_CACHE is None:
+        doc=toml.loads(io.open(os.path.join(ROOT,'contracts','functions','mvp.functions.toml'),encoding='utf-8').read())
+        _FUNC_CACHE={f['name']:f for f in doc.get('functions',[])}
+    return _FUNC_CACHE
+def parse_cell_dtype(dtype):
+    s=(dtype or '').strip()
+    if not s.startswith('cell('): return None
+    ok=set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_')
+    def parse_desc(text):
+        text=text.strip()
+        if not text: raise ValueError('empty dtype')
+        if not text.startswith('cell('):
+            if any(ch not in ok for ch in text): raise ValueError('bad leaf '+text)
+            return ('leaf',text)
+        if not text.endswith(')'): raise ValueError('unclosed cell(')
+        inner=text[5:-1]; depth=0; sep=-1
+        for i,ch in enumerate(inner):
+            if ch=='(': depth+=1
+            elif ch==')':
+                depth-=1
+                if depth<0: raise ValueError('unbalanced )')
+            elif ch==':' and depth==0: sep=i; break
+        if sep<0: raise ValueError('missing :')
+        sh=inner[:sep]; rest=inner[sep+1:]
+        if 'x' not in sh: raise ValueError('missing x shape')
+        rs,cs=sh.split('x',1); r=int(rs); c=int(cs)
+        if r<=0 or c<=0: raise ValueError('nonpositive shape')
+        return ('cell',r,c,parse_desc(rest))
+    return parse_desc(s)
+def nested_cell_peak_bytes(dtype, rows, cols, elem_bytes, ptr_bytes):
+    desc=parse_cell_dtype(dtype)
+    if desc is None: return None
+    def held(d):
+        if d[0]=='leaf': return elem_bytes
+        _,r,c,inner=d
+        return r*c*(ptr_bytes+held(inner))
+    return rows*cols*(ptr_bytes+held(desc))
+def dma_isr_error(d, fn):
+    uses_dma=any(a.get('dma') for a in d.get('allocations',[]))
+    return bool(uses_dma and not (fn and fn.get('isr_safe') and fn.get('reentrant')))
 def validate(path, con, is_red=False):
     d=toml.loads(io.open(path,encoding='utf-8').read()); errs=[]
     try: TS.validate_workspace(d)
@@ -15,6 +58,7 @@ def validate(path, con, is_red=False):
     pid=d['target_profile_id']; pv=d['target_profile_version']; prof=con.execute('SELECT * FROM target_profiles WHERE id=? AND version=?',(pid,pv)).fetchone()
     if not prof: errs.append(('MW-MAP-008','target profile missing'))
     p_malloc=bool(prof[7]) if prof else True
+    ptr_bytes=(prof[5]//8) if (prof and prof[5] in (32,64)) else 8
     if d.get('units')!='bytes': errs.append(('MW-UNIT-009','units must be bytes'))
     if d.get('malloc_allowed') and not p_malloc: errs.append(('MW-MALLOC-003','malloc not allowed by target profile'))
     if d.get('heap_bytes',0)!=0 or d.get('stack_peak_bytes',0)>d.get('stack_limit_bytes',0): errs.append(('MW-BUDGET-002','heap/stack budget'))
@@ -36,7 +80,15 @@ def validate(path, con, is_red=False):
         if a.get('bytes', a.get('rows',1)*a.get('cols',1)*a.get('elem_bytes',8))<0: errs.append(('MW-UNIT-009','bad bytes'))
         if a.get('dma') and not secs[sec][2]: errs.append(('MW-DMA-006','dma unsupported in '+sec))
         if secs[sec][3] is not None and a.get('bytes',0)>secs[sec][3]: errs.append(('MW-BUDGET-002','max array '+a['id']))
-        used[sec]=used.get(sec,0)+a.get('bytes',0)
+        try: npk=nested_cell_peak_bytes(a.get('dtype',''),a.get('rows',1),a.get('cols',1),a.get('elem_bytes',8),ptr_bytes)
+        except Exception as e:
+            npk=None; errs.append(('MW-UNIT-009','bad nested cell dtype '+str(a.get('dtype'))+': '+str(e)))
+        if npk is not None:
+            if npk>secs[sec][0]: errs.append(('MW-CELLPEAK-016','nested cell peak %d exceeds section capacity in '%npk+sec))
+            if secs[sec][3] is not None and npk>secs[sec][3]: errs.append(('MW-CELLPEAK-016','nested cell peak %d exceeds max array in '%npk+sec))
+            blim=bmap.get(sec,{}).get('bytes')
+            if blim is not None and npk>blim: errs.append(('MW-CELLPEAK-016','nested cell peak %d exceeds budget %d in %s'%(npk,blim,sec)))
+        used[sec]=used.get(sec,0)+max(a.get('bytes',0), npk or 0)
         if 'max_array_bytes' not in a and 'rows' not in a: errs.append(('MW-UNIT-009','missing size'))
     # scratch life overlap per reuse_group + budget accounting
     pools=d.get('scratch_pools',[])
@@ -52,6 +104,9 @@ def validate(path, con, is_red=False):
         b=bmap.get(sec,{}).get('bytes', secs.get(sec,(0,))[0])
         if amt>b: errs.append(('MW-BUDGET-002','used %d > budget %d in %s'%(amt,b,sec)))
     if not d.get('overflow_policy'): errs.append(('MW-OVF-007','missing overflow_policy'))
+    if any(a.get('dma') for a in d.get('allocations',[])):
+        fn=load_function_contracts().get(d.get('function'))
+        if dma_isr_error(d,fn): errs.append(('MW-DMAISR-015','dma requires reentrant+isr_safe function mapping '+str(d.get('function'))))
     if not con.execute("SELECT 1 FROM mappings WHERE ms_id IN (SELECT id FROM matlab_symbols WHERE display_name=?)",(d.get('function',''),)).fetchone():
         errs.append(('MW-MAP-008','function mapping missing'))
     return d,errs,secs,bmap,used
@@ -142,7 +197,7 @@ def main():
         gen_art_sha=generated_artifacts_sha(outdir)
         _bp=os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
         runtime_bundle_sha=json.load(io.open(_bp,encoding='utf-8')).get('content_sha256','') if os.path.isfile(_bp) else ''
-        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009'],'ts':now}
+        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009','MW-DMAISR-015','MW-CELLPEAK-016'],'ts':now}
         audit_path=os.path.join(outdir,'workspace_audit.json')
         if os.path.isfile(audit_path):
             try:
@@ -152,15 +207,18 @@ def main():
         io.open(audit_path,'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
         out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
-    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_dma_isr':'MW-DMAISR-015','bad_nested_cell':'MW-CELLPEAK-016','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
     reds=[]
     for nm,code in expect.items():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got
         reds.append({'file':os.path.basename(p),'expected':code,'got':got,'caught':ok})
     con.close()
     selftest=CM.selftest()
-    all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] for x in out) and all(r['caught'] for r in reds)
-    led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':now,'workspaces':out,'errors':errs_all,'red_samples':reds,'manifest_selftest':selftest,'all_green':all_green}
+    dma_probe={'allocations':[{'dma':True}]}
+    c_selftest={'dma_isr_positive_ok':not dma_isr_error(dma_probe,{'isr_safe':True,'reentrant':True}),'dma_isr_negative_caught':dma_isr_error(dma_probe,{'isr_safe':False,'reentrant':True}),'nested_cell_peak_sample':nested_cell_peak_bytes('cell(4x4:f64)',2,2,8,4)}
+    cs_ok=c_selftest['dma_isr_positive_ok'] and c_selftest['dma_isr_negative_caught'] and c_selftest['nested_cell_peak_sample']==784
+    all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] for x in out) and all(r['caught'] for r in reds) and cs_ok
+    led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':now,'workspaces':out,'errors':errs_all,'red_samples':reds,'manifest_selftest':selftest,'constraint_selftest':c_selftest,'all_green':all_green}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('WORKSPACE-PILOT:',{'workspaces':len(out),'errors':len(errs_all),'red_caught':sum(1 for r in reds if r['caught']),'red_total':len(reds),'manifest_selftest':selftest,'all_green':all_green,'compile_rcs':[(x['workspace'],x['c_header_rc'],x['rust_config_rc'],x['manifest_sha16']) for x in out]})
 if __name__=='__main__': main()

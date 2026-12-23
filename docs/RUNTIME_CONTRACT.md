@@ -25,4 +25,4 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。
-<!-- CHAIN-ANCHOR generation=50 sha=42aa8556dcbb71e7b4804435af34ae6f6eeda21672b7a26541db2db3847a238a -->
+<!-- CHAIN-ANCHOR generation=53 sha=9ce370a1c394569e0f80f3cbebb61133edc9136872828c3cf1ef0c3a546a793c -->

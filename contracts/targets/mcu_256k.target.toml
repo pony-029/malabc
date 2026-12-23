@@ -19,5 +19,6 @@ note = "片上快内存 256KB，CPU 直连；放小数组与高频访问数据"
 
 [[sections]]
 name = "ddr"
+dma_capable = true
 capacity_bytes = 67108864
 note = "外挂大内存 64MB，需 DMA 搬运；放大矩阵"

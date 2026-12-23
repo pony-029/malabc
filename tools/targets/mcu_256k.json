@@ -15,6 +15,7 @@
     },
     {
       "name": "ddr",
+      "dma_capable": true,
       "capacity_bytes": 67108864,
       "note": "外挂大内存 64MB，需 DMA 搬运；放大矩阵"
     }
