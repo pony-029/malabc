@@ -5310,6 +5310,17 @@
    "symptom": "cellfun UniformOutput测试使用false时报MATLAB:UndefinedVariable undefined variable false",
    "title": "新增选项参数测试先确认常量已实现(true/false缺失用0/1)",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "1c65ae1d",
+   "id": "F484",
+   "root_cause": "解析器把裸true/true()分别编成Expr::Var与Expr::Apply，须双路径同步且CoreVM显式守卫",
+   "rule": "实现常量/内建时同时检查Var与Apply两条求值路径，并补CoreVM显式边界和成功/失败样本",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "MATLAB中true既可作变量也可作true(m,n)调用，只实现Expr::Var会漏掉true()形式",
+   "title": "逻辑常量true/false要同时覆盖裸变量与函数调用两路径",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
