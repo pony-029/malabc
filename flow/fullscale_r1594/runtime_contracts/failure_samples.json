@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 00:39:03",
+  "generated_at": "2026-12-24 00:44:26",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2148,8 +2148,8 @@
     },
     {
       "id": "CELLFUN-30",
-      "category": "cellfun/builtin-handle-direct-call-boundary",
-      "source": "f=@length; x=f(1);",
+      "category": "cellfun/non-whitelist-handle-direct-call-boundary",
+      "source": "f=@strjoin; x=f('ab',',');",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
@@ -2183,6 +2183,26 @@
       "expect_error": "MATLAB:TooManyOutputs",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELLFUN-32",
+      "category": "cellfun/builtin-handle-direct-call",
+      "source": "hf=@length; hc=@class; hp=@plus; hm=@max; hn=@numel; hs=@isempty; ht=@isstring; hl=@islogical; hsu=@sum; bc=hf([1 2 3]); cc=hc(1); pc=hp(2,3); mc=hm(4,9); nc=hn([1 2;3 4]); sc=hs([]); stc=ht(1); lc=hl(true); suc=hsu([1 2 3]);",
+      "expect_vars": {
+        "bc": 3,
+        "pc": 5,
+        "mc": 9,
+        "nc": 4,
+        "sc": 1,
+        "stc": 0,
+        "lc": 1,
+        "suc": 6
+      },
+      "expect_text_vars": {
+        "cc": "double"
+      },
+      "check_kind": "structured",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2200,5 +2220,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "f39a00d53c9488001ef406e741259c5638b63fd2a0116c67f12c8f9fed630837"
+  "content_sha256": "bff1993331385a5bd8c40fc7487ee39646481ae579458918c7c69357f9f61703"
 }

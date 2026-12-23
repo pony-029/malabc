@@ -199,3 +199,7 @@ struct FunctionMapping {
 - Runtime 新增句柄表 `HandleDef::Named/Anon`，支持 `f=@twice`、`g=@(x) x+1`、闭包捕获 `h=@(x) x+k`、句柄复制 `g2=f`、`cellfun(f/g/h,...)` 与直接调用 `f(args)`；内置句柄直接调用与内联句柄数值运算保持显式边界。
 - `eval_multi` 支持 `[a,b]=s.c{1:2}` / `[u,v]=c{1:2}` 花括号范围 cs-list 多输出，数量不匹配 `MATLAB:TooManyOutputs`；单输出 `s.c{1:2}` 与范围赋值仍显式边界。
 - 当前读数：runtime 76/76、kernel 15/15、parity 114/114、contracts 7/7、clippy runtime/rt/contracts 全 0 warning，samples 181/classified 34、boundary 26、workspace 11/11、same_source True、chain gen67。
+
+## 23. Stage6 增量：白名单内置句柄直接调用
+- `call_handle` Named handle 支持用户函数、匿名句柄及白名单内置直接调用（length/numel/isempty/ischar/isstring/islogical/class/sum/mean/max/min/plus），非白名单内置保持显式 `UnsupportedSyntax`；样本 CELLFUN-32 成功、CELLFUN-30 边界。
+- 当前读数：runtime 76/76、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 182/classified 34、boundary 26、workspace 11/11、same_source True、chain gen68。

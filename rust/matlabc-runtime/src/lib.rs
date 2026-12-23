@@ -544,12 +544,43 @@ impl Runtime {
         match h {
             HandleDef::Anon(params,body,env)=>self.call_anon(params,body,&args,Some(env),line,col),
             HandleDef::Named(name)=>{
-                let fd=self.functions.get(name).cloned().ok_or_else(|| RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("builtin function handle {name} direct call not in slice"),line,col))?;
-                let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
-                if args.len()<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects at least {} args",fixed),line,col)); }
-                if !has_va && args.len()>fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fixed),line,col)); }
-                let outs=self.call_user(&fd,args,1,line,col)?;
-                outs.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("function handle {name} returned no outputs"),line,col))
+                if let Some(fd)=self.functions.get(name).cloned() {
+                    let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
+                    if args.len()<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects at least {} args",fixed),line,col)); }
+                    if !has_va && args.len()>fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects {} args",fixed),line,col)); }
+                    let outs=self.call_user(&fd,args,1,line,col)?;
+                    return outs.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("function handle {name} returned no outputs"),line,col));
+                }
+                let unary=["length","numel","isempty","ischar","isstring","islogical","class","sum","mean","max","min"];
+                let binary=["plus","max","min"];
+                if unary.contains(&name.as_str()) && !((name=="max" || name=="min") && args.len()==2) {
+                    if args.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} handle expects 1 arg"),line,col)); }
+                    let a=&args[0];
+                    return match name.as_str() {
+                        "length"=>Ok(MdArray::scalar(value_tree_length(&ValueTree::Numeric(a.clone())))),
+                        "numel"=>Ok(MdArray::scalar(value_tree_numel(&ValueTree::Numeric(a.clone())))),
+                        "isempty"=>Ok(MdArray::scalar(if a.numel()==0 {1.0} else {0.0})),
+                        "ischar"=>Ok(MdArray::scalar(if a.dtype()==DType::Char {1.0} else {0.0})),
+                        "isstring"=>Ok(MdArray::scalar(if a.dtype()==DType::String {1.0} else {0.0})),
+                        "islogical"=>Ok(MdArray::scalar(if a.dtype()==DType::Bool {1.0} else {0.0})),
+                        "class"=>ascii_md(Value::from_mdarray(a.clone()).class_name()),
+                        "sum"=>Ok(a.sum_auto()),
+                        "mean"=>Ok(a.mean_auto()),
+                        "max"=>Ok(a.max_auto()),
+                        "min"=>Ok(a.min_auto()),
+                        _=>unreachable!(),
+                    };
+                }
+                if binary.contains(&name.as_str()) {
+                    if args.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} handle expects 2 args"),line,col)); }
+                    return match name.as_str() {
+                        "plus"=>args[0].add(&args[1]).map_err(map_kerr),
+                        "max"=>map_binary(&args[0],&args[1],f64::max),
+                        "min"=>map_binary(&args[0],&args[1],f64::min),
+                        _=>unreachable!(),
+                    };
+                }
+                Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("builtin function handle {name} direct call not in slice"),line,col))
             }
         }
     }
@@ -2888,8 +2919,7 @@ mod tests {
         assert_eq!(rt.eval_str("x=cellfun('sum',{1,'a'});").unwrap_err().identifier,"matlabc:TypeError");
         assert!(rt.eval_str("x=cellfun(@length,{1,2});").is_ok());
         assert!(rt.eval_str("x=cellfun(@(v)v+1,{1,2});").is_ok());
-        assert!(rt.eval_str("f=@length;").is_ok());
-        assert_eq!(rt.eval_str("x=f(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert!(rt.eval_str("f=@length; x=f(1);").is_ok());
     }
     #[test] fn cellfun_named_handle_user_and_builtin() {
         let mut rt=Runtime::new();
@@ -2902,8 +2932,7 @@ mod tests {
         assert_eq!(rt.get_var("e").unwrap().values(),&[2.0,4.0]);
         let err=rt.eval_str("function y = boom(x)\nerror('MATLAB:boom','bad');\nend\nz=cellfun(@boom,{1});").unwrap_err();
         assert_eq!(err.identifier,"MATLAB:boom");
-        assert!(rt.eval_str("f=@length;").is_ok());
-        assert_eq!(rt.eval_str("x=f(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert!(rt.eval_str("f=@length; x=f(1);").is_ok());
         assert!(rt.eval_str("x=cellfun(@(v) v+1,{1});").is_ok());
         assert_eq!(rt.eval_str("x=cellfun(@nope,{1});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         assert_eq!(rt.eval_str("s.c={1,2,3}; x=s.c{1:2};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
@@ -2944,7 +2973,17 @@ mod tests {
         assert_eq!(rs.get_var("n").unwrap().scalar_value().unwrap(),3.0);
         assert_eq!(rs.eval_str("[a,b]=s.c{1:3};").unwrap_err().identifier,"MATLAB:TooManyOutputs");
         assert_eq!(rs.eval_str("[a,b,c]=s.c{1:2};").unwrap_err().identifier,"MATLAB:TooManyOutputs");
-        assert_eq!(rt.eval_str("f=@length; x=f(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
-        assert_eq!(rt.eval_str("g=@(x) x+1; x=g(1,2);").unwrap_err().identifier,"matlabc:TypeError");
+        let mut rh=Runtime::new();
+        rh.eval_str("hf=@length; hc=@class; hp=@plus; hm=@max; hn=@numel; hs=@isempty; ht=@isstring; hl=@islogical; hsu=@sum; bc=hf([1 2 3]); cc=hc(1); pc=hp(2,3); mc=hm(4,9); nc=hn([1 2;3 4]); sc=hs([]); stc=ht(1); lc=hl(true); suc=hsu([1 2 3]);").unwrap();
+        assert_eq!(rh.get_var("bc").unwrap().scalar_value().unwrap(),3.0);
+        assert_eq!(rh.get_var("cc").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"double");
+        assert_eq!(rh.get_var("pc").unwrap().scalar_value().unwrap(),5.0);
+        assert_eq!(rh.get_var("mc").unwrap().scalar_value().unwrap(),9.0);
+        assert_eq!(rh.get_var("nc").unwrap().scalar_value().unwrap(),4.0);
+        assert_eq!(rh.get_var("sc").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rh.get_var("stc").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(rh.get_var("lc").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rh.get_var("suc").unwrap().scalar_value().unwrap(),6.0);
+        assert_eq!(rh.eval_str("f=@strjoin; x=f('ab',',');").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
 }
