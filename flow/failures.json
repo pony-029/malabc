@@ -5255,6 +5255,17 @@
    "symptom": "新增STRUCT-05后VERIFY-ALL-SAMPLES-VERIFIERS报'<' not supported between NoneType and str",
    "title": "corevm_executable样本必须带verifier_id/verified_by",
    "witness": "flow/fullscale_r1594/runtime_contracts/failure_samples.json"
+  },
+  {
+   "commit": "71d6dffc",
+   "id": "F479",
+   "root_cause": "load_core_mcbc遗留占位分支用&& false屏蔽，条件永不成立却被clippy视为真实逻辑缺陷",
+   "rule": "消除&& false占位死代码，并用cargo clippy校验Rust侧无error（不再让已知逻辑错误 stash）",
+   "since": "2026-12-23",
+   "status": "fixed",
+   "symptom": "cargo clippy报logic_bug错误: if lines_iter.next()!=Some(\"FUNCS|\") && false",
+   "title": "clippy可拦住&& false死代码逻辑错误",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
