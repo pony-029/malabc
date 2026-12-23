@@ -5343,6 +5343,17 @@
    "symptom": "任务描述称17个未提交改动/runtime66，实际git clean且runtime74/样本163，若照抄会产生虚假收口",
    "title": "收口任务先核对真实工作区与实测读数再分层绑定",
    "witness": "flow/fullscale_r1594/stage6_closure_snapshot.json"
+  },
+  {
+   "commit": "b49a025f",
+   "id": "F487",
+   "root_cause": "@是词法新token且FuncHandle是Expr新变体，cellfun只在首参特殊消费，其余路径必须显式UnsupportedSyntax",
+   "rule": "新增语法变体先全量补parser/eval_value_expr/eval_expr_md/compile_expr分支，并为特殊消费点与值路径各写正负样本",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "加入@句柄后eval_expr_md与compile_expr模式不穷尽，且直接值赋变量与cellfun参数路径行为不同",
+   "title": "新增@命名句柄须同步lexer/parser/所有eval/CoreVM并锁定值赋变量边界",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
