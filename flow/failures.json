@@ -5376,6 +5376,17 @@
    "symptom": "f=@twice/g=@(x)x+1/h=@(x)x+k需独立于env存储句柄，匿名捕获k值且后续修改k不影响已存h",
    "title": "闭包句柄须在赋值时捕获环境并在调用时保存恢复调用者env",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "bd71096d",
+   "id": "F490",
+   "root_cause": "max/min同时在unary与binary白名单，按名单顺序先判unary未结合args.len",
+   "rule": "同一名字在多个arity集合时先按输入个数分类再分派，并覆盖一元/二元测试",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "call_handle对max(4,9)先命中一元白名单报TooManyInputs，二元分支不可达",
+   "title": "双形态内建(max/min)直接句柄分派须先按参数个数区分一元/二元",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
