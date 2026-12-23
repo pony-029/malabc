@@ -189,3 +189,8 @@ struct FunctionMapping {
 ## 20. Stage6 增量：生成物同源篡改自检与命名句柄边界
 - `verify_consistency.py` 读取 `workspace_audit.json.same_source_check`，`ok` 非 True 或存在 issues 即红；`verify_all.selftest-red` 新增 `bad_same_source_rc=1`（临时副本篡改 same_source_check）与原有坏 manifest/hash/linker/generated digest/workspace bundle 注入全部捕获。
 - `cellfun` 命名 `@` 句柄落地：支持 `@length` 等白名单内置与用户函数（`@twice`/`@add2`），匿名句柄与句柄值赋变量、未知句柄、>2 Cell、ErrorHandler、CoreVM 保持显式 `UnsupportedSyntax`；新增 CELLFUN-18..25、STRUCT-29..31（`s.c{1:2}` 读写赋值/`s(1)` 结构数组索引边界）共 173 样本/分类 34；clippy `-D warnings` 0、runtime 75/75、workspace 11/11、same_source True、签名链 gen64。
+
+## 21. Stage6 增量：匿名句柄与扩展 clippy 门禁
+- `cellfun(@(x) expr, cells)` 最小匿名表达式句柄已实现（闭包读取、最多 2 参数、均匀/非均匀输出、异常传播与 arity/类型校验）；句柄值赋变量、ErrorHandler、未知句柄、>2 Cell 与 CoreVM 保持显式边界。
+- `verify_all --with-runtime` 新增 `VERIFY-ALL-CLIPPY-EXTRA`：对 `matlabc-rt` 与 `matlabc-contracts` 运行 `cargo clippy -- -D warnings`；当前 runtime/kernel/contracts 三者均 0 warning。
+- 当前读数：runtime 75/75、kernel 15/15、parity 114/114、contracts 7/7、samples 177/classified 34、boundary 26（16/8/1+1）、workspace red 11/11、same_source True、call_graph 1/1、验签链 gen66。

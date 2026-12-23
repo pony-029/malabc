@@ -331,7 +331,7 @@ impl MdArray {
     }
     pub fn range(lo: f64, hi: f64) -> MResult<MdArray> {
         if lo.fract() != 0.0 || hi.fract() != 0.0 { return Err(MatlabError::TypeError("range endpoints must be integer literals in MVP".into())); }
-        if hi < lo { return Ok(MdArray::from_vec(&[0], vec![])?); }
+        if hi < lo { return MdArray::from_vec(&[0], vec![]); }
         let n = (hi - lo + 1.0) as usize; let d: Vec<f64> = (0..n).map(|i| lo + i as f64).collect();
         Self::from_vec(&[n], d)
     }

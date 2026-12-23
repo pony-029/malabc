@@ -640,6 +640,11 @@ def main():
         cl_ok=cl.returncode==0
         print('VERIFY-ALL-CLIPPY:',{'clippy_ok':cl_ok,'tail':cl.stdout.decode('utf-8','replace')[-200:] if not cl_ok else ''})
         good=good and cl_ok
+        cl_rt=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-rt','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cl_cp=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cl_extra_ok=(cl_rt.returncode==0 and cl_cp.returncode==0)
+        print('VERIFY-ALL-CLIPPY-EXTRA:',{'rt_ok':cl_rt.returncode==0,'contracts_ok':cl_cp.returncode==0,'ok':cl_extra_ok})
+        good=good and cl_extra_ok
         pr=subprocess.run([sys.executable,os.path.join(ROOT,'flow','fullscale_r1594','run_corevm_parity.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         pout=pr.stdout.decode('utf-8','replace').strip().splitlines()
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})

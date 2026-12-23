@@ -1,10 +1,10 @@
 {
   "schema": "runtime-contracts-bundle/v1",
-  "generated_at": "2026-12-24 00:21:08",
+  "generated_at": "2026-12-24 00:26:14",
   "files": {
-    "failure_samples.json": "37d44c49c8b7d6f5b2375d8af43402cc1b6485a8e5b2c629b08ab5a8a77bf4b7",
-    "value_boundary.json": "74f4132e51c8a244e1c8dd22ee259903c9deaf8515fa6bd373ee2473160f8247",
-    "unsupported.registry.json": "cb4dc63e099fccbdd889bf7c1e49e51dfeb43bae226785741c221930a9112555"
+    "failure_samples.json": "f4477a223ad59db118d6e46ee4cee6b6cc0423b8963003e044cc67ef72857c7e",
+    "value_boundary.json": "08d96dff0d504c771aa2108df6ba6778399055f175d4aa418565f7ce26624653",
+    "unsupported.registry.json": "d49fe0ce53e9f38ac72ded0c9e13b19703e8029315f9fe3174955386f10b59aa"
   },
-  "content_sha256": "341c17a7bb8cc518030961f31506d97af7d667c4b0f44b2bbf746aa95a5a5a98"
+  "content_sha256": "2a959951dbab802b003c01f0e5a591ab9a9ea484b902dd21419e37acaf33ac41"
 }

@@ -82,7 +82,7 @@ if matches!(t, Tok::RB) { in_mat -= 1; }
 }
 
 #[derive(Debug, Clone)]
-enum Expr { Num(f64), Str(String), StringLit(String), Var(String), FuncHandle(String), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), FieldIndex(Box<Expr>, Vec<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>), CellLit(Vec<Expr>) }
+enum Expr { Num(f64), Str(String), StringLit(String), Var(String), FuncHandle(String), AnonHandle(Vec<String>, Box<Expr>), End, Colon, Unary(String, Box<Expr>), Transpose(Box<Expr>), Field(Box<Expr>, String), FieldIndex(Box<Expr>, Vec<Expr>), Binary(String, Box<Expr>, Box<Expr>), Apply(String, Vec<Expr>), Range(Box<Expr>, Box<Expr>), Matrix(Vec<Vec<Expr>>), CellIndex(Box<Expr>, Box<Expr>), CellLit(Vec<Expr>) }
 #[derive(Debug, Clone)]
 enum StmtKind { Assign(String, Expr), FieldPathAssign(String, Vec<String>, Expr), FieldIndexAssign(String, Vec<String>, Vec<Expr>, Expr), FieldCellAssign(String, Vec<String>, Expr, Expr), FieldParenCellAssign(String, Vec<String>, Vec<Expr>, Vec<Expr>), MultiAssign(Vec<String>, Expr), IdxAssign(String, Vec<Expr>, Expr), CellAssign(String, Vec<Expr>), CellIdxAssign(String, Expr, Expr), Expr(Expr), TryCatch(Vec<Stmt>, Option<String>, Vec<Stmt>), If(Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), Switch(Expr, Vec<(Expr, Vec<Stmt>)>, Option<Vec<Stmt>>), For(String, Expr, Vec<Stmt>), While(Expr, Vec<Stmt>), Break, Continue, Return }
 #[derive(Debug, Clone)]
@@ -280,7 +280,21 @@ if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","
             Tok::Str(s)=>Ok(Expr::Str(s)),
             Tok::DStr(s)=>Ok(Expr::StringLit(s)),
             Tok::Colon=>Ok(Expr::Colon),
-            Tok::At=>{ let (t2,l2,c2)=self.bump(); match t2 { Tok::Ident(name)=>Ok(Expr::FuncHandle(name)), Tok::LP=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","anonymous function handle not in slice",l2,c2)), _=>Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","function handle expects identifier",l2,c2)) } }
+            Tok::At=>{
+                let (t2,l2,c2)=self.bump();
+                match t2 {
+                    Tok::Ident(name)=>Ok(Expr::FuncHandle(name)),
+                    Tok::LP=>{
+                        let mut params=Vec::new();
+                        if !matches!(self.cur().0,Tok::RP) { loop { params.push(self.expect_ident()?); if matches!(self.cur().0,Tok::Comma) { self.bump(); continue; } break; } }
+                        if !matches!(self.cur().0,Tok::RP) { return Err(self.err("matlabc:ParseError","anonymous handle expects )")); }
+                        self.bump();
+                        let body=self.parse_expr(0)?;
+                        Ok(Expr::AnonHandle(params,Box::new(body)))
+                    }
+                    _=>Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","function handle expects identifier",l2,c2)),
+                }
+            }
             Tok::LP=>{ let e=self.parse_expr(0)?; let (t2,l2,c2)=self.bump(); if !matches!(t2,Tok::RP){return Err(RtError::new(ErrKind::Syntax,"matlabc:ParseError","expected )",l2,c2));} Ok(e) }
             Tok::LBrace=>{ let mut items=Vec::new(); loop { if matches!(self.cur().0, Tok::RBrace) { self.bump(); break; } items.push(self.parse_expr(0)?); if matches!(self.cur().0, Tok::Comma)|matches!(self.cur().0, Tok::Semi)|matches!(self.cur().0, Tok::Newline) { self.bump(); }
 if matches!(self.cur().0, Tok::RBrace) { self.bump(); break; }
@@ -505,12 +519,25 @@ impl Runtime {
         self.eval_source(&src,&file)
     }
     pub fn eval_str(&mut self, src: &str) -> RtResult<EvalOutput> { self.eval_source(src, "<eval>") }
+    fn call_anon(&mut self, params:&[String], body:&Expr, args:&[MdArray], line:usize, col:usize) -> RtResult<MdArray> {
+        if params.len()!=args.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("anonymous cellfun expects {} inputs, got {}",params.len(),args.len()),line,col)); }
+        if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
+        let saved=self.env.clone();
+        for (p,a) in params.iter().zip(args.iter()) { self.env.insert(p.clone(),Value::from_mdarray(a.clone())); }
+        self.call_depth+=1;
+        let res=self.eval_expr_md(body,None,line,col);
+        self.call_depth-=1; self.env=saved;
+        res
+    }
     fn eval_cellfun(&mut self, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
         if args.len()<2 { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","cellfun expects at least 2 args",line,col)); }
         let unary=["length","numel","isempty","iscell","isstruct","ischar","isstring","class","sum","mean","max","min"];
         let binary=["plus","max","min"];
+        let anon=if let Expr::AnonHandle(ps,b)=&args[0] { Some((ps.clone(),(**b).clone())) } else { None };
         let handle_name=if let Expr::FuncHandle(n)=&args[0] { Some(n.clone()) } else { None };
-        let (fname,user_handle)=if let Some(n)=handle_name {
+        let (fname,user_handle)=if anon.is_some() {
+            ("<anonymous>".to_string(),false)
+        } else if let Some(n)=handle_name {
             if self.functions.contains_key(&n) { (n,true) }
             else if unary.contains(&n.as_str()) || binary.contains(&n.as_str()) { (n,false) }
             else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("cellfun function handle {n} not in slice"),line,col)); }
@@ -557,15 +584,32 @@ impl Runtime {
         if cells.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun expects at least 1 cell array",line,col)); }
         let ninputs=cells.len();
         if ninputs>2 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun supports at most 2 cell arrays in slice",line,col)); }
-        if !user_handle {
+        if !user_handle && anon.is_none() {
             if ninputs==2 && !is_binary { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects 1 cell array, got 2"),line,col)); }
             if ninputs==1 && fname=="plus" { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun plus expects 2 cell arrays",line,col)); }
         }
         let len=cells[0].len();
         for c in &cells[1..] { if c.len()!=len { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun cell arrays must have same size",line,col)); } }
-        if !user_handle && fname=="class" && (ninputs!=1 || uniform) { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun class requires UniformOutput false",line,col)); }
+        if anon.is_none() && !user_handle && fname=="class" && (ninputs!=1 || uniform) { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun class requires UniformOutput false",line,col)); }
         let mut nums:Vec<f64>=Vec::new(); let mut outs:Vec<ValueTree>=Vec::new();
-        if user_handle {
+        if let Some((params,body))=anon {
+            if ninputs!=params.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("anonymous cellfun expects {} cell arrays, got {}",params.len(),ninputs),line,col)); }
+            for i in 0..len {
+                let mut argv:Vec<MdArray>=Vec::new();
+                for c in &cells {
+                    let md=value_tree_to_md(&c[i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun expects numeric/char/string cell elements",line,col))?;
+                    argv.push(md);
+                }
+                let r=self.call_anon(&params,&body,&argv,line,col)?;
+                if uniform {
+                    if r.numel()!=1 || r.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun uniform output expects scalar",line,col)); }
+                    nums.push(r.scalar_value().map_err(map_kerr)?);
+                } else {
+                    let vt=match r.dtype() { DType::Char=>ValueTree::Char(r), DType::String=>ValueTree::String(r), _=>ValueTree::Numeric(r) };
+                    outs.push(vt);
+                }
+            }
+        } else if user_handle {
             let fd=self.functions.get(&fname).cloned().ok_or_else(|| RtError::new(ErrKind::Resolve,"MATLAB:UndefinedFunction",format!("undefined function handle {fname}"),line,col))?;
             let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false);
             let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
@@ -918,6 +962,7 @@ impl Runtime {
             }
             Expr::Var(n)=>{ if let Some(v)=self.env.get(n) { if matches!(v,Value::Cell(_)|Value::StringArray(_)|Value::CellTree(_)|Value::Struct(_)) { return Ok(v.clone()); } } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::FuncHandle(_)=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","function handle value not in slice",line,col)),
+            Expr::AnonHandle(_,_)=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","anonymous function handle value not in slice",line,col)),
             Expr::Field(..)=>{ if let Some(res)=self.eval_struct_field(e,line,col) { return res; } let v=self.eval_expr_md(e,end_ctx,line,col)?; Ok(Value::from_mdarray(v)) }
             Expr::FieldIndex(base,args)=>self.eval_field_index_value(base,args,line,col),
             Expr::Apply(name,args) if name=="cellfun" => self.eval_cellfun(args,line,col),
@@ -1350,6 +1395,7 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
             Expr::End=>match end_ctx { Some(n)=>Ok(MdArray::scalar(n as f64)), None=>Err(RtError::new(ErrKind::Syntax,"matlabc:EndOutsideIndex","end used outside index",line,col)) },
             Expr::Colon=>Err(RtError::new(ErrKind::Syntax,"matlabc:ColonPlacement","colon not valid here",line,col)),
             Expr::FuncHandle(_)=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","function handle not in numeric expression slice",line,col)),
+            Expr::AnonHandle(_,_)=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","anonymous handle not in numeric expression slice",line,col)),
             Expr::Field(base, field) => {
                 if let Some(res)=self.eval_struct_field(e,line,col) { let v=res?; return match v { Value::Numeric(a)|Value::Char(a)|Value::String(a)=>Ok(a), _=>Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("struct field {field} non-array access not in slice"),line,col)) }; }
                 if let Expr::Var(n)=&**base {
@@ -1748,6 +1794,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         }
         Expr::CellIndex(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell arrays not in core vm slice",0,0)),
         Expr::FuncHandle(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","function handle not in core vm slice",0,0)),
+        Expr::AnonHandle(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","anonymous handle not in core vm slice",0,0)),
         Expr::CellLit(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell literal not in core vm slice",0,0)),
         Expr::Field(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field access not in core vm slice",0,0)),
         Expr::FieldIndex(_,_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct field indexing not in core vm slice",0,0)),
@@ -2783,7 +2830,7 @@ mod tests {
         assert_eq!(rt.eval_str("x=cellfun('plus',{[1 2]},{[3 4]});").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("x=cellfun('sum',{1,'a'});").unwrap_err().identifier,"matlabc:TypeError");
         assert!(rt.eval_str("x=cellfun(@length,{1,2});").is_ok());
-        assert_eq!(rt.eval_str("x=cellfun(@(v)v+1,{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert!(rt.eval_str("x=cellfun(@(v)v+1,{1,2});").is_ok());
         assert_eq!(rt.eval_str("f=@length;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
     }
     #[test] fn cellfun_named_handle_user_and_builtin() {
@@ -2798,12 +2845,23 @@ mod tests {
         let err=rt.eval_str("function y = boom(x)\nerror('MATLAB:boom','bad');\nend\nz=cellfun(@boom,{1});").unwrap_err();
         assert_eq!(err.identifier,"MATLAB:boom");
         assert_eq!(rt.eval_str("f=@length;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
-        assert_eq!(rt.eval_str("x=cellfun(@(v) v+1,{1});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert!(rt.eval_str("x=cellfun(@(v) v+1,{1});").is_ok());
         assert_eq!(rt.eval_str("x=cellfun(@nope,{1});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         assert_eq!(rt.eval_str("s.c={1,2,3}; x=s.c{1:2};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         assert_eq!(rt.eval_str("s.c={1,2}; s.c{1:2}={8,7};").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         assert_eq!(rt.eval_str("s=struct('a',1); x=s(1);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
         assert_eq!(rt.eval_str("x=cellfun(@twice,{1},{2});").unwrap_err().identifier,"MATLAB:TooManyInputs");
         assert_eq!(rt.eval_str("s=struct('a',1); x=cellfun(@twice,{s});").unwrap_err().identifier,"matlabc:TypeError");
+        let mut ra=Runtime::new();
+        ra.eval_str("a=cellfun(@(x) x+1,{1,2}); b=cellfun(@(x) x*2,{1,2},'UniformOutput',false); nb=length(b); b2=b{2}; k=3; c=cellfun(@(x) x+k,{1,2}); d=cellfun(@(x,y) x+y,{1,2},{10,20}); e=cellfun(@(x) x*2,{1,2},'UniformOutput',true);").unwrap();
+        assert_eq!(ra.get_var("a").unwrap().values(),&[2.0,3.0]);
+        assert_eq!(ra.get_var("nb").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(ra.get_var("b2").unwrap().scalar_value().unwrap(),4.0);
+        assert_eq!(ra.get_var("c").unwrap().values(),&[4.0,5.0]);
+        assert_eq!(ra.get_var("d").unwrap().values(),&[11.0,22.0]);
+        assert_eq!(ra.get_var("e").unwrap().values(),&[2.0,4.0]);
+        assert_eq!(ra.eval_str("f=@(x) x+1;").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(ra.eval_str("x=cellfun(@(x) x+1,{1},{2});").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(ra.eval_str("s=struct('a',1); x=cellfun(@(x) x+1,{s});").unwrap_err().identifier,"matlabc:TypeError");
     }
 }

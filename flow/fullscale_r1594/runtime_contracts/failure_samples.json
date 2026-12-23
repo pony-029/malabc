@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 00:21:08",
+  "generated_at": "2026-12-24 00:26:14",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1967,10 +1967,29 @@
     },
     {
       "id": "CELLFUN-18",
-      "category": "cellfun/anonymous-handle-boundary",
-      "source": "x=cellfun(@(v) v+1,{1,2});",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "check_kind": "executable",
+      "category": "cellfun/anonymous-handle-closure-uniform",
+      "source": "a=cellfun(@(x) x+1,{1,2}); b=cellfun(@(x) x*2,{1,2},'UniformOutput',false); nb=length(b); b2=b{2}; k=3; c=cellfun(@(x) x+k,{1,2}); d=cellfun(@(x,y) x+y,{1,2},{10,20}); e=cellfun(@(x) x*2,{1,2},'UniformOutput',true);",
+      "expect_vars": {
+        "a": [
+          2,
+          3
+        ],
+        "nb": 2,
+        "b2": 4,
+        "c": [
+          4,
+          5
+        ],
+        "d": [
+          11,
+          22
+        ],
+        "e": [
+          2,
+          4
+        ]
+      },
+      "check_kind": "structured",
       "implemented": true
     },
     {
@@ -2073,6 +2092,38 @@
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELLFUN-26",
+      "category": "cellfun/anonymous-handle-value-boundary",
+      "source": "f=@(x) x+1;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-27",
+      "category": "cellfun/anonymous-handle-arity-mismatch",
+      "source": "x=cellfun(@(x) x+1,{1},{2});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-28",
+      "category": "cellfun/anonymous-handle-non-array-element",
+      "source": "s=struct('a',1); x=cellfun(@(x) x+1,{s});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-29",
+      "category": "cellfun/anonymous-body-error-propagation",
+      "source": "x=cellfun(@(x) error('MATLAB:ano','bad'),{1});",
+      "expect_error": "MATLAB:ano",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2090,5 +2141,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "37d44c49c8b7d6f5b2375d8af43402cc1b6485a8e5b2c629b08ab5a8a77bf4b7"
+  "content_sha256": "f4477a223ad59db118d6e46ee4cee6b6cc0423b8963003e044cc67ef72857c7e"
 }

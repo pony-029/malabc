@@ -224,12 +224,12 @@
       "source_path": "cellfun anonymous/handle-value/non-whitelist/>2 cells/ErrorHandler/CoreVM explicit boundary",
       "evidence_samples": [
         "CELLFUN-02",
-        "CELLFUN-18",
         "CELLFUN-21",
-        "CELLFUN-22"
+        "CELLFUN-22",
+        "CELLFUN-26"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "Named @handles and builtin whitelist implemented; anonymous handles/handle values/non-whitelist/>2 cells/ErrorHandler/CoreVM remain guarded by U-CELLFUN"
+      "note": "Named/anonymous handles and builtin whitelist implemented; handle-value assignment/non-whitelist/>2 cells/ErrorHandler/CoreVM remain guarded by U-CELLFUN"
     },
     {
       "id": "V-Guard-Struct",
@@ -309,7 +309,7 @@
     {
       "id": "V-Alignment-CellfunMinimal",
       "status": "value_migrated",
-      "source_path": "AST cellfun minimal whitelist (length/numel/isempty/iscell/isstruct/ischar/isstring/class/sum/mean/max/min) + multi-cell inputs (<=2) + UniformOutput 0/1/false/true",
+      "source_path": "AST cellfun minimal whitelist + named @handles + anonymous @(args) expr handles (closure env, error propagation, <=2 Cell inputs, UniformOutput 0/1/false/true)",
       "evidence_samples": [
         "CELLFUN-01",
         "CELLFUN-04",
@@ -323,9 +323,14 @@
         "CELLFUN-20",
         "CELLFUN-23",
         "CELLFUN-24",
-        "CELLFUN-25"
+        "CELLFUN-25",
+        "CELLFUN-18",
+        "CELLFUN-26",
+        "CELLFUN-27",
+        "CELLFUN-28",
+        "CELLFUN-29"
       ],
-      "note": "Named @handles (builtin+user function, error propagation, arity/type checks), scalar reductions, empty/mixed dims, <=2 Cell inputs migrated; guarded limits remain explicit"
+      "note": "Whitelist, named/anonymous handles, scalar reductions, empty/mixed dims, <=2 Cell inputs migrated; guarded limits remain explicit"
     },
     {
       "id": "V-Alignment-LogicalConstants",
@@ -485,7 +490,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "74f4132e51c8a244e1c8dd22ee259903c9deaf8515fa6bd373ee2473160f8247",
+  "content_sha256": "08d96dff0d504c771aa2108df6ba6778399055f175d4aa418565f7ce26624653",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
