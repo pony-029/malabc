@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-23 23:17:42",
+  "generated_at": "2026-12-23 23:25:35",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1595,6 +1595,65 @@
       "implemented": true,
       "verified_by": "contracts_tests",
       "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-20",
+      "category": "struct/field-index-assign-cell-delete-paren",
+      "source": "s.a=[1 2 3]; s.a(2)=9; s.a(4)=7; w=s.a(2); e=s.a(4); n=length(s.a); s.c={1,2,3}; s.c{2}=[]; n1=length(s.c); v1=s.c{1}; v2=s.c{2}; s.c(1:2)={8,7}; x=s.c{1}; y=s.c{2}; n2=length(s.c); s.c(1)={11}; z=s.c{1}; s.c{1}=[]; n3=length(s.c); vf=s.c{1};",
+      "expect_vars": {
+        "w": 9,
+        "e": 7,
+        "n": 4,
+        "n1": 2,
+        "v1": 1,
+        "v2": 3,
+        "x": 8,
+        "y": 7,
+        "n2": 2,
+        "z": 11,
+        "n3": 1,
+        "vf": 7
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-21",
+      "category": "struct/field-cell-delete-out-of-range",
+      "source": "s.c={1,2}; s.c{5}=[];",
+      "expect_error": "MATLAB:badsubscript",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-22",
+      "category": "struct/field-cell-paren-count-mismatch",
+      "source": "s.c={1}; s.c(1:3)={8,7};",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-23",
+      "category": "struct/corevm-field-index-assign-boundary",
+      "source": "s.a(1)=5;",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-24",
+      "category": "struct/corevm-field-paren-cell-assign-boundary",
+      "source": "s.c(1)={9};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -1612,5 +1671,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "b6d9a4855d8caaf529797919e3934fdbb10b80f55a9c0c1a6f2d44073ba4dcf0"
+  "content_sha256": "368940ce0498e076f77935fff946a53c3a274177d9babe08855cfd5e23c09e7c"
 }

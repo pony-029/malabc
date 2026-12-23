@@ -234,7 +234,7 @@
         "STRUCT-01"
       ],
       "registry_id": "U-STRUCT",
-      "note": "Scalar struct with field matrix/cell ops implemented; struct array (Cell RHS) and CoreVM struct remain explicit UnsupportedSyntax"
+      "note": "Scalar struct fields/index/cell write paths implemented; struct array (Cell RHS) and CoreVM struct remain explicit UnsupportedSyntax"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -275,7 +275,7 @@
     {
       "id": "V-Alignment-StructFields",
       "status": "value_migrated",
-      "source_path": "Value::Struct scalar constructor/field path/field matrix index/field cell read-write/paren slice/isfield/fieldnames/disp/class + ValueTree::Struct adapter",
+      "source_path": "Value::Struct scalar constructor/field path/field matrix index read-write/field cell read-write-delete-paren/isfield/fieldnames/disp/class + ValueTree::Struct adapter",
       "evidence_samples": [
         "STRUCT-02",
         "STRUCT-03",
@@ -286,7 +286,8 @@
         "STRUCT-09",
         "STRUCT-11",
         "STRUCT-13",
-        "STRUCT-16"
+        "STRUCT-16",
+        "STRUCT-20"
       ],
       "note": "AST scalar struct slice migrated; struct array and CoreVM struct remain guarded by U-STRUCT"
     }
@@ -438,7 +439,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "f4a70e1af1200f075f2301be8fe42af76bc44b08659c2f90ee8eeff765db0fa3",
+  "content_sha256": "8afec7512f7ddcd735029e35d70d333341bc9452530e1d8bb56f7906d9f981a7",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",
