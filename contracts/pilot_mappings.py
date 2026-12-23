@@ -110,6 +110,17 @@ def main():
     good_cg=call_graph_conflicts(cyc_edges,{'a':{'reentrant':True},'b':{'reentrant':True}})
     cs.append({'id':'non_reentrant_cycle','expected':'MW-CALLGRAPH-014','got':[c for c,_ in bad_cg],'caught':any(c=='MW-CALLGRAPH-014' for c,_ in bad_cg)})
     cg_ok=any(c=='MW-CALLGRAPH-014' for c,_ in bad_cg) and not good_cg and not call_graph_conflicts(edges,funcs_by_name)
+    # real MIR multi-function call graph extraction sample (visitor demo -> plus1/hcat2)
+    cg_src=os.path.join(tmp,'demo_call_graph.m'); cg_mir=os.path.join(tmp,'demo_call_graph.mir')
+    io.open(cg_src,'w',encoding='utf-8',newline='\n').write("function y = plus1(x)\ny = x + 1;\nend\nfunction z = hcat2(a,b)\nz = [a b];\nend\nfunction z = demo_call_graph(x)\ny = plus1(x);\nz = hcat2(x,y);\nend\n")
+    cgr=subprocess.run([sys.executable,os.path.join(ROOT,'translate','mir.py'),cg_src,'-o',cg_mir],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
+    real_edges=[]
+    if cgr.returncode==0 and os.path.isfile(cg_mir):
+        raw=io.open(cg_mir,encoding='utf-8').read()
+        real_edges=[list(e) for e in extract_calls(raw,'demo_call_graph',set(x['name'] for x in doc['functions']))]
+    expected_edges=[['demo_call_graph','plus1'],['demo_call_graph','hcat2']]
+    cg_sample_ok=(real_edges==expected_edges)
+    call_graph_samples=[{'id':'mir_multi_function_call_extract','edges':real_edges,'expected':expected_edges,'caught':cg_sample_ok,'mir_rc':cgr.returncode}]
     # rename alias simulation: old logical key derives different ms_id -> alias to current, path/name stable policy
     old_ms='ms:'+hid('matlab-symbol/v1\0plus1_old\0'+json.dumps({'args':[['x',[3]]],'rets':[['y',[3]]]},sort_keys=True,separators=(',',':')))
     cur=[r for r in rows if r['function']=='plus1'][0]['ms_id']
@@ -119,7 +130,7 @@ def main():
     con.commit(); con.close()
     # path independence check: same canonical inputs with different evidence path must yield same IDs
     id1='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1'); id2='ts:'+hid('target-symbol/v1\0c\0mcu_256k\0legacy-json-1\0mlc_plus1')
-    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'errors':merrs,'call_graph':{'edges':[list(e) for e in edges],'cycles':[list(c) for c in find_cycles(edges)]},'conflict_samples':cs,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'conflict_ok':all(x['caught'] for x in cs) and cg_ok,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6 and not merrs and all(x['caught'] for x in cs) and cg_ok}
+    led={'schema':'mapping-pilot/v1','run_id':'FS-R1594-MAPPING-PILOT-20261220','ts':now,'functions':3,'mapping_rows':len(rows),'rows':rows,'errors':merrs,'call_graph':{'edges':[list(e) for e in edges],'cycles':[list(c) for c in find_cycles(edges)]},'call_graph_samples':call_graph_samples,'conflict_samples':cs,'checks':{'path_in_id':False,'alias_ok':alias_ok,'id_deterministic':id1==id2,'conflict_ok':all(x['caught'] for x in cs) and cg_ok and cg_sample_ok,'call_graph_sample_ok':cg_sample_ok,'hash_note':'pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation'},'all_green':alias_ok and id1==id2 and len(rows)==6 and not merrs and all(x['caught'] for x in cs) and cg_ok and cg_sample_ok}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','mapping_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('MAPPING-PILOT:',{'functions':3,'mapping_rows':len(rows),'alias_ok':alias_ok,'all_green':led['all_green']})
 if __name__=='__main__': main()

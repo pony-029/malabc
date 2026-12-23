@@ -2652,4 +2652,25 @@ mod tests {
         let mut vm=Runtime::new();
         let ce=vm.eval_core_vm("x=islogical(1);").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
     }
+    #[test] fn struct_deep_alias_and_cellfun_edge_cases() {
+        let mut rt=Runtime::new();
+        rt.eval_str("s.n=struct('b',1); s.n.c={1,2}; s.n.c{2}=9; x=s.n.c{2}; y=s.n.b; t=s; t.n.b=7; t.n.c{1}=8; z=s.n.b; w=t.n.b; q=s.n.c{1}; e=cellfun('length',{}); ne=length(e); m=cellfun('length',{[1 2],[3;4;5]}); sm=cellfun('sum',{[1 2],[3;4;5]}); n=cellfun('length',{{1,2},[1 2 3]});").unwrap();
+        assert_eq!(rt.get_var("x").unwrap().scalar_value().unwrap(),9.0);
+        assert_eq!(rt.get_var("y").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("z").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("w").unwrap().scalar_value().unwrap(),7.0);
+        assert_eq!(rt.get_var("q").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("ne").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(rt.get_var("m").unwrap().values(),&[2.0,3.0]);
+        assert_eq!(rt.get_var("sm").unwrap().values(),&[3.0,12.0]);
+        assert_eq!(rt.get_var("n").unwrap().values(),&[2.0,3.0]);
+        assert_eq!(rt.eval_str("s=struct('a',1); x=s.n.b;").unwrap_err().identifier,"MATLAB:nonExistentField");
+        assert_eq!(rt.eval_str("s.n=1; s.n.x=2;").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("s.n=1; x=s.n.b;").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun('length',cellfun('length',{1,2}));").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("[a,b]=cellfun('length',{1,2});").unwrap_err().identifier,"MATLAB:TooManyOutputs");
+        assert_eq!(rt.eval_str("x=cellfun('plus',{[1 2]},{[3 4]});").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun('sum',{1,'a'});").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("x=cellfun(@length,{1,2});").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+    }
 }

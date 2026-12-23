@@ -1,7 +1,7 @@
 {
   "schema": "mapping-pilot/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-24 00:02:09",
+  "ts": "2026-12-24 00:09:36",
   "functions": 3,
   "mapping_rows": 6,
   "rows": [
@@ -71,6 +71,33 @@
     "edges": [],
     "cycles": []
   },
+  "call_graph_samples": [
+    {
+      "id": "mir_multi_function_call_extract",
+      "edges": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "expected": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "caught": true,
+      "mir_rc": 0
+    }
+  ],
   "conflict_samples": [
     {
       "id": "nargout_max_exceeds_returns",
@@ -126,6 +153,7 @@
     "alias_ok": true,
     "id_deterministic": true,
     "conflict_ok": true,
+    "call_graph_sample_ok": true,
     "hash_note": "pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation"
   },
   "all_green": true

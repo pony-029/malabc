@@ -160,10 +160,10 @@
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
       "source_pattern": "struct('a',{1,2}) struct array / CoreVM struct",
-      "reason": "AST scalar Value::Struct implemented (nested field paths, field matrix index read/write s.a(i), field cell s.c{i} read/write/delete and s.c(1:2)={...}, struct() scalar constructor, isfield/fieldnames/isstruct/class/disp, ValueTree::Struct); struct array creation and CoreVM struct remain explicit UnsupportedSyntax pending M4",
+      "reason": "AST scalar Value::Struct implemented (nested struct/cell paths and value-semantics aliasing, field matrix index read-write, field cell read-write-delete-paren, scalar struct() constructor, isfield/fieldnames/isstruct/class/disp, ValueTree::Struct); missing-subfield/type-mismatch errors explicit; struct array creation and CoreVM struct remain explicit UnsupportedSyntax pending M4",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "b4c063f0af9302d062650058b945729cd009c4524a24b97668387766f66b9f2d"
+  "content_sha256": "a991ee08e6f39f0a134650b68929c9a48c271799c901bbca2cdd58f3e04d3f75"
 }

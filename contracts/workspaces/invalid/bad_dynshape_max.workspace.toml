@@ -1,0 +1,92 @@
+schema_version = 1
+id = "bad_dynshape_max"
+version = "1.0.0"
+algorithm_id = "sum_by_row"
+target_profile_id = "cortex_a_tcm_ddr"
+target_profile_version = "1.0.0"
+function = "sum_by_row"
+units = "bytes"
+malloc_allowed = false
+stack_limit_bytes = 2048
+stack_peak_bytes = 1024
+heap_limit_bytes = 0
+heap_bytes = 0
+overflow_policy = "none_no_int"
+
+[[budgets]]
+section = "itcm"
+bytes = 0
+stack_bytes = 0
+heap_bytes = 0
+
+[[budgets]]
+section = "dtcm"
+bytes = 256
+stack_bytes = 1024
+heap_bytes = 0
+
+[[budgets]]
+section = "ddr"
+bytes = 0
+stack_bytes = 0
+heap_bytes = 0
+
+[[allocations]]
+id = "a"
+name = "A"
+section = "dtcm"
+dtype = "f64"
+rows = 2
+cols = 3
+elem_bytes = 8
+bytes = 48
+align_bytes = 8
+dma = false
+dynamic = true
+dynamic_bounds = [65536]
+
+[[allocations]]
+id = "y"
+name = "y"
+section = "dtcm"
+dtype = "f64"
+rows = 2
+cols = 1
+elem_bytes = 8
+bytes = 16
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[allocations]]
+id = "tmp"
+name = "tmp"
+section = "dtcm"
+dtype = "f64"
+rows = 2
+cols = 3
+elem_bytes = 8
+bytes = 48
+align_bytes = 8
+dma = false
+dynamic = false
+dynamic_bounds = []
+
+[[scratch_pools]]
+pool_id = "s0"
+section = "dtcm"
+bytes = 64
+align_bytes = 16
+reuse_group = "g1"
+live_from = 1
+live_to = 3
+
+[[scratch_pools]]
+pool_id = "s1"
+section = "dtcm"
+bytes = 64
+align_bytes = 16
+reuse_group = "g1"
+live_from = 4
+live_to = 6

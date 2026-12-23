@@ -289,9 +289,13 @@
         "STRUCT-11",
         "STRUCT-13",
         "STRUCT-16",
-        "STRUCT-20"
+        "STRUCT-20",
+        "STRUCT-25",
+        "STRUCT-26",
+        "STRUCT-27",
+        "STRUCT-28"
       ],
-      "note": "AST scalar struct slice migrated; struct array and CoreVM struct remain guarded by U-STRUCT"
+      "note": "AST scalar struct slice (nested struct/cell, alias value semantics, subfield errors) migrated; struct array and CoreVM struct remain guarded by U-STRUCT"
     },
     {
       "id": "V-Alignment-CellfunMinimal",
@@ -300,9 +304,14 @@
       "evidence_samples": [
         "CELLFUN-01",
         "CELLFUN-04",
-        "CELLFUN-09"
+        "CELLFUN-09",
+        "CELLFUN-13",
+        "CELLFUN-14",
+        "CELLFUN-15",
+        "CELLFUN-16",
+        "CELLFUN-17"
       ],
-      "note": "Text-name builtin subset, scalar reductions and <=2 Cell inputs migrated; handles/ErrorHandler/non-whitelist/>2 cells/CoreVM guarded by U-CELLFUN"
+      "note": "Text-name builtin subset, scalar reductions, empty/mixed dims, <=2 Cell inputs migrated; handles/ErrorHandler/non-whitelist/>2 cells/multi-output/CoreVM guarded"
     },
     {
       "id": "V-Alignment-LogicalConstants",
@@ -462,7 +471,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "135ea73d7e06a5d2ae60c7f706ec3d8e46c86ace26a05f026a55351441650da2",
+  "content_sha256": "5d8dec5aa37cee25fbf136a0d25c8665367b367c307df3e9f380eaaf10aad337",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

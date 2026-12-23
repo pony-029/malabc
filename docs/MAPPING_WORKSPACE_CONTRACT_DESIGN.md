@@ -179,3 +179,9 @@ struct FunctionMapping {
 - `contracts/pilot_workspace.py` 新增两条构建期 fail-fast 规则：`MW-DMAISR-015`（存在 `dma=true` 分配时，函数映射必须 `isr_safe=true` 且 `reentrant=true`）；`MW-CELLPEAK-016`（解析 `dtype="cell(RxC:...)"` 嵌套描述，按 target `pointer_bits/8` 与 `elem_bytes` 递归计算峰值，对比段容量/`max_array_bytes`/workspace budget，并把峰值计入 section 用量）。
 - 新增红样 `bad_dma_isr.workspace.toml` → `MW-DMAISR-015`，`bad_nested_cell.workspace.toml` → `MW-CELLPEAK-016`（同时触发 `MW-BUDGET-002`）；红样总计 **9/9** 捕获；`constraint_selftest` 记录 `dma_isr_positive_ok=true`、`dma_isr_negative_caught=true`、`nested_cell_peak_sample=784`；`verify_all` 增加 `VERIFY-ALL-WORKSPACE-CONSTRAINTS` 门禁。
 - `verify_all.py` 将映射冲突与工作区约束抽成 `mapping_conflicts_check`/`workspace_constraints_check`，`selftest-red` 在临时副本注入篡改（`mapping_conflict_tamper_caught`、`workspace_constraints_tamper_caught`）均捕获；当前验收链 generation 53 全绿。
+
+## 19. Stage6 收口增量：动态形状上限/DMA 越界/生成物同源/真实调用图
+- `contracts/pilot_workspace.py` 增补：动态分配 `dynamic_bounds` 超过段容量或 `max_array_bytes` → `MW-DYNSHAPE-004`；`dma=true` 分配 bytes≤0/超段容量/超 `max_array_bytes` → `MW-DMA-006`；新增 `bad_dynshape_max.workspace.toml`、`bad_dma_bounds.workspace.toml`，红样 **11/11** 捕获。
+- 新增 `generated_same_source_check`：解析 `workspace_config.h` 的 `#define`、`config.rs` 的 `pub const`、`linker.ld` 的 MEMORY LENGTH，与 workspace TOML 预算/段容量逐项比对，结果写入 `workspace_audit.json.same_source_check` 与 workspace ledger `same_source_ok`，失败即构建期 fail-fast；当前 3 workspaces `same_source_ok=True`。
+- `contracts/pilot_mappings.py` 新增真实 MIR 多函数调用图提取样本 `mir_multi_function_call_extract`（`demo_call_graph→plus1/hcat2`，`call:y:plus1:x` / `call:z:hcat2:x,y`），`call_graph_samples` 1/1 捕获；`verify_all` 映射门禁校验调用图样本。
+- 收口层：runtime 74/74、kernel 15/15、parity 114/114、contracts 7/7、workspace 3/6/11 red11/11、samples 163/classified34、boundary 26（16/8/1+1）、chain gen63；UIR/Veriloom 接口草案 `docs/UIR_VERILOOM_INTERFACE_DRAFT.md` 仅留 draft_only。

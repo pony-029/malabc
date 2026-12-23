@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Pilot L1 workspace TOML validator/budget fail-fast + C header/linker/Rust config generator + red samples (incl. DMA/ISR + nested cell peak)."""
-import glob, hashlib, io, json, os, sqlite3, subprocess, sys, time
+import glob, hashlib, io, json, os, re, sqlite3, subprocess, sys, time
 try: import tomllib as toml
 except Exception:
     try: import tomli as toml
@@ -76,9 +76,20 @@ def validate(path, con, is_red=False):
         if al<=0 or (al & (al-1))!=0 or al>64: errs.append(('MW-ALIGN-001','bad align id '+a['id']))
         cap_align=secs[sec][1]
         if al>cap_align and not is_red: errs.append(('MW-ALIGN-001','align exceeds section'))
-        if a.get('dynamic') and not a.get('dynamic_bounds'): errs.append(('MW-DYNSHAPE-004','dynamic shape missing bound '+a['id']))
+        if a.get('dynamic'):
+            bounds=a.get('dynamic_bounds',[])
+            if not bounds: errs.append(('MW-DYNSHAPE-004','dynamic shape missing bound '+a['id']))
+            else:
+                mx=max(bounds)
+                if mx>secs[sec][0] or (secs[sec][3] is not None and mx>secs[sec][3]):
+                    errs.append(('MW-DYNSHAPE-004','dynamic bound %d exceeds cap in %s'%(mx,sec)))
         if a.get('bytes', a.get('rows',1)*a.get('cols',1)*a.get('elem_bytes',8))<0: errs.append(('MW-UNIT-009','bad bytes'))
-        if a.get('dma') and not secs[sec][2]: errs.append(('MW-DMA-006','dma unsupported in '+sec))
+        if a.get('dma'):
+            if not secs[sec][2]: errs.append(('MW-DMA-006','dma unsupported in '+sec))
+            else:
+                bsz=a.get('bytes',0)
+                if bsz<=0 or bsz>secs[sec][0] or (secs[sec][3] is not None and bsz>secs[sec][3]):
+                    errs.append(('MW-DMA-006','dma buffer bounds exceeded in '+sec))
         if secs[sec][3] is not None and a.get('bytes',0)>secs[sec][3]: errs.append(('MW-BUDGET-002','max array '+a['id']))
         try: npk=nested_cell_peak_bytes(a.get('dtype',''),a.get('rows',1),a.get('cols',1),a.get('elem_bytes',8),ptr_bytes)
         except Exception as e:
@@ -161,6 +172,33 @@ def generated_artifacts_sha(outdir):
     for f in ('manifest.mcbc','workspace_config.h','linker.ld','config.rs'):
         h.update(f.encode()); h.update(b'\0'); h.update(io.open(os.path.join(outdir,f),'rb').read()); h.update(b'\0')
     return h.hexdigest()
+def generated_same_source_check(d, secs, bmap, outdir):
+    try:
+        hdr=io.open(os.path.join(outdir,'workspace_config.h'),encoding='utf-8').read()
+        rs=io.open(os.path.join(outdir,'config.rs'),encoding='utf-8').read()
+        ld=io.open(os.path.join(outdir,'linker.ld'),encoding='utf-8').read()
+        up=d['id'].upper(); issues=[]
+        for s,b in bmap.items():
+            hv=re.search(r'#define\s+%s_%s_BUDGET_BYTES\s+(\d+)u'%(re.escape(up),re.escape(s.upper())),hdr)
+            rv=re.search(r'pub const %s_%s_BUDGET_BYTES: usize = (\d+);'%(re.escape(up),re.escape(s.upper())),rs)
+            if not hv or int(hv.group(1))!=b['bytes']: issues.append('h_budget:'+s)
+            if not rv or int(rv.group(1))!=b['bytes']: issues.append('rs_budget:'+s)
+        for key,val in (('STACK_LIMIT_BYTES',d['stack_limit_bytes']),('STACK_PEAK_BYTES',d['stack_peak_bytes']),('HEAP_BYTES',d['heap_bytes'])):
+            hv=re.search(r'#define\s+%s_%s\s+(\d+)u'%(re.escape(up),key),hdr)
+            rv=re.search(r'pub const %s_%s: usize = (\d+);'%(re.escape(up),key),rs)
+            if not hv or int(hv.group(1))!=val: issues.append('h_'+key)
+            if not rv or int(rv.group(1))!=val: issues.append('rs_'+key)
+        for a in d.get('allocations',[]):
+            hv=re.search(r'#define\s+%s_ALLOC_%s_BYTES\s+(\d+)u'%(re.escape(up),re.escape(a['id'].upper())),hdr)
+            if not hv or int(hv.group(1))!=a['bytes']: issues.append('h_alloc:'+a['id'])
+        for s,(cap,align,dma,maxarr,kind) in secs.items():
+            m=re.search(r'^\s*%s\s+\(rw\)\s*:\s*ORIGIN\s*=\s*0x[0-9A-Fa-f]+,\s*LENGTH\s*=\s*(\d+)'%re.escape(s.upper()),ld,re.M)
+            if not m or int(m.group(1))!=cap: issues.append('linker:'+s)
+        if '_Static_assert(' not in hdr: issues.append('h_static_assert_missing')
+        if 'const _: () = assert!(' not in rs: issues.append('rs_assert_missing')
+        return len(issues)==0, issues
+    except Exception as e:
+        return False,['exception:'+str(e)]
 def main():
     subprocess.run([sys.executable,os.path.join(ROOT,'contracts','pilot_validate.py')],check=True,stdout=subprocess.DEVNULL)
     # mapping pilot builds mappings, then reopen DB (else pilot_validate resets)
@@ -177,6 +215,7 @@ def main():
         for p in d.get('scratch_pools',[]): con.execute('INSERT OR REPLACE INTO scratch_pools VALUES(?,?,?,?,?,?,?,?,?)',(d['id'],d['version'],p['pool_id'],p['section'],p['bytes'],p['align_bytes'],p['reuse_group'],p['live_from'],p['live_to']))
         con.commit(); outdir=os.path.join(ROOT,'contracts','generated',d['id'])
         gen_hashes=gen(d,secs,bmap,outdir); cc=compile_checks(outdir)
+        same_ok,ss_issues=generated_same_source_check(d,secs,bmap,outdir)
         mrows=con.execute('SELECT rules_json,evidence_json FROM mappings WHERE ms_id IN (SELECT id FROM matlab_symbols WHERE display_name=?) ORDER BY mapping_id',(d['function'],)).fetchall()
         rules=sorted({r for rj,_ in mrows for r in json.loads(rj)}); evs=sorted({e for _,ej in mrows for e in json.loads(ej)})
         rule_set_hash=hashlib.sha256(json.dumps(rules,separators=(',',':')).encode('utf-8')).hexdigest()
@@ -197,7 +236,7 @@ def main():
         gen_art_sha=generated_artifacts_sha(outdir)
         _bp=os.path.join(ROOT,'flow','fullscale_r1594','runtime_contracts','content_binding.json')
         runtime_bundle_sha=json.load(io.open(_bp,encoding='utf-8')).get('content_sha256','') if os.path.isfile(_bp) else ''
-        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009','MW-DMAISR-015','MW-CELLPEAK-016'],'ts':now}
+        audit={'schema':'workspace-audit/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','workspace_id':d['id'],'workspace_version':d['version'],'target_profile':d['target_profile_id']+':'+d['target_profile_version'],'unit':'bytes','used_bytes':used,'budgets':bmap,'stack_peak_bytes':d['stack_peak_bytes'],'stack_limit_bytes':d['stack_limit_bytes'],'heap_bytes':d['heap_bytes'],'malloc_allowed':False,'generated_sha256_16':gen_hashes,'manifest_sha256':msha,'manifest_sha256_16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash':TS.SCHEMA_HASH,'rule_set_hash':rule_set_hash,'evidence_root':evidence_root,'compile_checks':{'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']},'same_source_check':{'ok':same_ok,'issues':ss_issues},'checks':['MW-ALIGN-001','MW-BUDGET-002','MW-MALLOC-003','MW-DYNSHAPE-004','MW-SCRATCH-005','MW-DMA-006','MW-OVF-007','MW-MAP-008','MW-UNIT-009','MW-DMAISR-015','MW-CELLPEAK-016'],'ts':now}
         audit_path=os.path.join(outdir,'workspace_audit.json')
         if os.path.isfile(audit_path):
             try:
@@ -205,9 +244,9 @@ def main():
                 if prev is not None: audit['verify_chain_anchor']=prev
             except Exception: pass
         io.open(audit_path,'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
-        out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
+        out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'same_source_ok':same_ok,'same_source_issues':ss_issues,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
-    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_dma_isr':'MW-DMAISR-015','bad_nested_cell':'MW-CELLPEAK-016','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_dynshape_max':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_dma_isr':'MW-DMAISR-015','bad_dma_bounds':'MW-DMA-006','bad_nested_cell':'MW-CELLPEAK-016','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
     reds=[]
     for nm,code in expect.items():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got
@@ -217,7 +256,7 @@ def main():
     dma_probe={'allocations':[{'dma':True}]}
     c_selftest={'dma_isr_positive_ok':not dma_isr_error(dma_probe,{'isr_safe':True,'reentrant':True}),'dma_isr_negative_caught':dma_isr_error(dma_probe,{'isr_safe':False,'reentrant':True}),'nested_cell_peak_sample':nested_cell_peak_bytes('cell(4x4:f64)',2,2,8,4)}
     cs_ok=c_selftest['dma_isr_positive_ok'] and c_selftest['dma_isr_negative_caught'] and c_selftest['nested_cell_peak_sample']==784
-    all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] for x in out) and all(r['caught'] for r in reds) and cs_ok
+    all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] and x.get('same_source_ok') is True for x in out) and all(r['caught'] for r in reds) and cs_ok
     led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':now,'workspaces':out,'errors':errs_all,'red_samples':reds,'manifest_selftest':selftest,'constraint_selftest':c_selftest,'all_green':all_green}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
     print('WORKSPACE-PILOT:',{'workspaces':len(out),'errors':len(errs_all),'red_caught':sum(1 for r in reds if r['caught']),'red_total':len(reds),'manifest_selftest':selftest,'all_green':all_green,'compile_rcs':[(x['workspace'],x['c_header_rc'],x['rust_config_rc'],x['manifest_sha16']) for x in out]})

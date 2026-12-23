@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 00:00:38",
+  "generated_at": "2026-12-24 00:08:23",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -1871,6 +1871,107 @@
       "implemented": true,
       "verified_by": "contracts_tests",
       "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-25",
+      "category": "struct/nested-cell-alias-value-semantics",
+      "source": "s.n=struct('b',1); s.n.c={1,2}; s.n.c{2}=9; x=s.n.c{2}; y=s.n.b; t=s; t.n.b=7; t.n.c{1}=8; z=s.n.b; w=t.n.b; q=s.n.c{1};",
+      "expect_vars": {
+        "x": 9,
+        "y": 1,
+        "z": 1,
+        "w": 7,
+        "q": 1
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-26",
+      "category": "struct/missing-subfield-noexist",
+      "source": "s=struct('a',1); x=s.n.b;",
+      "expect_error": "MATLAB:nonExistentField",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-27",
+      "category": "struct/nested-subfield-type-mismatch",
+      "source": "s.n=1; s.n.x=2;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "STRUCT-28",
+      "category": "struct/nested-subfield-read-nonstruct",
+      "source": "s.n=1; x=s.n.b;",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-13",
+      "category": "cellfun/empty-and-mixed-dimensions",
+      "source": "e=cellfun('length',{}); ne=length(e); m=cellfun('length',{[1 2],[3;4;5]}); sm=cellfun('sum',{[1 2],[3;4;5]}); n=cellfun('length',{{1,2},[1 2 3]});",
+      "expect_vars": {
+        "e": [],
+        "ne": 0,
+        "m": [
+          2,
+          3
+        ],
+        "sm": [
+          3,
+          12
+        ],
+        "n": [
+          2,
+          3
+        ]
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-14",
+      "category": "cellfun/nested-recursive-non-cell",
+      "source": "x=cellfun('length',cellfun('length',{1,2}));",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-15",
+      "category": "cellfun/multi-output-rejected",
+      "source": "[a,b]=cellfun('length',{1,2});",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-16",
+      "category": "cellfun/mixed-dimension-binary-non-scalar",
+      "source": "x=cellfun('plus',{[1 2]},{[3 4]});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-17",
+      "category": "cellfun/non-numeric-sum-element",
+      "source": "x=cellfun('sum',{1,'a'});",
+      "expect_error": "matlabc:TypeError",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-18",
+      "category": "cellfun/function-handle-boundary",
+      "source": "x=cellfun(@length,{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -1888,5 +1989,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "e45da579f167972c01253ad9020b0d07b9747204bd828cfadd50d2d346b7e044"
+  "content_sha256": "e166a2fd09eff462e123c80e601aab338e8ae51d292dbe8b3b2a38e0930c7734"
 }

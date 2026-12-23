@@ -235,8 +235,9 @@ def mapping_conflicts_check(root=None):
     try:
         mp=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','mapping_pilot_ledger.json'),encoding='utf-8'))
         mcs=mp.get('conflict_samples',[])
-        ok=bool(mp.get('all_green')) and mp.get('checks',{}).get('conflict_ok') is True and len(mcs)>=6 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in mcs) and isinstance(mp.get('call_graph'),dict)
-        return ok,{'conflict_samples':len(mcs),'caught':sum(1 for x in mcs if x.get('caught'))}
+        cgs=mp.get('call_graph_samples',[])
+        ok=bool(mp.get('all_green')) and mp.get('checks',{}).get('conflict_ok') is True and len(mcs)>=6 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in mcs) and isinstance(mp.get('call_graph'),dict) and len(cgs)>=1 and all(x.get('caught') is True for x in cgs)
+        return ok,{'conflict_samples':len(mcs),'caught':sum(1 for x in mcs if x.get('caught')),'call_graph_samples':len(cgs)}
     except Exception as e:
         return False,{'error':str(e)}
 def workspace_constraints_check(root=None):
@@ -244,8 +245,9 @@ def workspace_constraints_check(root=None):
     try:
         ws=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','workspace_pilot_ledger.json'),encoding='utf-8'))
         wcs=ws.get('red_samples',[]); wsel=ws.get('constraint_selftest',{})
-        ok=bool(ws.get('all_green')) and len(wcs)>=9 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in wcs) and wsel.get('dma_isr_positive_ok') is True and wsel.get('dma_isr_negative_caught') is True and wsel.get('nested_cell_peak_sample')==784
-        return ok,{'red_samples':len(wcs),'caught':sum(1 for x in wcs if x.get('caught')),'dma_isr_positive_ok':wsel.get('dma_isr_positive_ok'),'nested_cell_peak_sample':wsel.get('nested_cell_peak_sample')}
+        wos=ws.get('workspaces',[])
+        ok=bool(ws.get('all_green')) and len(wcs)>=11 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in wcs) and wsel.get('dma_isr_positive_ok') is True and wsel.get('dma_isr_negative_caught') is True and wsel.get('nested_cell_peak_sample')==784 and len(wos)>=3 and all(w.get('same_source_ok') is True for w in wos)
+        return ok,{'red_samples':len(wcs),'caught':sum(1 for x in wcs if x.get('caught')),'dma_isr_positive_ok':wsel.get('dma_isr_positive_ok'),'nested_cell_peak_sample':wsel.get('nested_cell_peak_sample'),'same_source_ok':all(w.get('same_source_ok') is True for w in wos)}
     except Exception as e:
         return False,{'error':str(e)}
 def value_boundary_check(root=None):
