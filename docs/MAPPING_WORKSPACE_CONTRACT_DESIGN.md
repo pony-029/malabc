@@ -234,3 +234,8 @@ struct FunctionMapping {
 ## 30. Stage6 增量：多输出 cellfun ErrorHandler
 - `call_error_handler_multi` 支持命名多返回 handler 与匿名返回 Cell 的 handler，按输出列映射；`UniformOutput=true/false` 均适用；CELLFUN-43 成功样本、CELLFUN-45/46/47 边界样本。
 - 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 200/classified 39、boundary 26、workspace 11/11、same_source True、chain gen75。
+
+## 31. Stage6 增量：多输出匿名/内置边界与 Struct 决策记录
+- CELLFUN-48/49 锁定匿名/内置句柄多输出为 `MATLAB:TooManyOutputs`；样本 202/classified 39、boundary 26。
+- 新增 `docs/STRUCT_SEMANTICS_DECISIONS.md`（M4，复评日 2026-12-26），记录 Struct 已实现切片与未定语义边界及升级条件。
+- 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、workspace 11/11、same_source True、chain gen76。

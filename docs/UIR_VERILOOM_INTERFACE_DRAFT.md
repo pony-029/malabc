@@ -75,7 +75,7 @@
 | 契约/schema 一致 | `schema_hash=14df3265dd5df6be…`、runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7 | 通过 |
 | 调用图/冲突拒绝 | 真实 MIR 调用图样本 1/1；nargout/return_slot/symbol/callgraph 冲突 6/6 | 通过 |
 | 工作区资源同源 | workspace 红样 11/11、`same_source_check.ok=True`、自检篡改捕获 | 通过 |
-| 边界完整 | CoreVM Struct/句柄仍显式边界（STRUCT-37..39、CELLFUN-37..38）；Struct 单输出 cs-list/范围赋值/结构数组未实现 | 未通过 |
+| 边界完整 | CoreVM Struct/句柄仍显式边界（STRUCT-37..39、CELLFUN-37..38）；Struct 单输出 cs-list/范围赋值/结构数组未实现（决策见 `docs/STRUCT_SEMANTICS_DECISIONS.md`） | 未通过 |
 | 工具链验证 | `arm-none-eabi-gcc` 不可用；`cargo miri`/Miri 组件不可用；无 unsafe/FFI 改动 | 未执行 |
 
 联合升级前置：先完成 CoreVM Struct/句柄边界决策或实现、Struct 单输出 cs-list/范围赋值语义评审、并在可用工具链上补 `arm-none-eabi` 链接与 Miri/ASan 验证；届时另行更新本草案并提交评审结论。

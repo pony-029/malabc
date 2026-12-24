@@ -1567,7 +1567,12 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
             else if let Expr::Var(v)=&args[0] { self.handles.get(v).cloned() }
             else { None };
         let fd=match h {
-            Some(HandleDef::Named(name))=>self.functions.get(&name).cloned().ok_or_else(|| RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("cellfun multi-output unknown function handle {name}"),line,col))?,
+            Some(HandleDef::Named(name))=>{
+                if let Some(fd)=self.functions.get(&name).cloned() { fd }
+                else if ["length","numel","isempty","iscell","isstruct","ischar","isstring","class","sum","mean","max","min","plus"].contains(&name.as_str()) {
+                    return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("cellfun builtin {name} has single output"),line,col));
+                } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("cellfun multi-output unknown function handle {name}"),line,col)); }
+            }
             _=>return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs","cellfun multi-output requires named user function handle",line,col)),
         };
         let mut cells:Vec<Vec<ValueTree>>=Vec::new();
@@ -3221,6 +3226,8 @@ mod tests {
         assert_eq!(rt.get_var("t").unwrap().values(),&[11.0,22.0]);
         assert_eq!(rt.get_var("u").unwrap().values(),&[10.0,40.0]);
         assert_eq!(rt.eval_str("[x,y,z]=cellfun(@two,{1,2});").unwrap_err().identifier,"MATLAB:TooManyOutputs");
+        assert_eq!(rt.eval_str("[x,y]=cellfun(@length,{1,2});").unwrap_err().identifier,"MATLAB:TooManyOutputs");
+        assert_eq!(rt.eval_str("[x,y]=cellfun(@(v) v,{1,2});").unwrap_err().identifier,"MATLAB:TooManyOutputs");
         rt.eval_str("[x,y]=cellfun(@two,{1,2},'UniformOutput',false); nx=length(x); x1=x{1}; x2=x{2}; y1=y{1}; y2=y{2};").unwrap();
         assert_eq!(rt.get_var("nx").unwrap().scalar_value().unwrap(),2.0);
         assert_eq!(rt.get_var("x1").unwrap().scalar_value().unwrap(),1.0);

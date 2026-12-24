@@ -239,10 +239,12 @@
         "CELLFUN-44",
         "CELLFUN-45",
         "CELLFUN-46",
-        "CELLFUN-47"
+        "CELLFUN-47",
+        "CELLFUN-48",
+        "CELLFUN-49"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "Multi-output over-request/handler count mismatch, unknown/non-handle ErrorHandler, anonymous/text multi-output, builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
+      "note": "Multi-output over-request/anonymous/builtin-handle/handler count mismatch, unknown/non-handle ErrorHandler, builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
     },
     {
       "id": "V-Guard-Struct",
@@ -258,7 +260,7 @@
         "STRUCT-39"
       ],
       "registry_id": "U-STRUCT",
-      "note": "Scalar struct fields/index/cell writes and cs-list multi-assign implemented; struct array creation/index, single-output brace range, range assign and CoreVM struct remain guarded by U-STRUCT"
+      "note": "Scalar struct fields/index/cell writes and cs-list multi-assign implemented; struct array creation/index, single-output brace range, range assign and CoreVM struct remain guarded by U-STRUCT (see docs/STRUCT_SEMANTICS_DECISIONS.md)"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -519,7 +521,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "e7a9a98ccefdd899e529370f302e438a739eefcb0510c61b80d2b8ffca9fe2bb",
+  "content_sha256": "36ae8509ff1380692265999dbe15390c3a6e5b811e98ac0fdf2aa37462fdb722",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

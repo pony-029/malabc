@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 23:42:14",
+  "generated_at": "2026-12-25 00:19:56",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2451,6 +2451,22 @@
       "expect_error": "MATLAB:TooManyOutputs",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "CELLFUN-48",
+      "category": "cellfun/multi-output-anonymous-boundary",
+      "source": "[x,y]=cellfun(@(v) v,{1,2});",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-49",
+      "category": "cellfun/multi-output-builtin-handle-boundary",
+      "source": "[x,y]=cellfun(@length,{1,2});",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2468,5 +2484,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "9f41f6251023cd17b91bc52b6842ced06e3908c11e4eec2cacc8b1180ee72397"
+  "content_sha256": "5f1fbb61fb660596613b3c7c29c54096de332af5f0fcd78db04be8326df738c0"
 }
