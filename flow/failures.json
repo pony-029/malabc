@@ -5497,6 +5497,17 @@
    "symptom": "boundary_buckets.check 有过期/覆盖校验，但没有反向注入证明规则真的会拦；selftest 临时密钥文件名 acceptance.key 在沙箱下被禁写",
    "title": "门禁自身要有篡改自证：分桶账本逐条注入验证会红",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "ee3e9217",
+   "id": "F501",
+   "root_cause": "boundary_buckets.check() 只校验账本自身一致性，不核对文档口径表；selftest 也未反向注入文档篡改",
+   "rule": "从账本现算口径串（条数+bucket 分布+registry 覆盖）并在文档逐字匹配，输出 doc_counts_ok；同时加文档篡改反向注入必须报 doc_counts_mismatch",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "分桶账本计数与 RUNTIME_CONTRACT 口径表行是两处手写，账本变了文档可能不同步且无门禁",
+   "title": "文档口径表数字须由账本现算校验，防手写漂移",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
