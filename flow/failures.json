@@ -5464,6 +5464,17 @@
    "symptom": "多输出cellfun出错时handler需给每个输出提供替换值；单值handler无法覆盖nwant>1",
    "title": "多输出ErrorHandler须按nwant返回多值或Cell并按输出列映射",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "3615fdc0",
+   "id": "F498",
+   "root_cause": "本地无MATLAB/Octave运行时oracle且外部源码仅作语义参考；此类语义需先记录决策与升级条件",
+   "rule": "对未核对语义保留显式UnsupportedSyntax，建立M4决策记录(已实现/未定/边界样本/升级条件)，并补多输出内置/匿名边界TooManyOutputs",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "Struct单输出cs-list/花括号范围赋值缺可靠真值，随意近似会静默错语义",
+   "title": "未定语义应写决策记录并锁定显式边界，不臆造MATLAB行为",
+   "witness": "docs/STRUCT_SEMANTICS_DECISIONS.md"
   }
  ],
  "groups": {
