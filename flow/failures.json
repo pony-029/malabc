@@ -5453,6 +5453,17 @@
    "symptom": "[x,y]=cellfun(@two,C,'UniformOutput',false)需给每个变量写CellTree，但MultiAssign仅接收MdArray",
    "title": "MultiAssign要支持Value输出才能承载多输出cellfun的非uniform CellTree",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "80d3e1a6",
+   "id": "F497",
+   "root_cause": "单输出call_error_handler仅返回单个Value；多输出需按nwant调用call_user_values或解析匿名handler返回的CellTree",
+   "rule": "多输出ErrorHandler命名handler用nargout=nwant，匿名handler要求返回长度nwant的Cell；不匹配报TooManyOutputs并留样本",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "多输出cellfun出错时handler需给每个输出提供替换值；单值handler无法覆盖nwant>1",
+   "title": "多输出ErrorHandler须按nwant返回多值或Cell并按输出列映射",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
