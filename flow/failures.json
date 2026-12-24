@@ -5486,6 +5486,17 @@
    "symptom": "unsupported/unknown项散落doc/registry，无统一bucket账与到期强制，容易变成永久豁免或混入通过率",
    "title": "UNKNOWN/UNSUPPORTED须分桶建账并有可过期门禁，机械重建交脚本",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "d7867fcb",
+   "id": "F500",
+   "root_cause": "只测正向 clean 不测负向；临时文件用了受限后缀/外部临时目录",
+   "rule": "每类校验各自篡改并断言具体错误串，复原后必须重新 clean；selftest 临时文件放可写临时目录并使用非受限后缀，跑 selftest-red 前若被沙箱拦则显式换许可方式而非静默跳过",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "boundary_buckets.check 有过期/覆盖校验，但没有反向注入证明规则真的会拦；selftest 临时密钥文件名 acceptance.key 在沙箱下被禁写",
+   "title": "门禁自身要有篡改自证：分桶账本逐条注入验证会红",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
