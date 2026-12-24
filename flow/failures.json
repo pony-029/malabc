@@ -5420,6 +5420,17 @@
    "symptom": "篡改re_eval_date但保留旧content_sha256时会被摘要校验先抓，不能证明过期门禁本身响",
    "title": "复评日门禁自检须重算registry/bundle摘要才能隔离overdue错误",
    "witness": "contracts/verify_all.py"
+  },
+  {
+   "commit": "38fa0f5b",
+   "id": "F494",
+   "root_cause": "错误在match arm内提前返回，未统一汇集到可捕获的Result；闭包立即调用是多余包装",
+   "rule": "逐元素计算先返回RtResult<Value>，再统一match错误调用handler；避免立即调用闭包并保留argv",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "sum/plus遇到非数值元素直接return Err，绕过匿名/命名ErrorHandler；用闭包包装又触发clippy redundant_closure_call",
+   "title": "内置cellfun逐元素可错计算要先收成Result再走ErrorHandler",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
