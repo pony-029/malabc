@@ -5475,6 +5475,17 @@
    "symptom": "Struct单输出cs-list/花括号范围赋值缺可靠真值，随意近似会静默错语义",
    "title": "未定语义应写决策记录并锁定显式边界，不臆造MATLAB行为",
    "witness": "docs/STRUCT_SEMANTICS_DECISIONS.md"
+  },
+  {
+   "commit": "3625fbeb",
+   "id": "F499",
+   "root_cause": "缺少独立分桶schema、registry覆盖校验和expiry gate；Cell-Struct峰值和varargout/同名异签名冲突也缺样本",
+   "rule": "分桶账由本地脚本生成，每项带bucket/owner/reason/re_eval_date/refs，verify_all校验registry全覆盖与日期过期；Cell-Struct峰值与varargout/同名异签名冲突补正负样本",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "unsupported/unknown项散落doc/registry，无统一bucket账与到期强制，容易变成永久豁免或混入通过率",
+   "title": "UNKNOWN/UNSUPPORTED须分桶建账并有可过期门禁，机械重建交脚本",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
