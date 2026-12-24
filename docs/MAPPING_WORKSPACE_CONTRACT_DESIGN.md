@@ -245,3 +245,8 @@ struct FunctionMapping {
 - workspace 新增 `bad_nested_cell_struct`（Cell-Struct 嵌套峰值 784 → `MW-CELLPEAK-016`），红样 12/12；同源检查 bool 继续 True。
 - mapping 新增 `MW-VARARGOUT-015`（varargout 需 ptrptr/result）与 `MW-SIG-017`（同名异签名），冲突 8/8；真实 MIR 调用图 1/1。
 - 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、chain gen77。
+## 33. Stage6 增量：分桶账本反向自证（selftest-red）
+- `contracts/boundary_buckets.py` 新增 `selftest_red()` + `--selftest-red`：临时副本上分别注入过期日期、非法 bucket、缺 owner 元数据、删除 registry 覆盖条目、重复 id、改摘要六类篡改，各自须报对应错误（`overdue:`/`bucket:`/`missing_owner:`/`registry_not_bucketed:`/`id:`/`content_sha256`），复原后 `clean_restored=True`。
+- `verify_all.selftest-red` 接入 `BB.selftest_red(ROOT)`：checks 新增 `boundary_buckets_selftest_ok` 与 `bb_*` 7 项，`ok` 要求全 True；`VERIFY-ALL-SELFTEST-RED` 打印负向与正向结果。
+- 边界复查：cellfun 剩余边界样本已存在（CELLFUN-48/49 匿名/内置多输出、CELLFUN-25 内置 >2 Cell、CELLFUN-45..47 多输出 ErrorHandler 不匹配/未知/长度不匹配）；`UIR_VERILOOM_INTERFACE_DRAFT.md` 评审记录刷新为 runtime 78/78、冲突 8/8、红样 12/12，工具链仍缺，保持 `draft_only`。
+- 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25、chain gen78。

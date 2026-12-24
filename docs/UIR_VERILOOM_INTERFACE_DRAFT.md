@@ -67,15 +67,15 @@
 3. 工作区生成物同源检查与签名链锚点全绿；
 4. 另行评审后再从 `draft_only` 升级为联合实现，升级前不进入 `verify_all` 计数。
 
-## 5. 评审记录（2026-12-24）
+## 5. 评审记录（2026-12-24；2026-12-25 复查）
 结论：**维持 `draft_only`，本轮不进入联合实现**。
 
 | 门槛 | 证据 | 结论 |
 |---|---|---|
-| 契约/schema 一致 | `schema_hash=14df3265dd5df6be…`、runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7 | 通过 |
-| 调用图/冲突拒绝 | 真实 MIR 调用图样本 1/1；nargout/return_slot/symbol/callgraph 冲突 6/6 | 通过 |
-| 工作区资源同源 | workspace 红样 11/11、`same_source_check.ok=True`、自检篡改捕获 | 通过 |
-| 边界完整 | CoreVM Struct/句柄仍显式边界（STRUCT-37..39、CELLFUN-37..38）；Struct 单输出 cs-list/范围赋值/结构数组未实现（决策见 `docs/STRUCT_SEMANTICS_DECISIONS.md`） | 未通过 |
-| 工具链验证 | `arm-none-eabi-gcc` 不可用；`cargo miri`/Miri 组件不可用；无 unsafe/FFI 改动 | 未执行 |
+| 契约/schema 一致 | `schema_hash=14df3265dd5df6be…`、runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7 | 通过 |
+| 调用图/冲突拒绝 | 真实 MIR 调用图样本 1/1；nargout/return_slot/varargout/symbol/callgraph/同名异签名冲突 8/8 | 通过 |
+| 工作区资源同源 | workspace 红样 12/12、`same_source_check.ok=True`、自检篡改捕获 | 通过 |
+| 边界完整 | CoreVM Struct/句柄仍显式边界（STRUCT-37..39、CELLFUN-37..38）；Struct 单输出 cs-list/范围赋值/结构数组未实现（决策见 `docs/STRUCT_SEMANTICS_DECISIONS.md`）；分桶账 25 条 registry 18/18 覆盖，`--selftest-red` 过期/缺 bucket/缺元数据/覆盖缺口/重复 id/摘要篡改 6 项反向注入全捕获 | 未通过（Struct 语义待真值） |
+| 工具链验证 | 2026-12-25 复查：`arm-none-eabi-gcc` 不可用；`cargo miri`/Miri 组件不可用；无 unsafe/FFI 改动 | 未执行 |
 
-联合升级前置：先完成 CoreVM Struct/句柄边界决策或实现、Struct 单输出 cs-list/范围赋值语义评审、并在可用工具链上补 `arm-none-eabi` 链接与 Miri/ASan 验证；届时另行更新本草案并提交评审结论。
+联合升级前置：先完成 CoreVM Struct/句柄边界决策或实现、Struct 单输出 cs-list/范围赋值语义评审、并在可用工具链上补 `arm-none-eabi` 链接与 Miri/ASan 验证；届时另行更新本草案并提交评审结论。本轮未改字段/适配规则，接口版本与载荷形状保持 `matlabc-uir-interface-draft/v1` 不变。

@@ -5,7 +5,7 @@ Usage:
     python contracts/boundary_buckets.py --write
     python contracts/boundary_buckets.py --check
 """
-import datetime, hashlib, io, json, os, sys, time
+import datetime, hashlib, io, json, os, shutil, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REG = os.path.join(ROOT, 'flow', 'fullscale_r1594', 'runtime_contracts', 'unsupported.registry.json')
 FAIL = os.path.join(ROOT, 'flow', 'fullscale_r1594', 'runtime_contracts', 'failure_samples.json')
@@ -86,8 +86,66 @@ def check(root=ROOT):
     if d.get('counts') != counts: errs.append('counts_mismatch')
     info = {'entries': len(entries), 'buckets': counts, 'registry_covered': len(regids & ids), 'registry_total': len(regids), 'errors': errs}
     return len(errs) == 0, info, d
+def _canon(obj):
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+def _tamper(path, fn):
+    d = json.load(io.open(path, encoding='utf-8'))
+    fn(d)
+    d['content_sha256'] = _canon(d)
+    io.open(path, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+def selftest_red(root=ROOT):
+    """反向证明：过期日期/非法 bucket/registry 覆盖缺口/重复 id 各自必须让 check 变红。"""
+    tmp = tempfile.mkdtemp(prefix='boundary_buckets_red_')
+    try:
+        src = os.path.join(root, 'flow', 'fullscale_r1594', 'runtime_contracts')
+        dst = os.path.join(tmp, 'flow', 'fullscale_r1594', 'runtime_contracts')
+        shutil.copytree(src, dst)
+        for rel in ('docs/STRUCT_SEMANTICS_DECISIONS.md', 'docs/RUNTIME_CONTRACT.md', 'docs/UIR_VERILOOM_INTERFACE_DRAFT.md'):
+            sp = os.path.join(root, rel)
+            if os.path.isfile(sp):
+                dp = os.path.join(tmp, rel); os.makedirs(os.path.dirname(dp), exist_ok=True); shutil.copyfile(sp, dp)
+        bp = os.path.join(dst, 'boundary_buckets.json')
+        clean_ok = check(tmp)[0]
+        def tamper_and_check(fn, label):
+            orig = io.open(bp, 'rb').read()
+            try:
+                _tamper(bp, fn)
+                ok, info, _ = check(tmp)
+                return (not ok) and any(label in str(x) for x in info.get('errors', []))
+            finally:
+                io.open(bp, 'wb').write(orig)
+        reg = json.load(io.open(os.path.join(dst, 'unsupported.registry.json'), encoding='utf-8'))
+        regids = [e.get('id') for e in reg.get('entries', [])]
+        def drop_one(d):
+            rid = regids[0]
+            d['entries'] = [x for x in d['entries'] if x.get('id') != rid]
+        def sha_tamper():
+            orig = io.open(bp, 'rb').read()
+            try:
+                d = json.loads(orig.decode('utf-8'))
+                d['entries'][0]['reason'] = d['entries'][0].get('reason', '') + ' tampered'
+                io.open(bp, 'w', encoding='utf-8', newline='\n').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+                ok, info, _ = check(tmp)
+                return (not ok) and any('content_sha256' in str(x) for x in info.get('errors', []))
+            finally:
+                io.open(bp, 'wb').write(orig)
+        checks = {
+            'clean_ok': clean_ok,
+            'overdue_caught': tamper_and_check(lambda d: d['entries'][0].__setitem__('re_eval_date', '2000-01-01'), 'overdue:'),
+            'bad_bucket_caught': tamper_and_check(lambda d: d['entries'][0].__setitem__('bucket', 'bogus'), 'bucket:'),
+            'missing_meta_caught': tamper_and_check(lambda d: d['entries'][0].__setitem__('owner', ''), 'missing_owner:'),
+            'registry_gap_caught': tamper_and_check(drop_one, 'registry_not_bucketed:'),
+            'duplicate_id_caught': tamper_and_check(lambda d: d['entries'].append(dict(d['entries'][0])), 'id:'),
+            'content_sha_caught': sha_tamper(),
+            'clean_restored': check(tmp)[0],
+        }
+        return all(checks.values()), checks
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 if __name__ == '__main__':
     if '--write' in sys.argv:
         b = build(); print('BOUNDARY-BUCKETS:', {'entries': len(b['entries']), 'counts': b['counts'], 'sha16': b['content_sha256'][:16]})
+    elif '--selftest-red' in sys.argv:
+        ok, checks = selftest_red(); print('BOUNDARY-BUCKETS-SELFTEST-RED:', dict(checks, ok=ok)); raise SystemExit(0 if ok else 1)
     else:
         ok, info, _ = check(); print('BOUNDARY-BUCKETS:', dict(info, ok=ok)); raise SystemExit(0 if ok else 1)
