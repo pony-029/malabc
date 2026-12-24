@@ -5442,6 +5442,17 @@
    "symptom": "单赋值cellfun返回Value无法给MultiAssign多输出，需按nargout调call_user并逐输出组织结果",
    "title": "cellfun多输出须在eval_multi专路并保持每输出独立累加/长度校验",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "7ce8cc72",
+   "id": "F496",
+   "root_cause": "MultiAssign走eval_multi返回Vec<MdArray>/set_md，CellTree不是MdArray；多输出每列需按Value组织",
+   "rule": "MultiAssign改用Vec<Value>并直写env；cellfun多输出按列收集MdArray，uniform true成数值行、false成每列CellTree，超限仍TooManyOutputs",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "[x,y]=cellfun(@two,C,'UniformOutput',false)需给每个变量写CellTree，但MultiAssign仅接收MdArray",
+   "title": "MultiAssign要支持Value输出才能承载多输出cellfun的非uniform CellTree",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
