@@ -21,7 +21,7 @@ Resolver 顺序：workspace→local/nested→class/parent→cwd→path/pkg/priva
 Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 Session 独立、内建表启动后不可变；中断协作、资源限额；内部禁止静默失败。Octave 源码仅仓库外只读语义参考（GPL-3.0-or-later，不复制/不直译/不链接/不入库/不作运行时神谕）；clean-room 规范来自 `failure_samples.json`，真值链为 Python VM 语义原点 + 黄金语料/corpus_fp + 契约 + 红蓝注入。
 
 ## 7. 行为样本与追溯
-`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 77/77、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 186 例结构化/分类（classified_cases=34）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen70 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
+`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 77/77、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 191 例结构化/分类（classified_cases=39）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen71 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。
@@ -36,12 +36,12 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 | Rust contracts | 7/7 | 契约结构/清单/边界/样本集成测试 |
 | 工作区/嵌入式约束 | 3 workspaces / 6 mappings / 11 allocations；红样 11/11；same_source True | `workspace_pilot_ledger.json`，含超预算/对齐/禁 malloc/动态形状超限/scratch 冲突/DMA 越界/DMA-ISR 不可重入/嵌套 cell 峰值传播 |
 | 函数映射冲突与调用图 | 冲突 6/6；真实 MIR 调用图样本 1/1 | `mapping_pilot_ledger.json`（nargout/return_slot/symbol/callgraph） |
-| 行为样本/边界表 | 186 样本，`classified_cases=34`；边界 26（16/8/1+1）；registry 18（8 guarded + 10 allowlisted） | `content_binding.json` 摘要绑定 |
+| 行为样本/边界表 | 186 样本，`classified_cases=39`；边界 26（16/8/1+1）；registry 18（8 guarded + 10 allowlisted） | `content_binding.json` 摘要绑定 |
 | G2 小项（MIR 语义） | `G2 输出缓冲由调用方提供` [OK] | `docs/MIR_SEMANTICS.md`，不计入 runtime 分母 |
 | 旧 C 基线 | 独立基线，不并入本切片 | 仅作参考，不宣称等价完整 MATLAB |
-| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 70 (`5b0883e2268dd1ff…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
+| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 71 (`b45bbe7870e00e8e…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
 | UIR/Veriloom | `draft_only` | `docs/UIR_VERILOOM_INTERFACE_DRAFT.md`，未联合、不计 pass |
 
 收口说明：本地真实工作区在收口前为干净状态（`git status --porcelain` 为空，0 个未提交改动，而非此前传入的 17 个）；旧 C 基线、kernel、runtime、pipeline 与 unsupported 分层记录，不互相替代。
 
-<!-- CHAIN-ANCHOR generation=70 sha=5b0883e2268dd1ffedb0fd0bf3115a77723270c15a8216bbb00a72b9e842b6ba -->
+<!-- CHAIN-ANCHOR generation=71 sha=b45bbe7870e00e8e2d42761a3a1c3d7ddcd1061f799b8db55f3f346fb2a504fe -->

@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 22:28:40",
+  "generated_at": "2026-12-24 22:45:21",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2268,6 +2268,61 @@
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "STRUCT-37",
+      "category": "struct/corevm-array-index-boundary",
+      "source": "s=struct('a',1); x=s(1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-38",
+      "category": "struct/corevm-brace-range-read-boundary",
+      "source": "s.c={1,2}; x=s.c{1:2};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "STRUCT-39",
+      "category": "struct/corevm-cslist-multiassign-boundary",
+      "source": "s.c={1,2}; [a,b]=s.c{1:2};",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-37",
+      "category": "cellfun/corevm-anonymous-handle-boundary",
+      "source": "x=cellfun(@(x) x+1,{1,2});",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-38",
+      "category": "cellfun/corevm-handle-variable-boundary",
+      "source": "f=@length; x=f(1);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "expect_message_contains": "core vm",
+      "check_kind": "corevm_executable",
+      "implemented": true,
+      "verified_by": "contracts_tests",
+      "verifier_id": "contracts_tests"
     }
   ],
   "verifiers": {
@@ -2285,5 +2340,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "606a9af8b43fa40a18d1e5a10c136455145a5a797b6fea4112e20d52758c785f"
+  "content_sha256": "9a4467ed5f99e92f7480b92f406215290861683ab6910ffbfded1a84e454b3c1"
 }

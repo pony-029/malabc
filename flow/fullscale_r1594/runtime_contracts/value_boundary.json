@@ -197,10 +197,15 @@
         "CELL-06",
         "STRING-01",
         "LOGICAL-02",
-        "LOGICAL-04"
+        "LOGICAL-04",
+        "STRUCT-37",
+        "STRUCT-38",
+        "STRUCT-39",
+        "CELLFUN-37",
+        "CELLFUN-38"
       ],
       "registry_id": null,
-      "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray/Struct/true-false UnsupportedSyntax; evidence via CoreVM tests/parity ledger"
+      "note": "Non-migratable executor boundary: CoreVM keeps MdArray stack and explicit Cell/StringArray/Struct/handle/true-false UnsupportedSyntax; evidence via CoreVM tests/parity ledger and corevm_executable samples"
     },
     {
       "id": "V-Alignment-StringIndex",
@@ -227,7 +232,9 @@
         "CELLFUN-21",
         "CELLFUN-26",
         "CELLFUN-30",
-        "CELLFUN-36"
+        "CELLFUN-36",
+        "CELLFUN-37",
+        "CELLFUN-38"
       ],
       "registry_id": "U-CELLFUN",
       "note": "Non-handle/unknown ErrorHandler, whitelisted builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
@@ -240,10 +247,13 @@
         "STRUCT-01",
         "STRUCT-29",
         "STRUCT-30",
-        "STRUCT-31"
+        "STRUCT-31",
+        "STRUCT-37",
+        "STRUCT-38",
+        "STRUCT-39"
       ],
       "registry_id": "U-STRUCT",
-      "note": "Scalar struct fields/index/cell writes and [a,b]=s.c{1:2} cs-list multi-assign implemented; struct array creation/index, single-output brace range, range assignment and CoreVM struct remain guarded by U-STRUCT"
+      "note": "Scalar struct fields/index/cell writes and cs-list multi-assign implemented; struct array creation/index, single-output brace range, range assign and CoreVM struct remain guarded by U-STRUCT"
     },
     {
       "id": "V-Guard-CoreCell",
@@ -500,7 +510,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "7466367df693150141a4c5fde584a8a40c2944758c9835a1506d4de01747910b",
+  "content_sha256": "4ac2373170fae7fdf8f475077dffdbe9cfb7eff279faaebcbc7cfeebb5db4535",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

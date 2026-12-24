@@ -212,3 +212,9 @@ struct FunctionMapping {
 ## 25. Stage6 增量：命名用户函数 ErrorHandler
 - `call_user_values` 支持以 `Value` 参数（含错误 Struct）调用用户函数；`cellfun` 命名 `ErrorHandler` 支持 1 参数或 1+argv 参数形式，示例 `h1(e)=length(e.message)`、`h2(e,x)=x+100`。
 - 未知命名 handler 与非句柄 ErrorHandler 保持显式 `UnsupportedSyntax`；样本 CELLFUN-35 成功、CELLFUN-36 边界；samples 186/classified 34、boundary 26、runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、chain gen70。
+
+## 26. Stage6 增量：CoreVM 边界样本、复评日过期自检与 UIR 草案评审
+- 新增 STRUCT-37..39、CELLFUN-37..38 `corevm_executable` 样本（结构数组索引/花括号范围/cs-list/匿名句柄/句柄变量）锁定 CoreVM 显式 `UnsupportedSyntax`，样本 191/classified 39。
+- `selftest-red` 新增 `registry_overdue_caught=True`（重算 registry/bundle 摘要后篡改 U-STRUCT `re_eval_date` 为 2000-01-01，确认 overdue 被 value_boundary_check 捕获）。
+- `docs/UIR_VERILOOM_INTERFACE_DRAFT.md` 收录 2026-12-24 评审记录：维持 `draft_only`；CoreVM 边界、Struct 未定语义、arm-none-eabi/Miri 不可用未满足联合门槛。
+- 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 191/classified 39、boundary 26、workspace 11/11、same_source True、chain gen71。
