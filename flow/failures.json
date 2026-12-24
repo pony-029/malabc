@@ -5519,6 +5519,28 @@
    "symptom": "25 条分桶/18 条 registry 复评日 2026-12-26 临近，到期会被门禁退红；check 只判过期不展示剩余天数，延期还需同步 registry/content_binding/分桶账三层摘要",
    "title": "边界复评日必须逐条复核留记录，且到期预警读数要可见",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "5f85f61a",
+   "id": "F503",
+   "root_cause": "别名拼接落到通用 parse_line 产出 n 元 HCAT；标量二元分支漏了左侧字面量；emit 未区分返回值形参已是指针",
+   "rule": "真实工程端到端必须作为回归探针；每个修复都要有 mir.py --selftest 断言 + 实际工程 runnable_report 验证；先保真编译再谈 numeric",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "export_fig/jsonlab/YALMIP 端到端分别被编译失败或 MIR arity 非法阻断：txt=[pre txt post] 产出三元 HCAT、a=1/2 声明两次 var:a:i64、tf_cached=tf 对返回值指针取地址传 mlc_op_copy",
+   "title": "外部真实工程是C后端回归的照妖镜：自拼接HCAT/重复var/返回值指针拷贝",
+   "witness": "translate/mir.py"
+  },
+  {
+   "commit": "5f85f61a",
+   "id": "F504",
+   "root_cause": "把链外可读的当前代数写进了链输入文件",
+   "rule": "链输入账本只写结构性事实或指向 verify_chain_history 的引用；当前代数只放快照/展示性文档，不进链输入",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "runtime_ledger note 写入 chain gen80，verify 后再改 ledger 使输入摘要变化，导致代数不断递增",
+   "title": "链输入账本不许写当前验收代数，否则链自追逐",
+   "witness": "flow/fullscale_r1594/rust_language_runtime_ledger.json"
   }
  ],
  "groups": {
