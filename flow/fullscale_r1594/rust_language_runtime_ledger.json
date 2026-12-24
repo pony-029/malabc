@@ -1,12 +1,12 @@
 {
   "schema": "runtime-ledger/v1",
   "run_id": "FS-R1594-RUNTIME-SLICE-20261219",
-  "ts": "2026-12-23 00:13:15",
+  "ts": "2026-12-25 01:10:39",
   "layers": {
-    "c_legacy": "C2 3180/3180 preserved (not rerun this batch)",
-    "kernel_mvp": "rust/matlabc-rt cargo test 14/14",
-    "language_runtime": "rust/matlabc-runtime vertical slice cargo test 9/9",
-    "oracle": "translate/mir_eval.py untouched"
+    "c_legacy": "C2 3180/3180 preserved as legacy layer (not rerun in this batch)",
+    "kernel_mvp": "rust/matlabc-rt cargo test 15/15",
+    "language_runtime": "rust/matlabc-runtime cargo test 78/78 (AST interpreter + CoreVM opcode subset)",
+    "oracle": "translate/mir_eval.py semantic origin (not modified)"
   },
   "source": {
     "design": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -19,10 +19,11 @@
   },
   "m0_artifacts": {
     "operators_contract": "68 ops",
-    "unsupported_registry": "7 explicit entries (updated nested/M2/M3 boundaries)",
+    "unsupported_registry": "18 explicit entries with reason/owner/re_eval_date (boundary_buckets 25 entries covering 18/18)",
     "ast_nodes": "flow/fullscale_r1594/runtime_contracts/ast.nodes.json",
     "mcbc_opcodes": "flow/fullscale_r1594/runtime_contracts/mcbc.opcodes.json",
-    "errors_contract": "flow/fullscale_r1594/runtime_contracts/errors.contract.json"
+    "errors_contract": "flow/fullscale_r1594/runtime_contracts/errors.contract.json",
+    "operators_count": 68
   },
   "m1_m3_vertical_slice": {
     "actual_parser_input": "source_text -> lexer -> parser AST with line/col -> evaluator",
@@ -77,16 +78,28 @@
       "bytecode IR lowering / .mcbc on-disk encode-decode / disk ModuleCache / REPL / try-catch / varargin",
       "ErrorObject cause/value-class/cell fields",
       "ErrorObject cause/value-class/cell fields"
+    ],
+    "stage6_extensions": [
+      "Value::Struct scalar/nested/field index/field cell read-write-delete/paren assign/cs-list multi-assign; struct array/brace range explicit UnsupportedSyntax",
+      "cellfun whitelist + named/anon handles + handle variables/direct call + ErrorHandler (anon/named/builtin) + >=3 Cell + true multi-output (UniformOutput true/false) + multi-output ErrorHandler",
+      "logical/true/false/islogical, StringArray minimal ops, strjoin/strsplit/strrep/strfind/strtrim/strcmp/strcmpi, nested CellTree",
+      "CoreVM script+functions+params+calls+recursion+multi-output+index/EndCtx/slice/switch/case + opcode verifier/VM; Python VM parity 114/114 mismatch0 unsupported0",
+      "failure_samples 202 (classified_cases=39), value_boundary 26, boundary_buckets 25, registry 18"
     ]
   },
   "tests": {
     "runtime_slice": {
-      "passed": 66,
+      "passed": 78,
       "failed": 0,
       "ignored": 0
     },
     "kernel": {
       "passed": 15,
+      "failed": 0,
+      "ignored": 0
+    },
+    "rust_contracts": {
+      "passed": 7,
       "failed": 0,
       "ignored": 0
     }
@@ -97,7 +110,7 @@
   "passed": 195,
   "failed": 0,
   "all_green": true,
-  "note": "unit tests of vertical slice + kernel; full project gates not run in this design-to-implementation batch; not counting unsupported as pass",
+  "note": "Stage6 updates: runtime78/78 kernel15/15 parity114/114 contracts7/7; failure_samples202 classified39 value_boundary26 boundary_buckets25 registry18; verify_all --with-runtime --selftest-red all green (latest generation in verify_chain_history.jsonl).",
   "m2_partial": {
     "compile_api": "Runtime::compile(src,file)->CompiledModule",
     "header": [
@@ -436,122 +449,24 @@
   "corevm_python_parity_note": "see corevm_python_parity",
   "known_issues_note": "GATE-F084 resolved: case_block_assign_stays_inside upgraded to semantic block-membership assertion; direct run PASS 2026-12-20",
   "dynamic_value_slice": {
-    "status": "partial_minimal",
+    "status": "partial_struct_cellfun_string_handles_implemented",
     "implemented": [
-      "AST cell literal assign {..}",
-      "c{i} read and c{end+1}/c{k}=v growth assignment",
-      "length/numel/iscell/disp on cell",
-      "[c{:}] comma-separated unpack inside matrix literal",
-      "cell as numeric value -> matlabc:UnsupportedSyntax",
-      "CoreVM cell -> matlabc:UnsupportedSyntax"
+      "Value::Struct (scalar/nested/field matrix/field cell/alias copy)",
+      "Value::CellTree nested cells",
+      "Value::StringArray minimal ops",
+      "Value::String/Char distinct dtype + string ops",
+      "cellfun whitelist/handles/anon/ErrorHandler/multi-output",
+      "logical/true/false/islogical",
+      "floating/handle definitions (Named/Anon) + closure capture"
     ],
     "pending": [
-      "full Value enum",
-      "char/string distinct type",
-      "cell display/assignment growth/cellfun",
-      "CoreVM cell support"
-    ],
-    "tests": "cell_literal_minimal_slice_and_errors",
-    "char_dtype": "DType::Char distinct from numeric; char literal preserves Char in AST+CoreVM(MakeCharRow); ischar AST/CoreVM; arithmetic promotes to F64",
-    "string_dtype": "DType::String distinct from Char/F64; double-quoted string literal preserves String in AST/CoreVM(MakeStringRow); isstring AST/CoreVM; String numeric operator -> matlabc:TypeError; disp renders text",
-    "string_ops": "String concat (+) and comparisons (==/~=/<...), class dtype names, isstring/ischar; mixed string+non-string TypeError",
-    "string_more": "char()/string() conversions, strcat/strcmp, isrow/iscolumn, string indexing preserves String dtype",
-    "string_more2": "strcmpi, mixed strcat(char/string), 1-char string indexed assignment, multi-row string arrays explicit UnsupportedSyntax",
-    "string_more3": "strrep/strfind/strtrim; Cell of String unpack [c{:}] preserves String dtype; multi-row string arrays still explicit UnsupportedSyntax",
-    "string_cell_bridge": "strsplit(String/Char,delim) -> Cell of lines; strjoin(Cell,delim) -> String if any String else Char; AST-only with CoreVM explicit UnsupportedSyntax; empty delimiter TypeError",
-    "value_enum": "Value{Numeric,Char,String,Cell} minimal adapter via Runtime::get_value + from_mdarray/to_mdarray/type_name/cell_items; internal env/cells paths unchanged (zero numeric regression)",
-    "string_boundaries": "strsplit whitespace/multichar, strjoin default/non-cell/numeric elem, strcat matrix arg, strfind empty pattern structured/executable samples + registry U-CORE-STRCELL/U-STR-ARRAY/U-STR-JOIN-INPUT/U-STR-SPLIT-ARGS",
-    "value_env_migration": "Runtime.env is now HashMap<String,Value> (Numeric/Char/String/Cell); cells side table merged into Value::Cell; get_var/get_value same source; numeric MdArray paths unchanged; zero regression 42/42 + parity 114/114",
-    "string_more4": "strsplit(s) single-arg default whitespace; strjoin accepts direct Cell literal Expr::CellLit; Cell literal only in assignment/strjoin else UnsupportedSyntax",
-    "eval_value": "Runtime::eval_value/eval_value_expr returns Value; Assign uses Value path (Cell copy d=c supported); CellLit/strsplit/strjoin migrated into eval_value; nested cell {{1},2} explicit UnsupportedSyntax",
-    "eval_value_migration": "CellIndex/CellAssign/CellIdxAssign/disp/length/numel/iscell/[c{:}] unpack use eval_value_expr/Value; env_cell helper removed; helper eval_cell_index_md shared; nested Cell value assignment explicit UnsupportedSyntax",
-    "eval_expr_convergence": "eval_expr wrapper -> eval_value_expr -> Value -> MdArray; eval_expr_md Cell fallback arms now internal ValuePathViolation guards; public path returns UnsupportedSyntax; env_md/env_cell removed",
-    "cell_paren_guard": "c(i)=v on Cell returns matlabc:UnsupportedSyntax (U-CELL-PAREN-ASSIGN); string indexed growth beyond length returns MATLAB:badsubscript",
-    "index_boundaries": "Cell () read c(1) U-CELL-PAREN-READ UnsupportedSyntax; cellstr U-STR-CELLSTR; A(1,2,3) UnsupportedOperator; string index 0 badsubscript; string s(2)=\"XY\" TypeError; CELL-08 gap fill class double check",
-    "value_boundary_table": {
-      "entries": 20,
-      "statuses": {
-        "value_migrated": 12,
-        "guarded_unsupported": 6,
-        "implementation_detail": 1,
-        "md_core": 1
-      },
-      "summary": {
-        "entries": 20,
-        "value_migrated": 12,
-        "guarded_unsupported": 6,
-        "md_core": 1,
-        "implementation_detail": 1,
-        "registry_total": 16,
-        "registry_guarded": 6,
-        "registry_allowlisted": 10
-      },
-      "content_sha256": "a58bf690ddf9545c",
-      "bundle_self_sha256": "1cab277498c3c37f",
-      "nested_cell_design_status": "stage3b_nested_read_disp_implemented"
-    },
-    "cellstr": "AST cellstr implemented: Char row/2D Char matrix -> Cell of Char rows; String row -> Char cell; numeric TypeError; multi-row string arrays UnsupportedSyntax; CoreVM cellstr UnsupportedSyntax via U-CORE-STRCELL",
-    "value_index_linear": "Value::index_linear added; Char/String scalar linear indexing (incl end) routed via eval_value_expr -> Value preserving Char/String dtype; out-of-range badsubscript; numeric/range indexing remains md_core",
-    "value_range_colon": "Char/String Range and Colon indexing via Value::slice_linear/flatten_value preserving dtype; scalar already Value::index_linear; out-of-range badsubscript; gather/mask/2D row-col remain md_core",
-    "value_index_full": "Char/String scalar/Range/Colon/vector gather/mask/2D scalar/row/col indexing via Value(index_linear/slice_linear/flatten_value/gather_linear/row_value/col_value/index_2d) preserving dtype; out-of-range badsubscript; operators/class methods remain md_core",
-    "value_methods_string_array": "Value methods binary_op/class_name/is_string/is_char/is_cell used by AST/CoreVM; minimal Value::StringArray(Vec<MdArray>) via string(2D char)->rows, cellstr roundtrip->Cell, length/numel/isempty/class/isstring/disp; array indexing remains guarded U-STR-ARRAY",
-    "string_array_rows": "Value::StringArray: row scalar/range/mask index, row assign, + concat with scalar/array, ==/~= elementwise compare, strjoin(StringArray), cellstr/class/isstring/length/numel/isempty/disp; other operators like s*2 remain U-STR-ARRAY",
-    "value_text_methods": "Value::as_text/strcat_with/strcmp_with/strrep_with/strfind_with/strtrim_with used by AST/CoreVM; V-MD-StringOps narrowed to flat String dtype storage",
-    "kernel_vcat_fix": "MdArray::vcat mixed 1D row vector + 2D matrix support; 3+ row char matrices / StringArray rows now build correctly; kernel test vcat_mixes_row_vector_and_matrix",
-    "numeric_index_migrated": "Numeric/Char/String scalar/range/colon/gather/mask/2D and 1D row-vector two-arg indexing handled via Value adapter; md_core reduced to CoreVM executor boundary only",
-    "cell_paren_read": "Cell () read scalar c(i)->1x1 Cell, range c(lo:hi), mask, colon return Cell subsets; assignment c(i)=v still guarded U-CELL-PAREN-ASSIGN",
-    "string_array_more": "StringArray + concat with String/Char/StringArray; empty mask strjoin returns empty String; same-length ==/~= arrays; mismatch TypeError; other ops s*2 remain U-STR-ARRAY",
-    "cell_paren_assign": "Cell () assignment scalar/range growth (empty fill) + RHS [] deletion for scalar/range/colon; colon assignment exact length; non-cell non-empty RHS/count mismatch TypeError; invalid index badsubscript",
-    "corevm_strarray_boundary": "U-CORE-STRARRAY added: CoreVM string(2D char)->StringArray/Cell string data explicit UnsupportedSyntax; registry16=6 guarded+10 allowlisted",
-    "workspace_bundle_link": "workspace audit/ledger runtime_bundle_sha256 bound to content_binding content_sha256; verify_consistency checks; selftest bad_workspace_bundle_rc=1",
-    "corevm_compile_guard": "CoreVM compile_expr rejects string(Matrix rows>1) with UnsupportedSyntax message containing core vm slice; U-CORE-STRARRAY registry evidence; spec test checks message",
-    "verify_chain": {
-      "schema": "runtime-verify-chain/v1",
-      "prev_chain_sha256": "1fa78c5b232e3cbe",
-      "chain_sha256": "8e7b0aee4dc26d04",
-      "inputs": 11,
-      "audit_anchor": {
-        "generation": 10,
-        "chain_sha256": "8e7b0aee4dc26d040b61e3270c1e4bc4c0fe8234886e9cae05fdc5660e97a794",
-        "prev_chain_sha256": "1fa78c5b232e3cbea21b39f4dd2efd0060df6690494d9478f227ce5adc9e28f1"
-      },
-      "anchor_file": 10,
-      "doc_anchor": "marker in docs/RUNTIME_CONTRACT.md"
-    },
-    "string_array_unsupported_operator": "StringArray unsupported operators (e.g. s*2) return matlabc:TypeError (U-STR-ARRAY identifier updated); minimal ops remain supported",
-    "corevm_compile_guards": "Rust spec asserts compile-time UnsupportedSyntax for CoreVM strsplit/strjoin/cellstr/string(matrix)/Cell/CellLit/CellIndex; messages contain core vm boundary; U-CORE-* registry evidence aligned",
-    "corevm_boundary_samples": "6 corevm_executable cases counted in classified_cases (25 total) via verifier contracts_tests; unified freshness gate",
-    "nested_cell_design": "designed_not_implemented: Value::Cell(Vec<Value>) recursive candidate, staged plan, evidence CELL-07/STR-24; validated Rust+verify_all",
-    "value_tree_stage1": "ValueTree { Numeric, Char, String, Cell(Vec<ValueTree>), StringArray } added; Value::to_tree/from_tree roundtrip for flat, nested tree constructible/is_nested/node_kind, from_tree rejects nested; flat Value::Cell paths unchanged; test value_tree_stage1_flat_roundtrip",
-    "value_tree_stage2": "Runtime::eval_tree/eval_tree_expr evaluates nested CellLit recursively to ValueTree; flat env/assignment unchanged; test value_tree_nested_literal_stage2",
-    "nested_cell_stage3": "Value::CellTree(ValueTree) added; nested CellLit assignment enters env via CellAssign; length/numel/iscell/class/isempty/disp supported; nested index c{1} explicit UnsupportedSyntax; flat Cell path preserved",
-    "nested_cell_stage3b": "CellTree c{i} read nested/scalar + c(i) subset/colon/range read + recursive fmt_disp_tree; index assignment guarded",
-    "nested_cell_stage3c": "CellTree c{i} element replace (value/cell), c(i) scalar/range/colon cell RHS assign, [] delete; multi-arg guarded; tests nested_cell_stage3c_assignment",
-    "acceptance_report": "verify_acceptance_report.json schema runtime-verify-acceptance/v1 with report_sha256+HMAC signature; startup verifies generation/chain link+signature, end writes; selftest report_clean/report_signature_caught/report_link_caught",
-    "stage4_canonical_tree": "Value::to_tree/from_tree canonical ValueTree adapter unifies flat Cell and CellTree conversion; flat-equivalent CellTree canonicalizes to flat Cell; nested stays CellTree",
-    "acceptance_key_rotation": "acceptance report key externalized via MATLABC_ACCEPTANCE_KEY[_PREV]/_KEY_FILE; key_id fingerprint; current+previous rotation window; embedded fallback only when no env/file; selftest report_key_rotation_ok/report_key_wrong_caught",
-    "stage4_snapshot": "Runtime::snapshot_trees exports canonical recursive ValueTree env snapshot; test stage4_dual_path_equivalence flat Cell/CellTree/StringArray",
-    "acceptance_external_mode": "MATLABC_ACCEPTANCE_MODE=external disables embedded fallback: requires external env/file key and existing signed report; selftest acceptance_external_nokey_rejected/external_envkey_ok",
-    "stage4_env_unified": "Runtime.env Cell values unified to Value::CellTree; CellAssign stores CellTree; growth/mask/unpack/strjoin handle CellTree; test stage4_env_cells_celltree_unified",
-    "stage5_cell_literal": "eval_value_expr CellLit -> CellTree directly; Value::Cell only canonical compat; test stage5_cell_literal_celltree",
-    "acceptance_release_profile": "MATLABC_ACCEPTANCE_PROFILE=release forces external key/no embedded fallback like external mode; selftest acceptance_release_profile_rejected",
-    "stage5b_from_tree": "from_tree always returns CellTree for Cell trees; Assign normalizes any transient Value::Cell to CellTree; runtime env all CellTree; test stage5b_from_tree_always_celltree",
-    "acceptance_release_cli": "verify_all --release sets MATLABC_ACCEPTANCE_PROFILE=release (external required); key file env/prev rotation covered; selftest acceptance_key_file_ok/release_profile_rejected",
-    "acceptance_release_transition": "selftest report_release_transition_ok: old fallback-signed report verified with [new external key, fallback prev], then re-signed with new key and verified with new key only",
-    "flat_cell_dead_branch_cleanup": "removed flat IdxAssign Value::Cell branch (~4.4KB); env only CellTree; runtime66/66 parity114/114 contracts7/7",
-    "flat_cell_api_cleanup": "removed unused Value::cell_items flat helper; runtime66/66 parity114/114 contracts7/7; chain gen35 5a5fc1d648739cc2",
-    "stage6_closure": {
-      "snapshot": "flow/fullscale_r1594/stage6_base_snapshot.json",
-      "tag_base": "r1594-stage6-base",
-      "tag_closure": "r1594-stage6-closure-1",
-      "base_commit": "bc4c3a6b",
-      "worktree_at_base": "clean 0 changes",
-      "samples": 113,
-      "registry_entries": 16,
-      "overdue_gate": "registry reason/owner/re_eval_date required; overdue => red"
-    },
-    "stage6_cellfun_boundary": "cellfun explicit UnsupportedSyntax AST/CoreVM; U-CELLFUN registry entry with reason/owner/re_eval_date; sample CELLFUN-01; boundary22=13/7/1+1 registry17=7+10",
-    "stage6_struct_boundary": "struct() explicit UnsupportedSyntax AST/CoreVM; U-STRUCT registry(18 entries,reason/owner/re_eval); STRUCT-01 sample(115); boundary23=13/8/1+1 registry18=8+10"
+      "full Heap/GC/object model",
+      "struct array creation/indexing",
+      "single-output brace range cs-list",
+      "brace range assignment",
+      "classdef/@class/+pkg/private",
+      "CoreVM struct/cellfun/handle (explicit design boundary)"
+    ]
   },
   "rust_contracts": {
     "crate": "rust/matlabc-contracts",
@@ -667,6 +582,7 @@
   "behavior_spec_counts": {
     "failure_samples": 202,
     "unsupported_registry_entries": 18,
-    "value_boundary_entries": 26
+    "value_boundary_entries": 26,
+    "boundary_buckets_entries": 25
   }
 }

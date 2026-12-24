@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-22 22:43:10",
+  "generated_at": "2026-12-25 01:10:39",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -39,47 +39,56 @@
         "RUST_LANGUAGE_RUNTIME_DESIGN.md",
         "RUNTIME_CONTRACT.md",
         "KNOWN_LIMITS correction"
-      ]
+      ],
+      "previous_status": "done_docs"
     },
     {
       "id": "L1",
       "name": "MATLAB 语法前端 Lexer/Parser/AST",
-      "status": "planned"
+      "status": "partial_ast_corevm_parser_types",
+      "previous_status": "planned"
     },
     {
       "id": "L2",
       "name": "Resolver/HIR/Bytecode/Verifier/ModuleCache",
-      "status": "planned"
+      "status": "partial_resolver_hir_corevm_opcode_verifier",
+      "previous_status": "planned"
     },
     {
       "id": "L3",
       "name": "VM 最小解释垂直切片（eval_str/eval_file/控制流/索引/end/多返回/错误）",
-      "status": "planned"
+      "status": "partial_ast_and_corevm_exec_vertical_slice",
+      "previous_status": "planned"
     },
     {
       "id": "L4",
       "name": "动态语义（cell/struct/char/string/complex/int/varargin/句柄/闭包/eval/异常/REPL/path）",
-      "status": "planned"
+      "status": "partial_struct_cell_cellfun_string_handles",
+      "previous_status": "planned"
     },
     {
       "id": "L5",
       "name": "类与包（classdef/@class/package/private/重载/继承/handle）",
-      "status": "planned"
+      "status": "planned",
+      "previous_status": "planned"
     },
     {
       "id": "L6",
       "name": "标准库/IO/能力策略/序列化/MAT子集",
-      "status": "planned"
+      "status": "partial_math_string_builtins_capability_pending",
+      "previous_status": "planned"
     },
     {
       "id": "L7",
       "name": "AOT 桥/字节码缓存/arena/probe/性能",
-      "status": "planned"
+      "status": "partial_rustgen_mvp_aot_core_pending",
+      "previous_status": "planned"
     },
     {
       "id": "L8",
       "name": "硬化（模糊/属性测试/panic防火墙/SAN/FFI/跨平台）",
-      "status": "planned"
+      "status": "partial_clippy_zero_selftest_red_san_pending",
+      "previous_status": "planned"
     }
   ],
   "crates": [
@@ -98,19 +107,25 @@
     {
       "id": "N1",
       "priority": "P0",
-      "item": "继续推进嵌套 Cell stage3d/迁移或剩余 guarded；CI暂不动",
+      "item": "MATLAB→C: 真实工程端到端（exportfig 已通过生成/编译/运行分类；jsonlab/YALMIP 待重跑并修复后续编译错误）",
       "status": "next"
     },
     {
       "id": "N2",
-      "priority": "P1",
-      "item": "验收报告签名密钥轮换/外部存证（发布产物或签名记录）",
+      "priority": "P0",
+      "item": "Runtime: Struct 单输出 cs-list/范围赋值/结构数组仅在获得 MATLAB 真值后升级；当前保持显式边界",
       "status": "next"
     },
     {
       "id": "N3",
       "priority": "P1",
-      "item": "交叉工具链 arm-none-eabi 实机链接矩阵（环境可用时）",
+      "item": "Runtime: CoreVM Struct/Cellfun/handle 边界按设计保留，待 M4/M5 统一对象模型",
+      "status": "next"
+    },
+    {
+      "id": "N4",
+      "priority": "P1",
+      "item": "工具链可用时补 arm-none-eabi 交叉链接与 Miri/ASan 验证",
       "status": "next"
     }
   ],
@@ -156,55 +171,64 @@
       "id": "M0",
       "name": "契约冻结/单源 operators/分层报告/旧kernel降级",
       "status": "done_contracts",
-      "priority": "P0"
+      "priority": "P0",
+      "previous_status": "done_contracts"
     },
     {
       "id": "M1",
       "name": "matlabc-rt-syntax 语法前端",
-      "status": "partial_functions_scripts_ast",
-      "priority": "P0"
+      "status": "partial_ast_corevm_syntax_char_string_cell_struct_handles",
+      "priority": "P0",
+      "previous_status": "partial_functions_scripts_ast"
     },
     {
       "id": "M2",
       "name": "Resolver/HIR/Bytecode/verifier/cache + load_mir 桥",
-      "status": "partial_container_verifier_memory_cache",
-      "priority": "P0"
+      "status": "partial_corevm_opcode_lowering_verifier_vm_parity114_114",
+      "priority": "P0",
+      "previous_status": "partial_container_verifier_memory_cache"
     },
     {
       "id": "M3",
       "name": "VM 垂直切片 eval_str/eval_file 直接解析执行",
-      "status": "partial_includes_multi_output_multi_assign_size",
-      "priority": "P0"
+      "status": "partial_ast_interpreter_and_corevm_exec_repl_cli_78_tests",
+      "priority": "P0",
+      "previous_status": "partial_includes_multi_output_multi_assign_size"
     },
     {
       "id": "M4",
       "name": "动态对象/Heap/GC/REPL/path/loader",
-      "status": "planned",
-      "priority": "P1"
+      "status": "partial_struct_cellfun_handles_stringarray_errorobject_minimal",
+      "priority": "P1",
+      "previous_status": "planned"
     },
     {
       "id": "M5",
       "name": "classdef/@class/pkg/private/重载/继承",
-      "status": "planned",
-      "priority": "P1"
+      "status": "planned_classdef_packages_private_overload_inherit",
+      "priority": "P1",
+      "previous_status": "planned"
     },
     {
       "id": "M6",
       "name": "stdlib/IO/capability/序列化",
-      "status": "planned",
-      "priority": "P2"
+      "status": "partial_math_string_builtins_stdlib_capability_pending",
+      "priority": "P2",
+      "previous_status": "planned"
     },
     {
       "id": "M7",
       "name": "rustgen AOT 桥共享 Runtime Core",
-      "status": "planned",
-      "priority": "P2"
+      "status": "partial_rustgen_mvp_15_15_shared_core_pending",
+      "priority": "P2",
+      "previous_status": "planned"
     },
     {
       "id": "M8",
       "name": "硬化（模糊/属性/panic边界/SAN/跨平台）",
-      "status": "planned",
-      "priority": "P2"
+      "status": "partial_clippy_zero_selftest_red_miri_asan_crossplatform_pending",
+      "priority": "P2",
+      "previous_status": "planned"
     }
   ],
   "contracts": {
@@ -218,7 +242,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "corevm_multi_dir_114_114_parity_mismatch0_unsupported0; nested_cell_stage3c_mutation_delete; acceptance_report_hmac_verified; three_anchor_locations; boundary21(13/6/1+1); failure_samples110; runtime61/61 kernel15/15 parity114/114 contracts7/7; verify_all_green",
+  "implementation_status": "runtime78/78 kernel15/15 parity114/114 contracts7/7 clippy-all-0; CoreVM script+functions+opcode verifier/VM parity mismatch0 unsupported0; Value Struct/CellTree/StringArray/Handle + cellfun whitelist/handles/anon/ErrorHandler/multi-output; failure_samples202 classified39 value_boundary26 boundary_buckets25 registry18; selftest-red green",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",

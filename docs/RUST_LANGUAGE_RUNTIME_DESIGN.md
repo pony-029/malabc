@@ -7,10 +7,10 @@
 - **旧资产分层**：旧 C 后端/C2 3180 基线保留为 legacy 层，不混入新 Runtime 100%；旧 Python VM 只作语义原点/对照；`translate/operators.py` 为算子单源；旧 `translate/mir.py` 只作 `load_mir` 兼容桥；C 后端冻结（只修安全/回归）。
 
 ## 1. 当前真实基线（不虚构已完成项）
-- 代码：`rust/matlabc-runtime` 为**AST 解释执行**切片；`rust/matlabc-rt` 为数值 Value Kernel；`.mcbc` 当前是 **source-backed 校验容器**（header/ABI/checksum/磁盘缓存），**不是 opcode 字节码 VM**；仓库**不存在“双 VM lowering”**。
-- 已实现能力（详见 ledger）：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/`nargin/nargout`/受限数值 `varargin/varargout`/`try-catch` + 受限 `catch err` 字段（identifier/message/file/line/col）/`error`/`warning`/`rethrow`/early-return/char 行 ASCII/后缀转置/`A(lo:hi)` 切片范围/矩阵空格负号消歧/Octave 参照 math mappers/REPL `repl_submit` + JSONL 事件 + 持久历史/CLI（--eval/--emit-events/--version/--manifest/help/history）/interrupt/workspace_snapshot/M2 source-backed mcbc 缓存。
-- 测试账本：`rust/matlabc-runtime 27/27`、kernel `14/14`；fast 门禁 `54/54`（非完整门禁，最终读数以 ledger 为准）。
-- 明确未实现（显式登记 `unsupported.registry.json`/`failure_samples.json`，不计 pass）：动态 `Value` 完整枚举（Num/Char/Str/Cell/Struct/ErrorObject/Handle）、完整 cell/cs-list、完整双引号 string/char 区分、MException/ErrorObject stack（当前仅受限字段）、**AST→opcode 字节码 lowering/verifier/栈式 VM**、classdef/packages/私有目录、完整 REPL/能力策略等。
+- 代码：`rust/matlabc-runtime` = AST 解释器 + CoreVM 栈式 opcode 子集（CoreOp 唯一 lowering/verifier/CORE1 `.mcbc`）；`rust/matlabc-rt` = 数值 Value Kernel；`.mcbc` 同时保留 source-backed 容器与 CoreVM opcode 格式；Python VM 是语义原点（`translate/mir_eval.py`）；C 后端/旧 C2 为 legacy 分层。
+- 已实现能力（详见 ledger，2026-12-25）：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/nargin/nargout/受限 varargin/varargout/try-catch+受限 catch err/error/warning/rethrow/early-return；CoreVM script+functions+params+calls+recursion+multi-output+index/EndCtx/slice/switch/case + Python VM 对拍 114/114（mismatch=0/unsupported=0）；Value::Char/String/StringArray/CellTree/Struct/句柄句柄变量/匿名闭包/logical/true/false/islogical；`cellfun` 白名单+命名/匿名句柄+ErrorHandler（匿名/命名/内置）+多 Cell+真正多输出（UniformOutput true/false）+多输出 ErrorHandler；REPL `repl_submit`+JSONL 事件+持久历史/CLI/interrupt/workspace_snapshot；contracts/workspace/mapping pilot（3 workspaces/6 mappings/11 allocations，红样 12/12，冲突 8/8，调用图 1/1）。
+- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **202**（`classified_cases=39`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 18；`boundary_buckets` 25（17/3/4/1，registry 18/18，`re_eval_date=2027-01-25`）；验收链 generation **82**。
+- 明确未实现/显式边界（`unsupported.registry.json`/`boundary_buckets.json` 留账，不计 pass）：classdef/@class/+pkg/private/重载/继承；完整 Heap/GC/对象模型；Struct 结构数组创建/索引、单输出 `s.c{1:2}` cs-list、`s.c{1:2}={...}`；完整 cs-list/varargs 边界；MException 完整 stack/value-class；CoreVM Struct/cellfun/句柄（设计边界）；完整 stdlib/IO/Capability/序列化；AOT 共享 Runtime Core；Miri/ASan/交叉工具链（本机不可用）。
 
 ## 2. 目标架构（唯一权威 lowering + 深度融合）
 ```
@@ -49,22 +49,15 @@ MATLAB 源码 .m / 旧 MIR 文本(兼容桥) / .mcbc
 ## 6. 分阶段路线与下一步（设计未收口前不跑项目测试）
 | 阶段 | 目标 | 状态/下一步 |
 |---|---|---|
-| M0 契约/分层/clean-room | 单源工件、失败样本、许可证隔离、legacy 分层 | **完成基础**；持续扩充行为样本 |
-| M1 语法前端 | 字符串 vs 转置/命令语法/矩阵/函数/classdef/AST 节点表 | **部分**（char 行/转置/空格负号/切片）；双引号 string/空白转置/命令语法/classdef 待做 |
-| M2 编译/字节码 VM | **唯一权威 AST→opcode lowering**、verifier、opcode `.mcbc` payload、栈式 VM、双 VM 对拍（若保留参考） | **待做（最大缺口）**；当前仅 source-backed 容器/缓存，无双 VM |
-| M3 VM 垂直切片 | eval_str/eval_file/多返回/异常/切片/END/中断/REPL 事件 | **部分**（AST 解释切片）；切到 opcode VM 待 M2 |
-| M4 动态语义/错误 | 动态 Value（Num/Char/Str/Cell/Struct/ErrorObject）；完整 cell/cs-list；ErrorObject stack/value-class；classdef前置 | **部分**（受限 ErrorObject 字段/char 文本）；完整 Value/cell/string/stack 待做 |
+| M0 契约/分层/clean-room | 单源工件、失败样本、许可证隔离、legacy 分层 | **完成基础**；持续扩充行为样本（202 样本/26 边界/25 分桶） |
+| M1 语法前端 | 字符串 vs 转置/命令语法/矩阵/函数/classdef/AST 节点表 | **部分**（Char/String/StringArray/Cell/Struct/cellfun/句柄/匿名闭包/logical 已落地）；classdef/命令语法/空白转置待做 |
+| M2 编译/字节码 VM | **唯一权威 AST→opcode lowering**、verifier、opcode `.mcbc` payload、栈式 VM | **部分**（CoreVM script+函数+多返回+索引/EndCtx/切片/switch 已落地，Python VM 对拍 114/114 mismatch0；全量唯一 lowering/classdef 待做） |
+| M3 VM 垂直切片 | eval_str/eval_file/多返回/异常/切片/END/中断/REPL 事件 | **部分**（AST 解释 + CoreVM 执行 + REPL/CLI 78 测试；统一到唯一 opcode VM 待 M2） |
+| M4 动态语义/错误 | 动态 Value（Num/Char/Str/Cell/Struct/ErrorObject）；完整 cell/cs-list；ValueTree/Struct；classdef 前置 | **部分**（Struct/嵌套 CellTree/String/句柄/ErrorHandler 最小已落地；结构数组/单输出 cs-list/范围赋值/Heap/GC 待做，边界见 `STRUCT_SEMANTICS_DECISIONS.md`） |
 | M5 类/包 | classdef/@class/+pkg/private/重载/继承/handle | planned |
-| M6 标准库/IO/能力 | stdlib/IO/格式化/随机/能力/序列化/MAT子集 | planned（已实现部分 Octave 参照 mappers） |
-| M7 AOT 桥 | rustgen 链接同一 Runtime Core、解释/AOT 互调 | planned |
-| M8 硬化 | 模糊/属性/异常清理/panic边界/SAN/跨平台/性能探针 | planned |
-
-**下一步 P0**：
-1. 先重构动态 `Value{Num,Char,Str,Cell,Struct,ErrorObject,...}` 与环境/调用/返回签名，消除 char/数值歧义与受限 varargs 临时模型；补 cell/cs-list/完整 ErrorObject。
-2. 实现唯一权威 **AST/HIR→opcode lowering + verifier + 栈式 VM**，`.mcbc` 升级 opcode payload（source-backed 仅 debug）；不造第二个独立语义 VM；与 AST 解释/参考对照建立 mismatch=0 账本。
-3. 补齐字符串/命令语法/classdef/包/路径/能力策略/REPL 事件；每项以 `failure_samples.json` 红样本先行。
-4. 继续 clean-room：Octave 仅本地只读参考、不运行神谕、不复制/直译、不入库；沿用 Python VM + 黄金语料/corpus_fp + 契约 + 红蓝注入。
-5. 纪律：单源文档/图/计划原地更新、不再更新 Archify（本图最终封存）、known/skip/rejected/planned 不计 pass；方案完成前不跑项目测试，恢复测试须明确授权。
+| M6 标准库/IO/能力 | stdlib/IO/格式化/随机/能力/序列化/MAT子集 | **部分**（Octave 参照 math mappers/strcat/strsplit/strjoin/strrep/strfind/strtrim/strcmp 等已落地；完整 stdlib/Capability/IO 待做） |
+| M7 AOT 桥 | rustgen 链接同一 Runtime Core、解释/AOT 互调 | **部分**（rustgen MVP 15/15）；共享 Runtime Core 待做 |
+| M8 硬化 | 模糊/属性/异常清理/panic边界/SAN/跨平台/性能探针 | **部分**（clippy 全 0、selftest-red 全捕获）；Miri/ASan/交叉工具链不可用待补 |
 
 ## 7. 当前唯一图/计划追溯
 - 架构图：`docs/diagrams/rust-language-runtime/rust-language-runtime-architecture.html`
@@ -210,3 +203,22 @@ CORE1
 - Stage6 收口增量：分桶账本反向自证 + 边界复查：`boundary_buckets.py` 新增 `selftest_red()` 与 `--selftest-red`（过期日期/非法 bucket/缺元数据/registry 覆盖缺口/重复 id/摘要篡改 6 项篡改注入各自必须变红，复原后 clean 仍绿），并接入 `verify_all.selftest-red` 的 checks 与 ok 判定（`boundary_buckets_selftest_ok`/`bb_*` 各项）；边界复查：cellfun 匿名/内置句柄多输出（CELLFUN-48/49）、白名单内置 >2 Cell（CELLFUN-25）、多输出 ErrorHandler 不匹配/未知句柄（CELLFUN-45..47）已有样本，Struct 单输出 cs-list/范围赋值/结构数组保持 `docs/STRUCT_SEMANTICS_DECISIONS.md` 显式边界；UIR/Veriloom 评审记录刷新为当前读数并复核工具链（`arm-none-eabi-gcc`、`cargo miri` 仍不可用），维持 `draft_only`；runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy runtime/rt/contracts 全 0，samples 202/classified 39、boundary 26、boundary_buckets 25，验收链 generation 78 全绿。
 - Stage6 收口增量：分桶账本与文档口径表同步校验：`boundary_buckets.check()` 现将 `boundary_buckets.json` 的计数生成口径断言串（条数+bucket 分布+registry 覆盖）并在 `docs/RUNTIME_CONTRACT.md` 中逐字核对，输出 `doc_counts_ok`；`selftest_red()` 新增第 7 项 `doc_counts_caught`（篡改文档 `design_boundary 17`→`99` 必须报 `doc_counts_mismatch`，复原后 clean），`verify_all.selftest-red` 新增 `bb_doc_counts_caught` 并纳入 `ok`；runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25，验收链 generation 79 全绿。
 - Stage6 收口增量：边界复评与到期预警：2026-12-25 逐条复评 25 条分桶/18 条 registry，前置未变全部延期至 2027-01-25（无永久豁免）；`boundary_buckets.check()` 输出 `next_review_date`/`min_days_left`，`selftest_red()` 增 `days_left_reported` 结构检查，`verify_all.selftest-red` 接入 `bb_days_left_reported`；registry/content_binding/boundary_buckets 摘要同步重算；runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25，验收链 generation 80 全绿。
+
+## 10. 双主线状态与计划更新（2026-12-25，R1594 Stage6）
+工具 `python contracts/two_line_status.py` 只读现算并打印两主线读数；本节记结论与读数来源。
+### 10.1 主线 A：MATLAB 工程 → C 工程转换
+- 计划执行度：`flow/fullscale_r1594/plan.json` 批次 B0–B7 **7/8 done（87.5%）**（B7 pending）。
+- 端到端规范语料：C2 **3180/3180（100%）**，VM checked/ok/mismatch/skip=3180/3180/0/0，corpus_fp `8a1289387318441d`。
+- 前端解析：`flow/bigtest.json` 64474 文件 parsed_ok 64474 / parse_fail 0；port_ledger 15/15 verified，golden 21。
+- 门禁：`flow/gate-count.json` 注册 55 道；`check-all-history` 最近一次 full 记录 55/55 all green（2026-12-19）。
+- 契约试点：workspace 红样 12/12、映射冲突 8/8、真实 MIR 调用图 1/1、same_source True。
+- 外部真实工程（本轮实测）：export_fig 从“编译失败”修复到可端到端生成+编译+分类运行：86 函数 → numeric 0 / unimplemented 1 / skipped_reject 50 / skipped_shape 35 / error 0；jsonlab/YALMIP 在本轮修复前分别以 OP-HCAT 3/6 输入 MIR 非法阻断，修复后重跑结果记入 `flow/fullscale_r1594/external_projects_ledger.json`。历史可算率仍远低于 v1.0 门槛，真实工程是主线 A 的最大缺口。
+- 本轮主线 A 真实修复：`translate/mir.py` 自拼接 `x=[pre x post]` 改为临时量+`set:` 回写（HCAT 必须二元）；标量字面量在左 `a=1/2` 只声明一次 `var:a:i64`；`rust/m2c/src/emit.rs` 返回值作拷贝源时传指针而非 `&ptr`。三者均已加 `mir.py --selftest` 断言并由 export_fig 实测验证。
+### 10.2 主线 B：MATLAB 运行时（一致 + 超集）
+- 计划实现度（M0–M8 里程碑）：**1 done + 7 partial + 1 planned = 50.0%**（M0 done；M1/M2/M3/M4/M6/M7/M8 partial；M5 planned，明细见 §6）。
+- 实测：Rust runtime 78/78、kernel 15/15、contracts 7/7、clippy 全 0；CoreVM parity 114/114 mismatch=0/unsupported=0；failure_samples 202/classified 39；value_boundary 26（16/8/1/1）；registry 18；boundary_buckets 25（17/3/4/1）。
+- 未实现边界：classdef/包、完整 Heap/GC、结构数组/单输出 cs-list/范围赋值（需 MATLAB 真值）、CoreVM Struct/cellfun/句柄（设计边界）、AOT 共享核心、Miri/ASan/交叉工具链；均显式留账不计 pass。
+### 10.3 下一步（两线并行）
+1. A：把 jsonlab/YALMIP 的导出重跑结果写入 `external_projects_ledger.json`，按新报错逐类修 codegen（先保真编译，再谈 numeric）。
+2. A：对可运行的近完成函数按 `runnable_report` 分类推进（skipped_shape / unimplemented），不把结构性 reject 计入进度。
+3. B：无 MATLAB 真值前不臆造 Struct cs-list/结构数组；有真值后先补失败样本再实现。工具链可用时补交叉链接与 Miri/ASan。

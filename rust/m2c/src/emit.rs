@@ -1813,8 +1813,15 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                             } else {
                                 format!("&{}", ident(lhs))
                             };
-                            out.push(format!("{}st = mlc_op_copy(&{}, {});",
-                                             indent, ident(value), dst));
+                            // 返回值形参在 C 里是 mlc_array*，拷贝源应直接传指针；
+                            // 再取地址会成 mlc_array**（using_hg2 的 tf_cached=tf 实测）。
+                            let src = if f.rets.iter().any(|r| &r.name == value) {
+                                ident(value)
+                            } else {
+                                format!("&{}", ident(value))
+                            };
+                            out.push(format!("{}st = mlc_op_copy({}, {});",
+                                             indent, src, dst));
                             out.push(format!("{}if (st != MLC_OK) {{ return st; }}",
                                              indent));
                         } else {

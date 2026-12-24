@@ -1,0 +1,37 @@
+{
+  "schema": "external-projects-ledger/v1",
+  "generated_at": "2026-12-25 01:11:16",
+  "command": "python tools/runnable_report.py <project> --recursive",
+  "fixes_this_round": [
+    "translate/mir.py: alias HCAT x=[pre x post] balanced-temp+set",
+    "translate/mir.py: scalar literal-left a=1/2 single var declaration",
+    "rust/m2c/src/emit.rs: return-variable pointer source for mlc_op_copy"
+  ],
+  "projects": [
+    {
+      "name": "exportfig",
+      "path": "E:/temp/matlabc/exportfig",
+      "status": "measured",
+      "driveable_functions": 86,
+      "numeric": 0,
+      "unimplemented": 1,
+      "error": 0,
+      "empty": 0,
+      "skipped_reject": 50,
+      "skipped_shape": 35,
+      "note": "was compile-fail before this round; now end-to-end generate+compile+run classification succeeds"
+    },
+    {
+      "name": "jsonlab",
+      "path": "E:/temp/matlabc/jsonlab",
+      "status": "pending_this_round",
+      "note": "before fix failed MIR arity OP-HCAT 3 inputs; rerun pending"
+    },
+    {
+      "name": "yalmip",
+      "path": "E:/temp/matlabc/yalmip",
+      "status": "pending_this_round",
+      "note": "before fix failed MIR arity OP-HCAT 6 inputs; rerun pending"
+    }
+  ]
+}

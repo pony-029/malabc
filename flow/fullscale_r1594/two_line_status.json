@@ -1,0 +1,133 @@
+{
+  "schema": "two-line-status/v1",
+  "line_a": {
+    "name": "MATLAB→C 工程转换",
+    "plan_batches": {
+      "done": 7,
+      "total": 8,
+      "degree": 87.5
+    },
+    "c2_corpus": {
+      "total": 3180,
+      "pass": 3180,
+      "rate": 100.0,
+      "corpus_fp": "8a1289387318441d",
+      "vm": {
+        "checked": 3180,
+        "ok": 3180,
+        "mismatch": 0,
+        "skip": 0,
+        "skip_details": []
+      }
+    },
+    "mir_frontend": {
+      "files": 64474,
+      "parsed_ok": 64474,
+      "parse_fail": 0
+    },
+    "operators_ledger": {
+      "verified": 15,
+      "total": 15
+    },
+    "gates": {
+      "registered": 55,
+      "last_full_ok": true,
+      "last_full_gates": "55/55",
+      "last_run_scope": "fast",
+      "last_run_ok": 1
+    },
+    "workspace_contract": {
+      "red_caught": 12,
+      "red_total": 12,
+      "conflicts_caught": 8,
+      "conflicts_total": 8,
+      "callgraph_samples": 1,
+      "same_source_ok": true
+    },
+    "external_projects": {
+      "schema": "external-projects-ledger/v1",
+      "generated_at": "2026-12-25 01:11:16",
+      "command": "python tools/runnable_report.py <project> --recursive",
+      "fixes_this_round": [
+        "translate/mir.py: alias HCAT x=[pre x post] balanced-temp+set",
+        "translate/mir.py: scalar literal-left a=1/2 single var declaration",
+        "rust/m2c/src/emit.rs: return-variable pointer source for mlc_op_copy"
+      ],
+      "projects": [
+        {
+          "name": "exportfig",
+          "path": "E:/temp/matlabc/exportfig",
+          "status": "measured",
+          "driveable_functions": 86,
+          "numeric": 0,
+          "unimplemented": 1,
+          "error": 0,
+          "empty": 0,
+          "skipped_reject": 50,
+          "skipped_shape": 35,
+          "note": "was compile-fail before this round; now end-to-end generate+compile+run classification succeeds"
+        },
+        {
+          "name": "jsonlab",
+          "path": "E:/temp/matlabc/jsonlab",
+          "status": "pending_this_round",
+          "note": "before fix failed MIR arity OP-HCAT 3 inputs; rerun pending"
+        },
+        {
+          "name": "yalmip",
+          "path": "E:/temp/matlabc/yalmip",
+          "status": "pending_this_round",
+          "note": "before fix failed MIR arity OP-HCAT 6 inputs; rerun pending"
+        }
+      ]
+    }
+  },
+  "line_b": {
+    "name": "MATLAB 运行时超集",
+    "plan_milestones": {
+      "total": 9,
+      "done": 1,
+      "partial": 7,
+      "planned": 1,
+      "degree": 50.0
+    },
+    "runtime_tests_source": 78,
+    "kernel_tests_source": 15,
+    "rust_contracts_tests": 7,
+    "corevm_parity": {
+      "compared": 114,
+      "passed": 114,
+      "failed": 0,
+      "unsupported": 0,
+      "mismatch": 0,
+      "sample_set_fp": "e2c82438e34ebf88"
+    },
+    "behavior_samples": {
+      "total": 202,
+      "classified_cases": 39
+    },
+    "value_boundary": {
+      "total": 26,
+      "statuses": {
+        "value_migrated": 16,
+        "guarded_unsupported": 8,
+        "implementation_detail": 1,
+        "md_core": 1
+      },
+      "registry_total": 18
+    },
+    "boundary_buckets": {
+      "entries": 25,
+      "counts": {
+        "design_boundary": 17,
+        "capability_gap": 3,
+        "deferred": 4,
+        "known": 1
+      }
+    },
+    "verify_chain": {
+      "generation": 82,
+      "all_green": true
+    }
+  }
+}

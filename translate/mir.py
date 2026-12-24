@@ -2866,7 +2866,14 @@ def _lower_hcat(out, code, idx_counter):
         else:
             return False                 # 嵌套拼接/调用：不猜
     if lhs in toks:
-        return False                     # 输出与输入别名，需重分配路径
+        # R1594：自拼接 `x = [pre x post]` 必须先把右值拼到临时量再写回；
+        # 直接以 x 为目的地会覆盖旧值。之前这里返回 False 落到通用
+        # parse_line，产出的 n 元 OP-HCAT 被 m2c 以 arity=2 拒绝。
+        idx_counter[0] += 1
+        tmp = "__h%d" % idx_counter[0]
+        _emit_balanced_join(out, toks, "OP-HCAT", tmp, "__hh", idx_counter)
+        out.append("set:%s:%s" % (lhs, tmp))
+        return True
     _emit_balanced_join(out, toks, "OP-HCAT", lhs, "__h", idx_counter)
     return True
 
@@ -3888,7 +3895,7 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                         # 新名字：先声明成 i64，再记进 scalars（后续语句才认得它）
                         out.append("var:%s:i64" % lhs)
                         scalars.add(lhs)
-                    if bm and lhs in scalars and bm.group(1) in scalars \
+                    if bm and lhs in scalars and (bm.group(1).isdigit() or bm.group(1) in scalars) \
                             and (bm.group(3).isdigit() or bm.group(3) in scalars):
                         out.append("setb:%s:%s:%s:%s"
                                    % (lhs, _BIN_OP[bm.group(2)],
@@ -4188,6 +4195,18 @@ def _selftest(argv=None):
     chk(t28o.count("op:OP-INDEX") == 2 and "op:OP-HCAT:y:" in t28o
         and ":end" in t28o and "unmapped:" not in t28o,
         "未知形状 x([1 end]) 应发 INDEX end 哨兵 + HCAT")
+    t28o2, _ = to_mir("function y = f(pre, txt, post)\n"
+                      "% @m2c shape pre 1,2\n% @m2c shape txt 1,3\n"
+                      "% @m2c shape post 1,2\n"
+                      "txt = [pre txt post];\ny = txt;\nend\n")
+    _hlines = [l for l in t28o2.splitlines() if l.startswith("op:OP-HCAT:")]
+    chk("set:txt:__h" in t28o2 and len(_hlines) == 2
+        and all(len(l.split(":")) == 5 for l in _hlines)
+        and "unmapped:" not in t28o2,
+        "自拼接 txt=[pre txt post] 应先拼到临时量再 set 回，OP-HCAT 必须二元")
+    t28o3, _ = to_mir("function y = f(x)\na = 1/2;\ny = a;\nend\n")
+    chk(t28o3.count("var:a:i64") == 1 and "setb:a:div:1:2" in t28o3,
+        "标量字面量在左 a=1/2 只声明一次 var:a:i64 并降 setb（不重复声明）")
     # R1593：复合条件里的 i64 标量（OP-SCALAR 包装）
     t28p, _ = to_mir("function y = f(a)\ni = 0;\n"
                      "while (i < 5 && a < 10)\n  i = i + 1;\nend\n"
