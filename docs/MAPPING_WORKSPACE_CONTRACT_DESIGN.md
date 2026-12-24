@@ -208,3 +208,7 @@ struct FunctionMapping {
 - `cellfun` 新增匿名 `ErrorHandler`（错误结构 + 原始输入，1 或 1+argv 参数，捕获环境/恢复 env/异常映射）；命名与非句柄 `ErrorHandler` 保持显式 `UnsupportedSyntax`。
 - 用户/匿名句柄支持 3+ Cell 输入（如 `sum3(a,b,c)`、`@(x,y,z) x+y+z`），白名单内置仍最多 2 个 Cell；新增 CELLFUN-33/34 成功样本与 CELLFUN-35 命名 ErrorHandler 边界。
 - 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 185/classified 34、boundary 26、workspace 11/11、same_source True、chain gen69。
+
+## 25. Stage6 增量：命名用户函数 ErrorHandler
+- `call_user_values` 支持以 `Value` 参数（含错误 Struct）调用用户函数；`cellfun` 命名 `ErrorHandler` 支持 1 参数或 1+argv 参数形式，示例 `h1(e)=length(e.message)`、`h2(e,x)=x+100`。
+- 未知命名 handler 与非句柄 ErrorHandler 保持显式 `UnsupportedSyntax`；样本 CELLFUN-35 成功、CELLFUN-36 边界；samples 186/classified 34、boundary 26、runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、chain gen70。

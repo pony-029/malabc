@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 21:41:38",
+  "generated_at": "2026-12-24 22:28:40",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2246,8 +2246,25 @@
     },
     {
       "id": "CELLFUN-35",
-      "category": "cellfun/errorhandler-named-handle-boundary",
-      "source": "function y = h(e)\ny = 1;\nend\nz=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@h);",
+      "category": "cellfun/named-user-errorhandler",
+      "source": "function y = h1(e)\ny = length(e.message);\nend\nfunction y = h2(e,x)\ny = x + 100;\nend\nz1=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@h1); z2=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@h2);",
+      "expect_vars": {
+        "z1": [
+          3,
+          3
+        ],
+        "z2": [
+          101,
+          102
+        ]
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-36",
+      "category": "cellfun/errorhandler-unknown-named-handle",
+      "source": "x=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@missing);",
       "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
@@ -2268,5 +2285,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "afbf8ec469da2f863bd27711e9ba424244be340ff9b5e19aa9213be35dc2a4fe"
+  "content_sha256": "606a9af8b43fa40a18d1e5a10c136455145a5a797b6fea4112e20d52758c785f"
 }
