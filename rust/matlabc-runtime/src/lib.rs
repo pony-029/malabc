@@ -764,10 +764,22 @@ impl Runtime {
             }
         } else if ninputs==2 {
             for i in 0..len {
-                let a=value_tree_numeric_scalar(&cells[0][i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric scalar elements"),line,col))?;
-                let b=value_tree_numeric_scalar(&cells[1][i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric scalar elements"),line,col))?;
-                let v=match fname.as_str() { "plus"=>a+b, "max"=>if a>b {a} else {b}, "min"=>if a<b {a} else {b}, _=>unreachable!() };
-                if uniform { nums.push(v); } else { outs.push(ValueTree::Numeric(MdArray::scalar(v))); }
+                let r: RtResult<f64> = match (value_tree_numeric_scalar(&cells[0][i]),value_tree_numeric_scalar(&cells[1][i])) {
+                    (Some(a),Some(b))=>Ok(match fname.as_str() { "plus"=>a+b, "max"=>if a>b {a} else {b}, "min"=>if a<b {a} else {b}, _=>unreachable!() }),
+                    _=>Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric scalar elements"),line,col)),
+                };
+                let rv=match r {
+                    Ok(v)=>Value::Numeric(MdArray::scalar(v)),
+                    Err(e)=>if let Some(h)=error_handler.clone() {
+                        let argv:Vec<MdArray>=cells.iter().filter_map(|c|value_tree_to_md(&c[i])).collect();
+                        self.call_error_handler(&h,&e,&argv,line,col)?
+                    } else { return Err(e); },
+                };
+                if uniform {
+                    let m=match rv { Value::Numeric(m)|Value::Char(m)=>m, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun ErrorHandler uniform output expects scalar",line,col)) };
+                    if m.numel()!=1 || m.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun ErrorHandler uniform output expects scalar",line,col)); }
+                    nums.push(m.scalar_value().map_err(map_kerr)?);
+                } else { outs.push(rv.to_tree()); }
             }
         } else {
             for t in &cells[0] {
@@ -776,33 +788,44 @@ impl Runtime {
                     let m=text_to_md(&txt,DType::Char).map_err(|e| e.at(&self.file,line))?;
                     outs.push(ValueTree::Char(m)); continue;
                 }
-                let v=match fname.as_str() {
-                    "length"=>value_tree_length(t),
-                    "numel"=>value_tree_numel(t),
-                    "isempty"=>if value_tree_isempty(t) {1.0} else {0.0},
-                    "iscell"=>if matches!(t,ValueTree::Cell(_)) {1.0} else {0.0},
-                    "isstruct"=>if matches!(t,ValueTree::Struct(_)) {1.0} else {0.0},
-                    "ischar"=>if matches!(t,ValueTree::Char(_)) {1.0} else {0.0},
-                    "isstring"=>if matches!(t,ValueTree::String(_)|ValueTree::StringArray(_)) {1.0} else {0.0},
+                let r: RtResult<f64> = match fname.as_str() {
+                    "length"=>Ok(value_tree_length(t)),
+                    "numel"=>Ok(value_tree_numel(t)),
+                    "isempty"=>Ok(if value_tree_isempty(t) {1.0} else {0.0}),
+                    "iscell"=>Ok(if matches!(t,ValueTree::Cell(_)) {1.0} else {0.0}),
+                    "isstruct"=>Ok(if matches!(t,ValueTree::Struct(_)) {1.0} else {0.0}),
+                    "ischar"=>Ok(if matches!(t,ValueTree::Char(_)) {1.0} else {0.0}),
+                    "isstring"=>Ok(if matches!(t,ValueTree::String(_)|ValueTree::StringArray(_)) {1.0} else {0.0}),
                     "sum"|"mean" => match t {
                         ValueTree::Numeric(m)=> {
-                            if m.numel()==0 { if fname=="mean" { f64::NAN } else { 0.0 } }
-                            else { let s:f64=m.values().iter().sum(); if fname=="mean" { s/(m.numel() as f64) } else { s } }
+                            if m.numel()==0 { Ok(if fname=="mean" { f64::NAN } else { 0.0 }) }
+                            else { let s:f64=m.values().iter().sum(); Ok(if fname=="mean" { s/(m.numel() as f64) } else { s }) }
                         }
-                        _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric elements"),line,col)),
+                        _=>Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric elements"),line,col)),
                     },
                     "max"|"min" => match t {
                         ValueTree::Numeric(m)=> {
                             let vals=m.values();
-                            if vals.is_empty() { 0.0 }
+                            Ok(if vals.is_empty() { 0.0 }
                             else if fname=="max" { vals.iter().cloned().fold(f64::NEG_INFINITY,f64::max) }
-                            else { vals.iter().cloned().fold(f64::INFINITY,f64::min) }
+                            else { vals.iter().cloned().fold(f64::INFINITY,f64::min) })
                         }
-                        _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric elements"),line,col)),
+                        _=>Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects numeric elements"),line,col)),
                     },
                     _=>unreachable!(),
                 };
-                if uniform { nums.push(v); } else { outs.push(ValueTree::Numeric(MdArray::scalar(v))); }
+                let rv=match r {
+                    Ok(v)=>Value::Numeric(MdArray::scalar(v)),
+                    Err(e)=>if let Some(h)=error_handler.clone() {
+                        let argv:Vec<MdArray>=value_tree_to_md(t).into_iter().collect();
+                        self.call_error_handler(&h,&e,&argv,line,col)?
+                    } else { return Err(e); },
+                };
+                if uniform {
+                    let m=match rv { Value::Numeric(m)|Value::Char(m)=>m, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun ErrorHandler uniform output expects scalar",line,col)) };
+                    if m.numel()!=1 || m.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun ErrorHandler uniform output expects scalar",line,col)); }
+                    nums.push(m.scalar_value().map_err(map_kerr)?);
+                } else { outs.push(rv.to_tree()); }
             }
         }
         if fname=="class" { return Ok(Value::CellTree(ValueTree::Cell(outs))); }
@@ -3034,6 +3057,12 @@ mod tests {
         assert_eq!(rt.get_var("c").unwrap().values(),&[2.0,4.0]);
         assert_eq!(rt.get_var("d").unwrap().values(),&[101.0,102.0]);
         assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),3.0);
+        rt.eval_str("ba=cellfun('sum',{1,'a'},'ErrorHandler',@(e) 0); bb=cellfun('sum',{1,'a'},'ErrorHandler',@(e,x) 7,'UniformOutput',false); bn=length(bb); b1=bb{1}; b2=bb{2}; bc=cellfun('plus',{1,'a'},{2,3},'ErrorHandler',@(e) -1);").unwrap();
+        assert_eq!(rt.get_var("ba").unwrap().values(),&[1.0,0.0]);
+        assert_eq!(rt.get_var("bn").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(rt.get_var("b1").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("b2").unwrap().scalar_value().unwrap(),7.0);
+        assert_eq!(rt.get_var("bc").unwrap().values(),&[3.0,-1.0]);
         assert_eq!(rt.eval_str("x=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e,x,y) 1);").unwrap_err().identifier,"matlabc:TypeError");
         rt.eval_str("function y=h1(e)\ny=length(e.message);\nend\nfunction y=h2(e,x)\ny=x+100;\nend\nz1=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@h1); z2=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@h2);").unwrap();
         assert_eq!(rt.get_var("z1").unwrap().values(),&[3.0,3.0]);

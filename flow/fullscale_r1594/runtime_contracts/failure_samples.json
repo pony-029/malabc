@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 22:45:21",
+  "generated_at": "2026-12-24 22:56:52",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2323,6 +2323,34 @@
       "implemented": true,
       "verified_by": "contracts_tests",
       "verifier_id": "contracts_tests"
+    },
+    {
+      "id": "CELLFUN-39",
+      "category": "cellfun/errorhandler-builtin-whitelist",
+      "source": "ba=cellfun('sum',{1,'a'},'ErrorHandler',@(e) 0); bb=cellfun('sum',{1,'a'},'ErrorHandler',@(e,x) 7,'UniformOutput',false); bn=length(bb); b1=bb{1}; b2=bb{2}; bc=cellfun('plus',{1,'a'},{2,3},'ErrorHandler',@(e) -1);",
+      "expect_vars": {
+        "ba": [
+          1,
+          0
+        ],
+        "bn": 2,
+        "b1": 1,
+        "b2": 7,
+        "bc": [
+          3,
+          -1
+        ]
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-40",
+      "category": "cellfun/true-multi-output-boundary",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[p,q]=cellfun(@two,{1,2});",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2340,5 +2368,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "9a4467ed5f99e92f7480b92f406215290861683ab6910ffbfded1a84e454b3c1"
+  "content_sha256": "e8719963fe3a748feb6992434e14fa417df8346b8852b331cd21e0234b19e1e5"
 }

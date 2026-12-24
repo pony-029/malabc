@@ -234,10 +234,11 @@
         "CELLFUN-30",
         "CELLFUN-36",
         "CELLFUN-37",
-        "CELLFUN-38"
+        "CELLFUN-38",
+        "CELLFUN-40"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "Non-handle/unknown ErrorHandler, whitelisted builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
+      "note": "True multi-output cellfun, non-handle/unknown ErrorHandler, whitelisted builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
     },
     {
       "id": "V-Guard-Struct",
@@ -322,7 +323,7 @@
     {
       "id": "V-Alignment-CellfunMinimal",
       "status": "value_migrated",
-      "source_path": "AST cellfun minimal whitelist + named/anonymous handles + handle variables/direct calls + anonymous/named user ErrorHandler + user/anonymous >=3 Cell inputs (captured env, error struct/inputs, UniformOutput 0/1/false/true)",
+      "source_path": "AST cellfun minimal whitelist + handles/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs",
       "evidence_samples": [
         "CELLFUN-01",
         "CELLFUN-04",
@@ -348,9 +349,10 @@
         "CELLFUN-32",
         "CELLFUN-33",
         "CELLFUN-34",
-        "CELLFUN-35"
+        "CELLFUN-35",
+        "CELLFUN-39"
       ],
-      "note": "Whitelist, handles, direct calls, anonymous ErrorHandler and multi-Cell user/anonymous handles migrated; named ErrorHandler/builtin >2 cells/non-whitelist/unknown/CoreVM remain explicit"
+      "note": "Whitelist, handles, direct calls, anonymous/named/builtin ErrorHandler and multi-Cell user/anonymous handles migrated; true multi-output, non-handle/unknown ErrorHandler, builtin >2 cells, non-whitelist/unknown/CoreVM remain explicit"
     },
     {
       "id": "V-Alignment-LogicalConstants",
@@ -510,7 +512,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "4ac2373170fae7fdf8f475077dffdbe9cfb7eff279faaebcbc7cfeebb5db4535",
+  "content_sha256": "a3c653b226459dbea506d4b1e48869afd90d6df885522feb55ef89b45d97c23d",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

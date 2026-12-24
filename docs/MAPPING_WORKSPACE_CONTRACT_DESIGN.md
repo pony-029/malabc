@@ -218,3 +218,7 @@ struct FunctionMapping {
 - `selftest-red` 新增 `registry_overdue_caught=True`（重算 registry/bundle 摘要后篡改 U-STRUCT `re_eval_date` 为 2000-01-01，确认 overdue 被 value_boundary_check 捕获）。
 - `docs/UIR_VERILOOM_INTERFACE_DRAFT.md` 收录 2026-12-24 评审记录：维持 `draft_only`；CoreVM 边界、Struct 未定语义、arm-none-eabi/Miri 不可用未满足联合门槛。
 - 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 191/classified 39、boundary 26、workspace 11/11、same_source True、chain gen71。
+
+## 27. Stage6 增量：内置白名单 ErrorHandler 与真多输出边界
+- `cellfun` 内置一元/二元白名单逐元素错误接入 `ErrorHandler`（匿名/命名 handler），样本 CELLFUN-39 成功；CELLFUN-40 锁定真正多输出 `cellfun` 的 `MATLAB:TooManyOutputs` 显式边界。
+- 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 193/classified 39、boundary 26、workspace 11/11、same_source True、chain gen72。
