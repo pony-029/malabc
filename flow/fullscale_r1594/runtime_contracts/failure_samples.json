@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 00:44:26",
+  "generated_at": "2026-12-24 21:41:38",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2203,6 +2203,54 @@
       },
       "check_kind": "structured",
       "implemented": true
+    },
+    {
+      "id": "CELLFUN-33",
+      "category": "cellfun/anonymous-errorhandler",
+      "source": "a=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@(e) 99); b=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e) e.identifier,'UniformOutput',false); nb=length(b); b1=b{1}; c=cellfun(@(x) x*2,{1,2},'ErrorHandler',@(e) 7); d=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@(e,x) x+100); e=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e) length(e.message));",
+      "expect_vars": {
+        "a": [
+          99,
+          99
+        ],
+        "nb": 1,
+        "c": [
+          2,
+          4
+        ],
+        "d": [
+          101,
+          102
+        ],
+        "e": 3
+      },
+      "expect_text_vars": {
+        "b1": "MATLAB:x"
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-34",
+      "category": "cellfun/multi-cell-user-and-anon-handles",
+      "source": "function y = sum3(a,b,c)\ny = a + b + c;\nend\np=cellfun(@sum3,{1,2},{10,20},{100,200}); q=cellfun(@(x,y,z) x+y+z,{1},{2},{3});",
+      "expect_vars": {
+        "p": [
+          111,
+          222
+        ],
+        "q": 6
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-35",
+      "category": "cellfun/errorhandler-named-handle-boundary",
+      "source": "function y = h(e)\ny = 1;\nend\nz=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@h);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2220,5 +2268,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "bff1993331385a5bd8c40fc7487ee39646481ae579458918c7c69357f9f61703"
+  "content_sha256": "afbf8ec469da2f863bd27711e9ba424244be340ff9b5e19aa9213be35dc2a4fe"
 }

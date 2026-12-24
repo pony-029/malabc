@@ -203,3 +203,8 @@ struct FunctionMapping {
 ## 23. Stage6 增量：白名单内置句柄直接调用
 - `call_handle` Named handle 支持用户函数、匿名句柄及白名单内置直接调用（length/numel/isempty/ischar/isstring/islogical/class/sum/mean/max/min/plus），非白名单内置保持显式 `UnsupportedSyntax`；样本 CELLFUN-32 成功、CELLFUN-30 边界。
 - 当前读数：runtime 76/76、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 182/classified 34、boundary 26、workspace 11/11、same_source True、chain gen68。
+
+## 24. Stage6 增量：匿名 ErrorHandler 与多 Cell 用户/匿名句柄
+- `cellfun` 新增匿名 `ErrorHandler`（错误结构 + 原始输入，1 或 1+argv 参数，捕获环境/恢复 env/异常映射）；命名与非句柄 `ErrorHandler` 保持显式 `UnsupportedSyntax`。
+- 用户/匿名句柄支持 3+ Cell 输入（如 `sum3(a,b,c)`、`@(x,y,z) x+y+z`），白名单内置仍最多 2 个 Cell；新增 CELLFUN-33/34 成功样本与 CELLFUN-35 命名 ErrorHandler 边界。
+- 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 185/classified 34、boundary 26、workspace 11/11、same_source True、chain gen69。

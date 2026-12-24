@@ -584,6 +584,24 @@ impl Runtime {
             }
         }
     }
+    #[allow(clippy::too_many_arguments)]
+    fn call_error_handler(&mut self, params:&[String], body:&Expr, captured:&HashMap<String,Value>, err:&RtError, argv:&[MdArray], line:usize, col:usize) -> RtResult<Value> {
+        if params.is_empty() || (params.len()!=1 && params.len()!=argv.len()+1) { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun ErrorHandler expects 1 or {} args, got {}",argv.len()+1,params.len()),line,col)); }
+        if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",line,col)); }
+        let saved=self.env.clone(); self.env=captured.clone();
+        let efields=vec![
+            ("identifier".to_string(),Value::Char(text_to_md(&err.identifier,DType::Char)?)),
+            ("message".to_string(),Value::Char(text_to_md(&err.message,DType::Char)?)),
+            ("line".to_string(),Value::Numeric(MdArray::scalar(err.line as f64))),
+            ("col".to_string(),Value::Numeric(MdArray::scalar(err.col as f64))),
+        ];
+        self.env.insert(params[0].clone(),Value::Struct(efields));
+        if params.len()>1 { for (p,a) in params[1..].iter().zip(argv.iter()) { self.env.insert(p.clone(),Value::from_mdarray(a.clone())); } }
+        self.call_depth+=1;
+        let res=self.eval_value_expr(body,None,line,col);
+        self.call_depth-=1; self.env=saved;
+        res
+    }
     fn eval_cellfun(&mut self, args:&[Expr], line:usize, col:usize) -> RtResult<Value> {
         if args.len()<2 { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","cellfun expects at least 2 args",line,col)); }
         let unary=["length","numel","isempty","iscell","isstruct","ischar","isstring","class","sum","mean","max","min"];
@@ -612,6 +630,7 @@ impl Runtime {
         let is_binary=binary.contains(&fname.as_str());
         let mut cells:Vec<Vec<ValueTree>>=Vec::new();
         let mut uniform=true;
+        let mut error_handler:Option<(Vec<String>,Expr,HashMap<String,Value>)>=None;
         let mut idx=1;
         while idx<args.len() {
             let av=self.eval_value_expr(&args[idx],None,line,col)?;
@@ -629,7 +648,11 @@ impl Runtime {
                             _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects logical scalar",line,col)),
                         };
                     } else {
-                        return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun ErrorHandler not in slice",line,col));
+                        match self.capture_handle(&args[idx+1]) {
+                            Some(HandleDef::Anon(ps,b,env))=>{ error_handler=Some((ps,b,env)); }
+                            Some(_)=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun ErrorHandler named handle not in slice",line,col)),
+                            None=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun ErrorHandler expects anonymous handle in slice",line,col)),
+                        }
                     }
                     idx+=2; continue;
                 }
@@ -643,7 +666,7 @@ impl Runtime {
         }
         if cells.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun expects at least 1 cell array",line,col)); }
         let ninputs=cells.len();
-        if ninputs>2 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun supports at most 2 cell arrays in slice",line,col)); }
+        if ninputs>2 && !user_handle && anon.is_none() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun supports at most 2 cell arrays in slice",line,col)); }
         if !user_handle && anon.is_none() {
             if ninputs==2 && !is_binary { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun {fname} expects 1 cell array, got 2"),line,col)); }
             if ninputs==1 && fname=="plus" { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun plus expects 2 cell arrays",line,col)); }
@@ -660,13 +683,16 @@ impl Runtime {
                     let md=value_tree_to_md(&c[i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun expects numeric/char/string cell elements",line,col))?;
                     argv.push(md);
                 }
-                let r=self.call_anon(&params,&body,&argv,Some(&captured),line,col)?;
+                let rv=match self.call_anon(&params,&body,&argv,Some(&captured),line,col) {
+                    Ok(r)=>Value::from_mdarray(r),
+                    Err(e)=>if let Some((hp,hb,he))=error_handler.clone() { self.call_error_handler(&hp,&hb,&he,&e,&argv,line,col)? } else { return Err(e); },
+                };
                 if uniform {
-                    if r.numel()!=1 || r.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun uniform output expects scalar",line,col)); }
-                    nums.push(r.scalar_value().map_err(map_kerr)?);
+                    let m=match rv { Value::Numeric(m)|Value::Char(m)=>m, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun uniform output expects scalar",line,col)) };
+                    if m.numel()!=1 || m.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","anonymous cellfun uniform output expects scalar",line,col)); }
+                    nums.push(m.scalar_value().map_err(map_kerr)?);
                 } else {
-                    let vt=match r.dtype() { DType::Char=>ValueTree::Char(r), DType::String=>ValueTree::String(r), _=>ValueTree::Numeric(r) };
-                    outs.push(vt);
+                    outs.push(rv.to_tree());
                 }
             }
         } else if user_handle {
@@ -681,13 +707,16 @@ impl Runtime {
                     let md=value_tree_to_md(&c[i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun user handle {fname} expects numeric/char/string cell elements"),line,col))?;
                     argv.push(md);
                 }
-                let r=self.call_user(&fd,argv,1,line,col)?.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("cellfun user handle {fname} returned no outputs"),line,col))?;
+                let rv=match self.call_user(&fd,argv.clone(),1,line,col).and_then(|v| v.into_iter().next().ok_or_else(|| RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("cellfun user handle {fname} returned no outputs"),line,col))) {
+                    Ok(r)=>Value::from_mdarray(r),
+                    Err(e)=>if let Some((hp,hb,he))=error_handler.clone() { self.call_error_handler(&hp,&hb,&he,&e,&argv,line,col)? } else { return Err(e); },
+                };
                 if uniform {
-                    if r.numel()!=1 || r.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun user handle {fname} uniform output expects scalar"),line,col)); }
-                    nums.push(r.scalar_value().map_err(map_kerr)?);
+                    let m=match rv { Value::Numeric(m)|Value::Char(m)=>m, _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun user handle {fname} uniform output expects scalar"),line,col)) };
+                    if m.numel()!=1 || m.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError",format!("cellfun user handle {fname} uniform output expects scalar"),line,col)); }
+                    nums.push(m.scalar_value().map_err(map_kerr)?);
                 } else {
-                    let vt=match r.dtype() { DType::Char=>ValueTree::Char(r), DType::String=>ValueTree::String(r), _=>ValueTree::Numeric(r) };
-                    outs.push(vt);
+                    outs.push(rv.to_tree());
                 }
             }
         } else if ninputs==2 {
@@ -2952,6 +2981,23 @@ mod tests {
         assert_eq!(ra.get_var("q").unwrap().scalar_value().unwrap(),3.0);
         assert_eq!(ra.eval_str("x=cellfun(@(x) x+1,{1},{2});").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(ra.eval_str("s=struct('a',1); x=cellfun(@(x) x+1,{s});").unwrap_err().identifier,"matlabc:TypeError");
+    }
+    #[test] fn cellfun_errorhandler_and_multi_cell_handles() {
+        let mut rt=Runtime::new();
+        rt.eval_str("a=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@(e) 99); b=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e) e.identifier,'UniformOutput',false); nb=length(b); b1=b{1}; c=cellfun(@(x) x*2,{1,2},'ErrorHandler',@(e) 7); d=cellfun(@(x) error('MATLAB:x','bad'),{1,2},'ErrorHandler',@(e,x) x+100); e=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e) length(e.message));").unwrap();
+        assert_eq!(rt.get_var("a").unwrap().values(),&[99.0,99.0]);
+        assert_eq!(rt.get_var("nb").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(rt.get_var("b1").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"MATLAB:x");
+        assert_eq!(rt.get_var("c").unwrap().values(),&[2.0,4.0]);
+        assert_eq!(rt.get_var("d").unwrap().values(),&[101.0,102.0]);
+        assert_eq!(rt.get_var("e").unwrap().scalar_value().unwrap(),3.0);
+        assert_eq!(rt.eval_str("x=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@(e,x,y) 1);").unwrap_err().identifier,"matlabc:TypeError");
+        assert_eq!(rt.eval_str("function y=h(e)\ny=1;\nend\nz=cellfun(@(x) error('MATLAB:x','bad'),{1},'ErrorHandler',@h);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("x=cellfun('plus',{1},{2},{3});").unwrap_err().identifier,"matlabc:TypeError");
+        let mut rs=Runtime::new();
+        rs.eval_str("function y=sum3(a,b,c)\ny=a+b+c;\nend\np=cellfun(@sum3,{1,2},{10,20},{100,200}); q=cellfun(@(x,y,z) x+y+z,{1},{2},{3});").unwrap();
+        assert_eq!(rs.get_var("p").unwrap().values(),&[111.0,222.0]);
+        assert_eq!(rs.get_var("q").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn handle_variables_and_brace_cslist() {
         let mut rt=Runtime::new();
