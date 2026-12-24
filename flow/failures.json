@@ -5387,6 +5387,17 @@
    "symptom": "call_handle对max(4,9)先命中一元白名单报TooManyInputs，二元分支不可达",
    "title": "双形态内建(max/min)直接句柄分派须先按参数个数区分一元/二元",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "f2529ad775078078021b6e798d4fb24e3e19eba8",
+   "id": "F491",
+   "root_cause": "ErrorHandler签名可只收err或err+原始输入；用户/匿名句柄支持N参时cells上限由arity而非固定2决定",
+   "rule": "实现ErrorHandler/多Cell句柄时显式接受1或1+argv参数并校验其余arity，白名单内置仍保持2Cell限制并留失败样本",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "匿名ErrorHandler测试@(e)99与@(e,x)x+100并存，固定arity会误拒；用户句柄3参需取消2Cell上限",
+   "title": "cellfun ErrorHandler需按1或1+原始入参绑定并支持多Cell用户句柄",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
