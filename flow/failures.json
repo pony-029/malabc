@@ -5508,6 +5508,17 @@
    "symptom": "分桶账本计数与 RUNTIME_CONTRACT 口径表行是两处手写，账本变了文档可能不同步且无门禁",
    "title": "文档口径表数字须由账本现算校验，防手写漂移",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "63bc6be7332f",
+   "id": "F502",
+   "root_cause": "缺少复评留档与到期预警读数；延期时摘要联动容易漏",
+   "rule": "到期前逐条复核并在文档留档：前置未变才延期（不自动续期、不永久豁免），同步重算 registry/content_binding/分桶账并跑全量门禁；check 输出 next_review_date/min_days_left 并纳入 selftest 结构检查",
+   "since": "2026-12-25",
+   "status": "fixed",
+   "symptom": "25 条分桶/18 条 registry 复评日 2026-12-26 临近，到期会被门禁退红；check 只判过期不展示剩余天数，延期还需同步 registry/content_binding/分桶账三层摘要",
+   "title": "边界复评日必须逐条复核留记录，且到期预警读数要可见",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
