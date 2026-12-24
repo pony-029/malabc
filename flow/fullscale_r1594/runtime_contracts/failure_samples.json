@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 22:56:52",
+  "generated_at": "2026-12-24 23:05:59",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2346,9 +2346,50 @@
     },
     {
       "id": "CELLFUN-40",
-      "category": "cellfun/true-multi-output-boundary",
-      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[p,q]=cellfun(@two,{1,2});",
+      "category": "cellfun/true-multi-output-user-handle",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[p,q]=cellfun(@two,{1,2}); h=@two; [r,s]=cellfun(h,{3,4});",
+      "expect_vars": {
+        "p": [
+          1,
+          2
+        ],
+        "q": [
+          2,
+          4
+        ],
+        "r": [
+          3,
+          4
+        ],
+        "s": [
+          6,
+          8
+        ]
+      },
+      "check_kind": "structured",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-41",
+      "category": "cellfun/multi-output-too-many-boundary",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y,z]=cellfun(@two,{1,2});",
       "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-42",
+      "category": "cellfun/multi-output-uniform-false-boundary",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'UniformOutput',0);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-43",
+      "category": "cellfun/multi-output-errorhandler-boundary",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'ErrorHandler',@(e) 0);",
+      "expect_error": "matlabc:UnsupportedSyntax",
       "check_kind": "executable",
       "implemented": true
     }
@@ -2368,5 +2409,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "e8719963fe3a748feb6992434e14fa417df8346b8852b331cd21e0234b19e1e5"
+  "content_sha256": "4e92c092ca3113d2207ee138530dd509ee9f8c863138ef93292b7981ece97612"
 }

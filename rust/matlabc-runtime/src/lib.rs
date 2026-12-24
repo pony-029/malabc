@@ -1520,6 +1520,74 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
         if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {} did not set return {}",fd.name,rn),line,col)); }
         Ok(outs)
     }
+    fn eval_cellfun_multi(&mut self, args:&[Expr], nwant:usize, line:usize, col:usize) -> RtResult<Vec<MdArray>> {
+        let h=if let Expr::FuncHandle(n)=&args[0] { Some(HandleDef::Named(n.clone())) }
+            else if let Expr::Var(v)=&args[0] { self.handles.get(v).cloned() }
+            else { None };
+        let fd=match h {
+            Some(HandleDef::Named(name))=>self.functions.get(&name).cloned().ok_or_else(|| RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax",format!("cellfun multi-output unknown function handle {name}"),line,col))?,
+            _=>return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs","cellfun multi-output requires named user function handle",line,col)),
+        };
+        let mut cells:Vec<Vec<ValueTree>>=Vec::new();
+        let mut uniform=true;
+        let mut idx=1;
+        while idx<args.len() {
+            let av=self.eval_value_expr(&args[idx],None,line,col)?;
+            if let Some(oname)=av.as_text() {
+                if oname=="UniformOutput" {
+                    if idx+1>=args.len() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun option missing value",line,col)); }
+                    let vv=self.eval_value_expr(&args[idx+1],None,line,col)?;
+                    uniform=match vv {
+                        Value::Numeric(m)=>{
+                            if m.numel()!=1 { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects scalar logical",line,col)); }
+                            let x=m.scalar_value().map_err(map_kerr)?;
+                            if x==0.0 { false } else if x==1.0 { true } else { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects 0 or 1",line,col)); }
+                        }
+                        _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun UniformOutput expects logical scalar",line,col)),
+                    };
+                    idx+=2; continue;
+                } else if oname=="ErrorHandler" {
+                    return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun multi-output ErrorHandler not in slice",line,col));
+                }
+            }
+            let items=match av {
+                Value::CellTree(ValueTree::Cell(v))=>v,
+                Value::Cell(v)=>v.into_iter().map(|m|Value::from_mdarray(m).to_tree()).collect(),
+                _=>return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun expects cell array",line,col)),
+            };
+            cells.push(items); idx+=1;
+        }
+        if !uniform { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun multi-output UniformOutput false not in slice",line,col)); }
+        if cells.is_empty() { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun expects at least 1 cell array",line,col)); }
+        let ninputs=cells.len();
+        let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false);
+        let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
+        if ninputs<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{} expects at least {} args",fd.name,fixed),line,col)); }
+        if !has_va && ninputs>fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{} expects {} args",fd.name,fixed),line,col)); }
+        let len=cells[0].len();
+        for c in &cells[1..] { if c.len()!=len { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun cell arrays must have same size",line,col)); } }
+        let mut cols:Vec<Vec<f64>>=vec![Vec::new(); nwant];
+        for i in 0..len {
+            let mut argv:Vec<MdArray>=Vec::new();
+            for c in &cells {
+                let md=value_tree_to_md(&c[i]).ok_or_else(|| RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun multi-output expects numeric/char/string cell elements",line,col))?;
+                argv.push(md);
+            }
+            let outs=self.call_user(&fd,argv,nwant,line,col)?;
+            if outs.len()!=nwant { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("cellfun function {} returned {} outputs, requested {}",fd.name,outs.len(),nwant),line,col)); }
+            for k in 0..nwant {
+                let m=&outs[k];
+                if m.numel()!=1 || m.dtype()==DType::String { return Err(RtError::new(ErrKind::Type,"matlabc:TypeError","cellfun multi-output uniform expects scalar numeric outputs",line,col)); }
+                cols[k].push(m.scalar_value().map_err(map_kerr)?);
+            }
+        }
+        let mut res=Vec::new();
+        for vals in cols {
+            let arr=if vals.is_empty() { MdArray::from_vec(&[0],Vec::new()).map_err(map_kerr)? } else { MdArray::from_vec(&[1,vals.len()],vals).map_err(map_kerr)? };
+            res.push(arr);
+        }
+        Ok(res)
+    }
     fn eval_multi(&mut self, e: &Expr, nwant: usize, line: usize, col: usize) -> RtResult<Vec<MdArray>> {
         if let Expr::CellIndex(base,idx)=e {
             if let Expr::Range(lo,hi)=&**idx {
@@ -1541,6 +1609,7 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
             }
         }
         if let Expr::Apply(name,args)=e {
+            if name=="cellfun" && nwant>1 { return self.eval_cellfun_multi(args,nwant,line,col); }
             if let Some(fd)=self.functions.get(name).cloned() {
                 let has_va=fd.params.last().map(|s|s=="varargin").unwrap_or(false); let fixed=if has_va { fd.params.len()-1 } else { fd.params.len() };
                 if args.len()<fixed { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs",format!("{name} expects at least {} args",fixed),line,col)); }
@@ -3073,6 +3142,20 @@ mod tests {
         rs.eval_str("function y=sum3(a,b,c)\ny=a+b+c;\nend\np=cellfun(@sum3,{1,2},{10,20},{100,200}); q=cellfun(@(x,y,z) x+y+z,{1},{2},{3});").unwrap();
         assert_eq!(rs.get_var("p").unwrap().values(),&[111.0,222.0]);
         assert_eq!(rs.get_var("q").unwrap().scalar_value().unwrap(),6.0);
+    }
+    #[test] fn cellfun_multi_output_user_handles() {
+        let mut rt=Runtime::new();
+        rt.eval_str("function [a,b]=two(x)\na=x; b=x*2;\nend\nfunction [a,b]=addmul(x,y)\na=x+y; b=x*y;\nend\n[p,q]=cellfun(@two,{1,2}); h=@two; [r,s]=cellfun(h,{3,4}); [t,u]=cellfun(@addmul,{1,2},{10,20});").unwrap();
+        assert_eq!(rt.get_var("p").unwrap().values(),&[1.0,2.0]);
+        assert_eq!(rt.get_var("q").unwrap().values(),&[2.0,4.0]);
+        assert_eq!(rt.get_var("r").unwrap().values(),&[3.0,4.0]);
+        assert_eq!(rt.get_var("s").unwrap().values(),&[6.0,8.0]);
+        assert_eq!(rt.get_var("t").unwrap().values(),&[11.0,22.0]);
+        assert_eq!(rt.get_var("u").unwrap().values(),&[10.0,40.0]);
+        assert_eq!(rt.eval_str("[x,y,z]=cellfun(@two,{1,2});").unwrap_err().identifier,"MATLAB:TooManyOutputs");
+        assert_eq!(rt.eval_str("[x,y]=cellfun(@two,{1,2},'UniformOutput',0);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("[x,y]=cellfun(@two,{1,2},'ErrorHandler',@(e) 0);").unwrap_err().identifier,"matlabc:UnsupportedSyntax");
+        assert_eq!(rt.eval_str("[x,y]=cellfun(@two,{1},{2});").unwrap_err().identifier,"MATLAB:TooManyInputs");
     }
     #[test] fn handle_variables_and_brace_cslist() {
         let mut rt=Runtime::new();

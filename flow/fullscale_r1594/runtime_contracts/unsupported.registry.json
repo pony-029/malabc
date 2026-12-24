@@ -150,8 +150,8 @@
       "id": "U-CELLFUN",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellfun true multi-output / multi-output user handle call / non-handle/unknown ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
-      "reason": "AST cellfun whitelist + named/anonymous handles + handle variables/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs implemented; true multi-output cellfun/user-handle output calls, non-handle/unknown ErrorHandler, whitelisted builtins with >2 cells, non-whitelisted handle direct call and CoreVM cellfun remain explicit UnsupportedSyntax or TooManyOutputs boundary",
+      "source_pattern": "cellfun multi-output too-many/UniformOutput false/ErrorHandler / anonymous/text multi-output / non-handle/unknown ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
+      "reason": "AST cellfun whitelist + named/anonymous handles + handle variables/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs + named-user-handle true multi-output (UniformOutput scalar outputs) implemented; too-many outputs, multi-output UniformOutput false/ErrorHandler, anonymous/text multi-output, non-handle/unknown ErrorHandler, whitelisted builtins with >2 cells, non-whitelisted handle direct call and CoreVM cellfun remain explicit UnsupportedSyntax or TooManyOutputs boundary",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -165,5 +165,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "4b9a6338cf38b204754406e97bf124850d9ba49dff18b6c356e5f545ac4be98c"
+  "content_sha256": "de36ec7cbc8890ef6c9c9a53d1d676029620bbe7b82165317fa1f66a1ecede0d"
 }

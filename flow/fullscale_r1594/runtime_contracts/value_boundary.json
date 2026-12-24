@@ -235,10 +235,12 @@
         "CELLFUN-36",
         "CELLFUN-37",
         "CELLFUN-38",
-        "CELLFUN-40"
+        "CELLFUN-41",
+        "CELLFUN-42",
+        "CELLFUN-43"
       ],
       "registry_id": "U-CELLFUN",
-      "note": "True multi-output cellfun, non-handle/unknown ErrorHandler, whitelisted builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
+      "note": "Multi-output too-many/UniformOutput false/ErrorHandler, anonymous/text multi-output, non-handle/unknown ErrorHandler, builtin >2 cells, non-whitelist/unknown handles and CoreVM cellfun remain guarded by U-CELLFUN"
     },
     {
       "id": "V-Guard-Struct",
@@ -323,7 +325,7 @@
     {
       "id": "V-Alignment-CellfunMinimal",
       "status": "value_migrated",
-      "source_path": "AST cellfun minimal whitelist + handles/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs",
+      "source_path": "AST cellfun minimal whitelist + handles/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs + named-user-handle multi-output uniform",
       "evidence_samples": [
         "CELLFUN-01",
         "CELLFUN-04",
@@ -350,7 +352,8 @@
         "CELLFUN-33",
         "CELLFUN-34",
         "CELLFUN-35",
-        "CELLFUN-39"
+        "CELLFUN-39",
+        "CELLFUN-40"
       ],
       "note": "Whitelist, handles, direct calls, anonymous/named/builtin ErrorHandler and multi-Cell user/anonymous handles migrated; true multi-output, non-handle/unknown ErrorHandler, builtin >2 cells, non-whitelist/unknown/CoreVM remain explicit"
     },
@@ -512,7 +515,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "a3c653b226459dbea506d4b1e48869afd90d6df885522feb55ef89b45d97c23d",
+  "content_sha256": "c4d092524d77f1d2be8c3d738eb31d897d1151ba5d1637fbe50633ddd5082868",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

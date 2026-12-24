@@ -222,3 +222,7 @@ struct FunctionMapping {
 ## 27. Stage6 增量：内置白名单 ErrorHandler 与真多输出边界
 - `cellfun` 内置一元/二元白名单逐元素错误接入 `ErrorHandler`（匿名/命名 handler），样本 CELLFUN-39 成功；CELLFUN-40 锁定真正多输出 `cellfun` 的 `MATLAB:TooManyOutputs` 显式边界。
 - 当前读数：runtime 77/77、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 193/classified 39、boundary 26、workspace 11/11、same_source True、chain gen72。
+
+## 28. Stage6 增量：cellfun 真正多输出用户句柄
+- `[p,q]=cellfun(@two,{1,2})` 与句柄变量多输出支持（UniformOutput=true 标量数值输出）；超限输出、UniformOutput=false、ErrorHandler、匿名/文本多输出保持显式边界。
+- 样本 CELLFUN-40 转成功，新增 CELLFUN-41..43 边界；samples 196/classified 39、boundary 26、runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、chain gen73。
