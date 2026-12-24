@@ -36,7 +36,7 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 | Rust contracts | 7/7 | 契约结构/清单/边界/样本集成测试 |
 | 工作区/嵌入式约束 | 3 workspaces / 6 mappings / 11 allocations；红样 11/11；same_source True | `workspace_pilot_ledger.json`，含超预算/对齐/禁 malloc/动态形状超限/scratch 冲突/DMA 越界/DMA-ISR 不可重入/嵌套 cell 峰值传播 |
 | 函数映射冲突与调用图 | 冲突 6/6；真实 MIR 调用图样本 1/1 | `mapping_pilot_ledger.json`（nargout/return_slot/symbol/callgraph） |
-| 行为样本/边界表 | 186 样本，`classified_cases=39`；边界 26（16/8/1+1）；registry 18（8 guarded + 10 allowlisted） | `content_binding.json` 摘要绑定 |
+| 行为样本/边界表 | 191 样本，`classified_cases=39`；边界 26（16/8/1+1）；registry 18（8 guarded + 10 allowlisted） | `content_binding.json` 摘要绑定 |
 | G2 小项（MIR 语义） | `G2 输出缓冲由调用方提供` [OK] | `docs/MIR_SEMANTICS.md`，不计入 runtime 分母 |
 | 旧 C 基线 | 独立基线，不并入本切片 | 仅作参考，不宣称等价完整 MATLAB |
 | 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 71 (`b45bbe7870e00e8e…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |

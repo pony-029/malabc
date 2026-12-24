@@ -5409,6 +5409,17 @@
    "symptom": "call_error_handler仅支持Anon；命名用户函数@h需接收Struct错误结构，现有call_user只接MdArray",
    "title": "命名ErrorHandler需以Value参数调用函数体并校验1或1+原始入参",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "b1cf510b",
+   "id": "F493",
+   "root_cause": "value_boundary_check先验内容摘要/绑定再验日期，需同步重算registry与bundle摘要并观察errors含overdue",
+   "rule": "负向自检要隔离被测判据：先满足其他校验，再断言目标错误串出现",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "篡改re_eval_date但保留旧content_sha256时会被摘要校验先抓，不能证明过期门禁本身响",
+   "title": "复评日门禁自检须重算registry/bundle摘要才能隔离overdue错误",
+   "witness": "contracts/verify_all.py"
   }
  ],
  "groups": {

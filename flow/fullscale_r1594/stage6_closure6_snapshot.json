@@ -1,0 +1,71 @@
+{
+  "schema": "r1594-stage6-closure-snapshot/v1",
+  "generated_at": "2026-12-24 22:54:13",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "corpus_fp": "e2c82438e34ebf88",
+  "commit": "b1cf510b5b6dde1f68320bb257759848688358b9",
+  "tag": "r1594-stage6-closure-6",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "ledger_digest": "72126090445b133b88f54646a59f2e5413578c1e74ae32691a3b97306d66ba4f",
+  "ledger_digest_inputs": {
+    "workspace_pilot_ledger.json": "36f4e928ee8438909558dc595614adeb6bf939efa782ded25548f6db12e3e711",
+    "mapping_pilot_ledger.json": "cb37b691892753d72e36d41ce95039f0c8573538710241713532fa106609daf0",
+    "corevm_parity_ledger.json": "e6bd3ae8efcce822c87669f457756534d95a815862d00239983807ec9bcf3ac0",
+    "contracts_consistency_ledger.json": "d9d898a076bac49f6514f0db972bba1d2d40d39899badaf3c2e63238e05f9f9e",
+    "verify_chain_ledger.json": "457893da6b413a23481ad42ef3bcb77da7408ce60c2e39783af42522fb063904"
+  },
+  "worktree_status_at_closure": "clean implementation commit; snapshot+brain follow",
+  "uncommitted_at_inspection": 0,
+  "verify_chain": {
+    "generation": 71,
+    "chain_sha256": "b45bbe7870e00e8e2d42761a3a1c3d7ddcd1061f799b8db55f3f346fb2a504fe",
+    "prev_chain_sha256": "5b0883e2268dd1ffedb0fd0bf3115a77723270c15a8216bbb00a72b9e842b6ba",
+    "all_green": true
+  },
+  "layers": {
+    "runtime": "77/77 cargo test + clippy -D warnings 0 warning",
+    "kernel": "15/15 separate crate + clippy -D warnings 0 warning",
+    "corevm_parity": "114/114 mismatch=0 unsupported=0",
+    "rust_contracts": "7/7 schema_hash match + clippy -D warnings 0 warning",
+    "workspace_embedded": "3 workspaces / 6 mappings / 11 allocations; red 11/11; same_source True",
+    "mapping_conflicts": "conflicts 6/6; real MIR call_graph samples 1/1",
+    "behavior_samples": "191 cases; classified_cases=39",
+    "value_boundary": "26 entries (16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail)",
+    "unsupported_registry": "18 entries with reason/owner/re_eval_date (2026-12-26); overdue tamper selftest caught",
+    "g2_small_items": "G2 output buffer provided by caller [OK] (MIR_SEMANTICS.md); not merged into runtime denominator",
+    "legacy_c_baseline": "separate baseline, not merged",
+    "uir_veriloom": "draft_only_reviewed_20261224 at docs/UIR_VERILOOM_INTERFACE_DRAFT.md (not joint)"
+  },
+  "not_claimed": "NOT complete MATLAB 100%; unsupported/planned entries not counted as pass",
+  "workspace_red_samples": 11,
+  "workspace_red_caught": 11,
+  "mapping_conflict_samples": 6,
+  "mapping_conflict_caught": 6,
+  "call_graph_samples": [
+    {
+      "id": "mir_multi_function_call_extract",
+      "edges": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "expected": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "caught": true,
+      "mir_rc": 0
+    }
+  ]
+}
