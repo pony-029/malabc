@@ -84,7 +84,16 @@ def check(root=ROOT):
     missing_reg = sorted(r for r in regids if r not in ids)
     if missing_reg: errs.append('registry_not_bucketed:' + ','.join(missing_reg))
     if d.get('counts') != counts: errs.append('counts_mismatch')
-    info = {'entries': len(entries), 'buckets': counts, 'registry_covered': len(regids & ids), 'registry_total': len(regids), 'errors': errs}
+    doc_claim = '%d 条（design_boundary %d / capability_gap %d / deferred %d / known %d）；registry %d/%d 覆盖' % (
+        len(entries), counts.get('design_boundary', 0), counts.get('capability_gap', 0), counts.get('deferred', 0), counts.get('known', 0),
+        len(regids & ids), len(regids))
+    try:
+        doc = io.open(os.path.join(root, 'docs', 'RUNTIME_CONTRACT.md'), encoding='utf-8').read()
+    except Exception:
+        doc = ''
+    doc_ok = bool(doc) and doc_claim in doc
+    if not doc_ok: errs.append('doc_counts_mismatch:' + doc_claim)
+    info = {'entries': len(entries), 'buckets': counts, 'registry_covered': len(regids & ids), 'registry_total': len(regids), 'doc_counts_ok': doc_ok, 'errors': errs}
     return len(errs) == 0, info, d
 def _canon(obj):
     return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
@@ -129,6 +138,19 @@ def selftest_red(root=ROOT):
                 return (not ok) and any('content_sha256' in str(x) for x in info.get('errors', []))
             finally:
                 io.open(bp, 'wb').write(orig)
+        def doc_tamper():
+            dp = os.path.join(tmp, 'docs', 'RUNTIME_CONTRACT.md')
+            orig = io.open(dp, 'rb').read()
+            try:
+                txt = orig.decode('utf-8')
+                bad = txt.replace('design_boundary 17', 'design_boundary 99', 1)
+                if bad == txt:
+                    return False
+                io.open(dp, 'wb').write(bad.encode('utf-8'))
+                ok, info, _ = check(tmp)
+                return (not ok) and any('doc_counts_mismatch' in str(x) for x in info.get('errors', []))
+            finally:
+                io.open(dp, 'wb').write(orig)
         checks = {
             'clean_ok': clean_ok,
             'overdue_caught': tamper_and_check(lambda d: d['entries'][0].__setitem__('re_eval_date', '2000-01-01'), 'overdue:'),
@@ -137,6 +159,7 @@ def selftest_red(root=ROOT):
             'registry_gap_caught': tamper_and_check(drop_one, 'registry_not_bucketed:'),
             'duplicate_id_caught': tamper_and_check(lambda d: d['entries'].append(dict(d['entries'][0])), 'id:'),
             'content_sha_caught': sha_tamper(),
+            'doc_counts_caught': doc_tamper(),
             'clean_restored': check(tmp)[0],
         }
         return all(checks.values()), checks

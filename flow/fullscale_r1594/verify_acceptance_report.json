@@ -1,11 +1,11 @@
 {
   "schema": "runtime-verify-acceptance/v1",
-  "generation": 78,
-  "chain_sha256": "7f7a55efc2eab5e8fb7266562f04ae423d04daa6d4270b089b55854f5114e1b5",
-  "prev_chain_sha256": "1ca06612ad32e3ad3c88f8f9bd4d0af34952baa981a7088c342f7e2f043237a5",
+  "generation": 79,
+  "chain_sha256": "41619a96b214f16e89a8eaa276c914989d905383c6b0984f81bbde3f6624d9db",
+  "prev_chain_sha256": "7f7a55efc2eab5e8fb7266562f04ae423d04daa6d4270b089b55854f5114e1b5",
   "all_green": true,
-  "report_sha256": "f9facb1c7d3b05b3287d64c007a506540385576a969a3eb2bdd5f3b8f4ea8e81",
+  "report_sha256": "ca825ce53a59f9b7bcf309e88771bb8989952118103e142036d1cdfff0bd8bec",
   "signature_algorithm": "hmac-sha256",
   "key_id": "c427b9b898a9aadd",
-  "signature": "e6585b448db759c97f74676541b00b04806b1a1d7e170024eb3e875f7d0fe16f"
+  "signature": "0299907ea5b329fafdc9f6f3240ef18386a1fe1dbcdcbdf6877c6d5c5e0e4719"
 }

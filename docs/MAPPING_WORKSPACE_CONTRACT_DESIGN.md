@@ -250,3 +250,7 @@ struct FunctionMapping {
 - `verify_all.selftest-red` 接入 `BB.selftest_red(ROOT)`：checks 新增 `boundary_buckets_selftest_ok` 与 `bb_*` 7 项，`ok` 要求全 True；`VERIFY-ALL-SELFTEST-RED` 打印负向与正向结果。
 - 边界复查：cellfun 剩余边界样本已存在（CELLFUN-48/49 匿名/内置多输出、CELLFUN-25 内置 >2 Cell、CELLFUN-45..47 多输出 ErrorHandler 不匹配/未知/长度不匹配）；`UIR_VERILOOM_INTERFACE_DRAFT.md` 评审记录刷新为 runtime 78/78、冲突 8/8、红样 12/12，工具链仍缺，保持 `draft_only`。
 - 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25、chain gen78。
+## 34. Stage6 增量：分桶账本与文档口径表同步校验
+- `boundary_buckets.check()` 追加 `doc_counts_ok`：按账本现算 `25 条（design_boundary 17 / capability_gap 3 / deferred 4 / known 1）；registry 18/18 覆盖` 口径串，必须在 `docs/RUNTIME_CONTRACT.md` 中逐字出现，否则报 `doc_counts_mismatch:`。
+- `selftest_red()` 新增 `doc_counts_caught`（文档篡改 `design_boundary 17`→`99` 必须报 `doc_counts_mismatch`，复原后 clean），`verify_all.selftest-red` checks 增加 `bb_doc_counts_caught` 并纳入 `ok`。
+- 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25、chain gen79。
