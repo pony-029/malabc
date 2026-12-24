@@ -226,3 +226,7 @@ struct FunctionMapping {
 ## 28. Stage6 增量：cellfun 真正多输出用户句柄
 - `[p,q]=cellfun(@two,{1,2})` 与句柄变量多输出支持（UniformOutput=true 标量数值输出）；超限输出、UniformOutput=false、ErrorHandler、匿名/文本多输出保持显式边界。
 - 样本 CELLFUN-40 转成功，新增 CELLFUN-41..43 边界；samples 196/classified 39、boundary 26、runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、chain gen73。
+
+## 29. Stage6 增量：MultiAssign Value 通道与多输出 UniformOutput=false
+- `MultiAssign` 改为接收 `Value` 输出（兼容数值/字符/字符串/CellTree）；`cellfun` 多输出 `UniformOutput=false` 返回每输出 CellTree；样本 CELLFUN-42 成功、CELLFUN-44 输出超限边界。
+- 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 197/classified 39、boundary 26、workspace 11/11、same_source True、chain gen74。

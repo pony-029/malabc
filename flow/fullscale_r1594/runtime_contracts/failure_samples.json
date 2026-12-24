@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 23:05:59",
+  "generated_at": "2026-12-24 23:15:56",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2379,10 +2379,16 @@
     },
     {
       "id": "CELLFUN-42",
-      "category": "cellfun/multi-output-uniform-false-boundary",
-      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'UniformOutput',0);",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "check_kind": "executable",
+      "category": "cellfun/multi-output-uniform-false-cells",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'UniformOutput',false); nx=length(x); x1=x{1}; x2=x{2}; y1=y{1}; y2=y{2};",
+      "expect_vars": {
+        "nx": 2,
+        "x1": 1,
+        "x2": 2,
+        "y1": 2,
+        "y2": 4
+      },
+      "check_kind": "structured",
       "implemented": true
     },
     {
@@ -2390,6 +2396,14 @@
       "category": "cellfun/multi-output-errorhandler-boundary",
       "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'ErrorHandler',@(e) 0);",
       "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-44",
+      "category": "cellfun/multi-output-uniform-false-too-many",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y,z]=cellfun(@two,{1,2},'UniformOutput',false);",
+      "expect_error": "MATLAB:TooManyOutputs",
       "check_kind": "executable",
       "implemented": true
     }
@@ -2409,5 +2423,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "4e92c092ca3113d2207ee138530dd509ee9f8c863138ef93292b7981ece97612"
+  "content_sha256": "944f1fb2eb2a6ae45ae3b48e7e4283331f28491053c4b552166b76608bf0be88"
 }
