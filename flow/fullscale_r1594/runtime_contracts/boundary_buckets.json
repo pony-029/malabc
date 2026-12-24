@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-boundary-buckets/v1",
-  "generated_at": "2026-12-25 00:26:33",
+  "generated_at": "2026-12-25 00:51:23",
   "expiry_policy": "verify_all fails any entry with re_eval_date < today; no permanent waiver",
   "buckets": [
     "design_boundary",
@@ -20,7 +20,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "top-level single/multi-return functions supported; nested functions and closures planned M4",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-SYN-NESTED"
       ]
@@ -30,7 +30,7 @@
       "bucket": "design_boundary",
       "owner": "M1",
       "reason": "single-quoted Char and double-quoted String scalar dtype implemented in AST/CoreVM; string class methods/concat/cellstr and full char/string separation pending",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-SYN-STR-TRANSPOSE"
       ]
@@ -40,7 +40,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "AST restricted cell slice implemented (literal/c{i}/growth/disp/iscell/[c{:}]) and minimal AST struct fields implemented; CoreVM cell + full cs-list/cellfun/struct object model pending M4",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-SYN-CELL-STRUCT"
       ]
@@ -50,7 +50,7 @@
       "bucket": "design_boundary",
       "owner": "M5",
       "reason": "class system in M5",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-SYN-CLASSDEF"
       ]
@@ -60,7 +60,7 @@
       "bucket": "design_boundary",
       "owner": "M3",
       "reason": "vertical slice supports scalar broadcast and 2-D matmul; extend M3",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-OP-MATDIV"
       ]
@@ -70,7 +70,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "2-D assignment growth not yet in slice; reads report MATLAB:badsubscript",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-OP-IDX2-GROWTH"
       ]
@@ -80,7 +80,7 @@
       "bucket": "design_boundary",
       "owner": "M2/M3",
       "reason": "CoreVM script+user functions/params/calls/recursion/multi-output and FUNCS .mcbc payload/checksum roundtrip implemented; remaining: index range/EndCtx/slice ops/classdef, source-backed main integration, full dynamic Value/cell/cs-list/string/struct/ErrorObject value-class/cause planned",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-M2-BYTECODE"
       ]
@@ -90,7 +90,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "CoreVM Cell operations explicitly unsupported; AST constrained cell slice only",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-CORE-CELL"
       ]
@@ -100,7 +100,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "String ops/methods/strsplit/strjoin/string indexing/cell-of-string mix implemented; multi-row string arrays, full class methods/cellstr pending M4",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-STR-OP"
       ]
@@ -110,7 +110,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "Cell/string bridge (strsplit/strjoin/cellstr) AST-only; CoreVM Cell operations explicitly unsupported",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-CORE-STRCELL"
       ]
@@ -120,7 +120,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "StringArray minimal ops (index/assign/concat/+ compare/strjoin) implemented; other operators return matlabc:TypeError; advanced ops beyond slice explicit errors",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-STR-ARRAY"
       ]
@@ -130,7 +130,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "strjoin accepts Cell or StringArray of char/string rows; other inputs/non-text elements explicit TypeError/UnsupportedSyntax",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-STR-JOIN-INPUT"
       ]
@@ -140,7 +140,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "empty delimiter not in slice; explicit TypeError",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-STR-SPLIT-ARGS"
       ]
@@ -150,7 +150,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "All env cells unified as Value::CellTree (flat/nested assignment/read/delete/disp implemented); multi-arg nested indexing/assignment remains explicit UnsupportedSyntax",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-NESTED-CELL"
       ]
@@ -160,7 +160,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "c(i)={v}/c(lo:hi)={...}/c(:)={...} assignment + growth implemented; c(i)=[] / c(lo:hi)=[] / c(:)=[] deletion implemented; non-cell non-empty RHS or count mismatch TypeError; out-of-range delete/subscript badsubscript",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-CELL-PAREN-ASSIGN"
       ]
@@ -170,7 +170,7 @@
       "bucket": "design_boundary",
       "owner": "M4",
       "reason": "CoreVM stack stays MdArray only; StringArray/Cell/CellLit/strsplit/strjoin/cellstr explicit UnsupportedSyntax in CoreVM",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-CORE-STRARRAY"
       ]
@@ -180,7 +180,7 @@
       "bucket": "capability_gap",
       "owner": "M4",
       "reason": "AST cellfun whitelist + handles/direct calls + ErrorHandler(anon/named/builtin) + >=3 Cell handles + named-user-handle multi-output (UniformOutput true/false) + multi-output ErrorHandler(named multi-returns or anonymous cell) implemented; multi-output over-request, anonymous/builtin-handle multi-output (TooManyOutputs), handler count mismatch, unknown/non-handle ErrorHandler, builtin >2 cells, non-whitelist handle direct call and CoreVM cellfun remain explicit boundaries",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-CELLFUN"
       ]
@@ -190,7 +190,7 @@
       "bucket": "capability_gap",
       "owner": "M4",
       "reason": "AST scalar Value::Struct implemented (nested struct/cell, alias copy-on-assign, subfield errors, field matrix index read/write, field cell read/write/delete/paren assign, struct() scalar constructor, isfield/fieldnames/isstruct/class/logical/disp, ValueTree::Struct, [a,b]=s.c{1:2} cs-list multi-assign); struct array creation/index, single-output brace range read, brace range assignment and CoreVM struct remain explicit UnsupportedSyntax pending M4",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "U-STRUCT"
       ]
@@ -200,7 +200,7 @@
       "bucket": "deferred",
       "owner": "M4",
       "reason": "single-output brace range cs-list semantics need MATLAB truth oracle before implementing",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "STRUCT-29",
         "docs/STRUCT_SEMANTICS_DECISIONS.md"
@@ -211,7 +211,7 @@
       "bucket": "deferred",
       "owner": "M4",
       "reason": "brace range assignment differs from paren assignment; keep explicit boundary until oracle samples exist",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "STRUCT-30",
         "docs/STRUCT_SEMANTICS_DECISIONS.md"
@@ -222,7 +222,7 @@
       "bucket": "capability_gap",
       "owner": "M4",
       "reason": "struct array creation/indexing requires struct-array object model; explicit UnsupportedSyntax currently",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "STRUCT-01",
         "STRUCT-31",
@@ -235,7 +235,7 @@
       "bucket": "design_boundary",
       "owner": "M2/M3",
       "reason": "CoreVM keeps MdArray stack; Struct/cellfun/handle boundaries explicit by design",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "STRUCT-37",
         "STRUCT-38",
@@ -250,7 +250,7 @@
       "bucket": "deferred",
       "owner": "M4",
       "reason": "anonymous/builtin-handle multi-output and over-request semantics kept explicit TooManyOutputs boundary",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "CELLFUN-48",
         "CELLFUN-49"
@@ -261,7 +261,7 @@
       "bucket": "known",
       "owner": "M2",
       "reason": "legacy C baseline tracked separately and never merged into runtime/parity denominators",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "docs/RUNTIME_CONTRACT.md"
       ]
@@ -271,11 +271,11 @@
       "bucket": "deferred",
       "owner": "M4",
       "reason": "interface draft_only_reviewed_20261224; not joint until preconditions satisfied",
-      "re_eval_date": "2026-12-26",
+      "re_eval_date": "2027-01-25",
       "refs": [
         "docs/UIR_VERILOOM_INTERFACE_DRAFT.md"
       ]
     }
   ],
-  "content_sha256": "a7855fcc4453dc9afbe44694f7889f89877b8a9fa1419877e28fab95ab22cf40"
+  "content_sha256": "3df2b95eb26d1e12d42119917d7033a574384690cc9119db8f68d1b82f18ce09"
 }

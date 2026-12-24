@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-25 00:48:35",
-  "prev_chain_sha256": "7f7a55efc2eab5e8fb7266562f04ae423d04daa6d4270b089b55854f5114e1b5",
+  "generated_at": "2026-12-25 00:53:50",
+  "prev_chain_sha256": "41619a96b214f16e89a8eaa276c914989d905383c6b0984f81bbde3f6624d9db",
   "inputs": {
-    "content_binding": "8bca3ff4129fc486c3c0458a073dd08bf48904842a9903e38b2b5d371ddabd50",
+    "content_binding": "a7d95753e6c3d53f960f0051eeeb460188471e98ec0be9c8dceaeb45f5471e49",
     "failure_samples": "3cdc43a15842b115f5feb17b170dee739467f7cf6bda3da12e404da33dcde982",
     "value_boundary": "8f7f6fbe1d7428d277e89077a5352a175bd85038614ec231dddb201ebf0cec1e",
-    "unsupported_registry": "76a2fd010c1c56615aa9d7e56b4c8d00c485a39545059826c0a3ac1c652e16d4",
-    "corevm_parity_ledger": "faa0da13f5fb85eb2045d65761876708efa8247d583e4ea597e343fc6e552853",
-    "contracts_consistency_ledger": "ef5026a88d8030b09fcbbc2d832d76cf818e03dd742b7bcfb8387309a6de9a3b",
-    "workspace_pilot_ledger": "5222768d1a80cafdba7a4fe92442ee51d3ff37c963bb197ec9cbc0e41cd814ff",
-    "wiki_compile_pilot_ledger": "cc191abc66a99737bb2a33a3b7b7c8206b0ca0c54e5ec1eb4eb3dd80bdf640c1",
+    "unsupported_registry": "ee310a2b6d2a2be92c43539033156b746d9db8a049fd757df23eac63b350b8ea",
+    "corevm_parity_ledger": "515af0fd3c759310534f61852edcb228b7d218b3f0d9def45ec84f791cd28490",
+    "contracts_consistency_ledger": "72041871e60c42b1d41642d7cfc11317d79f697453cf8ab74820792868bf7866",
+    "workspace_pilot_ledger": "87dcec1a7fa761b15a1bed62c56f3b5a922c32f3dc1f502503b011b53a9057ba",
+    "wiki_compile_pilot_ledger": "5158ef03fcba8a78a4a87d877271f94ffa6ba8e8ddf06eec60aee448feec1983",
     "rust_language_runtime_ledger": "38b7fecb7ba050ceaaa68791629c46a6dfb087b8626fbf16b005e00c4ee782db",
     "rust_language_runtime_plan": "b881f21c05bf8335e83b9cfab6bc388695a780477460e1fa65e552dea1dd0017",
-    "bundle_self_sha256": "6d21c2ed761e214dbf7b41410e65d86452299a5cec068559865962526dc1d87e"
+    "bundle_self_sha256": "050f2e722323c53c1167efba6f698580153217877264cd4ac385b9905502f0a0"
   },
-  "chain_sha256": "41619a96b214f16e89a8eaa276c914989d905383c6b0984f81bbde3f6624d9db",
+  "chain_sha256": "8c8eed979010f1685538dde84f7cd5d7437f36747844cce59e3fba3dda0a89c8",
   "all_green": true
 }

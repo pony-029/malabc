@@ -1,6 +1,6 @@
 # Struct 语义决策记录（Stage6，2026-12-24）
 
-状态：`semantics_decision_record`；归属 `M4`；复评日 `2026-12-26`。
+状态：`semantics_decision_record`；归属 `M4`；复评日 `2027-01-25`（2026-12-25 复评：仍无运行时 MATLAB 真值，以下边界与升级条件均不变，仅延期）。
 
 ## 已实现并测的语义切片
 - `struct()` 标量空/字段值对构造；`struct('a',{1,2})` 结构数组创建显式 `matlabc:UnsupportedSyntax`。

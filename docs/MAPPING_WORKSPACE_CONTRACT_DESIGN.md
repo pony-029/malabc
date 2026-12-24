@@ -254,3 +254,9 @@ struct FunctionMapping {
 - `boundary_buckets.check()` 追加 `doc_counts_ok`：按账本现算 `25 条（design_boundary 17 / capability_gap 3 / deferred 4 / known 1）；registry 18/18 覆盖` 口径串，必须在 `docs/RUNTIME_CONTRACT.md` 中逐字出现，否则报 `doc_counts_mismatch:`。
 - `selftest_red()` 新增 `doc_counts_caught`（文档篡改 `design_boundary 17`→`99` 必须报 `doc_counts_mismatch`，复原后 clean），`verify_all.selftest-red` checks 增加 `bb_doc_counts_caught` 并纳入 `ok`。
 - 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25、chain gen79。
+## 35. 边界复评记录（2026-12-25）：25 条分桶 / 18 条 registry 延期至 2027-01-25
+- 复评结论：逐条核对后，前置条件均未变化（无新的 MATLAB 语义真值、`arm-none-eabi-gcc` 与 `cargo miri` 仍不可用、M4/M5 里程碑未启动），25 条分桶与 18 条 registry 全部保持原 bucket/owner/reason，仅将 `re_eval_date` 从 `2026-12-26` 延至 `2027-01-25`；无永久豁免，到期仍未处理则门禁退回红账。
+- registry 18 条（bucket 归属不变）：capability_gap 2 条 `U-STRUCT` `U-CELLFUN`；design_boundary 16 条 `U-SYN-NESTED` `U-SYN-STR-TRANSPOSE` `U-SYN-CELL-STRUCT` `U-SYN-CLASSDEF` `U-OP-MATDIV` `U-OP-IDX2-GROWTH` `U-M2-BYTECODE` `U-CORE-CELL` `U-STR-OP` `U-CORE-STRCELL` `U-STR-ARRAY` `U-STR-JOIN-INPUT` `U-STR-SPLIT-ARGS` `U-NESTED-CELL` `U-CELL-PAREN-ASSIGN` `U-CORE-STRARRAY`。
+- 额外分桶 7 条：design_boundary `COREVM-STRUCT-HANDLE`；capability_gap `STRUCT-ARRAY-OBJECT`；deferred `STRUCT-SINGLE-CSLIST` `STRUCT-BRACE-RANGE-ASSIGN` `CELLFUN-MULTI-EDGE` `UIR-VERILOOM-DRAFT`；known `LEGACY-C-BASELINE`。
+- 预警读数：`boundary_buckets.check()` 输出新增 `next_review_date: 2027-01-25`、`min_days_left`（相对当天的剩余天数）；`selftest_red()` 增第 8 项结构检查 `days_left_reported`；`verify_all.selftest-red` 增 `bb_days_left_reported`。
+- 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、boundary_buckets 25、chain gen80。

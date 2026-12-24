@@ -1,6 +1,6 @@
 {
   "schema": "unsupported-registry/1",
-  "generated_at": "2026-12-23 00:14:41",
+  "generated_at": "2026-12-25 00:51:23",
   "entries": [
     {
       "id": "U-SYN-NESTED",
@@ -9,7 +9,7 @@
       "source_pattern": "nested function / closure",
       "reason": "top-level single/multi-return functions supported; nested functions and closures planned M4",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-SYN-STR-TRANSPOSE",
@@ -18,7 +18,7 @@
       "source_pattern": "' string literal / transpose",
       "reason": "single-quoted Char and double-quoted String scalar dtype implemented in AST/CoreVM; string class methods/concat/cellstr and full char/string separation pending",
       "owner": "M1",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-SYN-CELL-STRUCT",
@@ -27,7 +27,7 @@
       "source_pattern": "{} / nested cs-list / struct object model",
       "reason": "AST restricted cell slice implemented (literal/c{i}/growth/disp/iscell/[c{:}]) and minimal AST struct fields implemented; CoreVM cell + full cs-list/cellfun/struct object model pending M4",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-SYN-CLASSDEF",
@@ -36,7 +36,7 @@
       "source_pattern": "classdef/@class",
       "reason": "class system in M5",
       "owner": "M5",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-OP-MATDIV",
@@ -45,7 +45,7 @@
       "source_pattern": "matrix / or vector *",
       "reason": "vertical slice supports scalar broadcast and 2-D matmul; extend M3",
       "owner": "M3",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-OP-IDX2-GROWTH",
@@ -54,7 +54,7 @@
       "source_pattern": "A(i,j)=v beyond bounds",
       "reason": "2-D assignment growth not yet in slice; reads report MATLAB:badsubscript",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-M2-BYTECODE",
@@ -63,7 +63,7 @@
       "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
       "reason": "CoreVM script+user functions/params/calls/recursion/multi-output and FUNCS .mcbc payload/checksum roundtrip implemented; remaining: index range/EndCtx/slice ops/classdef, source-backed main integration, full dynamic Value/cell/cs-list/string/struct/ErrorObject value-class/cause planned",
       "owner": "M2/M3",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-CORE-CELL",
@@ -72,7 +72,7 @@
       "source_pattern": "Cell literal/index in CoreVM",
       "reason": "CoreVM Cell operations explicitly unsupported; AST constrained cell slice only",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-STR-OP",
@@ -81,7 +81,7 @@
       "source_pattern": "numeric operator on double-quoted string",
       "reason": "String ops/methods/strsplit/strjoin/string indexing/cell-of-string mix implemented; multi-row string arrays, full class methods/cellstr pending M4",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-CORE-STRCELL",
@@ -90,7 +90,7 @@
       "source_pattern": "strsplit/strjoin/cellstr in CoreVM",
       "reason": "Cell/string bridge (strsplit/strjoin/cellstr) AST-only; CoreVM Cell operations explicitly unsupported",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-STR-ARRAY",
@@ -99,7 +99,7 @@
       "source_pattern": "StringArray unsupported operators (e.g. s*2) / advanced array operations",
       "reason": "StringArray minimal ops (index/assign/concat/+ compare/strjoin) implemented; other operators return matlabc:TypeError; advanced ops beyond slice explicit errors",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-STR-JOIN-INPUT",
@@ -108,7 +108,7 @@
       "source_pattern": "strjoin non-cell or non-char/string elements",
       "reason": "strjoin accepts Cell or StringArray of char/string rows; other inputs/non-text elements explicit TypeError/UnsupportedSyntax",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-STR-SPLIT-ARGS",
@@ -117,7 +117,7 @@
       "source_pattern": "strsplit empty delimiter",
       "reason": "empty delimiter not in slice; explicit TypeError",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-NESTED-CELL",
@@ -126,7 +126,7 @@
       "source_pattern": "nested CellTree index assignment / assigning cell into c{i}",
       "reason": "All env cells unified as Value::CellTree (flat/nested assignment/read/delete/disp implemented); multi-arg nested indexing/assignment remains explicit UnsupportedSyntax",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-CELL-PAREN-ASSIGN",
@@ -135,7 +135,7 @@
       "source_pattern": "cell () assignment non-cell RHS / count mismatch (valid scalar/range/colon + growth implemented)",
       "reason": "c(i)={v}/c(lo:hi)={...}/c(:)={...} assignment + growth implemented; c(i)=[] / c(lo:hi)=[] / c(:)=[] deletion implemented; non-cell non-empty RHS or count mismatch TypeError; out-of-range delete/subscript badsubscript",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-CORE-STRARRAY",
@@ -144,7 +144,7 @@
       "source_pattern": "StringArray/Cell string data in CoreVM (string(2D char)/Cell string ops)",
       "reason": "CoreVM stack stays MdArray only; StringArray/Cell/CellLit/strsplit/strjoin/cellstr explicit UnsupportedSyntax in CoreVM",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-CELLFUN",
@@ -153,7 +153,7 @@
       "source_pattern": "cellfun multi-output over-request / anonymous or builtin-handle multi-output / handler count mismatch / unknown handler / non-handle ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
       "reason": "AST cellfun whitelist + handles/direct calls + ErrorHandler(anon/named/builtin) + >=3 Cell handles + named-user-handle multi-output (UniformOutput true/false) + multi-output ErrorHandler(named multi-returns or anonymous cell) implemented; multi-output over-request, anonymous/builtin-handle multi-output (TooManyOutputs), handler count mismatch, unknown/non-handle ErrorHandler, builtin >2 cells, non-whitelist handle direct call and CoreVM cellfun remain explicit boundaries",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     },
     {
       "id": "U-STRUCT",
@@ -162,8 +162,8 @@
       "source_pattern": "struct('a',{1,2}) struct array / single-output brace range {1:2} / brace range assign / CoreVM struct",
       "reason": "AST scalar Value::Struct implemented (nested struct/cell, alias copy-on-assign, subfield errors, field matrix index read/write, field cell read/write/delete/paren assign, struct() scalar constructor, isfield/fieldnames/isstruct/class/logical/disp, ValueTree::Struct, [a,b]=s.c{1:2} cs-list multi-assign); struct array creation/index, single-output brace range read, brace range assignment and CoreVM struct remain explicit UnsupportedSyntax pending M4",
       "owner": "M4",
-      "re_eval_date": "2026-12-26"
+      "re_eval_date": "2027-01-25"
     }
   ],
-  "content_sha256": "9d2787671f0786d31d4b99811fa1d239c1e61ebff63ef118b59e037e14410811"
+  "content_sha256": "8d47583d74a52aa294807bc9884050586818fdd4edc9465f060a7366083d4034"
 }
