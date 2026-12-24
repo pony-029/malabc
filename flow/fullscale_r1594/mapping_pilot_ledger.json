@@ -1,7 +1,7 @@
 {
   "schema": "mapping-pilot/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-25 00:21:17",
+  "ts": "2026-12-25 00:32:19",
   "functions": 3,
   "mapping_rows": 6,
   "rows": [
@@ -127,7 +127,8 @@
       "id": "multi_output_single_slot",
       "expected": "MW-RETSLOT-012",
       "got": [
-        "MW-RETSLOT-012"
+        "MW-RETSLOT-012",
+        "MW-VARARGOUT-015"
       ],
       "caught": true
     },
@@ -136,6 +137,23 @@
       "expected": "MW-SYMBOL-013",
       "got": [
         "MW-SYMBOL-013"
+      ],
+      "caught": true
+    },
+    {
+      "id": "varargout_requires_ptrptr",
+      "expected": "MW-VARARGOUT-015",
+      "got": [
+        "MW-RETSLOT-012",
+        "MW-VARARGOUT-015"
+      ],
+      "caught": true
+    },
+    {
+      "id": "same_name_different_signature",
+      "expected": "MW-SIG-017",
+      "got": [
+        "MW-SIG-017"
       ],
       "caught": true
     },
@@ -154,6 +172,8 @@
     "id_deterministic": true,
     "conflict_ok": true,
     "call_graph_sample_ok": true,
+    "varargout_ok": true,
+    "same_sig_ok": true,
     "hash_note": "pilot uses SHA-256-128 (stdlib); final hash algo pending Schema confirmation"
   },
   "all_green": true

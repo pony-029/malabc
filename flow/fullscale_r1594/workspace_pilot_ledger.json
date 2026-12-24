@@ -1,7 +1,7 @@
 {
   "schema": "workspace-pilot/v1",
   "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
-  "ts": "2026-12-25 00:21:18",
+  "ts": "2026-12-25 00:32:20",
   "workspaces": [
     {
       "workspace": "pilot_hcat2",
@@ -152,6 +152,15 @@
       "caught": true
     },
     {
+      "file": "bad_nested_cell_struct.workspace.toml",
+      "expected": "MW-CELLPEAK-016",
+      "got": [
+        "MW-BUDGET-002",
+        "MW-CELLPEAK-016"
+      ],
+      "caught": true
+    },
+    {
       "file": "bad_unknown.workspace.toml",
       "expected": "MW-SCHEMA-010",
       "got": [
@@ -176,7 +185,8 @@
   "constraint_selftest": {
     "dma_isr_positive_ok": true,
     "dma_isr_negative_caught": true,
-    "nested_cell_peak_sample": 784
+    "nested_cell_peak_sample": 784,
+    "nested_cell_struct_peak_sample": 784
   },
   "all_green": true
 }

@@ -239,3 +239,9 @@ struct FunctionMapping {
 - CELLFUN-48/49 锁定匿名/内置句柄多输出为 `MATLAB:TooManyOutputs`；样本 202/classified 39、boundary 26。
 - 新增 `docs/STRUCT_SEMANTICS_DECISIONS.md`（M4，复评日 2026-12-26），记录 Struct 已实现切片与未定语义边界及升级条件。
 - 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、workspace 11/11、same_source True、chain gen76。
+
+## 32. Stage6 增量：分桶账本、Cell-Struct 峰值与映射冲突补齐
+- `boundary_buckets.py`/`boundary_buckets.json` 建立 UNKNOWN/UNSUPPORTED/known 分桶（25 条，registry 18/18 覆盖，re_eval_date 到期红账）。
+- workspace 新增 `bad_nested_cell_struct`（Cell-Struct 嵌套峰值 784 → `MW-CELLPEAK-016`），红样 12/12；同源检查 bool 继续 True。
+- mapping 新增 `MW-VARARGOUT-015`（varargout 需 ptrptr/result）与 `MW-SIG-017`（同名异签名），冲突 8/8；真实 MIR 调用图 1/1。
+- 读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 202/classified 39、boundary 26、chain gen77。

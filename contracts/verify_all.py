@@ -5,7 +5,7 @@ import datetime
 Optional --with-runtime also runs cargo tests and CoreVM parity, printing all key readings."""
 import argparse, hashlib, io, json, os, shutil, subprocess, sys, tempfile
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0,os.path.join(ROOT,'contracts')); import typed_schema as TS; import contract_manifest as CM
+sys.path.insert(0,os.path.join(ROOT,'contracts')); import typed_schema as TS; import contract_manifest as CM; import boundary_buckets as BB
 def load(p):
     fp=os.path.join(ROOT,p)
     return json.load(io.open(fp,encoding='utf-8'))
@@ -249,7 +249,7 @@ def mapping_conflicts_check(root=None):
         mp=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','mapping_pilot_ledger.json'),encoding='utf-8'))
         mcs=mp.get('conflict_samples',[])
         cgs=mp.get('call_graph_samples',[])
-        ok=bool(mp.get('all_green')) and mp.get('checks',{}).get('conflict_ok') is True and len(mcs)>=6 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in mcs) and isinstance(mp.get('call_graph'),dict) and len(cgs)>=1 and all(x.get('caught') is True for x in cgs)
+        ok=bool(mp.get('all_green')) and mp.get('checks',{}).get('conflict_ok') is True and len(mcs)>=8 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in mcs) and isinstance(mp.get('call_graph'),dict) and len(cgs)>=1 and all(x.get('caught') is True for x in cgs)
         return ok,{'conflict_samples':len(mcs),'caught':sum(1 for x in mcs if x.get('caught')),'call_graph_samples':len(cgs)}
     except Exception as e:
         return False,{'error':str(e)}
@@ -259,8 +259,8 @@ def workspace_constraints_check(root=None):
         ws=json.load(io.open(os.path.join(root,'flow','fullscale_r1594','workspace_pilot_ledger.json'),encoding='utf-8'))
         wcs=ws.get('red_samples',[]); wsel=ws.get('constraint_selftest',{})
         wos=ws.get('workspaces',[])
-        ok=bool(ws.get('all_green')) and len(wcs)>=11 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in wcs) and wsel.get('dma_isr_positive_ok') is True and wsel.get('dma_isr_negative_caught') is True and wsel.get('nested_cell_peak_sample')==784 and len(wos)>=3 and all(w.get('same_source_ok') is True for w in wos)
-        return ok,{'red_samples':len(wcs),'caught':sum(1 for x in wcs if x.get('caught')),'dma_isr_positive_ok':wsel.get('dma_isr_positive_ok'),'nested_cell_peak_sample':wsel.get('nested_cell_peak_sample'),'same_source_ok':all(w.get('same_source_ok') is True for w in wos)}
+        ok=bool(ws.get('all_green')) and len(wcs)>=12 and all(x.get('caught') and x.get('expected') in x.get('got',[]) for x in wcs) and wsel.get('dma_isr_positive_ok') is True and wsel.get('dma_isr_negative_caught') is True and wsel.get('nested_cell_peak_sample')==784 and wsel.get('nested_cell_struct_peak_sample')==784 and len(wos)>=3 and all(w.get('same_source_ok') is True for w in wos)
+        return ok,{'red_samples':len(wcs),'caught':sum(1 for x in wcs if x.get('caught')),'dma_isr_positive_ok':wsel.get('dma_isr_positive_ok'),'nested_cell_peak_sample':wsel.get('nested_cell_peak_sample'),'nested_cell_struct_peak_sample':wsel.get('nested_cell_struct_peak_sample'),'same_source_ok':all(w.get('same_source_ok') is True for w in wos)}
     except Exception as e:
         return False,{'error':str(e)}
 def value_boundary_check(root=None):
@@ -639,6 +639,7 @@ def main():
     print('VERIFY-ALL:',{'ledgers':summary,'workspaces':counts.get('workspaces'),'mappings':counts.get('mappings'),'allocations':counts.get('allocations'),'red_caught':str(red)+'/'+str(len(ws.get('red_samples',[]))),'consistency':cc.get('all_green'),'all_green':good})
     mc_ok,mc_info=mapping_conflicts_check(); print('VERIFY-ALL-MAPPING-CONFLICTS:',dict(mc_info,ok=mc_ok)); good=good and mc_ok
     wc_ok,wc_info=workspace_constraints_check(); print('VERIFY-ALL-WORKSPACE-CONSTRAINTS:',dict(wc_info,ok=wc_ok)); good=good and wc_ok
+    bb_ok,bb_info,_=BB.check(ROOT); print('VERIFY-ALL-BOUNDARY-BUCKETS:',dict(bb_info,ok=bb_ok)); good=good and bb_ok
     fresh={'runtime_unit_tests':False,'contracts_tests':False,'corevm_parity_ledger':False}
     if a.with_runtime:
         t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)

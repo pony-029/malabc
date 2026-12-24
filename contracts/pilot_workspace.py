@@ -246,7 +246,7 @@ def main():
         io.open(audit_path,'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
         out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'same_source_ok':same_ok,'same_source_issues':ss_issues,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes
-    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_dynshape_max':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_dma_isr':'MW-DMAISR-015','bad_dma_bounds':'MW-DMA-006','bad_nested_cell':'MW-CELLPEAK-016','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
+    expect={'bad_align':'MW-ALIGN-001','bad_budget':'MW-BUDGET-002','bad_dynshape':'MW-DYNSHAPE-004','bad_dynshape_max':'MW-DYNSHAPE-004','bad_malloc':'MW-MALLOC-003','bad_scratch':'MW-SCRATCH-005','bad_dma_isr':'MW-DMAISR-015','bad_dma_bounds':'MW-DMA-006','bad_nested_cell':'MW-CELLPEAK-016','bad_nested_cell_struct':'MW-CELLPEAK-016','bad_unknown':'MW-SCHEMA-010','bad_type':'MW-SCHEMA-010'}
     reds=[]
     for nm,code in expect.items():
         p=os.path.join(ROOT,'contracts','workspaces','invalid',nm+'.workspace.toml'); dd,ee,_,_,_=validate(p,con,is_red=True); got=sorted(set(c for c,_ in ee)); ok=code in got
@@ -254,8 +254,8 @@ def main():
     con.close()
     selftest=CM.selftest()
     dma_probe={'allocations':[{'dma':True}]}
-    c_selftest={'dma_isr_positive_ok':not dma_isr_error(dma_probe,{'isr_safe':True,'reentrant':True}),'dma_isr_negative_caught':dma_isr_error(dma_probe,{'isr_safe':False,'reentrant':True}),'nested_cell_peak_sample':nested_cell_peak_bytes('cell(4x4:f64)',2,2,8,4)}
-    cs_ok=c_selftest['dma_isr_positive_ok'] and c_selftest['dma_isr_negative_caught'] and c_selftest['nested_cell_peak_sample']==784
+    c_selftest={'dma_isr_positive_ok':not dma_isr_error(dma_probe,{'isr_safe':True,'reentrant':True}),'dma_isr_negative_caught':dma_isr_error(dma_probe,{'isr_safe':False,'reentrant':True}),'nested_cell_peak_sample':nested_cell_peak_bytes('cell(4x4:f64)',2,2,8,4),'nested_cell_struct_peak_sample':nested_cell_peak_bytes('cell(4x4:struct)',2,2,8,4)}
+    cs_ok=c_selftest['dma_isr_positive_ok'] and c_selftest['dma_isr_negative_caught'] and c_selftest['nested_cell_peak_sample']==784 and c_selftest['nested_cell_struct_peak_sample']==784
     all_green=(not errs_all) and len(out)==3 and selftest['selftest_ok'] and all(x['c_header_rc']==0 and x['rust_config_rc']==0 and x['manifest_ok'] and x.get('same_source_ok') is True for x in out) and all(r['caught'] for r in reds) and cs_ok
     led={'schema':'workspace-pilot/v1','run_id':'FS-R1594-WORKSPACE-PILOT-20261220','ts':now,'workspaces':out,'errors':errs_all,'red_samples':reds,'manifest_selftest':selftest,'constraint_selftest':c_selftest,'all_green':all_green}
     io.open(os.path.join(ROOT,'flow','fullscale_r1594','workspace_pilot_ledger.json'),'w',encoding='utf-8',newline='\n').write(json.dumps(led,ensure_ascii=False,indent=2)+'\n')
