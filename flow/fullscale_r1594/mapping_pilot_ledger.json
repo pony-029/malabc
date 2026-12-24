@@ -1,7 +1,7 @@
 {
   "schema": "mapping-pilot/v1",
   "run_id": "FS-R1594-MAPPING-PILOT-20261220",
-  "ts": "2026-12-24 23:34:38",
+  "ts": "2026-12-25 00:16:52",
   "functions": 3,
   "mapping_rows": 6,
   "rows": [

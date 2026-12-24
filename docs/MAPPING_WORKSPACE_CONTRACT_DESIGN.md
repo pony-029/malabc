@@ -230,3 +230,7 @@ struct FunctionMapping {
 ## 29. Stage6 增量：MultiAssign Value 通道与多输出 UniformOutput=false
 - `MultiAssign` 改为接收 `Value` 输出（兼容数值/字符/字符串/CellTree）；`cellfun` 多输出 `UniformOutput=false` 返回每输出 CellTree；样本 CELLFUN-42 成功、CELLFUN-44 输出超限边界。
 - 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 197/classified 39、boundary 26、workspace 11/11、same_source True、chain gen74。
+
+## 30. Stage6 增量：多输出 cellfun ErrorHandler
+- `call_error_handler_multi` 支持命名多返回 handler 与匿名返回 Cell 的 handler，按输出列映射；`UniformOutput=true/false` 均适用；CELLFUN-43 成功样本、CELLFUN-45/46/47 边界样本。
+- 当前读数：runtime 78/78、kernel 15/15、parity 114/114、contracts 7/7、clippy 全 0、samples 200/classified 39、boundary 26、workspace 11/11、same_source True、chain gen75。

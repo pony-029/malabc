@@ -1,6 +1,6 @@
 {
   "schema": "runtime-behavior-failure-samples/1",
-  "generated_at": "2026-12-24 23:15:56",
+  "generated_at": "2026-12-24 23:42:14",
   "license_isolation": {
     "reference": "E:/matlabc/external/octave-src (outside repo, GPL-3.0-or-later, read-only semantics study)",
     "rule": "no Octave source/binary copied or mechanically translated into repo; runtime does not depend on Octave; behavior distilled into clean-room Rust implementation + this behavior/failure spec",
@@ -2393,16 +2393,61 @@
     },
     {
       "id": "CELLFUN-43",
-      "category": "cellfun/multi-output-errorhandler-boundary",
-      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1,2},'ErrorHandler',@(e) 0);",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "check_kind": "executable",
+      "category": "cellfun/multi-output-errorhandler",
+      "source": "function [a,b]=maybe(x)\nif x < 0; error('MATLAB:neg','neg'); end\na=x; b=x*2;\nend\nfunction [a,b]=h(e,x)\na=x+100; b=x*3;\nend\n[p,q]=cellfun(@maybe,{1,-2},'ErrorHandler',@h); [r,s]=cellfun(@maybe,{3,-4},'ErrorHandler',@(e,x) {x+100,x*3}); [c,d]=cellfun(@maybe,{1,-2},'ErrorHandler',@h,'UniformOutput',false); nc=length(c); c1=c{1}; c2=c{2}; d2=d{2};",
+      "expect_vars": {
+        "p": [
+          1,
+          98
+        ],
+        "q": [
+          2,
+          -6
+        ],
+        "r": [
+          3,
+          96
+        ],
+        "s": [
+          6,
+          -12
+        ],
+        "nc": 2,
+        "c1": 1,
+        "c2": 98,
+        "d2": -6
+      },
+      "check_kind": "structured",
       "implemented": true
     },
     {
       "id": "CELLFUN-44",
       "category": "cellfun/multi-output-uniform-false-too-many",
       "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y,z]=cellfun(@two,{1,2},'UniformOutput',false);",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-45",
+      "category": "cellfun/multi-output-errorhandler-anon-count-mismatch",
+      "source": "function [a,b]=maybe(x)\nif x < 0; error('MATLAB:neg','neg'); end\na=x; b=x*2;\nend\n[x,y]=cellfun(@maybe,{-1},'ErrorHandler',@(e,x) x);",
+      "expect_error": "MATLAB:TooManyOutputs",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-46",
+      "category": "cellfun/multi-output-errorhandler-unknown-handle",
+      "source": "function [a,b]=two(x)\na=x; b=x*2;\nend\n[x,y]=cellfun(@two,{1},'ErrorHandler',@missing);",
+      "expect_error": "matlabc:UnsupportedSyntax",
+      "check_kind": "executable",
+      "implemented": true
+    },
+    {
+      "id": "CELLFUN-47",
+      "category": "cellfun/multi-output-errorhandler-anon-cell-length-mismatch",
+      "source": "function [a,b]=maybe(x)\nif x < 0; error('MATLAB:neg','neg'); end\na=x; b=x*2;\nend\n[x,y]=cellfun(@maybe,{-1},'ErrorHandler',@(e,x) {x});",
       "expect_error": "MATLAB:TooManyOutputs",
       "check_kind": "executable",
       "implemented": true
@@ -2423,5 +2468,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "944f1fb2eb2a6ae45ae3b48e7e4283331f28491053c4b552166b76608bf0be88"
+  "content_sha256": "9f41f6251023cd17b91bc52b6842ced06e3908c11e4eec2cacc8b1180ee72397"
 }

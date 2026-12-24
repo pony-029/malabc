@@ -150,8 +150,8 @@
       "id": "U-CELLFUN",
       "kind": "function",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellfun multi-output over-request/ErrorHandler / anonymous/text multi-output / non-handle/unknown ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
-      "reason": "AST cellfun whitelist + handles/direct calls + anonymous/named/builtin ErrorHandler + user/anonymous >=3 Cell inputs + named-user-handle true multi-output with UniformOutput true (numeric rows) and false (CellTree per output) implemented; multi-output over-request/ErrorHandler, anonymous/text multi-output, non-handle/unknown ErrorHandler, whitelisted builtins >2 cells, non-whitelisted handle direct call and CoreVM cellfun remain explicit UnsupportedSyntax or TooManyOutputs boundary",
+      "source_pattern": "cellfun multi-output over-request/handler count mismatch / unknown handler / anonymous or text multi-output / non-handle ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
+      "reason": "AST cellfun whitelist + handles/direct calls + ErrorHandler(anon/named/builtin) + >=3 Cell handles + named-user-handle multi-output (UniformOutput true/false) + multi-output ErrorHandler(named multi-returns or anonymous cell) implemented; multi-output over-request/handler count mismatch, unknown/non-handle ErrorHandler, anonymous/text multi-output, builtin >2 cells, non-whitelist handle direct call and CoreVM cellfun remain explicit UnsupportedSyntax or TooManyOutputs boundary",
       "owner": "M4",
       "re_eval_date": "2026-12-26"
     },
@@ -165,5 +165,5 @@
       "re_eval_date": "2026-12-26"
     }
   ],
-  "content_sha256": "41226e520e5d617b3f95d1c0a007ef17f79997d7686a5c0a63264a74bbd0c65f"
+  "content_sha256": "73747732e9897c2da6e3a472b05089c3973386851ee2c5ba03d5cdc48ccbe587"
 }
