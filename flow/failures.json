@@ -5398,6 +5398,17 @@
    "symptom": "匿名ErrorHandler测试@(e)99与@(e,x)x+100并存，固定arity会误拒；用户句柄3参需取消2Cell上限",
    "title": "cellfun ErrorHandler需按1或1+原始入参绑定并支持多Cell用户句柄",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "52975928",
+   "id": "F492",
+   "root_cause": "用户函数参数环境现有call_user按MdArray绑定，错误结构是Value::Struct；需新增Value版调用路径并保留参数数校验",
+   "rule": "ErrorHandler命名实现复用函数体但用Value参数绑定，允许1或1+argv参数；未知/非句柄保持边界并补样本",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "call_error_handler仅支持Anon；命名用户函数@h需接收Struct错误结构，现有call_user只接MdArray",
+   "title": "命名ErrorHandler需以Value参数调用函数体并校验1或1+原始入参",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
