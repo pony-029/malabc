@@ -5431,6 +5431,17 @@
    "symptom": "sum/plus遇到非数值元素直接return Err，绕过匿名/命名ErrorHandler；用闭包包装又触发clippy redundant_closure_call",
    "title": "内置cellfun逐元素可错计算要先收成Result再走ErrorHandler",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "ecaa931e",
+   "id": "F495",
+   "root_cause": "MultiAssign仅接收Vec<MdArray>，UniformOutput=false的Cell输出超出该通道；多输出需为每输出单独列向量",
+   "rule": "真正多输出cellfun走eval_multi专用路径，校验输出数/每输出标量数值，超限或非uniform/ErrorHandler保留显式边界",
+   "since": "2026-12-24",
+   "status": "fixed",
+   "symptom": "单赋值cellfun返回Value无法给MultiAssign多输出，需按nargout调call_user并逐输出组织结果",
+   "title": "cellfun多输出须在eval_multi专路并保持每输出独立累加/长度校验",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
