@@ -5563,6 +5563,17 @@
    "symptom": "jsonlab parsebytes 生成 mlc_op_add(idx_out,&len,idx) / idx->data 指针类型错；YALMIP 生成 thelmi 传 int64_t、for 边界 i.data 报错",
    "title": "同名入参+返回值与标量循环变量在 C 发射层必须显式桥接",
    "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "ad94e6d63873",
+   "id": "F507",
+   "root_cause": "语义变更提交只改了实现与门禁，未同步更新旧用例断言；新增顶层目录未登记到 GROUPS",
+   "rule": "语义变更有 commit/文档依据时，把旧断言改成锁定新行为的具体形状/数据或具体错误路径；新增顶层目录同步登记 project_status.GROUPS；修完跑对应 selftest 与 fix_roundtrip 全量复测",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "C42 仍断言 1维转置无定义（aa8e503d 已改为返回 [1,n]）；m2c selftest 仍断言越界切片含 TODO（实际发射期已改 MLC_ERR）；project_status 缺 contracts 目录分组",
+   "title": "已批准语义对齐后必须清理过期断言，并用更强断言锁住新行为",
+   "witness": "tools/fix_roundtrip.py"
   }
  ],
  "groups": {
