@@ -501,7 +501,8 @@ fn selftest() -> ExitCode {
     )
     .unwrap_or_default();
     let code_slb = emit::emit_func(&sl_bad[0], &[] as &[mir::Func]).unwrap_or_default();
-    chk(code_slb.contains("TODO"), "越界的切片被拒绝");
+    chk(code_slb.contains("MLC_ERR") && !code_slb.contains("mlc_op_slice"),
+        "越界的切片被拒绝（发射期直接 MLC_ERR，不调用 mlc_op_slice）");
 
     // 动态形状：x(x>1) 的长度由数据决定 -> 不 init，调 _alloc
     let dyn_mir = mir::parse(

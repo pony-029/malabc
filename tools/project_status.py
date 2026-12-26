@@ -106,6 +106,8 @@ GROUPS = {
     # 因为它是 `tools/check_ane.py` 的**唯一真源** —— 没有它那道门就没得守。
     "aistandard/": "判据",
     "tools/": "工具与门禁",
+    # contracts/：契约、工作区、映射与验收门禁（Stage6 契约线落地后新增的顶层目录）。
+    "contracts/": "判据",
     "harness/": "工具与门禁",
     "ci-examples/": "工具与门禁",
     "flow/": "图与文档",

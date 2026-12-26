@@ -711,8 +711,11 @@ def case_1d_shape_semantics():
     assert E.apply_op("OP-SIZE", [a, two]).data == [4.0], "size(x,2) 必须是 n"
     assert E.apply_op("OP-LENGTH", [a]).data == [4.0], "length 必须是 n"
     assert E.apply_op("OP-NUMEL", [a]).data == [4.0], "numel 必须是 n"
-    # 转置对 1 维**不做**（与 C 同规则）：两边都拒绝，而不是各算一套
-    assert E.apply_op("OP-TRANSPOSE", [a]) is None, "1 维转置不该有定义"
+    # R1594 parity 对齐（aa8e503d）：1 维 [n] 当行向量 1×n，转置返回 1×n 同数据；
+    # 旧断言「未定义」在语义对齐后已过期，这里锁死对齐后的具体形状/数据，防止回退。
+    t = E.apply_op("OP-TRANSPOSE", [a])
+    assert t is not None and t.shape == [1, 4] and t.data == [1.0, 2.0, 3.0, 4.0], \
+        "1 维转置应与 parity 对齐：返回 1×n 同数据"
 
 
 def case_array_as_scalar_takes_first():
