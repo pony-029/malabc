@@ -145,8 +145,8 @@ def gen(d,secs,bmap,outdir):
 def compile_checks(outdir):
     cfile=os.path.join(outdir,'_syntax_check.c')
     io.open(cfile,'w',encoding='utf-8',newline='\n').write('#include "workspace_config.h"\nint main(void){return 0;}\n')
-    cr=subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-fsyntax-only','-I',outdir,cfile],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-    rr=subprocess.run(['rustc','--crate-type','lib','--emit=metadata','-o',os.path.join(outdir,'_syntax_check.rmeta'),os.path.join(outdir,'config.rs')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    cr=subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-fsyntax-only','-I',outdir,cfile],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
+    rr=subprocess.run(['rustc','--crate-type','lib','--emit=metadata','-o',os.path.join(outdir,'_syntax_check.rmeta'),os.path.join(outdir,'config.rs')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
     for p in (cfile,os.path.join(outdir,'_syntax_check.rmeta')):
         if os.path.isfile(p): os.remove(p)
     return {'c_header_rc':cr.returncode,'rust_config_rc':rr.returncode,'c_stderr_tail':cr.stdout.decode('utf-8','replace')[-200:],'rust_stderr_tail':rr.stdout.decode('utf-8','replace')[-200:]}
@@ -156,7 +156,8 @@ def cargo_build_contracts():
         try:
             r=subprocess.run(['cargo','build','--manifest-path',mp,'--quiet']+extra,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=300)
             if r.returncode==0: return True
-        except Exception: pass
+        except Exception:
+            return False
     return False
 def rust_writer(workspace_toml, outdir, rule_set_hash, evidence_root, c_rc, rust_rc):
     exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
@@ -164,7 +165,7 @@ def rust_writer(workspace_toml, outdir, rule_set_hash, evidence_root, c_rc, rust
     if not os.path.isfile(exe): return None
     tmp=os.path.join(outdir,'.manifest_rust.tmp')
     if os.path.isfile(tmp): os.remove(tmp)
-    r=subprocess.run([exe,'generate-manifest',workspace_toml,outdir,rule_set_hash,evidence_root,tmp,str(c_rc),str(rust_rc)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    r=subprocess.run([exe,'generate-manifest',workspace_toml,outdir,rule_set_hash,evidence_root,tmp,str(c_rc),str(rust_rc)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
     if r.returncode!=0 or not os.path.isfile(tmp): return None
     b=io.open(tmp,'rb').read(); os.remove(tmp); return b
 def generated_artifacts_sha(outdir):
@@ -241,8 +242,9 @@ def main():
         if os.path.isfile(audit_path):
             try:
                 prev=json.load(io.open(audit_path,encoding='utf-8')).get('verify_chain_anchor')
-                if prev is not None: audit['verify_chain_anchor']=prev
-            except Exception: pass
+            except Exception:
+                prev=None
+            if prev is not None: audit['verify_chain_anchor']=prev
         io.open(audit_path,'w',encoding='utf-8',newline='\n').write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
         out.append({'workspace':d['id'],'errors':0,'used_bytes':used,'generated_sha16':gen_hashes,'manifest_sha16':msha[:16],'manifest_writer':writer,'generated_artifacts_sha256':gen_art_sha,'runtime_bundle_sha256':runtime_bundle_sha,'schema_version':TS.SCHEMA_VERSION,'schema_hash16':TS.SCHEMA_HASH[:16],'manifest_ok':m_ok,'same_source_ok':same_ok,'same_source_issues':ss_issues,'c_header_rc':cc['c_header_rc'],'rust_config_rc':cc['rust_config_rc']})
     # 5 red invalid contracts must fail-fast with expected codes

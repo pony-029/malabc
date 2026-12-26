@@ -33,7 +33,7 @@
       "registered": 55,
       "last_full_ok": true,
       "last_full_gates": "55/55",
-      "last_run_scope": "fast",
+      "last_run_scope": "full",
       "last_run_ok": 1
     },
     "workspace_contract": {
@@ -144,7 +144,7 @@
       }
     },
     "verify_chain": {
-      "generation": 83,
+      "generation": 85,
       "all_green": true
     }
   }

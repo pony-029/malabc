@@ -24,8 +24,8 @@ def main():
         gen=os.path.join(ROOT,'contracts','generated',w[0])
         if not os.path.isfile(os.path.join(gen,'config.rs')) or not os.path.isfile(os.path.join(gen,'workspace_config.h')):
             checks[w[0]]={'c_header':{'rc':-1,'tail':'missing generated artifacts'},'rust_config':{'rc':-1,'tail':'missing generated artifacts'}}; continue
-        cr=subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-fsyntax-only','-I',gen,cfile],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        rr=subprocess.run(['rustc','--crate-type','lib','--emit=metadata','-o',os.path.join(tmp,w[0]+'.rmeta'),os.path.join(gen,'config.rs')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cr=subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-fsyntax-only','-I',gen,cfile],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
+        rr=subprocess.run(['rustc','--crate-type','lib','--emit=metadata','-o',os.path.join(tmp,w[0]+'.rmeta'),os.path.join(gen,'config.rs')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         checks[w[0]]={'c_header':{'rc':cr.returncode,'tail':cr.stdout.decode('utf-8','replace')[-300:]},'rust_config':{'rc':rr.returncode,'tail':rr.stdout.decode('utf-8','replace')[-300:]}}
     all_compile=all(v['c_header']['rc']==0 and v['rust_config']['rc']==0 for v in checks.values()) and len(checks)==len(ws)
     led={'schema':'wiki-compile-pilot/v1','run_id':'FS-R1594-WIKI-COMPILE-PILOT-20261220','ts':time.strftime('%Y-%m-%d %H:%M:%S'),'wiki':{'path':'contracts/wiki/index.md','sha256':hashlib.sha256(raw.encode('utf-8')).hexdigest(),'mappings':len(maps),'workspaces':len(ws),'allocations':len(alloc),'evidence':len(ev),'snapshots':len(snaps),'read_only_source':'contracts/index/contracts.sqlite'},'compile_checks':checks,'all_green':all_compile and len(maps)==6 and len(ws)==3 and len(alloc)==11}

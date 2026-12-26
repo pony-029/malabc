@@ -4,8 +4,7 @@
 Field sets are strict (deny unknown fields) and types are checked explicitly.
 This is the interim typed contract layer until a future Cap'n Proto / serde codegen is chosen.
 """
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, NamedTuple, Optional
 import hashlib, json
 
 SCHEMA_VERSION=2
@@ -47,8 +46,7 @@ def _list(v, where):
         raise SchemaError(where + ' must be array')
     return v
 
-@dataclass(frozen=True)
-class Section:
+class Section(NamedTuple):
     name: str
     capacity_bytes: int
     align_bytes: int
@@ -57,8 +55,7 @@ class Section:
     kind: str
     note: str
 
-@dataclass(frozen=True)
-class TargetProfile:
+class TargetProfile(NamedTuple):
     schema_version: int
     version: str
     pointer_bits: int
@@ -73,15 +70,13 @@ class TargetProfile:
     arch: str
     abi: str
 
-@dataclass(frozen=True)
-class Budget:
+class Budget(NamedTuple):
     section: str
     bytes: int
     stack_bytes: int
     heap_bytes: int
 
-@dataclass(frozen=True)
-class Allocation:
+class Allocation(NamedTuple):
     id: str
     name: str
     section: str
@@ -95,8 +90,7 @@ class Allocation:
     dynamic: bool
     dynamic_bounds: List[int]
 
-@dataclass(frozen=True)
-class ScratchPool:
+class ScratchPool(NamedTuple):
     pool_id: str
     section: str
     bytes: int
@@ -105,8 +99,7 @@ class ScratchPool:
     live_from: int
     live_to: int
 
-@dataclass(frozen=True)
-class Workspace:
+class Workspace(NamedTuple):
     schema_version: int
     id: str
     version: str
@@ -124,8 +117,7 @@ class Workspace:
     allocations: List[Allocation]
     scratch_pools: List[ScratchPool]
 
-@dataclass(frozen=True)
-class FunctionMapping:
+class FunctionMapping(NamedTuple):
     name: str
     source: str
     target_profile: str

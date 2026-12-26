@@ -64,7 +64,7 @@ def main():
     tmp=tempfile.mkdtemp(prefix='contract_consistency_')
     csrc=os.path.join(tmp,'dummy.c'); cobj=os.path.join(tmp,'dummy.o')
     io.open(csrc,'w',encoding='utf-8',newline='\n').write('int x=1;\n__attribute__((section(".stack"))) char stk[16];\n__attribute__((section(".scratch"))) char scr[16];\n')
-    cc=subprocess.run(['gcc','-c',csrc,'-o',cobj],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    cc=subprocess.run(['gcc','-c',csrc,'-o',cobj],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
     per_ws={}
     for wid,wver,alg,pid,pver in ws:
         we=[]
@@ -130,14 +130,14 @@ def main():
         except CM.ManifestError: tamper_ok=True
         if not tamper_ok: we.append('manifest tamper not rejected')
         # real linker validation with host ld
-        ld=subprocess.run(['ld','-T',os.path.join(gdir,'linker.ld'),cobj,'-o',os.path.join(tmp,wid+'.out')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        ld=subprocess.run(['ld','-T',os.path.join(gdir,'linker.ld'),cobj,'-o',os.path.join(tmp,wid+'.out')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         lout=ld.stdout.decode('utf-8','replace').lower()
         link_ok=(cc.returncode==0 and ld.returncode==0 and 'not declared' not in lout and 'cannot find' not in lout and 'undefined' not in lout)
         if not link_ok: we.append('linker validation failed rc=%d'%ld.returncode)
         # reverse verification: a linker script referencing an undeclared region must be caught
         ltxt=io.open(os.path.join(gdir,'linker.ld'),encoding='utf-8').read()
         bad_ld=os.path.join(tmp,wid+'_bad.ld'); io.open(bad_ld,'w',encoding='utf-8',newline='\n').write(ltxt.replace('} > ', '} > NOPE_'))
-        br=subprocess.run(['ld','-T',bad_ld,cobj,'-o',os.path.join(tmp,wid+'_bad.out')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        br=subprocess.run(['ld','-T',bad_ld,cobj,'-o',os.path.join(tmp,wid+'_bad.out')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         bout=br.stdout.decode('utf-8','replace').lower()
         linker_red_caught=(br.returncode!=0 or 'not declared' in bout or 'cannot find' in bout)
         if not linker_red_caught: we.append('linker red sample not rejected')

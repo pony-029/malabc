@@ -1,6 +1,6 @@
 {
   "schema": "rust-language-runtime-plan",
-  "generated_at": "2026-12-26 18:22:40",
+  "generated_at": "2026-12-26 23:02:35",
   "name": "matlabc-rt language runtime (parse & execute .m)",
   "scope_correction": "current rust/matlabc-rt 0.1.0 = numeric value kernel MVP only; true language runtime planned L0-L8",
   "doc": "docs/RUST_LANGUAGE_RUNTIME_DESIGN.md",
@@ -125,7 +125,7 @@
     {
       "id": "N4",
       "priority": "P1",
-      "item": "工具链可用时补 arm-none-eabi 交叉链接与 Miri/ASan 验证；并审 C42 1维转置旧断言与 m2c --selftest 越界切片失败",
+      "item": "工具链可用时补 arm-none-eabi 交叉链接、Miri/ASan 验证；check_all 55/55 已清 C42/m2c selftest/py36/subprocess/AN4/图表债务",
       "status": "next"
     }
   ],
@@ -242,7 +242,7 @@
   "single_source_policy": "same topic has exactly one canonical document/diagram/plan file; update in place; no versioned duplicates",
   "archify_status": "final_local_artifacts_frozen; no further archify updates requested",
   "design_status": "complete_canonical_baseline_frozen",
-  "implementation_status": "runtime78/78 kernel15/15 parity114/114 contracts7/7 clippy-all-0; CoreVM script+functions+opcode verifier/VM parity mismatch0 unsupported0; Value Struct/CellTree/StringArray/Handle + cellfun whitelist/handles/anon/ErrorHandler/multi-output; failure_samples202 classified39 value_boundary26 boundary_buckets25 registry18; selftest-red green; external C projects end-to-end: exportfig 86(numeric0), jsonlab 382(numeric1), yalmip 1535(numeric6), error0; m2c shape memo + arg/ret collision + scalar bridge fixes",
+  "implementation_status": "runtime78/78 kernel15/15 parity114/114 contracts7/7 clippy-all-0; CoreVM script+functions+opcode verifier/VM parity mismatch0 unsupported0; Value Struct/CellTree/StringArray/Handle + cellfun whitelist/handles/anon/ErrorHandler/multi-output; failure_samples202 classified39 value_boundary26 boundary_buckets25 registry18; selftest-red green; external C projects end-to-end: exportfig 86(numeric0), jsonlab 382(numeric1), yalmip 1535(numeric6), error0; m2c shape memo + arg/ret collision + scalar bridge fixes; check_all 55/55 full green (C42/m2c selftest/py36/subprocess/an4/figures debts cleared)",
   "open_design_decisions": [],
   "m0_contract_artifacts": [
     "operators.contract.json",

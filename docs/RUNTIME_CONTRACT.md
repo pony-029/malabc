@@ -21,7 +21,7 @@ Resolver 顺序：workspace→local/nested→class/parent→cwd→path/pkg/priva
 Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 Session 独立、内建表启动后不可变；中断协作、资源限额；内部禁止静默失败。Octave 源码仅仓库外只读语义参考（GPL-3.0-or-later，不复制/不直译/不链接/不入库/不作运行时神谕）；clean-room 规范来自 `failure_samples.json`，真值链为 Python VM 语义原点 + 黄金语料/corpus_fp + 契约 + 红蓝注入。
 
 ## 7. 行为样本与追溯
-`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 78/78、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 202 例结构化/分类（classified_cases=39）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen83 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
+`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 78/78、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 202 例结构化/分类（classified_cases=39）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen85 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。
@@ -40,7 +40,7 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 | UNKNOWN/UNSUPPORTED 分桶 | 25 条（design_boundary 17 / capability_gap 3 / deferred 4 / known 1）；registry 18/18 覆盖；无永久豁免，过期即红；`selftest-red` 反向注入 7 项（过期日期/非法 bucket/缺元数据/registry 覆盖缺口/重复 id/摘要篡改/文档计数漂移）全捕获 + `days_left_reported` 结构检查；`doc_counts_ok` 校验口径表与账本计数一致；`next_review_date=2027-01-25`/`min_days_left` 预警读数 | `contracts/boundary_buckets.py` 生成/校验 `flow/fullscale_r1594/runtime_contracts/boundary_buckets.json`；`--selftest-red` 自证；`VERIFY-ALL-BOUNDARY-BUCKETS` 门禁与 `selftest_red` 集成 |
 | G2 小项（MIR 语义） | `G2 输出缓冲由调用方提供` [OK] | `docs/MIR_SEMANTICS.md`，不计入 runtime 分母 |
 | 旧 C 基线 | 独立基线，不并入本切片 | 仅作参考，不宣称等价完整 MATLAB |
-| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`、`boundary_buckets_selftest_ok=True`、`bb_doc_counts_caught=True`、`bb_days_left_reported=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 83 (`d4cb52e7b32a28e4…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
+| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`、`boundary_buckets_selftest_ok=True`、`bb_doc_counts_caught=True`、`bb_days_left_reported=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 85 (`58aa983e5272997e…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
 | UIR/Veriloom | `draft_only` | `docs/UIR_VERILOOM_INTERFACE_DRAFT.md`，未联合、不计 pass |
 
 收口说明：本地真实工作区在收口前为干净状态（`git status --porcelain` 为空，0 个未提交改动，而非此前传入的 17 个）；旧 C 基线、kernel、runtime、pipeline 与 unsupported 分层记录，不互相替代。
@@ -55,4 +55,4 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 
 本轮主线 A 真实修复（export_fig 从编译失败到可运行）：`translate/mir.py` 自拼接 HCAT 改临时量+`set:` 回写、标量字面量在左只声明一次 `var:i64`；`rust/m2c/src/emit.rs` 返回值作 `mlc_op_copy` 源时直接传指针；`mir.py --selftest` 44 项全过。本轮追加 `m2c` 形状求解记忆化（jsonlab emit >4min → 0.13s）、同名入参/返回值拷贝与目标 ret_cname、循环变量作边界/调用实参标量桥接；`m2c` cargo test 7/7。外部工程明细见 `flow/fullscale_r1594/external_projects_ledger.json`。
 
-<!-- CHAIN-ANCHOR generation=83 sha=d4cb52e7b32a28e469e4f98630d9e5f4982f13b8a69d3b57ad0705083e989540 -->
+<!-- CHAIN-ANCHOR generation=85 sha=58aa983e5272997e1f3cf01df8fb40d489c3a7b996dc7d1d78e0720f57b4db67 -->

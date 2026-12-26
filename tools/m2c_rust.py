@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 # MATLAB(MIR) -> Rust Cargo project generator MVP (S2).
 import argparse, hashlib, io, json, math, os, sys, time
+
+def _prod(vals):
+    n = 1
+    for v in vals:
+        n *= v
+    return n
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
 GEN_VERSION = "rustgen-mvp/0.2"
 CMP = {"eq":"==","ne":"!=","lt":"<","le":"<=","gt":">","ge":">="}
@@ -144,7 +150,7 @@ def generate(mir_text,out_dir,runtime_path,corpus_fp="",source_name="",source_sh
         fv=by_nm.get(name); out=vmout.get(name)
         parts=[]
         for _,_,sh in meta["args"]:
-            raw=[float(i+1) for i in range(math.prod(sh) if sh else 1)]
+            raw=[float(i+1) for i in range(_prod(sh) if sh else 1)]
             lits=[rnum(v) for v in col_major(raw, sh)]
             parts.append("MdArray::from_vec(%s, vec![%s])?"%(sarr(sh) if sh else "&[1]",", ".join(lits)))
         if parts:

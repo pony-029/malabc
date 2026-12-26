@@ -19,7 +19,7 @@ def selftest_red():
         if os.path.isfile(tb_src):
             os.makedirs(os.path.dirname(tb_dst),exist_ok=True); shutil.copyfile(tb_src,tb_dst)
         cmd=[sys.executable,os.path.join(ROOT,'contracts','verify_consistency.py'),'--root',tmp]
-        def run(): return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        def run(): return subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         clean=run()
         mp=os.path.join(tmp,'contracts','generated','pilot_plus1','manifest.mcbc'); orig=io.open(mp,'rb').read()
         b=bytearray(orig); b[len(b)//2]^=1; io.open(mp,'wb').write(bytes(b)); bad_m=run(); io.open(mp,'wb').write(orig)
@@ -587,7 +587,7 @@ def rust_contract_checks():
     def cargo_run(sub):
         r=None
         for extra in (['--offline'],[]):
-            r=subprocess.run(['cargo',sub,'--manifest-path',mp,'--quiet']+extra,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            r=subprocess.run(['cargo',sub,'--manifest-path',mp,'--quiet']+extra,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
             if r.returncode==0: return r,extra
         return r,None
     t,tmode=cargo_run('test')
@@ -596,7 +596,7 @@ def rust_contract_checks():
     if b.returncode!=0: return False,{'cargo_build_rc':b.returncode,'tail':b.stdout.decode('utf-8','replace')[-300:]}
     exe=os.path.join(ROOT,'rust','matlabc-contracts','target','debug','matlabc-contracts'+('.exe' if os.name=='nt' else ''))
     if not os.path.isfile(exe): return False,{'error':'binary missing '+exe}
-    def run(*args): return subprocess.run([exe,*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    def run(*args): return subprocess.run([exe,*args],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
     sh=run('schema-hash'); h=sh.stdout.decode('utf-8','replace').strip(); hash_ok=sh.returncode==0 and h==TS.SCHEMA_HASH
     man={}; rts={}; gen={}
     for wid in ('pilot_hcat2','pilot_plus1','pilot_sum_by_row'):
@@ -643,23 +643,23 @@ def main():
     bb_ok,bb_info,_=BB.check(ROOT); print('VERIFY-ALL-BOUNDARY-BUCKETS:',dict(bb_info,ok=bb_ok)); good=good and bb_ok
     fresh={'runtime_unit_tests':False,'contracts_tests':False,'corevm_parity_ledger':False}
     if a.with_runtime:
-        t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         out=t.stdout.decode('utf-8','replace')
         import re
         m=re.search(r'test result: ok\. (\d+) passed; (\d+) failed',out)
         rt_ok=t.returncode==0 and m is not None and m.group(2)=='0'
-        rb=subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        rb=subprocess.run(['cargo','build','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         rt_ok=rt_ok and rb.returncode==0
-        cl=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cl=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         cl_ok=cl.returncode==0
         print('VERIFY-ALL-CLIPPY:',{'clippy_ok':cl_ok,'tail':cl.stdout.decode('utf-8','replace')[-200:] if not cl_ok else ''})
         good=good and cl_ok
-        cl_rt=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-rt','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        cl_cp=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        cl_rt=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-rt','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
+        cl_cp=subprocess.run(['cargo','clippy','--manifest-path',os.path.join(ROOT,'rust','matlabc-contracts','Cargo.toml'),'--offline','--quiet','--','-D','warnings'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)
         cl_extra_ok=(cl_rt.returncode==0 and cl_cp.returncode==0)
         print('VERIFY-ALL-CLIPPY-EXTRA:',{'rt_ok':cl_rt.returncode==0,'contracts_ok':cl_cp.returncode==0,'ok':cl_extra_ok})
         good=good and cl_extra_ok
-        pr=subprocess.run([sys.executable,os.path.join(ROOT,'flow','fullscale_r1594','run_corevm_parity.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        pr=subprocess.run([sys.executable,os.path.join(ROOT,'flow','fullscale_r1594','run_corevm_parity.py')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=900)
         pout=pr.stdout.decode('utf-8','replace').strip().splitlines()
         print('VERIFY-ALL-RUNTIME:',{'runtime_tests':m.group(0) if m else 'none','runtime_ok':rt_ok,'parity_ok':pr.returncode==0,'parity':pout[-1] if pout else ''})
         good=good and rt_ok and pr.returncode==0
