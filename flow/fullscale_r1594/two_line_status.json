@@ -46,7 +46,7 @@
     },
     "external_projects": {
       "schema": "external-projects-ledger/v1",
-      "generated_at": "2026-12-26 18:22:40",
+      "generated_at": "2026-12-26 23:23:57",
       "command": "python tools/runnable_report.py <project> --recursive",
       "projects": [
         {
@@ -84,6 +84,33 @@
           "empty": 0,
           "skipped_reject": 1287,
           "skipped_shape": 229
+        },
+        {
+          "name": "signal_toolkit_matlab",
+          "path": "E:/temp/matlabc/signal-toolkit-matlab/signal-processing-toolkit-matlab-main",
+          "source": "https://github.com/gdipace23/signal-processing-toolkit-matlab",
+          "license": "MIT",
+          "status": "measured",
+          "domain": "signal_processing",
+          "files_m": 9,
+          "functions": 7,
+          "driveable_functions": 7,
+          "numeric": 0,
+          "unimplemented": 0,
+          "error": 0,
+          "empty": 0,
+          "skipped_reject": 1,
+          "skipped_shape": 6,
+          "target_project": "E:/temp/matlabc/signal_build/gen (CMakeLists.txt, include/signal_toolkit.h, src/gen.c, src/main.c, src/selftest.c)",
+          "cmake_build": "cmake -G \"MinGW Makefiles\" -DCMAKE_C_COMPILER=gcc -DMLC_RUNTIME=E:/matlabc/malabc/c_runtime; build OK; ctest 1/1 default_case Passed",
+          "mir": "7 funcs / 123 ops / 68 unmapped; 1 duplicate-name file skipped (angularResamplingWithTau defines angularResamplingWithTacho)",
+          "features": {
+            "multi_output_functions": "6/7 functions return multiple outputs",
+            "cross_file_calls": "demo script calls computeFFT/angularResamplingWithTacho/timeSynchronousAverage but script is not lowered as function; MIR call lines 0",
+            "varargin": false,
+            "nargout": false
+          },
+          "note": "real MIT multi-file signal project; CMake+entry+harness builds and ctest passes; numeric 0 (all shapes/reject) recorded honestly"
         }
       ],
       "fixes_closure16": [
@@ -135,16 +162,16 @@
       "registry_total": 18
     },
     "boundary_buckets": {
-      "entries": 25,
+      "entries": 30,
       "counts": {
-        "design_boundary": 17,
-        "capability_gap": 3,
-        "deferred": 4,
+        "design_boundary": 19,
+        "capability_gap": 4,
+        "deferred": 6,
         "known": 1
       }
     },
     "verify_chain": {
-      "generation": 85,
+      "generation": 86,
       "all_green": true
     }
   }

@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-boundary-buckets/v1",
-  "generated_at": "2026-12-25 00:51:23",
+  "generated_at": "2026-12-26 23:17:15",
   "expiry_policy": "verify_all fails any entry with re_eval_date < today; no permanent waiver",
   "buckets": [
     "design_boundary",
@@ -9,9 +9,9 @@
     "known"
   ],
   "counts": {
-    "design_boundary": 17,
-    "capability_gap": 3,
-    "deferred": 4,
+    "design_boundary": 19,
+    "capability_gap": 4,
+    "deferred": 6,
     "known": 1
   },
   "entries": [
@@ -275,7 +275,71 @@
       "refs": [
         "docs/UIR_VERILOOM_INTERFACE_DRAFT.md"
       ]
+    },
+    {
+      "id": "STRUCT-NESTED-REMAINING",
+      "bucket": "capability_gap",
+      "owner": "M4",
+      "reason": "nested struct/cell field read-write partly implemented; remaining nested depth/struct-array interactions need MATLAB truth samples; explicit boundary until then",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "STRUCT-29",
+        "STRUCT-30",
+        "STRUCT-31",
+        "STRUCT-37",
+        "U-STRUCT"
+      ]
+    },
+    {
+      "id": "CELLFUN-RECURSION-MULTIARG",
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "reason": "cellfun recursive user functions and mixed multi-arg ErrorHandler compositions need dedicated samples before widening; current multi-output/arity boundaries explicit",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "CELLFUN-27",
+        "CELLFUN-45",
+        "CELLFUN-47",
+        "U-CELLFUN"
+      ]
+    },
+    {
+      "id": "CELLFUN-ERROR-WRAP",
+      "bucket": "deferred",
+      "owner": "M4",
+      "reason": "ErrorHandler returned error object wrapper/value-class depth beyond identifier/message/line/col needs MATLAB truth; keep explicit TooManyOutputs/Unsupported boundary",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "CELLFUN-45",
+        "CELLFUN-46",
+        "CELLFUN-47",
+        "U-CELLFUN"
+      ]
+    },
+    {
+      "id": "CLOSURE-NESTED-FUNCTION",
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "reason": "nested function/closure definitions beyond anonymous handles and captured handle vars are not in runtime slice; explicit unsupported boundary",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "U-SYN-NESTED",
+        "CELLFUN-33",
+        "CELLFUN-34"
+      ]
+    },
+    {
+      "id": "UNKNOWN-UNSUPPORTED-TRIAGE",
+      "bucket": "deferred",
+      "owner": "M4",
+      "reason": "residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "U-M2-BYTECODE",
+        "U-SYN-CLASSDEF",
+        "docs/RUNTIME_CONTRACT.md"
+      ]
     }
   ],
-  "content_sha256": "3df2b95eb26d1e12d42119917d7033a574384690cc9119db8f68d1b82f18ce09"
+  "content_sha256": "c1625c8239576b96d9dbd62759bc1f053eb298be1557a543494b159d729acf12"
 }

@@ -9,7 +9,7 @@
 ## 1. 当前真实基线（不虚构已完成项）
 - 代码：`rust/matlabc-runtime` = AST 解释器 + CoreVM 栈式 opcode 子集（CoreOp 唯一 lowering/verifier/CORE1 `.mcbc`）；`rust/matlabc-rt` = 数值 Value Kernel；`.mcbc` 同时保留 source-backed 容器与 CoreVM opcode 格式；Python VM 是语义原点（`translate/mir_eval.py`）；C 后端/旧 C2 为 legacy 分层。
 - 已实现能力（详见 ledger，2026-12-25）：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/nargin/nargout/受限 varargin/varargout/try-catch+受限 catch err/error/warning/rethrow/early-return；CoreVM script+functions+params+calls+recursion+multi-output+index/EndCtx/slice/switch/case + Python VM 对拍 114/114（mismatch=0/unsupported=0）；Value::Char/String/StringArray/CellTree/Struct/句柄句柄变量/匿名闭包/logical/true/false/islogical；`cellfun` 白名单+命名/匿名句柄+ErrorHandler（匿名/命名/内置）+多 Cell+真正多输出（UniformOutput true/false）+多输出 ErrorHandler；REPL `repl_submit`+JSONL 事件+持久历史/CLI/interrupt/workspace_snapshot；contracts/workspace/mapping pilot（3 workspaces/6 mappings/11 allocations，红样 12/12，冲突 8/8，调用图 1/1）。
-- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **202**（`classified_cases=39`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 18；`boundary_buckets` 25（17/3/4/1，registry 18/18，`re_eval_date=2027-01-25`）；验收链 generation **85**。
+- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **202**（`classified_cases=39`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 18；`boundary_buckets` 25（17/3/4/1，registry 18/18，`re_eval_date=2027-01-25`）；验收链 generation **86**。
 - 明确未实现/显式边界（`unsupported.registry.json`/`boundary_buckets.json` 留账，不计 pass）：classdef/@class/+pkg/private/重载/继承；完整 Heap/GC/对象模型；Struct 结构数组创建/索引、单输出 `s.c{1:2}` cs-list、`s.c{1:2}={...}`；完整 cs-list/varargs 边界；MException 完整 stack/value-class；CoreVM Struct/cellfun/句柄（设计边界）；完整 stdlib/IO/Capability/序列化；AOT 共享 Runtime Core；Miri/ASan/交叉工具链（本机不可用）。
 
 ## 2. 目标架构（唯一权威 lowering + 深度融合）
@@ -216,9 +216,19 @@ CORE1
 - 本轮主线 A 真实修复：`translate/mir.py` 自拼接 `x=[pre x post]` 改为临时量+`set:` 回写（HCAT 必须二元）；标量字面量在左 `a=1/2` 只声明一次 `var:a:i64`；`rust/m2c/src/emit.rs` 返回值作拷贝源时传指针而非 `&ptr`。三者均已加 `mir.py --selftest` 断言并由 export_fig 实测验证。本轮追加 `m2c` 形状求解记忆化（jsonlab emit 从 >4min 超时降到 0.13s；修复 `resolved_shape` 指数重复扫描）、同名入参/返回值 `[out,idx]=f(idx)` 入口拷贝+目标 ret_cname+`idx_operand` ret_cname、循环变量作 for 边界与调用数组实参的 1×1 标量桥接；`m2c` cargo test 7/7。
 ### 10.2 主线 B：MATLAB 运行时（一致 + 超集）
 - 计划实现度（M0–M8 里程碑）：**1 done + 7 partial + 1 planned = 50.0%**（M0 done；M1/M2/M3/M4/M6/M7/M8 partial；M5 planned，明细见 §6）。
-- 实测：Rust runtime 78/78、kernel 15/15、contracts 7/7、clippy 全 0；CoreVM parity 114/114 mismatch=0/unsupported=0；failure_samples 202/classified 39；value_boundary 26（16/8/1/1）；registry 18；boundary_buckets 25（17/3/4/1）。
+- 实测：Rust runtime 78/78、kernel 15/15、contracts 7/7、clippy 全 0；CoreVM parity 114/114 mismatch=0/unsupported=0；failure_samples 202/classified 39；value_boundary 26（16/8/1/1）；registry 18；boundary_buckets 30（design_boundary 19 / capability_gap 4 / deferred 6 / known 1）。
 - 未实现边界：classdef/包、完整 Heap/GC、结构数组/单输出 cs-list/范围赋值（需 MATLAB 真值）、CoreVM Struct/cellfun/句柄（设计边界）、AOT 共享核心、Miri/ASan/交叉工具链；均显式留账不计 pass。
 ### 10.3 下一步（两线并行）
 1. A：把 jsonlab/YALMIP 的导出重跑结果写入 `external_projects_ledger.json`，按新报错逐类修 codegen（先保真编译，再谈 numeric）。
 2. A：对可运行的近完成函数按 `runnable_report` 分类推进（skipped_shape / unimplemented），不把结构性 reject 计入进度。
 3. B：无 MATLAB 真值前不臆造 Struct cs-list/结构数组；有真值后先补失败样本再实现。工具链可用时补交叉链接与 Miri/ASan。
+
+### 10.4 三层口径与能力矩阵（2026-12-26）
+- 新增 `contracts/capability_matrix.py` + `flow/fullscale_r1594/capability_matrix.json`：56 项分层矩阵（unsupported_registry 38 / matlab_core 17 / implementation_detail 1 / superset_extension 3）；`boundary_buckets` 补 5 项显式剩余边界（30 条：19/4/6/1，registry 18/18 覆盖，复评日 2027-01-25）。
+- 三层口径写入 `docs/RUNTIME_CONTRACT.md` §11；`verify_all` 新增 `VERIFY-ALL-CAPABILITY-MATRIX` 与 `capability_matrix_selftest_ok` 双向篡改注入；旧 C 基线/新 Rust 基线/pilot 继续独立分层。
+- 下一步：按矩阵与 skipped_shape 分布推进具体能力，不扩大永久豁免。
+
+### 10.5 本轮垂直切片与真实工程（2026-12-26）
+- **CoreVM 唯一链路切片**：`rust/matlabc-runtime/src/lib.rs` 把 `mod/rem/atan2/hypot` 与 `fix/tan/isnan/isinf/sign/log1p/expm1/sinh/cosh/tanh/asin/acos/atan` 纳入 HIR→CoreOp→verifier→CoreVM `CallBuiltin`，不新增 AST-only 旁路；扩展既有 `core_vm_unique_lowering_bytecode_verifier_and_control_flow` 对 AST 与 CoreVM 逐值对拍，runtime 78/78、clippy 0 warning。
+- **真实信号处理工程切片**：MIT 许可 `github.com/gdipace23/signal-processing-toolkit-matlab` 放仓外 `E:/temp/matlabc/signal-toolkit-matlab`；9 个 `.m`（7 个函数，含多返回值；`angularResamplingWithTau.m` 与 Tacho 同名导致 1 个重名丢弃并如实记录）；MIR 7 函数/123 算子/68 unmapped；`runnable_report` 7 可驱动函数、error 0、shape 6、reject 1、numeric 0；m2c 生成 CMake 工程（`CMakeLists.txt`/`include/signal_toolkit.h`/`src/main.c`/`src/selftest.c`），MinGW gcc 构建通过、`ctest` 1/1 `default_case` Passed。该工程 demo 脚本含跨文件调用与多输出赋值但当前不降为函数（MIR call lines=0），varargin/nargout 不在该工程；跨文件/varargin 证据继续由 YALMIP/jsonlab 外部账本承担，后续补 demo 脚本解析。
+- **Workspace 硬约束复核**：现有 12 个 `bad_*.workspace.toml` 已覆盖 8 类要求（bad_budget/bad_align/bad_malloc/bad_dynshape(_max)/bad_scratch/bad_dma_bounds/bad_dma_isr/bad_nested_cell(_struct)），ledger 12/12 caught，无需新增重复样本。

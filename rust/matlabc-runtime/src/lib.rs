@@ -2103,7 +2103,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
             if name=="true" || name=="false" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","logical constant true/false not in core vm slice",0,0)); }
             if name=="islogical" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","islogical not in core vm slice",0,0)); }
             if name=="struct" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in core vm slice",0,0)); }
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan","mod","rem","atan2","hypot","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -2272,7 +2272,17 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                     if name=="strfind" && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strfind expects 2 args",0,0)); }
                     if name=="strtrim" && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strtrim expects 1 arg",0,0)); }
                     if name=="strcat" && vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","strcat expects at least 1 arg",0,0)); }
+                    if ["fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan"].contains(&name.as_str()) && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),0,0)); }
+                    if ["mod","rem","atan2","hypot"].contains(&name.as_str()) && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),0,0)); }
                     let r=match name.as_str() {
+                        "fix"|"tan"|"isnan"|"isinf"|"sign"|"log1p"|"expm1"|"sinh"|"cosh"|"tanh"|"asin"|"acos"|"atan" => {
+                            let f: fn(f64)->f64 = match name.as_str() { "fix"=>f64::trunc, "tan"=>f64::tan, "isnan"=>|x: f64| if x.is_nan(){1.0}else{0.0}, "isinf"=>|x: f64| if x.is_infinite(){1.0}else{0.0}, "sign"=>|x: f64| if x.is_nan(){f64::NAN}else if x>0.0{1.0}else if x<0.0{-1.0}else{0.0}, "log1p"=>f64::ln_1p, "expm1"=>f64::exp_m1, "sinh"=>f64::sinh, "cosh"=>f64::cosh, "tanh"=>f64::tanh, "asin"=>f64::asin, "acos"=>f64::acos, "atan"=>f64::atan, _=>f64::trunc };
+                            map_unary(&vals[0],f)?
+                        }
+                        "mod"|"rem"|"atan2"|"hypot" => {
+                            let f: fn(f64,f64)->f64 = match name.as_str() { "mod"=>|x,y| if y==0.0 {x} else {x-(x/y).floor()*y}, "rem"=>|x,y| if y==0.0 {x} else {x-(x/y).trunc()*y}, "atan2"=>f64::atan2, _=>f64::hypot };
+                            map_binary(&vals[0],&vals[1],f)?
+                        }
                         "disp"=>{ output.push_str(&fmt_disp(&vals[0])); MdArray::scalar(0.0) }
                         "numel"=>MdArray::scalar(vals[0].numel() as f64), "length"=>MdArray::scalar(*vals[0].shape().iter().max().unwrap_or(&0) as f64),
                         "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?, "log10"=>{ let d=vals[0].values().iter().map(|&x|x.log10()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? }, "log2"=>{ let d=vals[0].values().iter().map(|&x|x.log2()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? },
@@ -2571,6 +2581,12 @@ mod tests {
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
         assert_eq!(vm.get_var("s").unwrap().scalar_value().unwrap(),a_s); assert_eq!(vm.get_var("w").unwrap().scalar_value().unwrap(),a_w); assert_eq!(vm.get_var("B").unwrap().values(),a_b.as_slice());
         assert_eq!(a_b,&[5.0,11.0]); assert_eq!(a_s,9.0); assert_eq!(a_w,4.0);
+        let msrc="a=round(5.5); b=fix(-2.7); c=mod([5,-7],3); d=rem([5,-7],3); e=atan2(0,1); f=hypot(3,4); g=isnan(0/0); h=isinf(1/0); k=sign(-2); l=tan(0); m=sinh(0)+cosh(0)+tanh(0); n=asin(0)+acos(1)+atan(0);";
+        let mut astm=Runtime::new(); astm.eval_str(msrc).unwrap();
+        let mut cvm=Runtime::new(); cvm.eval_core_vm(msrc).unwrap();
+        for nm in ["a","b","e","f","g","h","k","l"] { assert_eq!(astm.get_var(nm).unwrap().scalar_value().unwrap(), cvm.get_var(nm).unwrap().scalar_value().unwrap(), "core vm math parity {}", nm); }
+        assert_eq!(astm.get_var("c").unwrap().values(), cvm.get_var("c").unwrap().values());
+        assert_eq!(astm.get_var("d").unwrap().values(), cvm.get_var("d").unwrap().values());
         let bad=vec![CoreOp::Jump(999)]; assert_eq!(verify_core_ops(&bad).unwrap_err().identifier,"matlabc:BytecodeInvalid");
         let bad2=vec![CoreOp::Pop]; assert_eq!(verify_core_ops(&bad2).unwrap_err().identifier,"matlabc:BytecodeInvalid");
         let fm=rt.compile_core("function y=f(x); y=x; end","<eval>").unwrap(); assert_eq!(fm.functions.len(),1);

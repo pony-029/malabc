@@ -19,6 +19,11 @@ EXTRA = [
  {'id':'CELLFUN-MULTI-EDGE','bucket':'deferred','owner':'M4','reason':'anonymous/builtin-handle multi-output and over-request semantics kept explicit TooManyOutputs boundary','re_eval_date':'2027-01-25','refs':['CELLFUN-48','CELLFUN-49']},
  {'id':'LEGACY-C-BASELINE','bucket':'known','owner':'M2','reason':'legacy C baseline tracked separately and never merged into runtime/parity denominators','re_eval_date':'2027-01-25','refs':['docs/RUNTIME_CONTRACT.md']},
  {'id':'UIR-VERILOOM-DRAFT','bucket':'deferred','owner':'M4','reason':'interface draft_only_reviewed_20261224; not joint until preconditions satisfied','re_eval_date':'2027-01-25','refs':['docs/UIR_VERILOOM_INTERFACE_DRAFT.md']},
+ {'id':'STRUCT-NESTED-REMAINING','bucket':'capability_gap','owner':'M4','reason':'nested struct/cell field read-write partly implemented; remaining nested depth/struct-array interactions need MATLAB truth samples; explicit boundary until then','re_eval_date':'2027-01-25','refs':['STRUCT-29','STRUCT-30','STRUCT-31','STRUCT-37','U-STRUCT']},
+ {'id':'CELLFUN-RECURSION-MULTIARG','bucket':'design_boundary','owner':'M4','reason':'cellfun recursive user functions and mixed multi-arg ErrorHandler compositions need dedicated samples before widening; current multi-output/arity boundaries explicit','re_eval_date':'2027-01-25','refs':['CELLFUN-27','CELLFUN-45','CELLFUN-47','U-CELLFUN']},
+ {'id':'CELLFUN-ERROR-WRAP','bucket':'deferred','owner':'M4','reason':'ErrorHandler returned error object wrapper/value-class depth beyond identifier/message/line/col needs MATLAB truth; keep explicit TooManyOutputs/Unsupported boundary','re_eval_date':'2027-01-25','refs':['CELLFUN-45','CELLFUN-46','CELLFUN-47','U-CELLFUN']},
+ {'id':'CLOSURE-NESTED-FUNCTION','bucket':'design_boundary','owner':'M4','reason':'nested function/closure definitions beyond anonymous handles and captured handle vars are not in runtime slice; explicit unsupported boundary','re_eval_date':'2027-01-25','refs':['U-SYN-NESTED','CELLFUN-33','CELLFUN-34']},
+ {'id':'UNKNOWN-UNSUPPORTED-TRIAGE','bucket':'deferred','owner':'M4','reason':'residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','U-SYN-CLASSDEF','docs/RUNTIME_CONTRACT.md']},
 ]
 def build():
     reg = json.load(io.open(REG, encoding='utf-8'))
@@ -150,7 +155,7 @@ def selftest_red(root=ROOT):
             orig = io.open(dp, 'rb').read()
             try:
                 txt = orig.decode('utf-8')
-                bad = txt.replace('design_boundary 17', 'design_boundary 99', 1)
+                bad = txt.replace('design_boundary 19', 'design_boundary 99', 1)
                 if bad == txt:
                     return False
                 io.open(dp, 'wb').write(bad.encode('utf-8'))

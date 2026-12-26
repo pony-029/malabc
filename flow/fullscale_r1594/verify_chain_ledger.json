@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-26 23:03:14",
-  "prev_chain_sha256": "42f3a22a16626062e02dca2e24e0c52b3462de7d9f60177d8ece101fc354773e",
+  "generated_at": "2026-12-26 23:27:01",
+  "prev_chain_sha256": "58aa983e5272997e1f3cf01df8fb40d489c3a7b996dc7d1d78e0720f57b4db67",
   "inputs": {
     "content_binding": "a7d95753e6c3d53f960f0051eeeb460188471e98ec0be9c8dceaeb45f5471e49",
     "failure_samples": "3cdc43a15842b115f5feb17b170dee739467f7cf6bda3da12e404da33dcde982",
     "value_boundary": "8f7f6fbe1d7428d277e89077a5352a175bd85038614ec231dddb201ebf0cec1e",
     "unsupported_registry": "ee310a2b6d2a2be92c43539033156b746d9db8a049fd757df23eac63b350b8ea",
-    "corevm_parity_ledger": "d853974945fd91af8ffbe47666154f050221ab94770d10105a690acc1a9ff6d1",
-    "contracts_consistency_ledger": "ed646b8fd94b1ff9cb0fbf63577031645cded87b14467660981c05470967ef5c",
-    "workspace_pilot_ledger": "75544b0ee6be4b81f5431201a1bba9643b30f1f63a0d9ecd9629de56ac923027",
-    "wiki_compile_pilot_ledger": "aecc5cdcac2b61fe20a4bb8a35487cc121c981486d2756edcb93fd58908f448c",
+    "corevm_parity_ledger": "05a7d821bcc50b1d5361be9ef1ca8e33e26ea1f32eff63898997f69e085059be",
+    "contracts_consistency_ledger": "76c9907aec9688dd3f1800feb8a4dc6312c31ce5d21d46937f3fe9c5ca05afeb",
+    "workspace_pilot_ledger": "d1266b5e1f539213ca0378379ad14b29d7bd5d537a83dbbb3ea39f756b4da8b8",
+    "wiki_compile_pilot_ledger": "b82ccaa632fb24a31bb379698d2728bfdfb101854e2cfc0b08362a7e7f2e5b4a",
     "rust_language_runtime_ledger": "7346656ccf185c432d766fade906eab80942ca75113e4a5bcbc5386e838859d5",
-    "rust_language_runtime_plan": "a76f252bfd04c2675c53ce3d8b465099bc559bae72551aced1730a38e7296bd6",
+    "rust_language_runtime_plan": "d2dee338defe1ed893d1c1305f25f7fd11206319ac8fb2952774c4fb3c5403f4",
     "bundle_self_sha256": "050f2e722323c53c1167efba6f698580153217877264cd4ac385b9905502f0a0"
   },
-  "chain_sha256": "58aa983e5272997e1f3cf01df8fb40d489c3a7b996dc7d1d78e0720f57b4db67",
+  "chain_sha256": "59048bc4bfe5e0527a03cc65b715086b4e0a06978b58a1924c962df78a882b70",
   "all_green": true
 }

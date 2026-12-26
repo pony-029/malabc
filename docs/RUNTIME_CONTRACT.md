@@ -21,7 +21,7 @@ Resolver 顺序：workspace→local/nested→class/parent→cwd→path/pkg/priva
 Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 Session 独立、内建表启动后不可变；中断协作、资源限额；内部禁止静默失败。Octave 源码仅仓库外只读语义参考（GPL-3.0-or-later，不复制/不直译/不链接/不入库/不作运行时神谕）；clean-room 规范来自 `failure_samples.json`，真值链为 Python VM 语义原点 + 黄金语料/corpus_fp + 契约 + 红蓝注入。
 
 ## 7. 行为样本与追溯
-`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 78/78、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 202 例结构化/分类（classified_cases=39）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen85 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
+`flow/fullscale_r1594/runtime_contracts/`: operators.contract / unsupported.registry / ast.nodes / mcbc.opcodes / errors.contract / failure_samples / octave_reference；`flow/fullscale_r1594/rust_language_runtime_ledger.json` 分层记录当前实测（runtime 78/78、kernel 15/15、CoreVM 多目录对拍 114/114 passed mismatch=0 unsupported=0、Rust contracts 7/7 且 Rust 权威写入/严格失败/独立生成/编码 roundtrip 字节一致+Python 编码对拍三套 True+生成物聚合摘要四方一致三套 True、failure_samples 202 例结构化/分类（classified_cases=39）+verifiers 3 类全 fresh（source_digest+runtime_binary_sha256）通过/registry 18 条（8 guarded + 10 allowlisted，含 reason/owner/re_eval_date 到期门禁）/value_boundary 26 项（value_migrated 16、guarded_unsupported 8、md_core 1、implementation_detail 1，summary_ok）+独立门禁+篡改自检、selftest-red 全部正反向注入全捕获、passed 195、验收链 gen86 签名），未实现项显式 planned/unsupported/显式分桶，不计 pass。
 
 ## 8. 设计层收口
 - 方案/契约/流程/唯一权威 lowering 目标/M0–M8/clean-room/唯一来源策略已冻结；运行时实现仅按当前实测切片计入 ledger，未实现项 planned/Unsupported 不计 pass；Archify 图已封存不更新；方案阶段不运行项目测试。
@@ -37,10 +37,10 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 | 工作区/嵌入式约束 | 3 workspaces / 6 mappings / 11 allocations；红样 12/12；same_source True | `workspace_pilot_ledger.json`，含超预算/对齐/禁 malloc/动态形状超限/scratch 冲突/DMA 越界/DMA-ISR 不可重入/嵌套 cell 峰值传播/嵌套 Cell-Struct 峰值传播 |
 | 函数映射冲突与调用图 | 冲突 8/8；真实 MIR 调用图样本 1/1 | `mapping_pilot_ledger.json`（nargout/return_slot/varargout/symbol/same-name-different-signature/callgraph） |
 | 行为样本/边界表 | 202 样本，`classified_cases=39`；边界 26（16/8/1+1）；registry 18（8 guarded + 10 allowlisted） | `content_binding.json` 摘要绑定 |
-| UNKNOWN/UNSUPPORTED 分桶 | 25 条（design_boundary 17 / capability_gap 3 / deferred 4 / known 1）；registry 18/18 覆盖；无永久豁免，过期即红；`selftest-red` 反向注入 7 项（过期日期/非法 bucket/缺元数据/registry 覆盖缺口/重复 id/摘要篡改/文档计数漂移）全捕获 + `days_left_reported` 结构检查；`doc_counts_ok` 校验口径表与账本计数一致；`next_review_date=2027-01-25`/`min_days_left` 预警读数 | `contracts/boundary_buckets.py` 生成/校验 `flow/fullscale_r1594/runtime_contracts/boundary_buckets.json`；`--selftest-red` 自证；`VERIFY-ALL-BOUNDARY-BUCKETS` 门禁与 `selftest_red` 集成 |
+| UNKNOWN/UNSUPPORTED 分桶 | 30 条（design_boundary 19 / capability_gap 4 / deferred 6 / known 1）；registry 18/18 覆盖；无永久豁免，过期即红；`selftest-red` 反向注入 7 项（过期日期/非法 bucket/缺元数据/registry 覆盖缺口/重复 id/摘要篡改/文档计数漂移）全捕获 + `days_left_reported` 结构检查；`doc_counts_ok` 校验口径表与账本计数一致；`next_review_date=2027-01-25`/`min_days_left` 预警读数 | `contracts/boundary_buckets.py` 生成/校验 `flow/fullscale_r1594/runtime_contracts/boundary_buckets.json`；`--selftest-red` 自证；`VERIFY-ALL-BOUNDARY-BUCKETS` 门禁与 `selftest_red` 集成 |
 | G2 小项（MIR 语义） | `G2 输出缓冲由调用方提供` [OK] | `docs/MIR_SEMANTICS.md`，不计入 runtime 分母 |
 | 旧 C 基线 | 独立基线，不并入本切片 | 仅作参考，不宣称等价完整 MATLAB |
-| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`、`boundary_buckets_selftest_ok=True`、`bb_doc_counts_caught=True`、`bb_days_left_reported=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 85 (`58aa983e5272997e…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
+| 自检/签名链 | selftest-red 全部注入捕获（含 `bad_same_source_rc=1`、`registry_overdue_caught=True`、`boundary_buckets_selftest_ok=True`、`bb_doc_counts_caught=True`、`bb_days_left_reported=True`）；`VERIFY-ALL-CLIPPY-EXTRA`（rt/contracts `-D warnings`）均 True；验收链 generation 86 (`59048bc4bfe5e052…`) | `verify_chain_ledger.json`/history/anchor/acceptance report |
 | UIR/Veriloom | `draft_only` | `docs/UIR_VERILOOM_INTERFACE_DRAFT.md`，未联合、不计 pass |
 
 收口说明：本地真实工作区在收口前为干净状态（`git status --porcelain` 为空，0 个未提交改动，而非此前传入的 17 个）；旧 C 基线、kernel、runtime、pipeline 与 unsupported 分层记录，不互相替代。
@@ -51,8 +51,16 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 | 主线 | 能力完成度（实测） | 计划实现度 | 主要缺口 |
 |---|---|---|---|
 | A MATLAB 工程→C 工程转换 | C2 规范语料 3180/3180；前端解析 64474/64474（parse_fail=0）；port_ledger 15/15；注册门禁 55（最近 full 55/55）；workspace 红样 12/12、冲突 8/8、调用图 1/1；外部三工程端到端可生成/编译/运行（error=0）：export_fig 86（numeric 0 / 50 reject / 35 shape / 1 桩）、jsonlab 382（numeric 1 / 313 reject / 64 shape / 4 桩）、YALMIP 1535（numeric 6 / 1287 reject / 229 shape / 13 桩） | fullscale plan 批次 B0–B7：**7/8 done = 87.5%** | 外部工程 numeric 仍低（按 shape/unimplemented 推进）；MATLAB 真值与外部用户落地未开始 |
-| B MATLAB 运行时（一致+超集） | runtime 78/78；kernel 15/15；Rust contracts 7/7；clippy 0；CoreVM parity 114/114（mismatch=0/unsupported=0）；failure_samples 202（classified 39）；value_boundary 26（16/8/1/1）；boundary_buckets 25 | M0–M8 里程碑：**1 done + 7 partial + 1 planned = 50.0%** | classdef/包、完整 Heap/GC、Struct 单输出 cs-list/结构数组（需 MATLAB 真值）、CoreVM Struct/Cellfun/句柄、AOT 共享 Runtime Core、Miri/ASan/交叉工具链 |
+| B MATLAB 运行时（一致+超集） | runtime 78/78；kernel 15/15；Rust contracts 7/7；clippy 0；CoreVM parity 114/114（mismatch=0/unsupported=0）+ CoreVM math 切片(mod/rem/atan2/hypot/三角/双曲/对数) AST↔CoreVM 对拍；failure_samples 202（classified 39）；value_boundary 26（16/8/1/1）；boundary_buckets 30 | M0–M8 里程碑：**1 done + 7 partial + 1 planned = 50.0%** | classdef/包、完整 Heap/GC、Struct 单输出 cs-list/结构数组（需 MATLAB 真值）、CoreVM Struct/Cellfun/句柄、AOT 共享 Runtime Core、Miri/ASan/交叉工具链 |
 
 本轮主线 A 真实修复（export_fig 从编译失败到可运行）：`translate/mir.py` 自拼接 HCAT 改临时量+`set:` 回写、标量字面量在左只声明一次 `var:i64`；`rust/m2c/src/emit.rs` 返回值作 `mlc_op_copy` 源时直接传指针；`mir.py --selftest` 44 项全过。本轮追加 `m2c` 形状求解记忆化（jsonlab emit >4min → 0.13s）、同名入参/返回值拷贝与目标 ret_cname、循环变量作边界/调用实参标量桥接；`m2c` cargo test 7/7。外部工程明细见 `flow/fullscale_r1594/external_projects_ledger.json`。
 
-<!-- CHAIN-ANCHOR generation=85 sha=58aa983e5272997e1f3cf01df8fb40d489c3a7b996dc7d1d78e0720f57b4db67 -->
+## 11. 运行时三层口径与能力矩阵（冻结）
+
+- **MATLAB-Core 一致子集**：仅 `value_boundary` 中 `value_migrated` / `md_core` 样本与实现双向一致；不宣称完整 MATLAB 100%。
+- **Superset 扩展**：确定性契约、签名验收链、嵌入式 workspace 约束（3 workspaces / 6 mappings / 11 allocations，红样 12/12，同源校验）、多 Session/审计能力按独立证据列账。
+- **Unsupported Registry**：`boundary_buckets.json` **30 条**（design_boundary 19 / capability_gap 4 / deferred 6 / known 1）+ `unsupported.registry.json` 18/18 覆盖 + `value_boundary` guarded_unsupported 8；每项带 owner/reason/`re_eval_date=2027-01-25`；不永久豁免、不计 pass。
+- **分层纪律**：旧 C 基线、新 Rust 基线、pilot 与运行时口径独立，不合并成“完整 MATLAB 100%”；skip/unsupported 显式留账。
+- **能力矩阵**：`flow/fullscale_r1594/capability_matrix.json` 由 `python contracts/capability_matrix.py --write` 生成，覆盖值为 56 项（unsupported_registry 38 / matlab_core 17 / implementation_detail 1 / superset_extension 3）；`verify_all` 含 `VERIFY-ALL-CAPABILITY-MATRIX`，`--selftest-red` 对层篡改与覆盖缺口做双向红蓝自证。
+
+<!-- CHAIN-ANCHOR generation=86 sha=59048bc4bfe5e0527a03cc65b715086b4e0a06978b58a1924c962df78a882b70 -->
