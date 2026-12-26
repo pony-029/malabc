@@ -7,6 +7,16 @@
 //! 4. **谁分配谁释放**：局部临时由本函数 `mlc_array_free`；返回值由调用方释放。
 
 use crate::mir::{walk_stmts, Cond, Func, Op, Stmt};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    // 形状求解记忆化：key=(函数名, 变量名, 剩余深度)。
+    // 没有它时二元算子会沿两条链重复递归，链长 16 就退化成 2^16 次整函数扫描
+    // （jsonlab 的 parse_array 实测让 m2c emit 卡死超时）。
+    static SHAPE_MEMO: RefCell<HashMap<(String, String, u32), Option<Vec<i64>>>> =
+        RefCell::new(HashMap::new());
+}
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
@@ -313,10 +323,25 @@ fn init_call(var: &str, dtype: &str, shape: &[i64], is_ptr: bool) -> Option<Stri
 /// 中间量（`__f1` / `__c2`）没有声明形状。用 `var_shape` 只能拿到 None，
 /// 于是 `__c2` 被 init 成 `{1}`，而 slice 要写 3 个元素 —— 运行期 MLC_ERR。
 fn resolved_shape(f: &Func, name: &str) -> Option<Vec<i64>> {
+    // 每次顶层查询清空记忆表：不同 Func 可能同名（测试里常见 f/f2），
+    // 不能让上一函数的形状结果串到下一函数。
+    SHAPE_MEMO.with(|m| m.borrow_mut().clear());
     resolved_shape_d(f, name, 0)
 }
 
 fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
+    let key = (f.name.clone(), name.to_string(), depth);
+    if let Some(hit) = SHAPE_MEMO.with(|m| m.borrow().get(&key).cloned()) {
+        return hit;
+    }
+    let res = resolved_shape_d_uncached(f, name, depth);
+    SHAPE_MEMO.with(|m| {
+        m.borrow_mut().insert(key, res.clone());
+    });
+    res
+}
+
+fn resolved_shape_d_uncached(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
     if let Some(s) = f.var_shape(name) {
         return Some(s);
     }
@@ -894,7 +919,7 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
     }
     let dst = match (&out_tmp, out_is_ptr) {
         (Some(t), _) => format!("&{}", t),
-        (None, true) => lhs.clone(),
+        (None, true) => ret_cname(f, &op.lhs),
         (None, false) => format!("&{}", lhs),
     };
 
@@ -1411,7 +1436,7 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
     // `assignment to 'int64_t *' from 'int64_t'`（R958 实测第二跳）。
     if let Some(t) = &out_tmp {
         let target = if out_is_ptr {
-            format!("*{}", lhs)
+            format!("*{}", ret_cname(f, &op.lhs))
         } else {
             lhs.clone()
         };
@@ -1583,7 +1608,7 @@ fn idx_operand(f: &Func, tok: &str) -> Option<String> {
     }
     let name = ident(tok);
     if f.rets.iter().any(|r| r.name == tok) {
-        return Some(format!("(int64_t)((double *){}->data)[0]", name));
+        return Some(format!("(int64_t)((double *){}->data)[0]", ret_cname(f, tok)));
     }
     // `__` 前缀是发射器自己生成的**临时量**（`__s1`/`__n1`/`__v3`…），
     // 它们一定是 `mlc_array` 局部量；`var_dtype` 里查不到，所以要单独认。
@@ -1682,6 +1707,9 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                 let bound = |x: &str| -> Option<String> {
                     if is_int_literal(x) {
                         return Some(x.to_string());
+                    }
+                    if is_scalar_name(f, x) {
+                        return Some(ident(x));
                     }
                     match f.var_dtype(x) {
                         Some(dt) if is_scalar_dt(&dt) => Some(ident(x)),
@@ -1976,6 +2004,18 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                                     indent, tn, a));
                                 call_args.push(tn.clone());
                                 cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
+                            } else if is_scalar_name(f, a) {
+                                // i64 标量（含循环变量）传给数组形参：桥接成 1×1 mlc_array。
+                                let tn = format!("__c{}_{}", ident(lhs), argi + 1);
+                                prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
+                                prelude.push(format!(
+                                    "{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{1}}) != MLC_OK) {{ return MLC_ERR; }}",
+                                    indent, tn));
+                                prelude.push(format!(
+                                    "{}((double *){}.data)[0] = (double)({});",
+                                    indent, tn, ident(a)));
+                                call_args.push(tn.clone());
+                                cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
                             } else if f.declared().iter().any(|d| d == a) {
                                 // **上一跳的产出**（`t = scale(a,2); y = addc(t,1);`）：
                                 // `t` 不是形参也没有 `var:` 声明，但它由前一条 `call`/`op`
@@ -2128,6 +2168,7 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
 
 /// 一个函数的 C 定义（支持多返回值与嵌套块）。
 pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
+    SHAPE_MEMO.with(|m| m.borrow_mut().clear());
     if let Some(reason) = &f.reject {
         // 签名本身无法用 C 表达（varargin/varargout 是 cell、个数可变）。
         // 按 f64 硬套是**静默变义** —— 宁可只给桩，并写清原因。
@@ -2328,6 +2369,22 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                 out.push("}".to_string());
                 return Ok(out.join("\n"));
             }
+        }
+    }
+
+    // 同名入参+返回值（`function [out,idx]=f(idx)`）：返回值 C 名是 `idx_out`。
+    // 先把入参拷进返回值形参，后续对名字的读写都落在 `idx_out` 上，语义等价
+    // 于“以入参初值开始更新并返回”，否则读到的会是未初始化的空数组。
+    for ret in &f.rets {
+        if is_scalar_dt(&ret.dtype) {
+            continue;
+        }
+        if f.args.iter().any(|a| a.name == ret.name && !is_scalar_dt(&a.dtype)) {
+            out.push(format!(
+                "    if (mlc_op_copy(&{}, {}) != MLC_OK) {{ return MLC_ERR; }}",
+                ident(&ret.name),
+                ret_cname(f, &ret.name)
+            ));
         }
     }
 

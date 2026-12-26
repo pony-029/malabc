@@ -36,4 +36,4 @@
 - `ev:019b2c567d2c35567bbe0b8a` (source_anchor)
 
 ## Generation Snapshots
-- `FS-R1594-MAPPING-PILOT-20261220` commit=`b5e11dd4` corpus_fp=`8a1289387318441d` manifest=`53903503511f5cc3b0c07df82d8d4d18187b0a1950807add66631f72dc073a3e`
+- `FS-R1594-MAPPING-PILOT-20261220` commit=`c127c527` corpus_fp=`8a1289387318441d` manifest=`53903503511f5cc3b0c07df82d8d4d18187b0a1950807add66631f72dc073a3e`

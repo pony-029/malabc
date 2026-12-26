@@ -1,12 +1,7 @@
 {
   "schema": "external-projects-ledger/v1",
-  "generated_at": "2026-12-25 01:11:16",
+  "generated_at": "2026-12-26 18:22:40",
   "command": "python tools/runnable_report.py <project> --recursive",
-  "fixes_this_round": [
-    "translate/mir.py: alias HCAT x=[pre x post] balanced-temp+set",
-    "translate/mir.py: scalar literal-left a=1/2 single var declaration",
-    "rust/m2c/src/emit.rs: return-variable pointer source for mlc_op_copy"
-  ],
   "projects": [
     {
       "name": "exportfig",
@@ -18,20 +13,43 @@
       "error": 0,
       "empty": 0,
       "skipped_reject": 50,
-      "skipped_shape": 35,
-      "note": "was compile-fail before this round; now end-to-end generate+compile+run classification succeeds"
+      "skipped_shape": 35
     },
     {
       "name": "jsonlab",
       "path": "E:/temp/matlabc/jsonlab",
-      "status": "pending_this_round",
-      "note": "before fix failed MIR arity OP-HCAT 3 inputs; rerun pending"
+      "status": "measured",
+      "driveable_functions": 382,
+      "numeric": 1,
+      "unimplemented": 4,
+      "error": 0,
+      "empty": 0,
+      "skipped_reject": 313,
+      "skipped_shape": 64
     },
     {
       "name": "yalmip",
       "path": "E:/temp/matlabc/yalmip",
-      "status": "pending_this_round",
-      "note": "before fix failed MIR arity OP-HCAT 6 inputs; rerun pending"
+      "status": "measured",
+      "driveable_functions": 1535,
+      "numeric": 6,
+      "unimplemented": 13,
+      "error": 0,
+      "empty": 0,
+      "skipped_reject": 1287,
+      "skipped_shape": 229
     }
-  ]
+  ],
+  "fixes_closure16": [
+    "translate/mir.py: alias HCAT x=[pre x post] balanced-temp+set",
+    "translate/mir.py: scalar literal-left a=1/2 single var declaration",
+    "rust/m2c/src/emit.rs: return-variable pointer source for mlc_op_copy"
+  ],
+  "fixes_this_round": [
+    "rust/m2c/src/emit.rs: memoized resolved_shape_d (shape resolution exponential -> linear); jsonlab m2c emit >4min -> 0.13s",
+    "rust/m2c/src/emit.rs: same-name arg+ret (function [out,idx]=f(idx)) copy arg into ret_cname at entry, use ret_cname for dst and idx_operand",
+    "rust/m2c/src/emit.rs: For bounds accept scalar/loop vars without .data deref",
+    "rust/m2c/src/emit.rs: scalar (loop var/var:i64) actual passed to array formal bridged as 1x1 mlc_array"
+  ],
+  "note": "all three external projects now generate+compile+run with error=0; numeric counts are classification output, not correctness oracle"
 }
