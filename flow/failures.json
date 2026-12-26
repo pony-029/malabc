@@ -5541,6 +5541,28 @@
    "symptom": "runtime_ledger note 写入 chain gen80，verify 后再改 ledger 使输入摘要变化，导致代数不断递增",
    "title": "链输入账本不许写当前验收代数，否则链自追逐",
    "witness": "flow/fullscale_r1594/rust_language_runtime_ledger.json"
+  },
+  {
+   "commit": "24b235bb046c",
+   "id": "F505",
+   "root_cause": "resolved_shape_d 无记忆化；缓存放全局后不同 Func 同名（测试 f/f2）会串结果",
+   "rule": "resolved_shape 顶层查询清空记忆表，resolved_shape_d 按 (函数名,变量,深度) 记忆化；修完用 m2c cargo test 与外部工程耗时双验证",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "jsonlab 的 parse_array 让 m2c emit/build 卡死 >4min；形状解析对二元算子沿两条链重复递归，链长 16 退化 2^16 次整函数扫描",
+   "title": "m2c 形状求解指数复杂度：记忆化且顶层查询清空防串味",
+   "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "24b235bb046c",
+   "id": "F506",
+   "root_cause": "名字同时在 args 与 rets 时未在入口拷贝并统一用 ret_cname；循环变量作 for 边界或数组实参未按 1×1 标量桥接",
+   "rule": "同名 arg+ret 入口 mlc_op_copy(arg,ret_cname)，dst/idx_operand 统一 ret_cname；is_scalar_name 在 for 边界与数组形参实参处桥接 1×1 mlc_array",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "jsonlab parsebytes 生成 mlc_op_add(idx_out,&len,idx) / idx->data 指针类型错；YALMIP 生成 thelmi 传 int64_t、for 边界 i.data 报错",
+   "title": "同名入参+返回值与标量循环变量在 C 发射层必须显式桥接",
+   "witness": "rust/m2c/src/emit.rs"
   }
  ],
  "groups": {
