@@ -5574,6 +5574,28 @@
    "symptom": "C42 仍断言 1维转置无定义（aa8e503d 已改为返回 [1,n]）；m2c selftest 仍断言越界切片含 TODO（实际发射期已改 MLC_ERR）；project_status 缺 contracts 目录分组",
    "title": "已批准语义对齐后必须清理过期断言，并用更强断言锁住新行为",
    "witness": "tools/fix_roundtrip.py"
+  },
+  {
+   "commit": "461d4d08",
+   "id": "F508",
+   "root_cause": "契约/工具实现用了承诺范围外标准库；门只在全量 check_all 暴露",
+   "rule": "3.6 兼容用 typing.NamedTuple 替代 dataclass、本地循环 _prod 替代 math.prod；改后必须跑 check_py36_clean 且验证 schema_hash/verify_all 不变",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "check_py36_clean 报 typed_schema.py 使用 dataclasses(3.7)、m2c_rust.py 使用 math.prod(3.8)，全仓 423 文件不通过",
+   "title": "Python 3.6 兼容门禁用 3.7+/3.8+ 标准库：用 NamedTuple 与本地 _prod 替代",
+   "witness": "contracts/typed_schema.py"
+  },
+  {
+   "commit": "461d4d08",
+   "id": "F509",
+   "root_cause": "契约线新代码未按仓库卫生规则写；目录/图未同步登记刷新",
+   "rule": "捕获输出的 subprocess.run 统一加 stdin=DEVNULL+timeout；异常显式处理不得 pass；新顶层目录补 GROUPS；主图用 figures_refresh --only 刷新；修完跑对应门与 check_all 全量",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "check_subprocess_hygiene 34 项违规在 contracts/；AN4 188>基线186 来自 pilot_workspace 两处 except:pass；project_status 缺 contracts 分组且 3 张主图滞后 197 提交",
+   "title": "门禁债必须逐项清：subprocess 捕获必设 stdin/timeout、不得新增 except:pass、新顶层目录须登记",
+   "witness": "contracts/verify_all.py"
   }
  ],
  "groups": {
