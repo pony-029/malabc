@@ -5596,6 +5596,39 @@
    "symptom": "check_subprocess_hygiene 34 项违规在 contracts/；AN4 188>基线186 来自 pilot_workspace 两处 except:pass；project_status 缺 contracts 分组且 3 张主图滞后 197 提交",
    "title": "门禁债必须逐项清：subprocess 捕获必设 stdin/timeout、不得新增 except:pass、新顶层目录须登记",
    "witness": "contracts/verify_all.py"
+  },
+  {
+   "commit": "cfe20336",
+   "id": "F510",
+   "root_cause": "边界条目与 value_boundary/registry 没有统一分层视图，缺层/覆盖篡改自证",
+   "rule": "capability_matrix.py 生成 56 项三层矩阵（MATLAB-Core/Superset/Unsupported Registry），每项带来源与复评日；verify_all 检查覆盖+摘要，selftest-red 注入层篡改/覆盖缺口必须红",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "UNKNOWN/UNSUPPORTED 散在多文件，缺单一分层矩阵；Struct/cellfun/closures 剩余项需显式建桶",
+   "title": "能力矩阵必须显式三层并可双向自证，防打地鼠与永久豁免",
+   "witness": "contracts/capability_matrix.py"
+  },
+  {
+   "commit": "cfe20336",
+   "id": "F511",
+   "root_cause": "CallBuiltin whitelist 与执行臂未覆盖新 math 族",
+   "rule": "补 whitelist+执行臂复用 map_unary/map_binary，扩展既有 CoreVM 测试做 AST↔CoreVM 逐值对拍；不新增 AST-only 旁路",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "CoreVM math 仅支持基础函数，mod/rem/atan2/hypot/三角/双曲等 AST 支持但 CoreVM 显式边界",
+   "title": "CoreVM 能力扩展必须走同一 HIR→CoreOp→verifier→CoreVM 链路并用 AST 对拍",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "cfe20336",
+   "id": "F512",
+   "root_cause": "函数级翻译器忽略脚本入口；真实工程能力边界需如实记录",
+   "rule": "工程转换 ledger 记录 license/文件数/函数数/函数输出/CMake+ctest结果/缺失特征；不把可编译运行冒充 numeric 正确；缺口进 next_actions",
+   "since": "2026-12-26",
+   "status": "fixed",
+   "symptom": "真实 MIT 信号工程 9 个 .m 可转 MIR/CMake/ctest 但 numeric0、无 varargin/nargout，demo 跨文件调用不在 MIR",
+   "title": "真实工程端到端要记录能力边界：signal-toolkit CMake可构建但demo脚本跨文件调用尚未降级",
+   "witness": "flow/fullscale_r1594/external_projects_ledger.json"
   }
  ],
  "groups": {
