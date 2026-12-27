@@ -5629,6 +5629,17 @@
    "symptom": "真实 MIT 信号工程 9 个 .m 可转 MIR/CMake/ctest 但 numeric0、无 varargin/nargout，demo 跨文件调用不在 MIR",
    "title": "真实工程端到端要记录能力边界：signal-toolkit CMake可构建但demo脚本跨文件调用尚未降级",
    "witness": "flow/fullscale_r1594/external_projects_ledger.json"
+  },
+  {
+   "commit": "ef9ca80c",
+   "id": "F513",
+   "root_cause": "包装前未检查 NUL/解码替换字符；对抗门既有探针 src 捕获",
+   "rule": "脚本包装仅对纯文本且含语句的 .m 生效；二进制/NUL/乱码直接不包装保持拒绝；改完跑 check_adversarial AV1-AV4",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "mir.py 增加无 function 脚本包装后，二进制/非文本输入被包成 __script_* 返回 rc0，check_adversarial AV3 撒谎红",
+   "title": "脚本入口包装须限纯文本并让对抗门验证拒绝二进制输入",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
