@@ -5673,6 +5673,28 @@
    "symptom": "CoreVM 用户函数里 nargin/nargout 不在 slice，CallUser 也未设置当前输入/输出数",
    "title": "CoreVM 的 nargin/nargout 必须由 CallUser 保存恢复且走同一 CallBuiltin 入口",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "b1816d37",
+   "id": "F517",
+   "root_cause": "C legacy 切片 f64-only，无 Char dtype；Call/Call2 参数桥接只认数值/变量",
+   "rule": "单/双引号字符字面量物化为 1xN mlc_array（码点 f64）并用临时量传入、调用后释放；标量形参取首码点；配 m2c selftest 断言 ASCII 码与清理；句柄和文档同步",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "signal demo call2 含 'single'/'hann' 等字符实参；m2c 先前对字符字面量 TODO(call2) 或 ident 生成非法标识符",
+   "title": "C 管线字符字面量实参与字符实参边界：物化为 ASCII mlc_array，不能再发未声明标识符",
+   "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "b1816d37",
+   "id": "F518",
+   "root_cause": "缺少 C 转换侧显式边界条目；外部统计未与账本绑定",
+   "rule": "边界桶新增 C-VARARGIN-NARGOUT-SIGNATURE(deferred/owner M2/re_eval_date)并引用 VARARG-01/U-M2-BYTECODE；矩阵与文档计数同步；未来只在有明确固定签名策略时实现",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "YALMIP 1682 .m 中 varargin 269/varargout194/nargout56 文件；C 固定签名无法表达，易被当作遗漏能力追打",
+   "title": "C 管线 varargin/nargout 必须显式登记为结构性边界桶，不无限扩语言长尾",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
