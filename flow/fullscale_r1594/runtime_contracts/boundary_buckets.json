@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-boundary-buckets/v1",
-  "generated_at": "2026-12-27 13:45:18",
+  "generated_at": "2026-12-27 22:14:10",
   "expiry_policy": "verify_all fails any entry with re_eval_date < today; no permanent waiver",
   "buckets": [
     "design_boundary",
@@ -11,7 +11,7 @@
   "counts": {
     "design_boundary": 19,
     "capability_gap": 4,
-    "deferred": 7,
+    "deferred": 8,
     "known": 1
   },
   "entries": [
@@ -350,7 +350,18 @@
         "VARARG-01",
         "U-M2-BYTECODE"
       ]
+    },
+    {
+      "id": "C-EXTERNAL-TOOLBOX-DEPS",
+      "bucket": "deferred",
+      "owner": "M2",
+      "reason": "external MATLAB toolbox calls in real projects (fft/ifft/hilbert/interp1/randn/cumsum/square) are environment dependencies, not language edges; require explicit dependency boundary or library-backed implementation, never silent numeric stubs",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "U-M2-BYTECODE",
+        "docs/RUNTIME_CONTRACT.md"
+      ]
     }
   ],
-  "content_sha256": "6676fa6e4e7dc605ea3992cf3e14f70c5e7487a106299a333116304463a5015d"
+  "content_sha256": "8cc608312fe567004774654c513967d4a113070ab1077d94518c0f5e9b43196b"
 }

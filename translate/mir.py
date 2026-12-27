@@ -2917,6 +2917,62 @@ _RANGE_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*|\d+)\s*:\s*"
                        r"([A-Za-z_]\w*|\d+)\s*;?\s*$")
 
 
+_PAREN_RANGE_TRANSPOSE_RE = re.compile(
+    r"^([A-Za-z_]\w*)\s*=\s*\(\s*([^()]+?)\s*:\s*([^()]+?)\s*\)'\s*"
+    r"(?:([*/])\s*([A-Za-z_]\w*|\d+(?:\.\d+)?))?\s*;?$")
+
+
+def _lower_paren_range_transpose(out, code, idx_counter, known_ops):
+    """`y = (lo:hi)' / k` 或 `y = (lo:hi)' * k`（仅简单端点/因子）。
+
+    OP-RANGE 生成行向量 -> OP-TRANSPOSE -> OP-DIV/MUL；表达式端点先经
+    _lower_binary 落临时量。复杂嵌套表达式仍返回 False 走 unmapped。
+    """
+    if "OP-RANGE" not in known_ops or "OP-TRANSPOSE" not in known_ops:
+        return False
+    m = _PAREN_RANGE_TRANSPOSE_RE.match(code)
+    if not m:
+        return False
+    f = _CUR_F or {}
+    shapes = f.get("shapes") or {}
+
+    def _atom(txt):
+        txt = txt.strip()
+        if re.match(r"^(?:\d+|[A-Za-z_]\w*)$", txt):
+            return txt
+        sp = _split_top(txt)
+        if not sp:
+            return None
+        left, op, right = sp
+        l, r = _strip_outer_parens(left).strip(), _strip_outer_parens(right).strip()
+        if not re.match(r"^(?:\d+|[A-Za-z_]\w*)$", l) or not re.match(r"^(?:\d+|[A-Za-z_]\w*)$", r):
+            return None
+        idx_counter[0] += 1
+        tmp = "__rb%d" % idx_counter[0]
+        if _lower_binary(tmp, l, op, r, set(), out.append, idx_counter, 0, shapes):
+            return tmp
+        idx_counter[0] -= 1
+        return None
+
+    lo = _atom(m.group(2))
+    hi = _atom(m.group(3))
+    if lo is None or hi is None:
+        return False
+    idx_counter[0] += 1
+    rng = "__rng%d" % idx_counter[0]
+    out.append("op:OP-RANGE:%s:%s:%s" % (rng, lo, hi))
+    op, rhs = m.group(4), m.group(5)
+    if op:
+        idx_counter[0] += 1
+        tr = "__tr%d" % idx_counter[0]
+        out.append("op:OP-TRANSPOSE:%s:%s" % (tr, rng))
+        oid = "OP-DIV" if op == "/" else "OP-MUL"
+        out.append("op:%s:%s:%s:%s" % (oid, m.group(1), tr, rhs.strip()))
+    else:
+        out.append("op:OP-TRANSPOSE:%s:%s" % (m.group(1), rng))
+    return True
+
+
 def _lower_range(out, code, known_ops):
     """`y = lo:hi` -> `op:OP-RANGE:y:lo:hi`；成功返回 True。
 
@@ -3683,6 +3739,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                                 known_ops):
                 continue
             # 生成序列（`y = 1:n`）—— 放在切片之后，避免抢 `A(:,p:q)` 的分支
+            if _lower_paren_range_transpose(out, code, idx_counter, known_ops):
+                continue
             if _lower_range(out, code, known_ops):
                 continue
             if _lower_reduce_col(out, code, f.get("shapes") or {},
@@ -4293,6 +4351,9 @@ def _selftest(argv=None):
     _bs, _ = to_mir("function y=f()\ns='abc';\ny=1;\nend\n")
     chk("unmapped:" in _bs and "why:strlit" in _bs,
         "局部变量字符串赋值仍保持显式边界")
+    _rt, _ = to_mir("function y=f(N)\ny=(0:N-1)' / 2;\nend\n")
+    chk("OP-RANGE" in _rt and "OP-TRANSPOSE" in _rt and "OP-DIV" in _rt and "unmapped:" not in _rt,
+        "range+转置+标量除表达式降级为 OP-RANGE/OP-TRANSPOSE/OP-DIV")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")

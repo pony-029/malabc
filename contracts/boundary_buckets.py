@@ -25,6 +25,7 @@ EXTRA = [
  {'id':'CLOSURE-NESTED-FUNCTION','bucket':'design_boundary','owner':'M4','reason':'nested function/closure definitions beyond anonymous handles and captured handle vars are not in runtime slice; explicit unsupported boundary','re_eval_date':'2027-01-25','refs':['U-SYN-NESTED','CELLFUN-33','CELLFUN-34']},
  {'id':'UNKNOWN-UNSUPPORTED-TRIAGE','bucket':'deferred','owner':'M4','reason':'residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','U-SYN-CLASSDEF','docs/RUNTIME_CONTRACT.md']},
  {'id':'C-VARARGIN-NARGOUT-SIGNATURE','bucket':'deferred','owner':'M2','reason':'legacy C conversion fixed signatures cannot express varargin/varargout/nargout without adaptive-signature design; keep explicit boundary; YALMIP has 269 varargin / 194 varargout / 56 nargout files in external ledger','re_eval_date':'2027-01-25','refs':['VARARG-01','U-M2-BYTECODE']},
+ {'id':'C-EXTERNAL-TOOLBOX-DEPS','bucket':'deferred','owner':'M2','reason':'external MATLAB toolbox calls in real projects (fft/ifft/hilbert/interp1/randn/cumsum/square) are environment dependencies, not language edges; require explicit dependency boundary or library-backed implementation, never silent numeric stubs','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','docs/RUNTIME_CONTRACT.md']},
 ]
 def build():
     reg = json.load(io.open(REG, encoding='utf-8'))
