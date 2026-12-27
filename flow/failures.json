@@ -5728,6 +5728,17 @@
    "symptom": "全量字符赋值降级后 test_check_verdict 边界分支与 stress transpose_str 变红：字符串字面量被误报为可生成C",
    "title": "字符默认值降级必须限制在函数入参，局部/返回值字符串保持显式边界",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "8b22bd50",
+   "id": "F522",
+   "root_cause": "CoreVM 只有 F64 值，未把 logical 产成 DType::Bool；样本/摘要/文档计数与实现分离",
+   "rule": "true/false 降为 Push + CallBuiltin(logical,1)；logical 返回 DType::Bool；islogical 按 dtype 判定并加入白名单；LOGICAL-02/04 迁 structured 成功并重算 failure_samples/content_binding、更新 classified 39→37 与文档；runtime/AST↔CoreVM 测试锁住",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "CoreVM 对 true/false/islogical 显式 Unsupported，与 AST/Value 的 logical 结果不一致；旧样本 LOGICAL-02/04 期望错误",
+   "title": "CoreVM 逻辑常量/类型切片要整账迁移：true/false→logical Bool，islogical 按 dtype，样本 classified 同步",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
