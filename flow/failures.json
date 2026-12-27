@@ -5706,6 +5706,17 @@
    "symptom": "m2c selftest 只检查发射文本，未证明字符实参 C 工程可编译执行；signal demo 的阻断原因未量化",
    "title": "字符字面量物化必须有 C 端到端编译运行夹具，且 demo #why 频次要入账",
    "witness": "tests/test_multi_return.py"
+  },
+  {
+   "commit": "864f3f88",
+   "id": "F520",
+   "root_cause": "_FOR_RE 只认单词/字面量边界，无算术表达式降级路径",
+   "rule": "新增 for lo:hi-expr 分支用 _lower_binary 落临时量再发 for:；mir selftest 锁 for:i: 与 __fb 临时量；signal MIR 156算子/89unmapped 且 CMake ctest 1/1 复测",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "signal 工程真实循环 for i=1:N-1 / k=0:samplesPerRev-1 被 mir.py 记为 unmapped，块体丢失",
+   "title": "for 算术边界必须降成临时量再发 for:，并配 selftest 与真实工程复测",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
