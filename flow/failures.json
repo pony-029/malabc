@@ -5695,6 +5695,17 @@
    "symptom": "YALMIP 1682 .m 中 varargin 269/varargout194/nargout56 文件；C 固定签名无法表达，易被当作遗漏能力追打",
    "title": "C 管线 varargin/nargout 必须显式登记为结构性边界桶，不无限扩语言长尾",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "96054d49",
+   "id": "F519",
+   "root_cause": "缺 build+gcc+run 夹具；MIR 未聚类 why 频次",
+   "rule": "新增 test_call2_char_literal_argument_is_ascii_array 做 m2c build+gcc+run 断言 ASCII 97/98；把 demo why 频次(strlit38/call2 25/other14/shadowed7/nested5)入外部账本并在文档声明 f64-only ASCII 边界",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "m2c selftest 只检查发射文本，未证明字符实参 C 工程可编译执行；signal demo 的阻断原因未量化",
+   "title": "字符字面量物化必须有 C 端到端编译运行夹具，且 demo #why 频次要入账",
+   "witness": "tests/test_multi_return.py"
   }
  ],
  "groups": {
