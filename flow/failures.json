@@ -5651,6 +5651,28 @@
    "symptom": "signal demo 的 call2 含字符字面量/true 实参；m2c Call2 直接 ident(a) 可能生成 _single_ 未声明标识符，且数值/true未桥接为 mlc_array",
    "title": "Call2 实参桥接不能发射未声明字符标识符：数值/true落临时量，字符显式TODO",
    "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "8b223b02",
+   "id": "F515",
+   "root_cause": "Call2 缺 Call 的 prelude/cleanup 桥接与不支持形态拒绝",
+   "rule": "Call2 数值/true/false 实参 1x1 临时 mlc_array + 释放；字符/复杂表达式显式 TODO(call2)+MLC_UNIMPLEMENTED；selftest 双断言锁住",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "Call2 直接 ident(a) 对数值/true 不桥接，字符字面量会生成 _single_ 未声明标识符",
+   "title": "Call2 实参数值/true 落临时量，字符字面量显式 TODO(call2)",
+   "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "8b223b02",
+   "id": "F516",
+   "root_cause": "CoreVM CallBuiltin whitelist/执行臂缺失，CallUser 未维护 cur_nargin/cur_nargout",
+   "rule": "Expr::Var/Apply 统一降低到 CallBuiltin(nargin/nargout,0)；CallUser 执行前保存并设置、返回后恢复；扩展既有函数测试做 AST↔CoreVM 对拍；改赋值格式避免 clippy suspicious formatting",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "CoreVM 用户函数里 nargin/nargout 不在 slice，CallUser 也未设置当前输入/输出数",
+   "title": "CoreVM 的 nargin/nargout 必须由 CallUser 保存恢复且走同一 CallBuiltin 入口",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
