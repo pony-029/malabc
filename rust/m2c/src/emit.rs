@@ -2073,32 +2073,81 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                 };
                 if sig_ok {
                     let mut call_args: Vec<String> = Vec::new();
-                    for a in args {
-                        match f.var_dtype(a) {
-                            Some(dt) if !is_scalar_dt(&dt)
-                                && f.rets.iter().any(|r| &r.name == a) =>
-                            {
-                                call_args.push(format!("*{}", ret_cname(f, a)))
+                    let mut prelude: Vec<String> = Vec::new();
+                    let mut cleanup: Vec<String> = Vec::new();
+                    let mut args_ok = true;
+                    let mut bad_arg: Option<String> = None;
+                    for (ai, a) in args.iter().enumerate() {
+                        let formal_scalar = callee.and_then(|c| c.args.get(ai))
+                            .map(|p| is_scalar_dt(&p.dtype)).unwrap_or(false);
+                        let lit = is_num_literal(a);
+                        let bool_lit = a == "true" || a == "false";
+                        let scalar_var = is_scalar_name(f, a);
+                        if lit || bool_lit {
+                            let val = if a == "true" { "1.0" } else if a == "false" { "0.0" } else { a.as_str() };
+                            if formal_scalar {
+                                call_args.push(if a == "true" { "1".to_string() } else if a == "false" { "0".to_string() } else { a.clone() });
+                            } else {
+                                let tn = format!("__c2{}_{}_{}", ident(func), ident(lhs.get(0).map(|x| x.as_str()).unwrap_or("x")), ai);
+                                prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
+                                prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{1}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn));
+                                prelude.push(format!("{}((double *){}.data)[0] = (double)({});", indent, tn, val));
+                                call_args.push(tn.clone());
+                                cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
                             }
-                            Some(_) => call_args.push(ident(a)),
-                            None => call_args.push(ident(a)),
+                        } else if scalar_var {
+                            if formal_scalar {
+                                call_args.push(ident(a));
+                            } else {
+                                let tn = format!("__c2{}_{}_{}", ident(func), ident(lhs.get(0).map(|x| x.as_str()).unwrap_or("x")), ai);
+                                prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
+                                prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{1}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn));
+                                prelude.push(format!("{}((double *){}.data)[0] = (double)({});", indent, tn, ident(a)));
+                                call_args.push(tn.clone());
+                                cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
+                            }
+                        } else if !a.is_empty() && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                            && !a.as_bytes()[0].is_ascii_digit() {
+                            match f.var_dtype(a) {
+                                Some(dt) if !is_scalar_dt(&dt)
+                                    && f.rets.iter().any(|r| &r.name == a) =>
+                                {
+                                    call_args.push(format!("*{}", ret_cname(f, a)))
+                                }
+                                _ => call_args.push(ident(a)),
+                            }
+                        } else {
+                            args_ok = false;
+                            bad_arg = Some(a.clone());
+                            break;
                         }
                     }
-                    for name in lhs {
-                        let is_ret = f.rets.iter().any(|r| &r.name == name);
-                        call_args.push(if is_ret {
-                            ident(name)
-                        } else {
-                            format!("&{}", ident(name))
-                        });
+                    if args_ok {
+                        for name in lhs {
+                            let is_ret = f.rets.iter().any(|r| &r.name == name);
+                            call_args.push(if is_ret {
+                                ident(name)
+                            } else {
+                                format!("&{}", ident(name))
+                            });
+                        }
+                        out.extend(prelude);
+                        out.push(format!(
+                            "{}st = m2c_{}({});",
+                            indent,
+                            ident(func),
+                            call_args.join(", ")
+                        ));
+                        out.extend(cleanup);
+                        out.push(format!("{}if (st != MLC_OK) {{ return st; }}", indent));
+                    } else {
+                        out.push(format!(
+                            "{}/* TODO(call2): 实参的不支持形态 {}（字符/字符串/复杂表达式需真实对象） */",
+                            indent, sanitize_comment(bad_arg.as_deref().unwrap_or(""))
+                        ));
+                        out.push(format!("{}return MLC_UNIMPLEMENTED;", indent));
+                        terminated = true;
                     }
-                    out.push(format!(
-                        "{}st = m2c_{}({});",
-                        indent,
-                        ident(func),
-                        call_args.join(", ")
-                    ));
-                    out.push(format!("{}if (st != MLC_OK) {{ return st; }}", indent));
                 } else {
                     out.push(format!(
                         "{}/* TODO(call2): {} 的返回值个数与本处左值个数不符，或不是本文件里的函数 */",

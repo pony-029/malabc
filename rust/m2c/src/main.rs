@@ -466,6 +466,26 @@ fn selftest() -> ExitCode {
         chk(false, "调用校验的样本没解析出 4 个函数");
     }
 
+    // Call2：数值/true 实参落 1x1 临时数组再传；字符字面量显式拒绝而非发未声明的标识符
+    let c2 = mir::parse(
+        "version 3\nfunc:main\narg:x:f64:3\nret:y:f64:3\nret:z:f64:3\ncall2:y,z:pair:x:2:true\nend\n\
+         func:pair\narg:a:f64:3\narg:k:f64:1\narg:flag:f64:1\nret:y:f64:3\nret:z:f64:3\nop:OP-ADD:y:a:k\nop:OP-MUL:z:a:a\nend\n",
+    ).unwrap_or_default();
+    if c2.len() == 2 {
+        let c2_code = emit::emit_func(&c2[0], &c2).unwrap_or_default();
+        chk(c2_code.contains("__c2pair_y_1") && c2_code.contains("m2c_pair(x, __c2pair_y_1"),
+            "Call2 数值/true 实参桥接为 1x1 临时数组");
+        let c2_bad = mir::parse(
+            "version 3\nfunc:m2\narg:x:f64:3\nret:y:f64:3\nret:z:f64:3\ncall2:y,z:pair:x:'single':true\nend\n\
+             func:pair\narg:a:f64:3\narg:k:f64:1\narg:flag:f64:1\nret:y:f64:3\nret:z:f64:3\nop:OP-ADD:y:a:k\nop:OP-MUL:z:a:a\nend\n",
+        ).unwrap_or_default();
+        let c2_bad_code = emit::emit_func(&c2_bad[0], &c2_bad).unwrap_or_default();
+        chk(c2_bad_code.contains("TODO(call2)") && !c2_bad_code.contains("_single_"),
+            "Call2 字符字面量实参显式 TODO(call2)，不生成未声明标识符");
+    } else {
+        chk(false, "Call2 样本没解析出 2 个函数");
+    }
+
     // 矩阵乘：形状是 [a.m, b.n]，且不能用广播规则
     let mm = mir::parse(
         "version 3\nfunc:mm\narg:A:f64:2,3\narg:B:f64:3,2\nret:C:f64:2,2\n\

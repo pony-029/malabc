@@ -61,10 +61,10 @@
     "MW-DMAISR-015",
     "MW-CELLPEAK-016"
   ],
-  "ts": "2026-12-27 09:26:05",
+  "ts": "2026-12-27 09:43:53",
   "verify_chain_anchor": {
-    "generation": 88,
-    "chain_sha256": "92db2750c4005ad9aab7356541adb362e5d3cd11d19002409e8553067ace9d42",
-    "prev_chain_sha256": "2f0332a96c078237a173bf8b6100f6b993a2d502a1d77b1c2f0afa92044dcdfd"
+    "generation": 89,
+    "chain_sha256": "4e5c1f335b1b7250aaa25d926b37a9a5674cbe2eb5c1a1cd6bb2082d5ca33c2d",
+    "prev_chain_sha256": "92db2750c4005ad9aab7356541adb362e5d3cd11d19002409e8553067ace9d42"
   }
 }
