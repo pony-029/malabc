@@ -5750,6 +5750,28 @@
    "symptom": "CoreVM 对 true(2,3)/false(2,1) 仍 UnsupportedSyntax；signal demo 阻断只有总数没有按族分类",
    "title": "CoreVM true/false 带维度也要落在同一条 logical Bool 链路，同时诚实分族记录外部工程阻断",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "bcf3b4c5",
+   "id": "F524",
+   "root_cause": "mir.py 只认简单 lo:hi，无括号 range+transpose+标量因子路径",
+   "rule": "新增 _lower_paren_range_transpose 仅处理简单端点/单因子；端点算术经 _lower_binary 落临时量；mir selftest 断言 OP-RANGE/TRANSPOSE/DIV 且无 unmapped；真实工程 CMake 复测",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "signal 工程 (0:N-1)'/fs 等表达式落在 unmapped，数组无法生成",
+   "title": "range+转置+标量运算要按 OP-RANGE→TRANSPOSE→DIV/MUL 降级，并配 selftest",
+   "witness": "translate/mir.py"
+  },
+  {
+   "commit": "bcf3b4c5",
+   "id": "F525",
+   "root_cause": "外部工程阻断只记 why 频次，无依赖边界桶与策略",
+   "rule": "新增 C-EXTERNAL-TOOLBOX-DEPS(deferred/M2/re_eval_date) 边界桶并引用 U-M2-BYTECODE+文档；external ledger 记录 toolbox_calls 与 no-stub 策略；文档/矩阵计数同步",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "signal demo 中 fft/hilbert/interp1/randn/cumsum/square 等外部依赖缺统一边界记录",
+   "title": "外部 toolbox 调用必须登记为依赖边界，不与语言缺口混账",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
