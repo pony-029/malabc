@@ -1,45 +1,59 @@
 {
- "ts": "2026-12-27 15:43:23",
- "total_s": 211.7,
+ "ts": "2026-12-27 18:25:32",
+ "total_s": 233.8,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 77.8,
+   "s": 81.0,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_translate_port.py",
-   "s": 22.8,
+   "s": 25.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 20.7,
+   "s": 21.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 13.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_numeric_adversarial.py",
-   "s": 12.0,
+   "s": 20.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.2,
+   "s": 11.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_numeric_adversarial.py",
+   "s": 11.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_architecture_docs.py",
+   "s": 6.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_adversarial.py",
+   "s": 5.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,15 +66,8 @@
    "why": ""
   },
   {
-   "gate": "check_adversarial.py",
-   "s": 5.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_parity_registry.py",
-   "s": 4.7,
+   "s": 4.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -80,6 +87,13 @@
    "why": ""
   },
   {
+   "gate": "check_runtime_static.py",
+   "s": 3.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_subprocess_hygiene.py",
    "s": 3.5,
    "ok": true,
@@ -88,20 +102,13 @@
   },
   {
    "gate": "check_cerebellum.py",
-   "s": 3.3,
+   "s": 3.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
-   "s": 3.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_runtime_static.py",
    "s": 3.2,
    "ok": true,
    "cached": false,
@@ -116,14 +123,21 @@
   },
   {
    "gate": "check_import_graph.py",
-   "s": 2.2,
+   "s": 2.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.8,
+   "s": 1.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
+   "s": 1.4,
    "ok": true,
    "cached": false,
    "why": ""
@@ -143,15 +157,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_figure_glyphs.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.7,
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -164,22 +178,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
-   "s": 0.3,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -196,13 +203,6 @@
    "s": 0.3,
    "ok": true,
    "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
    "why": ""
   },
   {

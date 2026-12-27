@@ -3454,6 +3454,33 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                         blocks.append("for")
                         continue
                     idx_counter[0] -= 1
+                # `for i = 1:N-1` / `for i = 0:totalPoints - 1` —— 上下界含算术：先落临时量
+                fe = re.match(r"^for\s+([A-Za-z_]\w*)\s*=\s*(.+?)\s*:\s*(.+?)\s*$", code)
+                if fe is not None:
+                    def _bound_expr(txt):
+                        txt = txt.strip()
+                        if re.match(r"^(?:\d+|[A-Za-z_]\w*)$", txt):
+                            return txt
+                        sp = _split_top(txt)
+                        if not sp:
+                            return None
+                        left, op, right = sp
+                        idx_counter[0] += 1
+                        t = "__fb%d" % idx_counter[0]
+                        if _lower_binary(t, _strip_outer_parens(left), op,
+                                         _strip_outer_parens(right), fnames,
+                                         out.append, idx_counter, 0,
+                                         f.get("shapes") or {}):
+                            return t
+                        idx_counter[0] -= 1
+                        return None
+                    _lo = _bound_expr(fe.group(2))
+                    _hi = _bound_expr(fe.group(3))
+                    if _lo is not None and _hi is not None:
+                        f.setdefault("loopvars", set()).add(fe.group(1))
+                        out.append("for:%s:%s:%s" % (fe.group(1), _lo, _hi))
+                        blocks.append("for")
+                        continue
             # **复合条件 `if (… && …)` / `if (… || …)`**（R1573）：_IF_RE 只认单个比较，
             # 这类先在这里降成 OP-AND/OP-OR 链再发 `if:<tmp>:ne:0`（否则落到末尾
             # 通用兜底只留 `if:0:eq:1` + unmapped）。
@@ -4224,6 +4251,9 @@ def _selftest(argv=None):
     chk(("func:" + _swn) in _swm and _swst.get("functions") == 1
         and ("set:" in _swm or "op:" in _swm),
         "脚本（无 function 声明）应包装为 __script_ 函数并产出语句")
+    _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
+    chk("for:i:" in _fm and "__fb" in _fm,
+        "for 上界 N-1 算术表达式降为临时量后再发 for:")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0
 
