@@ -5739,6 +5739,17 @@
    "symptom": "CoreVM 对 true/false/islogical 显式 Unsupported，与 AST/Value 的 logical 结果不一致；旧样本 LOGICAL-02/04 期望错误",
    "title": "CoreVM 逻辑常量/类型切片要整账迁移：true/false→logical Bool，islogical 按 dtype，样本 classified 同步",
    "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "4cbd4be5",
+   "id": "F523",
+   "root_cause": "真/假矩阵需复用维度构造+logical dtype；工程阻断缺分类账",
+   "rule": "true/false 带参数时先降参数到 CallBuiltin(ones/zeros,n) 再 CallBuiltin(logical,1)；测试断言 numel/islogical/class/values；demo 阻断按 plot/range/toolbox/switch/housekeeping 分族入 external ledger",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "CoreVM 对 true(2,3)/false(2,1) 仍 UnsupportedSyntax；signal demo 阻断只有总数没有按族分类",
+   "title": "CoreVM true/false 带维度也要落在同一条 logical Bool 链路，同时诚实分族记录外部工程阻断",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
   }
  ],
  "groups": {
