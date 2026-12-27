@@ -5717,6 +5717,17 @@
    "symptom": "signal 工程真实循环 for i=1:N-1 / k=0:samplesPerRev-1 被 mir.py 记为 unmapped，块体丢失",
    "title": "for 算术边界必须降成临时量再发 for:，并配 selftest 与真实工程复测",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "cd003940",
+   "id": "F521",
+   "root_cause": "字符串降级范围过宽，把局部/返回值 char 赋成 ASCII 数值数组，丢失边界口径",
+   "rule": "仅对函数入参的字符默认值赋值做 const+OP-HCAT ASCII 降级；局部变量/返回值字符串继续 unmapped/strlit；mir selftest 两组断言+边界33/33+verdict测试+check_all复测",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "全量字符赋值降级后 test_check_verdict 边界分支与 stress transpose_str 变红：字符串字面量被误报为可生成C",
+   "title": "字符默认值降级必须限制在函数入参，局部/返回值字符串保持显式边界",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
