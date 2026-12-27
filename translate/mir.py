@@ -4219,6 +4219,11 @@ def _selftest(argv=None):
     chk("op:OP-AND:istab:" in t29 and "unmapped:" not in t29,
         "istab = isnumeric(T) && ~isvector(T) 应降成 AND 到 istab")
 
+    _swn, _sws = _wrap_script("x=1;\n", "demo.m")
+    _swm, _swst = to_mir(_sws)
+    chk(("func:" + _swn) in _swm and _swst.get("functions") == 1
+        and ("set:" in _swm or "op:" in _swm),
+        "脚本（无 function 声明）应包装为 __script_ 函数并产出语句")
     print('SELFTEST COUNTS {"bad": %d, "good": %d}' % (bad, good))
     return 1 if bad else 0
 
@@ -4345,6 +4350,22 @@ def hir_emit(text):
     return out, passed
 
 
+def _has_script_code(src):
+    if not src or "\x00" in src or "\ufffd" in src:
+        return False                  # 二进制/非文本：不包装，如实拒绝
+    for ln in (src or "").splitlines():
+        t = _clean(ln).strip()
+        if t and not t.startswith("function ") and t != "end":
+            return True
+    return False
+
+
+def _wrap_script(src, path):
+    stem = os.path.splitext(os.path.basename(path))[0]
+    name = "__script_" + re.sub(r"[^A-Za-z0-9_]", "_", stem)
+    return name, "function %s()\n%s\nend\n" % (name, src)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="MATLAB → MIR")
     ap.add_argument("source", nargs="?")
@@ -4399,6 +4420,7 @@ def main(argv=None):
                     files.append(p)
 
         names, kept, skipped = set(), [], []
+        wrapped_src = {}
         for p in files:
             if guard.file_too_big(p):
                 skipped.append((p, "file_too_big"))
@@ -4411,6 +4433,11 @@ def main(argv=None):
                 print("读不了 %s：%s" % (p, exc))
                 return 2
             fs = split_functions(src0)
+            if not fs and _has_script_code(src0):
+                _sname, src0 = _wrap_script(src0, p)
+                written = True
+                fs = split_functions(src0)
+                wrapped_src[p] = src0
             dup = [f["name"] for f in fs if f["name"] in names]
             if dup and len(dup) == len(fs):
                 # 整个文件的函数都重名：跳过，别用后一份覆盖前一份
@@ -4461,7 +4488,9 @@ def main(argv=None):
         emitted = set()
         dropped = 0
         for p in files:
-            src = io.open(p, encoding="utf-8", errors="replace").read()
+            src = wrapped_src.get(p)
+            if src is None:
+                src = io.open(p, encoding="utf-8", errors="replace").read()
             fs = split_functions(src)
             skip = {f["name"] for f in fs if f["name"] in emitted}
             if skip:
@@ -4512,6 +4541,8 @@ def main(argv=None):
     except (IOError, OSError) as exc:
         print("读不了 %s：%s" % (args.source, exc))
         return 2
+    if not split_functions(src) and _has_script_code(src):
+        _sname, src = _wrap_script(src, args.source)
     text, stats = to_mir(src, external_calls=getattr(args, "external_calls", False))
     if args.hir_emit:
         text, passed = hir_emit(text)
