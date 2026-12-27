@@ -1,6 +1,6 @@
 {
   "schema": "external-projects-ledger/v1",
-  "generated_at": "2026-12-27 09:43:16",
+  "generated_at": "2026-12-27 15:35:59",
   "command": "python tools/runnable_report.py <project> --recursive",
   "projects": [
     {
@@ -77,7 +77,17 @@
       "script_wrapped_as": "__script_demoAngularResampling",
       "source_functions": 7,
       "calls": 5,
-      "char_arg_materialization": "5 call2 char/string args now materialize as ASCII mlc_array temp via m2c emit; script demo still shape-stops early; CMake build+ctest 1/1 re-verified"
+      "char_arg_materialization": "5 call2 char/string args now materialize as ASCII mlc_array temp via m2c emit; script demo still shape-stops early; CMake build+ctest 1/1 re-verified",
+      "demo_why_counts": {
+        "strlit": 38,
+        "call2": 25,
+        "other": 14,
+        "shadowed": 7,
+        "nested": 5,
+        "sideeffect": 2,
+        "idx2": 1
+      },
+      "char_fixture": "tests/test_multi_return.py::test_call2_char_literal_argument_is_ascii_array passes (m2c build+gcc+run: main: 97 98 | 97 98)"
     }
   ],
   "fixes_closure16": [
