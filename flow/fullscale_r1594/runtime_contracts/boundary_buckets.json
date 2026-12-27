@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-boundary-buckets/v1",
-  "generated_at": "2026-12-26 23:17:15",
+  "generated_at": "2026-12-27 13:45:18",
   "expiry_policy": "verify_all fails any entry with re_eval_date < today; no permanent waiver",
   "buckets": [
     "design_boundary",
@@ -11,7 +11,7 @@
   "counts": {
     "design_boundary": 19,
     "capability_gap": 4,
-    "deferred": 6,
+    "deferred": 7,
     "known": 1
   },
   "entries": [
@@ -339,7 +339,18 @@
         "U-SYN-CLASSDEF",
         "docs/RUNTIME_CONTRACT.md"
       ]
+    },
+    {
+      "id": "C-VARARGIN-NARGOUT-SIGNATURE",
+      "bucket": "deferred",
+      "owner": "M2",
+      "reason": "legacy C conversion fixed signatures cannot express varargin/varargout/nargout without adaptive-signature design; keep explicit boundary; YALMIP has 269 varargin / 194 varargout / 56 nargout files in external ledger",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "VARARG-01",
+        "U-M2-BYTECODE"
+      ]
     }
   ],
-  "content_sha256": "c1625c8239576b96d9dbd62759bc1f053eb298be1557a543494b159d729acf12"
+  "content_sha256": "6676fa6e4e7dc605ea3992cf3e14f70c5e7487a106299a333116304463a5015d"
 }

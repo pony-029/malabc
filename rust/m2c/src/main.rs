@@ -475,13 +475,14 @@ fn selftest() -> ExitCode {
         let c2_code = emit::emit_func(&c2[0], &c2).unwrap_or_default();
         chk(c2_code.contains("__c2pair_y_1") && c2_code.contains("m2c_pair(x, __c2pair_y_1"),
             "Call2 数值/true 实参桥接为 1x1 临时数组");
-        let c2_bad = mir::parse(
-            "version 3\nfunc:m2\narg:x:f64:3\nret:y:f64:3\nret:z:f64:3\ncall2:y,z:pair:x:'single':true\nend\n\
+        let c2_char = mir::parse(
+            "version 3\nfunc:m2\narg:x:f64:3\nret:y:f64:3\nret:z:f64:3\ncall2:y,z:pair:x:'ab':true\nend\n\
              func:pair\narg:a:f64:3\narg:k:f64:1\narg:flag:f64:1\nret:y:f64:3\nret:z:f64:3\nop:OP-ADD:y:a:k\nop:OP-MUL:z:a:a\nend\n",
         ).unwrap_or_default();
-        let c2_bad_code = emit::emit_func(&c2_bad[0], &c2_bad).unwrap_or_default();
-        chk(c2_bad_code.contains("TODO(call2)") && !c2_bad_code.contains("_single_"),
-            "Call2 字符字面量实参显式 TODO(call2)，不生成未声明标识符");
+        let c2_char_code = emit::emit_func(&c2_char[0], &c2_char).unwrap_or_default();
+        chk(c2_char_code.contains("__chpair_y_2_") && c2_char_code.contains("= 97.0;")
+            && c2_char_code.contains("= 98.0;") && !c2_char_code.contains("TODO(call2)"),
+            "Call2 字符字面量物化为 ASCII 码 mlc_array 实参");
     } else {
         chk(false, "Call2 样本没解析出 2 个函数");
     }

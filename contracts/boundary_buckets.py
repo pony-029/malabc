@@ -24,6 +24,7 @@ EXTRA = [
  {'id':'CELLFUN-ERROR-WRAP','bucket':'deferred','owner':'M4','reason':'ErrorHandler returned error object wrapper/value-class depth beyond identifier/message/line/col needs MATLAB truth; keep explicit TooManyOutputs/Unsupported boundary','re_eval_date':'2027-01-25','refs':['CELLFUN-45','CELLFUN-46','CELLFUN-47','U-CELLFUN']},
  {'id':'CLOSURE-NESTED-FUNCTION','bucket':'design_boundary','owner':'M4','reason':'nested function/closure definitions beyond anonymous handles and captured handle vars are not in runtime slice; explicit unsupported boundary','re_eval_date':'2027-01-25','refs':['U-SYN-NESTED','CELLFUN-33','CELLFUN-34']},
  {'id':'UNKNOWN-UNSUPPORTED-TRIAGE','bucket':'deferred','owner':'M4','reason':'residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','U-SYN-CLASSDEF','docs/RUNTIME_CONTRACT.md']},
+ {'id':'C-VARARGIN-NARGOUT-SIGNATURE','bucket':'deferred','owner':'M2','reason':'legacy C conversion fixed signatures cannot express varargin/varargout/nargout without adaptive-signature design; keep explicit boundary; YALMIP has 269 varargin / 194 varargout / 56 nargout files in external ledger','re_eval_date':'2027-01-25','refs':['VARARG-01','U-M2-BYTECODE']},
 ]
 def build():
     reg = json.load(io.open(REG, encoding='utf-8'))

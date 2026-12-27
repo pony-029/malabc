@@ -122,7 +122,8 @@
           "script_entry": true,
           "script_wrapped_as": "__script_demoAngularResampling",
           "source_functions": 7,
-          "calls": 5
+          "calls": 5,
+          "char_arg_materialization": "5 call2 char/string args now materialize as ASCII mlc_array temp via m2c emit; script demo still shape-stops early; CMake build+ctest 1/1 re-verified"
         }
       ],
       "fixes_closure16": [
@@ -174,16 +175,16 @@
       "registry_total": 18
     },
     "boundary_buckets": {
-      "entries": 30,
+      "entries": 31,
       "counts": {
         "design_boundary": 19,
         "capability_gap": 4,
-        "deferred": 6,
+        "deferred": 7,
         "known": 1
       }
     },
     "verify_chain": {
-      "generation": 90,
+      "generation": 91,
       "all_green": true
     }
   }

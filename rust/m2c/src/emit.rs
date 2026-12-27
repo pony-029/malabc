@@ -193,6 +193,31 @@ fn is_num_literal(s: &str) -> bool {
     !s.is_empty() && s.parse::<f64>().is_ok()
 }
 
+/// 单/双引号字符字面量 -> ASCII/Unicode 标量码序列（C legacy 切片 f64-only 的物化表示）。
+fn char_literal_codes(tok: &str) -> Option<Vec<f64>> {
+    let b = tok.as_bytes();
+    if b.len() < 2 || !((b[0] == b'\'' && b[b.len()-1] == b'\'') || (b[0] == b'"' && b[b.len()-1] == b'"')) {
+        return None;
+    }
+    let q = b[0] as char;
+    let inner = &tok[1..tok.len()-1];
+    let mut out = Vec::new();
+    let mut it = inner.chars().peekable();
+    while let Some(c) = it.next() {
+        if c == q && it.peek() == Some(&q) { out.push(c as u32 as f64); it.next(); }
+        else if c == '\\' { // 常见转义 n/t/0
+            match it.next() {
+                Some('n') => out.push(10.0),
+                Some('t') => out.push(9.0),
+                Some('0') => out.push(0.0),
+                Some(x) => out.push(x as u32 as f64),
+                None => out.push('\\' as u32 as f64),
+            }
+        } else { out.push(c as u32 as f64); }
+    }
+    Some(out)
+}
+
 fn sanitize_comment(s: &str) -> String {
     s.replace("*/", "* /").replace('\n', " ")
 }
@@ -2004,6 +2029,24 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                                     indent, tn, a));
                                 call_args.push(tn.clone());
                                 cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
+                            } else if let Some(codes) = char_literal_codes(a) {
+                                // 字符字面量：f64-only C 切片物化为 1×n ASCII 码 mlc_array。
+                                if formal_scalar {
+                                    call_args.push(codes.first().copied().unwrap_or(0.0).to_string());
+                                } else {
+                                    let tn = format!("__ch{}_{}_{}_{}", ident(func), ident(lhs), argi + 1, src);
+                                    prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
+                                    if codes.is_empty() {
+                                        prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{0}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn));
+                                    } else {
+                                        prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 2, (int64_t[]){{1,{}}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn, codes.len()));
+                                        for (k, code) in codes.iter().enumerate() {
+                                            prelude.push(format!("{}((double *){}.data)[{}] = {:.1};", indent, tn, k, code));
+                                        }
+                                    }
+                                    call_args.push(tn.clone());
+                                    cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
+                                }
                             } else if is_scalar_name(f, a) {
                                 // i64 标量（含循环变量）传给数组形参：桥接成 1×1 mlc_array。
                                 let tn = format!("__c{}_{}", ident(lhs), argi + 1);
@@ -2092,6 +2135,23 @@ fn emit_block(f: &Func, stmts: &[Stmt], indent: &str,
                                 prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
                                 prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{1}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn));
                                 prelude.push(format!("{}((double *){}.data)[0] = (double)({});", indent, tn, val));
+                                call_args.push(tn.clone());
+                                cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
+                            }
+                        } else if let Some(codes) = char_literal_codes(a) {
+                            if formal_scalar {
+                                call_args.push(codes.first().copied().unwrap_or(0.0).to_string());
+                            } else {
+                                let tn = format!("__ch{}_{}_{}_{}", ident(func), ident(lhs.get(0).map(|x| x.as_str()).unwrap_or("x")), ai + 1, src);
+                                prelude.push(format!("{}mlc_array {} = {{0}};", indent, tn));
+                                if codes.is_empty() {
+                                    prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 1, (int64_t[]){{0}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn));
+                                } else {
+                                    prelude.push(format!("{}if (mlc_array_init(&{}, MLC_F64, 2, (int64_t[]){{1,{}}}) != MLC_OK) {{ return MLC_ERR; }}", indent, tn, codes.len()));
+                                    for (k, code) in codes.iter().enumerate() {
+                                        prelude.push(format!("{}((double *){}.data)[{}] = {:.1};", indent, tn, k, code));
+                                    }
+                                }
                                 call_args.push(tn.clone());
                                 cleanup.push(format!("{}mlc_array_free(&{});", indent, tn));
                             }
