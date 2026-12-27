@@ -1180,6 +1180,40 @@ def _lower_expr(lhs, expr, fnames, emit, counter, src_line, shapes=None):
     return False
 
 
+def _lower_char_literal_assign(code, out, idx_counter):
+    """`x = 'abc';` -> const + OP-HCAT 链（legacy C 切片用 ASCII 码向量物化）。
+
+    返回 True 表示已处理；空字符串/含非常规引号等返回 False 走原 unmapped。
+    """
+    m = re.match(r"^([A-Za-z_]\w*)\s*=\s*([\'\"])(.*)\2\s*;?$", code)
+    if not m:
+        return False
+    q, inner = m.group(2), m.group(3)
+    cur = _CUR_F or {}
+    # 仅支持“给函数入参赋字符串默认值”这一小形态（如 plotType='none'）；
+    # 局部变量/返回值里的字符串字面量仍保持显式边界，避免把字符串误报为已支持。
+    if m.group(1) not in (cur.get("args") or []):
+        return False
+    text = inner.replace(q + q, q)
+    if not text:
+        return False
+    codes = [ord(ch) for ch in text]
+    prev = None
+    for cp in codes:
+        idx_counter[0] += 1
+        cn = "m2c_ch%d" % idx_counter[0]
+        out.append("const:%s:%d" % (cn, cp))
+        if prev is None:
+            prev = cn
+        else:
+            idx_counter[0] += 1
+            tmp = "m2c_chs%d" % idx_counter[0]
+            out.append("op:OP-HCAT:%s:%s:%s" % (tmp, prev, cn))
+            prev = tmp
+    out.append("op:OP-ABS:%s:%s" % (m.group(1), prev))
+    return True
+
+
 def _lower_binary(lhs, left, op, right, fnames, emit, counter, src_line=0,
                   shapes=None):
     """把 `lhs = left op right` 降级；两侧都可以是 调用/下标。
@@ -3481,6 +3515,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                         out.append("for:%s:%s:%s" % (fe.group(1), _lo, _hi))
                         blocks.append("for")
                         continue
+            if _lower_char_literal_assign(code, out, idx_counter):
+                continue
             # **复合条件 `if (… && …)` / `if (… || …)`**（R1573）：_IF_RE 只认单个比较，
             # 这类先在这里降成 OP-AND/OP-OR 链再发 `if:<tmp>:ne:0`（否则落到末尾
             # 通用兜底只留 `if:0:eq:1` + unmapped）。
@@ -4251,6 +4287,12 @@ def _selftest(argv=None):
     chk(("func:" + _swn) in _swm and _swst.get("functions") == 1
         and ("set:" in _swm or "op:" in _swm),
         "脚本（无 function 声明）应包装为 __script_ 函数并产出语句")
+    _cs, _ = to_mir("function y=f(s)\ns='none';\ny=1;\nend\n")
+    chk("const:m2c_ch" in _cs and "OP-HCAT" in _cs and "why:strlit" not in _cs,
+        "入参字符串默认值降为 ASCII 码 const+OP-HCAT 链")
+    _bs, _ = to_mir("function y=f()\ns='abc';\ny=1;\nend\n")
+    chk("unmapped:" in _bs and "why:strlit" in _bs,
+        "局部变量字符串赋值仍保持显式边界")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")

@@ -1,6 +1,6 @@
 {
   "schema": "external-projects-ledger/v1",
-  "generated_at": "2026-12-27 18:19:14",
+  "generated_at": "2026-12-27 21:27:11",
   "command": "python tools/runnable_report.py <project> --recursive",
   "projects": [
     {
@@ -65,7 +65,7 @@
       "skipped_shape": 8,
       "target_project": "E:/temp/matlabc/signal_build/gen (CMakeLists.txt, include/signal_toolkit.h, src/gen.c, src/main.c, src/selftest.c)",
       "cmake_build": "CMakeLists.txt configured -G MinGW Makefiles gcc; build OK; ctest 1/1 default_case Passed",
-      "mir": "8 funcs / 156 ops / 89 unmapped; 5 cross-file call2 lines; 4 arithmetic-bound for loops lowered (for i=1:N-1 etc); 1 duplicate-name file skipped",
+      "mir": "8 funcs / 176 ops / 84 unmapped; 5 cross-file call2 lines; 4 arithmetic-bound for loops; input-arg char defaults lowered; 1 duplicate-name skipped",
       "features": {
         "multi_output_functions": "6/7 source functions + demo multi-output call2 lines (5)",
         "cross_file_calls": "5 call2 lines lowered from demo script to computeFFT/computePSD/computeSignalEnvelope/angularResamplingWithTacho/timeSynchronousAverage",
@@ -88,7 +88,8 @@
         "idx2": 1
       },
       "char_fixture": "tests/test_multi_return.py::test_call2_char_literal_argument_is_ascii_array passes (m2c build+gcc+run: main: 97 98 | 97 98)",
-      "for_arithmetic_bounds": 4
+      "for_arithmetic_bounds": 4,
+      "char_assign_lowering": "char literal assignments to function input args (plotType/windowType defaults) lowered to const+OP-HCAT ASCII vector chains; local/return string literals remain explicit boundary"
     }
   ],
   "fixes_closure16": [
