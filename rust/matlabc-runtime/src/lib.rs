@@ -2106,8 +2106,13 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
             if name=="string" { if let Some(Expr::Matrix(rows))=args.first() { if rows.len()>1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string arrays >1 row not in core vm slice",0,0)); } } }
             if name=="cellfun" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun not in core vm slice",0,0)); }
             if name=="true" || name=="false" {
-                if !args.is_empty() { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","true/false with dims not in core vm slice",0,0)); }
-                out.push(CoreOp::Push(if name=="true" { 1.0 } else { 0.0 }));
+                if args.is_empty() {
+                    out.push(CoreOp::Push(if name=="true" { 1.0 } else { 0.0 }));
+                    out.push(CoreOp::CallBuiltin("logical".into(),1));
+                    return Ok(());
+                }
+                for a in args { compile_expr(a, out, fns)?; }
+                out.push(CoreOp::CallBuiltin(if name=="true" { "ones".into() } else { "zeros".into() }, args.len()));
                 out.push(CoreOp::CallBuiltin("logical".into(),1));
                 return Ok(());
             }
@@ -3140,7 +3145,7 @@ mod tests {
         assert_eq!(rt.get_var("z1").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(rt.get_var("q").unwrap().scalar_value().unwrap(),2.0);
         let mut vm=Runtime::new();
-        vm.eval_core_vm("x=true; y=false(); z=islogical(x); w=islogical(y); l=logical([1 0 2]); il=islogical(l); i5=islogical(5); cls=class(l);").unwrap();
+        vm.eval_core_vm("x=true; y=false(); z=islogical(x); w=islogical(y); l=logical([1 0 2]); il=islogical(l); i5=islogical(5); cls=class(l); mt=true(2,3); mf=false(2,1); nm=numel(mt); nmf=numel(mf); it=islogical(mt); cm=class(mt);").unwrap();
         assert_eq!(vm.get_var("x").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(vm.get_var("y").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(vm.get_var("z").unwrap().scalar_value().unwrap(),1.0);
@@ -3148,6 +3153,12 @@ mod tests {
         assert_eq!(vm.get_var("il").unwrap().scalar_value().unwrap(),1.0);
         assert_eq!(vm.get_var("i5").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(vm.get_var("cls").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"logical");
+        assert_eq!(vm.get_var("nm").unwrap().scalar_value().unwrap(),6.0);
+        assert_eq!(vm.get_var("nmf").unwrap().scalar_value().unwrap(),2.0);
+        assert_eq!(vm.get_var("it").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(vm.get_var("cm").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"logical");
+        assert_eq!(vm.get_var("mt").unwrap().values(), &[1.0,1.0,1.0,1.0,1.0,1.0]);
+        assert_eq!(vm.get_var("mf").unwrap().values(), &[0.0,0.0]);
     }
     #[test] fn cellfun_multi_cell_reductions_and_logical_builtins() {
         let mut rt=Runtime::new();

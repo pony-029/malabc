@@ -1,6 +1,6 @@
 {
   "schema": "external-projects-ledger/v1",
-  "generated_at": "2026-12-27 21:27:11",
+  "generated_at": "2026-12-27 22:02:17",
   "command": "python tools/runnable_report.py <project> --recursive",
   "projects": [
     {
@@ -79,9 +79,9 @@
       "calls": 5,
       "char_arg_materialization": "5 call2 char/string args now materialize as ASCII mlc_array temp via m2c emit; script demo still shape-stops early; CMake build+ctest 1/1 re-verified",
       "demo_why_counts": {
-        "strlit": 38,
+        "strlit": 33,
         "call2": 25,
-        "other": 14,
+        "other": 11,
         "shadowed": 7,
         "nested": 5,
         "sideeffect": 2,
@@ -89,7 +89,16 @@
       },
       "char_fixture": "tests/test_multi_return.py::test_call2_char_literal_argument_is_ascii_array passes (m2c build+gcc+run: main: 97 98 | 97 98)",
       "for_arithmetic_bounds": 4,
-      "char_assign_lowering": "char literal assignments to function input args (plotType/windowType defaults) lowered to const+OP-HCAT ASCII vector chains; local/return string literals remain explicit boundary"
+      "char_assign_lowering": "char literal assignments to function input args (plotType/windowType defaults) lowered to const+OP-HCAT ASCII vector chains; local/return string literals remain explicit boundary",
+      "demo_blocker_families": {
+        "plot_or_gui": 37,
+        "range_transpose_expr": 15,
+        "math_or_toolbox": 13,
+        "string_switch_case": 9,
+        "other": 7,
+        "script_housekeeping": 3
+      },
+      "blocker_note": "37 plot/gui + 3 housekeeping are not numeric semantics; 13 toolbox calls (fft/hilbert/interp1/randn/cumsum/square) need dependency or explicit rejection; 9 switch-case string boundary; 15 range/transpose expression forms"
     }
   ],
   "fixes_closure16": [
