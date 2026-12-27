@@ -9,7 +9,7 @@
 ## 1. 当前真实基线（不虚构已完成项）
 - 代码：`rust/matlabc-runtime` = AST 解释器 + CoreVM 栈式 opcode 子集（CoreOp 唯一 lowering/verifier/CORE1 `.mcbc`）；`rust/matlabc-rt` = 数值 Value Kernel；`.mcbc` 同时保留 source-backed 容器与 CoreVM opcode 格式；Python VM 是语义原点（`translate/mir_eval.py`）；C 后端/旧 C2 为 legacy 分层。
 - 已实现能力（详见 ledger，2026-12-25）：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/nargin/nargout/受限 varargin/varargout/try-catch+受限 catch err/error/warning/rethrow/early-return；CoreVM script+functions+params+calls+recursion+multi-output+index/EndCtx/slice/switch/case + Python VM 对拍 114/114（mismatch=0/unsupported=0）；Value::Char/String/StringArray/CellTree/Struct/句柄句柄变量/匿名闭包/logical/true/false/islogical；`cellfun` 白名单+命名/匿名句柄+ErrorHandler（匿名/命名/内置）+多 Cell+真正多输出（UniformOutput true/false）+多输出 ErrorHandler；REPL `repl_submit`+JSONL 事件+持久历史/CLI/interrupt/workspace_snapshot；contracts/workspace/mapping pilot（3 workspaces/6 mappings/11 allocations，红样 12/12，冲突 8/8，调用图 1/1）。
-- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **202**（`classified_cases=39`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 18；`boundary_buckets` 25（17/3/4/1，registry 18/18，`re_eval_date=2027-01-25`）；验收链 generation **95**。
+- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **202**（`classified_cases=37`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 18；`boundary_buckets` 25（17/3/4/1，registry 18/18，`re_eval_date=2027-01-25`）；验收链 generation **96**。
 - 明确未实现/显式边界（`unsupported.registry.json`/`boundary_buckets.json` 留账，不计 pass）：classdef/@class/+pkg/private/重载/继承；完整 Heap/GC/对象模型；Struct 结构数组创建/索引、单输出 `s.c{1:2}` cs-list、`s.c{1:2}={...}`；完整 cs-list/varargs 边界；MException 完整 stack/value-class；CoreVM Struct/cellfun/句柄（设计边界）；完整 stdlib/IO/Capability/序列化；AOT 共享 Runtime Core；Miri/ASan/交叉工具链（本机不可用）。
 
 ## 2. 目标架构（唯一权威 lowering + 深度融合）
@@ -216,7 +216,7 @@ CORE1
 - 本轮主线 A 真实修复：`translate/mir.py` 自拼接 `x=[pre x post]` 改为临时量+`set:` 回写（HCAT 必须二元）；标量字面量在左 `a=1/2` 只声明一次 `var:a:i64`；`rust/m2c/src/emit.rs` 返回值作拷贝源时传指针而非 `&ptr`。三者均已加 `mir.py --selftest` 断言并由 export_fig 实测验证。本轮追加 `m2c` 形状求解记忆化（jsonlab emit 从 >4min 超时降到 0.13s；修复 `resolved_shape` 指数重复扫描）、同名入参/返回值 `[out,idx]=f(idx)` 入口拷贝+目标 ret_cname+`idx_operand` ret_cname、循环变量作 for 边界与调用数组实参的 1×1 标量桥接；`m2c` cargo test 7/7。
 ### 10.2 主线 B：MATLAB 运行时（一致 + 超集）
 - 计划实现度（M0–M8 里程碑）：**1 done + 7 partial + 1 planned = 50.0%**（M0 done；M1/M2/M3/M4/M6/M7/M8 partial；M5 planned，明细见 §6）。
-- 实测：Rust runtime 78/78、kernel 15/15、contracts 7/7、clippy 全 0；CoreVM parity 114/114 mismatch=0/unsupported=0；failure_samples 202/classified 39；value_boundary 26（16/8/1/1）；registry 18；boundary_buckets 31（design_boundary 19 / capability_gap 4 / deferred 7 / known 1）。
+- 实测：Rust runtime 78/78、kernel 15/15、contracts 7/7、clippy 全 0；CoreVM parity 114/114 mismatch=0/unsupported=0；failure_samples 202/classified 37；value_boundary 26（16/8/1/1）；registry 18；boundary_buckets 31（design_boundary 19 / capability_gap 4 / deferred 7 / known 1）。
 - 未实现边界：classdef/包、完整 Heap/GC、结构数组/单输出 cs-list/范围赋值（需 MATLAB 真值）、CoreVM Struct/cellfun/句柄（设计边界）、AOT 共享核心、Miri/ASan/交叉工具链；均显式留账不计 pass。
 ### 10.3 下一步（两线并行）
 1. A：把 jsonlab/YALMIP 的导出重跑结果写入 `external_projects_ledger.json`，按新报错逐类修 codegen（先保真编译，再谈 numeric）。
@@ -242,3 +242,5 @@ CORE1
 - 2026-12-27 for 边界增量：`translate/mir.py` 支持 `for var = lo : hi-expr`（如 `for i=1:N-1`），上下界算术经 `_lower_binary` 落临时量后再发 `for:`；`mir.py --selftest` 47/47；signal-toolkit MIR 从 153 算子/92 unmapped 改善到 **156 算子 / 89 unmapped**（4 条算术边界循环落地），CMake 构建 + ctest 1/1 复验通过。
 
 - 2026-12-27 字符赋值增量：`translate/mir.py` 仅对**函数入参的字符默认值赋值**（如 `plotType = 'none';`）降为 `const:m2c_ch*` + `OP-HCAT` ASCII 码向量链（`_lower_char_literal_assign`），局部/返回值字符串仍是显式边界；`mir.py --selftest` 49/49、边界 33/33、verdict 测试绿；signal-toolkit MIR 从 156 算子/89 unmapped 改善到 **176 算子 / 84 unmapped**，CMake 构建 + ctest 1/1 复验通过。
+
+- 2026-12-27 CoreVM 逻辑切片：`true`/`false` 与 `islogical` 纳入 CoreVM（true/false 经 `Push` + `CallBuiltin("logical",1)` 得 `DType::Bool`；`logical` 返回 Bool，`islogical` 按 dtype 判定并加入白名单）；扩展 `logical_constants_true_false_ast_and_corevm` 与 cellfun 逻辑测试做 CoreVM 断言；`failure_samples` 的 LOGICAL-02/04 迁为 structured 成功（样本仍 202，classified 37），content_sha/content_binding 重算；runtime 78/78、clippy 0 warning。

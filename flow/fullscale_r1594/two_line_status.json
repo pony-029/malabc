@@ -31,10 +31,10 @@
     },
     "gates": {
       "registered": 55,
-      "last_full_ok": false,
+      "last_full_ok": true,
       "last_full_gates": "55/55",
       "last_run_scope": "full",
-      "last_run_ok": 0
+      "last_run_ok": 1
     },
     "workspace_contract": {
       "red_caught": 12,
@@ -174,7 +174,7 @@
     },
     "behavior_samples": {
       "total": 202,
-      "classified_cases": 39
+      "classified_cases": 37
     },
     "value_boundary": {
       "total": 26,
@@ -196,7 +196,7 @@
       }
     },
     "verify_chain": {
-      "generation": 95,
+      "generation": 96,
       "all_green": true
     }
   }

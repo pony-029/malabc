@@ -1771,12 +1771,11 @@
       "id": "LOGICAL-02",
       "category": "logical/corevm-boundary",
       "source": "x=true;",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "expect_message_contains": "core vm",
-      "check_kind": "corevm_executable",
+      "check_kind": "structured",
       "implemented": true,
-      "verified_by": "contracts_tests",
-      "verifier_id": "contracts_tests"
+      "expect_vars": {
+        "x": 1
+      }
     },
     {
       "id": "CELLFUN-09",
@@ -1865,12 +1864,11 @@
       "id": "LOGICAL-04",
       "category": "logical/islogical-corevm-boundary",
       "source": "x=islogical(1);",
-      "expect_error": "matlabc:UnsupportedSyntax",
-      "expect_message_contains": "core vm",
-      "check_kind": "corevm_executable",
+      "check_kind": "structured",
       "implemented": true,
-      "verified_by": "contracts_tests",
-      "verifier_id": "contracts_tests"
+      "expect_vars": {
+        "x": 0
+      }
     },
     {
       "id": "STRUCT-25",
@@ -2484,5 +2482,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "5f1fbb61fb660596613b3c7c29c54096de332af5f0fcd78db04be8326df738c0"
+  "content_sha256": "c5ef7f91087b2d9d0f7882234cc0b0a0d1ca3fffdb6e633b6b9ea5bb1a2336cc"
 }

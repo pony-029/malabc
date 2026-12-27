@@ -2086,7 +2086,11 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::Str(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeCharRow(t.chars().count())); }
         Expr::StringLit(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeStringRow(t.chars().count())); }
         Expr::Var(v)=>{
-            if v=="true" || v=="false" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","logical constant true/false not in core vm slice",0,0)); }
+            if v=="true" || v=="false" {
+                out.push(CoreOp::Push(if v=="true" { 1.0 } else { 0.0 }));
+                out.push(CoreOp::CallBuiltin("logical".into(),1));
+                return Ok(());
+            }
             if v=="nargin" || v=="nargout" { out.push(CoreOp::CallBuiltin(v.clone(),0)); return Ok(()); }
             out.push(CoreOp::Load(v.clone()))
         },
@@ -2101,10 +2105,14 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
             if name=="strsplit" || name=="strjoin" || name=="cellstr" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cell string builtins not in core vm slice",0,0)); }
             if name=="string" { if let Some(Expr::Matrix(rows))=args.first() { if rows.len()>1 { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","string arrays >1 row not in core vm slice",0,0)); } } }
             if name=="cellfun" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","cellfun not in core vm slice",0,0)); }
-            if name=="true" || name=="false" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","logical constant true/false not in core vm slice",0,0)); }
-            if name=="islogical" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","islogical not in core vm slice",0,0)); }
+            if name=="true" || name=="false" {
+                if !args.is_empty() { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","true/false with dims not in core vm slice",0,0)); }
+                out.push(CoreOp::Push(if name=="true" { 1.0 } else { 0.0 }));
+                out.push(CoreOp::CallBuiltin("logical".into(),1));
+                return Ok(());
+            }
             if name=="struct" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in core vm slice",0,0)); }
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan","mod","rem","atan2","hypot","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn","nargin","nargout"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan","mod","rem","atan2","hypot","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn","nargin","nargout","islogical"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -2275,6 +2283,7 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                     if name=="strcat" && vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","strcat expects at least 1 arg",0,0)); }
                     if ["fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan"].contains(&name.as_str()) && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),0,0)); }
                     if ["nargin","nargout"].contains(&name.as_str()) && !vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 0 args"),0,0)); }
+                    if name=="islogical" && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","islogical expects 1 arg",0,0)); }
                     if ["mod","rem","atan2","hypot"].contains(&name.as_str()) && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),0,0)); }
                     let r=match name.as_str() {
                         "fix"|"tan"|"isnan"|"isinf"|"sign"|"log1p"|"expm1"|"sinh"|"cosh"|"tanh"|"asin"|"acos"|"atan" => {
@@ -2306,7 +2315,8 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                         "rows"=>MdArray::scalar(if vals[0].shape().len()==1 {1.0} else {vals[0].shape()[0] as f64}),
                         "isequal"=>{ if vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","isequal expects 2 args",0,0)); } let ok=vals[0].shape()==vals[1].shape() && vals[0].values()==vals[1].values(); MdArray::scalar(if ok {1.0} else {0.0}) },
                         "setdiff"=>{ if vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","setdiff expects 2 args",0,0)); } let mut a:Vec<f64>=vals[0].values().to_vec(); a.sort_by(|x,y|x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal)); a.dedup(); let b=vals[1].values(); let outv:Vec<f64>=a.into_iter().filter(|x|!b.iter().any(|y|y==x)).collect(); MdArray::from_vec(&[outv.len()],outv).map_err(map_kerr)? },
-                        "logical"=>MdArray::from_vec(vals[0].shape(), vals[0].values().iter().map(|&x|if x!=0.0 {1.0} else {0.0}).collect()).map_err(map_kerr)?,
+                        "islogical"=>MdArray::scalar(if vals[0].dtype()==DType::Bool {1.0} else {0.0}),
+                        "logical"=>MdArray::from_vec_dtype(DType::Bool, vals[0].shape(), vals[0].values().iter().map(|&x|if x!=0.0 {1.0} else {0.0}).collect()).map_err(map_kerr)?,
                         "nnz"=>MdArray::scalar(vals[0].values().iter().filter(|&&x|x!=0.0).count() as f64),
                         "find"=>{ let lim=if vals.len()==2 { vals[1].scalar_value().map_err(map_kerr)?.max(0.0).round() as usize } else { usize::MAX }; let idx:Vec<f64>=vals[0].values().iter().enumerate().filter(|(_,&x)|x!=0.0).map(|(i,_)|(i+1) as f64).take(lim).collect(); MdArray::from_vec(&[idx.len()],idx).map_err(map_kerr)? },
                         "size"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; let sh=vals[0].shape(); let v=if sh.len()==1 { if d==1 {1.0} else if d==2 {sh[0] as f64} else {1.0} } else {*sh.get(d-1).unwrap_or(&1) as f64}; MdArray::scalar(v) } else { let sh=vals[0].shape(); let dims:Vec<f64>=if sh.len()==1 {vec![1.0,sh[0] as f64]} else {sh.iter().map(|&x|x as f64).collect()}; MdArray::from_vec(&[dims.len()],dims).map_err(map_kerr)? } },
@@ -3130,8 +3140,14 @@ mod tests {
         assert_eq!(rt.get_var("z1").unwrap().scalar_value().unwrap(),0.0);
         assert_eq!(rt.get_var("q").unwrap().scalar_value().unwrap(),2.0);
         let mut vm=Runtime::new();
-        let e1=vm.eval_core_vm("x=true;").unwrap_err(); assert_eq!(e1.identifier,"matlabc:UnsupportedSyntax"); assert!(e1.message.contains("core vm"));
-        let e2=vm.eval_core_vm("x=false();").unwrap_err(); assert_eq!(e2.identifier,"matlabc:UnsupportedSyntax"); assert!(e2.message.contains("core vm"));
+        vm.eval_core_vm("x=true; y=false(); z=islogical(x); w=islogical(y); l=logical([1 0 2]); il=islogical(l); i5=islogical(5); cls=class(l);").unwrap();
+        assert_eq!(vm.get_var("x").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(vm.get_var("y").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(vm.get_var("z").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(vm.get_var("w").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(vm.get_var("il").unwrap().scalar_value().unwrap(),1.0);
+        assert_eq!(vm.get_var("i5").unwrap().scalar_value().unwrap(),0.0);
+        assert_eq!(vm.get_var("cls").unwrap().values().iter().map(|&x|char::from_u32(x as u32).unwrap()).collect::<String>(),"logical");
     }
     #[test] fn cellfun_multi_cell_reductions_and_logical_builtins() {
         let mut rt=Runtime::new();
@@ -3155,7 +3171,8 @@ mod tests {
         assert_eq!(rt.eval_str("x=cellfun('plus',{'a'},{1});").unwrap_err().identifier,"matlabc:TypeError");
         assert_eq!(rt.eval_str("x=cellfun('sum',{'a'});").unwrap_err().identifier,"matlabc:TypeError");
         let mut vm=Runtime::new();
-        let ce=vm.eval_core_vm("x=islogical(1);").unwrap_err(); assert_eq!(ce.identifier,"matlabc:UnsupportedSyntax"); assert!(ce.message.contains("core vm"));
+        vm.eval_core_vm("x=islogical(1);").unwrap();
+        assert_eq!(vm.get_var("x").unwrap().scalar_value().unwrap(),0.0);
     }
     #[test] fn struct_deep_alias_and_cellfun_edge_cases() {
         let mut rt=Runtime::new();
