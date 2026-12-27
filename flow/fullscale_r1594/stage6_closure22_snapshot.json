@@ -1,0 +1,94 @@
+{
+  "schema": "r1594-stage6-closure-snapshot/v1",
+  "generated_at": "2026-12-27 09:48:50",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "corpus_fp": "e2c82438e34ebf88",
+  "commit": "a69f96c126531e256026f2286834cf02057ff7c0",
+  "tag": "r1594-stage6-closure-22",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "ledger_digest": "69720b45d8a6b55635e942a4a09b9a41d63667543c280d69f5e89b2f694672de",
+  "ledger_digest_inputs": {
+    "workspace_pilot_ledger.json": "c98eb03d2f140fded4f0a860c650156ad4a70c0a2d3d2d7d06cf718d31431316",
+    "mapping_pilot_ledger.json": "b853102f2f251c112f5a9b3f3baadfec299a61411ca54bdd47b74ded7f79b31a",
+    "corevm_parity_ledger.json": "e2e4667be9cddf04aaa56f73a2a57bc02dd83ce91e75a39b9b46bf6a9c066e50",
+    "contracts_consistency_ledger.json": "63b2075a08806bb7ca02780d35d13af369445f5ae242673bd5a382cdaf22e920",
+    "verify_chain_ledger.json": "e6c57ed41ad2c06e8ce024bbcd8ae16f4c1d080843bd99827a5e043a3822e3ce",
+    "boundary_buckets.json": "8da91ea98395229387cbdafb95c54f2734d19dbe9b13098ce98b131c5ec5134e"
+  },
+  "worktree_status_at_closure": "clean implementation commit; snapshot+brain follow; user-reported ~120 changes not present at inspection",
+  "uncommitted_at_inspection": 0,
+  "user_reported_uncommitted": 120,
+  "verify_chain": {
+    "generation": 89,
+    "chain_sha256": "4e5c1f335b1b7250aaa25d926b37a9a5674cbe2eb5c1a1cd6bb2082d5ca33c2d",
+    "prev_chain_sha256": "92db2750c4005ad9aab7356541adb362e5d3cd11d19002409e8553067ace9d42",
+    "all_green": true
+  },
+  "layers": {
+    "runtime": "78/78 cargo test + clippy -D warnings 0 warning",
+    "kernel": "15/15 separate crate + clippy -D warnings 0 warning",
+    "corevm_parity": "114/114 mismatch=0 unsupported=0",
+    "rust_contracts": "7/7 schema_hash match + clippy -D warnings 0 warning",
+    "workspace_embedded": "3 workspaces / 6 mappings / 11 allocations; red 12/12; same_source True; nested_cell_struct_peak=784",
+    "mapping_conflicts": "conflicts 8/8; real MIR call_graph samples 1/1; varargout_ok=True; same_sig_ok=True",
+    "behavior_samples": "202 cases; classified_cases=39",
+    "value_boundary": "26 entries (16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail)",
+    "unsupported_registry": "18 entries with reason/owner/re_eval_date (2026-12-26); overdue tamper selftest caught",
+    "boundary_buckets": "25 entries {'design_boundary': 17, 'capability_gap': 3, 'deferred': 4, 'known': 1}; registry_covered=18/18; re_eval_date=2027-01-25 (reviewed 2026-12-25, no permanent waiver); next_review_date=2027-01-25 min_days_left=31; doc_counts_ok=True; selftest-red 7 tamper injections + days_left_reported all True",
+    "g2_small_items": "G2 output buffer provided by caller [OK] (MIR_SEMANTICS.md); not merged into runtime denominator",
+    "legacy_c_baseline": "separate baseline, not merged (bucket known)",
+    "uir_veriloom": "draft_only_reviewed_20261224; rechecked 2026-12-25 (arm-none-eabi-gcc / cargo miri unavailable); not joint",
+    "struct_decisions": "docs/STRUCT_SEMANTICS_DECISIONS.md (M4, re_eval 2027-01-25)",
+    "boundary_review": "2026-12-25 item-by-item review of 25 buckets / 18 registry: preconditions unchanged (no MATLAB truth oracle, arm-none-eabi-gcc/cargo miri unavailable, M4/M5 not started) -> all extended to 2027-01-25 with record in docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md section 35",
+    "two_line_status": "line A plan batches 7/8=87.5%, C2 3180/3180, parse 64474/64474, external projects error0 (exportfig86 numeric0, jsonlab382 numeric1, yalmip1535 numeric6); line B milestones 50.0%, runtime78/78 kernel15/15 contracts7/7 parity114/114 samples202/39 boundary26 buckets25",
+    "external_projects": "all three external projects end-to-end generate+compile+run error=0: exportfig 86 (numeric0/unimpl1/reject50/shape35), jsonlab 382 (numeric1/unimpl4/reject313/shape64), yalmip 1535 (numeric6/unimpl13/reject1287/shape229); m2c emit jsonlab >4min -> 0.13s via shape memoization",
+    "c_codegen_fixes": "closure16: mir HCAT alias temp+set; scalar literal-left single var; emit ret-var copy pointer. closure17: m2c resolved_shape memo (clear per top-level), same-name arg+ret copy + dst/idx_operand ret_cname, loopvar for-bound scalar, scalar->array-formal 1x1 bridge; m2c cargo test 7/7; pytest 39/39; mir selftest 45/45",
+    "gate_debt_cleanup": "check_all 55/55 full green; py36 clean 423 files OK (typed_schema NamedTuple, m2c_rust local _prod); AN4 186/186; subprocess hygiene 198 capture points stdin cut + timeout; C42/m2c selftest aligned; project_status contracts group; F30/F37/F38 refreshed",
+    "remaining_check_all_debt": "none claimed; full check_all OK 55 gates with selftests",
+    "capability_matrix": "56 items: unsupported_registry 38 / matlab_core 17 / implementation_detail 1 / superset_extension 3; boundary_buckets 30(19/4/6/1); registry 18/18; capability matrix selftest-red clean/tamper caught",
+    "corevm_math_slice": "mod/rem/atan2/hypot + 13 unary math builtins in CallBuiltin path; AST<->CoreVM parity extended in existing test; runtime78/78 clippy0",
+    "signal_project": "MIT signal-processing-toolkit-matlab (github.com/gdipace23): 9 .m/7 funcs -> MIR 123 ops/68 unmapped; runnable 7 error0 shape6 reject1 numeric0; m2c CMake project built with MinGW gcc + ctest 1/1 Passed; demo script calls not lowered (call lines 0), no varargin/nargout recorded",
+    "workspace_recheck": "12 bad_*.workspace.toml cover all 8 required categories; 12/12 caught; same_source_ok True",
+    "script_entry_slice": "mir.py wraps pure-text functionless .m as __script_*; binary rejected (AV3); signal-toolkit MIR 8 funcs/153 ops/92 unmapped/5 cross-file call2; runnable 9 driveable error0 shape8 reject1 numeric0",
+    "call2_emitter_slice": "rust/m2c/src/emit.rs Call2 numeric/true/false literal args bridge to 1x1 mlc_array temp+free; char/string/complex args explicit TODO(call2)+MLC_UNIMPLEMENTED; m2c selftest 42/42, cargo test 7/7; signal CMake build+ctest 1/1 re-verified",
+    "yalmip_features": "YALMIP source 1682 .m: varargin 269 files / varargout 194 / nargout 56 / multi-output assignment 677; recorded in external_projects_ledger.json; real MIR callgraph 1/1 retained"
+  },
+  "not_claimed": "NOT complete MATLAB 100%; unsupported/planned/unknown entries not counted as pass",
+  "workspace_red_samples": 12,
+  "workspace_red_caught": 12,
+  "mapping_conflict_samples": 8,
+  "mapping_conflict_caught": 8,
+  "call_graph_samples": [
+    {
+      "id": "mir_multi_function_call_extract",
+      "edges": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "expected": [
+        [
+          "demo_call_graph",
+          "plus1"
+        ],
+        [
+          "demo_call_graph",
+          "hcat2"
+        ]
+      ],
+      "caught": true,
+      "mir_rc": 0
+    }
+  ],
+  "boundary_bucket_counts": {
+    "design_boundary": 17,
+    "capability_gap": 3,
+    "deferred": 4,
+    "known": 1
+  }
+}

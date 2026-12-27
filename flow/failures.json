@@ -5640,6 +5640,17 @@
    "symptom": "mir.py 增加无 function 脚本包装后，二进制/非文本输入被包成 __script_* 返回 rc0，check_adversarial AV3 撒谎红",
    "title": "脚本入口包装须限纯文本并让对抗门验证拒绝二进制输入",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "a69f96c1",
+   "id": "F514",
+   "root_cause": "Call2 路径缺少 Call 的实参桥接 prelude/cleanup 与不可支持形态拒绝",
+   "rule": "Call2 对数值/true/false 实参落 1x1 mlc_array 临时量并在调用后释放；字符/字符串/复杂表达式显式 TODO(call2)+MLC_UNIMPLEMENTED；用 m2c --selftest 双断言锁住",
+   "since": "2026-12-27",
+   "status": "fixed",
+   "symptom": "signal demo 的 call2 含字符字面量/true 实参；m2c Call2 直接 ident(a) 可能生成 _single_ 未声明标识符，且数值/true未桥接为 mlc_array",
+   "title": "Call2 实参桥接不能发射未声明字符标识符：数值/true落临时量，字符显式TODO",
+   "witness": "rust/m2c/src/emit.rs"
   }
  ],
  "groups": {
