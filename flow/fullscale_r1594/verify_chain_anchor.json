@@ -1,7 +1,7 @@
 {
   "schema": "runtime-verify-chain-anchor/v1",
-  "generation": 89,
-  "chain_sha256": "4e5c1f335b1b7250aaa25d926b37a9a5674cbe2eb5c1a1cd6bb2082d5ca33c2d",
-  "prev_chain_sha256": "92db2750c4005ad9aab7356541adb362e5d3cd11d19002409e8553067ace9d42",
-  "ts": "2026-12-27 09:44:28"
+  "generation": 90,
+  "chain_sha256": "7e44558b26edad904957d07862da37ae2bef42f984c1384d95c62227b25c72be",
+  "prev_chain_sha256": "4e5c1f335b1b7250aaa25d926b37a9a5674cbe2eb5c1a1cd6bb2082d5ca33c2d",
+  "ts": "2026-12-27 10:01:56"
 }

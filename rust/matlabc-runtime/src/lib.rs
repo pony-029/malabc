@@ -2087,6 +2087,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
         Expr::StringLit(t)=>{ for c in t.chars() { out.push(CoreOp::Push(c as u32 as f64)); } out.push(CoreOp::MakeStringRow(t.chars().count())); }
         Expr::Var(v)=>{
             if v=="true" || v=="false" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","logical constant true/false not in core vm slice",0,0)); }
+            if v=="nargin" || v=="nargout" { out.push(CoreOp::CallBuiltin(v.clone(),0)); return Ok(()); }
             out.push(CoreOp::Load(v.clone()))
         },
         Expr::Unary(o,a)=>{ compile_expr(a,out,fns)?; out.push(CoreOp::Unary(o.clone())); }
@@ -2103,7 +2104,7 @@ fn compile_expr(e:&Expr, out:&mut Vec<CoreOp>, fns:&std::collections::HashSet<St
             if name=="true" || name=="false" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","logical constant true/false not in core vm slice",0,0)); }
             if name=="islogical" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","islogical not in core vm slice",0,0)); }
             if name=="struct" { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedSyntax","struct not in core vm slice",0,0)); }
-            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan","mod","rem","atan2","hypot","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
+            if ["disp","numel","length","zeros","ones","sum","mean","max","min","any","all","diff","log10","log2","isempty","isscalar","isvector","ischar","isstring","isfloat","ismatrix","isfinite","columns","rows","isequal","setdiff","logical","nnz","find","size","abs","sqrt","exp","log","sin","cos","floor","ceil","round","fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan","mod","rem","atan2","hypot","class","char","string","strcat","strcmp","strcmpi","strrep","strfind","strtrim","isrow","iscolumn","nargin","nargout"].contains(&name.as_str()) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallBuiltin(name.clone(),args.len())); }
             else if fns.contains(name) { for a in args { compile_expr(a,out,fns)?; } out.push(CoreOp::CallUser(name.clone(),args.len(),1)); }
             else {
                 out.push(CoreOp::Load(name.clone()));
@@ -2273,6 +2274,7 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                     if name=="strtrim" && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs","strtrim expects 1 arg",0,0)); }
                     if name=="strcat" && vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:NotEnoughInputs","strcat expects at least 1 arg",0,0)); }
                     if ["fix","tan","isnan","isinf","sign","log1p","expm1","sinh","cosh","tanh","asin","acos","atan"].contains(&name.as_str()) && vals.len()!=1 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 1 arg"),0,0)); }
+                    if ["nargin","nargout"].contains(&name.as_str()) && !vals.is_empty() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 0 args"),0,0)); }
                     if ["mod","rem","atan2","hypot"].contains(&name.as_str()) && vals.len()!=2 { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyInputs",format!("{name} expects 2 args"),0,0)); }
                     let r=match name.as_str() {
                         "fix"|"tan"|"isnan"|"isinf"|"sign"|"log1p"|"expm1"|"sinh"|"cosh"|"tanh"|"asin"|"acos"|"atan" => {
@@ -2283,6 +2285,7 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                             let f: fn(f64,f64)->f64 = match name.as_str() { "mod"=>|x,y| if y==0.0 {x} else {x-(x/y).floor()*y}, "rem"=>|x,y| if y==0.0 {x} else {x-(x/y).trunc()*y}, "atan2"=>f64::atan2, _=>f64::hypot };
                             map_binary(&vals[0],&vals[1],f)?
                         }
+                        "nargin"=>MdArray::scalar(self.cur_nargin as f64), "nargout"=>MdArray::scalar(self.cur_nargout as f64),
                         "disp"=>{ output.push_str(&fmt_disp(&vals[0])); MdArray::scalar(0.0) }
                         "numel"=>MdArray::scalar(vals[0].numel() as f64), "length"=>MdArray::scalar(*vals[0].shape().iter().max().unwrap_or(&0) as f64),
                         "sum"=>{ if vals.len()==2 { let d=vals[1].scalar_value().map_err(map_kerr)? as usize; if d==2 { vals[0].sum_dim2().map_err(map_kerr)? } else { vals[0].sum_auto() } } else { vals[0].sum_auto() } }, "mean"=>vals[0].mean_auto(), "max"=>vals[0].max_auto(), "min"=>vals[0].min_auto(), "any"=>vals[0].any_all(), "all"=>vals[0].all_all(), "diff"=>vals[0].diff().map_err(map_kerr)?, "log10"=>{ let d=vals[0].values().iter().map(|&x|x.log10()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? }, "log2"=>{ let d=vals[0].values().iter().map(|&x|x.log2()).collect(); MdArray::from_vec(vals[0].shape(),d).map_err(map_kerr)? },
@@ -2337,13 +2340,16 @@ if val.dtype()!=DType::String && val.dtype()!=DType::Char { return Err(RtError::
                     if *nout>fd.rets.len() { return Err(RtError::new(ErrKind::Type,"MATLAB:TooManyOutputs",format!("{name} returns {} outputs",fd.rets.len()),0,0)); }
                     if self.call_depth>=64 { return Err(RtError::new(ErrKind::Limit,"matlabc:RuntimeLimit","call depth > 64",0,0)); }
                     let saved=std::mem::take(&mut self.env);
+                    let old_in=self.cur_nargin; let old_out=self.cur_nargout;
+                    self.cur_nargin = args.len();
+                    self.cur_nargout = *nout;
                     for (p,v) in fd.params.iter().zip(args.into_iter()) { self.set_md(p,v); }
                     self.call_depth+=1;
                     let sub=CoreModule{header:m.header.clone(),ops:fd.ops.clone(),payload:Vec::new(),bytecode_fp:String::new(),functions:m.functions.clone()};
                     let res=self.run_core_module(&sub);
                     let mut outs=Vec::new(); let mut missing=None;
                     if res.is_ok() { for rn in &fd.rets { if let Some(v)=self.env.get(rn).and_then(md_ref) { outs.push(v.clone()); } else { missing=Some(rn.clone()); break; } } }
-                    self.env=saved; self.call_depth-=1;
+                    self.env=saved; self.call_depth-=1; self.cur_nargin=old_in; self.cur_nargout=old_out;
                     let out=res?; output.push_str(&out.output);
                     if let Some(rn)=missing { return Err(RtError::new(ErrKind::Resolve,"MATLAB:UndefinedVariable",format!("function {name} did not set return {rn}"),0,0)); }
                     for v in outs.into_iter().take(*nout) { stack.push(v); }
@@ -2604,11 +2610,11 @@ mod tests {
         assert!(rt.last_error().unwrap().stack.len() >= 2);
     }
     #[test] fn core_vm_functions_calls_recursion_multi_output() {
-        let src="function y=sq(x); y=x*x; end\nfunction [s,p]=sp(a,b); s=a+b; p=a*b; end\nfunction y=fact(n); if n<=1; y=1; else; y=n*fact(n-1); end; end\nq=sq(4); [a,b]=sp(2,3); f=fact(5);";
+        let src="function y=sq(x); y=x*x; end\nfunction [s,p]=sp(a,b); s=a+b; p=a*b; end\nfunction y=fact(n); if n<=1; y=1; else; y=n*fact(n-1); end; end\nfunction y=nn(x); y=nargin*10+nargout; end\nfunction [p,q]=nn2(x,y); p=nargin; q=nargout; end\nq=sq(4); [a,b]=sp(2,3); f=fact(5); v=nn(1); [m,n]=nn2(1,2);";
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
-        for (k,exp) in [("q",16.0),("a",5.0),("b",6.0),("f",120.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
-        let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap(); assert_eq!(lm.functions.len(),3);
+        for (k,exp) in [("q",16.0),("a",5.0),("b",6.0),("f",120.0),("v",11.0),("m",2.0),("n",2.0)] { assert_eq!(ast.get_var(k).unwrap().scalar_value().unwrap(),exp); assert_eq!(vm.get_var(k).unwrap().scalar_value().unwrap(),exp); }
+        let bytes=vm.dump_core_mcbc(src,"<eval>").unwrap(); let lm=vm.load_core_mcbc(&bytes).unwrap(); assert_eq!(lm.functions.len(),5);
         let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn core_vm_index_end_slice_colon_2d_parity() {
