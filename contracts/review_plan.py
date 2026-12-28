@@ -122,6 +122,11 @@ def truth_problems(root=ROOT):
     srcs = t.get('sources', [])
     if not srcs:
         errs.append('truth sources empty')
+    src_ids = set(s.get('id') for s in srcs)
+    for c in fs.get('cases', []):
+        ts = c.get('truth_source')
+        if ts and ts not in src_ids:
+            errs.append('truth missing case truth_source:' + str(ts))
     for s in srcs:
         if s.get('source_type') not in allowed:
             errs.append('truth bad source_type:' + str(s.get('id')))
@@ -149,7 +154,13 @@ def check(root=ROOT):
     if _canon(body) != d.get('content_sha256'):
         errs.append('content_sha256')
     rebuilt = build(root, generated_at=d.get('generated_at'))
-    if rebuilt.get('content_sha256') != d.get('content_sha256'):
+    norm = json.loads(json.dumps(d))
+    for e in norm.get('entries', []):
+        if isinstance(e, dict):
+            e['review_status'] = 'pending'
+    norm['content_sha256'] = _canon(dict((k, v) for k, v in norm.items()
+                                         if k != 'content_sha256'))
+    if rebuilt.get('content_sha256') != norm.get('content_sha256'):
         errs.append('source_mismatch')
     entries = d.get('entries', [])
     ids = [e.get('id') for e in entries]
@@ -234,10 +245,34 @@ def selftest_red(root=ROOT):
             truth_caught = (not ok) and any('truth bad source_type' in x for x in info.get('errors', []))
         finally:
             io.open(tp, 'wb').write(origt)
+        try:
+            mutate(lambda d: d['entries'][0].__setitem__('review_status', 'reviewed'))
+            reviewed_ok = check(tmp)[0]
+        finally:
+            io.open(mp, 'wb').write(orig)
+        try:
+            mutate(lambda d: d['entries'][0].__setitem__('review_status', 'bogus'))
+            ok, info, _ = check(tmp)
+            bad_status_caught = (not ok) and any('bad_review_status' in x for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
+        def overdue(d):
+            d['next_review_date'] = '2000-01-01'
+            for e in d['entries']:
+                e['review_status'] = 'pending'
+        try:
+            mutate(overdue)
+            ok, info, _ = check(tmp)
+            overdue_caught = (not ok) and any('unreviewed_after_due' in x for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
         restored = check(tmp)[0]
         checks = {'clean_ok': clean_ok, 'date_tamper_caught': date_caught,
                   'coverage_gap_caught': gap_caught,
                   'truth_tamper_caught': truth_caught,
+                  'reviewed_transition_ok': reviewed_ok,
+                  'bad_status_caught': bad_status_caught,
+                  'overdue_pending_caught': overdue_caught,
                   'clean_restored': restored}
         return all(checks.values()), checks
     finally:

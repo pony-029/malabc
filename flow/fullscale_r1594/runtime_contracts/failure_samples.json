@@ -2480,6 +2480,14 @@
       "expect_error": "MATLAB:TooManyOutputs",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "OP-02",
+      "category": "operator/matrix-div-rank-deficient",
+      "source": "x=[1 2]/[0 0];",
+      "expect_error": "matlabc:UnsupportedOperator",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2497,5 +2505,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "7e167a191f62e08d7692ef29dd84077dfa1153363371b9db427ee1ccde44f52c"
+  "content_sha256": "0f8aff7b76c31485da95789c25c92f8e56ff3b19d90902c6edb3fddaa727e48c"
 }
