@@ -5816,6 +5816,17 @@
    "symptom": "signal demo t=(0:1/fs:T-1/fs)' 仍无法由 OP-RANGE 步长1表达，无显式边界条目",
    "title": "三段冒号 range 必须显式登记 C-RANGE-STEP3，不近似为步长1",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "038d35f3",
+   "id": "F530",
+   "root_cause": "账本缺扫描比对工具；边界压力样本只有两段 range",
+   "rule": "external_dependencies.py 增 scan_mir_text/--scan-mir 对 unmapped 行计数并与账本比对，selftest 增 scan_ok；stress_fullflow 增 range_step3 必 unmapped；ifft 实际计数2同步账本",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "external_dependencies 仅填记录值无法发现实际调用漂移；range_step3 无回归样本",
+   "title": "依赖账本需配 MIR 扫描器，三段 range 需负样本锁死不近似",
+   "witness": "contracts/external_dependencies.py"
   }
  ],
  "groups": {
