@@ -5794,6 +5794,28 @@
    "symptom": "边界桶已登记 C-EXTERNAL-TOOLBOX-DEPS 但缺少禁止静默桩与不计 numeric 的成文规则",
    "title": "外部 toolbox 依赖必须有禁止静默桩的明文策略并单列账本",
    "witness": "docs/RUNTIME_CONTRACT.md"
+  },
+  {
+   "commit": "080a840e",
+   "id": "F528",
+   "root_cause": "依赖策略未落数据+门禁，易在后续工程回归",
+   "rule": "external_dependencies.py 生成7项依赖账本（counted_in_numeric=false/stub_policy=explicit_unimplemented_only），verify_all 集成 VERIFY-ALL-EXTERNAL-DEPS，selftest-red 注入计入 numeric/覆盖缺口必须红",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "外部 toolbox 依赖只靠文档条款和边界桶，缺机器可读账本与计入 numeric 篡改捕获",
+   "title": "外部依赖禁止静默桩必须有机器可读账本与门禁自证",
+   "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "080a840e",
+   "id": "F529",
+   "root_cause": "分桶账只覆盖通用 range/transpose 降级，未登记 start:step:stop 语义缺口",
+   "rule": "边界桶新增 C-RANGE-STEP3 deferred/owner M2/re_eval_date，引用 U-M2-BYTECODE+文档；文档/矩阵计数同步（33桶/59项）",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "signal demo t=(0:1/fs:T-1/fs)' 仍无法由 OP-RANGE 步长1表达，无显式边界条目",
+   "title": "三段冒号 range 必须显式登记 C-RANGE-STEP3，不近似为步长1",
+   "witness": "contracts/boundary_buckets.py"
   }
  ],
  "groups": {
