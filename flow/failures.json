@@ -5849,6 +5849,28 @@
    "symptom": "verify 失败写入 all_green=false 的链记录后，capability_matrix clean_ok=False，下一次 verify selftest 持续失败",
    "title": "能力矩阵不得绑定瞬时链 all_green：失败 generation 会把矩阵自证拖死",
    "witness": "contracts/capability_matrix.py"
+  },
+  {
+   "commit": "22d1f76b",
+   "id": "F533",
+   "root_cause": "optional gate 未接入主验证入口，且缺少 drift 反例自证",
+   "rule": "external_dependencies.optional_gate 读取 MALABC_SIGNAL_MIR：有文件强制 drift=0，无文件/缺失文件返回 skipped=True+skip_reason 并打印；verify_all 集成 VERIFY-ALL-EXTERNAL-DEPS-SCAN；selftest 增 mir_drift_caught",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "MIR 扫描只做手动工具，verify_all 不检查外部依赖漂移；缺失文件易被当成默认绿",
+   "title": "可选外部MIR扫描门禁必须显式skip_reason，不得缺失时静默通过",
+   "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "22d1f76b",
+   "id": "F534",
+   "root_cause": "实现 OP-RANGE-STEP 需 m2c/C runtime/parity 联动，收益不足；易被后续误当缺口私自近似",
+   "rule": "RUNTIME_CONTRACT §11 记录 2026-12-28 决策：保持 C-RANGE-STEP3 显式拒绝，不引入 OP-RANGE-STEP；range_step3 负样本锁定；2027-01-25 复评再议",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "0:1/fs:T-1/fs 仍无步长语义，只有边界桶与负样本，未形成决策记录",
+   "title": "三段冒号range在legacy C切片正式保持显式拒绝并留复评日",
+   "witness": "docs/RUNTIME_CONTRACT.md"
   }
  ],
  "groups": {
