@@ -5827,6 +5827,28 @@
    "symptom": "external_dependencies 仅填记录值无法发现实际调用漂移；range_step3 无回归样本",
    "title": "依赖账本需配 MIR 扫描器，三段 range 需负样本锁死不近似",
    "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "06d396",
+   "id": "F531",
+   "root_cause": "二维赋值按旧形状越界直接拒绝，无零填充扩展与 column-major 重映射",
+   "rule": "AST 与 CoreVM IndexSet2 都按 max(rows,i)×max(cols,j) 零填充扩展并保留旧元素列主序；IDX-05 迁 structured 成功；移除 registry 条目，同步 value_boundary summary/allowlist、content_binding、boundary_buckets、能力矩阵、contracts spec 计数",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "IDX-05 2D 赋值增长显式 badsubscript，U-OP-IDX2-GROWTH 留账；CoreVM IndexSet2 也拒绝增长",
+   "title": "2D索引赋值增长要 AST/CoreVM 同步并整账迁移到成功样本",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "06dac396",
+   "id": "F532",
+   "root_cause": "SUP-SIGNED-AUDIT-CHAIN 指标取最新 generation 的 all_green 布尔，会随一次红轮翻转",
+   "rule": "矩阵只记录稳定事实 records_present/all_green_ever；最新链是否全绿由 verify chain 门禁自身负责，矩阵不重复绑定易变状态",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "verify 失败写入 all_green=false 的链记录后，capability_matrix clean_ok=False，下一次 verify selftest 持续失败",
+   "title": "能力矩阵不得绑定瞬时链 all_green：失败 generation 会把矩阵自证拖死",
+   "witness": "contracts/capability_matrix.py"
   }
  ],
  "groups": {
