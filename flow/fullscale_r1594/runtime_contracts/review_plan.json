@@ -1,0 +1,548 @@
+{
+  "schema": "matlabc-review-plan/v1",
+  "generated_at": "2026-12-28 21:10:57",
+  "next_review_date": "2027-01-25",
+  "summary": {
+    "entries": 32,
+    "buckets": 32,
+    "registry": 17,
+    "owners": [
+      "M1",
+      "M2",
+      "M2/M3",
+      "M3",
+      "M4",
+      "M5"
+    ]
+  },
+  "entries": [
+    {
+      "id": "U-SYN-STR-TRANSPOSE",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M1",
+      "re_eval_date": "2027-01-25",
+      "reason": "single-quoted Char and double-quoted String scalar dtype implemented in AST/CoreVM; string class methods/concat/cellstr and full char/string separation pending",
+      "refs": [
+        "U-SYN-STR-TRANSPOSE"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "' string literal / transpose"
+    },
+    {
+      "id": "C-EXTERNAL-TOOLBOX-DEPS",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M2",
+      "re_eval_date": "2027-01-25",
+      "reason": "external MATLAB toolbox calls in real projects (fft/ifft/hilbert/interp1/randn/cumsum/square) are environment dependencies, not language edges; require explicit dependency boundary or library-backed implementation, never silent numeric stubs",
+      "refs": [
+        "U-M2-BYTECODE",
+        "docs/RUNTIME_CONTRACT.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "C-RANGE-STEP3",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M2",
+      "re_eval_date": "2027-01-25",
+      "reason": "start:step:stop three-part colon range (e.g. 0:1/fs:T-1/fs) cannot be represented by step-1 OP-RANGE; needs explicit step semantics or explicit rejection; not silently approximated as contiguous range",
+      "refs": [
+        "U-M2-BYTECODE",
+        "docs/RUNTIME_CONTRACT.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "C-VARARGIN-NARGOUT-SIGNATURE",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M2",
+      "re_eval_date": "2027-01-25",
+      "reason": "legacy C conversion fixed signatures cannot express varargin/varargout/nargout without adaptive-signature design; keep explicit boundary; YALMIP has 269 varargin / 194 varargout / 56 nargout files in external ledger",
+      "refs": [
+        "VARARG-01",
+        "U-M2-BYTECODE"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "LEGACY-C-BASELINE",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "known",
+      "owner": "M2",
+      "re_eval_date": "2027-01-25",
+      "reason": "legacy C baseline tracked separately and never merged into runtime/parity denominators",
+      "refs": [
+        "docs/RUNTIME_CONTRACT.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "COREVM-STRUCT-HANDLE",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M2/M3",
+      "re_eval_date": "2027-01-25",
+      "reason": "CoreVM keeps MdArray stack; Struct/cellfun/handle boundaries explicit by design",
+      "refs": [
+        "STRUCT-37",
+        "STRUCT-38",
+        "STRUCT-39",
+        "CELLFUN-37",
+        "CELLFUN-38",
+        "U-M2-BYTECODE"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "U-M2-BYTECODE",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M2/M3",
+      "re_eval_date": "2027-01-25",
+      "reason": "CoreVM script+user functions/params/calls/recursion/multi-output and FUNCS .mcbc payload/checksum roundtrip implemented; remaining: index range/EndCtx/slice ops/classdef, source-backed main integration, full dynamic Value/cell/cs-list/string/struct/ErrorObject value-class/cause planned",
+      "refs": [
+        "U-M2-BYTECODE"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol"
+    },
+    {
+      "id": "U-OP-MATDIV",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M3",
+      "re_eval_date": "2027-01-25",
+      "reason": "vertical slice supports scalar broadcast and 2-D matmul; extend M3",
+      "refs": [
+        "U-OP-MATDIV"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedOperator",
+      "source_pattern": "matrix / or vector *"
+    },
+    {
+      "id": "CELLFUN-ERROR-WRAP",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "ErrorHandler returned error object wrapper/value-class depth beyond identifier/message/line/col needs MATLAB truth; keep explicit TooManyOutputs/Unsupported boundary",
+      "refs": [
+        "CELLFUN-45",
+        "CELLFUN-46",
+        "CELLFUN-47",
+        "U-CELLFUN"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "CELLFUN-MULTI-EDGE",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "anonymous/builtin-handle multi-output and over-request semantics kept explicit TooManyOutputs boundary",
+      "refs": [
+        "CELLFUN-48",
+        "CELLFUN-49"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "CELLFUN-RECURSION-MULTIARG",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "cellfun recursive user functions and mixed multi-arg ErrorHandler compositions need dedicated samples before widening; current multi-output/arity boundaries explicit",
+      "refs": [
+        "CELLFUN-27",
+        "CELLFUN-45",
+        "CELLFUN-47",
+        "U-CELLFUN"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "CLOSURE-NESTED-FUNCTION",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "nested function/closure definitions beyond anonymous handles and captured handle vars are not in runtime slice; explicit unsupported boundary",
+      "refs": [
+        "U-SYN-NESTED",
+        "CELLFUN-33",
+        "CELLFUN-34"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "STRUCT-ARRAY-OBJECT",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "capability_gap",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "struct array creation/indexing requires struct-array object model; explicit UnsupportedSyntax currently",
+      "refs": [
+        "STRUCT-01",
+        "STRUCT-31",
+        "STRUCT-37",
+        "docs/STRUCT_SEMANTICS_DECISIONS.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "STRUCT-BRACE-RANGE-ASSIGN",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "brace range assignment differs from paren assignment; keep explicit boundary until oracle samples exist",
+      "refs": [
+        "STRUCT-30",
+        "docs/STRUCT_SEMANTICS_DECISIONS.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "STRUCT-NESTED-REMAINING",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "capability_gap",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "nested struct/cell field read-write partly implemented; remaining nested depth/struct-array interactions need MATLAB truth samples; explicit boundary until then",
+      "refs": [
+        "STRUCT-29",
+        "STRUCT-30",
+        "STRUCT-31",
+        "STRUCT-37",
+        "U-STRUCT"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "STRUCT-SINGLE-CSLIST",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "single-output brace range cs-list semantics need MATLAB truth oracle before implementing",
+      "refs": [
+        "STRUCT-29",
+        "docs/STRUCT_SEMANTICS_DECISIONS.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "U-CELL-PAREN-ASSIGN",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "c(i)={v}/c(lo:hi)={...}/c(:)={...} assignment + growth implemented; c(i)=[] / c(lo:hi)=[] / c(:)=[] deletion implemented; non-cell non-empty RHS or count mismatch TypeError; out-of-range delete/subscript badsubscript",
+      "refs": [
+        "U-CELL-PAREN-ASSIGN"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:TypeError",
+      "source_pattern": "cell () assignment non-cell RHS / count mismatch (valid scalar/range/colon + growth implemented)"
+    },
+    {
+      "id": "U-CELLFUN",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "capability_gap",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "AST cellfun whitelist + handles/direct calls + ErrorHandler(anon/named/builtin) + >=3 Cell handles + named-user-handle multi-output (UniformOutput true/false) + multi-output ErrorHandler(named multi-returns or anonymous cell) implemented; multi-output over-request, anonymous/builtin-handle multi-output (TooManyOutputs), handler count mismatch, unknown/non-handle ErrorHandler, builtin >2 cells, non-whitelist handle direct call and CoreVM cellfun remain explicit boundaries",
+      "refs": [
+        "U-CELLFUN"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "cellfun multi-output over-request / anonymous or builtin-handle multi-output / handler count mismatch / unknown handler / non-handle ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM"
+    },
+    {
+      "id": "U-CORE-CELL",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "CoreVM Cell operations explicitly unsupported; AST constrained cell slice only",
+      "refs": [
+        "U-CORE-CELL"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "Cell literal/index in CoreVM"
+    },
+    {
+      "id": "U-CORE-STRARRAY",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "CoreVM stack stays MdArray only; StringArray/Cell/CellLit/strsplit/strjoin/cellstr explicit UnsupportedSyntax in CoreVM",
+      "refs": [
+        "U-CORE-STRARRAY"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "StringArray/Cell string data in CoreVM (string(2D char)/Cell string ops)"
+    },
+    {
+      "id": "U-CORE-STRCELL",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "Cell/string bridge (strsplit/strjoin/cellstr) AST-only; CoreVM Cell operations explicitly unsupported",
+      "refs": [
+        "U-CORE-STRCELL"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "strsplit/strjoin/cellstr in CoreVM"
+    },
+    {
+      "id": "U-NESTED-CELL",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "All env cells unified as Value::CellTree (flat/nested assignment/read/delete/disp implemented); multi-arg nested indexing/assignment remains explicit UnsupportedSyntax",
+      "refs": [
+        "U-NESTED-CELL"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "nested CellTree index assignment / assigning cell into c{i}"
+    },
+    {
+      "id": "U-STR-ARRAY",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "StringArray minimal ops (index/assign/concat/+ compare/strjoin) implemented; other operators return matlabc:TypeError; advanced ops beyond slice explicit errors",
+      "refs": [
+        "U-STR-ARRAY"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:TypeError",
+      "source_pattern": "StringArray unsupported operators (e.g. s*2) / advanced array operations"
+    },
+    {
+      "id": "U-STR-JOIN-INPUT",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "strjoin accepts Cell or StringArray of char/string rows; other inputs/non-text elements explicit TypeError/UnsupportedSyntax",
+      "refs": [
+        "U-STR-JOIN-INPUT"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:TypeError",
+      "source_pattern": "strjoin non-cell or non-char/string elements"
+    },
+    {
+      "id": "U-STR-OP",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "String ops/methods/strsplit/strjoin/string indexing/cell-of-string mix implemented; multi-row string arrays, full class methods/cellstr pending M4",
+      "refs": [
+        "U-STR-OP"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:TypeError",
+      "source_pattern": "numeric operator on double-quoted string"
+    },
+    {
+      "id": "U-STR-SPLIT-ARGS",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "empty delimiter not in slice; explicit TypeError",
+      "refs": [
+        "U-STR-SPLIT-ARGS"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:TypeError",
+      "source_pattern": "strsplit empty delimiter"
+    },
+    {
+      "id": "U-STRUCT",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "capability_gap",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "AST scalar Value::Struct implemented (nested struct/cell, alias copy-on-assign, subfield errors, field matrix index read/write, field cell read/write/delete/paren assign, struct() scalar constructor, isfield/fieldnames/isstruct/class/logical/disp, ValueTree::Struct, [a,b]=s.c{1:2} cs-list multi-assign); struct array creation/index, single-output brace range read, brace range assignment and CoreVM struct remain explicit UnsupportedSyntax pending M4",
+      "refs": [
+        "U-STRUCT"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "struct('a',{1,2}) struct array / single-output brace range {1:2} / brace range assign / CoreVM struct"
+    },
+    {
+      "id": "U-SYN-CELL-STRUCT",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "AST restricted cell slice implemented (literal/c{i}/growth/disp/iscell/[c{:}]) and minimal AST struct fields implemented; CoreVM cell + full cs-list/cellfun/struct object model pending M4",
+      "refs": [
+        "U-SYN-CELL-STRUCT"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "{} / nested cs-list / struct object model"
+    },
+    {
+      "id": "U-SYN-NESTED",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "top-level single/multi-return functions supported; nested functions and closures planned M4",
+      "refs": [
+        "U-SYN-NESTED"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "nested function / closure"
+    },
+    {
+      "id": "UIR-VERILOOM-DRAFT",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "interface draft_only_reviewed_20261224; not joint until preconditions satisfied",
+      "refs": [
+        "docs/UIR_VERILOOM_INTERFACE_DRAFT.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "UNKNOWN-UNSUPPORTED-TRIAGE",
+      "sources": [
+        "bucket"
+      ],
+      "bucket": "deferred",
+      "owner": "M4",
+      "re_eval_date": "2027-01-25",
+      "reason": "residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver",
+      "refs": [
+        "U-M2-BYTECODE",
+        "U-SYN-CLASSDEF",
+        "docs/RUNTIME_CONTRACT.md"
+      ],
+      "review_status": "pending"
+    },
+    {
+      "id": "U-SYN-CLASSDEF",
+      "sources": [
+        "bucket",
+        "registry"
+      ],
+      "bucket": "design_boundary",
+      "owner": "M5",
+      "re_eval_date": "2027-01-25",
+      "reason": "class system in M5",
+      "refs": [
+        "U-SYN-CLASSDEF"
+      ],
+      "review_status": "pending",
+      "identifier": "matlabc:UnsupportedSyntax",
+      "source_pattern": "classdef/@class"
+    }
+  ],
+  "content_sha256": "06382d7c7ed61a71025ecfdf9125368296fd3da1c98dd65610546d7c803fd351"
+}

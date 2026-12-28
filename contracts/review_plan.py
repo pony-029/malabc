@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+"""review_plan.py - 到期复评清单（boundary_buckets + unsupported.registry 汇总）。"""
+import datetime
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FS_REL = os.path.join('flow', 'fullscale_r1594')
+RC_REL = os.path.join(FS_REL, 'runtime_contracts')
+OUT_REL = os.path.join(RC_REL, 'review_plan.json')
+
+
+def _canon(obj):
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                                    separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def _j(path, default=None):
+    if not os.path.isfile(path):
+        return default
+    try:
+        return json.load(io.open(path, encoding='utf-8'))
+    except Exception:
+        return default
+
+
+def _days_left(date_str):
+    try:
+        d = datetime.date.fromisoformat(date_str)
+    except Exception:
+        return None
+    return (d - datetime.date.today()).days
+
+
+def build(root=ROOT, generated_at=None):
+    buckets = _j(os.path.join(root, RC_REL, 'boundary_buckets.json'), {}) or {}
+    reg = _j(os.path.join(root, RC_REL, 'unsupported.registry.json'), {}) or {}
+    by_id = dict((e.get('id'), e) for e in buckets.get('entries', []))
+    entries = []
+    by_review = {}
+    for e in buckets.get('entries', []):
+        it = {
+            'id': e.get('id'), 'sources': ['bucket'],
+            'bucket': e.get('bucket'), 'owner': e.get('owner'),
+            're_eval_date': e.get('re_eval_date'),
+            'reason': e.get('reason', ''),
+            'refs': e.get('refs', []),
+            'review_status': 'pending',
+        }
+        entries.append(it)
+        by_review[e.get('id')] = it
+    for e in reg.get('entries', []):
+        bid = e.get('id')
+        if bid in by_review:
+            by_review[bid]['sources'].append('registry')
+            by_review[bid]['identifier'] = e.get('identifier')
+            by_review[bid]['source_pattern'] = e.get('source_pattern')
+        else:
+            b = by_id.get(bid, {})
+            entries.append({
+                'id': bid, 'sources': ['registry'],
+                'bucket': b.get('bucket', 'design_boundary'),
+                'owner': e.get('owner') or b.get('owner'),
+                're_eval_date': b.get('re_eval_date') or e.get('re_eval_date'),
+                'reason': e.get('reason', b.get('reason', '')),
+                'identifier': e.get('identifier'),
+                'source_pattern': e.get('source_pattern'),
+                'review_status': 'pending',
+            })
+    entries.sort(key=lambda x: (str(x.get('re_eval_date')), str(x.get('owner')), str(x.get('id'))))
+    dates = [e.get('re_eval_date') for e in entries if e.get('re_eval_date')]
+    next_date = min(dates) if dates else ''
+    body = {
+        'schema': 'matlabc-review-plan/v1',
+        'generated_at': generated_at or datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+        'next_review_date': next_date,
+        'summary': {
+            'entries': len(entries),
+            'buckets': len(buckets.get('entries', [])),
+            'registry': len(reg.get('entries', [])),
+            'owners': sorted(set(e.get('owner') for e in entries if e.get('owner'))),
+        },
+        'entries': entries,
+    }
+    body['content_sha256'] = _canon(body)
+    return body
+
+
+def check(root=ROOT):
+    p = os.path.join(root, OUT_REL)
+    if not os.path.isfile(p):
+        return False, {'errors': ['review_plan.json missing']}, {}
+    try:
+        d = json.load(io.open(p, encoding='utf-8'))
+    except Exception as exc:
+        return False, {'errors': ['invalid json: %s' % exc]}, {}
+    errs = []
+    if d.get('schema') != 'matlabc-review-plan/v1':
+        errs.append('schema')
+    body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
+    if _canon(body) != d.get('content_sha256'):
+        errs.append('content_sha256')
+    rebuilt = build(root, generated_at=d.get('generated_at'))
+    if rebuilt.get('content_sha256') != d.get('content_sha256'):
+        errs.append('source_mismatch')
+    entries = d.get('entries', [])
+    ids = [e.get('id') for e in entries]
+    if len(ids) != len(set(ids)):
+        errs.append('duplicate_id')
+    for e in entries:
+        if not e.get('owner'):
+            errs.append('missing_owner:' + str(e.get('id')))
+        if not e.get('re_eval_date'):
+            errs.append('missing_re_eval_date:' + str(e.get('id')))
+    min_days = _days_left(d.get('next_review_date')) if d.get('next_review_date') else None
+    if isinstance(min_days, int) and min_days < 0:
+        errs.append('overdue:%d' % min_days)
+    info = {
+        'entries': len(entries),
+        'buckets': d.get('summary', {}).get('buckets'),
+        'registry': d.get('summary', {}).get('registry'),
+        'next_review_date': d.get('next_review_date'),
+        'min_days_left': min_days,
+        'errors': errs,
+    }
+    return len(errs) == 0, info, d
+
+
+def selftest_red(root=ROOT):
+    tmp = tempfile.mkdtemp(prefix='reviewplan_red_')
+    try:
+        dst = os.path.join(tmp, FS_REL)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copytree(os.path.join(root, FS_REL), dst)
+        mp = os.path.join(dst, 'runtime_contracts', 'review_plan.json')
+        orig = io.open(mp, 'rb').read()
+        clean_ok = check(tmp)[0]
+
+        def mutate(fn):
+            d = json.loads(orig.decode('utf-8'))
+            fn(d)
+            fn_body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
+            d['content_sha256'] = _canon(fn_body)
+            io.open(mp, 'w', encoding='utf-8', newline='\n').write(
+                json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+
+        try:
+            mutate(lambda d: d['entries'][1].__setitem__('re_eval_date', '2000-01-01'))
+            ok, info, _ = check(tmp)
+            date_caught = (not ok) and any(('source_mismatch' in x or 'overdue' in x)
+                                           for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
+        try:
+            mutate(lambda d: d['entries'].pop(0))
+            ok, info, _ = check(tmp)
+            gap_caught = (not ok) and any('source_mismatch' in x for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
+        restored = check(tmp)[0]
+        checks = {'clean_ok': clean_ok, 'date_tamper_caught': date_caught,
+                  'coverage_gap_caught': gap_caught, 'clean_restored': restored}
+        return all(checks.values()), checks
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '--write' in argv:
+        body = build()
+        io.open(os.path.join(ROOT, OUT_REL), 'w', encoding='utf-8', newline='\n').write(
+            json.dumps(body, ensure_ascii=False, indent=2) + '\n')
+        print('REVIEW-PLAN:', {'entries': len(body['entries']),
+                              'sha16': body['content_sha256'][:16]})
+        return 0
+    if '--selftest-red' in argv:
+        ok, checks = selftest_red()
+        print('REVIEW-PLAN-SELFTEST-RED:', dict(checks, ok=ok))
+        return 0 if ok else 1
+    ok, info, _ = check()
+    print('REVIEW-PLAN:', dict(info, ok=ok))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

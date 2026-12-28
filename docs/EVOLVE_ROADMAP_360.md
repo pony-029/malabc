@@ -362,11 +362,11 @@
 # DECISIONS:PLAN v1 —— 分隔符是 `|`；列：phase | decision | review_by_days | reason
 # phase ∈ {A,B,C,D,E}；decision ∈ {do,drop,defer}；review_by_days ≥ 1；reason ≥ 12 字
 # 裁决过期即红（本条由 check_all 的仓级闸门现算，不靠人记）。
-A | defer | 30 | 异步调用链需要 T1 边表先定稿；近 300 提交只有 33 次碰产品代码，带宽不够
-B | defer | 30 | unresolved 四类分母尚未齐，先把分母建起来再谈跳转
-C | defer | 30 | 三处对齐还没有差集分母，现在做只能得到一个不可证伪的数
+A | defer | 30 | 2026-12-28复审：异步调用链仍待 T1 边表定稿；当前轮次带宽集中在工程转换与运行时切片，继续暂缓
+B | defer | 30 | 2026-12-28复审：unresolved 四类分母仍未齐；先把分母建起来再谈跳转
+C | defer | 30 | 2026-12-28复审：三处对齐仍缺差集分母，现在做只能得到不可证伪的数
 D | drop  | 180 | 双向互转与当前产品口径（分析 + 单函数契约式转换）冲突，如要做应重新立项
-E | defer | 30 | 自治（--evolve）依赖 A–D 的边表与分母，现在做只能绕过前四段
+E | defer | 30 | 2026-12-28复审：自治（--evolve）仍依赖 A–D 的边表与分母，继续暂缓
 ```
 
 > 整理：**A/B/C/E = defer（30 天复审），D = drop（180 天复审）**。
