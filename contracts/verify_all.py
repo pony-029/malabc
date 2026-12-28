@@ -645,6 +645,7 @@ def main():
     bb_ok,bb_info,_=BB.check(ROOT); print('VERIFY-ALL-BOUNDARY-BUCKETS:',dict(bb_info,ok=bb_ok)); good=good and bb_ok
     cpm_ok,cpm_info,_=CPM.check(ROOT); print('VERIFY-ALL-CAPABILITY-MATRIX:',dict(cpm_info,ok=cpm_ok)); good=good and cpm_ok
     edp_ok,edp_info,_=EDP.check(ROOT); print('VERIFY-ALL-EXTERNAL-DEPS:',dict(edp_info,ok=edp_ok)); good=good and edp_ok
+    sm_ok,sm_info=EDP.optional_gate(ROOT); print('VERIFY-ALL-EXTERNAL-DEPS-SCAN:',dict(sm_info,ok=sm_ok)); good=good and sm_ok
     fresh={'runtime_unit_tests':False,'contracts_tests':False,'corevm_parity_ledger':False}
     if a.with_runtime:
         t=subprocess.run(['cargo','test','--manifest-path',os.path.join(ROOT,'rust','matlabc-runtime','Cargo.toml'),'--quiet'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,timeout=300)

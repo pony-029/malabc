@@ -221,7 +221,7 @@
       }
     },
     "verify_chain": {
-      "generation": 104,
+      "generation": 105,
       "all_green": true
     }
   }

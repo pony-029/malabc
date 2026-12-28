@@ -68,6 +68,20 @@ def check_mir_file(path, root=ROOT):
     return len(drift) == 0, {"counts": counts, "recorded": recorded, "drift": drift}
 
 
+def optional_gate(root=ROOT, mir_path=None):
+    """Optional CI hook: when a signal MIR path is available, enforce drift=0;
+    otherwise report an explicit skip with reason (never silent pass)."""
+    path = mir_path or os.environ.get("MALABC_SIGNAL_MIR", "")
+    if not path:
+        return True, {"skipped": True, "skip_reason": "MALABC_SIGNAL_MIR not set"}
+    if not os.path.isfile(path):
+        return True, {"skipped": True, "skip_reason": "mir file not found: " + path}
+    ok, info = check_mir_file(path, root)
+    info["skipped"] = False
+    info["mir_path"] = path
+    return ok, info
+
+
 def build(root=ROOT, generated_at=None):
     ext = _j(root, os.path.join(FS_REL, 'external_projects_ledger.json'), {})
     known_projects = [p.get('name') for p in ext.get('projects', [])]
@@ -189,8 +203,14 @@ def selftest_red(root=ROOT):
         restored = check(tmp)[0]
         sc = scan_mir_text("unmapped:op:OP-INDEX:__t:fft:signal\nunmapped:x=hilbert(signal);\n")
         scan_ok = sc.get('fft') == 1 and sc.get('hilbert') == 1 and sc.get('randn') == 0
+        dm = os.path.join(tmp, 'drift.mir')
+        io.open(dm, 'w', encoding='utf-8', newline='\n').write(
+            "unmapped:x=fft(a);\nunmapped:y=fft(b);\n")
+        okd, _infod = optional_gate(tmp, dm)
+        drift_caught = not okd
         checks = {'clean_ok': clean_ok, 'counted_numeric_caught': counted_caught,
                   'coverage_gap_caught': gap_caught, 'scan_ok': scan_ok,
+                  'mir_drift_caught': drift_caught,
                   'clean_restored': restored}
         return all(checks.values()), checks
     finally:
