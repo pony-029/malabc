@@ -1,13 +1,13 @@
 {
   "schema": "matlabc-capability-matrix/v1",
-  "generated_at": "2026-12-28 11:13:42",
+  "generated_at": "2026-12-28 13:22:30",
   "layers": {
     "matlab_core": "MATLAB-Core 一致子集：value_migrated/md_core 样本与实现一致；不宣称完整 MATLAB 100%",
     "superset_extension": "本项目超集：确定性契约/签名验收链/嵌入式 workspace 约束/审计",
     "unsupported_registry": "UNKNOWN/UNSUPPORTED/known 显式边界：design_boundary/capability_gap/deferred/known，带 owner/reason/re_eval_date，不永久豁免"
   },
   "layer_counts": {
-    "unsupported_registry": 41,
+    "unsupported_registry": 40,
     "matlab_core": 17,
     "implementation_detail": 1,
     "superset_extension": 3
@@ -70,18 +70,6 @@
       "re_eval_date": "2027-01-25",
       "refs": [
         "U-OP-MATDIV"
-      ],
-      "source": "boundary_buckets.entries"
-    },
-    {
-      "id": "U-OP-IDX2-GROWTH",
-      "layer": "unsupported_registry",
-      "status": "design_boundary",
-      "owner": "M4",
-      "reason": "2-D assignment growth not yet in slice; reads report MATLAB:badsubscript",
-      "re_eval_date": "2027-01-25",
-      "refs": [
-        "U-OP-IDX2-GROWTH"
       ],
       "source": "boundary_buckets.entries"
     },
@@ -920,14 +908,14 @@
       "status": "verified",
       "evidence": "flow/fullscale_r1594/verify_chain_history.jsonl",
       "metrics": {
-        "all_green": true,
-        "generation_present": true
+        "records_present": true,
+        "all_green_ever": true
       }
     }
   ],
   "sources": {
-    "registry_entries": 18,
-    "boundary_buckets_entries": 33,
+    "registry_entries": 17,
+    "boundary_buckets_entries": 32,
     "value_boundary_entries": 26,
     "failure_samples_total": 202,
     "external_projects": [
@@ -950,5 +938,5 @@
     ]
   },
   "policy": "no permanent waiver; skip/unsupported do not count as pass",
-  "content_sha256": "c4b6ddb67f0aab3a4e9a76b2dd48521d08f3c00ee495a25d16d0a3ec2a0e6768"
+  "content_sha256": "1006ce0247ede68458db42164aa42fe9f0f954c9008854e8f9b873f7ea2a93c6"
 }

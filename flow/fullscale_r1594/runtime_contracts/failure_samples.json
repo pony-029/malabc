@@ -977,11 +977,20 @@
     },
     {
       "id": "IDX-05",
-      "category": "index/growth-2d-error",
+      "category": "index/growth-2d-success",
       "source": "A=[1 2;3 4]; A(2,3)=9;",
-      "expect_error": "MATLAB:badsubscript",
-      "check_kind": "executable",
-      "implemented": true
+      "check_kind": "structured",
+      "implemented": true,
+      "expect_vars": {
+        "A": [
+          1,
+          3,
+          2,
+          4,
+          0,
+          9
+        ]
+      }
     },
     {
       "id": "OP-01",
@@ -2482,5 +2491,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "c5ef7f91087b2d9d0f7882234cc0b0a0d1ca3fffdb6e633b6b9ea5bb1a2336cc"
+  "content_sha256": "b9cb23505559552101433a75995eb7371eef206b480e04d44ee66abb489835ae"
 }

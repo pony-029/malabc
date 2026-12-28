@@ -425,14 +425,6 @@
         }
       }
     },
-    "U-OP-IDX2-GROWTH": {
-      "reason": "2-D indexed growth explicit badsubscript sample",
-      "evidence": {
-        "samples": [
-          "IDX-05"
-        ]
-      }
-    },
     "U-OP-MATDIV": {
       "reason": "matrix division operator explicit UnsupportedOperator sample",
       "evidence": {
@@ -510,9 +502,9 @@
     "guarded_unsupported": 8,
     "md_core": 1,
     "implementation_detail": 1,
-    "registry_total": 18,
+    "registry_total": 17,
     "registry_guarded": 8,
-    "registry_allowlisted": 10
+    "registry_allowlisted": 9
   },
   "string_array_design": {
     "status": "implemented_minimal_rows",
@@ -521,7 +513,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "36ae8509ff1380692265999dbe15390c3a6e5b811e98ac0fdf2aa37462fdb722",
+  "content_sha256": "6c597be20872eca45de307e7e0ab021d3f79bc53952f649b9b2b9bde053f509a",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-boundary-buckets/v1",
-  "generated_at": "2026-12-28 11:13:40",
+  "generated_at": "2026-12-28 12:54:43",
   "expiry_policy": "verify_all fails any entry with re_eval_date < today; no permanent waiver",
   "buckets": [
     "design_boundary",
@@ -9,7 +9,7 @@
     "known"
   ],
   "counts": {
-    "design_boundary": 19,
+    "design_boundary": 18,
     "capability_gap": 4,
     "deferred": 9,
     "known": 1
@@ -63,16 +63,6 @@
       "re_eval_date": "2027-01-25",
       "refs": [
         "U-OP-MATDIV"
-      ]
-    },
-    {
-      "id": "U-OP-IDX2-GROWTH",
-      "bucket": "design_boundary",
-      "owner": "M4",
-      "reason": "2-D assignment growth not yet in slice; reads report MATLAB:badsubscript",
-      "re_eval_date": "2027-01-25",
-      "refs": [
-        "U-OP-IDX2-GROWTH"
       ]
     },
     {
@@ -374,5 +364,5 @@
       ]
     }
   ],
-  "content_sha256": "7f623d8e73f185c1bc5d794d585e82085a938456553a5e0dc02a2f075a1e46c8"
+  "content_sha256": "e858d92bd59be1ab3b9fd5082ceea32c55e128ab1965bd0553960c3b18af9d32"
 }

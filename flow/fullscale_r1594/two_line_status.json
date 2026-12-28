@@ -209,19 +209,19 @@
         "implementation_detail": 1,
         "md_core": 1
       },
-      "registry_total": 18
+      "registry_total": 17
     },
     "boundary_buckets": {
-      "entries": 33,
+      "entries": 32,
       "counts": {
-        "design_boundary": 19,
+        "design_boundary": 18,
         "capability_gap": 4,
         "deferred": 9,
         "known": 1
       }
     },
     "verify_chain": {
-      "generation": 101,
+      "generation": 104,
       "all_green": true
     }
   }

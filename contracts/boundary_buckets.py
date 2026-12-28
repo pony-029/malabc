@@ -5,7 +5,7 @@ Usage:
     python contracts/boundary_buckets.py --write
     python contracts/boundary_buckets.py --check
 """
-import datetime, hashlib, io, json, os, shutil, sys, tempfile, time
+import datetime, hashlib, io, json, os, re, shutil, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REG = os.path.join(ROOT, 'flow', 'fullscale_r1594', 'runtime_contracts', 'unsupported.registry.json')
 FAIL = os.path.join(ROOT, 'flow', 'fullscale_r1594', 'runtime_contracts', 'failure_samples.json')
@@ -158,7 +158,7 @@ def selftest_red(root=ROOT):
             orig = io.open(dp, 'rb').read()
             try:
                 txt = orig.decode('utf-8')
-                bad = txt.replace('design_boundary 19', 'design_boundary 99', 1)
+                bad = re.sub(r'design_boundary \d+', 'design_boundary 99', txt, count=1)
                 if bad == txt:
                     return False
                 io.open(dp, 'wb').write(bad.encode('utf-8'))

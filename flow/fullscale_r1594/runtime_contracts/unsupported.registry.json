@@ -48,15 +48,6 @@
       "re_eval_date": "2027-01-25"
     },
     {
-      "id": "U-OP-IDX2-GROWTH",
-      "kind": "index",
-      "identifier": "matlabc:UnsupportedOperator",
-      "source_pattern": "A(i,j)=v beyond bounds",
-      "reason": "2-D assignment growth not yet in slice; reads report MATLAB:badsubscript",
-      "owner": "M4",
-      "re_eval_date": "2027-01-25"
-    },
-    {
       "id": "U-M2-BYTECODE",
       "kind": "runtime",
       "identifier": "matlabc:UnsupportedSyntax",
@@ -165,5 +156,5 @@
       "re_eval_date": "2027-01-25"
     }
   ],
-  "content_sha256": "8d47583d74a52aa294807bc9884050586818fdd4edc9465f060a7366083d4034"
+  "content_sha256": "f0c00ac5906e8a3d2e6b3c64b1aa782c09b0042c1a758e9d979060daae0c6bd4"
 }
