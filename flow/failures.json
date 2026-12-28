@@ -5948,6 +5948,28 @@
    "symptom": "no_guessing_without_truth 只是布尔策略，缺具体真值文件与门禁校验",
    "title": "语义迁移的真值来源账本需被复评门禁校验且能拒绝非法source_type",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "727dbde9",
+   "id": "F542",
+   "root_cause": "单一样本无法同时锁定满行秩成功与秩亏拒绝",
+   "rule": "新增OP-02 x=[1 2]/[0 0] expect matlabc:UnsupportedOperator executable样本；U-OP-MATDIV allowlist evidence增OP-02；samples 202→203并同步摘要/binding/矩阵/文档",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "OP-01迁成功后U-OP-MATDIV allowlist仅有成功样本，秩亏/奇异边界无失败样本",
+   "title": "秩亏mrdivide必须有独立负样本锁定UnsupportedOperator边界",
+   "witness": "flow/fullscale_r1594/runtime_contracts/failure_samples.json"
+  },
+  {
+   "commit": "727dbde9",
+   "id": "F543",
+   "root_cause": "check source_mismatch把review_status也锁死pending，真实复核无法写回",
+   "rule": "source compare归一化review_status为pending，content_sha仍锁全字段；selftest增reviewed_transition_ok/bad_status_caught/overdue_pending_caught；truth_problems交叉校验failure_samples.truth_source必须存在",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "review_plan selftest只测日期/覆盖篡改，未验证reviewed流转与非法review_status/到期pending",
+   "title": "复评清单状态流转必须可写入reviewed且拒绝非法状态/到期pending",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
