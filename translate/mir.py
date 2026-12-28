@@ -2919,14 +2919,15 @@ _RANGE_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*|\d+)\s*:\s*"
 
 _PAREN_RANGE_TRANSPOSE_RE = re.compile(
     r"^([A-Za-z_]\w*)\s*=\s*\(\s*([^()]+?)\s*:\s*([^()]+?)\s*\)'\s*"
-    r"(?:([*/])\s*([A-Za-z_]\w*|\d+(?:\.\d+)?))?\s*;?$")
+    r"((?:[*/]\s*(?:[A-Za-z_]\w*|\d+(?:\.\d+)?)\s*)*)\s*;?$")
 
 
 def _lower_paren_range_transpose(out, code, idx_counter, known_ops):
-    """`y = (lo:hi)' / k` 或 `y = (lo:hi)' * k`（仅简单端点/因子）。
+    """`y = (lo:hi)'` 以及后续链式 `*k` / `/k`（简单端点/因子）。
 
-    OP-RANGE 生成行向量 -> OP-TRANSPOSE -> OP-DIV/MUL；表达式端点先经
-    _lower_binary 落临时量。复杂嵌套表达式仍返回 False 走 unmapped。
+    OP-RANGE 生成行向量 -> OP-TRANSPOSE -> 依次 OP-DIV/MUL；端点表达式优先
+    _lower_binary，失败再尝试 _lower_expr（只吸收无括号嵌套的简单表达式）。
+    复杂表达式仍返回 False 走 unmapped。
     """
     if "OP-RANGE" not in known_ops or "OP-TRANSPOSE" not in known_ops:
         return False
@@ -2941,17 +2942,23 @@ def _lower_paren_range_transpose(out, code, idx_counter, known_ops):
         if re.match(r"^(?:\d+|[A-Za-z_]\w*)$", txt):
             return txt
         sp = _split_top(txt)
-        if not sp:
-            return None
-        left, op, right = sp
-        l, r = _strip_outer_parens(left).strip(), _strip_outer_parens(right).strip()
-        if not re.match(r"^(?:\d+|[A-Za-z_]\w*)$", l) or not re.match(r"^(?:\d+|[A-Za-z_]\w*)$", r):
-            return None
+        if sp:
+            left, op, right = sp
+            l, r = _strip_outer_parens(left).strip(), _strip_outer_parens(right).strip()
+            if re.match(r"^(?:\d+|[A-Za-z_]\w*)$", l) and re.match(r"^(?:\d+|[A-Za-z_]\w*)$", r):
+                idx_counter[0] += 1
+                tmp = "__rb%d" % idx_counter[0]
+                if _lower_binary(tmp, l, op, r, set(), out.append, idx_counter, 0, shapes):
+                    return tmp
+                idx_counter[0] -= 1
+                return None
+        mark, c0 = len(out), idx_counter[0]
         idx_counter[0] += 1
         tmp = "__rb%d" % idx_counter[0]
-        if _lower_binary(tmp, l, op, r, set(), out.append, idx_counter, 0, shapes):
+        if _lower_expr(tmp, txt, set(), out.append, idx_counter, 0, shapes):
             return tmp
-        idx_counter[0] -= 1
+        del out[mark:]
+        idx_counter[0] = c0
         return None
 
     lo = _atom(m.group(2))
@@ -2961,15 +2968,24 @@ def _lower_paren_range_transpose(out, code, idx_counter, known_ops):
     idx_counter[0] += 1
     rng = "__rng%d" % idx_counter[0]
     out.append("op:OP-RANGE:%s:%s:%s" % (rng, lo, hi))
-    op, rhs = m.group(4), m.group(5)
-    if op:
-        idx_counter[0] += 1
-        tr = "__tr%d" % idx_counter[0]
-        out.append("op:OP-TRANSPOSE:%s:%s" % (tr, rng))
+    tail = m.group(4) or ""
+    ops = re.findall(r"([*/])\s*([A-Za-z_]\w*|\d+(?:\.\d+)?)", tail)
+    idx_counter[0] += 1
+    tr = "__tr%d" % idx_counter[0]
+    out.append("op:OP-TRANSPOSE:%s:%s" % (tr, rng))
+    prev = tr
+    if not ops:
+        out.append("op:OP-ABS:%s:%s" % (m.group(1), prev))
+        return True
+    for i, (op, rhs) in enumerate(ops):
         oid = "OP-DIV" if op == "/" else "OP-MUL"
-        out.append("op:%s:%s:%s:%s" % (oid, m.group(1), tr, rhs.strip()))
-    else:
-        out.append("op:OP-TRANSPOSE:%s:%s" % (m.group(1), rng))
+        if i == len(ops) - 1:
+            dst = m.group(1)
+        else:
+            idx_counter[0] += 1
+            dst = "__rc%d" % idx_counter[0]
+        out.append("op:%s:%s:%s:%s" % (oid, dst, prev, rhs.strip()))
+        prev = dst
     return True
 
 
@@ -4354,6 +4370,9 @@ def _selftest(argv=None):
     _rt, _ = to_mir("function y=f(N)\ny=(0:N-1)' / 2;\nend\n")
     chk("OP-RANGE" in _rt and "OP-TRANSPOSE" in _rt and "OP-DIV" in _rt and "unmapped:" not in _rt,
         "range+转置+标量除表达式降级为 OP-RANGE/OP-TRANSPOSE/OP-DIV")
+    _rchain, _ = to_mir("function y=f(N,fs)\ny=(0:N-1)' * fs / N;\nend\n")
+    chk(_rchain.count("OP-MUL") >= 1 and _rchain.count("OP-DIV") >= 1 and "unmapped:" not in _rchain,
+        "range+转置后链式 */ 标量因子降级")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")
