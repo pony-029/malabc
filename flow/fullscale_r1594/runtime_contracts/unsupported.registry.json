@@ -43,7 +43,7 @@
       "kind": "operator",
       "identifier": "matlabc:UnsupportedOperator",
       "source_pattern": "matrix / or vector *",
-      "reason": "vertical slice supports scalar broadcast and 2-D matmul; extend M3",
+      "reason": "vertical slice supports scalar broadcast, 2-D matmul and full-row-rank mrdivide least squares via normal equations; rank-deficient pinv/SVD and general matrix division remain boundary",
       "owner": "M3",
       "re_eval_date": "2027-01-25"
     },
@@ -156,5 +156,5 @@
       "re_eval_date": "2027-01-25"
     }
   ],
-  "content_sha256": "f0c00ac5906e8a3d2e6b3c64b1aa782c09b0042c1a758e9d979060daae0c6bd4"
+  "content_sha256": "0e9d286a614cbce9b2802fcad16d5910c9eeb52972339e0f800c4d50d3bf40e4"
 }

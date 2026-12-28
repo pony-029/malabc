@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-review-plan/v1",
-  "generated_at": "2026-12-28 21:50:14",
+  "generated_at": "2026-12-28 22:22:01",
   "next_review_date": "2027-01-25",
   "policy": {
     "no_guessing_without_truth": true,
@@ -555,5 +555,5 @@
       "source_pattern": "classdef/@class"
     }
   ],
-  "content_sha256": "6f863ad2333beffa058d0dda394987890290e24b44ad4ffb9539497c9ed72cd6"
+  "content_sha256": "c6f88c08bce1d11abbaee258059c65d9163542a2b09120bab220a46273d8ad31"
 }

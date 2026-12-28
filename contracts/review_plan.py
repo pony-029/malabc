@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FS_REL = os.path.join('flow', 'fullscale_r1594')
 RC_REL = os.path.join(FS_REL, 'runtime_contracts')
 OUT_REL = os.path.join(RC_REL, 'review_plan.json')
+TRUTH_REL = os.path.join(RC_REL, 'truth_sources.json')
 
 
 def _canon(obj):
@@ -96,6 +97,43 @@ def build(root=ROOT, generated_at=None):
     return body
 
 
+def truth_problems(root=ROOT):
+    pth = os.path.join(root, TRUTH_REL)
+    if not os.path.isfile(pth):
+        return ['truth_sources.json missing'], 0
+    try:
+        t = json.load(io.open(pth, encoding='utf-8'))
+    except Exception as exc:
+        return ['truth invalid json: %s' % exc], 0
+    errs = []
+    if t.get('schema') != 'matlabc-truth-sources/v1':
+        errs.append('truth schema')
+    body = dict((k, v) for k, v in t.items() if k != 'content_sha256')
+    if _canon(body) != t.get('content_sha256'):
+        errs.append('truth content_sha256')
+    pol = t.get('policy', {})
+    if pol.get('no_guessing_without_truth') is not True:
+        errs.append('truth policy')
+    allowed = set(pol.get('allowed_source_types', []))
+    cases = set()
+    fs = _j(os.path.join(root, RC_REL, 'failure_samples.json'), {}) or {}
+    for c in fs.get('cases', []):
+        cases.add(c.get('id'))
+    srcs = t.get('sources', [])
+    if not srcs:
+        errs.append('truth sources empty')
+    for s in srcs:
+        if s.get('source_type') not in allowed:
+            errs.append('truth bad source_type:' + str(s.get('id')))
+        if s.get('case_id') not in cases:
+            errs.append('truth missing case:' + str(s.get('case_id')))
+        if not isinstance(s.get('expected'), dict) or not s.get('expected'):
+            errs.append('truth missing expected:' + str(s.get('id')))
+        if not s.get('derivation'):
+            errs.append('truth missing derivation:' + str(s.get('id')))
+    return ['truth:' + e for e in errs], len(srcs)
+
+
 def check(root=ROOT):
     p = os.path.join(root, OUT_REL)
     if not os.path.isfile(p):
@@ -138,12 +176,16 @@ def check(root=ROOT):
             pending += 1
     if isinstance(min_days, int) and min_days < 0 and pending:
         errs.append('unreviewed_after_due:%d' % pending)
+    terrs, tn = truth_problems(root)
+    errs.extend(terrs)
     info = {
         'entries': len(entries),
         'buckets': d.get('summary', {}).get('buckets'),
         'registry': d.get('summary', {}).get('registry'),
         'next_review_date': d.get('next_review_date'),
         'min_days_left': min_days,
+        'truth_sources': tn,
+        'truth_ok': len(terrs) == 0,
         'errors': errs,
     }
     return len(errs) == 0, info, d
@@ -180,9 +222,23 @@ def selftest_red(root=ROOT):
             gap_caught = (not ok) and any('source_mismatch' in x for x in info.get('errors', []))
         finally:
             io.open(mp, 'wb').write(orig)
+        tp = os.path.join(dst, 'runtime_contracts', 'truth_sources.json')
+        origt = io.open(tp, 'rb').read()
+        try:
+            td = json.loads(origt.decode('utf-8'))
+            td['sources'][0]['source_type'] = 'unverified_guess'
+            td['content_sha256'] = _canon(dict((k, v) for k, v in td.items() if k != 'content_sha256'))
+            io.open(tp, 'w', encoding='utf-8', newline='\n').write(
+                json.dumps(td, ensure_ascii=False, indent=2) + '\n')
+            ok, info, _ = check(tmp)
+            truth_caught = (not ok) and any('truth bad source_type' in x for x in info.get('errors', []))
+        finally:
+            io.open(tp, 'wb').write(origt)
         restored = check(tmp)[0]
         checks = {'clean_ok': clean_ok, 'date_tamper_caught': date_caught,
-                  'coverage_gap_caught': gap_caught, 'clean_restored': restored}
+                  'coverage_gap_caught': gap_caught,
+                  'truth_tamper_caught': truth_caught,
+                  'clean_restored': restored}
         return all(checks.values()), checks
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

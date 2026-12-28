@@ -994,11 +994,17 @@
     },
     {
       "id": "OP-01",
-      "category": "operator/matrix-div-error",
+      "category": "operator/matrix-div-full-rank-success",
       "source": "A=[1 2;3 4]; x=A/[1 2];",
-      "expect_error": "matlabc:UnsupportedOperator",
-      "check_kind": "executable",
-      "implemented": true
+      "check_kind": "structured",
+      "implemented": true,
+      "expect_vars": {
+        "x": [
+          1.0,
+          2.2
+        ]
+      },
+      "truth_source": "TRUTH-OP-01-MRDIV"
     },
     {
       "id": "STR-35",
@@ -2491,5 +2497,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "b9cb23505559552101433a75995eb7371eef206b480e04d44ee66abb489835ae"
+  "content_sha256": "7e167a191f62e08d7692ef29dd84077dfa1153363371b9db427ee1ccde44f52c"
 }

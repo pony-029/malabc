@@ -1,0 +1,27 @@
+{
+  "schema": "matlabc-truth-sources/v1",
+  "policy": {
+    "no_guessing_without_truth": true,
+    "allowed_source_types": [
+      "matlab_recorded",
+      "octave_recorded",
+      "math_identity"
+    ]
+  },
+  "sources": [
+    {
+      "id": "TRUTH-OP-01-MRDIV",
+      "case_id": "OP-01",
+      "source_type": "math_identity",
+      "derivation": "A/[1 2] = least-squares mrdivide via normal equations: X = A*B^T*(B*B^T)^-1 = [1; 2.2] (B=[1 2], A=[1 2;3 4])",
+      "expected": {
+        "x": [
+          1.0,
+          2.2
+        ]
+      },
+      "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples OP-01 structured"
+    }
+  ],
+  "content_sha256": "43bc2aaf6d70a1c6fd864d3abc0af737584c847a46d8f081bf7f972b5f14eb9a"
+}
