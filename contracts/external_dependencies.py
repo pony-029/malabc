@@ -32,7 +32,15 @@ DEPS = [
 PROJECT_SCANS = {
     'signal_toolkit_matlab': {'fft': 1, 'ifft': 2, 'hilbert': 1, 'interp1': 1, 'randn': 1, 'cumsum': 1, 'square': 1},
     'yalmip': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 6, 'randn': 36, 'cumsum': 13, 'square': 1},
+    'exportfig': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 3, 'randn': 0, 'cumsum': 0, 'square': 1},
+    'jsonlab': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 0, 'randn': 2, 'cumsum': 5, 'square': 0},
 }
+PROJECT_ENVS = [
+    ('MALABC_SIGNAL_MIR', 'signal_toolkit_matlab'),
+    ('MALABC_YALMIP_MIR', 'yalmip'),
+    ('MALABC_EXPORTFIG_MIR', 'exportfig'),
+    ('MALABC_JSONLAB_MIR', 'jsonlab'),
+]
 
 
 def _canon(obj):
@@ -85,12 +93,11 @@ def optional_gate(root=ROOT, mir_path=None):
         info["skipped"] = False
         info["mir_path"] = mir_path
         return ok, info
-    envs = [('MALABC_SIGNAL_MIR', 'signal_toolkit_matlab'),
-            ('MALABC_YALMIP_MIR', 'yalmip')]
+    envs = PROJECT_ENVS
     present = [(e, p) for e, p in envs if os.environ.get(e, '')]
     if not present:
         return True, {"skipped": True,
-                      "skip_reason": "MALABC_SIGNAL_MIR/MALABC_YALMIP_MIR not set"}
+                      "skip_reason": "/".join(e for e, _ in PROJECT_ENVS) + " not set"}
     scans, missing, ok = [], [], True
     for env, proj in present:
         path = os.environ.get(env, '')

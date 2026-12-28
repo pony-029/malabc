@@ -1,10 +1,129 @@
 {
- "ts": "2026-12-28 21:42:03",
- "total_s": 26.9,
+ "ts": "2026-12-28 21:54:17",
+ "total_s": 133.6,
  "gates": [
   {
+   "gate": "check_translate_port.py",
+   "s": 22.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ane.py",
+   "s": 20.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_flow_figures.py",
-   "s": 12.7,
+   "s": 12.9,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_numeric_adversarial.py",
+   "s": 11.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_c_frontend_shapes.py",
+   "s": 11.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_adversarial.py",
+   "s": 5.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_py36_clean.py",
+   "s": 5.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_parity_registry.py",
+   "s": 4.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_dual_track.py",
+   "s": 4.0,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_help_contract.py",
+   "s": 3.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_cerebellum.py",
+   "s": 3.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
+   "s": 3.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_ir_attribution.py",
+   "s": 3.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_runtime_static.py",
+   "s": 3.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_boundary_reverse.py",
+   "s": 2.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_import_graph.py",
+   "s": 2.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_doc_flags.py",
+   "s": 1.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_py_js_frontend_shapes.py",
+   "s": 1.0,
    "ok": true,
    "cached": false,
    "why": ""
@@ -17,8 +136,15 @@
    "why": ""
   },
   {
-   "gate": "check_ane.py",
+   "gate": "check_incremental_parity.py",
    "s": 0.8,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_figure_glyphs.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -31,15 +157,8 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.7,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -52,31 +171,17 @@
    "why": ""
   },
   {
-   "gate": "check_doc_flags.py",
-   "s": 0.4,
+   "gate": "check_baseline.py",
+   "s": 0.3,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
-   "gate": "check_adversarial.py",
+   "gate": "check_flow_diagrams.py",
    "s": 0.3,
    "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_boundary_reverse.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_help_contract.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -94,21 +199,7 @@
    "why": ""
   },
   {
-   "gate": "check_translate_port.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_architecture_docs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_baseline.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -129,27 +220,6 @@
    "why": ""
   },
   {
-   "gate": "check_c_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_cerebellum.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_dual_track.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_eol_convention.py",
    "s": 0.2,
    "ok": true,
@@ -164,14 +234,7 @@
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
+   "gate": "check_gap_attrib.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -179,20 +242,6 @@
   },
   {
    "gate": "check_generated_compiles.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_import_graph.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_ir_attribution.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -248,24 +297,10 @@
    "why": ""
   },
   {
-   "gate": "check_numeric_adversarial.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_operator_impl.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_parity_registry.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -283,20 +318,6 @@
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_py_js_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true,
@@ -308,27 +329,6 @@
    "s": 0.2,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_rule_enforcers.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_runtime_static.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -374,7 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_gap_attrib.py",
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

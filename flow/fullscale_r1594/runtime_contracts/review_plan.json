@@ -1,7 +1,18 @@
 {
   "schema": "matlabc-review-plan/v1",
-  "generated_at": "2026-12-28 21:10:57",
+  "generated_at": "2026-12-28 21:50:14",
   "next_review_date": "2027-01-25",
+  "policy": {
+    "no_guessing_without_truth": true,
+    "all_entries_require_review_by_date": true,
+    "allowed_review_status": [
+      "pending",
+      "reviewed",
+      "deferred",
+      "accepted",
+      "closed"
+    ]
+  },
   "summary": {
     "entries": 32,
     "buckets": 32,
@@ -544,5 +555,5 @@
       "source_pattern": "classdef/@class"
     }
   ],
-  "content_sha256": "06382d7c7ed61a71025ecfdf9125368296fd3da1c98dd65610546d7c803fd351"
+  "content_sha256": "6f863ad2333beffa058d0dda394987890290e24b44ad4ffb9539497c9ed72cd6"
 }

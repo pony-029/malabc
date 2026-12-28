@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-external-dependencies/v1",
-  "generated_at": "2026-12-28 20:49:40",
+  "generated_at": "2026-12-28 21:50:08",
   "policy": {
     "no_silent_stub": true,
     "count_in_numeric": false,
@@ -104,6 +104,24 @@
       "randn": 36,
       "cumsum": 13,
       "square": 1
+    },
+    "exportfig": {
+      "fft": 0,
+      "ifft": 0,
+      "hilbert": 0,
+      "interp1": 3,
+      "randn": 0,
+      "cumsum": 0,
+      "square": 1
+    },
+    "jsonlab": {
+      "fft": 0,
+      "ifft": 0,
+      "hilbert": 0,
+      "interp1": 0,
+      "randn": 2,
+      "cumsum": 5,
+      "square": 0
     }
   },
   "sources": {
@@ -114,5 +132,5 @@
       "signal_toolkit_matlab"
     ]
   },
-  "content_sha256": "2f0c332af8990f0f25a36689a3bc06b7ac3c970fb870a32813573ac8d5b6ab48"
+  "content_sha256": "6a4786663ca933ea583c7b5e01dc27b9969b5236d9a696d97d2ffe4f105d81ad"
 }

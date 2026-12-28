@@ -46,7 +46,7 @@
     },
     "external_projects": {
       "schema": "external-projects-ledger/v1",
-      "generated_at": "2026-12-28 20:49:49",
+      "generated_at": "2026-12-28 21:50:23",
       "command": "python tools/runnable_report.py <project> --recursive",
       "projects": [
         {
@@ -59,7 +59,8 @@
           "error": 0,
           "empty": 0,
           "skipped_reject": 50,
-          "skipped_shape": 35
+          "skipped_shape": 35,
+          "dependency_scan": "--scan-mir _mo_exportfig.mir --project exportfig drift=[] (interp1=3/square=1)"
         },
         {
           "name": "jsonlab",
@@ -71,7 +72,8 @@
           "error": 0,
           "empty": 0,
           "skipped_reject": 313,
-          "skipped_shape": 64
+          "skipped_shape": 64,
+          "dependency_scan": "--scan-mir _mo_jsonlab.mir --project jsonlab drift=[] (randn=2/cumsum=5)"
         },
         {
           "name": "yalmip",
@@ -222,7 +224,7 @@
       }
     },
     "verify_chain": {
-      "generation": 107,
+      "generation": 108,
       "all_green": true
     }
   }

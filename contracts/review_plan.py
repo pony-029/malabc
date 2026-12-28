@@ -79,6 +79,11 @@ def build(root=ROOT, generated_at=None):
         'schema': 'matlabc-review-plan/v1',
         'generated_at': generated_at or datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         'next_review_date': next_date,
+        'policy': {
+            'no_guessing_without_truth': True,
+            'all_entries_require_review_by_date': True,
+            'allowed_review_status': ['pending', 'reviewed', 'deferred', 'accepted', 'closed'],
+        },
         'summary': {
             'entries': len(entries),
             'buckets': len(buckets.get('entries', [])),
@@ -120,6 +125,19 @@ def check(root=ROOT):
     min_days = _days_left(d.get('next_review_date')) if d.get('next_review_date') else None
     if isinstance(min_days, int) and min_days < 0:
         errs.append('overdue:%d' % min_days)
+    pol = d.get('policy', {})
+    if pol.get('no_guessing_without_truth') is not True:
+        errs.append('truth_policy_missing')
+    allowed = set(pol.get('allowed_review_status', []))
+    pending = 0
+    for e in entries:
+        st = e.get('review_status')
+        if st not in allowed:
+            errs.append('bad_review_status:' + str(e.get('id')))
+        if st == 'pending':
+            pending += 1
+    if isinstance(min_days, int) and min_days < 0 and pending:
+        errs.append('unreviewed_after_due:%d' % pending)
     info = {
         'entries': len(entries),
         'buckets': d.get('summary', {}).get('buckets'),
