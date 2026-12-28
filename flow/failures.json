@@ -5904,6 +5904,28 @@
    "symptom": "check_all 报阶段 A/B/C/E 裁决过期1天（>30天复审上限），verify_all虽绿但总门红",
    "title": "路线图阶段裁决到期必须复审刷新，否则 check_all 计划裁决闸门直接红",
    "witness": "docs/EVOLVE_ROADMAP_360.md"
+  },
+  {
+   "commit": "0edebe25",
+   "id": "F538",
+   "root_cause": "工程扫描表与 env 门禁列表硬编码两项",
+   "rule": "PROJECT_SCANS 增 exportfig(interp1 3/square1) 与 jsonlab(randn2/cumsum5)，PROJECT_ENVS 增 MALABC_EXPORTFIG_MIR/MALABC_JSONLAB_MIR，四工程同时设置时 verify_all 分别 drift=[]",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "project_scans 只覆盖 signal+yalmip，exportfig/jsonlab 依赖调用无账本",
+   "title": "外部依赖多工程扫描应覆盖 exportfig/jsonlab，并用独立环境变量接入",
+   "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "0edebe25",
+   "id": "F539",
+   "root_cause": "缺策略字段与允许状态/到期未复评检查",
+   "rule": "review_plan 增 policy.no_guessing_without_truth/all_entries_require_review_by_date/allowed_review_status；check 校验策略、状态合法性，日期过期仍有 pending 报 unreviewed_after_due",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "review_plan 只列 pending 无状态约束；到期后仍 pending 也不会红",
+   "title": "复评清单必须有 no_guessing_without_truth 策略与 review_status 到期门禁",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
