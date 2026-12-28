@@ -5882,6 +5882,28 @@
    "symptom": "external_dependencies 只记录 signal-toolkit 计数，YALMIP 的 interp1/randn/cumsum 等依赖无账本也无法漂移检查",
    "title": "外部依赖账本要按工程分离扫描，不能只绑定 signal 单工程",
    "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "34b32551",
+   "id": "F536",
+   "root_cause": "缺少从 bucket/registry 合并生成的 review_plan 及其摘要/覆盖自证",
+   "rule": "review_plan.py 合并32项(owner/re_eval_date/sources/reason)，写入 review_plan.json；verify_all 增 VERIFY-ALL-REVIEW-PLAN，selftest 注入日期篡改与条目缺失必须红；min_days_left 现算不入摘要避免瞬时漂移",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "32条边界桶+17条registry的复评信息分散，临期缺统一清单与漂移捕获",
+   "title": "到期复评清单要机器生成并接入门禁，不能等临期手凑",
+   "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "34b32551",
+   "id": "F537",
+   "root_cause": "阶段裁决行超过30天未按行复审；review_by_days=30 到期自动变红",
+   "rule": "复审 A/B/C/E 的 defer 行并更新理由（按行 blame 重置龄），保留 D drop；复跑 check_all 确认计划裁决0违规、总门55/55",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "check_all 报阶段 A/B/C/E 裁决过期1天（>30天复审上限），verify_all虽绿但总门红",
+   "title": "路线图阶段裁决到期必须复审刷新，否则 check_all 计划裁决闸门直接红",
+   "witness": "docs/EVOLVE_ROADMAP_360.md"
   }
  ],
  "groups": {
