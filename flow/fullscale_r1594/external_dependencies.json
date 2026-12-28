@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-external-dependencies/v1",
-  "generated_at": "2026-12-28 12:27:49",
+  "generated_at": "2026-12-28 20:49:40",
   "policy": {
     "no_silent_stub": true,
     "count_in_numeric": false,
@@ -86,6 +86,26 @@
       "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
     }
   ],
+  "project_scans": {
+    "signal_toolkit_matlab": {
+      "fft": 1,
+      "ifft": 2,
+      "hilbert": 1,
+      "interp1": 1,
+      "randn": 1,
+      "cumsum": 1,
+      "square": 1
+    },
+    "yalmip": {
+      "fft": 0,
+      "ifft": 0,
+      "hilbert": 0,
+      "interp1": 6,
+      "randn": 36,
+      "cumsum": 13,
+      "square": 1
+    }
+  },
   "sources": {
     "external_projects": [
       "exportfig",
@@ -94,5 +114,5 @@
       "signal_toolkit_matlab"
     ]
   },
-  "content_sha256": "27c1d2695a064b1a6adbfd345cbf6394f2265d31931b2fbae2c9a80f0161a5c1"
+  "content_sha256": "2f0c332af8990f0f25a36689a3bc06b7ac3c970fb870a32813573ac8d5b6ab48"
 }

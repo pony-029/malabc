@@ -46,7 +46,7 @@
     },
     "external_projects": {
       "schema": "external-projects-ledger/v1",
-      "generated_at": "2026-12-28 12:28:00",
+      "generated_at": "2026-12-28 20:49:49",
       "command": "python tools/runnable_report.py <project> --recursive",
       "projects": [
         {
@@ -91,7 +91,8 @@
             "nargout_files": 56,
             "multi_output_assign_files": 677,
             "cross_file_calls": "real MIR call graph sample mir_multi_function_call_extract 1/1 in mapping ledger"
-          }
+          },
+          "dependency_scan": "contracts/external_dependencies.py --scan-mir _mo_yalmip.mir --project yalmip drift=[] (interp1=6/randn=36/cumsum=13/square=1 others0)"
         },
         {
           "name": "signal_toolkit_matlab",
@@ -221,7 +222,7 @@
       }
     },
     "verify_chain": {
-      "generation": 105,
+      "generation": 106,
       "all_green": true
     }
   }

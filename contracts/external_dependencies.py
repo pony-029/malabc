@@ -29,6 +29,10 @@ DEPS = [
     ('cumsum', 1, 'cumulative sum helper not in current C legacy slice'),
     ('square', 1, 'square wave generator from signal toolbox'),
 ]
+PROJECT_SCANS = {
+    'signal_toolkit_matlab': {'fft': 1, 'ifft': 2, 'hilbert': 1, 'interp1': 1, 'randn': 1, 'cumsum': 1, 'square': 1},
+    'yalmip': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 6, 'randn': 36, 'cumsum': 13, 'square': 1},
+}
 
 
 def _canon(obj):
@@ -58,28 +62,50 @@ def scan_mir_text(text):
     return counts
 
 
-def check_mir_file(path, root=ROOT):
+def check_mir_file(path, root=ROOT, project=None):
     text = io.open(path, encoding="utf-8", errors="replace").read()
     counts = scan_mir_text(text)
     d = _j(root, OUT_REL, {}) or {}
-    recorded = dict((e.get("name"), e.get("call_sites_recorded"))
-                    for e in d.get("entries", []))
+    if project:
+        recorded = dict((d.get("project_scans", {}).get(project, {})))
+    else:
+        recorded = dict((e.get("name"), e.get("call_sites_recorded"))
+                        for e in d.get("entries", []))
     drift = [k for k in counts if recorded.get(k) != counts[k]]
     return len(drift) == 0, {"counts": counts, "recorded": recorded, "drift": drift}
 
 
 def optional_gate(root=ROOT, mir_path=None):
-    """Optional CI hook: when a signal MIR path is available, enforce drift=0;
-    otherwise report an explicit skip with reason (never silent pass)."""
-    path = mir_path or os.environ.get("MALABC_SIGNAL_MIR", "")
-    if not path:
-        return True, {"skipped": True, "skip_reason": "MALABC_SIGNAL_MIR not set"}
-    if not os.path.isfile(path):
-        return True, {"skipped": True, "skip_reason": "mir file not found: " + path}
-    ok, info = check_mir_file(path, root)
-    info["skipped"] = False
-    info["mir_path"] = path
-    return ok, info
+    """Optional CI hook: when external project MIR paths are available, enforce
+    drift=0; otherwise report an explicit skip with reason (never silent pass)."""
+    if mir_path is not None:
+        if not os.path.isfile(mir_path):
+            return True, {"skipped": True, "skip_reason": "mir file not found: " + mir_path}
+        ok, info = check_mir_file(mir_path, root, 'signal_toolkit_matlab')
+        info["skipped"] = False
+        info["mir_path"] = mir_path
+        return ok, info
+    envs = [('MALABC_SIGNAL_MIR', 'signal_toolkit_matlab'),
+            ('MALABC_YALMIP_MIR', 'yalmip')]
+    present = [(e, p) for e, p in envs if os.environ.get(e, '')]
+    if not present:
+        return True, {"skipped": True,
+                      "skip_reason": "MALABC_SIGNAL_MIR/MALABC_YALMIP_MIR not set"}
+    scans, missing, ok = [], [], True
+    for env, proj in present:
+        path = os.environ.get(env, '')
+        if not os.path.isfile(path):
+            missing.append({'project': proj, 'env': env,
+                            'skip_reason': 'mir file not found: ' + path})
+            continue
+        ok1, info1 = check_mir_file(path, root, proj)
+        scans.append({'project': proj, 'env': env, 'mir_path': path,
+                      'counts': info1['counts'], 'drift': info1['drift']})
+        ok = ok and ok1
+    if not scans:
+        return True, {"skipped": True, "missing": missing,
+                      "skip_reason": "; ".join(m['skip_reason'] for m in missing)}
+    return ok, {"skipped": False, "scans": scans, "missing": missing}
 
 
 def build(root=ROOT, generated_at=None):
@@ -109,6 +135,7 @@ def build(root=ROOT, generated_at=None):
             'forbidden': ['silent_zero', 'silent_identity', 'approx_stub_in_numeric'],
         },
         'entries': entries,
+        'project_scans': PROJECT_SCANS,
         'sources': {'external_projects': known_projects},
     }
     body['content_sha256'] = _canon(body)
@@ -155,6 +182,13 @@ def check(root=ROOT):
     pol = d.get('policy', {})
     if pol.get('no_silent_stub') is not True or pol.get('count_in_numeric') is not False:
         errs.append('policy_flags')
+    ps = d.get('project_scans', {})
+    for proj, want in PROJECT_SCANS.items():
+        got = ps.get(proj, {})
+        for name, _, _ in DEPS:
+            if got.get(name) != want.get(name):
+                errs.append('project_scan:' + proj + ':' + name)
+                break
     doc = os.path.join(root, 'docs', 'RUNTIME_CONTRACT.md')
     if os.path.isfile(doc):
         txt = io.open(doc, encoding='utf-8', errors='replace').read()
@@ -232,8 +266,12 @@ def main(argv=None):
         if not path or not os.path.isfile(path):
             print('EXTERNAL-DEPS-SCAN: missing mir file')
             return 2
-        ok, info = check_mir_file(path)
-        print('EXTERNAL-DEPS-SCAN:', dict(info, ok=ok))
+        proj = None
+        if '--project' in argv:
+            j = argv.index('--project')
+            proj = argv[j + 1] if j + 1 < len(argv) else None
+        ok, info = check_mir_file(path, ROOT, proj)
+        print('EXTERNAL-DEPS-SCAN:', dict(info, project=proj, ok=ok))
         return 0 if ok else 1
     if '--selftest-red' in argv:
         ok, checks = selftest_red()
