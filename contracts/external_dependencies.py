@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -21,7 +22,7 @@ OUT_REL = os.path.join(FS_REL, 'external_dependencies.json')
 BUCKET_ID = 'C-EXTERNAL-TOOLBOX-DEPS'
 DEPS = [
     ('fft', 1, 'frequency-domain transform from MATLAB toolbox'),
-    ('ifft', 1, 'inverse frequency-domain transform from MATLAB toolbox'),
+    ('ifft', 2, 'inverse frequency-domain transform from MATLAB toolbox'),
     ('hilbert', 1, 'analytic signal / envelope helper from signal toolbox'),
     ('interp1', 1, '1-D interpolation from MATLAB core/toolbox boundary'),
     ('randn', 1, 'random normal generator (nondeterministic environment dependency)'),
@@ -43,6 +44,28 @@ def _j(root, rel, default=None):
         return json.load(io.open(p, encoding='utf-8'))
     except Exception:
         return default
+
+
+def scan_mir_text(text):
+    """Count unmapped dependency call sites in an emitted MIR text."""
+    counts = dict((name, 0) for name, _, _ in DEPS)
+    for ln in (text or "").splitlines():
+        if not ln.startswith("unmapped:"):
+            continue
+        for name, _, _ in DEPS:
+            if re.search(r"\b" + re.escape(name) + r"\b", ln):
+                counts[name] += 1
+    return counts
+
+
+def check_mir_file(path, root=ROOT):
+    text = io.open(path, encoding="utf-8", errors="replace").read()
+    counts = scan_mir_text(text)
+    d = _j(root, OUT_REL, {}) or {}
+    recorded = dict((e.get("name"), e.get("call_sites_recorded"))
+                    for e in d.get("entries", []))
+    drift = [k for k in counts if recorded.get(k) != counts[k]]
+    return len(drift) == 0, {"counts": counts, "recorded": recorded, "drift": drift}
 
 
 def build(root=ROOT, generated_at=None):
@@ -164,8 +187,11 @@ def selftest_red(root=ROOT):
         finally:
             io.open(mp, 'wb').write(orig)
         restored = check(tmp)[0]
+        sc = scan_mir_text("unmapped:op:OP-INDEX:__t:fft:signal\nunmapped:x=hilbert(signal);\n")
+        scan_ok = sc.get('fft') == 1 and sc.get('hilbert') == 1 and sc.get('randn') == 0
         checks = {'clean_ok': clean_ok, 'counted_numeric_caught': counted_caught,
-                  'coverage_gap_caught': gap_caught, 'clean_restored': restored}
+                  'coverage_gap_caught': gap_caught, 'scan_ok': scan_ok,
+                  'clean_restored': restored}
         return all(checks.values()), checks
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -180,6 +206,15 @@ def main(argv=None):
         print('EXTERNAL-DEPS:', {'dependencies': len(body['entries']),
                                  'sha16': body['content_sha256'][:16]})
         return 0
+    if '--scan-mir' in argv:
+        i = argv.index('--scan-mir')
+        path = argv[i + 1] if i + 1 < len(argv) else ''
+        if not path or not os.path.isfile(path):
+            print('EXTERNAL-DEPS-SCAN: missing mir file')
+            return 2
+        ok, info = check_mir_file(path)
+        print('EXTERNAL-DEPS-SCAN:', dict(info, ok=ok))
+        return 0 if ok else 1
     if '--selftest-red' in argv:
         ok, checks = selftest_red()
         print('EXTERNAL-DEPS-SELFTEST-RED:', dict(checks, ok=ok))

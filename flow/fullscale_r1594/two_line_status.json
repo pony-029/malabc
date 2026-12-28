@@ -46,7 +46,7 @@
     },
     "external_projects": {
       "schema": "external-projects-ledger/v1",
-      "generated_at": "2026-12-28 11:13:35",
+      "generated_at": "2026-12-28 12:28:00",
       "command": "python tools/runnable_report.py <project> --recursive",
       "projects": [
         {
@@ -159,7 +159,8 @@
             "policy": "explicit external dependency boundary C-EXTERNAL-TOOLBOX-DEPS; no silent numeric stub"
           },
           "range_chain_note": "freq=(0:N-1)'*fs/N chained * and / lowered via OP-MUL then OP-DIV; 3-part colon ranges remain boundary",
-          "external_dependencies_ledger": "flow/fullscale_r1594/external_dependencies.json"
+          "external_dependencies_ledger": "flow/fullscale_r1594/external_dependencies.json",
+          "dependency_scan": "contracts/external_dependencies.py --scan-mir drift=[] (actual counts ifft=2 others=1)"
         }
       ],
       "fixes_closure16": [
@@ -220,7 +221,7 @@
       }
     },
     "verify_chain": {
-      "generation": 100,
+      "generation": 101,
       "all_green": true
     }
   }

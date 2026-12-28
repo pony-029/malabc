@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-external-dependencies/v1",
-  "generated_at": "2026-12-28 11:12:35",
+  "generated_at": "2026-12-28 12:27:49",
   "policy": {
     "no_silent_stub": true,
     "count_in_numeric": false,
@@ -31,7 +31,7 @@
       "status": "boundary",
       "counted_in_numeric": false,
       "stub_policy": "explicit_unimplemented_only",
-      "call_sites_recorded": 1,
+      "call_sites_recorded": 2,
       "reason": "inverse frequency-domain transform from MATLAB toolbox",
       "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
     },
@@ -94,5 +94,5 @@
       "signal_toolkit_matlab"
     ]
   },
-  "content_sha256": "105b23d1b1944c63ee17a5962ca932738210d1205bdf901304cbe144dabd7e15"
+  "content_sha256": "27c1d2695a064b1a6adbfd345cbf6394f2265d31931b2fbae2c9a80f0161a5c1"
 }

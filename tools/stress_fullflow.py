@@ -363,6 +363,7 @@ def boundary_cases():
         ("tabs", "function y = f(x)\n\ty\t=\tx\t+\t1;\nend\n", "ok"),
         ("line_cont", "function y = f(x)\ny = x + ...\n 1;\nend\n", "ok"),
         ("transpose_str", "function y = f(x)\ny = 'abc';\nend\n", "unmapped"),
+        ("range_step3", "function y = f(n)\ny = (0:1/n:1)';\nend\n", "unmapped"),
         ("empty_name", "function y = (x)\ny = x;\nend\n", "ok"),
         ("huge_ident", "function y = f(x)\n%s = x;\nend\n" % ("a" * 5000),
          "ok"),

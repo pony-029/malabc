@@ -1,24 +1,31 @@
 {
- "ts": "2026-12-28 11:21:25",
- "total_s": 151.7,
+ "ts": "2026-12-28 12:35:17",
+ "total_s": 210.6,
  "gates": [
   {
+   "gate": "check_generated_compiles.py",
+   "s": 76.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_translate_port.py",
-   "s": 25.1,
+   "s": 22.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ane.py",
-   "s": 20.7,
+   "s": 21.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 20.4,
+   "s": 12.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -32,14 +39,7 @@
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_architecture_docs.py",
-   "s": 6.4,
+   "s": 11.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -60,7 +60,7 @@
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 5.0,
+   "s": 4.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -94,15 +94,15 @@
    "why": ""
   },
   {
-   "gate": "check_runtime_static.py",
-   "s": 3.4,
+   "gate": "check_ir_attribution.py",
+   "s": 3.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_ir_attribution.py",
-   "s": 3.2,
+   "gate": "check_runtime_static.py",
+   "s": 3.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -116,7 +116,7 @@
   },
   {
    "gate": "check_import_graph.py",
-   "s": 2.2,
+   "s": 2.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -124,13 +124,6 @@
   {
    "gate": "check_doc_flags.py",
    "s": 1.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flow_diagrams.py",
-   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -150,15 +143,15 @@
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
+   "gate": "check_incremental_parity.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
-   "s": 0.8,
+   "gate": "check_figure_glyphs.py",
+   "s": 0.7,
    "ok": true,
    "cached": false,
    "why": ""
@@ -171,15 +164,36 @@
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
+   "gate": "check_facts_replay.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "gate": "check_tool_selftests.py",
+   "s": 0.5,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_eol_convention.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flow_diagrams.py",
+   "s": 0.3,
    "ok": true,
    "cached": false,
    "why": ""
@@ -192,10 +206,10 @@
    "why": ""
   },
   {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
+   "gate": "check_architecture_docs.py",
+   "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -220,13 +234,6 @@
    "why": ""
   },
   {
-   "gate": "check_eol_convention.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_failures.py",
    "s": 0.2,
    "ok": true,
@@ -234,10 +241,24 @@
    "why": ""
   },
   {
-   "gate": "check_generated_compiles.py",
+   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
-   "cached": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_gap_attrib.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
    "why": ""
   },
   {
@@ -332,13 +353,6 @@
    "why": ""
   },
   {
-   "gate": "check_tour.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_trend.py",
    "s": 0.2,
    "ok": true,
@@ -360,28 +374,14 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_rule_enforcers.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tour.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
