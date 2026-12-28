@@ -5871,6 +5871,17 @@
    "symptom": "0:1/fs:T-1/fs 仍无步长语义，只有边界桶与负样本，未形成决策记录",
    "title": "三段冒号range在legacy C切片正式保持显式拒绝并留复评日",
    "witness": "docs/RUNTIME_CONTRACT.md"
+  },
+  {
+   "commit": "b42d6d8f",
+   "id": "F535",
+   "root_cause": "账本与扫描器单工程硬编码；optional_gate 只认一个环境变量",
+   "rule": "project_scans 记录 signal_toolkit_matlab 与 yalmip 的逐依赖计数；check_mir_file 支持 project；--scan-mir 支持 --project；optional_gate 识别 MALABC_SIGNAL_MIR/MALABC_YALMIP_MIR 并分别比对 drift，缺失仍显式 skip_reason；实测两工程 drift=[]",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "external_dependencies 只记录 signal-toolkit 计数，YALMIP 的 interp1/randn/cumsum 等依赖无账本也无法漂移检查",
+   "title": "外部依赖账本要按工程分离扫描，不能只绑定 signal 单工程",
+   "witness": "contracts/external_dependencies.py"
   }
  ],
  "groups": {
