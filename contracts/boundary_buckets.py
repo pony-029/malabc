@@ -26,6 +26,7 @@ EXTRA = [
  {'id':'UNKNOWN-UNSUPPORTED-TRIAGE','bucket':'deferred','owner':'M4','reason':'residual UNKNOWN/UNSUPPORTED registry entries require periodic capability-matrix triage; no permanent waiver','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','U-SYN-CLASSDEF','docs/RUNTIME_CONTRACT.md']},
  {'id':'C-VARARGIN-NARGOUT-SIGNATURE','bucket':'deferred','owner':'M2','reason':'legacy C conversion fixed signatures cannot express varargin/varargout/nargout without adaptive-signature design; keep explicit boundary; YALMIP has 269 varargin / 194 varargout / 56 nargout files in external ledger','re_eval_date':'2027-01-25','refs':['VARARG-01','U-M2-BYTECODE']},
  {'id':'C-EXTERNAL-TOOLBOX-DEPS','bucket':'deferred','owner':'M2','reason':'external MATLAB toolbox calls in real projects (fft/ifft/hilbert/interp1/randn/cumsum/square) are environment dependencies, not language edges; require explicit dependency boundary or library-backed implementation, never silent numeric stubs','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','docs/RUNTIME_CONTRACT.md']},
+ {'id':'C-RANGE-STEP3','bucket':'deferred','owner':'M2','reason':'start:step:stop three-part colon range (e.g. 0:1/fs:T-1/fs) cannot be represented by step-1 OP-RANGE; needs explicit step semantics or explicit rejection; not silently approximated as contiguous range','re_eval_date':'2027-01-25','refs':['U-M2-BYTECODE','docs/RUNTIME_CONTRACT.md']},
 ]
 def build():
     reg = json.load(io.open(REG, encoding='utf-8'))

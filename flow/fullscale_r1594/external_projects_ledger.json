@@ -1,6 +1,6 @@
 {
   "schema": "external-projects-ledger/v1",
-  "generated_at": "2026-12-28 10:27:29",
+  "generated_at": "2026-12-28 11:13:35",
   "command": "python tools/runnable_report.py <project> --recursive",
   "projects": [
     {
@@ -112,7 +112,8 @@
         ],
         "policy": "explicit external dependency boundary C-EXTERNAL-TOOLBOX-DEPS; no silent numeric stub"
       },
-      "range_chain_note": "freq=(0:N-1)'*fs/N chained * and / lowered via OP-MUL then OP-DIV; 3-part colon ranges remain boundary"
+      "range_chain_note": "freq=(0:N-1)'*fs/N chained * and / lowered via OP-MUL then OP-DIV; 3-part colon ranges remain boundary",
+      "external_dependencies_ledger": "flow/fullscale_r1594/external_dependencies.json"
     }
   ],
   "fixes_closure16": [

@@ -1,13 +1,13 @@
 {
   "schema": "matlabc-capability-matrix/v1",
-  "generated_at": "2026-12-27 22:14:19",
+  "generated_at": "2026-12-28 11:13:42",
   "layers": {
     "matlab_core": "MATLAB-Core 一致子集：value_migrated/md_core 样本与实现一致；不宣称完整 MATLAB 100%",
     "superset_extension": "本项目超集：确定性契约/签名验收链/嵌入式 workspace 约束/审计",
     "unsupported_registry": "UNKNOWN/UNSUPPORTED/known 显式边界：design_boundary/capability_gap/deferred/known，带 owner/reason/re_eval_date，不永久豁免"
   },
   "layer_counts": {
-    "unsupported_registry": 40,
+    "unsupported_registry": 41,
     "matlab_core": 17,
     "implementation_detail": 1,
     "superset_extension": 3
@@ -417,6 +417,19 @@
       "status": "deferred",
       "owner": "M2",
       "reason": "external MATLAB toolbox calls in real projects (fft/ifft/hilbert/interp1/randn/cumsum/square) are environment dependencies, not language edges; require explicit dependency boundary or library-backed implementation, never silent numeric stubs",
+      "re_eval_date": "2027-01-25",
+      "refs": [
+        "U-M2-BYTECODE",
+        "docs/RUNTIME_CONTRACT.md"
+      ],
+      "source": "boundary_buckets.entries"
+    },
+    {
+      "id": "C-RANGE-STEP3",
+      "layer": "unsupported_registry",
+      "status": "deferred",
+      "owner": "M2",
+      "reason": "start:step:stop three-part colon range (e.g. 0:1/fs:T-1/fs) cannot be represented by step-1 OP-RANGE; needs explicit step semantics or explicit rejection; not silently approximated as contiguous range",
       "re_eval_date": "2027-01-25",
       "refs": [
         "U-M2-BYTECODE",
@@ -914,7 +927,7 @@
   ],
   "sources": {
     "registry_entries": 18,
-    "boundary_buckets_entries": 32,
+    "boundary_buckets_entries": 33,
     "value_boundary_entries": 26,
     "failure_samples_total": 202,
     "external_projects": [
@@ -937,5 +950,5 @@
     ]
   },
   "policy": "no permanent waiver; skip/unsupported do not count as pass",
-  "content_sha256": "5b4ed843c7eda3eaa4217bc2b0bb691964adfc2d22bbba84a742d7ac6cb9fb99"
+  "content_sha256": "c4b6ddb67f0aab3a4e9a76b2dd48521d08f3c00ee495a25d16d0a3ec2a0e6768"
 }

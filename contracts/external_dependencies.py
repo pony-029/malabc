@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""external_dependencies.py - 外部 toolbox 依赖机器可读账本（禁止静默桩）。
+
+Usage:
+    python contracts/external_dependencies.py --write
+    python contracts/external_dependencies.py --check
+    python contracts/external_dependencies.py --selftest-red
+"""
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FS_REL = os.path.join('flow', 'fullscale_r1594')
+OUT_REL = os.path.join(FS_REL, 'external_dependencies.json')
+BUCKET_ID = 'C-EXTERNAL-TOOLBOX-DEPS'
+DEPS = [
+    ('fft', 1, 'frequency-domain transform from MATLAB toolbox'),
+    ('ifft', 1, 'inverse frequency-domain transform from MATLAB toolbox'),
+    ('hilbert', 1, 'analytic signal / envelope helper from signal toolbox'),
+    ('interp1', 1, '1-D interpolation from MATLAB core/toolbox boundary'),
+    ('randn', 1, 'random normal generator (nondeterministic environment dependency)'),
+    ('cumsum', 1, 'cumulative sum helper not in current C legacy slice'),
+    ('square', 1, 'square wave generator from signal toolbox'),
+]
+
+
+def _canon(obj):
+    return hashlib.sha256(json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                                    separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def _j(root, rel, default=None):
+    p = os.path.join(root, rel)
+    if not os.path.isfile(p):
+        return default
+    try:
+        return json.load(io.open(p, encoding='utf-8'))
+    except Exception:
+        return default
+
+
+def build(root=ROOT, generated_at=None):
+    ext = _j(root, os.path.join(FS_REL, 'external_projects_ledger.json'), {})
+    known_projects = [p.get('name') for p in ext.get('projects', [])]
+    project = 'signal_toolkit_matlab' if 'signal_toolkit_matlab' in known_projects else (
+        known_projects[0] if known_projects else '')
+    entries = []
+    for name, sites, why in DEPS:
+        entries.append({
+            'name': name,
+            'project': project,
+            'status': 'boundary',
+            'counted_in_numeric': False,
+            'stub_policy': 'explicit_unimplemented_only',
+            'call_sites_recorded': sites,
+            'reason': why,
+            'bucket': BUCKET_ID,
+        })
+    body = {
+        'schema': 'matlabc-external-dependencies/v1',
+        'generated_at': generated_at or time.strftime('%Y-%m-%d %H:%M:%S'),
+        'policy': {
+            'no_silent_stub': True,
+            'count_in_numeric': False,
+            'allowed_outcomes': ['explicit_unimplemented', 'dependency_backed_implementation'],
+            'forbidden': ['silent_zero', 'silent_identity', 'approx_stub_in_numeric'],
+        },
+        'entries': entries,
+        'sources': {'external_projects': known_projects},
+    }
+    body['content_sha256'] = _canon(body)
+    return body
+
+
+def check(root=ROOT):
+    p = os.path.join(root, OUT_REL)
+    if not os.path.isfile(p):
+        return False, {'errors': ['external_dependencies.json missing']}, {}
+    try:
+        d = json.load(io.open(p, encoding='utf-8'))
+    except Exception as exc:
+        return False, {'errors': ['invalid json: %s' % exc]}, {}
+    errs = []
+    if d.get('schema') != 'matlabc-external-dependencies/v1':
+        errs.append('schema')
+    body = {k: v for k, v in d.items() if k != 'content_sha256'}
+    if _canon(body) != d.get('content_sha256'):
+        errs.append('content_sha256')
+    rebuilt = build(root, generated_at=d.get('generated_at'))
+    if rebuilt.get('content_sha256') != d.get('content_sha256'):
+        errs.append('source_mismatch')
+    entries = d.get('entries', [])
+    names = [e.get('name') for e in entries]
+    if len(names) != len(set(names)):
+        errs.append('duplicate_dependency')
+    for want, _, _ in DEPS:
+        if want not in names:
+            errs.append('missing_dependency:' + want)
+    ext = _j(root, os.path.join(FS_REL, 'external_projects_ledger.json'), {})
+    known = set(p.get('name') for p in ext.get('projects', []))
+    buckets = _j(root, os.path.join(FS_REL, 'runtime_contracts', 'boundary_buckets.json'), {})
+    bids = set(e.get('id') for e in buckets.get('entries', []))
+    if BUCKET_ID not in bids:
+        errs.append('bucket_missing:' + BUCKET_ID)
+    for e in entries:
+        if e.get('counted_in_numeric') is not False:
+            errs.append('counted_in_numeric:' + str(e.get('name')))
+        if e.get('stub_policy') != 'explicit_unimplemented_only':
+            errs.append('stub_policy:' + str(e.get('name')))
+        if e.get('project') and e.get('project') not in known:
+            errs.append('unknown_project:' + str(e.get('project')))
+    pol = d.get('policy', {})
+    if pol.get('no_silent_stub') is not True or pol.get('count_in_numeric') is not False:
+        errs.append('policy_flags')
+    doc = os.path.join(root, 'docs', 'RUNTIME_CONTRACT.md')
+    if os.path.isfile(doc):
+        txt = io.open(doc, encoding='utf-8', errors='replace').read()
+        if BUCKET_ID not in txt or '禁止静默映射' not in txt:
+            errs.append('doc_policy_missing')
+    info = {'dependencies': len(entries), 'bucket': BUCKET_ID,
+            'all_no_silent_stub': all(e.get('counted_in_numeric') is False for e in entries),
+            'errors': errs}
+    return len(errs) == 0, info, d
+
+
+def selftest_red(root=ROOT):
+    tmp = tempfile.mkdtemp(prefix='extdeps_red_')
+    try:
+        dst = os.path.join(tmp, FS_REL)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copytree(os.path.join(root, FS_REL), dst)
+        sd = os.path.join(root, 'docs', 'RUNTIME_CONTRACT.md')
+        dd = os.path.join(tmp, 'docs', 'RUNTIME_CONTRACT.md')
+        if os.path.isfile(sd):
+            os.makedirs(os.path.dirname(dd), exist_ok=True)
+            shutil.copyfile(sd, dd)
+        mp = os.path.join(dst, 'external_dependencies.json')
+        orig = io.open(mp, 'rb').read()
+        clean_ok = check(tmp)[0]
+
+        def mutate(fn):
+            d = json.loads(orig.decode('utf-8'))
+            fn(d)
+            d['content_sha256'] = _canon({k: v for k, v in d.items() if k != 'content_sha256'})
+            io.open(mp, 'w', encoding='utf-8', newline='\n').write(
+                json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+
+        try:
+            mutate(lambda d: d['entries'][0].__setitem__('counted_in_numeric', True))
+            ok, info, _ = check(tmp)
+            counted_caught = (not ok) and any('counted_in_numeric' in x for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
+        try:
+            mutate(lambda d: d['entries'].pop(0))
+            ok, info, _ = check(tmp)
+            gap_caught = (not ok) and any('missing_dependency' in x for x in info.get('errors', []))
+        finally:
+            io.open(mp, 'wb').write(orig)
+        restored = check(tmp)[0]
+        checks = {'clean_ok': clean_ok, 'counted_numeric_caught': counted_caught,
+                  'coverage_gap_caught': gap_caught, 'clean_restored': restored}
+        return all(checks.values()), checks
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if '--write' in argv:
+        body = build()
+        io.open(os.path.join(ROOT, OUT_REL), 'w', encoding='utf-8', newline='\n').write(
+            json.dumps(body, ensure_ascii=False, indent=2) + '\n')
+        print('EXTERNAL-DEPS:', {'dependencies': len(body['entries']),
+                                 'sha16': body['content_sha256'][:16]})
+        return 0
+    if '--selftest-red' in argv:
+        ok, checks = selftest_red()
+        print('EXTERNAL-DEPS-SELFTEST-RED:', dict(checks, ok=ok))
+        return 0 if ok else 1
+    ok, info, _ = check()
+    print('EXTERNAL-DEPS:', dict(info, ok=ok))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

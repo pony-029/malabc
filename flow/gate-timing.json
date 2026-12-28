@@ -1,17 +1,10 @@
 {
- "ts": "2026-12-28 10:32:55",
- "total_s": 220.3,
+ "ts": "2026-12-28 11:21:25",
+ "total_s": 151.7,
  "gates": [
   {
-   "gate": "check_generated_compiles.py",
-   "s": 74.8,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_translate_port.py",
-   "s": 21.7,
+   "s": 25.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -25,63 +18,70 @@
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 20.0,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_c_frontend_shapes.py",
-   "s": 11.2,
+   "s": 20.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_numeric_adversarial.py",
-   "s": 11.2,
+   "s": 11.5,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_c_frontend_shapes.py",
+   "s": 11.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_architecture_docs.py",
-   "s": 6.0,
+   "s": 6.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 5.4,
+   "s": 5.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_adversarial.py",
-   "s": 5.2,
+   "s": 5.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.8,
+   "s": 5.0,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_dual_track.py",
-   "s": 3.9,
+   "s": 4.0,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.6,
+   "s": 3.7,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_subprocess_hygiene.py",
+   "s": 3.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -101,43 +101,36 @@
    "why": ""
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 3.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_ir_attribution.py",
-   "s": 3.1,
+   "s": 3.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.6,
+   "s": 2.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_import_graph.py",
-   "s": 2.1,
+   "s": 2.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 2.0,
+   "s": 1.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_diagrams.py",
-   "s": 1.4,
+   "s": 1.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -178,15 +171,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
+   "gate": "check_binfmt_fixtures.py",
    "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.5,
+   "gate": "check_facts_replay.py",
+   "s": 0.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -241,10 +234,10 @@
    "why": ""
   },
   {
-   "gate": "check_gap_attrib.py",
+   "gate": "check_generated_compiles.py",
    "s": 0.2,
    "ok": true,
-   "cached": false,
+   "cached": true,
    "why": ""
   },
   {
@@ -269,7 +262,21 @@
    "why": ""
   },
   {
+   "gate": "check_legal_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -311,6 +318,13 @@
    "why": ""
   },
   {
+   "gate": "check_release_gates.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_tool_discoverability.py",
    "s": 0.2,
    "ok": true,
@@ -319,6 +333,20 @@
   },
   {
    "gate": "check_tour.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_trend.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_unified_graph.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -346,21 +374,7 @@
    "why": ""
   },
   {
-   "gate": "check_legal_parity.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_release_gates.py",
+   "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
@@ -368,20 +382,6 @@
   },
   {
    "gate": "check_rule_enforcers.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_trend.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_unified_graph.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

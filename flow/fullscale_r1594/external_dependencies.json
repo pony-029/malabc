@@ -1,0 +1,98 @@
+{
+  "schema": "matlabc-external-dependencies/v1",
+  "generated_at": "2026-12-28 11:12:35",
+  "policy": {
+    "no_silent_stub": true,
+    "count_in_numeric": false,
+    "allowed_outcomes": [
+      "explicit_unimplemented",
+      "dependency_backed_implementation"
+    ],
+    "forbidden": [
+      "silent_zero",
+      "silent_identity",
+      "approx_stub_in_numeric"
+    ]
+  },
+  "entries": [
+    {
+      "name": "fft",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "frequency-domain transform from MATLAB toolbox",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "ifft",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "inverse frequency-domain transform from MATLAB toolbox",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "hilbert",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "analytic signal / envelope helper from signal toolbox",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "interp1",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "1-D interpolation from MATLAB core/toolbox boundary",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "randn",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "random normal generator (nondeterministic environment dependency)",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "cumsum",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "cumulative sum helper not in current C legacy slice",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    },
+    {
+      "name": "square",
+      "project": "signal_toolkit_matlab",
+      "status": "boundary",
+      "counted_in_numeric": false,
+      "stub_policy": "explicit_unimplemented_only",
+      "call_sites_recorded": 1,
+      "reason": "square wave generator from signal toolbox",
+      "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
+    }
+  ],
+  "sources": {
+    "external_projects": [
+      "exportfig",
+      "jsonlab",
+      "yalmip",
+      "signal_toolkit_matlab"
+    ]
+  },
+  "content_sha256": "105b23d1b1944c63ee17a5962ca932738210d1205bdf901304cbe144dabd7e15"
+}
