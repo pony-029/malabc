@@ -5926,6 +5926,28 @@
    "symptom": "review_plan 只列 pending 无状态约束；到期后仍 pending 也不会红",
    "title": "复评清单必须有 no_guessing_without_truth 策略与 review_status 到期门禁",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "2a9e2e7d",
+   "id": "F540",
+   "root_cause": "非标量广播 / 未实现 mrdivide；无 truth 记录",
+   "rule": "AST/CoreVM 增加满行秩 mrdivide 最小二乘（X=A B^T (B B^T)^-1，正规方程+部分主元高斯消元）；秩亏/奇异保持 UnsupportedOperator；OP-01 迁 structured x=[1,2.2]；新增 TRUTH-OP-01-MRDIV math_identity 推导并记录",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "OP-01 A/[1 2] 在 AST 与 CoreVM 都显式 UnsupportedOperator；registry U-OP-MATDIV 只有拒绝样本",
+   "title": "矩阵除法部分实现必须有数学真值与秩亏边界，并同时改 AST/CoreVM",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "2a9e2e7d",
+   "id": "F541",
+   "root_cause": "没有 truth_sources.json 结构/摘要/样本引用校验",
+   "rule": "truth_sources.json 记录 schema/policy/sources(case_id/source_type/derivation/expected)；review_plan 校验其摘要、策略、允许来源类型、case 存在；selftest 注入 unverified_guess 必须报 truth bad source_type",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "no_guessing_without_truth 只是布尔策略，缺具体真值文件与门禁校验",
+   "title": "语义迁移的真值来源账本需被复评门禁校验且能拒绝非法source_type",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
