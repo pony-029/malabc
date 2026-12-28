@@ -5772,6 +5772,28 @@
    "symptom": "signal demo 中 fft/hilbert/interp1/randn/cumsum/square 等外部依赖缺统一边界记录",
    "title": "外部 toolbox 调用必须登记为依赖边界，不与语言缺口混账",
    "witness": "contracts/boundary_buckets.py"
+  },
+  {
+   "commit": "b7c2d4db",
+   "id": "F526",
+   "root_cause": "range helper 只支持单个因子/二元简单端点",
+   "rule": "扩展 _lower_paren_range_transpose 支持链式 */ 标量因子并按顺序落 OP-MUL/OP-DIV，端点优先 _lower_binary 后退回 _lower_expr 并在失败时回滚 out/counter；selftest 断言链式且无 unmapped",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "signal 工程 freq=(0:N-1)'*fs/N 等剩余 range 表达式还在 unmapped",
+   "title": "range转置后的链式标量运算与简单端点表达式可降为 OP-RANGE/TRANSPOSE/MUL/DIV 序列",
+   "witness": "translate/mir.py"
+  },
+  {
+   "commit": "b7c2d4db",
+   "id": "F527",
+   "root_cause": "策略只隐含在账本字段里，合同文档没有粘性条款",
+   "rule": "RUNTIME_CONTRACT §11 写死 fft/ifft/hilbert/interp1/randn/cumsum/square 等外部依赖不计 numeric、禁止 0/恒等近似桩，只允许显式 MLC_UNIMPLEMENTED 拒绝或依赖账本统计的桩",
+   "since": "2026-12-28",
+   "status": "fixed",
+   "symptom": "边界桶已登记 C-EXTERNAL-TOOLBOX-DEPS 但缺少禁止静默桩与不计 numeric 的成文规则",
+   "title": "外部 toolbox 依赖必须有禁止静默桩的明文策略并单列账本",
+   "witness": "docs/RUNTIME_CONTRACT.md"
   }
  ],
  "groups": {
