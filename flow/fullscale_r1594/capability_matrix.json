@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-capability-matrix/v1",
-  "generated_at": "2026-12-28 23:43:36",
+  "generated_at": "2026-12-29 23:15:44",
   "layers": {
     "matlab_core": "MATLAB-Core 一致子集：value_migrated/md_core 样本与实现一致；不宣称完整 MATLAB 100%",
     "superset_extension": "本项目超集：确定性契约/签名验收链/嵌入式 workspace 约束/审计",
@@ -917,7 +917,7 @@
     "registry_entries": 17,
     "boundary_buckets_entries": 32,
     "value_boundary_entries": 26,
-    "failure_samples_total": 203,
+    "failure_samples_total": 205,
     "external_projects": [
       [
         "exportfig",
@@ -938,5 +938,5 @@
     ]
   },
   "policy": "no permanent waiver; skip/unsupported do not count as pass",
-  "content_sha256": "529d994b260ddff4796528779068b4d65d7601731f0c702878dc2662ed631e59"
+  "content_sha256": "0696ab19b8ac5c135411b22067ed57d637d500d4ddd043e7edce65bfdcbb07c7"
 }

@@ -70,7 +70,7 @@ fn lex(src: &str) -> RtResult<Vec<(Tok, usize, usize)>> {
             out.push((Tok::DStr(val), line, col)); saw_space=false; prev_operand=true; continue;
         }
         if i + 1 < cs.len() { let s2: String = cs[i..i+2].iter().collect(); if two.contains(&s2.as_str()) { out.push((Tok::Op(s2), line, col)); i += 2; col += 2; saw_space=false; prev_operand=false; continue; } }
-        let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), '{' => Some(Tok::LBrace), '}' => Some(Tok::RBrace), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '.' => Some(Tok::Dot), '@' => Some(Tok::At), '+'|'-'|'*'|'/'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
+        let tok = match c { '(' => Some(Tok::LP), ')' => Some(Tok::RP), '[' => Some(Tok::LB), ']' => Some(Tok::RB), '{' => Some(Tok::LBrace), '}' => Some(Tok::RBrace), ',' => Some(Tok::Comma), ';' => Some(Tok::Semi), ':' => Some(Tok::Colon), '.' => Some(Tok::Dot), '@' => Some(Tok::At), '+'|'-'|'*'|'/'|'\\'|'^'|'='|'<'|'>'|'&'|'|'|'~' => Some(Tok::Op(c.to_string())), _ => None };
         if let Some(t) = tok {
             if matches!(t, Tok::LB) { in_mat += 1; }
 if matches!(t, Tok::RB) { in_mat -= 1; }
@@ -239,7 +239,7 @@ if !matches!(self.cur().0, Tok::RB) { return Err(self.err("matlabc:ParseError","
         }
         Ok(items)
     }
-    fn prec(op: &str) -> Option<(u8, bool)> { match op { "||"=>Some((1,false)), "&&"=>Some((2,false)), "|"=>Some((3,false)), "&"=>Some((4,false)), "=="|"~="|"<"|"<="|">"|">="=>Some((5,false)), "+"|"-"=>Some((6,false)), "*"|"/"|".*"|"./"=>Some((7,false)), "^"|".^"=>Some((8,true)), _=>None } }
+    fn prec(op: &str) -> Option<(u8, bool)> { match op { "||"=>Some((1,false)), "&&"=>Some((2,false)), "|"=>Some((3,false)), "&"=>Some((4,false)), "=="|"~="|"<"|"<="|">"|">="=>Some((5,false)), "+"|"-"=>Some((6,false)), "*"|"/"|"\\"|".*"|"./"=>Some((7,false)), "^"|".^"=>Some((8,true)), _=>None } }
     fn parse_expr(&mut self, minp: u8) -> RtResult<Expr> {
         let mut lhs = self.parse_unary()?;
         loop {
@@ -1764,6 +1764,7 @@ if !done { if let Some(b)=els { let fl=self.exec_block(b,last)?; if fl!=Flow::Ne
                     "+"|"+=" => av.add(&bv), "-"|"-=" => av.sub(&bv), ".*" => av.mul(&bv), "./" => av.div(&bv), ".^" => av.pow(&bv),
                     "*" => if av.numel()==1 || bv.numel()==1 { av.mul(&bv) } else if av.shape().len()==2 && bv.shape().len()==2 { av.matmul(&bv) } else if av.shape().len()<=1 && bv.shape().len()<=1 { av.mul(&bv) } else { return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix/vector * not in vertical slice",line,col)); },
                     "/" => if av.numel()==1 || bv.numel()==1 { av.div(&bv) } else { mrdivide_ls(&av,&bv) },
+                    "\\" => mldivide_solve(&av,&bv),
                     "^" => av.pow(&bv), "=="=>av.eq(&bv), "~="=>av.ne(&bv), "<"=>av.lt(&bv), "<="=>av.le(&bv), ">"=>av.gt(&bv), ">="=>av.ge(&bv), "&"=>av.and(&bv), "|"=>av.or(&bv),
                     _=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),line,col)),
                 }; r.map_err(map_kerr)
@@ -1944,6 +1945,33 @@ if dims.len()==1 { dims.push(dims[0]); }
         }
     }
 }
+fn mldivide_solve(a:&MdArray,b:&MdArray)->Result<MdArray, matlabc_rt::MatlabError>{
+    let ash=a.shape().to_vec(); let bsh=b.shape().to_vec();
+    let n=match *ash.as_slice(){ [n,m] if n==m => n, [1]=>1, _=>return Err(matlabc_rt::MatlabError::Unsupported("matrix left division requires square full-rank lhs in slice".into())) };
+    let (bm,bk,b_is_1d)=match *bsh.as_slice(){ [m,k]=>(m,k,false), [m]=>(m,1,true), _=>return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix left division rhs must be <=2-D".into())) };
+    if bm!=n { return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix left division dimensions disagree".into())); }
+    let av=a.values(); let bv=b.values();
+    let mut aug=vec![vec![0.0f64; n+bk]; n];
+    for i in 0..n {
+        for j in 0..n { aug[i][j]=av[i+j*n]; }
+        for j in 0..bk { aug[i][n+j]=if b_is_1d { bv[i] } else { bv[i+j*n] }; }
+    }
+    for col in 0..n {
+        let mut piv=col; for r in col+1..n { if aug[r][col].abs()>aug[piv][col].abs() { piv=r; } }
+        if aug[piv][col].abs()<1e-12 { return Err(matlabc_rt::MatlabError::Unsupported("matrix left division rank-deficient not in slice".into())); }
+        aug.swap(col,piv);
+        let pv=aug[col][col];
+        for r in col+1..n { let f=aug[r][col]/pv; if f!=0.0 { for c in col..n+bk { aug[r][c]-=f*aug[col][c]; } } }
+    }
+    let mut x=vec![0.0f64; n*bk];
+    for j in 0..bk {
+        let mut y=vec![0.0f64; n];
+        for i in (0..n).rev() { let mut acc=aug[i][n+j]; for (ii,yv) in y.iter().enumerate().take(n).skip(i+1) { acc-=aug[i][ii]**yv; } y[i]=acc/aug[i][i]; }
+        for i in 0..n { x[i+j*n]=y[i]; }
+    }
+    MdArray::from_vec(&[n,bk],x)
+}
+
 fn mrdivide_ls(a:&MdArray,b:&MdArray)->Result<MdArray, matlabc_rt::MatlabError>{
     let ash=a.shape().to_vec(); let bsh=b.shape().to_vec();
     let (m,na)=match *ash.as_slice(){ [m,n]=>(m,n), [n]=>(1,n), _=>return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix division lhs must be <=2-D".into())) };
@@ -2303,7 +2331,7 @@ if l.is_empty() { continue; } main_ops.push(l.to_string()); }
                 CoreOp::Store(name)=>{ let v=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Store",0,0))?; self.set_md(name,v); }
                 CoreOp::Pop=>{ stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Pop",0,0))?; }
                 CoreOp::Unary(op)=>{ let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Unary",0,0))?; let r=match op.as_str(){"-"=>a.neg().map_err(map_kerr)?,"+"=>a,"~"=>MdArray::scalar(if a.scalar_value().map_err(map_kerr)?==0.0{1.0}else{0.0}), _=>a.transpose().map_err(map_kerr)?}; stack.push(r); }
-                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; if a.dtype()==DType::String || b.dtype()==DType::String { let out=Value::from_mdarray(a.clone()).binary_op(op,&Value::from_mdarray(b.clone())).unwrap()?.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","string op result not array",0,0))?; stack.push(out); } else { let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else if a.shape().len()<=1&&b.shape().len()<=1 {a.mul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));},"/"=>if a.numel()==1||b.numel()==1 {a.div(&b)} else {mrdivide_ls(&a,&b)}, "./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); } }
+                CoreOp::Binary(op)=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary b",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Binary a",0,0))?; if a.dtype()==DType::String || b.dtype()==DType::String { let out=Value::from_mdarray(a.clone()).binary_op(op,&Value::from_mdarray(b.clone())).unwrap()?.to_mdarray().map_err(|_| RtError::new(ErrKind::Internal,"matlabc:ValueError","string op result not array",0,0))?; stack.push(out); } else { let r=match op.as_str(){"+"=>a.add(&b),"-"=>a.sub(&b),"*"=>if a.numel()==1||b.numel()==1 {a.mul(&b)} else if a.shape().len()==2&&b.shape().len()==2 {a.matmul(&b)} else if a.shape().len()<=1&&b.shape().len()<=1 {a.mul(&b)} else {return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator","matrix *",0,0));},"/"=>if a.numel()==1||b.numel()==1 {a.div(&b)} else {mrdivide_ls(&a,&b)}, "\\"=>mldivide_solve(&a,&b), "./"=>a.div(&b),".*"=>a.mul(&b),".^"|"^"=>a.pow(&b),"=="=>a.eq(&b),"~="=>a.ne(&b),"<"=>a.lt(&b),"<="=>a.le(&b),">"=>a.gt(&b),">="=>a.ge(&b),"&"|"&&"=>a.and(&b),"|"|"||"=>a.or(&b),_=>return Err(RtError::new(ErrKind::Unsupported,"matlabc:UnsupportedOperator",op.clone(),0,0))}; stack.push(r.map_err(map_kerr)?); } }
                 CoreOp::Range=>{ let b=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; let a=stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow Range",0,0))?; stack.push(MdArray::range(a.scalar_value().map_err(map_kerr)?,b.scalar_value().map_err(map_kerr)?).map_err(map_kerr)?); }
                 CoreOp::MakeCharRow(k)=>{ let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeCharRow",0,0))?); } vals.reverse(); let mut data=Vec::with_capacity(vals.len()); for v in vals { data.push(v.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec_dtype(DType::Char,&[data.len()],data).map_err(map_kerr)?); }
                 CoreOp::MakeStringRow(k)=>{ let mut vals=Vec::new(); for _ in 0..*k { vals.push(stack.pop().ok_or_else(||RtError::new(ErrKind::Internal,"matlabc:BytecodeInvalid","stack underflow MakeStringRow",0,0))?); } vals.reverse(); let mut data=Vec::with_capacity(vals.len()); for v in vals { data.push(v.scalar_value().map_err(map_kerr)?); } stack.push(MdArray::from_vec_dtype(DType::String,&[data.len()],data).map_err(map_kerr)?); }
@@ -2666,13 +2694,15 @@ mod tests {
         let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn core_vm_index_end_slice_colon_2d_parity() {
-        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2]; E=[1 2;3 4]/[1 0;0 2];";
+        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2]; E=[1 2;3 4]/[1 0;0 2]; F=[1 2;3 4]\\[5;11];";
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
-        for k in ["x","y","w","c","r","z","q","G","D","E"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
+        for k in ["x","y","w","c","r","z","q","G","D","E","F"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
         assert_eq!(vm.get_var("G").unwrap().values(), &[1.0,3.0,2.0,4.0,0.0,9.0]);
         assert_eq!(vm.get_var("D").unwrap().values(), &[1.0,2.2]);
         assert_eq!(vm.get_var("E").unwrap().values(), &[1.0,3.0,1.0,2.0]);
+        assert_eq!(vm.get_var("F").unwrap().values(), &[1.0,2.0]);
+        let sl=Runtime::new().eval_core_vm("[1 2;2 4]\\[1;2];").unwrap_err(); assert_eq!(sl.identifier,"matlabc:UnsupportedOperator");
         let sg=Runtime::new().eval_core_vm("[1 2]/[0 0];").unwrap_err(); assert_eq!(sg.identifier,"matlabc:UnsupportedOperator");
     }
     #[test] fn switch_case_in_ast_and_core_vm() {

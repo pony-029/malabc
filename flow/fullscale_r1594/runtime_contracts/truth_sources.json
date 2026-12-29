@@ -48,7 +48,20 @@
         "x": 0
       },
       "verified_by": "runtime test logical_constants_true_false_ast_and_corevm + failure_samples LOGICAL-04 structured"
+    },
+    {
+      "id": "TRUTH-OP-03-MLDIV",
+      "case_id": "OP-03",
+      "source_type": "math_identity",
+      "derivation": "A\\b solves A*x=b by Gaussian elimination: [1 2;3 4]*[1;2]=[5;11]",
+      "expected": {
+        "x": [
+          1.0,
+          2.0
+        ]
+      },
+      "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples OP-03 structured"
     }
   ],
-  "content_sha256": "a8fd73b5132f046ec53c52942681cddb81eca12398d3cd02e7da2a29d030e942"
+  "content_sha256": "39e4c8700fe2ff7a15eff65d9caea1c49d2ebd550ba4c20872a5ff508594bd0b"
 }

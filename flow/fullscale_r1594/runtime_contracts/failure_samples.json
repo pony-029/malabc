@@ -2490,6 +2490,28 @@
       "expect_error": "matlabc:UnsupportedOperator",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "OP-03",
+      "category": "operator/matrix-left-div-full-rank-success",
+      "source": "A=[1 2;3 4]; b=[5;11]; x=A\\b;",
+      "check_kind": "structured",
+      "expect_vars": {
+        "x": [
+          1.0,
+          2.0
+        ]
+      },
+      "implemented": true,
+      "truth_source": "TRUTH-OP-03-MLDIV"
+    },
+    {
+      "id": "OP-04",
+      "category": "operator/matrix-left-div-rank-deficient",
+      "source": "A=[1 2;2 4]; b=[1;2]; x=A\\b;",
+      "expect_error": "matlabc:UnsupportedOperator",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2507,5 +2529,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "e4212655598e5b1c4a56c1e4eb646c844051925bd6fc74f2c482b68f1f6e608c"
+  "content_sha256": "e7fa98701e96b8240e8b750e5155605f3ca99fff00881435b51c35800e0b71f0"
 }
