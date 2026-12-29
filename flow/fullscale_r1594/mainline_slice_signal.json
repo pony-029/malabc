@@ -4,10 +4,10 @@
   "commit": "e648ac70034af81212366c8af83e6c1e4ac6d57c",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "347162e5b5ce0be6bb72398aab82fbcf3de8da90ee124d7a4fccfa641ee696b2",
+  "ledger_digest": "7b394c303e23686b63c0b1da79888bce1cd9a670bf12d9248a848710f8d53ef9",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "e36e96c60428d460c25d7c2093c932b6de2c92c5704e752396c2e073cd4624e2",
-    "mapping_pilot_ledger.json": "477f6e873b702db1f3c2041e21b214919493cff70eaacb1b1b05258921efbee3",
+    "workspace_pilot_ledger.json": "47c992e34ce81b3b3275ba7b7f1863f54ffb08fee7e49610c0fc7fd0c65a8610",
+    "mapping_pilot_ledger.json": "855f296e4d2269914e0de4a4b8a72a41032ffb4bd94a2e45b6ff0dbb80139dc8",
     "corevm_parity_ledger.json": "75f090081e3241054bc04432449cce6264fb905aa1e4a9f807ff8382a72a8517",
     "contracts_consistency_ledger.json": "80de104f1f926806c19784b7f02f36ea522217deb465de94d0ff69ad853adaed",
     "verify_chain_ledger.json": "50cb52e00ec70163c0d5d00f7e40a80b974822c82f14e95a1f7efb7dbf484393",
@@ -247,5 +247,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "820d89b22a4f6fca68086991279deecf72a500caf9f8a152873a23d6cdd0f08a"
+  "content_sha256": "f4a7b61073f81722b36340bdec6d2a305a4739f706c93cc8d0f0a8e4c4fe93da"
 }
