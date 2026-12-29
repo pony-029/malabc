@@ -6036,6 +6036,28 @@
    "symptom": "OP-03/04加入后需同步truth_sources/allowlist/摘要/矩阵/文档计数",
    "title": "新增数学算子要同步真值账本、allowlist证据与样本计数",
    "witness": "flow/fullscale_r1594/runtime_contracts/value_boundary.json"
+  },
+  {
+   "commit": "5af2a9a6",
+   "id": "F550",
+   "root_cause": "mldivide_solve硬限制m==n",
+   "rule": "m>n且满列秩构造A^T A与A^T b做高斯消元；秩亏返回UnsupportedOperator；m<n欠定保留UnsupportedOperator；新增OP-05 structured x=[1,2]+TRUTH-OP-05-LSMLDIV与OP-06秩亏负样本；对拍测试含M与欠定/秩亏错误",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "mldivide只支持方阵；超定A\\b无成功样本与真值",
+   "title": "超定mldivide满列秩最小二乘用正规方程+高斯消元，欠定/秩亏保留边界",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "5af2a9a6",
+   "id": "F551",
+   "root_cause": "缺少OP-06秩亏与欠定负断言",
+   "rule": "OP-06秩亏可执行负样本+测试内[1 2 3]\\1欠定断言UnsupportedOperator；samples207/truth5/allowlist OP-01..06同步",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "仅成功样本无法防止奇异矩阵被错误求解",
+   "title": "超定mldivide样本必须同时锁定精确拟合成功与秩亏/欠定拒绝",
+   "witness": "flow/fullscale_r1594/runtime_contracts/failure_samples.json"
   }
  ],
  "groups": {
