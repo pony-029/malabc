@@ -6014,6 +6014,28 @@
    "symptom": "真值文件类型可被随意扩展导致自证循环",
    "title": "真值来源白名单不扩spec_derived等自证类型，保持外部记录或数学恒等",
    "witness": "docs/RUNTIME_CONTRACT.md"
+  },
+  {
+   "commit": "b6da9181",
+   "id": "F548",
+   "root_cause": "lexer未含反斜杠、优先级表缺\\、AST/CoreVM无mldivide求解",
+   "rule": "lexer加'\\\\'、precedence同级*/、AST/CoreVM共用mldivide_solve（满秩方阵部分主元高斯消元，秩亏UnsupportedOperator）；OP-03迁structured+TRUTH-OP-03-MLDIV，OP-04负样本锁边界",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "A\\b 在运行时解析阶段即不支持，无成功样本与秩亏边界",
+   "title": "反斜杠mldivide要同时改lexer、优先级、AST/CoreVM并配秩亏负样本",
+   "witness": "rust/matlabc-runtime/src/lib.rs"
+  },
+  {
+   "commit": "b6da9181",
+   "id": "F549",
+   "root_cause": "语义样本、allowlist证据、truth文件、内容绑定分散",
+   "rule": "truth_sources增TRUTH-OP-03-MLDIV并链接OP-03；U-OP-MATDIV allowlist证据OP-01..04；重算failure/value_boundary/content_binding摘要；matrix/docs计数205同步；verify+check_all复测",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "OP-03/04加入后需同步truth_sources/allowlist/摘要/矩阵/文档计数",
+   "title": "新增数学算子要同步真值账本、allowlist证据与样本计数",
+   "witness": "flow/fullscale_r1594/runtime_contracts/value_boundary.json"
   }
  ],
  "groups": {
