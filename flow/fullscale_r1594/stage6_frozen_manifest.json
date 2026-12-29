@@ -1,0 +1,27 @@
+{
+  "schema": "matlabc-stage6-freeze/v1",
+  "stage": "Stage6",
+  "frozen": true,
+  "locked_tag": "r1594-stage6-closure-44",
+  "locked_commit": "e648ac70034af81212366c8af83e6c1e4ac6d57c",
+  "implementation_commit": "5af2a9a6e0c07fd2b1230240605de79bec990e33",
+  "run_id": "FS-R1594-WORKSPACE-PILOT-20261220",
+  "corpus_fp": "e2c82438e34ebf88",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "snapshot_sha256": "f8bbee0b0f55149f85eb94666c1722c27620ae6aeaef442c7ccbdaeede2871e5",
+  "ledger_digest": "015c478b22881093ed5b4804efabac982ba38eb91c6087c042961a2a5692f818",
+  "ledger_digest_inputs": {
+    "workspace_pilot_ledger.json": "ede90d5fc0e92cb123586e3904cf09329da5239484f082dfca5967ec668716db",
+    "mapping_pilot_ledger.json": "ea89061e31e3e9ee12700371ba7c5050ffa8c3c588abb491a8e98dd9416a2bc9",
+    "corevm_parity_ledger.json": "75f090081e3241054bc04432449cce6264fb905aa1e4a9f807ff8382a72a8517",
+    "contracts_consistency_ledger.json": "80de104f1f926806c19784b7f02f36ea522217deb465de94d0ff69ad853adaed",
+    "verify_chain_ledger.json": "50cb52e00ec70163c0d5d00f7e40a80b974822c82f14e95a1f7efb7dbf484393",
+    "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
+  },
+  "verify_chain": {
+    "generation": 114,
+    "chain_sha256": "39bcdae17939e9d6ec32c67b3eaa4b52d4378fb9ed3da2879a46de33f31861c1",
+    "all_green": true
+  },
+  "manifest_sha256": "9ed59a2c5b5310fc669b7cee2f54aaf281e1a432f1bd452eee31df285aae5341"
+}

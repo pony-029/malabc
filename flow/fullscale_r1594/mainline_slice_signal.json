@@ -1,0 +1,251 @@
+{
+  "schema": "matlabc-mainline-slice/v1",
+  "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
+  "commit": "e648ac70034af81212366c8af83e6c1e4ac6d57c",
+  "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
+  "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
+  "ledger_digest": "347162e5b5ce0be6bb72398aab82fbcf3de8da90ee124d7a4fccfa641ee696b2",
+  "ledger_digest_inputs": {
+    "workspace_pilot_ledger.json": "e36e96c60428d460c25d7c2093c932b6de2c92c5704e752396c2e073cd4624e2",
+    "mapping_pilot_ledger.json": "477f6e873b702db1f3c2041e21b214919493cff70eaacb1b1b05258921efbee3",
+    "corevm_parity_ledger.json": "75f090081e3241054bc04432449cce6264fb905aa1e4a9f807ff8382a72a8517",
+    "contracts_consistency_ledger.json": "80de104f1f926806c19784b7f02f36ea522217deb465de94d0ff69ad853adaed",
+    "verify_chain_ledger.json": "50cb52e00ec70163c0d5d00f7e40a80b974822c82f14e95a1f7efb7dbf484393",
+    "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
+  },
+  "project": {
+    "name": "signal_toolkit_matlab",
+    "path": "E:/temp/matlabc/signal-toolkit-matlab/signal-processing-toolkit-matlab-main",
+    "m_files": [
+      "examples/demoAngularResampling.m",
+      "functions/angularResamplingWithTacho.m",
+      "functions/angularResamplingWithTau.m",
+      "functions/computeFFT.m",
+      "functions/computePSD.m",
+      "functions/computeSTFT.m",
+      "functions/computeSignalEnvelope.m",
+      "functions/filterSignalByFrequency.m",
+      "functions/timeSynchronousAverage.m"
+    ],
+    "file_count": 9,
+    "functions": 8,
+    "ops": 204,
+    "unmapped": 75,
+    "cross_file_call2_lines": [
+      "call2:spectrum,freq:computeFFT:signal:fs:'single':'hann'",
+      "call2:psd,freqPsd:computePSD:signal:fs:1:1024:512:'hann':true",
+      "call2:envelope,tEnv:computeSignalEnvelope:signal:fs:true",
+      "call2:signalTheta,angleVec,samplesPerRev,numRevs:angularResamplingWithTacho:signal:fs:tacho:pulsesPerRev:triggerLevel:true",
+      "call2:signalSync,angleSync:timeSynchronousAverage:signalTheta:samplesPerRev:numRevs:true"
+    ],
+    "features": {
+      "nargin_files": 8,
+      "nargout_files": 0,
+      "varargin_files": 0,
+      "varargout_files": 0
+    },
+    "multi_output_functions": 7,
+    "dependency_graph": {
+      "edges": [
+        {
+          "from_file": "examples/demoAngularResampling.m",
+          "to_function": "computeFFT",
+          "line": 50
+        },
+        {
+          "from_file": "examples/demoAngularResampling.m",
+          "to_function": "computePSD",
+          "line": 54
+        },
+        {
+          "from_file": "examples/demoAngularResampling.m",
+          "to_function": "computeSignalEnvelope",
+          "line": 58
+        },
+        {
+          "from_file": "examples/demoAngularResampling.m",
+          "to_function": "angularResamplingWithTacho",
+          "line": 65
+        },
+        {
+          "from_file": "examples/demoAngularResampling.m",
+          "to_function": "timeSynchronousAverage",
+          "line": 69
+        },
+        {
+          "from_file": "functions/angularResamplingWithTacho.m",
+          "to_function": "angularResamplingWithTacho",
+          "line": 1
+        },
+        {
+          "from_file": "functions/angularResamplingWithTau.m",
+          "to_function": "angularResamplingWithTacho",
+          "line": 1
+        },
+        {
+          "from_file": "functions/computeFFT.m",
+          "to_function": "computeFFT",
+          "line": 1
+        },
+        {
+          "from_file": "functions/computePSD.m",
+          "to_function": "computePSD",
+          "line": 1
+        },
+        {
+          "from_file": "functions/computeSTFT.m",
+          "to_function": "computeSTFT",
+          "line": 1
+        },
+        {
+          "from_file": "functions/computeSignalEnvelope.m",
+          "to_function": "computeSignalEnvelope",
+          "line": 1
+        },
+        {
+          "from_file": "functions/filterSignalByFrequency.m",
+          "to_function": "filterSignalByFrequency",
+          "line": 1
+        },
+        {
+          "from_file": "functions/timeSynchronousAverage.m",
+          "to_function": "timeSynchronousAverage",
+          "line": 1
+        }
+      ],
+      "edge_count": 13
+    },
+    "triple_mapping": [
+      {
+        "source_file": "examples/demoAngularResampling.m",
+        "source_function": "script_demoAngularResampling",
+        "mir_function": "__script_demoAngularResampling",
+        "c_symbol": "m2c___script_demoAngularResampling",
+        "args": 0,
+        "rets": 0,
+        "ops": 30,
+        "unmapped": 24,
+        "call2": 5
+      },
+      {
+        "source_file": "functions/angularResamplingWithTacho.m",
+        "source_function": "angularResamplingWithTacho",
+        "mir_function": "angularResamplingWithTacho",
+        "c_symbol": "m2c_angularResamplingWithTacho",
+        "args": 6,
+        "rets": 4,
+        "ops": 74,
+        "unmapped": 13,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/computeFFT.m",
+        "source_function": "computeFFT",
+        "mir_function": "computeFFT",
+        "c_symbol": "m2c_computeFFT",
+        "args": 4,
+        "rets": 2,
+        "ops": 21,
+        "unmapped": 5,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/computePSD.m",
+        "source_function": "computePSD",
+        "mir_function": "computePSD",
+        "c_symbol": "m2c_computePSD",
+        "args": 7,
+        "rets": 2,
+        "ops": 18,
+        "unmapped": 6,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/computeSTFT.m",
+        "source_function": "computeSTFT",
+        "mir_function": "computeSTFT",
+        "c_symbol": "m2c_computeSTFT",
+        "args": 6,
+        "rets": 3,
+        "ops": 21,
+        "unmapped": 5,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/computeSignalEnvelope.m",
+        "source_function": "computeSignalEnvelope",
+        "mir_function": "computeSignalEnvelope",
+        "c_symbol": "m2c_computeSignalEnvelope",
+        "args": 3,
+        "rets": 2,
+        "ops": 10,
+        "unmapped": 6,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/filterSignalByFrequency.m",
+        "source_function": "filterSignalByFrequency",
+        "mir_function": "filterSignalByFrequency",
+        "c_symbol": "m2c_filterSignalByFrequency",
+        "args": 5,
+        "rets": 2,
+        "ops": 20,
+        "unmapped": 9,
+        "call2": 0
+      },
+      {
+        "source_file": "functions/timeSynchronousAverage.m",
+        "source_function": "timeSynchronousAverage",
+        "mir_function": "timeSynchronousAverage",
+        "c_symbol": "m2c_timeSynchronousAverage",
+        "args": 4,
+        "rets": 2,
+        "ops": 10,
+        "unmapped": 7,
+        "call2": 0
+      }
+    ]
+  },
+  "build": {
+    "mir_rc": 0,
+    "mir_sha256": "00d4adbc33967d8990ab26713f2d4555a0d353bcf8159a6d048066004e1123dc",
+    "m2c_rc": 0,
+    "c_generated_sha256": "2b764c29d39f4b41d1fd8968a36e377449e5c771850bd03039f2f34a87dcf0f2",
+    "header_sha256": "a8bfa7e2d5896b119cad6306115b7c67739e0ec603f26692599f0d48f05ca248",
+    "cmake_configure_ok": true,
+    "cmake_build_ok": true,
+    "ctest_ok": true,
+    "ctest_total": 1,
+    "harness_note": "m2c selftest executable is currently an empty main (returns 0); real golden harness is pending"
+  },
+  "python_vm_parity": {
+    "compared": 0,
+    "mismatch": 0,
+    "not_comparable": 8,
+    "gate_ok": false,
+    "status": "not_green",
+    "reason": "all 8 MIR functions contain unmapped statements; no drivable function for Python VM vs C oracle"
+  },
+  "embedded_workspace": {
+    "red_caught": 12,
+    "red_total": 12,
+    "all_green": true,
+    "constraint_selftest": {
+      "dma_isr_positive_ok": true,
+      "dma_isr_negative_caught": true,
+      "nested_cell_peak_sample": 784,
+      "nested_cell_struct_peak_sample": 784
+    }
+  },
+  "layered_reading_policy": {
+    "runtime": "78/78",
+    "kernel": "15/15",
+    "corevm_parity": "114/114",
+    "rust_contracts": "7/7",
+    "generation": 114,
+    "eol_files": 897,
+    "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
+    "not_full_matlab_100pct": true
+  },
+  "content_sha256": "820d89b22a4f6fca68086991279deecf72a500caf9f8a152873a23d6cdd0f08a"
+}
