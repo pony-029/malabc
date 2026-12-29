@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FS_REL = os.path.join('flow', 'fullscale_r1594')
@@ -158,6 +159,8 @@ def check(root=ROOT):
     for e in norm.get('entries', []):
         if isinstance(e, dict):
             e['review_status'] = 'pending'
+            e.pop('reviewed_at', None)
+            e.pop('review_note', None)
     norm['content_sha256'] = _canon(dict((k, v) for k, v in norm.items()
                                          if k != 'content_sha256'))
     if rebuilt.get('content_sha256') != norm.get('content_sha256'):
@@ -200,6 +203,31 @@ def check(root=ROOT):
         'errors': errs,
     }
     return len(errs) == 0, info, d
+
+
+def apply_review(root=ROOT, rid='', status='', note=''):
+    """Write one review transition into review_plan.json and re-seal content_sha."""
+    p = os.path.join(root, OUT_REL)
+    d = json.load(io.open(p, encoding='utf-8'))
+    allowed = d.get('policy', {}).get('allowed_review_status', [])
+    if status not in allowed:
+        raise ValueError('bad review status: %r' % status)
+    hit = None
+    for e in d.get('entries', []):
+        if e.get('id') == rid:
+            hit = e
+            break
+    if hit is None:
+        raise KeyError('review id not found: %s' % rid)
+    hit['review_status'] = status
+    hit['reviewed_at'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    if note:
+        hit['review_note'] = note
+    body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
+    d['content_sha256'] = _canon(body)
+    io.open(p, 'w', encoding='utf-8', newline='\n').write(
+        json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+    return hit
 
 
 def selftest_red(root=ROOT):
@@ -266,6 +294,11 @@ def selftest_red(root=ROOT):
             overdue_caught = (not ok) and any('unreviewed_after_due' in x for x in info.get('errors', []))
         finally:
             io.open(mp, 'wb').write(orig)
+        try:
+            apply_review(tmp, 'C-RANGE-STEP3', 'deferred', 'selftest transition')
+            apply_ok = check(tmp)[0]
+        finally:
+            io.open(mp, 'wb').write(orig)
         restored = check(tmp)[0]
         checks = {'clean_ok': clean_ok, 'date_tamper_caught': date_caught,
                   'coverage_gap_caught': gap_caught,
@@ -273,6 +306,7 @@ def selftest_red(root=ROOT):
                   'reviewed_transition_ok': reviewed_ok,
                   'bad_status_caught': bad_status_caught,
                   'overdue_pending_caught': overdue_caught,
+                  'apply_review_ok': apply_ok,
                   'clean_restored': restored}
         return all(checks.values()), checks
     finally:
@@ -288,6 +322,22 @@ def main(argv=None):
         print('REVIEW-PLAN:', {'entries': len(body['entries']),
                               'sha16': body['content_sha256'][:16]})
         return 0
+    if '--review' in argv and '--status' in argv:
+        rid = argv[argv.index('--review') + 1] if argv.index('--review') + 1 < len(argv) else ''
+        st = argv[argv.index('--status') + 1] if argv.index('--status') + 1 < len(argv) else ''
+        note = ''
+        if '--note' in argv:
+            note = argv[argv.index('--note') + 1] if argv.index('--note') + 1 < len(argv) else ''
+        try:
+            hit = apply_review(ROOT, rid, st, note)
+        except Exception as exc:
+            print('REVIEW-PLAN-REVIEW: error', exc)
+            return 2
+        ok, info, _ = check(ROOT)
+        print('REVIEW-PLAN-REVIEW:', {'id': rid, 'status': hit.get('review_status'),
+                                      'reviewed_at': hit.get('reviewed_at'),
+                                      'ok': ok, 'errors': info.get('errors', [])})
+        return 0 if ok else 1
     if '--selftest-red' in argv:
         ok, checks = selftest_red()
         print('REVIEW-PLAN-SELFTEST-RED:', dict(checks, ok=ok))
