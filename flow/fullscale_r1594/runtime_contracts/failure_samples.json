@@ -990,7 +990,8 @@
           0,
           9
         ]
-      }
+      },
+      "truth_source": "TRUTH-IDX-05-GROWTH"
     },
     {
       "id": "OP-01",
@@ -1883,7 +1884,8 @@
       "implemented": true,
       "expect_vars": {
         "x": 0
-      }
+      },
+      "truth_source": "TRUTH-LOGICAL-04-ISLOGICAL"
     },
     {
       "id": "STRUCT-25",
@@ -2505,5 +2507,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "0f8aff7b76c31485da95789c25c92f8e56ff3b19d90902c6edb3fddaa727e48c"
+  "content_sha256": "e4212655598e5b1c4a56c1e4eb646c844051925bd6fc74f2c482b68f1f6e608c"
 }

@@ -21,7 +21,34 @@
         ]
       },
       "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples OP-01 structured"
+    },
+    {
+      "id": "TRUTH-IDX-05-GROWTH",
+      "case_id": "IDX-05",
+      "source_type": "math_identity",
+      "derivation": "2-D zero-padded growth: 2x2 A=[1 2;3 4] expands to 2x3 with zero column then A(2,3)=9 -> column-major [1,3,2,4,0,9]",
+      "expected": {
+        "A": [
+          1,
+          3,
+          2,
+          4,
+          0,
+          9
+        ]
+      },
+      "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples IDX-05 structured"
+    },
+    {
+      "id": "TRUTH-LOGICAL-04-ISLOGICAL",
+      "case_id": "LOGICAL-04",
+      "source_type": "math_identity",
+      "derivation": "islogical(number)=false (0); only logical/Bool dtype returns true",
+      "expected": {
+        "x": 0
+      },
+      "verified_by": "runtime test logical_constants_true_false_ast_and_corevm + failure_samples LOGICAL-04 structured"
     }
   ],
-  "content_sha256": "43bc2aaf6d70a1c6fd864d3abc0af737584c847a46d8f081bf7f972b5f14eb9a"
+  "content_sha256": "a8fd73b5132f046ec53c52942681cddb81eca12398d3cd02e7da2a29d030e942"
 }

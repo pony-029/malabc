@@ -2666,12 +2666,13 @@ mod tests {
         let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn core_vm_index_end_slice_colon_2d_parity() {
-        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2];";
+        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2]; E=[1 2;3 4]/[1 0;0 2];";
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
-        for k in ["x","y","w","c","r","z","q","G","D"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
+        for k in ["x","y","w","c","r","z","q","G","D","E"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
         assert_eq!(vm.get_var("G").unwrap().values(), &[1.0,3.0,2.0,4.0,0.0,9.0]);
         assert_eq!(vm.get_var("D").unwrap().values(), &[1.0,2.2]);
+        assert_eq!(vm.get_var("E").unwrap().values(), &[1.0,3.0,1.0,2.0]);
         let sg=Runtime::new().eval_core_vm("[1 2]/[0 0];").unwrap_err(); assert_eq!(sg.identifier,"matlabc:UnsupportedOperator");
     }
     #[test] fn switch_case_in_ast_and_core_vm() {
