@@ -5970,6 +5970,28 @@
    "symptom": "review_plan selftest只测日期/覆盖篡改，未验证reviewed流转与非法review_status/到期pending",
    "title": "复评清单状态流转必须可写入reviewed且拒绝非法状态/到期pending",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "c8c2c371",
+   "id": "F544",
+   "root_cause": "真值文件未与样本字段互锁，覆盖不足",
+   "rule": "truth_problems校验failure_samples.truth_source必须存在；补充TRUTH-IDX-05-GROWTH/TRUTH-LOGICAL-04-ISLOGICAL于truth_sources并回填样本字段；mrdivide对拍补p=2方阵用例",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "truth_sources仅1条，且failure_samples truth_source未校验存在性",
+   "title": "真值来源覆盖要与样本truth_source双向交叉校验，并扩展数学可推导项",
+   "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "c8c2c371",
+   "id": "F545",
+   "root_cause": "长期未刷新主干架构图candidate/交付物",
+   "rule": "按figures_refresh --only逐目录刷新三门图，复跑check_generated_compiles与check_all直至55/55绿",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "check_generated_compiles失败：F37/F38/F30落后44提交(上限40)",
+   "title": "主干图腐烂门禁超40提交即红，需按提示刷新F37/F38/F30后复跑check_all",
+   "witness": "flow/figures/architecture-system-whole-20261109/candidate.json"
   }
  ],
  "groups": {
