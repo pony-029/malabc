@@ -1947,14 +1947,26 @@ if dims.len()==1 { dims.push(dims[0]); }
 }
 fn mldivide_solve(a:&MdArray,b:&MdArray)->Result<MdArray, matlabc_rt::MatlabError>{
     let ash=a.shape().to_vec(); let bsh=b.shape().to_vec();
-    let n=match *ash.as_slice(){ [n,m] if n==m => n, [1]=>1, _=>return Err(matlabc_rt::MatlabError::Unsupported("matrix left division requires square full-rank lhs in slice".into())) };
+    let (m,n)=match *ash.as_slice(){ [m,n]=>(m,n), [len]=>(1,len), _=>return Err(matlabc_rt::MatlabError::Unsupported("matrix left division lhs must be <=2-D".into())) };
     let (bm,bk,b_is_1d)=match *bsh.as_slice(){ [m,k]=>(m,k,false), [m]=>(m,1,true), _=>return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix left division rhs must be <=2-D".into())) };
-    if bm!=n { return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix left division dimensions disagree".into())); }
+    if bm!=m { return Err(matlabc_rt::MatlabError::ShapeMismatch("matrix left division dimensions disagree".into())); }
+    if m<n { return Err(matlabc_rt::MatlabError::Unsupported("matrix left division underdetermined not in slice".into())); }
     let av=a.values(); let bv=b.values();
     let mut aug=vec![vec![0.0f64; n+bk]; n];
-    for i in 0..n {
-        for j in 0..n { aug[i][j]=av[i+j*n]; }
-        for j in 0..bk { aug[i][n+j]=if b_is_1d { bv[i] } else { bv[i+j*n] }; }
+    if m==n {
+        for i in 0..n {
+            for j in 0..n { aug[i][j]=av[i+j*n]; }
+            for j in 0..bk { aug[i][n+j]=if b_is_1d { bv[i] } else { bv[i+j*n] }; }
+        }
+    } else {
+        let mut g=vec![0.0f64; n*n];
+        for i in 0..n { for j in 0..n { let mut acc=0.0; for k in 0..m { acc+=av[k+i*m]*av[k+j*m]; } g[i+j*n]=acc; } }
+        let mut rhs=vec![0.0f64; n*bk];
+        for i in 0..n { for j in 0..bk { let mut acc=0.0; for k in 0..m { let bkj=if b_is_1d { bv[k] } else { bv[k+j*m] }; acc+=av[k+i*m]*bkj; } rhs[i+j*n]=acc; } }
+        for i in 0..n {
+            for j in 0..n { aug[i][j]=g[i+j*n]; }
+            for j in 0..bk { aug[i][n+j]=rhs[i+j*n]; }
+        }
     }
     for col in 0..n {
         let mut piv=col; for r in col+1..n { if aug[r][col].abs()>aug[piv][col].abs() { piv=r; } }
@@ -2694,15 +2706,18 @@ mod tests {
         let mut vm3=Runtime::new(); vm3.run_core_module(&lm).unwrap(); assert_eq!(vm3.get_var("f").unwrap().scalar_value().unwrap(),120.0); assert_eq!(vm3.get_var("b").unwrap().scalar_value().unwrap(),6.0);
     }
     #[test] fn core_vm_index_end_slice_colon_2d_parity() {
-        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2]; E=[1 2;3 4]/[1 0;0 2]; F=[1 2;3 4]\\[5;11];";
+        let src="A=[10 20 30 40]; x=A(2); y=A(end); w=A(2:end-1); B=[1 2 3;4 5 6]; c=B(:,end); r=B(2,:); z=B(2,3); q=A(:); G=[1 2;3 4]; G(2,3)=9; D=[1 2;3 4]/[1 2]; E=[1 2;3 4]/[1 0;0 2]; F=[1 2;3 4]\\[5;11]; M=[1 0;0 1;1 1]\\[1;2;3];";
         let mut ast=Runtime::new(); ast.eval_str(src).unwrap();
         let mut vm=Runtime::new(); vm.eval_core_vm(src).unwrap();
-        for k in ["x","y","w","c","r","z","q","G","D","E","F"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
+        for k in ["x","y","w","c","r","z","q","G","D","E","F","M"] { assert_eq!(ast.get_var(k).unwrap().values(),vm.get_var(k).unwrap().values(),"{k}"); }
         assert_eq!(vm.get_var("G").unwrap().values(), &[1.0,3.0,2.0,4.0,0.0,9.0]);
         assert_eq!(vm.get_var("D").unwrap().values(), &[1.0,2.2]);
         assert_eq!(vm.get_var("E").unwrap().values(), &[1.0,3.0,1.0,2.0]);
         assert_eq!(vm.get_var("F").unwrap().values(), &[1.0,2.0]);
+        assert_eq!(vm.get_var("M").unwrap().values(), &[1.0,2.0]);
         let sl=Runtime::new().eval_core_vm("[1 2;2 4]\\[1;2];").unwrap_err(); assert_eq!(sl.identifier,"matlabc:UnsupportedOperator");
+        let sl2=Runtime::new().eval_core_vm("[1 1;2 2;3 3]\\[1;2;3];").unwrap_err(); assert_eq!(sl2.identifier,"matlabc:UnsupportedOperator");
+        let su=Runtime::new().eval_core_vm("[1 2 3]\\1;").unwrap_err(); assert_eq!(su.identifier,"matlabc:UnsupportedOperator");
         let sg=Runtime::new().eval_core_vm("[1 2]/[0 0];").unwrap_err(); assert_eq!(sg.identifier,"matlabc:UnsupportedOperator");
     }
     #[test] fn switch_case_in_ast_and_core_vm() {

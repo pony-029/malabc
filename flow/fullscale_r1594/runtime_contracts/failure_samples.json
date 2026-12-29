@@ -2512,6 +2512,28 @@
       "expect_error": "matlabc:UnsupportedOperator",
       "check_kind": "executable",
       "implemented": true
+    },
+    {
+      "id": "OP-05",
+      "category": "operator/matrix-left-div-overdetermined",
+      "source": "A=[1 0;0 1;1 1]; b=[1;2;3]; x=A\\b;",
+      "check_kind": "structured",
+      "expect_vars": {
+        "x": [
+          1.0,
+          2.0
+        ]
+      },
+      "implemented": true,
+      "truth_source": "TRUTH-OP-05-LSMLDIV"
+    },
+    {
+      "id": "OP-06",
+      "category": "operator/matrix-left-div-rank-deficient-overdetermined",
+      "source": "A=[1 1;2 2;3 3]; b=[1;2;3]; x=A\\b;",
+      "expect_error": "matlabc:UnsupportedOperator",
+      "check_kind": "executable",
+      "implemented": true
     }
   ],
   "verifiers": {
@@ -2529,5 +2551,5 @@
       "fresh": "parity_source_digest"
     }
   },
-  "content_sha256": "e7fa98701e96b8240e8b750e5155605f3ca99fff00881435b51c35800e0b71f0"
+  "content_sha256": "0104354ca613a21124a5e4bc8d9fcc1238d7f74160f7e793a8fc3f63be536d13"
 }

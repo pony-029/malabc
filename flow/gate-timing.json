@@ -1,6 +1,6 @@
 {
- "ts": "2026-12-29 23:33:36",
- "total_s": 133.7,
+ "ts": "2026-12-29 23:46:57",
+ "total_s": 137.4,
  "gates": [
   {
    "gate": "check_translate_port.py",
@@ -11,56 +11,63 @@
   },
   {
    "gate": "check_ane.py",
-   "s": 20.5,
+   "s": 20.3,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 13.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_numeric_adversarial.py",
-   "s": 11.7,
+   "s": 12.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_c_frontend_shapes.py",
-   "s": 11.3,
+   "s": 11.6,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_numeric_adversarial.py",
+   "s": 11.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_adversarial.py",
-   "s": 5.5,
+   "s": 9.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_py36_clean.py",
-   "s": 5.5,
+   "s": 5.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_parity_registry.py",
-   "s": 4.7,
+   "s": 4.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_dual_track.py",
-   "s": 4.1,
+   "s": 4.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_cerebellum.py",
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -73,28 +80,21 @@
    "why": ""
   },
   {
-   "gate": "check_cerebellum.py",
-   "s": 3.5,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_subprocess_hygiene.py",
-   "s": 3.5,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_runtime_static.py",
-   "s": 3.3,
+   "s": 3.4,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_ir_attribution.py",
+   "s": 3.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_runtime_static.py",
    "s": 3.2,
    "ok": true,
    "cached": false,
@@ -116,7 +116,7 @@
   },
   {
    "gate": "check_doc_flags.py",
-   "s": 1.9,
+   "s": 1.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -157,15 +157,15 @@
    "why": ""
   },
   {
-   "gate": "check_facts_replay.py",
-   "s": 0.6,
+   "gate": "check_binfmt_fixtures.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_binfmt_fixtures.py",
-   "s": 0.4,
+   "gate": "check_facts_replay.py",
+   "s": 0.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -234,6 +234,20 @@
    "why": ""
   },
   {
+   "gate": "check_flag_coverage.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_fullflow_classify.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_generated_compiles.py",
    "s": 0.2,
    "ok": true,
@@ -270,6 +284,13 @@
   },
   {
    "gate": "check_lsp_doc_parity.py",
+   "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_matlab_grammar.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -318,14 +339,14 @@
    "why": ""
   },
   {
-   "gate": "check_rule_enforcers.py",
+   "gate": "check_tool_discoverability.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_tool_discoverability.py",
+   "gate": "check_tour.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -353,20 +374,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_fullflow_classify.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
@@ -374,14 +381,7 @@
    "why": ""
   },
   {
-   "gate": "check_matlab_grammar.py",
-   "s": 0.1,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tour.py",
+   "gate": "check_rule_enforcers.py",
    "s": 0.1,
    "ok": true,
    "cached": false,

@@ -43,7 +43,7 @@
       "kind": "operator",
       "identifier": "matlabc:UnsupportedOperator",
       "source_pattern": "matrix / or vector *",
-      "reason": "vertical slice supports scalar broadcast, 2-D matmul, full-row-rank mrdivide least squares and full-rank square mldivide via Gaussian elimination; rank-deficient/general matrix division remains boundary",
+      "reason": "vertical slice supports scalar broadcast, 2-D matmul, full-row-rank mrdivide least squares, full-rank square mldivide and overdetermined full-column-rank mldivide least squares; rank-deficient/underdetermined/general matrix division remains boundary",
       "owner": "M3",
       "re_eval_date": "2027-01-25"
     },
@@ -156,5 +156,5 @@
       "re_eval_date": "2027-01-25"
     }
   ],
-  "content_sha256": "b13cf751b18c892166220450ff965f84e726e839929c44593d3981f2eb0882f5"
+  "content_sha256": "261e04c1b170115f15f94884ec28c2ffefdde24872950e5ba5c474097ef535f1"
 }

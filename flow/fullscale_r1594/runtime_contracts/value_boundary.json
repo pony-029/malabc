@@ -426,13 +426,15 @@
       }
     },
     "U-OP-MATDIV": {
-      "reason": "matrix division partially supported (full-row-rank mrdivide + full-rank square mldivide); rank-deficient/general remains explicit boundary",
+      "reason": "matrix division partially supported (full-row-rank mrdivide + full-rank square/overdetermined full-column-rank mldivide); rank-deficient/underdetermined/general remains explicit boundary",
       "evidence": {
         "samples": [
           "OP-01",
           "OP-02",
           "OP-03",
-          "OP-04"
+          "OP-04",
+          "OP-05",
+          "OP-06"
         ]
       }
     },
@@ -516,7 +518,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "ffa24a532c832e770edcbbb9a7c64df7d780ac0fb371ab1756fc3649a31e178d",
+  "content_sha256": "1b4fa7285b6462cd0581b4cb890133a45e1650b56e83e149729259838f2f66e3",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

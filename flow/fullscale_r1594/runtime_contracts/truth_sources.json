@@ -61,7 +61,20 @@
         ]
       },
       "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples OP-03 structured"
+    },
+    {
+      "id": "TRUTH-OP-05-LSMLDIV",
+      "case_id": "OP-05",
+      "source_type": "math_identity",
+      "derivation": "overdetermined full-column-rank mldivide solves normal equations A^T A x=A^T b; A=[1 0;0 1;1 1], b=A*[1;2], exact fit x=[1,2]",
+      "expected": {
+        "x": [
+          1.0,
+          2.0
+        ]
+      },
+      "verified_by": "rust test core_vm_index_end_slice_colon_2d_parity + failure_samples OP-05 structured"
     }
   ],
-  "content_sha256": "39e4c8700fe2ff7a15eff65d9caea1c49d2ebd550ba4c20872a5ff508594bd0b"
+  "content_sha256": "5df6897a7f9b885f6e7ae8c99f4b905dd26c67ee9c188b874730fc1c10264e07"
 }
