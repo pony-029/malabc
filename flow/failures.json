@@ -5992,6 +5992,28 @@
    "symptom": "check_generated_compiles失败：F37/F38/F30落后44提交(上限40)",
    "title": "主干图腐烂门禁超40提交即红，需按提示刷新F37/F38/F30后复跑check_all",
    "witness": "flow/figures/architecture-system-whole-20261109/candidate.json"
+  },
+  {
+   "commit": "12036519",
+   "id": "F546",
+   "root_cause": "缺apply_review/CLI；source比对未忽略复核元数据",
+   "rule": "apply_review写入review_status/reviewed_at/review_note并重封content_sha；check归一化review_status/reviewed_at/review_note后比对源；CLI --review/--status/--note；selftest增apply_review_ok",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "review_plan无写入流转入口；reviewed_at/note若参与source比对会误报",
+   "title": "复评流转需要可执行CLI并归一化review元数据，不能只靠手改JSON",
+   "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "12036519",
+   "id": "F547",
+   "root_cause": "策略未明文拒绝spec_derived",
+   "rule": "RUNTIME_CONTRACT §11 记录决策：仅matlab_recorded/octave_recorded/math_identity；新增类型必须单独评审并更新truth_sources策略；当前truth_sources=3",
+   "since": "2026-12-29",
+   "status": "fixed",
+   "symptom": "真值文件类型可被随意扩展导致自证循环",
+   "title": "真值来源白名单不扩spec_derived等自证类型，保持外部记录或数学恒等",
+   "witness": "docs/RUNTIME_CONTRACT.md"
   }
  ],
  "groups": {
