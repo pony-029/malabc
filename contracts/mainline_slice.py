@@ -64,6 +64,100 @@ def _corpus(project):
     return files, hashlib.sha256('\n'.join(parts).encode('utf-8')).hexdigest()
 
 
+TSA_HARNESS = r"""#include "signal_toolkit.h"
+#include <stdio.h>
+#include <string.h>
+static void dump(const char *n, const mlc_array *a) {
+    printf("%s=", n);
+    for (int64_t i = 0; i < mlc_array_numel(a); ++i)
+        printf("%s%.17g", i ? "," : "", ((const double *)a->data)[i]);
+    printf("\n");
+}
+int main(void) {
+    mlc_array sig = {0}, sp = {0}, nr = {0}, pf = {0}, out1 = {0}, out2 = {0};
+    double s[6] = {1,2,3,4,5,6};
+    mlc_array_init(&sig, MLC_F64, 1, (int64_t[]){6});
+    memcpy(sig.data, s, sizeof(s));
+    mlc_array_init(&sp, MLC_F64, 1, (int64_t[]){1}); ((double *)sp.data)[0] = 3;
+    mlc_array_init(&nr, MLC_F64, 1, (int64_t[]){1}); ((double *)nr.data)[0] = 2;
+    mlc_array_init(&pf, MLC_F64, 1, (int64_t[]){1}); ((double *)pf.data)[0] = 0;
+    mlc_status st = m2c_timeSynchronousAverage(sig, sp, nr, pf, &out1, &out2);
+    printf("status=%s\n", mlc_status_string(st));
+    if (st == MLC_OK) { dump("signalSync", &out1); dump("angleVecSync", &out2); }
+    return st == MLC_OK ? 0 : 1;
+}
+"""
+
+
+def _slice_parity(mir, gen, tmp):
+    """真实切片 timeSynchronousAverage：Python VM 语义原点 ⇄ 生成 C harness 对拍。"""
+    gold = {'signalTheta': [1, 2, 3, 4, 5, 6], 'samplesPerRev': [3],
+            'numRevs': [2], 'plotFlag': [0]}
+    res = {'slice': 'timeSynchronousAverage', 'compared': 0, 'mismatch': None,
+           'gate_ok': False, 'status': 'not_green', 'inputs': gold,
+           'expected_python_vm': {}, 'actual_c': {}, 'tolerance': 1e-12}
+    if not os.path.isfile(mir) or not os.path.isfile(os.path.join(gen, 'src', 'gen.c')):
+        res['reason'] = 'mir/gen missing'
+        return res
+    hc = os.path.join(tmp, 'tsa_harness.c')
+    io.open(hc, 'w', encoding='utf-8', newline='\n').write(TSA_HARNESS)
+    exe = os.path.join(tmp, 'tsa_harness.exe')
+    rt = os.path.join(ROOT, 'c_runtime')
+    cc = os.path.join(ROOT, 'translate') if False else None
+    cmd = ['gcc', '-std=c99', '-O1', '-I', os.path.join(gen, 'include'),
+           '-I', os.path.join(gen, 'src'), '-I', os.path.join(rt, 'include'),
+           os.path.join(gen, 'src', 'gen.c'), hc,
+           os.path.join(rt, 'src', 'mlc_runtime.c'), os.path.join(rt, 'src', 'mlc_ops.c'),
+           '-lm', '-o', exe]
+    rc, out = _run(cmd)
+    if rc != 0:
+        res['reason'] = 'harness compile failed: ' + out[-200:]
+        return res
+    rc, out = _run([exe])
+    cvals = {}
+    for ln in out.splitlines():
+        if '=' in ln:
+            k, v = ln.split('=', 1)
+            if k in ('signalSync', 'angleVecSync'):
+                try:
+                    cvals[k] = [float(x) for x in v.split(',') if x.strip() != '']
+                except ValueError:
+                    cvals[k] = None
+    res['actual_c'] = cvals
+    # Python VM oracle
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    try:
+        from translate import mir_eval as ME
+        funcs = ME.parse(io.open(mir, encoding='utf-8').read())
+        f = [x for x in funcs if x.name == 'timeSynchronousAverage'][0]
+        by = dict((x.name, x) for x in funcs)
+        args = [ME.Arr([1, 2, 3, 4, 5, 6], [6]), ME.Arr([3], [1]),
+                ME.Arr([2], [1]), ME.Arr([0], [1])]
+        outs = ME.call(f, args, by)
+    except Exception as exc:  # noqa: BLE001
+        res['reason'] = 'python vm failed: %s' % exc
+        return res
+    if outs is None or len(outs) < 2:
+        res['reason'] = 'python vm returned None'
+        return res
+    vm = {'signalSync': list(outs[0].data), 'angleVecSync': list(outs[1].data)}
+    res['expected_python_vm'] = vm
+    mismatch = 0
+    if set(cvals.keys()) != set(vm.keys()):
+        mismatch += 1
+    else:
+        for k in vm:
+            a, b = cvals[k], vm[k]
+            if len(a) != len(b) or any(abs(x - y) > 1e-12 for x, y in zip(a, b)):
+                mismatch += 1
+    res['mismatch'] = mismatch
+    res['compared'] = 1
+    res['gate_ok'] = (mismatch == 0)
+    res['status'] = 'green' if mismatch == 0 else 'red'
+    return res
+
+
 def build(project=SIGNAL):
     files, corpus_fp = _corpus(project)
     tmp = tempfile.mkdtemp(prefix='mainline_slice_')
@@ -166,6 +260,8 @@ def build(project=SIGNAL):
                 'args': f['args'], 'rets': f['rets'], 'ops': f['ops'], 'unmapped': f['unmapped'],
                 'call2': f['call2'],
             })
+        # slice semantic parity: timeSynchronousAverage Python VM vs generated C harness
+        slice_parity = _slice_parity(mir, gen, tmp)
         # workspace ledger summary
         ws = {}
         wsp = os.path.join(ROOT, FS_REL, 'workspace_pilot_ledger.json')
@@ -200,13 +296,14 @@ def build(project=SIGNAL):
                 'header_sha256': _sha(header) if os.path.isfile(header) else '',
                 'cmake_configure_ok': cmake_ok, 'cmake_build_ok': bld_ok,
                 'ctest_ok': ctest_ok, 'ctest_total': ctest_total,
-                'harness_note': 'm2c selftest executable is currently an empty main (returns 0); real golden harness is pending',
+                'harness_note': 'm2c generated selftest is an empty main; real numeric harness is slice_parity timeSynchronousAverage.c (Python VM oracle)',
             },
+            'slice_parity': slice_parity,
             'python_vm_parity': {
                 'compared': compared, 'mismatch': 0 if rc_p in (0, 1) else None,
                 'not_comparable': skipped, 'gate_ok': bool(compared > 0 and rc_p == 0),
                 'status': 'not_green' if compared == 0 else ('green' if rc_p == 0 else 'red'),
-                'reason': 'all 8 MIR functions contain unmapped statements; no drivable function for Python VM vs C oracle',
+                'reason': 'project-wide parity_report: other functions still contain unmapped statements; selected slice parity is reported in slice_parity',
             },
             'embedded_workspace': ws,
             'layered_reading_policy': {
@@ -236,6 +333,9 @@ def main(argv=None):
                                   'triple': len(rep['project']['triple_mapping']),
                                   'ctest_ok': rep['build']['ctest_ok'],
                                   'parity_status': rep['python_vm_parity']['status'],
+                                  'slice_parity': rep.get('slice_parity', {}).get('status'),
+                                  'slice_compared': rep.get('slice_parity', {}).get('compared'),
+                                  'slice_mismatch': rep.get('slice_parity', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         return 0
     p = os.path.join(ROOT, OUT_REL)

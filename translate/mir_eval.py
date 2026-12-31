@@ -451,22 +451,32 @@ def _apply_op(oid, args):
                 return None
             return Arr([float(a.data[0])], [1])
         return Arr([float(a)], [1])
-    if oid == "OP-SUM2":
-        # R1588：按行求和（2-D rows>1 → [rows,1]；1-D 或 1×c → [1]）
+    if oid in ("OP-SUM2", "OP-MEAN2"):
+        # R1588：按行求和/均值（2-D rows>1 → [rows,1]；1-D 或 1×c → [1]）
         a = args[0]
         d = a.data
         if not d:
             return None
         sh = list(a.shape) or [len(d)]
         if len(sh) == 1:
-            return Arr([sum(d)], [1])
+            return Arr([(sum(d) / len(d)) if oid == "OP-MEAN2" else sum(d)], [1])
         if len(sh) == 2:
             r, c = sh
             if r > 1:
-                return Arr([sum(d[i * c:(i + 1) * c]) for i in range(r)], [r, 1])
+                vals = [sum(d[i * c:(i + 1) * c]) for i in range(r)]
+                if oid == "OP-MEAN2":
+                    vals = [v / c for v in vals]
+                return Arr(vals, [r, 1])
             if r == 1:
-                return Arr([sum(d)], [1])
+                return Arr([(sum(d) / len(d)) if oid == "OP-MEAN2" else sum(d)], [1])
         return None
+    if oid == "OP-RESHAPE":
+        a = args[0]
+        r = _i(args[1])
+        c = _i(args[2])
+        if r <= 0 or c <= 0 or r * c != len(a.data):
+            return None
+        return Arr(list(a.data), [r, c])
     if oid == "OP-DIFF":
         # R1585：一阶差分（沿首个非单维）；与 C mlc_op_diff 同规则
         a = args[0]
@@ -1028,7 +1038,9 @@ def call(func, arg_vals, by_name, depth=0):
         return None
     if len(func.args) != len(arg_vals):
         return None
-    env = {}
+    env = {'nargin': Arr([float(len(arg_vals))], [1]),
+           'nargout': Arr([float(len(func.rets))], [1]),
+           'pi': Arr([math.pi], [1])}
     for (name, _shape), val in zip(func.args, arg_vals):
         env[name] = val
     try:

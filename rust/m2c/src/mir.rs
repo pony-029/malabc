@@ -313,6 +313,8 @@ pub const OP_ARITY: &[(&str, usize, usize)] = &[
     ("OP-SUB", 2, 2),
     ("OP-SUM", 1, 1),
     ("OP-SUM2", 1, 1),
+    ("OP-MEAN2", 1, 1),
+    ("OP-RESHAPE", 3, 3),
     ("OP-TAN", 1, 1),
     ("OP-TRANSPOSE", 1, 1),
     ("OP-VCAT", 2, 2),

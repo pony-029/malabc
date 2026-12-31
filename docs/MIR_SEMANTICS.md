@@ -198,6 +198,8 @@ A = [[1,2,3],
 | `OP-AND` `OP-OR` | 数值逻辑逐元素：两操作数均非零/任一非零 → 1.0，否则 0.0 | f64 输出同广播形状 | 同逐元素二元；C/Rust VM/Python VM 三端一致 |
 | `OP-DIFF` | 一阶差分：1-D n→n-1；2-D rows>1 沿行 → (r-1)×c；1×c 沿列 → 1×(c-1) | f64，单元素输入拒绝 | 与 `mlc_op_diff` 同规则；VM 返回错误与 C `MLC_ERR` 对齐 |
 | `OP-SUM2` | 按行求和：2-D rows>1 → [rows,1]；行向量/1-D → 标量总和 | f64 `[rows,1]` 或 `[1]` | 空输入错误；与 C `mlc_op_sum2` 同规则 |
+| `OP-MEAN2` | 按行求均值：2-D rows>1 → [rows,1]；行向量/1-D → 标量均值 | f64 `[rows,1]` 或 `[1]` | 空输入错误；与 C `mlc_op_mean2` 同规则 |
+| `OP-RESHAPE` | 保持扁平数据顺序重排为 `[rows, cols]` | f64 `[rows,cols]` | 维度必须为正且 `rows*cols == numel(a)`；空输出时由算子分配 |
 | `OP-SCALAR` | 1 元素包装：取输入第 0 个元素成 1×1 f64（R1593） | f64 `[1]` | 空输入错误；标量/数组输入均取 `data[0]` |
 | `OP-IDX2` | 2-D 逐维取下标 `A(i,j)`，行列 1-based 边界校验 | f64 标量 `[1]`（取单个元素） | 任一行/列越界 → `MLC_ERR` / VM Err（不截断） |
 | `OP-COL` | 取第 j 列：2-D → rows×1；1-D 视作 1×n 行向量（R1590 取第 j 元素） | f64 `[rows]` | j 越界/ndim>2 → `MLC_ERR`；out 未定形可分配 |

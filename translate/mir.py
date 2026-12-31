@@ -980,6 +980,9 @@ _SIDE_EFFECT_OK = frozenset((
     "disp", "display", "fprintf", "printf", "sprintf", "clc", "clear",
     "close", "close all", "more", "more on", "more off", "tic", "toc",
     "drawnow", "pause", "warning", "format", "echo", "beep",
+    # 显式绘图 side-effect 策略：嵌入数值切片不产生绘图语义，独立调用丢弃并记录 dropped
+    "figure", "plot", "title", "xlabel", "ylabel", "subplot", "sgtitle",
+    "axis", "grid", "hold", "legend", "xlim", "ylim", "semilogx", "semilogy",
 ))
 
 
@@ -2104,6 +2107,54 @@ def _lower_sum_dim2(out, code, known_ops):
     if not m or "OP-SUM2" not in known_ops:
         return False
     out.append("op:OP-SUM2:%s:%s" % (m.group(1), m.group(2)))
+    return True
+
+
+#: `y = mean(A, 2)` —— 按行求均值（主线切片 timeSynchronousAverage 需要）。
+_MEAN_DIM2 = re.compile(r"^([A-Za-z_]\w*)\s*=\s*mean\s*\(\s*"
+                        r"([A-Za-z_]\w*)\s*,\s*2\s*\)\s*;?\s*$")
+
+
+def _lower_mean_dim2(out, code, known_ops):
+    m = _MEAN_DIM2.match(code)
+    if not m or "OP-MEAN2" not in known_ops:
+        return False
+    out.append("op:OP-MEAN2:%s:%s" % (m.group(1), m.group(2)))
+    return True
+
+
+#: `y = reshape(X(lo:hi), rows, cols)`（真实工程 timeSynchronousAverage 形态）
+_RESHAPE_SLICE_RE = re.compile(
+    r"^([A-Za-z_]\w*)\s*=\s*reshape\s*\(\s*([A-Za-z_]\w*)\s*\(\s*"
+    r"([^:()]+?)\s*:\s*([^()]+?)\s*\)\s*,\s*([^,()]+?)\s*,\s*"
+    r"([^,()]+?)\s*\)\s*;?\s*$")
+
+
+def _lower_reshape(out, code, idx_counter, known_ops):
+    m = _RESHAPE_SLICE_RE.match(code)
+    if not m or "OP-RESHAPE" not in known_ops or "OP-SLICE" not in known_ops:
+        return False
+    lhs, src, lo, hi, er, ec = [x.strip() for x in m.groups()]
+    buf = []
+
+    def _tok(expr):
+        if re.match(r"^\d+$", expr):
+            return expr
+        if re.match(r"^[A-Za-z_]\w*$", expr):
+            return expr
+        return _compile_arith(expr, buf, idx_counter)
+
+    lo_t, hi_t = _tok(lo), _tok(hi)
+    if lo_t is None or hi_t is None:
+        return False
+    r_t, c_t = _tok(er), _tok(ec)
+    if r_t is None or c_t is None:
+        return False
+    idx_counter[0] += 1
+    t = "__rs%d" % idx_counter[0]
+    buf.append("op:OP-SLICE:%s:%s:%s:%s" % (t, src, lo_t, hi_t))
+    buf.append("op:OP-RESHAPE:%s:%s:%s:%s" % (lhs, t, r_t, c_t))
+    out.extend(buf)
     return True
 
 
@@ -3370,6 +3421,9 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if _NOOP_RE.match(code):
                 n_noop[0] += 1
                 continue
+            if re.match(r"^(figure|hold\s+(?:on|off)|grid\s+(?:on|off))\s*;?$", code):
+                n_noop[0] += 1
+                continue
             # 记住**原文**：任何归一化都只用于解析，展示时回到这句话（R978）
             _CUR_LINE["raw"] = code
             # **Octave 方言归一**（R970）：`endif` / `endfor` / `endwhile` /
@@ -3750,6 +3804,10 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if _lower_sum_dim1(out, code, known_ops):
                 continue
             if _lower_sum_dim2(out, code, known_ops):
+                continue
+            if _lower_mean_dim2(out, code, known_ops):
+                continue
+            if _lower_reshape(out, code, idx_counter, known_ops):
                 continue
             if _lower_col_slice(out, code, f.get("shapes") or {}, idx_counter,
                                 known_ops):

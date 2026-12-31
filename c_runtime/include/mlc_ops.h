@@ -50,6 +50,8 @@ mlc_status mlc_op_and(const mlc_array *a, const mlc_array *b, mlc_array *out);
 mlc_status mlc_op_or(const mlc_array *a, const mlc_array *b, mlc_array *out);
 
 mlc_status mlc_op_sum2(const mlc_array *a, mlc_array *out);
+mlc_status mlc_op_mean2(const mlc_array *a, mlc_array *out);
+mlc_status mlc_op_reshape(const mlc_array *a, int64_t rows, int64_t cols, mlc_array *out);
 mlc_status mlc_op_scalar(int64_t v, mlc_array *out);
 int mlc_cond_cmp(const mlc_array *a, int cmp, double k);
 int mlc_cond_cmp_arr(const mlc_array *a, const mlc_array *b, int cmp);

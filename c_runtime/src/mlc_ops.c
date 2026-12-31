@@ -82,18 +82,20 @@ static mlc_status mlc_binary_f64(const mlc_array *a, const mlc_array *b,
     if (a == NULL || b == NULL || out == NULL) {
         return MLC_ERR;
     }
-    if (a->dtype != MLC_F64 || b->dtype != MLC_F64 || out->dtype != MLC_F64) {
+    if (a->dtype != MLC_F64 || b->dtype != MLC_F64) {
         return MLC_ERR;
     }
     if (!mlc_bcast_shape(a, b, shape, &ndim)) {
         return MLC_ERR;              /* 不可广播：不猜 */
     }
-    /* 输出为空（形状未标注的返回值）：按广播结论**就地分配**。
-     * 这是"运行时定形状"的唯一入口：调用方把输出置空，算子自己长出来。 */
-    if (mlc_array_numel(out) == 0) {
+    /* 输出为空/零初始化（形状未标注）：按广播结论**就地分配**。 */
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
         if (mlc_array_init(out, MLC_F64, ndim, shape) != MLC_OK) {
             return MLC_ERR;
         }
+    }
+    if (out->dtype != MLC_F64) {
+        return MLC_ERR;
     }
     /* 其余情况仍要求形状与广播结论一致（调用方负责 init） */
     if (out->ndim != ndim) {
@@ -350,6 +352,64 @@ mlc_status mlc_op_scalar(int64_t v, mlc_array *out)
         return MLC_ERR;
     }
     ((double *)out->data)[0] = (double)v;
+    return MLC_OK;
+}
+
+/* 按行求均值 mean(A, 2)：2-D rows>1 → r×1；1-D / 1×c → 1x1；ndim 0 自分配。 */
+mlc_status mlc_op_mean2(const mlc_array *a, mlc_array *out)
+{
+    int64_t rows, cols, i, j, n;
+    const double *pa;
+    double *po, acc;
+    if (a == NULL || out == NULL) { return MLC_ERR; }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        int64_t rsh[2] = {1, 1};
+        int32_t rnd = 1;
+        if (a->ndim == 2 && a->shape[0] > 1 && a->shape[1] > 0) { rnd = 2; rsh[0] = a->shape[0]; }
+        if (mlc_array_init(out, MLC_F64, rnd, rsh) != MLC_OK) { return MLC_ERR; }
+    }
+    if (a->dtype != MLC_F64 || out->dtype != MLC_F64) { return MLC_ERR; }
+    pa = (const double *)a->data; po = (double *)out->data;
+    if (pa == NULL || po == NULL) { return MLC_ERR; }
+    if (a->ndim == 1) {
+        n = mlc_array_numel(a);
+        if (n <= 0 || mlc_array_numel(out) != 1) { return MLC_ERR; }
+        acc = 0.0; for (i = 0; i < n; ++i) { acc += pa[i]; }
+        po[0] = acc / (double)n; return MLC_OK;
+    }
+    if (a->ndim != 2) { return MLC_ERR; }
+    rows = a->shape[0]; cols = a->shape[1];
+    if (rows <= 0 || cols <= 0) { return MLC_ERR; }
+    if (rows > 1) {
+        if (out->ndim != 2 || out->shape[0] != rows || out->shape[1] != 1) { return MLC_ERR; }
+        for (i = 0; i < rows; ++i) {
+            acc = 0.0; for (j = 0; j < cols; ++j) { acc += pa[i * cols + j]; }
+            po[i] = acc / (double)cols;
+        }
+        return MLC_OK;
+    }
+    if (mlc_array_numel(out) != 1) { return MLC_ERR; }
+    acc = 0.0; for (j = 0; j < cols; ++j) { acc += pa[j]; }
+    po[0] = acc / (double)cols; return MLC_OK;
+}
+
+/* reshape(A, rows, cols)：保留扁平数据顺序重排为 [rows, cols]；空输出由本算子分配。 */
+mlc_status mlc_op_reshape(const mlc_array *a, int64_t rows, int64_t cols, mlc_array *out)
+{
+    int64_t n;
+    const double *pa;
+    double *po;
+    if (a == NULL || out == NULL || rows <= 0 || cols <= 0 || a->dtype != MLC_F64) { return MLC_ERR; }
+    n = mlc_array_numel(a);
+    if (rows > INT64_MAX / cols || rows * cols != n) { return MLC_ERR; }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        int64_t rsh[2] = {rows, cols};
+        if (mlc_array_init(out, MLC_F64, 2, rsh) != MLC_OK) { return MLC_ERR; }
+    }
+    if (out->dtype != MLC_F64 || out->ndim != 2 || out->shape[0] != rows || out->shape[1] != cols) { return MLC_ERR; }
+    pa = (const double *)a->data; po = (double *)out->data;
+    if (pa == NULL || po == NULL) { return MLC_ERR; }
+    if (n > 0) { memcpy(po, pa, (size_t)n * sizeof(double)); }
     return MLC_OK;
 }
 
@@ -2378,7 +2438,7 @@ mlc_status mlc_op_transpose(const mlc_array *a, mlc_array *out)
     if (a == NULL || out == NULL) {
         return MLC_ERR;
     }
-    if (a->dtype != MLC_F64 || out->dtype != MLC_F64) {
+    if (a->dtype != MLC_F64) {
         return MLC_ERR;
     }
     if (a->ndim != 2) {
@@ -2386,13 +2446,13 @@ mlc_status mlc_op_transpose(const mlc_array *a, mlc_array *out)
     }
     m = a->shape[0];
     n = a->shape[1];
-    /* 输出为空（形状未标注的返回值）：按转置形状补分配 */
-    if (mlc_array_numel(out) == 0) {
+    /* 输出为空/零初始化：按转置形状补分配 */
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
         if (mlc_array_init(out, MLC_F64, 2, (int64_t[]){n, m}) != MLC_OK) {
             return MLC_ERR;
         }
     }
-    if (out->ndim != 2 || out->shape[0] != n || out->shape[1] != m) {
+    if (out->dtype != MLC_F64 || out->ndim != 2 || out->shape[0] != n || out->shape[1] != m) {
         return MLC_ERR;
     }
     pa = (const double *)a->data;

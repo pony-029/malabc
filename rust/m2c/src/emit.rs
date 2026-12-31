@@ -20,7 +20,7 @@ thread_local! {
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-SCALAR", "OP-GT", "OP-GE",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-SCALAR", "OP-GT", "OP-GE",
     "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-AND", "OP-OR", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
@@ -138,6 +138,7 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                             | "OP-GT" | "OP-GE" | "OP-LT" | "OP-LE" | "OP-EQ" | "OP-NE" | "OP-AND" | "OP-OR"
                             | "OP-SUM"
                             | "OP-SUM2"
+                            | "OP-MEAN2"
                             | "OP-MAX"
                             | "OP-MIN"
                             | "OP-MEAN"
@@ -367,6 +368,9 @@ fn resolved_shape_d(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
 }
 
 fn resolved_shape_d_uncached(f: &Func, name: &str, depth: u32) -> Option<Vec<i64>> {
+    if name == "nargin" || name == "nargout" || name == "pi" {
+        return Some(vec![1]);
+    }
     if let Some(s) = f.var_shape(name) {
         return Some(s);
     }
@@ -505,6 +509,15 @@ fn resolved_shape_d_uncached(f: &Func, name: &str, depth: u32) -> Option<Vec<i64
                         }
                     }
                 }
+                "OP-MEAN2" if op.args.len() == 1 => {
+                    if let Some(sh) = resolved_shape_d(f, &op.args[0], depth + 1) {
+                        if sh.len() == 2 && sh[0] > 1 {
+                            found = Some(vec![sh[0], 1]);
+                        } else if sh.len() == 1 || sh.len() == 2 {
+                            found = Some(vec![1]);
+                        }
+                    }
+                }
                 "OP-SUM" | "OP-MEAN" | "OP-MAX" | "OP-MIN" | "OP-INDEX"
                 // 标量结果算子（R1574）：`resolved_shape_d` 原先缺这族 →
                 // `isempty(a) || a > 1` 的中间结果 `m2c_c3` 推不出形状 → TODO(shape) 桩
@@ -623,6 +636,19 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
         }
         return None;
     }
+    if op.id == "OP-MEAN2" && op.args.len() == 1 {
+        let sa = resolved_shape(f, &op.args[0])?;
+        if sa.len() == 1 {
+            return Some(vec![1]);
+        }
+        if sa.len() == 2 {
+            if sa[0] > 1 {
+                return Some(vec![sa[0], 1]);
+            }
+            return Some(vec![1]);
+        }
+        return None;
+    }
     if REDUCTIONS.contains(&op.id.as_str()) || op.id == "OP-INDEX" {
         return Some(vec![1]);
     }
@@ -723,6 +749,9 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
             return None;
         }
         return Some(vec![sa[0], sb[1]]);
+    }
+    if op.id == "OP-RESHAPE" {
+        return None;   /* 输出形状由运行期 rows/cols 决定，算子自分配 */
     }
     let s0 = resolved_shape(f, &op.args[0]);
     if op.args.len() == 2 {
@@ -896,6 +925,9 @@ fn arg_ref(f: &Func, name: &str) -> String {
 /// 两者漏任一类，生成物都会把一个裸标量指针当数组传，gcc 报
 /// `incompatible pointer type`，而错误点离原因很远。
 fn is_scalar_name(f: &Func, name: &str) -> bool {
+    if name == "nargin" || name == "nargout" || name == "pi" {
+        return true;
+    }
     if f.var_dtype(name).map(|d| is_scalar_dt(&d)).unwrap_or(false) {
         return true;
     }
@@ -1021,7 +1053,8 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         // 作用域检查针对的是**名字**：数值字面量没有作用域可言，
         // 任何算子位置都放行。早先按算子白名单（先 OP-INDEX、后补 OP-SLICE），
         // 每加一个带常量的算子就要再补一次 —— 那是把原则写成了特例。
-        if !declared && !lit && !end_tok {
+        let builtin_const = a == "pi" || a == "nargin" || a == "nargout";
+        if !declared && !lit && !end_tok && !builtin_const {
             out.push(format!(
                 "{}/* TODO(arg): {} 不在作用域内（参数/返回值/已映射输出里都没有）*/",
                 pad,
@@ -1192,6 +1225,19 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
             return out;
         };
         out.push(format!("{}st = mlc_op_index({}, {}, {});", pad, arg0, idx_c, dst));
+    } else if op.id == "OP-RESHAPE" && op.args.len() == 3 {
+        match (idx_operand(f, &op.args[1]), idx_operand(f, &op.args[2])) {
+            (Some(r), Some(c)) => out.push(format!(
+                "{}st = mlc_op_reshape({}, {}, {}, {});", pad, arg0, r, c, dst)),
+            _ => {
+                out.push(format!(
+                    "{}/* TODO(OP-RESHAPE): 维度 {}/{} 不是 i64 标量 */",
+                    pad, op.args[1], op.args[2]));
+                out.push(format!("{}return MLC_UNIMPLEMENTED;", pad));
+            }
+        }
+    } else if op.id == "OP-MEAN2" && op.args.len() == 1 {
+        out.push(format!("{}st = mlc_op_mean2({}, {});", pad, arg0, dst));
     } else if op.args.len() == 1 {
         out.push(format!("{}st = mlc_op_{}({}, {});", pad, op_c_name(&op.id), arg0, dst));
     } else if op.id == "OP-COLRANGE" && op.args.len() == 3 {
@@ -1406,15 +1452,16 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
             // 不在其中。漏掉它就会生成 `mlc_op_add(y, &i, y)` —— `&i` 是
             // `int64_t*`，与 `const mlc_array*` 不兼容（R875 规模实测：
             // 169 个生成文件里 4 个编译失败，`for_loop_m.c` 是其中之一）。
+            let is_pi = a == "pi";
             let is_scalar_var = is_scalar_name(f, a);
             // **数字字面量也要有真实对象**（R992）：`op:OP-RANGE:y:1:n` 里的
             // `1` 会被 `arg_ref` 变成 `&_1`，而 `_1` 从未被声明 —— gcc 直接
             // 报 `'_1' undeclared`。`is_scalar_name` 只认"名字"，字面量漏在
             // 这条通道外。判据用 `parse::<f64>()`，不自己写正则。
             let is_number = a.parse::<f64>().is_ok();
-            if is_scalar_var || is_number {
+            if is_scalar_var || is_number || is_pi {
                 let t = format!("__s{}_{}", i, op.src);
-                let val = if is_number { a.clone() } else { ident(a) };
+                let val = if is_pi { "3.141592653589793".to_string() } else if is_number { a.clone() } else { ident(a) };
                 bridge.push(format!(
                     "{}mlc_array {};",
                     pad, t
@@ -1610,6 +1657,12 @@ fn cond_expr(f: &Func, c: &Cond) -> Option<String> {
 
 /// 标量右值 → C 表达式。只接受整数字面量与已声明的 i64 标量。
 fn scalar_expr(f: &Func, tok: &str) -> Option<String> {
+    if tok == "pi" {
+        return Some("3.141592653589793".to_string());
+    }
+    if tok == "nargin" || tok == "nargout" {
+        return Some(tok.to_string());
+    }
     if is_int_literal(tok) {
         return Some(tok.to_string());
     }
@@ -2359,6 +2412,8 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
     out.push(format!("{}{}", attr, proto(f).replace(';', " {")));
     out.push("    mlc_status st = MLC_OK;".to_string());
     out.push("    (void)st;".to_string());
+    out.push(format!("    int64_t nargin = {};", f.args.len()));
+    out.push(format!("    int64_t nargout = {};", f.rets.len()));
 
     for ret in &f.rets {
         if is_scalar_dt(&ret.dtype) {
@@ -2559,9 +2614,17 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                 // 动态分配型算子由 *_alloc 负责 init；先 init 会泄漏旧 buffer。
                 // `OP-SLICE` 也在此列：变量边界（`x(i:i+2)`）时长度只能在运行期知道，
                 // 由算子里就地分配 —— 静态推形状是不可能的，硬猜会写越界。
+                let alloc_when_unknown = matches!(op.id.as_str(),
+                    "OP-ADD" | "OP-SUB" | "OP-MUL" | "OP-DIV" | "OP-POW"
+                    | "OP-GT" | "OP-GE" | "OP-LT" | "OP-LE" | "OP-EQ" | "OP-NE"
+                    | "OP-AND" | "OP-OR" | "OP-RANGE" | "OP-TRANSPOSE"
+                    | "OP-FLATTEN" | "OP-VCAT" | "OP-HCAT" | "OP-FILLA"
+                    | "OP-SUM2" | "OP-MEAN2" | "OP-RESHAPE");
                 let dynamic = op.id == "OP-MASK" || op.id == "OP-FIND"
             || op.id == "OP-FIND2" || op.id == "OP-SLICE"
-            || op.id == "OP-COL";
+            || op.id == "OP-COL" || op.id == "OP-MEAN2"
+            || op.id == "OP-RESHAPE"
+            || (sh.is_none() && alloc_when_unknown);
                 let sh = if sh.is_none() && dynamic {
                     None
                 } else {

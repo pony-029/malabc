@@ -228,6 +228,13 @@ class Unmirror(object):
         if oid == "OP-SUM2" and len(a) >= 1:
             self._emit("%s = sum(%s, 2);" % (dst, self._e(a[0])))
             return
+        if oid == "OP-MEAN2" and len(a) >= 1:
+            self._emit("%s = mean(%s, 2);" % (dst, self._e(a[0])))
+            return
+        if oid == "OP-RESHAPE" and len(a) >= 3:
+            self._emit("%s = reshape(%s, %s, %s);"
+                       % (dst, self._e(a[0]), self._e(a[1]), self._e(a[2])))
+            return
         if oid == "OP-SLICE" and len(a) >= 3:
             self._emit("%s = %s(%s:%s);"
                        % (dst, self._e(a[0]), self._e(a[1]), self._e(a[2])))

@@ -41,6 +41,8 @@ head2: 1 2
 idx2var: 1
 index_list: 1 4
 iseqtest: 1
+mean2_row: 2
+mean2_vec: 2.5
 meancols: 2.5 3.5 4.5
 mmul: 22 28 49 64
 ncols: 3
@@ -59,6 +61,7 @@ pred_rows: 2
 pred_scalar: 1
 pred_vector: 1
 relu: 1 2 3 4 5
+reshape_mean2: 1.5 3.5
 rootabs: 1 1.4142135623730951 1.7320508075688772
 row1: 3 4
 scalar_cond: 3

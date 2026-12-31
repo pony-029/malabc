@@ -594,6 +594,28 @@ impl Vm {
                     Ok(Val::scalar(a.data.iter().sum()))
                 }
             }
+            "OP-MEAN2" => {
+                let a = self.get(&args[0])?;
+                if a.rows > 1 {
+                    let mut out = Vec::with_capacity(a.rows);
+                    for r in 0..a.rows {
+                        let mut s = 0.0;
+                        for c in 0..a.cols { s += a.at(r, c); }
+                        out.push(s / (a.cols as f64));
+                    }
+                    Ok(Val { data: out, rows: a.rows, cols: 1 })
+                } else {
+                    let n = a.data.len() as f64;
+                    Ok(Val::scalar(a.data.iter().sum::<f64>() / if n > 0.0 { n } else { 1.0 }))
+                }
+            }
+            "OP-RESHAPE" => {
+                let a = self.get(&args[0])?;
+                let r = self.get(&args[1])?.data.get(0).copied().unwrap_or(0.0) as usize;
+                let c = self.get(&args[2])?.data.get(0).copied().unwrap_or(0.0) as usize;
+                if r == 0 || c == 0 || r * c != a.data.len() { return Err("reshape dims".into()); }
+                Ok(Val { data: a.data, rows: r, cols: c })
+            }
             // 一阶差分（R1585）：2-D rows>1 沿行；行向量沿列；单元素拒绝
             "OP-DIFF" => {
                 let a = self.get(&args[0])?;

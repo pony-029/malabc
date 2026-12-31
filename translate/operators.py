@@ -125,6 +125,14 @@ OPERATORS = (
      "kind": "reduce", "rules": ("SHAPE-1",),
      "sample": "y = sum(x, 2);",
      "verified_by": ""},
+    {"id": "OP-MEAN2", "matlab": "mean(x, 2)", "c": "mlc_op_mean2",
+     "kind": "reduce", "rules": ("SHAPE-1",),
+     "sample": "y = mean(x, 2);",
+     "verified_by": ""},
+    {"id": "OP-RESHAPE", "matlab": "reshape(x, m, n)", "c": "mlc_op_reshape",
+     "kind": "shape", "rules": ("SHAPE-1",),
+     "sample": "y = reshape(x, 2, 2);",
+     "verified_by": ""},
     {"id": "OP-SUM", "matlab": "sum(x)", "c": "mlc_op_sum",
      "kind": "reduction", "rules": ("ORDER-1",),
      "sample": "y = sum(x);",
@@ -277,7 +285,7 @@ OPERATORS = (
 #: `OP-MATMUL` 已由 mlc_ops.c 真实现（2-D f64）；
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
-C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-SCALAR",
+C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-SCALAR",
                   "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
                   "OP-AND", "OP-OR", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",
@@ -378,6 +386,8 @@ _CMP_OPS = {"==": "OP-EQ", "~=": "OP-NE", "<=": "OP-LE", ">=": "OP-GE",
 _CALL_RE = re.compile(r"^(sum|mean|max|min)\s*\(\s*([A-Za-z_]\w*)\s*\)$")
 #: `sum(x, 2)`（按行求和，R1588）；`sum(x,1)` 与 `sum(x)` 同义由 mir.py 处理
 _CALL2_RE = re.compile(r"^sum\s*\(\s*([A-Za-z_]\w*)\s*,\s*2\s*\)$")
+_MEAN2_RE = re.compile(r"^mean\s*\(\s*([A-Za-z_]\w*)\s*,\s*2\s*\)$")
+_RESHAPE_RE = re.compile(r"^reshape\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*|\d+)\s*,\s*([A-Za-z_]\w*|\d+)\s*\)$")
 # `x'` 是共轭转置，`x.'` 是普通转置。本目录只处理实数 f64，二者等价，
 # 所以两种写法都收 —— 只收 `.'` 会让真实代码里的 `x'` 全部掉进 unmapped。
 _TRANS_RE = re.compile(r"^([A-Za-z_]\w*)\s*\.?'\s*$")
@@ -588,6 +598,15 @@ def parse_line(line):
     if c2m:
         return {"operator": "OP-SUM2", "lhs": lhs,
                 "args": [c2m.group(1)], "raw": line.rstrip("\n")}
+    m2 = _MEAN2_RE.match(rhs)
+    if m2:
+        return {"operator": "OP-MEAN2", "lhs": lhs,
+                "args": [m2.group(1)], "raw": line.rstrip("\n")}
+    rs = _RESHAPE_RE.match(rhs)
+    if rs:
+        return {"operator": "OP-RESHAPE", "lhs": lhs,
+                "args": [rs.group(1), rs.group(2), rs.group(3)],
+                "raw": line.rstrip("\n")}
 
     cm = _CALL_RE.match(rhs)
     if cm:
@@ -663,6 +682,9 @@ def emit_c(use, indent="    "):
         if op["id"] == "OP-INDEX":
             out.append(indent + "st = mlc_op_index(&%s, %s, &%s);"
                        % (use["args"][0], use["args"][1], use["lhs"]))
+        elif op["id"] == "OP-RESHAPE" and len(use["args"]) >= 3:
+            out.append(indent + "st = mlc_op_reshape(&%s, (int64_t)%s, (int64_t)%s, &%s);"
+                       % (use["args"][0], use["args"][1], use["args"][2], use["lhs"]))
         elif len(use["args"]) == 1:
             out.append(indent + "st = %s(&%s, &%s);"
                        % (op["c"], use["args"][0], use["lhs"]))

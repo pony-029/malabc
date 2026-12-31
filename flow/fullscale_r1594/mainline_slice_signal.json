@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "e648ac70034af81212366c8af83e6c1e4ac6d57c",
+  "commit": "9fa17fdb24d3cff40101408a4d2efeb2d35b80c4",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "7b394c303e23686b63c0b1da79888bce1cd9a670bf12d9248a848710f8d53ef9",
+  "ledger_digest": "db8dd48416548fae83e9271db31c635e6f1c4fd576c0fdaa3eda350172d80aa3",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "47c992e34ce81b3b3275ba7b7f1863f54ffb08fee7e49610c0fc7fd0c65a8610",
-    "mapping_pilot_ledger.json": "855f296e4d2269914e0de4a4b8a72a41032ffb4bd94a2e45b6ff0dbb80139dc8",
-    "corevm_parity_ledger.json": "75f090081e3241054bc04432449cce6264fb905aa1e4a9f807ff8382a72a8517",
-    "contracts_consistency_ledger.json": "80de104f1f926806c19784b7f02f36ea522217deb465de94d0ff69ad853adaed",
-    "verify_chain_ledger.json": "50cb52e00ec70163c0d5d00f7e40a80b974822c82f14e95a1f7efb7dbf484393",
+    "workspace_pilot_ledger.json": "6dd918828496742c17df0c97d787979c216d62db369e173142c501c76da791b1",
+    "mapping_pilot_ledger.json": "49224a59c619cfc7f108d24e1a402bc65c14fb063a764c871b83a18d453d3998",
+    "corevm_parity_ledger.json": "edccbd70c96f26b38b91554405a48a49da183e8d4475ec6e710541f16c50bbc0",
+    "contracts_consistency_ledger.json": "6ec147b5953622caa5c9c18b1a0a9e0ac0072519c03020a720f80a33bbbd0c14",
+    "verify_chain_ledger.json": "2b3e3e473871f0eb3f0f86c37d306e7a9aa9aebf4fc1ce50b770a319cffe4d70",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -29,8 +29,8 @@
     ],
     "file_count": 9,
     "functions": 8,
-    "ops": 204,
-    "unmapped": 75,
+    "ops": 207,
+    "unmapped": 36,
     "cross_file_call2_lines": [
       "call2:spectrum,freq:computeFFT:signal:fs:'single':'hann'",
       "call2:psd,freqPsd:computePSD:signal:fs:1:1024:512:'hann':true",
@@ -124,7 +124,7 @@
         "args": 0,
         "rets": 0,
         "ops": 30,
-        "unmapped": 24,
+        "unmapped": 7,
         "call2": 5
       },
       {
@@ -135,7 +135,7 @@
         "args": 6,
         "rets": 4,
         "ops": 74,
-        "unmapped": 13,
+        "unmapped": 8,
         "call2": 0
       },
       {
@@ -179,7 +179,7 @@
         "args": 3,
         "rets": 2,
         "ops": 10,
-        "unmapped": 6,
+        "unmapped": 1,
         "call2": 0
       },
       {
@@ -190,7 +190,7 @@
         "args": 5,
         "rets": 2,
         "ops": 20,
-        "unmapped": 9,
+        "unmapped": 4,
         "call2": 0
       },
       {
@@ -200,15 +200,15 @@
         "c_symbol": "m2c_timeSynchronousAverage",
         "args": 4,
         "rets": 2,
-        "ops": 10,
-        "unmapped": 7,
+        "ops": 13,
+        "unmapped": 0,
         "call2": 0
       }
     ]
   },
   "build": {
     "mir_rc": 0,
-    "mir_sha256": "00d4adbc33967d8990ab26713f2d4555a0d353bcf8159a6d048066004e1123dc",
+    "mir_sha256": "4dd26d528344ccc6f979f3a046c3384a0453fff95c787e0a59206a08e48ef7cb",
     "m2c_rc": 0,
     "c_generated_sha256": "2b764c29d39f4b41d1fd8968a36e377449e5c771850bd03039f2f34a87dcf0f2",
     "header_sha256": "a8bfa7e2d5896b119cad6306115b7c67739e0ec603f26692599f0d48f05ca248",
@@ -216,7 +216,58 @@
     "cmake_build_ok": true,
     "ctest_ok": true,
     "ctest_total": 1,
-    "harness_note": "m2c selftest executable is currently an empty main (returns 0); real golden harness is pending"
+    "harness_note": "m2c generated selftest is an empty main; real numeric harness is slice_parity timeSynchronousAverage.c (Python VM oracle)"
+  },
+  "slice_parity": {
+    "slice": "timeSynchronousAverage",
+    "compared": 1,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "inputs": {
+      "signalTheta": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "samplesPerRev": [
+        3
+      ],
+      "numRevs": [
+        2
+      ],
+      "plotFlag": [
+        0
+      ]
+    },
+    "expected_python_vm": {
+      "signalSync": [
+        1.5,
+        3.5,
+        5.5
+      ],
+      "angleVecSync": [
+        0.0,
+        2.0943951023931953,
+        4.1887902047863905
+      ]
+    },
+    "actual_c": {
+      "signalSync": [
+        1.5,
+        3.5,
+        5.5
+      ],
+      "angleVecSync": [
+        0.0,
+        2.0943951023931953,
+        4.1887902047863905
+      ]
+    },
+    "tolerance": 1e-12
   },
   "python_vm_parity": {
     "compared": 0,
@@ -224,7 +275,7 @@
     "not_comparable": 8,
     "gate_ok": false,
     "status": "not_green",
-    "reason": "all 8 MIR functions contain unmapped statements; no drivable function for Python VM vs C oracle"
+    "reason": "project-wide parity_report: other functions still contain unmapped statements; selected slice parity is reported in slice_parity"
   },
   "embedded_workspace": {
     "red_caught": 12,
@@ -247,5 +298,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "f4a7b61073f81722b36340bdec6d2a305a4739f706c93cc8d0f0a8e4c4fe93da"
+  "content_sha256": "f944e1f114f1185283475900da3fe60b5f134eec137cee37b399d8270695f8de"
 }
