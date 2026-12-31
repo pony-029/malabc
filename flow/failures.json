@@ -6058,6 +6058,28 @@
    "symptom": "仅成功样本无法防止奇异矩阵被错误求解",
    "title": "超定mldivide样本必须同时锁定精确拟合成功与秩亏/欠定拒绝",
    "witness": "flow/fullscale_r1594/runtime_contracts/failure_samples.json"
+  },
+  {
+   "commit": "1890878d",
+   "id": "F552",
+   "root_cause": "OP-MEAN2/OP-RESHAPE缺失；reshape(slice)无lowering；绘图调用占unmapped；m2c缺pi/nargin与动态形状分配",
+   "rule": "OP-MEAN2/OP-RESHAPE贯通operators/mir.py/mir_eval/c_runtime/m2c mir.rs+emit.rs+vm.rs/unmir；绘图函数显式side-effect丢弃；m2c补pi/nargin/nargout与未知形状算术动态分配；真实C harness与Python VM对拍compared=1 mismatch=0 gate_ok=true",
+   "since": "2026-12-31",
+   "status": "fixed",
+   "symptom": "timeSynchronousAverage在Python VM与生成C均无法执行，ctest通过但selftest为空main",
+   "title": "真实切片语义对拍要打通新算子全链路并用真实C harness而非空selftest",
+   "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "1890878d",
+   "id": "F553",
+   "root_cause": "新算子/新脚本牵动ANE/translate_port/MIR_SEMANTICS/RS3/roundtrip/hir_status/PLAN_TRACKER多条门禁",
+   "rule": "新增算子同步operators sample解析+emit_c+unmir+MIR_SEMANTICS；numeric语料补mean2_row/mean2_vec/reshape_mean2并更新golden；覆盖率重测并同步PLAN_TRACKER(61.47/49.59)；重跑check_all至55/55",
+   "since": "2026-12-31",
+   "status": "fixed",
+   "symptom": "check_all失败4项：except:pass计数+1、算子sample解析不到、MIR_SEMANTICS缺文档、RS3覆盖率下降、numeric golden缺新函数",
+   "title": "新增C算子必须同步覆盖率与golden/文档门禁，不能只过单测",
+   "witness": "docs/PLAN_TRACKER.md"
   }
  ],
  "groups": {
