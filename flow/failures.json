@@ -6256,6 +6256,17 @@
    "symptom": "stress_fullflow --deep 跑 1,000,000 前端样本 full 97.37%、HIR mismatch=0、100,000 C 抽样全 OK，但 op_kinds 只有 54/71；OP-SUM2/OP-MEAN2/OP-RESHAPE/OP-HILBERTENV 等 8 个算子 kind 在随机语料中 0 命中。只看样本通过率会误读成「全算子已被大规模验证」。",
    "title": "大规模压力测试：样本通过率不等于算子种类覆盖",
    "witness": "flow/reports/stress_deep_20270101.json"
+  },
+  {
+   "commit": "30664a07",
+   "id": "F570",
+   "root_cause": "报告生成时把分层口径写成常量 dict；后续账本与门刷新不会回写，也没有门把它与真实账本逐项比较，于是读数随轮次腐烂（且与‘会随提交而变的读数不进逐字比对’同族：要么现读，要么有门）。",
+   "rule": "报告里的读数必须从账本现读或由门逐项校验：写死的'实际读数'必定过期；口径字段一律现读，留门防回退。",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "flow/fullscale_r1594/mainline_slice_signal.json 的 layered_reading_policy 写死 corevm_parity 114/114、generation 114、eol_files 897；本轮实测 parity 118/118、generation 123、EOL 903。该字段只在 contracts/mainline_slice.py 一处生成，无门校验。",
+   "title": "报告里的口径数字写死会腐烂：mainline layered_reading_policy 过期(114/897→118/123/903)",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {
