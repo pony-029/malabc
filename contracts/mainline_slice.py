@@ -66,15 +66,17 @@ def _corpus(project):
 
 HARNESS_REL = 'mainline_harness/timeSynchronousAverage.c'
 GOLDEN_REL = 'mainline_harness/timeSynchronousAverage.golden.json'
+HARNESS_ENV_REL = 'mainline_harness/computeSignalEnvelope.c'
+GOLDEN_ENV_REL = 'mainline_harness/computeSignalEnvelope.golden.json'
 
 
-def _slice_parity(mir, gen, tmp):
-    """真实切片 timeSynchronousAverage：Python VM 语义原点 + 仓库 golden ⇄ 生成 C harness 对拍（多 case）。"""
-    hrel = os.path.join(ROOT, FS_REL, HARNESS_REL)
-    grel = os.path.join(ROOT, FS_REL, GOLDEN_REL)
-    res = {'slice': 'timeSynchronousAverage', 'cases_total': 0, 'compared': 0,
+def _slice_parity_one(mir, gen, tmp, slice_name, harness_rel, golden_rel, arg_order, out_fields):
+    """真实切片：Python VM 语义原点 + 仓库 golden ⇄ 生成 C harness 对拍（多 case）。"""
+    hrel = os.path.join(ROOT, FS_REL, harness_rel)
+    grel = os.path.join(ROOT, FS_REL, golden_rel)
+    res = {'slice': slice_name, 'cases_total': 0, 'compared': 0,
            'mismatch': None, 'gate_ok': False, 'status': 'not_green',
-           'harness': HARNESS_REL, 'golden': GOLDEN_REL,
+           'harness': harness_rel, 'golden': golden_rel,
            'harness_sha256': _sha(hrel) if os.path.isfile(hrel) else '',
            'golden_sha256': _sha(grel) if os.path.isfile(grel) else '',
            'cases': {}, 'tolerance': 1e-12}
@@ -89,7 +91,7 @@ def _slice_parity(mir, gen, tmp):
     res['cases_total'] = len(cases)
     res['tolerance'] = gold.get('tolerance', 1e-12)
     tol = float(res['tolerance'])
-    exe = os.path.join(tmp, 'tsa_harness.exe')
+    exe = os.path.join(tmp, slice_name + '_harness.exe')
     rt = os.path.join(ROOT, 'c_runtime')
     cmd = ['gcc', '-std=c99', '-O1', '-I', os.path.join(gen, 'include'),
            '-I', os.path.join(gen, 'src'), '-I', os.path.join(rt, 'include'),
@@ -116,7 +118,7 @@ def _slice_parity(mir, gen, tmp):
     try:
         from translate import mir_eval as ME
         funcs = ME.parse(io.open(mir, encoding='utf-8').read())
-        f = [x for x in funcs if x.name == 'timeSynchronousAverage'][0]
+        f = [x for x in funcs if x.name == slice_name][0]
         by = dict((x.name, x) for x in funcs)
     except Exception as exc:  # noqa: BLE001
         res['reason'] = 'mir parse failed: %s' % exc
@@ -128,23 +130,20 @@ def _slice_parity(mir, gen, tmp):
         ins = case.get('inputs', {})
         exp = case.get('expected', {})
         try:
-            args = [ME.Arr([float(x) for x in ins['signalTheta']], [len(ins['signalTheta'])]),
-                    ME.Arr([float(x) for x in ins['samplesPerRev']], [len(ins['samplesPerRev'])]),
-                    ME.Arr([float(x) for x in ins['numRevs']], [len(ins['numRevs'])]),
-                    ME.Arr([float(x) for x in ins['plotFlag']], [len(ins['plotFlag'])])]
+            args = [ME.Arr([float(v) for v in ins[k]], [len(ins[k])]) for k in arg_order]
             outs = ME.call(f, args, by)
         except Exception as exc:  # noqa: BLE001
             res['cases'][cid] = {'compared': False, 'reason': 'python vm failed: %s' % exc}
             mismatch += 1
             continue
-        if outs is None or len(outs) < 2:
+        if outs is None or len(outs) < len(out_fields):
             res['cases'][cid] = {'compared': False, 'reason': 'python vm returned None'}
             mismatch += 1
             continue
-        vm = {'signalSync': list(outs[0].data), 'angleVecSync': list(outs[1].data)}
+        vm = dict((k, list(outs[i].data)) for i, k in enumerate(out_fields))
         got = cvals.get(cid, {})
         got_vals = {}
-        for k in ('signalSync', 'angleVecSync'):
+        for k in out_fields:
             raw = got.get(k)
             try:
                 got_vals[k] = [float(x) for x in raw.split(',') if x.strip() != ''] if raw else None
@@ -153,7 +152,7 @@ def _slice_parity(mir, gen, tmp):
         cmis = 0
         if got.get('status') != 'ok':
             cmis += 1
-        for label, vals in (('vm', vm), ('c', got_vals)):
+        for vals in (vm, got_vals):
             if set(vals.keys()) != set(exp.keys()):
                 cmis += 1
                 continue
@@ -277,8 +276,14 @@ def build(project=SIGNAL):
                 'args': f['args'], 'rets': f['rets'], 'ops': f['ops'], 'unmapped': f['unmapped'],
                 'call2': f['call2'],
             })
-        # slice semantic parity: timeSynchronousAverage Python VM vs generated C harness
-        slice_parity = _slice_parity(mir, gen, tmp)
+        # slice semantic parity: Python VM vs generated C harness (multi-case golden)
+        slice_parity = _slice_parity_one(
+            mir, gen, tmp, 'timeSynchronousAverage', HARNESS_REL, GOLDEN_REL,
+            ['signalTheta', 'samplesPerRev', 'numRevs', 'plotFlag'],
+            ['signalSync', 'angleVecSync'])
+        slice_parity_env = _slice_parity_one(
+            mir, gen, tmp, 'computeSignalEnvelope', HARNESS_ENV_REL, GOLDEN_ENV_REL,
+            ['signal', 'fs', 'plotFlag'], ['signalEnvelope', 'timeVec'])
         # workspace ledger summary
         ws = {}
         wsp = os.path.join(ROOT, FS_REL, 'workspace_pilot_ledger.json')
@@ -316,6 +321,7 @@ def build(project=SIGNAL):
                 'harness_note': 'm2c generated selftest is an empty main; real numeric harness is slice_parity timeSynchronousAverage.c (Python VM oracle)',
             },
             'slice_parity': slice_parity,
+            'slice_parity_envelope': slice_parity_env,
             'python_vm_parity': {
                 'compared': compared, 'mismatch': 0 if rc_p in (0, 1) else None,
                 'not_comparable': skipped, 'gate_ok': bool(compared > 0 and rc_p == 0),
@@ -336,6 +342,25 @@ def build(project=SIGNAL):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _check_slice(sp, root, harness_rel, golden_rel, err_prefix, errs):
+    if sp.get('status') != 'green':
+        errs.append(err_prefix + 'status:' + str(sp.get('status')))
+    if sp.get('gate_ok') is not True:
+        errs.append(err_prefix + 'gate_ok')
+    if not (isinstance(sp.get('compared'), int) and sp.get('compared', 0) > 0):
+        errs.append(err_prefix + 'compared')
+    if sp.get('compared') != sp.get('cases_total'):
+        errs.append(err_prefix + 'cases_incomplete')
+    if sp.get('mismatch') != 0:
+        errs.append(err_prefix + 'mismatch')
+    for key, rel in (('harness_sha256', harness_rel), ('golden_sha256', golden_rel)):
+        fp = os.path.join(root, FS_REL, rel)
+        if not os.path.isfile(fp):
+            errs.append(err_prefix + 'missing:' + rel)
+        elif _sha(fp) != sp.get(key):
+            errs.append(err_prefix + 'hash:' + rel)
+
+
 def gate(root=ROOT):
     p = os.path.join(root, OUT_REL)
     errs = []
@@ -346,31 +371,24 @@ def gate(root=ROOT):
     if _canon(body) != d.get('content_sha256'):
         errs.append('content_sha256')
     sp = d.get('slice_parity', {})
-    if sp.get('status') != 'green':
-        errs.append('slice_status:' + str(sp.get('status')))
-    if sp.get('gate_ok') is not True:
-        errs.append('slice_gate_ok')
-    if not (isinstance(sp.get('compared'), int) and sp.get('compared', 0) > 0):
-        errs.append('slice_compared')
-    if sp.get('compared') != sp.get('cases_total'):
-        errs.append('slice_cases_incomplete')
-    if sp.get('mismatch') != 0:
-        errs.append('slice_mismatch')
-    for key, rel in (('harness_sha256', HARNESS_REL), ('golden_sha256', GOLDEN_REL)):
-        fp = os.path.join(root, FS_REL, rel)
-        if not os.path.isfile(fp):
-            errs.append('missing:' + rel)
-        elif _sha(fp) != sp.get(key):
-            errs.append('hash:' + rel)
+    sp2 = d.get('slice_parity_envelope', {})
+    _check_slice(sp, root, HARNESS_REL, GOLDEN_REL, 'tsa:', errs)
+    _check_slice(sp2, root, HARNESS_ENV_REL, GOLDEN_ENV_REL, 'env:', errs)
     ld, ldi = _ledger_digest()
     if d.get('ledger_digest') != ld:
         errs.append('ledger_digest')
     if d.get('ledger_digest_inputs') != ldi:
         errs.append('ledger_digest_inputs')
-    info = {'run_id': d.get('run_id'), 'slice_status': sp.get('status'),
-            'slice_compared': sp.get('compared'), 'slice_mismatch': sp.get('mismatch'),
-            'slice_gate_ok': sp.get('gate_ok'), 'ledger_digest_ok': d.get('ledger_digest') == ld,
-            'errors': errs}
+    info = {
+        'run_id': d.get('run_id'),
+        'tsa_status': sp.get('status'), 'tsa_compared': sp.get('compared'),
+        'tsa_mismatch': sp.get('mismatch'),
+        'env_status': sp2.get('status'), 'env_compared': sp2.get('compared'),
+        'env_mismatch': sp2.get('mismatch'),
+        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True,
+        'ledger_digest_ok': d.get('ledger_digest') == ld,
+        'errors': errs,
+    }
     return len(errs) == 0, info
 
 
@@ -392,6 +410,9 @@ def main(argv=None):
                                   'slice_compared': rep.get('slice_parity', {}).get('compared'),
                                   'slice_cases_total': rep.get('slice_parity', {}).get('cases_total'),
                                   'slice_mismatch': rep.get('slice_parity', {}).get('mismatch'),
+                                  'env_parity': rep.get('slice_parity_envelope', {}).get('status'),
+                                  'env_compared': rep.get('slice_parity_envelope', {}).get('compared'),
+                                  'env_mismatch': rep.get('slice_parity_envelope', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))

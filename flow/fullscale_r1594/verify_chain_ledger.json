@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2026-12-31 21:54:16",
-  "prev_chain_sha256": "39bcdae17939e9d6ec32c67b3eaa4b52d4378fb9ed3da2879a46de33f31861c1",
+  "generated_at": "2027-01-01 18:12:51",
+  "prev_chain_sha256": "d463b30a419558b081b062c2ecc4653c854eb0a631bfca18113174bfb12861d6",
   "inputs": {
-    "content_binding": "0ba3cbeb7f50728e5c824ca01891673ebb7fb3c8a9e0a1c8a9025e10d101f2b3",
+    "content_binding": "5d76138ac14bfa207c49e1dd95cca852c7eae095e5c09529cb5dbe9a250b8607",
     "failure_samples": "fef76530bf79a50660cd33cbf22dfb69ae75d3153f778f187dad815284bbc567",
-    "value_boundary": "46b6ea1d163d8fe2131cccc7fd884e03499dd5983c4587994f8418df116dedbb",
+    "value_boundary": "f534f55725b9e566b76281a9d992700f5885d0bbf4dc807b1c3292e20b51f8b3",
     "unsupported_registry": "c518bab3d58c5524b054ae51e70176455b4ad7689834dc5b7839d6bcaed1c077",
-    "corevm_parity_ledger": "edccbd70c96f26b38b91554405a48a49da183e8d4475ec6e710541f16c50bbc0",
-    "contracts_consistency_ledger": "6ec147b5953622caa5c9c18b1a0a9e0ac0072519c03020a720f80a33bbbd0c14",
-    "workspace_pilot_ledger": "6dd918828496742c17df0c97d787979c216d62db369e173142c501c76da791b1",
-    "wiki_compile_pilot_ledger": "a018f368cfc1f9b2fb543a9fc87c8d7ee0513cffd51f63e120132937269be742",
-    "rust_language_runtime_ledger": "7346656ccf185c432d766fade906eab80942ca75113e4a5bcbc5386e838859d5",
-    "rust_language_runtime_plan": "aacb9ce1eb202835df1fa16f5ca283aca8fc87ddf72b0fd3398b300efc8eab4f",
-    "bundle_self_sha256": "12aa8d50017a9a8d7acb1c5ae72cdae977561c0225a97f6810fd0cf4612a094a"
+    "corevm_parity_ledger": "d755184ecdba0ab1281e6892ca2444793fdf4950530418ce0665f6df5c061c46",
+    "contracts_consistency_ledger": "91d538d023489b57225f689664eefe91d0f5687c484657037db46d4e32de7573",
+    "workspace_pilot_ledger": "193885144f80a52a21b65de5633ac494a7b8430feb63a9374426a27f4ea0c4bc",
+    "wiki_compile_pilot_ledger": "5d352cfd4a533764c417da18503bd4a2880b7cf6daffd3a288062b1b31d3f4ac",
+    "rust_language_runtime_ledger": "0580d427a3d545a3a052f437e5eb263f50a27b2b51d7d92569f6321f2c4093c7",
+    "rust_language_runtime_plan": "0fe99f55a4354fe69798f8d11b452ae11c9017faadc9a65cb15be520bb8f4aab",
+    "bundle_self_sha256": "40a2bba8735c325023e370edf62c3aa724e3b5871da7262e4e42579499de0f1c"
   },
-  "chain_sha256": "0d19a92dd89675b7697456e40f4f613b750e4ac802894ce13470edd241415bdd",
+  "chain_sha256": "213a9a704c86ddcfa58708c3d5de4ffe5757a4364ca22a8292c761f664d0d743",
   "all_green": true
 }

@@ -477,6 +477,47 @@ def _apply_op(oid, args):
         if r <= 0 or c <= 0 or r * c != len(a.data):
             return None
         return Arr(list(a.data), [r, c])
+    if oid == "OP-HILBERTENV":
+        a = args[0]
+        x = list(a.data)
+        n = len(x)
+        if n <= 0:
+            return None
+        pi = math.pi
+        # 实信号解析包络：FFT 域正频率乘 2、DC/Nyquist 保留，再 IFFT 取模
+        Xr, Xi = [0.0] * n, [0.0] * n
+        for k in range(n):
+            re = 0.0
+            im = 0.0
+            for m in range(n):
+                ang = 2.0 * pi * k * m / n
+                re += x[m] * math.cos(ang)
+                im -= x[m] * math.sin(ang)
+            Xr[k], Xi[k] = re, im
+        out = []
+        for m in range(n):
+            zr = 0.0
+            zi = 0.0
+            for k in range(n):
+                if k == 0:
+                    h = 1.0
+                elif 2 * k < n:
+                    h = 2.0
+                elif 2 * k == n:
+                    h = 1.0
+                else:
+                    h = 0.0
+                if h == 0.0:
+                    continue
+                ang = 2.0 * pi * k * m / n
+                c = math.cos(ang)
+                s = math.sin(ang)
+                zr += h * (Xr[k] * c - Xi[k] * s)
+                zi += h * (Xr[k] * s + Xi[k] * c)
+            zr /= n
+            zi /= n
+            out.append(math.sqrt(zr * zr + zi * zi))
+        return Arr(out, list(a.shape) or [n])
     if oid == "OP-DIFF":
         # R1585：一阶差分（沿首个非单维）；与 C mlc_op_diff 同规则
         a = args[0]

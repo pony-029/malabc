@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "77c3d0dc7dcf905496d00496a21506734bd3b9d0",
+  "commit": "843d2c8ec77c89365cdd979f9384343aeb6f5efb",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "db8dd48416548fae83e9271db31c635e6f1c4fd576c0fdaa3eda350172d80aa3",
+  "ledger_digest": "c5114b314794026d845ca93e9f70dcb34a3e09b8bf4d548755a0fadde2522b7c",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "6dd918828496742c17df0c97d787979c216d62db369e173142c501c76da791b1",
-    "mapping_pilot_ledger.json": "49224a59c619cfc7f108d24e1a402bc65c14fb063a764c871b83a18d453d3998",
-    "corevm_parity_ledger.json": "edccbd70c96f26b38b91554405a48a49da183e8d4475ec6e710541f16c50bbc0",
-    "contracts_consistency_ledger.json": "6ec147b5953622caa5c9c18b1a0a9e0ac0072519c03020a720f80a33bbbd0c14",
-    "verify_chain_ledger.json": "2b3e3e473871f0eb3f0f86c37d306e7a9aa9aebf4fc1ce50b770a319cffe4d70",
+    "workspace_pilot_ledger.json": "193885144f80a52a21b65de5633ac494a7b8430feb63a9374426a27f4ea0c4bc",
+    "mapping_pilot_ledger.json": "ad739cdd16ec5d0d4fd02dc9c06e8e58549b0ae916426d72fbead3cc7d6ad49d",
+    "corevm_parity_ledger.json": "d755184ecdba0ab1281e6892ca2444793fdf4950530418ce0665f6df5c061c46",
+    "contracts_consistency_ledger.json": "91d538d023489b57225f689664eefe91d0f5687c484657037db46d4e32de7573",
+    "verify_chain_ledger.json": "dc98f9952cad6896b8098e45dd027bf68788557b1fe5a0bb2668131ce058cc7c",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -29,8 +29,8 @@
     ],
     "file_count": 9,
     "functions": 8,
-    "ops": 207,
-    "unmapped": 36,
+    "ops": 208,
+    "unmapped": 35,
     "cross_file_call2_lines": [
       "call2:spectrum,freq:computeFFT:signal:fs:'single':'hann'",
       "call2:psd,freqPsd:computePSD:signal:fs:1:1024:512:'hann':true",
@@ -178,8 +178,8 @@
         "c_symbol": "m2c_computeSignalEnvelope",
         "args": 3,
         "rets": 2,
-        "ops": 10,
-        "unmapped": 1,
+        "ops": 11,
+        "unmapped": 0,
         "call2": 0
       },
       {
@@ -208,7 +208,7 @@
   },
   "build": {
     "mir_rc": 0,
-    "mir_sha256": "4dd26d528344ccc6f979f3a046c3384a0453fff95c787e0a59206a08e48ef7cb",
+    "mir_sha256": "55e22a8088c1ef6d21f66926d5993f492d6c6bc83b54861f3d1a04f973038c52",
     "m2c_rc": 0,
     "c_generated_sha256": "2b764c29d39f4b41d1fd8968a36e377449e5c771850bd03039f2f34a87dcf0f2",
     "header_sha256": "a8bfa7e2d5896b119cad6306115b7c67739e0ec603f26692599f0d48f05ca248",
@@ -321,10 +321,119 @@
     },
     "tolerance": 1e-12
   },
+  "slice_parity_envelope": {
+    "slice": "computeSignalEnvelope",
+    "cases_total": 2,
+    "compared": 2,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/computeSignalEnvelope.c",
+    "golden": "mainline_harness/computeSignalEnvelope.golden.json",
+    "harness_sha256": "a337d1eb9d907ddb3abce78bb59582a5551b744c56b479b9daa56df10a06b5c3",
+    "golden_sha256": "2ce56c931ac4dc7f8065bc944abb5f0a6f1334dd8e79315a5b3e21322117f713",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "python_vm": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            0.9999999999999999
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "actual_c": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            0.9999999999999999
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "signalEnvelope": [
+            1.4142135623730945,
+            2.23606797749979,
+            3.1622776601683795,
+            4.123105625617661
+          ],
+          "timeVec": [
+            0.0,
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "python_vm": {
+          "signalEnvelope": [
+            1.4142135623730945,
+            2.23606797749979,
+            3.1622776601683795,
+            4.123105625617661
+          ],
+          "timeVec": [
+            0.0,
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "actual_c": {
+          "signalEnvelope": [
+            1.4142135623730945,
+            2.23606797749979,
+            3.1622776601683795,
+            4.123105625617661
+          ],
+          "timeVec": [
+            0.0,
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-09
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
-    "not_comparable": 8,
+    "not_comparable": 7,
     "gate_ok": false,
     "status": "not_green",
     "reason": "project-wide parity_report: other functions still contain unmapped statements; selected slice parity is reported in slice_parity"
@@ -350,5 +459,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "fe501c7255b340ef33ef6d952c17040e6ae6045b6d6c60111f9dc93b1ace12bb"
+  "content_sha256": "9c280ee2efd13cf6f4104f4448885969d8ad21f57cf1acf79a35412ff306e20b"
 }

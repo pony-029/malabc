@@ -616,6 +616,38 @@ impl Vm {
                 if r == 0 || c == 0 || r * c != a.data.len() { return Err("reshape dims".into()); }
                 Ok(Val { data: a.data, rows: r, cols: c })
             }
+            "OP-HILBERTENV" => {
+                let a = self.get(&args[0])?;
+                let n = a.data.len();
+                if n == 0 { return Err("hilbert empty".into()); }
+                let pi = std::f64::consts::PI;
+                let mut xr = vec![0.0f64; n];
+                let mut xi = vec![0.0f64; n];
+                for k in 0..n {
+                    let mut re = 0.0; let mut im = 0.0;
+                    for i in 0..n {
+                        let ang = 2.0 * pi * (k as f64) * (i as f64) / (n as f64);
+                        re += a.data[i] * ang.cos();
+                        im -= a.data[i] * ang.sin();
+                    }
+                    xr[k] = re; xi[k] = im;
+                }
+                let mut out = vec![0.0f64; n];
+                for i in 0..n {
+                    let mut zr = 0.0; let mut zi = 0.0;
+                    for k in 0..n {
+                        let h = if k == 0 { 1.0 } else if 2 * k < n { 2.0 } else if 2 * k == n { 1.0 } else { 0.0 };
+                        if h == 0.0 { continue; }
+                        let ang = 2.0 * pi * (k as f64) * (i as f64) / (n as f64);
+                        let (c, sn) = (ang.cos(), ang.sin());
+                        zr += h * (xr[k] * c - xi[k] * sn);
+                        zi += h * (xr[k] * sn + xi[k] * c);
+                    }
+                    zr /= n as f64; zi /= n as f64;
+                    out[i] = (zr * zr + zi * zi).sqrt();
+                }
+                Ok(Val { data: out, rows: a.rows, cols: a.cols })
+            }
             // 一阶差分（R1585）：2-D rows>1 沿行；行向量沿列；单元素拒绝
             "OP-DIFF" => {
                 let a = self.get(&args[0])?;

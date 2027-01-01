@@ -51,6 +51,7 @@ HIR_TO_MIR = {
     # 形状
     "shape.transpose": "OP-TRANSPOSE",
     "shape.reshape": "OP-RESHAPE",
+    "trans.hilbert_env": "OP-HILBERTENV",
     # 拼接
     "cat.hcat": "OP-HCAT",
     "cat.vcat": "OP-VCAT",

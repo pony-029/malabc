@@ -1,0 +1,72 @@
+{
+  "schema": "matlabc-mainline-golden/v2",
+  "slice": "computeSignalEnvelope",
+  "source": "python_vm_mir_eval",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "id": "case1",
+      "inputs": {
+        "signal": [
+          1,
+          0,
+          -1,
+          0
+        ],
+        "fs": [
+          2
+        ],
+        "plotFlag": [
+          0
+        ]
+      },
+      "expected": {
+        "signalEnvelope": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "timeVec": [
+          0.0,
+          0.5,
+          1.0,
+          1.5
+        ]
+      }
+    },
+    {
+      "id": "case2",
+      "inputs": {
+        "signal": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fs": [
+          4
+        ],
+        "plotFlag": [
+          0
+        ]
+      },
+      "expected": {
+        "signalEnvelope": [
+          1.4142135623730945,
+          2.23606797749979,
+          3.1622776601683795,
+          4.123105625617661
+        ],
+        "timeVec": [
+          0.0,
+          0.25,
+          0.5,
+          0.75
+        ]
+      }
+    }
+  ],
+  "note": "golden recorded from Python VM mir_eval on real signal-toolkit computeSignalEnvelope MIR; envelope subset abs(hilbert(x)); no MATLAB/Octave oracle available",
+  "content_sha256": "4d533b377b03aea1b5aa667fb525ab8fef17c75629fed4795c39f17c2c7b2bba"
+}

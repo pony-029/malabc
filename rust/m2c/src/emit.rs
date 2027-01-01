@@ -20,7 +20,7 @@ thread_local! {
 
 /// 已经有 C 落点的算子（与 `translate/operators.py` 的 `C_IMPLEMENTED` 对齐）。
 pub const C_IMPLEMENTED: &[&str] = &[
-    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-SCALAR", "OP-GT", "OP-GE",
+    "OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-HILBERTENV", "OP-SCALAR", "OP-GT", "OP-GE",
     "OP-LT", "OP-LE", "OP-EQ", "OP-NE", "OP-AND", "OP-OR", "OP-SUM", "OP-MEAN", "OP-MAX",
     "OP-MIN", "OP-INDEX", "OP-IDX2", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY",
     "OP-VCAT",
@@ -139,6 +139,7 @@ pub fn ret_is_dynamic(f: &Func, name: &str, known: &[Func]) -> bool {
                             | "OP-SUM"
                             | "OP-SUM2"
                             | "OP-MEAN2"
+                            | "OP-HILBERTENV"
                             | "OP-MAX"
                             | "OP-MIN"
                             | "OP-MEAN"
@@ -518,6 +519,11 @@ fn resolved_shape_d_uncached(f: &Func, name: &str, depth: u32) -> Option<Vec<i64
                         }
                     }
                 }
+                "OP-HILBERTENV" if op.args.len() == 1 => {
+                    if let Some(sh) = resolved_shape_d(f, &op.args[0], depth + 1) {
+                        found = Some(sh);
+                    }
+                }
                 "OP-SUM" | "OP-MEAN" | "OP-MAX" | "OP-MIN" | "OP-INDEX"
                 // 标量结果算子（R1574）：`resolved_shape_d` 原先缺这族 →
                 // `isempty(a) || a > 1` 的中间结果 `m2c_c3` 推不出形状 → TODO(shape) 桩
@@ -749,6 +755,9 @@ fn out_shape(f: &Func, op: &Op) -> Option<Vec<i64>> {
             return None;
         }
         return Some(vec![sa[0], sb[1]]);
+    }
+    if op.id == "OP-HILBERTENV" && op.args.len() == 1 {
+        return resolved_shape(f, &op.args[0]);
     }
     if op.id == "OP-RESHAPE" {
         return None;   /* 输出形状由运行期 rows/cols 决定，算子自分配 */
@@ -2619,7 +2628,7 @@ pub fn emit_func(f: &Func, known: &[Func]) -> Result<String, String> {
                     | "OP-GT" | "OP-GE" | "OP-LT" | "OP-LE" | "OP-EQ" | "OP-NE"
                     | "OP-AND" | "OP-OR" | "OP-RANGE" | "OP-TRANSPOSE"
                     | "OP-FLATTEN" | "OP-VCAT" | "OP-HCAT" | "OP-FILLA"
-                    | "OP-SUM2" | "OP-MEAN2" | "OP-RESHAPE");
+                    | "OP-SUM2" | "OP-MEAN2" | "OP-RESHAPE" | "OP-HILBERTENV");
                 let dynamic = op.id == "OP-MASK" || op.id == "OP-FIND"
             || op.id == "OP-FIND2" || op.id == "OP-SLICE"
             || op.id == "OP-COL" || op.id == "OP-MEAN2"

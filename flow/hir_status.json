@@ -1,14 +1,14 @@
 {
   "via_hir_rc": 0,
-  "mapped": 86,
-  "total": 86,
-  "identical": 86,
+  "mapped": 87,
+  "total": 87,
+  "identical": 87,
   "participation": 100.0,
   "identical_rate": 100.0,
-  "emitted": 90,
+  "emitted": 91,
   "passthrough": 0,
   "hir_emit_rc": 0,
-  "src_base": 228,
-  "src_hir_emit": 228,
+  "src_base": 229,
+  "src_hir_emit": 229,
   "src_parity": 100.0
 }

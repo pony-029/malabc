@@ -67,7 +67,7 @@ def selftest_red():
         fresh_real_src,_=samples_verifier_check(fresh,tmp,sd,bd)
         pj['source_digest']=sd; pj['runtime_binary_sha256']='0'*64; io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         fresh_real_bin,_=samples_verifier_check(fresh,tmp,sd,bd)
-        pj['source_digest']=sd; pj['runtime_binary_sha256']=bd; pj['all_green']=True; pj['passed']=114; pj['unsupported']=0
+        pj['source_digest']=sd; pj['runtime_binary_sha256']=bd; pj['all_green']=True
         io.open(pl,'w',encoding='utf-8',newline='\n').write(json.dumps(pj,ensure_ascii=False,indent=2)+'\n')
         boundary_clean,_=value_boundary_check(tmp)
         vbp=os.path.join(tmp,'flow','fullscale_r1594','runtime_contracts','value_boundary.json'); vbo=io.open(vbp,'rb').read(); vj=json.loads(vbo.decode('utf-8'))

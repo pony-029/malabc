@@ -235,6 +235,9 @@ class Unmirror(object):
             self._emit("%s = reshape(%s, %s, %s);"
                        % (dst, self._e(a[0]), self._e(a[1]), self._e(a[2])))
             return
+        if oid == "OP-HILBERTENV" and len(a) >= 1:
+            self._emit("%s = abs(hilbert(%s));" % (dst, self._e(a[0])))
+            return
         if oid == "OP-SLICE" and len(a) >= 3:
             self._emit("%s = %s(%s:%s);"
                        % (dst, self._e(a[0]), self._e(a[1]), self._e(a[2])))

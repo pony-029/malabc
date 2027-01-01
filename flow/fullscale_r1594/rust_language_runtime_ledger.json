@@ -221,7 +221,7 @@
   "corevm_python_parity": {
     "ledger": "flow/fullscale_r1594/corevm_parity_ledger.json",
     "runner": "flow/fullscale_r1594/run_corevm_parity.py",
-    "run_id": "FS-R1594-COREVM-PARITY-20261220231543",
+    "run_id": "FS-R1594-COREVM-PARITY-20270101180712",
     "dirs": [
       "numeric",
       "edge",
@@ -231,17 +231,17 @@
       "nouns",
       "proj"
     ],
-    "samples_total": 114,
-    "compared": 114,
-    "passed": 114,
+    "samples_total": 118,
+    "compared": 118,
+    "passed": 118,
     "failed": 0,
     "unsupported": 0,
     "mismatch": 0,
-    "bytecode_fps_unique": 114,
-    "sample_set_fp": "e2c82438e34ebf88",
+    "bytecode_fps_unique": 118,
+    "sample_set_fp": "710e82011b5c22dc",
     "buckets": {},
     "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-    "note": "all 114 parity passed mismatch0 unsupported0; directory MIR bundles resolve cross-file calls (pipeline/saturate/combine/userange); 1D * elementwise aligned; oracle 1D transpose/linear slice fixed"
+    "note": "all 118 parity passed mismatch0 unsupported0; added mean2/reshape/hilbert_env runtime parity; directory MIR bundles resolve cross-file calls; 1D * elementwise aligned; oracle 1D transpose/linear slice fixed"
   },
   "mapping_workspace_contract": {
     "doc": "docs/MAPPING_WORKSPACE_CONTRACT_DESIGN.md",

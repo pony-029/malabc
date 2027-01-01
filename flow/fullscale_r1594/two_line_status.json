@@ -193,12 +193,12 @@
     "kernel_tests_source": 15,
     "rust_contracts_tests": 7,
     "corevm_parity": {
-      "compared": 114,
-      "passed": 114,
+      "compared": 118,
+      "passed": 118,
       "failed": 0,
       "unsupported": 0,
       "mismatch": 0,
-      "sample_set_fp": "e2c82438e34ebf88"
+      "sample_set_fp": "710e82011b5c22dc"
     },
     "behavior_samples": {
       "total": 207,
@@ -224,7 +224,7 @@
       }
     },
     "verify_chain": {
-      "generation": 115,
+      "generation": 118,
       "all_green": true
     }
   }

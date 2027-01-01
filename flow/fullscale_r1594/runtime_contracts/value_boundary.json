@@ -396,7 +396,7 @@
             "sample_set_fp",
             "unsupported"
           ],
-          "canonical_digest": "4b5e8b2937713b91b1b5826641d8810f14cfffe48146e42fdf8fe02b4e3c1251"
+          "canonical_digest": "f82572a8c7cebe422e9476a43c03b40de8f5b5873af1fa29f01bdbd30d4a5a7d"
         }
       }
     },
@@ -421,7 +421,7 @@
             "sample_set_fp",
             "unsupported"
           ],
-          "canonical_digest": "4b5e8b2937713b91b1b5826641d8810f14cfffe48146e42fdf8fe02b4e3c1251"
+          "canonical_digest": "f82572a8c7cebe422e9476a43c03b40de8f5b5873af1fa29f01bdbd30d4a5a7d"
         }
       }
     },
@@ -496,7 +496,7 @@
             "sample_set_fp",
             "unsupported"
           ],
-          "canonical_digest": "4b5e8b2937713b91b1b5826641d8810f14cfffe48146e42fdf8fe02b4e3c1251"
+          "canonical_digest": "f82572a8c7cebe422e9476a43c03b40de8f5b5873af1fa29f01bdbd30d4a5a7d"
         }
       }
     }
@@ -518,7 +518,7 @@
     "rationale": "flat MdArray stores one scalar string as codepoint vector; multi-row string arrays need per-element string boundaries before string()/cellstr()/indexing can be supported without ambiguous flattening",
     "candidate_variant": "Value::StringArray(Vec<MdArray>) implemented minimal rows + scalar/range/mask index + assign + +concat(String/Char/StringArray) + ==/~= same-length + strjoin(empty/rows) + cellstr/class/isstring/length/isempty/disp; other operators s*2 remain U-STR-ARRAY"
   },
-  "content_sha256": "1b4fa7285b6462cd0581b4cb890133a45e1650b56e83e149729259838f2f66e3",
+  "content_sha256": "733141789c17634b72f140f1faa4db59d541fa7e46977f246b3315fa20ebdca1",
   "nested_cell_design": {
     "status": "stage5_cell_literal_celltree_implemented",
     "registry_id": "U-NESTED-CELL",

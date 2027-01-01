@@ -31,6 +31,7 @@ SPEC = {
     "un.abs", "un.sqrt", "un.log10", "un.sin", "un.floor", "un.diff",
     "shape.transpose",
     "shape.reshape",
+    "trans.hilbert_env",
     "cat.hcat", "cat.vcat",
     "idx.slice", "idx.get",
     "mem.copy", "mem.setidx", "mem.setidx2",

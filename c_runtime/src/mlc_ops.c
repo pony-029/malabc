@@ -11,6 +11,7 @@
 
 #include <stddef.h>
 #include <string.h>
+#include <stdlib.h>
 
 enum {
     MLC_BIN_ADD = 0,
@@ -391,6 +392,53 @@ mlc_status mlc_op_mean2(const mlc_array *a, mlc_array *out)
     if (mlc_array_numel(out) != 1) { return MLC_ERR; }
     acc = 0.0; for (j = 0; j < cols; ++j) { acc += pa[j]; }
     po[0] = acc / (double)cols; return MLC_OK;
+}
+
+/* abs(hilbert(x)) 实信号解析包络：DFT 域正频率乘 2、DC/Nyquist 保留，再 IDFT 取模。 */
+mlc_status mlc_op_hilbertenv(const mlc_array *a, mlc_array *out)
+{
+    int64_t n, i, k;
+    const double *x;
+    double *po;
+    double *xr, *xi;
+    double pi = 3.14159265358979323846;
+    if (a == NULL || out == NULL || a->dtype != MLC_F64) { return MLC_ERR; }
+    n = mlc_array_numel(a);
+    if (n <= 0) { return MLC_ERR; }
+    if (out->ndim == 0 || mlc_array_numel(out) == 0) {
+        if (mlc_array_init(out, MLC_F64, a->ndim, a->shape) != MLC_OK) { return MLC_ERR; }
+    }
+    if (out->dtype != MLC_F64 || mlc_array_numel(out) != n) { return MLC_ERR; }
+    x = (const double *)a->data; po = (double *)out->data;
+    if (x == NULL || po == NULL) { return MLC_ERR; }
+    xr = (double *)malloc((size_t)n * sizeof(double));
+    xi = (double *)malloc((size_t)n * sizeof(double));
+    if (xr == NULL || xi == NULL) { free(xr); free(xi); return MLC_ERR; }
+    for (k = 0; k < n; ++k) {
+        double re = 0.0, im = 0.0;
+        for (i = 0; i < n; ++i) {
+            double ang = 2.0 * pi * (double)k * (double)i / (double)n;
+            re += x[i] * cos(ang);
+            im -= x[i] * sin(ang);
+        }
+        xr[k] = re; xi[k] = im;
+    }
+    for (i = 0; i < n; ++i) {
+        double zr = 0.0, zi = 0.0;
+        for (k = 0; k < n; ++k) {
+            double h = (k == 0) ? 1.0 : ((2 * k < n) ? 2.0 : ((2 * k == n) ? 1.0 : 0.0));
+            double ang, c, sn;
+            if (h == 0.0) { continue; }
+            ang = 2.0 * pi * (double)k * (double)i / (double)n;
+            c = cos(ang); sn = sin(ang);
+            zr += h * (xr[k] * c - xi[k] * sn);
+            zi += h * (xr[k] * sn + xi[k] * c);
+        }
+        zr /= (double)n; zi /= (double)n;
+        po[i] = sqrt(zr * zr + zi * zi);
+    }
+    free(xr); free(xi);
+    return MLC_OK;
 }
 
 /* reshape(A, rows, cols)：保留扁平数据顺序重排为 [rows, cols]；空输出由本算子分配。 */

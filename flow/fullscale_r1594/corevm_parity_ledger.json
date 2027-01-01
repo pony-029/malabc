@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20261231215406",
-  "ts": "2026-12-31 21:54:06",
+  "run_id": "FS-R1594-COREVM-PARITY-20270101181240",
+  "ts": "2027-01-01 18:12:40",
   "dirs": [
     "numeric",
     "edge",
@@ -11,21 +11,21 @@
     "nouns",
     "proj"
   ],
-  "commit": "9fa17fdb",
-  "source_digest": "acb21abc824204e4ded00a8e5be1cb3a215e1e7897369e968739d971d5042206",
-  "contracts_bundle_sha256": "12aa8d50017a9a8d7acb1c5ae72cdae977561c0225a97f6810fd0cf4612a094a",
-  "runtime_binary_sha256": "57217fd0eb90e8db9516e9dde1068b439f3e394bf6987264b6572234dc050351",
+  "commit": "843d2c8e",
+  "source_digest": "3a48bb6748dfe35236607008c0b06267faf03063217ceeba1d465a796f197b06",
+  "contracts_bundle_sha256": "40a2bba8735c325023e370edf62c3aa724e3b5871da7262e4e42579499de0f1c",
+  "runtime_binary_sha256": "bc98f9d455b457c5bcdf17c8b9298b4dd2de0128bfeaa28e118a2c2f88aa0df0",
   "corpus_fp": "8a1289387318441d",
-  "sample_set_fp": "e2c82438e34ebf88",
+  "sample_set_fp": "710e82011b5c22dc",
   "semantic_origin": "Python VM (translate/mir_eval.py) default args i+1 per shape; no Octave oracle/runtime",
-  "samples_total": 114,
-  "compared": 114,
-  "passed": 114,
+  "samples_total": 118,
+  "compared": 118,
+  "passed": 118,
   "failed": 0,
   "unsupported": 0,
   "mismatch": 0,
   "buckets": {},
-  "bytecode_fps_unique": 114,
+  "bytecode_fps_unique": 118,
   "sample_bytecode_fp": "c90fbd959e8dfe6e",
   "cases": [
     {
@@ -413,6 +413,12 @@
       "len": 2
     },
     {
+      "sample": "hilbert_env",
+      "bucket": "passed",
+      "bytecode_fp": "424c92fa468d72bb",
+      "len": 4
+    },
+    {
       "sample": "idx2var",
       "bucket": "passed",
       "bytecode_fp": "0b774d8d2aacd859",
@@ -428,6 +434,18 @@
       "sample": "iseqtest",
       "bucket": "passed",
       "bytecode_fp": "ad49619dbadafc98",
+      "len": 1
+    },
+    {
+      "sample": "mean2_row",
+      "bucket": "passed",
+      "bytecode_fp": "b2c7added0edbcc1",
+      "len": 1
+    },
+    {
+      "sample": "mean2_vec",
+      "bucket": "passed",
+      "bytecode_fp": "cff0ee2f57165f27",
       "len": 1
     },
     {
@@ -537,6 +555,12 @@
       "bucket": "passed",
       "bytecode_fp": "c7f12f68c8142261",
       "len": 5
+    },
+    {
+      "sample": "reshape_mean2",
+      "bucket": "passed",
+      "bytecode_fp": "fad133ceabacaa19",
+      "len": 2
     },
     {
       "sample": "rng_demo",

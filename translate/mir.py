@@ -2158,6 +2158,17 @@ def _lower_reshape(out, code, idx_counter, known_ops):
     return True
 
 
+_HILBERT_ENV_RE = re.compile(r"^([A-Za-z_]\w*)\s*=\s*abs\s*\(\s*hilbert\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)\s*;?\s*$")
+
+
+def _lower_hilbert_env(out, code, known_ops):
+    m = _HILBERT_ENV_RE.match(code)
+    if not m or "OP-HILBERTENV" not in known_ops:
+        return False
+    out.append("op:OP-HILBERTENV:%s:%s" % (m.group(1), m.group(2)))
+    return True
+
+
 def _lower_reduce_compare(out, code, counter, known_ops):
     """`sum(x > k)` -> `find` + `numel`；成功返回 True。"""
     m = _REDUCE_CMP.match(code)
@@ -3808,6 +3819,8 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             if _lower_mean_dim2(out, code, known_ops):
                 continue
             if _lower_reshape(out, code, idx_counter, known_ops):
+                continue
+            if _lower_hilbert_env(out, code, known_ops):
                 continue
             if _lower_col_slice(out, code, f.get("shapes") or {}, idx_counter,
                                 known_ops):

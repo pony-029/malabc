@@ -133,6 +133,10 @@ OPERATORS = (
      "kind": "shape", "rules": ("SHAPE-1",),
      "sample": "y = reshape(x, 2, 2);",
      "verified_by": ""},
+    {"id": "OP-HILBERTENV", "matlab": "abs(hilbert(x))", "c": "mlc_op_hilbertenv",
+     "kind": "elementwise", "rules": ("ORDER-1",),
+     "sample": "y = abs(hilbert(x));",
+     "verified_by": ""},
     {"id": "OP-SUM", "matlab": "sum(x)", "c": "mlc_op_sum",
      "kind": "reduction", "rules": ("ORDER-1",),
      "sample": "y = sum(x);",
@@ -285,7 +289,7 @@ OPERATORS = (
 #: `OP-MATMUL` 已由 mlc_ops.c 真实现（2-D f64）；
 #: 注意 `*` / `.*` 在**文本层**都映射到 OP-MUL —— 二者的区别要看形状，
 #: 由 translate/mir.py 在知道 shape 之后决定是否升级成 OP-MATMUL。
-C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-SCALAR",
+C_IMPLEMENTED = ("OP-ADD", "OP-SUB", "OP-MUL", "OP-DIV", "OP-POW", "OP-DIFF", "OP-SUM2", "OP-MEAN2", "OP-RESHAPE", "OP-HILBERTENV", "OP-SCALAR",
                   "OP-GT", "OP-GE", "OP-LT", "OP-LE", "OP-EQ", "OP-NE",
                   "OP-AND", "OP-OR", "OP-HCAT",
              "OP-ISINF", "OP-ISNAN", "OP-PROD", "OP-MOD", "OP-FILLA", "OP-SETDIFF", "OP-SETIDX2", "OP-COPY", "OP-VCAT", "OP-IDX2",
@@ -388,6 +392,7 @@ _CALL_RE = re.compile(r"^(sum|mean|max|min)\s*\(\s*([A-Za-z_]\w*)\s*\)$")
 _CALL2_RE = re.compile(r"^sum\s*\(\s*([A-Za-z_]\w*)\s*,\s*2\s*\)$")
 _MEAN2_RE = re.compile(r"^mean\s*\(\s*([A-Za-z_]\w*)\s*,\s*2\s*\)$")
 _RESHAPE_RE = re.compile(r"^reshape\s*\(\s*([A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*|\d+)\s*,\s*([A-Za-z_]\w*|\d+)\s*\)$")
+_HILBERT_ENV_RE = re.compile(r"^abs\s*\(\s*hilbert\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\)$")
 # `x'` 是共轭转置，`x.'` 是普通转置。本目录只处理实数 f64，二者等价，
 # 所以两种写法都收 —— 只收 `.'` 会让真实代码里的 `x'` 全部掉进 unmapped。
 _TRANS_RE = re.compile(r"^([A-Za-z_]\w*)\s*\.?'\s*$")
@@ -594,6 +599,10 @@ def parse_line(line):
                          fdm.group(3)],
                 "raw": line.rstrip("\n")}
 
+    hb = _HILBERT_ENV_RE.match(rhs)
+    if hb:
+        return {"operator": "OP-HILBERTENV", "lhs": lhs,
+                "args": [hb.group(1)], "raw": line.rstrip("\n")}
     c2m = _CALL2_RE.match(rhs)
     if c2m:
         return {"operator": "OP-SUM2", "lhs": lhs,
