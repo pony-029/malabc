@@ -6234,6 +6234,17 @@
    "symptom": "32项逐条调用review繁琐，周期刷新缺少统一入口",
    "title": "复评周期刷新应通过CLI批量重写reviewed_at并保留逐项note",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "e8495226",
+   "id": "F568",
+   "root_cause": "check未汇总reviewed_at+review_valid_days",
+   "rule": "review_plan check输出pending/reviewed/review_expires_at/min_review_days_left；当前reviewed32/expires2027-01-31/min_left30；selftest与check全绿",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "review_plan只输出min_days_left，未显示reviewed数和review有效期，下一周期风险不直观",
+   "title": "复评有效期需在check输出中可观测，避免只在过期时报错",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
