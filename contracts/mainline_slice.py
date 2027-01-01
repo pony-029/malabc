@@ -42,10 +42,10 @@ def _schema_hash():
     return TS.SCHEMA_HASH
 
 
-def _ledger_digest():
+def _ledger_digest(root=ROOT):
     inp = {}
     for rel in LEDGER_FILES:
-        p = os.path.join(ROOT, FS_REL, rel)
+        p = os.path.join(root, FS_REL, rel)
         inp[os.path.basename(rel)] = _sha(p) if os.path.isfile(p) else ''
     return _canon(inp), inp
 
@@ -374,7 +374,7 @@ def gate(root=ROOT):
     sp2 = d.get('slice_parity_envelope', {})
     _check_slice(sp, root, HARNESS_REL, GOLDEN_REL, 'tsa:', errs)
     _check_slice(sp2, root, HARNESS_ENV_REL, GOLDEN_ENV_REL, 'env:', errs)
-    ld, ldi = _ledger_digest()
+    ld, ldi = _ledger_digest(root)
     if d.get('ledger_digest') != ld:
         errs.append('ledger_digest')
     if d.get('ledger_digest_inputs') != ldi:
@@ -390,6 +390,58 @@ def gate(root=ROOT):
         'errors': errs,
     }
     return len(errs) == 0, info
+
+
+def selftest_red(root=ROOT):
+    tmp = tempfile.mkdtemp(prefix='mainline_gate_red_')
+    try:
+        dst = os.path.join(tmp, FS_REL)
+        shutil.copytree(os.path.join(root, FS_REL), dst)
+        rp = os.path.join(dst, 'mainline_slice_signal.json')
+        orig = io.open(rp, 'rb').read()
+        clean_ok = gate(tmp)[0]
+
+        def reseal(d):
+            body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
+            d['content_sha256'] = _canon(body)
+            io.open(rp, 'w', encoding='utf-8', newline='\n').write(
+                json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+
+        def mutate(fn):
+            d = json.loads(orig.decode('utf-8'))
+            fn(d)
+            reseal(d)
+
+        def restore():
+            io.open(rp, 'wb').write(orig)
+
+        def caught(fn, key):
+            mutate(fn)
+            ok, info = gate(tmp)
+            restore()
+            return (not ok) and any(key in e for e in info.get('errors', []))
+
+        checks = {'clean_ok': clean_ok}
+        checks['tsa_mismatch_caught'] = caught(
+            lambda d: d['slice_parity'].__setitem__('mismatch', 1), 'tsa:mismatch')
+        checks['env_gate_caught'] = caught(
+            lambda d: d['slice_parity_envelope'].__setitem__('gate_ok', False), 'env:gate_ok')
+        checks['ledger_tamper_caught'] = caught(
+            lambda d: d.__setitem__('ledger_digest', '0' * 64), 'ledger_digest')
+        hp = os.path.join(dst, HARNESS_REL); ho = io.open(hp, 'rb').read()
+        io.open(hp, 'wb').write(ho + b'\n/*tamper*/\n')
+        okh, ih = gate(tmp)
+        checks['harness_tamper_caught'] = (not okh) and any('hash:' in e for e in ih.get('errors', []))
+        io.open(hp, 'wb').write(ho)
+        gp = os.path.join(dst, GOLDEN_REL); go = io.open(gp, 'rb').read()
+        io.open(gp, 'wb').write(go + b' ')
+        okg, ig = gate(tmp)
+        checks['golden_tamper_caught'] = (not okg) and any('hash:' in e for e in ig.get('errors', []))
+        io.open(gp, 'wb').write(go)
+        checks['clean_restored'] = gate(tmp)[0]
+        return all(checks.values()), checks
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def main(argv=None):
@@ -417,6 +469,10 @@ def main(argv=None):
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))
         return 0 if gok else 1
+    if '--selftest-red' in argv:
+        ok, checks = selftest_red()
+        print('MAINLINE-SLICE-SELFTEST-RED:', dict(checks, ok=ok))
+        return 0 if ok else 1
     if '--gate' in argv:
         ok, info = gate()
         print('MAINLINE-SLICE-GATE:', dict(info, ok=ok))

@@ -75,8 +75,42 @@
           4.71238898038469
         ]
       }
+    },
+    {
+      "id": "case3",
+      "inputs": {
+        "signalTheta": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "samplesPerRev": [
+          3
+        ],
+        "numRevs": [
+          2
+        ],
+        "plotFlag": [
+          1
+        ]
+      },
+      "expected": {
+        "signalSync": [
+          1.5,
+          3.5,
+          5.5
+        ],
+        "angleVecSync": [
+          0.0,
+          2.0943951023931953,
+          4.1887902047863905
+        ]
+      }
     }
   ],
   "note": "golden recorded from Python VM mir_eval on real signal-toolkit timeSynchronousAverage MIR; no MATLAB/Octave oracle available",
-  "content_sha256": "392dfd64f020211f54189ad984bd30c4150d3a4ddcf4707107f667b4595ba4a1"
+  "content_sha256": "26fe06357df078d4f818e36bc47ac971606903986d2c8121a5dde4316198530e"
 }

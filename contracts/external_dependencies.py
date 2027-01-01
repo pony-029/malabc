@@ -23,7 +23,7 @@ BUCKET_ID = 'C-EXTERNAL-TOOLBOX-DEPS'
 DEPS = [
     ('fft', 1, 'frequency-domain transform from MATLAB toolbox'),
     ('ifft', 2, 'inverse frequency-domain transform from MATLAB toolbox'),
-    ('hilbert', 1, 'analytic signal / envelope helper from signal toolbox'),
+    ('hilbert', 1, 'analytic signal/envelope helper from signal toolbox; real abs(hilbert(x)) envelope subset implemented via OP-HILBERTENV, general complex hilbert remains boundary'),
     ('interp1', 1, '1-D interpolation from MATLAB core/toolbox boundary'),
     ('randn', 1, 'random normal generator (nondeterministic environment dependency)'),
     ('cumsum', 1, 'cumulative sum helper not in current C legacy slice'),

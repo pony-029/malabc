@@ -1,7 +1,7 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "843d2c8ec77c89365cdd979f9384343aeb6f5efb",
+  "commit": "16f07c3e9ba116ff48b4f5b4951430409be4b93a",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "ledger_digest": "c5114b314794026d845ca93e9f70dcb34a3e09b8bf4d548755a0fadde2522b7c",
@@ -220,15 +220,15 @@
   },
   "slice_parity": {
     "slice": "timeSynchronousAverage",
-    "cases_total": 2,
-    "compared": 2,
+    "cases_total": 3,
+    "compared": 3,
     "mismatch": 0,
     "gate_ok": true,
     "status": "green",
     "harness": "mainline_harness/timeSynchronousAverage.c",
     "golden": "mainline_harness/timeSynchronousAverage.golden.json",
-    "harness_sha256": "03b54538870ed2a39e3c5c1fcf8c986a503607d1aa8c1ed14c00a2aeb5d25fde",
-    "golden_sha256": "0b01f0a1718151d31e0ad311850cca652786f9c363aecb316496d191d89b091f",
+    "harness_sha256": "76ef2e1c3a1414061fc93c55571dbbaa2fe50393715768467cf6962ecf0d255e",
+    "golden_sha256": "49db8c5a0fad7e55617b6bc19531d1f30f27ccdf8798b0ac172ee3b619bc7adc",
     "cases": {
       "case1": {
         "compared": true,
@@ -317,21 +317,62 @@
           ]
         },
         "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "signalSync": [
+            1.5,
+            3.5,
+            5.5
+          ],
+          "angleVecSync": [
+            0.0,
+            2.0943951023931953,
+            4.1887902047863905
+          ]
+        },
+        "python_vm": {
+          "signalSync": [
+            1.5,
+            3.5,
+            5.5
+          ],
+          "angleVecSync": [
+            0.0,
+            2.0943951023931953,
+            4.1887902047863905
+          ]
+        },
+        "actual_c": {
+          "signalSync": [
+            1.5,
+            3.5,
+            5.5
+          ],
+          "angleVecSync": [
+            0.0,
+            2.0943951023931953,
+            4.1887902047863905
+          ]
+        },
+        "status": "green"
       }
     },
     "tolerance": 1e-12
   },
   "slice_parity_envelope": {
     "slice": "computeSignalEnvelope",
-    "cases_total": 2,
-    "compared": 2,
+    "cases_total": 3,
+    "compared": 3,
     "mismatch": 0,
     "gate_ok": true,
     "status": "green",
     "harness": "mainline_harness/computeSignalEnvelope.c",
     "golden": "mainline_harness/computeSignalEnvelope.golden.json",
-    "harness_sha256": "a337d1eb9d907ddb3abce78bb59582a5551b744c56b479b9daa56df10a06b5c3",
-    "golden_sha256": "2ce56c931ac4dc7f8065bc944abb5f0a6f1334dd8e79315a5b3e21322117f713",
+    "harness_sha256": "1822bb6b7a814c5484cb626fd993a90e0e89fbf4ad5be1ec439255b35708002b",
+    "golden_sha256": "e09dc73876ee295c4a1a7fb4fdf11da01a3c9a2c49e8923c2111e2ea118e99f9",
     "cases": {
       "case1": {
         "compared": true,
@@ -426,6 +467,53 @@
           ]
         },
         "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "python_vm": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            0.9999999999999999
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "actual_c": {
+          "signalEnvelope": [
+            1.0,
+            1.0,
+            1.0,
+            0.9999999999999999
+          ],
+          "timeVec": [
+            0.0,
+            0.5,
+            1.0,
+            1.5
+          ]
+        },
+        "status": "green"
       }
     },
     "tolerance": 1e-09
@@ -459,5 +547,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "9c280ee2efd13cf6f4104f4448885969d8ad21f57cf1acf79a35412ff306e20b"
+  "content_sha256": "be495b944de376a45783769d7307ad87f7ec230f0835e2623f79eddf4451f1e8"
 }

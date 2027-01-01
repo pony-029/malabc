@@ -286,3 +286,5 @@ CORE1
 - 2027-01-01 多 case 切片 golden：`timeSynchronousAverage` golden 扩为 2 个 case（6/3/2 与 8/4/2），harness/golden/Python VM 三方对拍 `compared=2 mismatch=0 gate_ok=true`；`mainline_slice.py --write` 写报告后自动执行严格 `--gate`（content_sha、cases_total==compared、mismatch==0、harness/golden 摘要、ledger_digest 当前一致）。
 
 - 2027-01-01 主线切片2 computeSignalEnvelope 对拍绿：新增 `OP-HILBERTENV`（实信号 `abs(hilbert(x))` DFT 解析包络子集）贯通 operators/mir.py/mir_eval/c_runtime math/m2c mir.rs+emit.rs+vm.rs/unmir/MIR_SEMANTICS；`computeSignalEnvelope` 2-case golden/harness 与 Python VM 对拍 `compared=2 mismatch=0 gate_ok=true`；signal MIR 208 ops/35 unmapped；numeric 语料 91/91、覆盖率 62.26/50.13；`mainline_slice.py --gate` 同时强制两个切片 gate 与 ledger/golden/harness 摘要。
+
+- 2027-01-01 三 case golden 与 gate 反向自证：两切片 harness/golden 各增 plotFlag=1 第三 case（验证绘图 side-effect 跳过路径），均 `compared=3 mismatch=0`；`mainline_slice.py --selftest-red` 注入 mismatch/gate_ok/ledger_digest/harness/golden 篡改全部捕获（`clean_ok/clean_restored` 真）；`external_dependencies` 的 hilbert 说明注明 `abs(hilbert)` 实包络子集已实现、general complex hilbert 仍边界。

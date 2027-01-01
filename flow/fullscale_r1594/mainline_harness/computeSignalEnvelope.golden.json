@@ -65,8 +65,39 @@
           0.75
         ]
       }
+    },
+    {
+      "id": "case3",
+      "inputs": {
+        "signal": [
+          1,
+          0,
+          -1,
+          0
+        ],
+        "fs": [
+          2
+        ],
+        "plotFlag": [
+          1
+        ]
+      },
+      "expected": {
+        "signalEnvelope": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "timeVec": [
+          0.0,
+          0.5,
+          1.0,
+          1.5
+        ]
+      }
     }
   ],
   "note": "golden recorded from Python VM mir_eval on real signal-toolkit computeSignalEnvelope MIR; envelope subset abs(hilbert(x)); no MATLAB/Octave oracle available",
-  "content_sha256": "4d533b377b03aea1b5aa667fb525ab8fef17c75629fed4795c39f17c2c7b2bba"
+  "content_sha256": "447b836721e68d6ff05cccbebe2b925c807e180319d6ec89220ff3b2dfeef57d"
 }
