@@ -6190,6 +6190,28 @@
    "symptom": "U-OP-MATDIV在review_plan仍显示extend M3旧reason，而registry已更新为满行秩/秩亏边界详细说明",
    "title": "review_plan合并registry时应优先采用registry详细reason，否则展示旧泛化原因",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "3a4893f7",
+   "id": "F564",
+   "root_cause": "把切片限定在单工程可独立文件；未利用其他真实工程中零unmapped子函数",
+   "rule": "从jsonlab真实工程递归MIR抽取loadmsgpack.m:parsebytes函数块独立生成C，配3-case harness/golden；PythonVM/C/golden三方对拍3/3 green；mainline_slice gate覆盖tsa/env/pb三切片",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "signal-toolkit剩余函数需fft/switch字符串难做第三切片，主线进度卡住",
+   "title": "第三真实切片可来自第二真实工程的子函数，抽取MIR独立构建即可对拍",
+   "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "3a4893f7",
+   "id": "F565",
+   "root_cause": "gate/_check_slice/selftest清单硬编码两切片",
+   "rule": "gate检查slice_parity_jsonlab；_check_slice(pb:*)校验cases_total/harness/golden摘要；selftest新增pb_mismatch_caught；CLI汇总输出pb_parity/pb_compared/pb_mismatch",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "mainline_slice原来只强制tsa/env两切片，前两轮新增pb切片需扩gate/selftest",
+   "title": "新增切片必须同步gate与selftest反向注入，否则新切片可被报告遗漏",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {
