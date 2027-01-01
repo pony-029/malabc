@@ -6168,6 +6168,28 @@
    "symptom": "mainline_slice需手写--write与--selftest-red，收口顺序靠记性",
    "title": "主线切片收口应固化单命令完成重建+gate+反向自证，避免手工步骤漏序",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "5752fec3",
+   "id": "F562",
+   "root_cause": "缺预复核执行与逐项notes记录",
+   "rule": "提前逐项复核32项：结论均为显式边界仍成立，通过--review写回reviewed+reviewed_at+review_note；复评日保留2027-01-25、truth5；review_plan --check/--selftest-red全绿；verify gen120/check_all55/55复验",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "review_plan 32项一直pending，2027-01-25到期会整片触发unreviewed gate",
+   "title": "到期复评要逐项写回reviewed并保留复评日，不能只维护pending清单",
+   "witness": "flow/fullscale_r1594/runtime_contracts/review_plan.json"
+  },
+  {
+   "commit": "5752fec3",
+   "id": "F563",
+   "root_cause": "build先写bucket reason，合并registry时只补identifier/source_pattern未覆盖reason",
+   "rule": "review_plan build合并registry条目时若registry有reason则覆盖bucket reason；重新生成review_plan并重新逐项复核写回reviewed",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "U-OP-MATDIV在review_plan仍显示extend M3旧reason，而registry已更新为满行秩/秩亏边界详细说明",
+   "title": "review_plan合并registry时应优先采用registry详细reason，否则展示旧泛化原因",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
