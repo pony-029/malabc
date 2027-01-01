@@ -46,7 +46,7 @@
     },
     "external_projects": {
       "schema": "external-projects-ledger/v1",
-      "generated_at": "2026-12-28 21:50:23",
+      "generated_at": "2027-01-01 18:37:08",
       "command": "python tools/runnable_report.py <project> --recursive",
       "projects": [
         {
@@ -163,7 +163,7 @@
           },
           "range_chain_note": "freq=(0:N-1)'*fs/N chained * and / lowered via OP-MUL then OP-DIV; 3-part colon ranges remain boundary",
           "external_dependencies_ledger": "flow/fullscale_r1594/external_dependencies.json",
-          "dependency_scan": "contracts/external_dependencies.py --scan-mir drift=[] (actual counts ifft=2 others=1)"
+          "dependency_scan": "contracts/external_dependencies.py --scan-mir drifts=[] (fft=1/ifft=2/hilbert=0/interp1=1/randn=1/cumsum=1/square=1); general complex hilbert boundary remains"
         }
       ],
       "fixes_closure16": [
@@ -224,7 +224,7 @@
       }
     },
     "verify_chain": {
-      "generation": 118,
+      "generation": 119,
       "all_green": true
     }
   }

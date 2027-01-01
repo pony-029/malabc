@@ -6146,6 +6146,17 @@
    "symptom": "external_dependencies仍笼统把hilbert记为外部边界，与OP-HILBERTENV已实现子集口径不一致",
    "title": "外部依赖hilbert账本说明要区分abs(hilbert)实包络子集与general complex hilbert",
    "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "c1ba416e",
+   "id": "F560",
+   "root_cause": "依赖扫描账本基于旧MIR，未随实现刷新",
+   "rule": "重建signal MIR(208ops/35unmapped)覆盖外部基准；project_scans signal hilbert 1→0并重生成external_dependencies.json；更新RUNTIME_CONTRACT/external_projects_ledger；external --check/--selftest-red/--scan-mir drift=[]；verify gen119全绿",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "OP-HILBERTENV实现后signal新MIR hilbert=0但project_scans/旧signal.mir仍记hilbert=1，外部扫描基准陈旧",
+   "title": "实现依赖子集后必须刷新外部扫描基准，否则旧MIR计数漂移",
+   "witness": "contracts/external_dependencies.py"
   }
  ],
  "groups": {

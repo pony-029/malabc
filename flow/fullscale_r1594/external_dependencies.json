@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-external-dependencies/v1",
-  "generated_at": "2027-01-01 18:20:06",
+  "generated_at": "2027-01-01 18:36:50",
   "policy": {
     "no_silent_stub": true,
     "count_in_numeric": false,
@@ -41,7 +41,7 @@
       "status": "boundary",
       "counted_in_numeric": false,
       "stub_policy": "explicit_unimplemented_only",
-      "call_sites_recorded": 1,
+      "call_sites_recorded": 0,
       "reason": "analytic signal/envelope helper from signal toolbox; real abs(hilbert(x)) envelope subset implemented via OP-HILBERTENV, general complex hilbert remains boundary",
       "bucket": "C-EXTERNAL-TOOLBOX-DEPS"
     },
@@ -90,7 +90,7 @@
     "signal_toolkit_matlab": {
       "fft": 1,
       "ifft": 2,
-      "hilbert": 1,
+      "hilbert": 0,
       "interp1": 1,
       "randn": 1,
       "cumsum": 1,
@@ -132,5 +132,5 @@
       "signal_toolkit_matlab"
     ]
   },
-  "content_sha256": "e625adcdbbaef6cda2986c67c6409cbabc06f87e69c8d74dcda6b5687fa8a498"
+  "content_sha256": "09788517282c1ecd4056d6144fe161422d8a4fc3bf05894bb0d9ce10887c8b4a"
 }
