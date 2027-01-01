@@ -9,7 +9,7 @@
 ## 1. 当前真实基线（不虚构已完成项）
 - 代码：`rust/matlabc-runtime` = AST 解释器 + CoreVM 栈式 opcode 子集（CoreOp 唯一 lowering/verifier/CORE1 `.mcbc`）；`rust/matlabc-rt` = 数值 Value Kernel；`.mcbc` 同时保留 source-backed 容器与 CoreVM opcode 格式；Python VM 是语义原点（`translate/mir_eval.py`）；C 后端/旧 C2 为 legacy 分层。
 - 已实现能力（详见 ledger，2026-12-25）：脚本/单多输出函数/递归/多赋值/`[r,c]=size`/nargin/nargout/受限 varargin/varargout/try-catch+受限 catch err/error/warning/rethrow/early-return；CoreVM script+functions+params+calls+recursion+multi-output+index/EndCtx/slice/switch/case + Python VM 对拍 114/114（mismatch=0/unsupported=0）；Value::Char/String/StringArray/CellTree/Struct/句柄句柄变量/匿名闭包/logical/true/false/islogical；`cellfun` 白名单+命名/匿名句柄+ErrorHandler（匿名/命名/内置）+多 Cell+真正多输出（UniformOutput true/false）+多输出 ErrorHandler；REPL `repl_submit`+JSONL 事件+持久历史/CLI/interrupt/workspace_snapshot；contracts/workspace/mapping pilot（3 workspaces/6 mappings/11 allocations，红样 12/12，冲突 8/8，调用图 1/1）。
-- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **207**（`classified_cases=37`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 17；`boundary_buckets` 32（18/4/9/1，registry 17/17，`re_eval_date=2027-01-25`）；验收链 generation **120**。
+- 测试/账本：runtime **78/78**、kernel **15/15**、Rust contracts **7/7**、clippy（runtime/rt/contracts）0 warning；CoreVM 对拍 114/114；`failure_samples` **207**（`classified_cases=37`）；`value_boundary` **26**（16 value_migrated / 8 guarded / 1 md_core / 1 implementation_detail）；`unsupported.registry` 17；`boundary_buckets` 32（18/4/9/1，registry 17/17，`re_eval_date=2027-01-25`）；验收链 generation **121**。
 - 明确未实现/显式边界（`unsupported.registry.json`/`boundary_buckets.json` 留账，不计 pass）：classdef/@class/+pkg/private/重载/继承；完整 Heap/GC/对象模型；Struct 结构数组创建/索引、单输出 `s.c{1:2}` cs-list、`s.c{1:2}={...}`；完整 cs-list/varargs 边界；MException 完整 stack/value-class；CoreVM Struct/cellfun/句柄（设计边界）；完整 stdlib/IO/Capability/序列化；AOT 共享 Runtime Core；Miri/ASan/交叉工具链（本机不可用）。
 
 ## 2. 目标架构（唯一权威 lowering + 深度融合）
@@ -296,3 +296,5 @@ CORE1
 - 2027-01-01 到期复评预复核：按 2027-01-25 复评清单逐项复核 boundary_buckets+registry 合并的 32 项，结论均为显式边界仍成立（无静默近似/无未验证关闭），全部通过 `review_plan.py --review` 写回 `reviewed` + `reviewed_at/review_note`，`review_plan --check` 与 `--selftest-red` 全绿；修复 `review_plan` 合并时优先采用 registry 详细 reason（U-OP-MATDIV 等不再显示旧泛化原因）。
 
 - 2027-01-01 第三真实切片 parsebytes（jsonlab 第二真实工程）：新增 `mainline_harness/parsebytes.c` 与 `.golden.json`；`mainline_slice.py` 递归翻译 jsonlab 后抽取 `loadmsgpack.m` 子函数 `parsebytes` 的 MIR 并独立 m2c/C 构建，三方（C/Python VM/golden）3-case 对拍 `compared=3 mismatch=0 gate_ok=true`；gate/selftest 现覆盖 tsa/env/pb 三切片（pb mismatch 也注入捕获）。
+
+- 2027-01-01 复评下一周期策略：`review_plan` 增 `policy.review_valid_days=30`，`reviewed` 必须带 `reviewed_at` 且超过30天报 `review_expired`；新增 `--review-all` 批量复核刷新（本轮 32/32 重新写回 reviewed）；selftest 增 `review_expired_caught` 并全绿。

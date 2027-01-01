@@ -87,6 +87,7 @@ def build(root=ROOT, generated_at=None):
             'no_guessing_without_truth': True,
             'all_entries_require_review_by_date': True,
             'allowed_review_status': ['pending', 'reviewed', 'deferred', 'accepted', 'closed'],
+            'review_valid_days': 30,
         },
         'summary': {
             'entries': len(entries),
@@ -184,12 +185,23 @@ def check(root=ROOT):
         errs.append('truth_policy_missing')
     allowed = set(pol.get('allowed_review_status', []))
     pending = 0
+    today = datetime.date.today()
+    valid_days = pol.get('review_valid_days', 30)
     for e in entries:
         st = e.get('review_status')
         if st not in allowed:
             errs.append('bad_review_status:' + str(e.get('id')))
         if st == 'pending':
             pending += 1
+        if st == 'reviewed':
+            ra = str(e.get('reviewed_at') or '')
+            try:
+                rd = datetime.date.fromisoformat(ra[:10])
+            except Exception:
+                errs.append('review_missing_at:' + str(e.get('id')))
+                continue
+            if today > rd + datetime.timedelta(days=valid_days):
+                errs.append('review_expired:' + str(e.get('id')))
     if isinstance(min_days, int) and min_days < 0 and pending:
         errs.append('unreviewed_after_due:%d' % pending)
     terrs, tn = truth_problems(root)
@@ -276,8 +288,22 @@ def selftest_red(root=ROOT):
         finally:
             io.open(tp, 'wb').write(origt)
         try:
-            mutate(lambda d: d['entries'][0].__setitem__('review_status', 'reviewed'))
+            def set_reviewed(d):
+                e = d['entries'][0]
+                e['review_status'] = 'reviewed'
+                e['reviewed_at'] = datetime.date.today().isoformat() + ' 00:00:00'
+            mutate(set_reviewed)
             reviewed_ok = check(tmp)[0]
+        finally:
+            io.open(mp, 'wb').write(orig)
+        try:
+            def set_expired(d):
+                e = d['entries'][0]
+                e['review_status'] = 'reviewed'
+                e['reviewed_at'] = '2000-01-01 00:00:00'
+            mutate(set_expired)
+            ok, info, _ = check(tmp)
+            expired_caught = (not ok) and any('review_expired' in x for x in info.get('errors', []))
         finally:
             io.open(mp, 'wb').write(orig)
         try:
@@ -306,6 +332,7 @@ def selftest_red(root=ROOT):
                   'coverage_gap_caught': gap_caught,
                   'truth_tamper_caught': truth_caught,
                   'reviewed_transition_ok': reviewed_ok,
+                  'review_expired_caught': expired_caught,
                   'bad_status_caught': bad_status_caught,
                   'overdue_pending_caught': overdue_caught,
                   'apply_review_ok': apply_ok,
@@ -324,6 +351,24 @@ def main(argv=None):
         print('REVIEW-PLAN:', {'entries': len(body['entries']),
                               'sha16': body['content_sha256'][:16]})
         return 0
+    if '--review-all' in argv:
+        st = 'reviewed'
+        if '--status' in argv and argv.index('--status') + 1 < len(argv):
+            st = argv[argv.index('--status') + 1]
+        note = ''
+        if '--note' in argv and argv.index('--note') + 1 < len(argv):
+            note = argv[argv.index('--note') + 1]
+        d = json.load(io.open(os.path.join(ROOT, OUT_REL), encoding='utf-8'))
+        try:
+            for e in d.get('entries', []):
+                apply_review(ROOT, e['id'], st, note)
+        except Exception as exc:
+            print('REVIEW-PLAN-REVIEW-ALL: error', exc)
+            return 2
+        ok, info, _ = check(ROOT)
+        print('REVIEW-PLAN-REVIEW-ALL:', {'status': st, 'entries': len(d.get('entries', [])),
+                                          'ok': ok, 'errors': info.get('errors', [])})
+        return 0 if ok else 1
     if '--review' in argv and '--status' in argv:
         rid = argv[argv.index('--review') + 1] if argv.index('--review') + 1 < len(argv) else ''
         st = argv[argv.index('--status') + 1] if argv.index('--status') + 1 < len(argv) else ''

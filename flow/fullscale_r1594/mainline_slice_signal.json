@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "4772955f5e69252f378523fa9c99ad6a70f15e06",
+  "commit": "9db18a1d4afb4c24112b00d1a33828be59a7a603",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "f528133e056d9fe7179817baf64939214c45540670f9b6d30e03f6fa6a6ad664",
+  "ledger_digest": "a1d2ee6e0cde971299ed0f2fb1127ad03e7aa6b89568d57e68bc7fbce0cdf769",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "696fb2543673c2a012a64dce014eeb96f80837151b86e665419491b2be54e53b",
-    "mapping_pilot_ledger.json": "8dde1fca3bb7dbf25f236be0c0f8a6e7c978e13bdd560eb9dbcf828152ca49ea",
-    "corevm_parity_ledger.json": "c132c1e55f3caf1d86cb6bdd9804bbfe915083a9d3735e7a296b0fc9e3a2160f",
-    "contracts_consistency_ledger.json": "d57fc99ed95d44f5f67665719df581563ee0af891492afb75978e3481009736b",
-    "verify_chain_ledger.json": "b2c24318f15b77c7b588d3166f508a2ce1db9635a1b9e0f0cdf13baa6b0ae3fb",
+    "workspace_pilot_ledger.json": "1e6cfb4e90a3d18806f9e23df15798998ae0ffc92e3b6d8951b75abcf66513cd",
+    "mapping_pilot_ledger.json": "e403484918b0f2035a13decd2b55143ac8476f46db8b9652a513cad7659485d0",
+    "corevm_parity_ledger.json": "784a3c37c4a30e81b95cccc3c48930be204bf65a97d21e68c19cb73a55607664",
+    "contracts_consistency_ledger.json": "dc7baf333aaffc1e416dbac528d417c67a24d73b6e0b7bea63ef9d4a6c8df62b",
+    "verify_chain_ledger.json": "7024fa56f4e5a10d0adf800fd31c0236916cb5d4e1fc8cc71363e6ef164342c5",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -655,5 +655,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "7251cfcc2edd7cc7559fc3bbc222e7084710b9a13f40452a4f905f20f9e66010"
+  "content_sha256": "97bc012b96d9c4febb841a69a4f2f8c85584652f7542183d19ebf6e337032549"
 }
