@@ -298,3 +298,5 @@ CORE1
 - 2027-01-01 第三真实切片 parsebytes（jsonlab 第二真实工程）：新增 `mainline_harness/parsebytes.c` 与 `.golden.json`；`mainline_slice.py` 递归翻译 jsonlab 后抽取 `loadmsgpack.m` 子函数 `parsebytes` 的 MIR 并独立 m2c/C 构建，三方（C/Python VM/golden）3-case 对拍 `compared=3 mismatch=0 gate_ok=true`；gate/selftest 现覆盖 tsa/env/pb 三切片（pb mismatch 也注入捕获）。
 
 - 2027-01-01 复评下一周期策略：`review_plan` 增 `policy.review_valid_days=30`，`reviewed` 必须带 `reviewed_at` 且超过30天报 `review_expired`；新增 `--review-all` 批量复核刷新（本轮 32/32 重新写回 reviewed）；selftest 增 `review_expired_caught` 并全绿。
+
+- 2027-01-01 复评有效期可观测：`review_plan --check` 输出 `pending/reviewed/review_expires_at/min_review_days_left`（当前 reviewed=32、review_expires_at=2027-01-31、min_review_days_left=30），与 re_eval_date 2027-01-25 分列，避免复核窗口静默。

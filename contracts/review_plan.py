@@ -185,6 +185,8 @@ def check(root=ROOT):
         errs.append('truth_policy_missing')
     allowed = set(pol.get('allowed_review_status', []))
     pending = 0
+    reviewed = 0
+    min_expiry = None
     today = datetime.date.today()
     valid_days = pol.get('review_valid_days', 30)
     for e in entries:
@@ -194,13 +196,17 @@ def check(root=ROOT):
         if st == 'pending':
             pending += 1
         if st == 'reviewed':
+            reviewed += 1
             ra = str(e.get('reviewed_at') or '')
             try:
                 rd = datetime.date.fromisoformat(ra[:10])
             except Exception:
                 errs.append('review_missing_at:' + str(e.get('id')))
                 continue
-            if today > rd + datetime.timedelta(days=valid_days):
+            expiry = rd + datetime.timedelta(days=valid_days)
+            if min_expiry is None or expiry < min_expiry:
+                min_expiry = expiry
+            if today > expiry:
                 errs.append('review_expired:' + str(e.get('id')))
     if isinstance(min_days, int) and min_days < 0 and pending:
         errs.append('unreviewed_after_due:%d' % pending)
@@ -214,6 +220,10 @@ def check(root=ROOT):
         'min_days_left': min_days,
         'truth_sources': tn,
         'truth_ok': len(terrs) == 0,
+        'pending': pending,
+        'reviewed': reviewed,
+        'review_expires_at': min_expiry.isoformat() if min_expiry else '',
+        'min_review_days_left': (min_expiry - today).days if min_expiry else None,
         'errors': errs,
     }
     return len(errs) == 0, info, d
