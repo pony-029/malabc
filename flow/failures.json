@@ -6124,6 +6124,28 @@
    "symptom": "verify_all失败：contracts value_boundary canonical digest mismatch、parity118/118与ledger114不一致、selftest硬编码passed114恢复破坏boundary_clean",
    "title": "新增算子要同步corevm parity ledger/runtime ledger/plan与value_boundary canonical_digest",
    "witness": "contracts/verify_all.py"
+  },
+  {
+   "commit": "699a95f3",
+   "id": "F558",
+   "root_cause": "两切片golden只有plotFlag=0两条路径，gate缺少selftest-red",
+   "rule": "两切片golden各增plotFlag=1第三case；mainline_slice --selftest-red注入mismatch/gate_ok/ledger_digest/harness/golden篡改全部变红且可恢复；--write自动执行gate",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "plotFlag=1绘图side-effect跳过路径无回归用例；mainline gate只正证未证明篡改必红",
+   "title": "切片golden要覆盖plotFlag=1路径，gate自身也要反向注入自证",
+   "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "699a95f3",
+   "id": "F559",
+   "root_cause": "依赖说明未随实包络子集实现更新",
+   "rule": "external_dependencies.py hilbert理由注明abs(hilbert(x))实包络经OP-HILBERTENV实现，general complex hilbert仍显式边界；重生成external_dependencies.json并复跑check/selftest",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "external_dependencies仍笼统把hilbert记为外部边界，与OP-HILBERTENV已实现子集口径不一致",
+   "title": "外部依赖hilbert账本说明要区分abs(hilbert)实包络子集与general complex hilbert",
+   "witness": "contracts/external_dependencies.py"
   }
  ],
  "groups": {
