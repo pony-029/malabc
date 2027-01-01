@@ -294,3 +294,5 @@ CORE1
 - 2027-01-01 固定收口命令：`contracts/mainline_slice.py --close` 串联重建报告（`--write`）、严格 `--gate` 与 `--selftest-red`，输出 `MAINLINE-SLICE-CLOSE` 汇总并以其结果返回；一次实跑 `write_gate_rc=0/selftest_ok=true/ok=true`，两切片 3/3 green。
 
 - 2027-01-01 到期复评预复核：按 2027-01-25 复评清单逐项复核 boundary_buckets+registry 合并的 32 项，结论均为显式边界仍成立（无静默近似/无未验证关闭），全部通过 `review_plan.py --review` 写回 `reviewed` + `reviewed_at/review_note`，`review_plan --check` 与 `--selftest-red` 全绿；修复 `review_plan` 合并时优先采用 registry 详细 reason（U-OP-MATDIV 等不再显示旧泛化原因）。
+
+- 2027-01-01 第三真实切片 parsebytes（jsonlab 第二真实工程）：新增 `mainline_harness/parsebytes.c` 与 `.golden.json`；`mainline_slice.py` 递归翻译 jsonlab 后抽取 `loadmsgpack.m` 子函数 `parsebytes` 的 MIR 并独立 m2c/C 构建，三方（C/Python VM/golden）3-case 对拍 `compared=3 mismatch=0 gate_ok=true`；gate/selftest 现覆盖 tsa/env/pb 三切片（pb mismatch 也注入捕获）。

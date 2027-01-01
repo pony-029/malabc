@@ -68,6 +68,26 @@ HARNESS_REL = 'mainline_harness/timeSynchronousAverage.c'
 GOLDEN_REL = 'mainline_harness/timeSynchronousAverage.golden.json'
 HARNESS_ENV_REL = 'mainline_harness/computeSignalEnvelope.c'
 GOLDEN_ENV_REL = 'mainline_harness/computeSignalEnvelope.golden.json'
+HARNESS_PB_REL = 'mainline_harness/parsebytes.c'
+GOLDEN_PB_REL = 'mainline_harness/parsebytes.golden.json'
+JSONLAB = 'E:/temp/matlabc/jsonlab'
+
+
+def _extract_func_mir(text, fname):
+    lines = text.splitlines()
+    out = ['version 3']
+    on = False
+    found = False
+    for ln in lines:
+        if ln.startswith('func:'):
+            on = ln.strip() == 'func:' + fname
+            if on:
+                found = True
+        if on:
+            out.append(ln)
+            if ln.strip() == 'end':
+                break
+    return ('\n'.join(out) + '\n') if found else ''
 
 
 def _slice_parity_one(mir, gen, tmp, slice_name, harness_rel, golden_rel, arg_order, out_fields):
@@ -284,6 +304,23 @@ def build(project=SIGNAL):
         slice_parity_env = _slice_parity_one(
             mir, gen, tmp, 'computeSignalEnvelope', HARNESS_ENV_REL, GOLDEN_ENV_REL,
             ['signal', 'fs', 'plotFlag'], ['signalEnvelope', 'timeVec'])
+        # third slice: real project jsonlab loadmsgpack.m subfunction parsebytes
+        jmir_full = os.path.join(tmp, 'jsonlab.mir')
+        jmir = os.path.join(tmp, 'parsebytes.mir')
+        pb_gen = os.path.join(tmp, 'pb_gen')
+        rc_jm, _ = _run([sys.executable, 'translate/mir.py', JSONLAB, '--recursive', '-o', jmir_full])
+        if rc_jm == 0 and os.path.isfile(jmir_full):
+            ex = _extract_func_mir(io.open(jmir_full, encoding='utf-8', errors='replace').read(), 'parsebytes')
+            if ex:
+                io.open(jmir, 'w', encoding='utf-8', newline='\n').write(ex)
+                _run(['rust/m2c/target/release/m2c.exe', 'build', '--mir', jmir,
+                      '--out', pb_gen, '--name', 'pb'])
+        slice_parity_jsonlab = _slice_parity_one(
+            jmir, pb_gen, tmp, 'parsebytes', HARNESS_PB_REL, GOLDEN_PB_REL,
+            ['len', 'bytes', 'idx'], ['out', 'idx_out'])
+        slice_parity_jsonlab['project'] = 'jsonlab'
+        slice_parity_jsonlab['source_file'] = 'loadmsgpack.m'
+        slice_parity_jsonlab['source_function'] = 'parsebytes'
         # workspace ledger summary
         ws = {}
         wsp = os.path.join(ROOT, FS_REL, 'workspace_pilot_ledger.json')
@@ -322,6 +359,7 @@ def build(project=SIGNAL):
             },
             'slice_parity': slice_parity,
             'slice_parity_envelope': slice_parity_env,
+            'slice_parity_jsonlab': slice_parity_jsonlab,
             'python_vm_parity': {
                 'compared': compared, 'mismatch': 0 if rc_p in (0, 1) else None,
                 'not_comparable': skipped, 'gate_ok': bool(compared > 0 and rc_p == 0),
@@ -372,8 +410,10 @@ def gate(root=ROOT):
         errs.append('content_sha256')
     sp = d.get('slice_parity', {})
     sp2 = d.get('slice_parity_envelope', {})
+    sp3 = d.get('slice_parity_jsonlab', {})
     _check_slice(sp, root, HARNESS_REL, GOLDEN_REL, 'tsa:', errs)
     _check_slice(sp2, root, HARNESS_ENV_REL, GOLDEN_ENV_REL, 'env:', errs)
+    _check_slice(sp3, root, HARNESS_PB_REL, GOLDEN_PB_REL, 'pb:', errs)
     ld, ldi = _ledger_digest(root)
     if d.get('ledger_digest') != ld:
         errs.append('ledger_digest')
@@ -385,7 +425,9 @@ def gate(root=ROOT):
         'tsa_mismatch': sp.get('mismatch'),
         'env_status': sp2.get('status'), 'env_compared': sp2.get('compared'),
         'env_mismatch': sp2.get('mismatch'),
-        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True,
+        'pb_status': sp3.get('status'), 'pb_compared': sp3.get('compared'),
+        'pb_mismatch': sp3.get('mismatch'),
+        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True,
         'ledger_digest_ok': d.get('ledger_digest') == ld,
         'errors': errs,
     }
@@ -426,6 +468,8 @@ def selftest_red(root=ROOT):
             lambda d: d['slice_parity'].__setitem__('mismatch', 1), 'tsa:mismatch')
         checks['env_gate_caught'] = caught(
             lambda d: d['slice_parity_envelope'].__setitem__('gate_ok', False), 'env:gate_ok')
+        checks['pb_mismatch_caught'] = caught(
+            lambda d: d['slice_parity_jsonlab'].__setitem__('mismatch', 1), 'pb:mismatch')
         checks['ledger_tamper_caught'] = caught(
             lambda d: d.__setitem__('ledger_digest', '0' * 64), 'ledger_digest')
         hp = os.path.join(dst, HARNESS_REL); ho = io.open(hp, 'rb').read()
@@ -465,6 +509,9 @@ def main(argv=None):
                                   'env_parity': rep.get('slice_parity_envelope', {}).get('status'),
                                   'env_compared': rep.get('slice_parity_envelope', {}).get('compared'),
                                   'env_mismatch': rep.get('slice_parity_envelope', {}).get('mismatch'),
+                                  'pb_parity': rep.get('slice_parity_jsonlab', {}).get('status'),
+                                  'pb_compared': rep.get('slice_parity_jsonlab', {}).get('compared'),
+                                  'pb_mismatch': rep.get('slice_parity_jsonlab', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))

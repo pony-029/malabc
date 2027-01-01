@@ -1,7 +1,7 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "e87daa3238317758b887b15cce8ba2d1ea1e6733",
+  "commit": "4772955f5e69252f378523fa9c99ad6a70f15e06",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "ledger_digest": "f528133e056d9fe7179817baf64939214c45540670f9b6d30e03f6fa6a6ad664",
@@ -518,6 +518,114 @@
     },
     "tolerance": 1e-09
   },
+  "slice_parity_jsonlab": {
+    "slice": "parsebytes",
+    "cases_total": 3,
+    "compared": 3,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/parsebytes.c",
+    "golden": "mainline_harness/parsebytes.golden.json",
+    "harness_sha256": "5429f449acfe7bdf82314e7d6e3dfcd1cddcfb74a9d1d696eeeb61bf905dc6d6",
+    "golden_sha256": "1654d4929bf1ec432ca13a86b172d9e6153153356fc23ad99e3b802da0e18fbc",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "out": [
+            10.0,
+            20.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "python_vm": {
+          "out": [
+            10.0,
+            20.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "actual_c": {
+          "out": [
+            10.0,
+            20.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "out": [
+            6.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "python_vm": {
+          "out": [
+            6.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "actual_c": {
+          "out": [
+            6.0
+          ],
+          "idx_out": [
+            3.0
+          ]
+        },
+        "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "out": [
+            7.0
+          ],
+          "idx_out": [
+            4.0
+          ]
+        },
+        "python_vm": {
+          "out": [
+            7.0
+          ],
+          "idx_out": [
+            4.0
+          ]
+        },
+        "actual_c": {
+          "out": [
+            7.0
+          ],
+          "idx_out": [
+            4.0
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-12,
+    "project": "jsonlab",
+    "source_file": "loadmsgpack.m",
+    "source_function": "parsebytes"
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
@@ -547,5 +655,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "f7f36e3a77640179782121c250b6dd4040987f3096447848644ecf6a6acc3e11"
+  "content_sha256": "7251cfcc2edd7cc7559fc3bbc222e7084710b9a13f40452a4f905f20f9e66010"
 }
