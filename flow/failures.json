@@ -6157,6 +6157,17 @@
    "symptom": "OP-HILBERTENV实现后signal新MIR hilbert=0但project_scans/旧signal.mir仍记hilbert=1，外部扫描基准陈旧",
    "title": "实现依赖子集后必须刷新外部扫描基准，否则旧MIR计数漂移",
    "witness": "contracts/external_dependencies.py"
+  },
+  {
+   "commit": "db43af98",
+   "id": "F561",
+   "root_cause": "缺少串联固定入口",
+   "rule": "mainline_slice --close 一次执行重建报告、严格gate与selftest-red并输出MAINLINE-SLICE-CLOSE汇总；实跑write_gate_rc=0/selftest_ok=true/ok=true；docs记录为该切片固定收口命令",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "mainline_slice需手写--write与--selftest-red，收口顺序靠记性",
+   "title": "主线切片收口应固化单命令完成重建+gate+反向自证，避免手工步骤漏序",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {
