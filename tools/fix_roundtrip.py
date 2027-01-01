@@ -848,12 +848,13 @@ def case_2d_layout_consistency():
 
 
 def case_reduce_dim_boundaries():
-    """R1344/R1588：`sum(A,1)` 复用 OP-SUM；`sum(A,2)` 走真算子 OP-SUM2（按行）；`mean(A,dim)` 仍拒绝。
+    """R1344/R1588：`sum(A,1)` 复用 OP-SUM；`sum(A,2)` 走真算子 OP-SUM2（按行）；
+    `mean(A,2)` 走 OP-MEAN2（主线条目已实现）；`mean(A,1)` 仍拒绝。
 
     `sum(A,1)` 与 `sum(A)` 是同一件事（沿第一个非单例维），所以能复用 OP-SUM。
     `sum(A,2)` 是**按行**求和 —— R1344 时还没有 OP-SUM2，必须拒绝；
     R1588 新增 OP-SUM2（C/VM/emit 三处同规则）后放行，但绝不许再偷偷复用 OP-SUM。
-    `mean(A,dim)` 仍未实现，必须继续 unmapped。
+    `mean(A,2)` 同理在 OP-MEAN2 落地后放行；`mean(A,1)` 尚未实现，必须继续 unmapped。
     """
     import stress_fullflow as S
 
@@ -870,10 +871,13 @@ def case_reduce_dim_boundaries():
     assert "OP-SUM2" in (row[1] or {}) and "OP-SUM" not in (row[1] or {}), (
         "sum(A,2) 必须用 OP-SUM2，不能复用 OP-SUM（会给出转置结果）：%r" % (row[1],))
 
-    for body in ("y = mean(A, 1);", "y = mean(A, 2);"):
-        bad = S.convert(head.format(body))
-        assert bad[0] == "unmapped", (
-            "%s 必须 unmapped（mean 尚无 dim 算子），实际 %r" % (body, bad[0]))
+    bad = S.convert(head.format("y = mean(A, 1);"))
+    assert bad[0] == "unmapped", (
+        "mean(A,1) 必须仍为 unmapped（第 1 维 mean 尚无 dim 算子），实际 %r" % (bad[0],))
+    mrow = S.convert(head2.format("y = mean(A, 2);"))
+    assert mrow[0] == "full", "mean(A,2) 应走 OP-MEAN2 为 full：%r" % (mrow[0],)
+    assert "OP-MEAN2" in (mrow[1] or {}) and "OP-MEAN" not in (mrow[1] or {}), (
+        "mean(A,2) 必须用 OP-MEAN2，不能复用 OP-MEAN：%r" % (mrow[1],))
 
 
 def case_non_number_values():
@@ -1490,7 +1494,7 @@ CASES = (
     ("C45", "R1337 HIR 的 n/a 恰好等于 unmapped 级", case_hir_na_equals_unmapped),
     ("C46", "R1340 sum(比较) 支持、mean/max/min(比较) 必须拒绝", case_compare_as_value_boundaries),
     ("C47", "R1343 二维六个算子同一套行主序偏移", case_2d_layout_consistency),
-    ("C48", "R1344/R1588 sum(A,1) 复用 SUM、sum(A,2) 走 OP-SUM2、mean(A,dim) 仍拒绝", case_reduce_dim_boundaries),
+    ("C48", "R1344/R1588 sum(A,2) 走 OP-SUM2、mean(A,2) 走 OP-MEAN2、mean(A,1) 仍拒绝", case_reduce_dim_boundaries),
     ("C49", "R1345 非数：log(0)=-inf / 0/0=nan / mod(x,0) 报错", case_non_number_values),
     ("C50", "R1378 列主序边界三向：位置索引 / 线性下标 / 转置幂等", case_column_major_boundary),
     ("C51", "R1379 MIR 元数据三字段可解析，且旧读法逐字节不变", case_mir_metadata_three_fields),
@@ -1560,7 +1564,7 @@ BEFORE = {
     "C55": "dual_track 的 loss 字段没人读 —— 它退化成 None 也全绿",
     "C56": "三模块的 --selftest 坏了没人知道（外部用例只看输出）",
     "C57": "§8ter 的'产物里能看到吗'只是散文，没人核 —— 某条判据掉了也全绿",
-    "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错",
+    "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错（mean(A,2) 由 OP-MEAN2 显式放行；mean(A,1) 仍未实现必须拒绝）",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

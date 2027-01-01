@@ -459,6 +459,14 @@ def gate(root=ROOT):
         errs.append('ledger_digest')
     if d.get('ledger_digest_inputs') != ldi:
         errs.append('ledger_digest_inputs')
+    # 口径分层读数必须等于账本现读（R509/P0-1）：报告是旧轮次写的，账本已前进时必红。
+    cur_layer = _layered_reading_policy()
+    rep_layer = d.get('layered_reading_policy') or {}
+    layer_keys = ('runtime', 'kernel', 'corevm_parity', 'rust_contracts',
+                  'generation', 'eol_files')
+    for k in layer_keys:
+        if rep_layer.get(k) != cur_layer.get(k):
+            errs.append('layered:' + k)
     info = {
         'run_id': d.get('run_id'),
         'tsa_status': sp.get('status'), 'tsa_compared': sp.get('compared'),
@@ -469,6 +477,7 @@ def gate(root=ROOT):
         'pb_mismatch': sp3.get('mismatch'),
         'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True,
         'ledger_digest_ok': d.get('ledger_digest') == ld,
+        'layered_reading_ok': not any(e.startswith('layered:') for e in errs),
         'errors': errs,
     }
     return len(errs) == 0, info
@@ -510,6 +519,9 @@ def selftest_red(root=ROOT):
             lambda d: d['slice_parity_envelope'].__setitem__('gate_ok', False), 'env:gate_ok')
         checks['pb_mismatch_caught'] = caught(
             lambda d: d['slice_parity_jsonlab'].__setitem__('mismatch', 1), 'pb:mismatch')
+        checks['layered_tamper_caught'] = caught(
+            lambda d: d['layered_reading_policy'].__setitem__(
+                'corevm_parity', '0/0'), 'layered:corevm_parity')
         checks['ledger_tamper_caught'] = caught(
             lambda d: d.__setitem__('ledger_digest', '0' * 64), 'ledger_digest')
         hp = os.path.join(dst, HARNESS_REL); ho = io.open(hp, 'rb').read()
