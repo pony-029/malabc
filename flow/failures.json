@@ -6267,6 +6267,17 @@
    "symptom": "flow/fullscale_r1594/mainline_slice_signal.json 的 layered_reading_policy 写死 corevm_parity 114/114、generation 114、eol_files 897；本轮实测 parity 118/118、generation 123、EOL 903。该字段只在 contracts/mainline_slice.py 一处生成，无门校验。",
    "title": "报告里的口径数字写死会腐烂：mainline layered_reading_policy 过期(114/897→118/123/903)",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "df9be059",
+   "id": "F571",
+   "root_cause": "复现用例的期望停在过去的能力边界，能力落地（新增算子）时没有同步审查“必须拒绝/必须 unmapped”的反向断言；AN7 在证书指纹匹配时复用旧结论（按设计），过期只在指纹变化重跑时暴露。",
+   "rule": "每个新算子/能力落地时，同步审查所有“必须拒绝/必须 unmapped”反向复现并改成新边界（正说+反说一起改）；AN7 证书的 failed=[] 只代表上次跑过时绿，别当作此刻证明。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "OP-MEAN2 落地后 mean(A,2) 实际已是 full（走 OP-MEAN2），但 tools/fix_roundtrip.py 的 C48 仍断言 mean(A,dim) 必须 unmapped；AN7 输入指纹变化触发重跑时 C48 FAIL，导致 check_all 中 check_ane 整条红。此前缓存的 last-roundtrip failed=[] 让它长期不可见。",
+   "title": "能力落地后旧的必拒绝复现会过期并伪装成全绿（C48 mean(A,2)）",
+   "witness": "tools/fix_roundtrip.py"
   }
  ],
  "groups": {
