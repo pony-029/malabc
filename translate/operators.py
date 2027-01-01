@@ -18,13 +18,14 @@ import re
 
 GOLDEN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "golden")
 
-#: **没有前端产者的算子**（R1306 实测：`translate/mir.py` 里搜不到这个 id）。
+#: **没有前端产者的算子**（前端 `translate/mir.py` 永远不会发射这个 id）。
 #:
-#: 为什么要列出来：算子表是"承诺"，但**在册 ≠ 可达**。这两个只在 HIR / 发射器 / C 侧
+#: 为什么要列出来：算子表是"承诺"，但**在册 ≠ 可达**。列出来的只在 HIR / 发射器 / C 侧
 #: 有落点，前端永远不会产出它们 —— 不写明的话，读表的人会以为已经支持。
-#: `tests/test_hir_ops.py::test_frontend_producer_list_is_exact` 两向守住：
+#: 两向判据在 `tools/check_all.py::stress_smoke_problem`（实测缺席名单 ⇄ 本名单）：
 #: 名单外的算子必须真有产者，名单内的一旦有了产者必须从名单里拿掉。
-NO_FRONTEND_PRODUCER = ("OP-COPY", "OP-FIND2")
+#: （2027-01-02 实测：`find(a == b)` 会由 mir.py 发射 `op:OP-FIND2`，故已移出名单。）
+NO_FRONTEND_PRODUCER = ("OP-COPY",)
 
 #: 算子目录。`verified_by` 非空 = 至少有一组双语夹具证明它。
 OPERATORS = (

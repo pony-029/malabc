@@ -1076,6 +1076,25 @@ def stress_smoke_problem(root):
                  and v.get("unmapped") != v.get("n")]
         if _zero:
             probs.append("这些形状一条 full 都没有：%r" % _zero[:4])
+        # **算子种类覆盖**（2027-01-02）：登记算子中前端可产的必须全被语料命中；
+        # 且 `NO_FRONTEND_PRODUCER` 名单必须与实测缺席名单**完全一致**
+        # （名单内一旦有了产者就红；名单外缺席则在上一行红）。
+        _unc = big.get("ops_uncovered") or []
+        if _unc:
+            probs.append("算子种类未覆盖 %d 个（前端可产但语料没命中）：%r"
+                         % (len(_unc), _unc[:6]))
+        try:
+            if root not in sys.path:
+                sys.path.insert(0, root)
+            from translate.operators import NO_FRONTEND_PRODUCER as _NFP
+            _NFP = sorted(_NFP)
+        except Exception as _exc:                 # noqa: BLE001
+            probs.append("NO_FRONTEND_PRODUCER 读不出来：%s" % _exc)
+            _NFP = None
+        _np = sorted(big.get("ops_no_producer") or [])
+        if _NFP is not None and _np != _NFP:
+            probs.append("NO_FRONTEND_PRODUCER 与实测缺席不一致：名单=%r 实测=%r"
+                         % (_NFP, _np))
         # **软读数**（R1327）：跳过分桶若 90% 以上是同一原因，提示"该修那一类了"。
         _reasons = ((big.get("c") or {}).get("skip_reasons") or {})
         _tot = sum(_reasons.values())

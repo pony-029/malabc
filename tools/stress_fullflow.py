@@ -103,6 +103,9 @@ ELEMENTWISE = frozenset((
     "math_mod", "math_mod_var",
     # 条件链（R1338）：`y = x` 起手、按 k 加减 1 ⇒ 形状同 x
     "if_chain",
+    # 2027-01-02：比较/逻辑/幂/形状/包络等已实现算子各加一条独立形状（补 op_kinds 覆盖）
+    "cmp_eq", "cmp_ne", "cmp_gt", "cmp_ge", "cmp_lt", "cmp_le",
+    "logic_and", "logic_or", "pow_v", "reshape_v", "hilbert_env",
 ))
 
 
@@ -118,7 +121,9 @@ SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
                         # R1338 新增的三个形状：输出都是 1 元标量
                         "sq_sum", "mask_sum",
                         # R1341 嵌套 while 的累加器
-                        "while_nested"))
+                        "while_nested",
+                        # i64 标量桥接（OP-SCALAR）
+                        "scalar_i64"))
 
 
 #: **输出长度确定的形状** → 直接写进 `% @m2c shape y N`（x 4 元、k 4 元）。
@@ -126,7 +131,7 @@ SCALAR_RET = frozenset(("reduce_sum", "reduce_mean", "reduce_max",
 #: 一律不放 —— 猜错会变成**数值不一致**，比跳过更糟（本轮实测：加错就当场出 mismatch）。
 RET_N = {
     "index_elem": 1, "slice_range": 2, "flatten": 4, "transpose_v": 4,
-    "hcat": 8, "vcat": 8,
+    "hcat": 8, "vcat": 8, "diff_v": 3,
 }
 
 
@@ -243,6 +248,25 @@ SHAPES = (
     ("while_nested", lambda r: ("y = 0;\ni = 1;\nwhile i <= 3\n  j = 1;\n"
                                 "  while j <= 2\n    y = y + i * j;\n"
                                 "    j = j + 1;\n  end\n  i = i + 1;\nend")),
+    # 2027-01-02：补齐 op_kinds 覆盖的 15 个形状（全部对应已实现算子，探针实测 full）
+    ("cmp_eq", lambda r: "y = x == k;"),
+    ("cmp_ne", lambda r: "y = x ~= k;"),
+    ("cmp_gt", lambda r: "y = x > k;"),
+    ("cmp_ge", lambda r: "y = x >= k;"),
+    ("cmp_lt", lambda r: "y = x < k;"),
+    ("cmp_le", lambda r: "y = x <= k;"),
+    ("logic_and", lambda r: "y = x & k;"),
+    ("logic_or", lambda r: "y = x | k;"),
+    ("diff_v", lambda r: "y = diff(x);"),
+    ("pow_v", lambda r: "y = x .^ 2;"),
+    ("scalar_i64", lambda r: "i = %d;\ny = i;" % r.randint(1, 9)),
+    ("reshape_v", lambda r: "y = reshape(x, 2, 2);"),
+    ("hilbert_env", lambda r: "y = abs(hilbert(x));"),
+    ("find_eq", lambda r: "y = find(x == k);"),
+    ("sum_dim2", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 2,1\n"
+                            "y = sum(A, 2);")),
+    ("mean_dim2", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 2,1\n"
+                             "y = mean(A, 2);")),
     # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
     ("cell_lit", lambda r: "y = {x, x};"),
     ("struct_lit", lambda r: "y = struct('a', x);"),
@@ -258,6 +282,8 @@ ARG_HEADS = {
     "row_slice": "A",
     "elemwise2d": "A",
     "sum_dim1": "A",
+    "sum_dim2": "A",
+    "mean_dim2": "A",
 }
 
 

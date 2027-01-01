@@ -1193,6 +1193,23 @@ def case_dual_track_loss_fields():
 
 
 
+def case_layered_reading_gate():
+    """P0-1（2027-01-02）：mainline 口径字段必须等于账本现读；篡改字段必被 gate 抓住。
+
+    防的是 F570 那类事：报告里的 layered_reading_policy 写死过去的值（114/897），
+    账本已经走到 118/gen123/EOL902 而报告与门都不自知。
+    """
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    ok, info = MS.gate()
+    assert ok is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    assert info.get("layered_reading_ok") is True, \
+        "layered_reading_policy 与账本不一致：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("layered_tamper_caught") is True, \
+        "篡改 layered_reading_policy 未被 gate 抓住：%r" % (checks,)
+
+
 def case_phase_f_modules_selftest():
     """R1386：Phase F 的三个模块必须**自己也能证明自己**（不是只被外部用例调用）。
 
@@ -1504,6 +1521,7 @@ CASES = (
     ("C55", "R1384 dual_track 的 loss 字段可用（criterion + 1 基 hinge）", case_dual_track_loss_fields),
     ("C56", "R1386 Phase F 三模块的 --selftest 自己也要绿", case_phase_f_modules_selftest),
     ("C57", "R1389 A/D/N/R 四族判据在 --json 产物里可见", case_criteria_visible_in_product),
+    ("C58", "P0-1 mainline layered_reading_policy 必须=账本现读（篡改必红）", case_layered_reading_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1565,6 +1583,7 @@ BEFORE = {
     "C56": "三模块的 --selftest 坏了没人知道（外部用例只看输出）",
     "C57": "§8ter 的'产物里能看到吗'只是散文，没人核 —— 某条判据掉了也全绿",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错（mean(A,2) 由 OP-MEAN2 显式放行；mean(A,1) 仍未实现必须拒绝）",
+    "C58": "mainline_slice_signal.layered_reading_policy 写死 114/897（账本已是 118/gen123/EOL902）；报告与账本脱节而 gate 无一项检查它（F570）",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
