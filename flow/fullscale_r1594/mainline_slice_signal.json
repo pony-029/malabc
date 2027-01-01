@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "9db18a1d4afb4c24112b00d1a33828be59a7a603",
+  "commit": "923fa40c6d49661ed833648c9186852a548284e1",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "a1d2ee6e0cde971299ed0f2fb1127ad03e7aa6b89568d57e68bc7fbce0cdf769",
+  "ledger_digest": "599767028a74fd385ee1a61615eef8841f1b3e994cf30d6d3267ac2a6a02052a",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "1e6cfb4e90a3d18806f9e23df15798998ae0ffc92e3b6d8951b75abcf66513cd",
-    "mapping_pilot_ledger.json": "e403484918b0f2035a13decd2b55143ac8476f46db8b9652a513cad7659485d0",
-    "corevm_parity_ledger.json": "784a3c37c4a30e81b95cccc3c48930be204bf65a97d21e68c19cb73a55607664",
-    "contracts_consistency_ledger.json": "dc7baf333aaffc1e416dbac528d417c67a24d73b6e0b7bea63ef9d4a6c8df62b",
-    "verify_chain_ledger.json": "7024fa56f4e5a10d0adf800fd31c0236916cb5d4e1fc8cc71363e6ef164342c5",
+    "workspace_pilot_ledger.json": "9257e858e036274c220ec948e7cd3f6d796715d5c1874043e25ebdc992fbf753",
+    "mapping_pilot_ledger.json": "95df78b01dc74feac34af32a967f1509d3e9da15d24eb71de88fe3778cfe64c6",
+    "corevm_parity_ledger.json": "04391e6af77b005baa6aa40f5a8bc147eefc4c9e6d124f1de215a12b27fa5cd7",
+    "contracts_consistency_ledger.json": "be9eafeaafd2c79fceb9e9febb895161b006c643e51c6e040fef43ad0cfaee55",
+    "verify_chain_ledger.json": "dfd71d9f15a5bbe9ef4a980a8b631195c3594d7ae3f408800192dc6d384ccb6c",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -655,5 +655,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "97bc012b96d9c4febb841a69a4f2f8c85584652f7542183d19ebf6e337032549"
+  "content_sha256": "c1b4823bf136e604a0806e8ca01d58b260cb5bc14ab47ceaafa1e063791f4137"
 }

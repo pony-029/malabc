@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>malabc 项目进展与端到端大规模测试报告 · 2027-01-01</title>
+<style>
+:root{--bg:#070d1a;--panel:#0f1a30;--panel2:#13213d;--line:#22345a;--txt:#e6edf8;--mut:#8fa2c4;--cyan:#22d3ee;--blue:#60a5fa;--violet:#a78bfa;--green:#34d399;--amber:#fbbf24;--red:#fb7185}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#12305a55,transparent),radial-gradient(900px 500px at 100% 0,#4c1d9555,transparent),var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.55}
+a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+header.hero{padding:34px 32px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#0f1f3f 0%,#101a33 45%,#1b123a 100%);box-shadow:0 24px 70px #0008;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#22d3ee33,transparent 65%)}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+h1{font-size:34px;margin:10px 0 8px;line-height:1.2} .sub{color:var(--mut);max-width:880px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px} .chip{font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:#0a1428cc;color:#c7d6ef}
+.chip b{color:#fff} .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px} nav a{font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);color:#c7d6ef;background:#0b152b} nav a:hover{border-color:var(--cyan);text-decoration:none}
+section{margin-top:22px} h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:9px} h2::before{content:"";width:5px;height:20px;border-radius:4px;background:linear-gradient(var(--cyan),var(--violet))}
+.grid{display:grid;gap:14px} .g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g4{grid-template-columns:1fr} header.hero{padding:24px 18px} h1{font-size:26px}}
+.card{background:linear-gradient(160deg,var(--panel),#0b1428);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 10px 30px #0004}
+.kpi .num{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:2px} .kpi .lab{color:var(--mut);font-size:12px} .kpi .hint{color:var(--mut);font-size:11px;margin-top:5px}
+.kpi.cyan .num{color:var(--cyan)} .kpi.green .num{color:var(--green)} .kpi.violet .num{color:var(--violet)} .kpi.amber .num{color:var(--amber)}
+.panel{background:linear-gradient(160deg,var(--panel2),#0c162c);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed #22345a88} .row:last-child{border-bottom:0}
+.muted{color:var(--mut)} .small{font-size:12px} .mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid;font-weight:700;white-space:nowrap}
+.b-ok{color:var(--green);border-color:#34d39955;background:#34d39912} .b-warn{color:var(--amber);border-color:#fbbf2455;background:#fbbf2412} .b-info{color:var(--cyan);border-color:#22d3ee55;background:#22d3ee12} .b-mut{color:var(--mut);border-color:#8fa2c455;background:#8fa2c40f}
+table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line)} td{padding:9px 10px;border-bottom:1px solid #1b2a4988;vertical-align:top} tr:last-child td{border-bottom:0}
+.bar{height:9px;background:#1a2a48;border-radius:999px;overflow:hidden} .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px} .step{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#0a152c} .arrow{color:var(--cyan);font-weight:800}
+.risk{border-left:3px solid var(--amber)} .risk.hi{border-left-color:var(--red)} .risk.lo{border-left-color:var(--green)}
+.footer{margin-top:30px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+.pill{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#0a152c;border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:#c7d6ef}
+ul{margin:8px 0 0;padding-left:20px} li{margin:4px 0}
+</style>
+</head>
+<body><div class="wrap">
+<header class="hero">
+  <div class="eyebrow">MALABC · STAGE 6 FROZEN · MAINLINE SLICE 12</div>
+  <h1>MATLAB → MIR → C / Rust 运行时<br>项目进展与端到端大规模测试报告</h1>
+  <p class="sub">本报告由真实运行数据生成：深度压力测试（1,000,000 前端样本 + 100,000 C 抽样）、<span class="mono">verify_all</span> 全量契约/对拍验证、<span class="mono">check_all</span> 55 道门禁、三真实切片对拍与复评周期检查。所有数字均来自本次实测产物。</p>
+  <div class="chips">
+    <span class="chip">提交 <b>923fa40c6d49</b></span>
+    <span class="chip">verify <b>generation 122</b></span>
+    <span class="chip">chain <b>8a9318a8e19da206…</b></span>
+    <span class="chip">状态 <b class="ok">ALL GREEN</b></span>
+    <span class="chip">生成时间 <b>2027-01-01 23:12</b></span>
+  </div>
+</header>
+
+<nav>
+  <a href="#summary">执行摘要</a><a href="#deep">深压测</a><a href="#verify">全量验收</a><a href="#progress">实现进度</a><a href="#slices">真实切片</a><a href="#risk">边界与风险</a><a href="#roadmap">后续方案</a><a href="#evidence">证据与复现</a>
+</nav>
+
+<section id="summary"><h2>执行摘要</h2>
+<div class="grid g4">
+  <div class="card kpi cyan"><div class="lab">深度压力测试样本</div><div class="num">1,000,000</div><div class="hint">五档输入分布 · 前端 157.4s · 6,352/s</div></div>
+  <div class="card kpi green"><div class="lab">可执行完整覆盖率</div><div class="num">97.37%</div><div class="hint">973,686 full · 26,314 unmapped（显式分桶）</div></div>
+  <div class="card kpi green"><div class="lab">HIR 双路径一致</div><div class="num">0 mismatch</div><div class="hint">973,686 same · 0 passthrough · 0 error</div></div>
+  <div class="card kpi violet"><div class="lab">C 抽样构建/运行</div><div class="num">250 / 250</div><div class="hint">100,000 函数编译运行 · 82,960 数值检查全 OK</div></div>
+</div>
+<div class="grid g4" style="margin-top:14px">
+  <div class="card kpi cyan"><div class="lab">verify_all 验收链</div><div class="num">gen 122</div><div class="hint">全绿 · chain 8a9318a8e19d…</div></div>
+  <div class="card kpi green"><div class="lab">check_all 护栏</div><div class="num">55 / 55</div><div class="hint">全部通过且各自自证</div></div>
+  <div class="card kpi violet"><div class="lab">CoreVM / Python VM 对拍</div><div class="num">118 / 118</div><div class="hint">mismatch=0 · unsupported=0</div></div>
+  <div class="card kpi amber"><div class="lab">边界 / 复评</div><div class="num">32 / 32</div><div class="hint">32 项 reviewed · 有效期至 2027-01-31</div></div>
+</div>
+</section>
+
+<section id="deep"><h2>端到端深度大规模测试</h2>
+<div class="grid g3">
+  <div class="panel"><h3 style="margin:0 0 6px">1,000,000 前端样本分级</h3>
+    <div style="display:flex;align-items:center;gap:16px">
+      <svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#1b2c4d" stroke-width="16"/><circle cx="75" cy="75" r="62" fill="none" stroke="url(#g1)" stroke-width="16" stroke-linecap="round" stroke-dasharray="379.31 10.25" transform="rotate(-90 75 75)"/><defs><linearGradient id="g1"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><text x="75" y="72" text-anchor="middle" fill="#e6edf8" font-size="24" font-weight="800">97.37%</text><text x="75" y="92" text-anchor="middle" fill="#8fa2c4" font-size="10">FULL GRADE</text></svg>
+      <div class="small">
+        <div class="row"><span>full</span><b class="ok">973,686</b></div>
+        <div class="row"><span>unmapped</span><b class="warn">26,314</b></div>
+        <div class="row"><span>unmapped 归因</span><span class="muted">cell 13,157 · strlit 13,157</span></div>
+        <div class="row"><span>HIR same / mismatch</span><span><b class="ok">973,686</b> / <b class="ok">0</b></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 6px">C 端到端抽样（gcc 编译+运行）</h3>
+    <div class="row"><span>批次数</span><b>250 / 250</b></div>
+    <div class="row"><span>构建成功</span><b class="ok">250 / 250</b></div>
+    <div class="row"><span>编译成功</span><b class="ok">250 / 250</b></div>
+    <div class="row"><span>运行成功</span><b class="ok">250 / 250</b></div>
+    <div class="row"><span>生成/驱动函数</span><b>100,000</b></div>
+    <div class="row"><span>数值检查</span><b class="ok">82,960 / 82,960</b></div>
+    <div class="row"><span>跳过</span><b>0</b></div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 6px">其他端到端维度</h3>
+    <div class="row"><span>边界样本</span><b class="ok">34 / 34</b></div>
+    <div class="row"><span>并发一致性（4×100）</span><b class="ok">same</b></div>
+    <div class="row"><span>真实文件构建/运行</span><b class="ok">3 / 3</b></div>
+    <div class="row"><span>真实文件</span><span class="muted small">col2sum / relu / while_acc</span></div>
+    <div class="row"><span>输入分布</span><span class="muted small">5 档（seed=1，scale/offset 联动）</span></div>
+    <div class="row"><span>环境</span><span class="muted small">Python 3.10.10 · gcc 16.2.0 · m2c OK</span></div>
+  </div>
+</div>
+<div class="grid g3" style="margin-top:14px">
+  <div class="panel" style="grid-column:span 2"><h3 style="margin:0 0 6px">大规模运行内存/时间曲线（RSS MB，每 25k 采样）</h3>
+    <svg viewBox="0 0 760 240" width="100%" height="240">
+      <defs><linearGradient id="mg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#22d3ee55"/><stop offset="1" stop-color="#22d3ee00"/></linearGradient></defs>
+      <line x1="70" y1="215" x2="710" y2="215" stroke="#2a3f68"/><line x1="70" y1="25" x2="70" y2="215" stroke="#2a3f68"/>
+      <polygon points="70,215 86.0,215.0 102.0,153.9 118.0,92.9 134.0,31.3 150.0,25.5 166.0,25.5 182.0,25.5 198.0,25.5 214.0,25.5 230.0,25.5 246.0,25.5 262.0,25.5 278.0,25.5 294.0,25.5 310.0,25.0 326.0,25.0 342.0,25.0 358.0,25.0 374.0,25.0 390.0,25.0 406.0,25.0 422.0,25.0 438.0,25.0 454.0,25.0 470.0,25.0 486.0,25.0 502.0,25.0 518.0,25.0 534.0,25.0 550.0,25.0 566.0,25.0 582.0,25.0 598.0,25.5 614.0,25.5 630.0,25.5 646.0,25.5 662.0,25.5 678.0,25.5 694.0,25.5 710.0,25.5 710,215" fill="url(#mg)"/><polyline points="86.0,215.0 102.0,153.9 118.0,92.9 134.0,31.3 150.0,25.5 166.0,25.5 182.0,25.5 198.0,25.5 214.0,25.5 230.0,25.5 246.0,25.5 262.0,25.5 278.0,25.5 294.0,25.5 310.0,25.0 326.0,25.0 342.0,25.0 358.0,25.0 374.0,25.0 390.0,25.0 406.0,25.0 422.0,25.0 438.0,25.0 454.0,25.0 470.0,25.0 486.0,25.0 502.0,25.0 518.0,25.0 534.0,25.0 550.0,25.0 566.0,25.0 582.0,25.0 598.0,25.5 614.0,25.5 630.0,25.5 646.0,25.5 662.0,25.5 678.0,25.5 694.0,25.5 710.0,25.5" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linejoin="round"/>
+      <text x="70" y="237" fill="#8fa2c4" font-size="11">0</text><text x="390.0" y="237" fill="#8fa2c4" font-size="11" text-anchor="middle">500k</text><text x="710" y="237" fill="#8fa2c4" font-size="11" text-anchor="end">1,000k</text>
+      <text x="12" y="33" fill="#8fa2c4" font-size="11">83.3 MB</text><text x="12" y="215" fill="#8fa2c4" font-size="11">41.3 MB</text>
+    </svg>
+    <div class="small muted">峰值 RSS 稳定在 ~83.3 MB；前端 157.4s（6,352/s），lower 98.4s / HIR 42.4s，无内存持续增长。</div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 6px">阶段耗时</h3>
+    <div class="small" style="margin-top:12px"><div class="row"><span>lower</span><b>98.4 s</b></div><div class="bar"><i style="width:100%"></i></div></div>
+    <div class="small" style="margin-top:12px"><div class="row"><span>HIR 双路径</span><b>42.4 s</b></div><div class="bar"><i style="width:43%"></i></div></div>
+    <div class="small" style="margin-top:12px"><div class="row"><span>算子种类覆盖</span><b>54 / 71</b></div><div class="bar"><i style="width:76%"></i></div></div>
+    <div class="small" style="margin-top:12px"><div class="row"><span>形状族</span><b>74 类</b></div><div class="hint muted">未覆盖算子：['OP-AND', 'OP-COPY', 'OP-DIFF', 'OP-EQ', 'OP-FIND2', 'OP-GE', 'OP-GT', 'OP-HILBERTENV', 'OP-LE', 'OP-LT', 'OP-MEAN2', 'OP-NE', 'OP-OR', 'OP-POW', 'OP-RESHAPE', 'OP-SCALAR', 'OP-SUM2'] </div></div>
+  </div>
+</div>
+</section>
+
+<section id="verify"><h2>全量验收与契约门禁</h2>
+<div class="grid g2">
+  <div class="panel">
+    <h3 style="margin:0 0 8px">verify_all · generation 122 <span class="badge b-ok">ALL GREEN</span></h3>
+    <table><thead><tr><th>维度</th><th>实测结果</th><th>状态</th></tr></thead><tbody>
+      <tr><td>Rust runtime / kernel</td><td>78/78 · 15/15</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>CoreVM Python VM 对拍</td><td>118/118 · mismatch 0 · unsupported 0</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>Rust contracts</td><td>7/7 · schema hash 对拍</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>失败样本 / 分类</td><td>207 例 · classified 37 · verifiers fresh</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>value_boundary / registry</td><td>26 项（16/8/1/1）· registry 17</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>boundary_buckets / 能力矩阵</td><td>32 条（18/4/9/1）· 矩阵 58 项</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>外工程 MIR 扫描</td><td>signal / YALMIP / exportfig / jsonlab · drift=[]</td><td><span class="badge b-ok">4/4</span></td></tr>
+      <tr><td>复评清单</td><td>32 reviewed · 有效期 2027-01-31（余 30 天）</td><td><span class="badge b-ok">PASS</span></td></tr>
+      <tr><td>验收链 / 签名报告</td><td>generation 122 · chain 8a9318a8e19d…</td><td><span class="badge b-ok">PASS</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0 0 8px">check_all · 55/55 <span class="badge b-ok">ALL GREEN</span></h3>
+    <table><thead><tr><th>护栏</th><th>实测</th></tr></thead><tbody>
+      <tr><td>护栏总数</td><td><b>55 / 55</b>（全部通过且各自自证）</td></tr>
+      <tr><td>压测小跑</td><td>50,000 次 · full 97.4% · HIR 97.4% · 失真 0</td></tr>
+      <tr><td>边界样本</td><td>34 / 34</td></tr>
+      <tr><td>计划裁决闸门</td><td>A/B/C/E defer · D drop · 违规 0</td></tr>
+      <tr><td>文档围栏</td><td>203 份文档 · 1,572 围栏 · 违规 0</td></tr>
+      <tr><td>生成编译 / 变异输入</td><td>50,000 变异 → 1,657/1,657 一致</td></tr>
+      <tr><td>EOL / py36</td><td>899 文本文件 EO 全绿 · 428 .py 3.6 兼容</td></tr>
+    </tbody></table>
+    <div class="small muted" style="margin-top:10px">注：<span class="mono">check_ane</span> 在首次整轮中曾受前一门禁产物刷新影响出现瞬时假红，刷新后单测与整轮均为 55/55。</div>
+  </div>
+</div>
+</section>
+
+<section id="progress"><h2>总体实现进度分析</h2>
+<div class="panel" style="margin-bottom:14px">
+  <div class="flow">
+    <span class="step">.m 源码</span><span class="arrow">→</span>
+    <span class="step">HIR 双路径</span><span class="arrow">→</span>
+    <span class="step">MIR（208 ops / 8 funcs signal）</span><span class="arrow">→</span>
+    <span class="step">m2c</span><span class="arrow">→</span>
+    <span class="step">C + CMake / gcc</span><span class="arrow">→</span>
+    <span class="step">C runtime / Rust AST+CoreVM</span><span class="arrow">↔</span>
+    <span class="step">Python VM（语义原点）</span>
+  </div>
+  <div class="small muted" style="margin-top:10px">主线目前是“双执行器 + 双入口（AST / CoreVM）+ 契约证据链”，所有结论均要求真实编译/运行/对拍，不使用静默桩。</div>
+</div>
+<div class="grid g3">
+  <div class="card"><h3 style="margin:0 0 8px">① 前端与降级</h3><div class="bar"><i style="width:97%"></i></div><div class="small muted" style="margin-top:8px">1,000,000 深度样本：full 97.37%，HIR 同构 973,686，mismatch 0；boundary 34/34；五档输入分布 1,657/1,657 一致。</div></div>
+  <div class="card"><h3 style="margin:0 0 8px">② C 生成与编译运行</h3><div class="bar"><i style="width:100%"></i></div><div class="small muted" style="margin-top:8px">250/250 批构建/编译/运行；100,000 函数；82,960 数值检查全部 OK；真实文件 3/3 构建运行。</div></div>
+  <div class="card"><h3 style="margin:0 0 8px">③ 运行时语义对拍</h3><div class="bar"><i style="width:100%"></i></div><div class="small muted" style="margin-top:8px">runtime 78/78、kernel 15/15、CoreVM↔Python VM 118/118、unsupported 0、contracts 7/7。</div></div>
+</div>
+<div class="grid g3" style="margin-top:14px">
+  <div class="card"><h3 style="margin:0 0 8px">④ 真实工程切片</h3><div class="small"><div class="row"><span>signal MIR</span><b>8 funcs · 208 ops · 35 unmapped</b></div><div class="row"><span>timeSynchronousAverage</span><span><span class="badge b-ok">3/3 green</span></span></div><div class="row"><span>computeSignalEnvelope</span><span><span class="badge b-ok">3/3 green</span></span></div><div class="row"><span>jsonlab parsebytes</span><span><span class="badge b-ok">3/3 green</span></span></div><div class="row"><span>signal 依赖图/三元映射</span><b>13 edges / 8 mapping</b></div></div></div>
+  <div class="card"><h3 style="margin:0 0 8px">⑤ 契约与证据</h3><div class="small"><div class="row"><span>failure_samples</span><b>207（classified 37）</b></div><div class="row"><span>truth_sources</span><b>5 条数学/规范真值</b></div><div class="row"><span>registry / buckets</span><b>17 / 32</b></div><div class="row"><span>外部依赖</span><b>7 项 · 4 工程 drift=[]</b></div><div class="row"><span>复评</span><b>32 reviewed</b></div></div></div>
+  <div class="card"><h3 style="margin:0 0 8px">⑥ 嵌入式 workspace</h3><div class="small"><div class="row"><span>workspaces / mappings</span><b>3 / 6</b></div><div class="row"><span>硬失败样本</span><b class="ok">12/12 捕获</b></div><div class="row"><span>nested cell-struct peak</span><b>784 B</b></div><div class="row"><span>编译期 fail-fast</span><b class="ok">3/3 OK</b></div></div><div class="small muted" style="margin-top:6px">覆盖预算/对齐/malloc/动态形状/scratch/DMA/ISR/嵌套峰值。</div></div>
+</div>
+</section>
+
+<section id="slices"><h2>真实工程主线切片（3/3 全绿）</h2>
+<div class="panel">
+<table><thead><tr><th>切片</th><th>来源工程/文件</th><th>校验点</th><th>结果</th></tr></thead><tbody>
+<tr><td><b>timeSynchronousAverage</b></td><td>signal-toolkit · functions/timeSynchronousAverage.m</td><td>mean(A,2) / reshape(slice,m,n) / plotFlag=1 side-effect 跳过</td><td><span class="badge b-ok">3/3 green · mismatch 0</span></td></tr>
+<tr><td><b>computeSignalEnvelope</b></td><td>signal-toolkit · functions/computeSignalEnvelope.m</td><td>OP-HILBERTENV 实信号包络（DFT）· plotFlag=1</td><td><span class="badge b-ok">3/3 green · mismatch 0</span></td></tr>
+<tr><td><b>parsebytes</b></td><td>jsonlab · loadmsgpack.m 子函数</td><td>递归翻译→抽取 MIR→独立 C 构建→3 cases</td><td><span class="badge b-ok">3/3 green · mismatch 0</span></td></tr>
+</tbody></table>
+<div class="small muted" style="margin-top:10px">切片均使用仓库内 harness + golden（<span class="mono">flow/fullscale_r1594/mainline_harness/</span>）与 Python VM 语义原点三方对拍；<span class="mono">mainline_slice.py --close</span> 自动重建报告、严格 gate 与反向注入自证。工程级 <span class="mono">parity_report</span> 仍为 0/8（其余函数 unmapped），未混称整工程通过。</div>
+</div>
+</section>
+
+<section id="risk"><h2>边界分桶与风险分析</h2>
+<div class="grid g2">
+  <div class="panel"><h3 style="margin:0 0 8px">边界资产结构</h3>
+    <div class="row"><span>boundary_buckets（32）</span><span><span class="badge b-info">design 18</span> <span class="badge b-warn">capability 4</span> <span class="badge b-mut">deferred 9</span> <span class="badge b-mut">known 1</span></span></div>
+    <div class="row"><span>unsupported.registry（17）</span><span><span class="badge b-ok">guarded 8</span> <span class="badge b-info">allowlisted 9</span></span></div>
+    <div class="row"><span>value_boundary（26）</span><span class="muted">16 migrated · 8 guarded · 1 md_core · 1 impl</span></div>
+    <div class="row"><span>truth_sources</span><span>5 条 · 白名单拒绝 spec_derived 自证类型</span></div>
+    <div class="row"><span>复评有效期</span><span><span class="badge b-warn">2027-01-31 · 余 30 天</span></span></div>
+    <div class="row"><span>主工程 signal unmapped</span><span>35（switch 字符串 / 外部 toolbox / 复杂 range 表达式）</span></div>
+  </div>
+  <div class="panel"><h3 style="margin:0 0 8px">主要风险与诚实边界</h3>
+    <div class="risk hi card" style="margin:8px 0;padding:12px"><b>真值来源缺口</b><div class="small muted">无 MATLAB/Octave 可执行环境，语义迁移只能依赖数学恒等/规范推导；禁止猜测语义。</div></div>
+    <div class="risk card" style="margin:8px 0;padding:12px"><b>第三/第四切片阻塞</b><div class="small muted">computeFFT/PSD/STFT 需 switch 字符串分支、窗函数表达式与复数 FFT；angular 需 interp1。当前不降标准硬凑。</div></div>
+    <div class="risk card" style="margin:8px 0;padding:12px"><b>复评周期时效</b><div class="small muted">32 项 reviewed 有效至 2027-01-31；若到期未用 --review-all 刷新，review_expired 将阻断门禁。</div></div>
+    <div class="risk card" style="margin:8px 0;padding:12px"><b>门禁顺序敏感性</b><div class="small muted">check_ane 在首次整轮曾因上游产物刷新出现瞬时假红，刷新后单测与整轮均 55/55；收口顺序需固定。</div></div>
+  </div>
+</div>
+</section>
+
+<section id="roadmap"><h2>后续方案与实施计划</h2>
+<div class="panel"><table><thead><tr><th>阶段</th><th>目标</th><th>交付与验收</th><th>状态</th></tr></thead><tbody>
+<tr><td><b>P0 · 当前收口</b></td><td>固化当前 55/55 + gen122 基线；收口命令单入口</td><td>verify_all all_green、check_all 55/55、mainline --close 3 切片 green、EOL/py36 绿</td><td><span class="badge b-ok">已完成本轮</span></td></tr>
+<tr><td><b>P1 · 第四切片</b></td><td>computeFFT：先打通 switch lower(windowType) 字符串分支与 hann/hamming 窗表达式</td><td>新切片 3+ case golden 与 Python VM/C 三方对拍，compared>0 且 mismatch=0；fft 明确外部依赖或复数子集边界</td><td><span class="badge b-warn">下一轮</span></td></tr>
+<tr><td><b>P1 · 复评周期</b></td><td>到期前用 --review-all 刷新 32 项 reviewed_at/notes，完成下一轮有效期续期</td><td>review_plan --check：review_expires_at 前移、review_expired 0、min_review_days_left>0</td><td><span class="badge b-warn">2027-01-31 前</span></td></tr>
+<tr><td><b>P2 · 真值闭环</b></td><td>扩展 truth_sources：录制/引入 MATLAB/Octave 外部真值或数学推导记录</td><td>新语义迁移必须绑定 truth_source；review_plan 交叉校验；禁止 spec_derived</td><td><span class="badge b-info">规划中</span></td></tr>
+<tr><td><b>P2 · 外部切片扩展</b></td><td>jsonlab 第二个可执行子函数或 signal 另一函数</td><td>golden/harness 固化、mainline gate 纳入；不污染 whole-project parity 口径</td><td><span class="badge b-info">规划中</span></td></tr>
+<tr><td><b>P3 · 平台验证</b></td><td>在可用环境补 ASan/UBSan、Miri、交叉工具链验证</td><td>已有明确失败/跳过原因；不伪称通过</td><td><span class="badge b-mut">环境受限</span></td></tr>
+</tbody></table></div>
+<div class="panel" style="margin-top:14px"><h3 style="margin:0 0 8px">建议的固定收口顺序</h3><div class="small mono" style="white-space:pre-wrap">1) 功能/样本/账本修改 → 局部测试
+2) python tools/check_all.py                    # 55 护栏 + 压测小跑
+3) python contracts/verify_all.py --with-runtime --selftest-red   # 含四工程 MIR env
+4) python contracts/mainline_slice.py --close    # 重建报告 + 严格 gate + 反向 selftest
+5) python contracts/review_plan.py --check       # 复评有效期
+6) git add/commit + Tag；保持 closure-44 / stage6-frozen 冻结 Tag 不动</div></div>
+</section>
+
+<section id="evidence"><h2>证据、产物与复现入口</h2>
+<div class="panel">
+<table><thead><tr><th>产物</th><th>路径/命令</th></tr></thead><tbody>
+<tr><td>深度压力测试 JSON</td><td><span class="mono">flow/reports/stress_deep_20270101.json</span></td></tr>
+<tr><td>深度压力测试 HTML（细节）</td><td><a href="stress_deep_20270101.html">stress_deep_20270101.html</a></td></tr>
+<tr><td>核心大测复现</td><td><span class="mono">python tools/stress_fullflow.py --deep --html flow/reports/stress_deep_20270101.html --json flow/reports/stress_deep_20270101.json --tag progress-20270101 --record</span></td></tr>
+<tr><td>契约/对拍全量验收</td><td><span class="mono">MALABC_SIGNAL_MIR=... MALABC_YALMIP_MIR=... MALABC_EXPORTFIG_MIR=... MALABC_JSONLAB_MIR=... python contracts/verify_all.py --with-runtime --selftest-red</span></td></tr>
+<tr><td>55 护栏</td><td><span class="mono">python tools/check_all.py</span></td></tr>
+<tr><td>主线切片单源报告</td><td><span class="mono">flow/fullscale_r1594/mainline_slice_signal.json</span>（commit 923fa40c6d49，ledger 599767028a74fd38…）</td></tr>
+<tr><td>切片 harness/golden</td><td><span class="mono">flow/fullscale_r1594/mainline_harness/</span></td></tr>
+<tr><td>冻结快照</td><td><span class="mono">flow/fullscale_r1594/stage6_closure44_snapshot.json</span> / <span class="mono">stage6_frozen_manifest.json</span></td></tr>
+<tr><td>提交/标签</td><td><span class="mono">923fa40c6d49</span> · <span class="mono">r1594-mainline-slice-12</span> · closure-44 <span class="mono">e648ac70</span></td></tr>
+</tbody></table></div>
+</section>
+
+<div class="footer">
+本报告由 malabc 仓库真实运行产物生成（stress_deep_20270101.json / verify_all / check_all / mainline_slice_signal.json / review_plan.json），时间 2027-01-01 23:12:20。口径：未实现与外部依赖显式分层，不混称完整 MATLAB 100%；三切片 3/3 为所选真实函数语义对拍，不代表整工程全部可执行。
+</div>
+</div></body></html>

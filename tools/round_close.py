@@ -238,6 +238,9 @@ def main(argv=None):
     rec = close(ns.goal, ns.result, ns.note, ns.step, ns.claim, ev,
                 no_lessons=ns.no_lessons, attempts=ns.attempts,
                 attempt_in=ns.attempt_in)
+    if not isinstance(rec, dict):
+        # claim 校验失败时 close() 返回 2（未记录）；不能继续当记录去索引。
+        return rec if isinstance(rec, int) else 1
     print(rec["brief"]["senses"])
     print(rec["brief"]["knowledge"])
     print(rec["brief"]["growth"])
