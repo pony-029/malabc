@@ -6278,6 +6278,17 @@
    "symptom": "OP-MEAN2 落地后 mean(A,2) 实际已是 full（走 OP-MEAN2），但 tools/fix_roundtrip.py 的 C48 仍断言 mean(A,dim) 必须 unmapped；AN7 输入指纹变化触发重跑时 C48 FAIL，导致 check_all 中 check_ane 整条红。此前缓存的 last-roundtrip failed=[] 让它长期不可见。",
    "title": "能力落地后旧的必拒绝复现会过期并伪装成全绿（C48 mean(A,2)）",
    "witness": "tools/fix_roundtrip.py"
+  },
+  {
+   "commit": "ed135dac",
+   "id": "F572",
+   "root_cause": "压测语料按既定形状加权随机——新算子无对应形状就永远 0 覆盖；'无产者'名单靠手写无门比对实测缺席；'能力已注册'被当成了'可达已验证'。",
+   "rule": "能力清单必须有实测可达判据：登记算子中前端可产的必须被语料命中（uncovered≠∅ 必红）；无产者名单必须与实测缺席名单两向一致（名单内一旦有产者必红）；能力落地时同步补语料与更新名单。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "1M深压测 op_kinds 54/71，17 个已实现算子 0 命中（比较8/DIFF/POW/SCALAR/SUM2/MEAN2/RESHAPE/HILBERTENV/FIND2）；translate/operators.py 的 NO_FRONTEND_PRODUCER 仍写 ('OP-COPY','OP-FIND2')，而 find(x==k) 实测发射 op:OP-FIND2；check_all 压测小跑只看样本通过率，无算子种类覆盖判据；注释声称有 test_frontend_producer_list_is_exact 但全仓不存在该测试。",
+   "title": "算子覆盖两处口径漏洞：无产者名单陈旧(OP-FIND2已可产出)且压测语料0覆盖未判红",
+   "witness": "tools/check_all.py"
   }
  ],
  "groups": {
