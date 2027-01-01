@@ -6102,6 +6102,28 @@
    "symptom": "单case golden只能验一条路径；--write不自动gate需手工保证ledger一致",
    "title": "切片golden要用多case并让--write自动接严格gate，避免单例与手工顺序",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "238332c3",
+   "id": "F556",
+   "root_cause": "缺OP-HILBERTENV算子及AST/CoreVM/m2c/C/mir_eval/mir.py/unmir/文档全链路",
+   "rule": "实现OP-HILBERTENV(实信号abs(hilbert) DFT解析包络子集)，全链路登记并同步AST/CoreVM支持；computeSignalEnvelope多case golden/harness与PythonVM对拍compared=2 mismatch=0 gate_ok=true；general complex hilbert仍显式边界",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "signal-toolkit computeSignalEnvelope仅abs(hilbert(signal))一条unmapped，无法进入Python VM/C对拍",
+   "title": "第二个真实切片computeSignalEnvelope需要实信号包络算子全链路而非把hilbert留外部边界",
+   "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "238332c3",
+   "id": "F557",
+   "root_cause": "新增numeric examples进入parity统计后未同步跨账本digest与selftest恢复值",
+   "rule": "新增算子名避免多连字符(OP-HILBERTENV)；AST/CoreVM补齐后parity 118/118 unsupported0；同步runtime ledger/plan字段与value_boundary allowlist canonical_digest；verify_all selftest恢复不硬编码旧passed/unsupported",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "verify_all失败：contracts value_boundary canonical digest mismatch、parity118/118与ledger114不一致、selftest硬编码passed114恢复破坏boundary_clean",
+   "title": "新增算子要同步corevm parity ledger/runtime ledger/plan与value_boundary canonical_digest",
+   "witness": "contracts/verify_all.py"
   }
  ],
  "groups": {
