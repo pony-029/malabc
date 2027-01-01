@@ -6091,6 +6091,17 @@
    "symptom": "C harness/golden仅存在于mainline_slice.py内部字符串，gate不校验slice_parity/ledger一致性",
    "title": "切片harness和golden要固化进仓库，并由gate同时校验语义门与ledger绑定",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "77c3d0dc",
+   "id": "F555",
+   "root_cause": "harness/golden固定一组输入；gate与write分离",
+   "rule": "golden扩为2个case(6/3/2与8/4/2)，harness逐case输出，Python VM/仓库golden/C三方对拍；gate强制compared==cases_total且mismatch=0；--write写报告后自动执行gate并以其结果返回",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "单case golden只能验一条路径；--write不自动gate需手工保证ledger一致",
+   "title": "切片golden要用多case并让--write自动接严格gate，避免单例与手工顺序",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {

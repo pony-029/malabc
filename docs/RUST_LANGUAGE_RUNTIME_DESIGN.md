@@ -282,3 +282,5 @@ CORE1
 - 2026-12-29 主线切片语义对拍绿：新增 `OP-MEAN2`、`OP-RESHAPE`（operators.py / mir.py / mir_eval / c_runtime mlc_ops / m2c mir.rs+emit.rs+vm.rs），补 `reshape(slice(...),rows,cols)` lowering；绘图调用（figure/plot/title/xlabel/ylabel 等）按显式 side-effect 策略丢弃；m2c 代码生成补 `pi` 常量与 `nargin/nargout` 局部量、未知形状算术算子动态分配。`timeSynchronousAverage` 真实 C harness 与 Python VM 对拍 `compared=1 mismatch=0 gate_ok=true`；signal MIR 207 ops/36 unmapped；工程级 parity 仍 `not_green`。
 
 - 2026-12-29 切片 harness/golden 固化：新增 `flow/fullscale_r1594/mainline_harness/timeSynchronousAverage.c` 与 `timeSynchronousAverage.golden.json`，`mainline_slice.py` 改为直接编译仓库内 harness 并以 Python VM/golden 双对照；新增 `--gate` 校验 content_sha、slice_parity.gate_ok/compared/mismatch、harness/golden 摘要与当前 ledger_digest。
+
+- 2027-01-01 多 case 切片 golden：`timeSynchronousAverage` golden 扩为 2 个 case（6/3/2 与 8/4/2），harness/golden/Python VM 三方对拍 `compared=2 mismatch=0 gate_ok=true`；`mainline_slice.py --write` 写报告后自动执行严格 `--gate`（content_sha、cases_total==compared、mismatch==0、harness/golden 摘要、ledger_digest 当前一致）。

@@ -1,39 +1,82 @@
 {
-  "schema": "matlabc-mainline-golden/v1",
+  "schema": "matlabc-mainline-golden/v2",
   "slice": "timeSynchronousAverage",
   "source": "python_vm_mir_eval",
-  "inputs": {
-    "signalTheta": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "samplesPerRev": [
-      3
-    ],
-    "numRevs": [
-      2
-    ],
-    "plotFlag": [
-      0
-    ]
-  },
-  "expected": {
-    "signalSync": [
-      1.5,
-      3.5,
-      5.5
-    ],
-    "angleVecSync": [
-      0.0,
-      2.0943951023931953,
-      4.1887902047863905
-    ]
-  },
   "tolerance": 1e-12,
+  "cases": [
+    {
+      "id": "case1",
+      "inputs": {
+        "signalTheta": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "samplesPerRev": [
+          3
+        ],
+        "numRevs": [
+          2
+        ],
+        "plotFlag": [
+          0
+        ]
+      },
+      "expected": {
+        "signalSync": [
+          1.5,
+          3.5,
+          5.5
+        ],
+        "angleVecSync": [
+          0.0,
+          2.0943951023931953,
+          4.1887902047863905
+        ]
+      }
+    },
+    {
+      "id": "case2",
+      "inputs": {
+        "signalTheta": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ],
+        "samplesPerRev": [
+          4
+        ],
+        "numRevs": [
+          2
+        ],
+        "plotFlag": [
+          0
+        ]
+      },
+      "expected": {
+        "signalSync": [
+          3.0,
+          7.0,
+          11.0,
+          15.0
+        ],
+        "angleVecSync": [
+          0.0,
+          1.570796326794897,
+          3.141592653589793,
+          4.71238898038469
+        ]
+      }
+    }
+  ],
   "note": "golden recorded from Python VM mir_eval on real signal-toolkit timeSynchronousAverage MIR; no MATLAB/Octave oracle available",
-  "content_sha256": "cdfa96ab4fca3375fc3ea7c5c6ac9bead91b8c719680ecb7eab79820d10daeb7"
+  "content_sha256": "392dfd64f020211f54189ad984bd30c4150d3a4ddcf4707107f667b4595ba4a1"
 }
