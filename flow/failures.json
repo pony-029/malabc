@@ -6212,6 +6212,28 @@
    "symptom": "mainline_slice原来只强制tsa/env两切片，前两轮新增pb切片需扩gate/selftest",
    "title": "新增切片必须同步gate与selftest反向注入，否则新切片可被报告遗漏",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "bba029cb",
+   "id": "F566",
+   "root_cause": "reviewed状态无有效期，pending到期门禁不适用于已reviewed",
+   "rule": "policy.review_valid_days=30；reviewed必须带合法reviewed_at且不得早于今天-30天，过期报review_expired；--review-all支持批量刷新复核；selftest新增review_expired_caught",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "32项全部reviewed后若不复核，状态会永久静默，下一周期无触发",
+   "title": "复评readonly状态会长期静默，必须加reviewed_at有效窗口与过期门禁",
+   "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "bba029cb",
+   "id": "F567",
+   "root_cause": "CLI只有单ID --review，没有批量刷新",
+   "rule": "新增--review-all --status reviewed --note ... 遍历32项apply_review刷新reviewed_at/review_note并重封content_sha；实跑32/32 ok、review_plan check/selftest绿",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "32项逐条调用review繁琐，周期刷新缺少统一入口",
+   "title": "复评周期刷新应通过CLI批量重写reviewed_at并保留逐项note",
+   "witness": "contracts/review_plan.py"
   }
  ],
  "groups": {
