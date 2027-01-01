@@ -290,3 +290,5 @@ CORE1
 - 2027-01-01 三 case golden 与 gate 反向自证：两切片 harness/golden 各增 plotFlag=1 第三 case（验证绘图 side-effect 跳过路径），均 `compared=3 mismatch=0`；`mainline_slice.py --selftest-red` 注入 mismatch/gate_ok/ledger_digest/harness/golden 篡改全部捕获（`clean_ok/clean_restored` 真）；`external_dependencies` 的 hilbert 说明注明 `abs(hilbert)` 实包络子集已实现、general complex hilbert 仍边界。
 
 - 2027-01-01 外部扫描基准刷新：`OP-HILBERTENV` 落地后重建 signal MIR（208 ops / 35 unmapped），`external_dependencies` 的 signal `hilbert` 计数 1→0（其余 fft1/ifft2/interp1 1/randn1/cumsum1/square1 不变），`external_dependencies.json` 重生成且 `--check/--selftest-red/--scan-mir --project signal_toolkit_matlab` drift=[]；general complex hilbert 仍显式边界。
+
+- 2027-01-01 固定收口命令：`contracts/mainline_slice.py --close` 串联重建报告（`--write`）、严格 `--gate` 与 `--selftest-red`，输出 `MAINLINE-SLICE-CLOSE` 汇总并以其结果返回；一次实跑 `write_gate_rc=0/selftest_ok=true/ok=true`，两切片 3/3 green。

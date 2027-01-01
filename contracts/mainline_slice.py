@@ -469,6 +469,13 @@ def main(argv=None):
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))
         return 0 if gok else 1
+    if '--close' in argv:
+        rc = main(['--write'])
+        sok, schecks = selftest_red()
+        print('MAINLINE-SLICE-SELFTEST-RED:', dict(schecks, ok=sok))
+        okc = (rc == 0 and sok)
+        print('MAINLINE-SLICE-CLOSE:', {'write_gate_rc': rc, 'selftest_ok': sok, 'ok': okc})
+        return 0 if okc else 1
     if '--selftest-red' in argv:
         ok, checks = selftest_red()
         print('MAINLINE-SLICE-SELFTEST-RED:', dict(checks, ok=ok))

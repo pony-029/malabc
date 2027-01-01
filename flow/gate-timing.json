@@ -1,6 +1,6 @@
 {
- "ts": "2027-01-01 18:43:27",
- "total_s": 28.0,
+ "ts": "2027-01-01 18:58:02",
+ "total_s": 28.3,
  "gates": [
   {
    "gate": "check_flow_figures.py",
@@ -11,7 +11,7 @@
   },
   {
    "gate": "check_refscan.py",
-   "s": 1.0,
+   "s": 1.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -24,15 +24,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_hir_two_paths.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_hir_two_paths.py",
-   "s": 0.7,
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -56,6 +56,13 @@
    "s": 0.4,
    "ok": true,
    "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_tool_selftests.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": true,
    "why": ""
   },
   {
@@ -87,7 +94,21 @@
    "why": ""
   },
   {
-   "gate": "check_ir_attribution.py",
+   "gate": "check_import_graph.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_py36_clean.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": true,
+   "why": ""
+  },
+  {
+   "gate": "check_py_js_frontend_shapes.py",
    "s": 0.3,
    "ok": true,
    "cached": true,
@@ -98,13 +119,6 @@
    "s": 0.3,
    "ok": true,
    "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_tool_selftests.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": true,
    "why": ""
   },
   {
@@ -185,20 +199,6 @@
    "why": ""
   },
   {
-   "gate": "check_flag_coverage.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_gap_attrib.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_generated_compiles.py",
    "s": 0.2,
    "ok": true,
@@ -206,7 +206,7 @@
    "why": ""
   },
   {
-   "gate": "check_import_graph.py",
+   "gate": "check_ir_attribution.py",
    "s": 0.2,
    "ok": true,
    "cached": true,
@@ -297,20 +297,6 @@
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
-   "gate": "check_py_js_frontend_shapes.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": true,
-   "why": ""
-  },
-  {
    "gate": "check_readme_parity.py",
    "s": 0.2,
    "ok": true,
@@ -381,7 +367,21 @@
    "why": ""
   },
   {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_fullflow_classify.py",
+   "s": 0.1,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_gap_attrib.py",
    "s": 0.1,
    "ok": true,
    "cached": false,
