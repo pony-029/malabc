@@ -1,7 +1,7 @@
 {
   "schema": "contracts-consistency/v1",
   "run_id": "FS-R1594-CONTRACTS-CONSISTENCY-20261220",
-  "ts": "2027-01-01 22:59:25",
+  "ts": "2027-01-01 23:45:25",
   "counts": {
     "target_profiles": 2,
     "mappings": 6,

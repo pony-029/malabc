@@ -50,6 +50,51 @@ def _ledger_digest(root=ROOT):
     return _canon(inp), inp
 
 
+def _read_json(rel):
+    p = os.path.join(ROOT, *rel.split('/'))
+    try:
+        with io.open(p, encoding='utf-8') as fh:
+            return json.load(fh)
+    except (IOError, OSError, ValueError):
+        return {}
+
+
+def _layered_reading_policy():
+    """口径分层读数：**从账本现读**（R509 发现此前写死 114/897，早已腐烂）。
+
+    判据只看账本里已有的真数；缺账本写「未量」，不猜。
+    """
+    rt = _read_json('flow/fullscale_r1594/rust_language_runtime_ledger.json')
+    tests = rt.get('tests') or {}
+
+    def _ratio(name):
+        t = tests.get(name) or {}
+        p, f = t.get('passed'), t.get('failed')
+        if isinstance(p, int) and isinstance(f, int):
+            return '%d/%d' % (p, p + f)
+        return '未量'
+
+    pl = _read_json('flow/fullscale_r1594/corevm_parity_ledger.json')
+    acc = _read_json('flow/fullscale_r1594/verify_acceptance_report.json')
+    eol = _read_json('flow/eol-cache.json')
+    passed, compared = pl.get('passed'), pl.get('compared')
+    parity = ('%s/%s' % (passed, compared)
+              if isinstance(passed, int) and isinstance(compared, int) else '未量')
+    gen = acc.get('generation')
+    eol_n = len(eol.get('files') or {}) if isinstance(eol.get('files'), dict) else 0
+    return {
+        'runtime': _ratio('runtime_slice'),
+        'kernel': _ratio('kernel'),
+        'corevm_parity': parity,
+        'rust_contracts': _ratio('rust_contracts'),
+        'generation': gen if isinstance(gen, int) else '未量',
+        'eol_files': eol_n or '未量',
+        'source': 'read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)',
+        'note': 'actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used',
+        'not_full_matlab_100pct': True,
+    }
+
+
 def _corpus(project):
     parts = []
     files = []
@@ -367,12 +412,7 @@ def build(project=SIGNAL):
                 'reason': 'project-wide parity_report: other functions still contain unmapped statements; selected slice parity is reported in slice_parity',
             },
             'embedded_workspace': ws,
-            'layered_reading_policy': {
-                'runtime': '78/78', 'kernel': '15/15', 'corevm_parity': '114/114',
-                'rust_contracts': '7/7', 'generation': 114, 'eol_files': 897,
-                'note': 'actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used',
-                'not_full_matlab_100pct': True,
-            },
+            'layered_reading_policy': _layered_reading_policy(),
         }
         report['content_sha256'] = _canon(report)
         return report

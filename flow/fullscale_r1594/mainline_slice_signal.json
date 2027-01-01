@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "923fa40c6d49661ed833648c9186852a548284e1",
+  "commit": "35600ff126707d54f940dcd08a0c6a5805a35b6a",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "599767028a74fd385ee1a61615eef8841f1b3e994cf30d6d3267ac2a6a02052a",
+  "ledger_digest": "275e5604949b68864814488f5e00f09182bc804d6d2fd80b2638aa707cff0730",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "9257e858e036274c220ec948e7cd3f6d796715d5c1874043e25ebdc992fbf753",
-    "mapping_pilot_ledger.json": "95df78b01dc74feac34af32a967f1509d3e9da15d24eb71de88fe3778cfe64c6",
-    "corevm_parity_ledger.json": "04391e6af77b005baa6aa40f5a8bc147eefc4c9e6d124f1de215a12b27fa5cd7",
-    "contracts_consistency_ledger.json": "be9eafeaafd2c79fceb9e9febb895161b006c643e51c6e040fef43ad0cfaee55",
-    "verify_chain_ledger.json": "dfd71d9f15a5bbe9ef4a980a8b631195c3594d7ae3f408800192dc6d384ccb6c",
+    "workspace_pilot_ledger.json": "5b9a56ae374d0e344cb426fcd49ccd9faafd742c392098a6b1bc8f072b81d001",
+    "mapping_pilot_ledger.json": "0eae80c7b4f71c2829adcbea38d21a8cbbb5861bceb9cb41c963a730e15917d5",
+    "corevm_parity_ledger.json": "de8e008ff9f5a90c62b01be06c74b247463fca686cb69900dd18bde6ba209905",
+    "contracts_consistency_ledger.json": "a297d5b076a18f82cf6908f53e2c3781b761e7dcdc81885d85d8453e6734d0bc",
+    "verify_chain_ledger.json": "1397a54c7cd046b6c531890bf678ad6d433773f9a6460fe1afeb2ee705b3a1ef",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -648,12 +648,13 @@
   "layered_reading_policy": {
     "runtime": "78/78",
     "kernel": "15/15",
-    "corevm_parity": "114/114",
+    "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 114,
-    "eol_files": 897,
+    "generation": 123,
+    "eol_files": 903,
+    "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "c1b4823bf136e604a0806e8ca01d58b260cb5bc14ab47ceaafa1e063791f4137"
+  "content_sha256": "d18731ecce23d27ae46289c74e3714bb20a6b3615a84d5b62aa3158be5083d84"
 }
