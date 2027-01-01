@@ -6245,6 +6245,17 @@
    "symptom": "review_plan只输出min_days_left，未显示reviewed数和review有效期，下一周期风险不直观",
    "title": "复评有效期需在check输出中可观测，避免只在过期时报错",
    "witness": "contracts/review_plan.py"
+  },
+  {
+   "commit": "e359fa7c",
+   "id": "F569",
+   "root_cause": "随机前端样本按权重生成，稀有/新算子不出现；压力测试判据只统计样本通过率，未把算子种类覆盖作为独立读数进报告。",
+   "rule": "大规模压力测试必须同时报样本通过率(样本级)与算子种类覆盖(op_kinds命中/登记)；(op_kinds<登记数)时必须在报告与路线图中显式列为缺口。",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "stress_fullflow --deep 跑 1,000,000 前端样本 full 97.37%、HIR mismatch=0、100,000 C 抽样全 OK，但 op_kinds 只有 54/71；OP-SUM2/OP-MEAN2/OP-RESHAPE/OP-HILBERTENV 等 8 个算子 kind 在随机语料中 0 命中。只看样本通过率会误读成「全算子已被大规模验证」。",
+   "title": "大规模压力测试：样本通过率不等于算子种类覆盖",
+   "witness": "flow/reports/stress_deep_20270101.json"
   }
  ],
  "groups": {
