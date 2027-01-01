@@ -64,49 +64,35 @@ def _corpus(project):
     return files, hashlib.sha256('\n'.join(parts).encode('utf-8')).hexdigest()
 
 
-TSA_HARNESS = r"""#include "signal_toolkit.h"
-#include <stdio.h>
-#include <string.h>
-static void dump(const char *n, const mlc_array *a) {
-    printf("%s=", n);
-    for (int64_t i = 0; i < mlc_array_numel(a); ++i)
-        printf("%s%.17g", i ? "," : "", ((const double *)a->data)[i]);
-    printf("\n");
-}
-int main(void) {
-    mlc_array sig = {0}, sp = {0}, nr = {0}, pf = {0}, out1 = {0}, out2 = {0};
-    double s[6] = {1,2,3,4,5,6};
-    mlc_array_init(&sig, MLC_F64, 1, (int64_t[]){6});
-    memcpy(sig.data, s, sizeof(s));
-    mlc_array_init(&sp, MLC_F64, 1, (int64_t[]){1}); ((double *)sp.data)[0] = 3;
-    mlc_array_init(&nr, MLC_F64, 1, (int64_t[]){1}); ((double *)nr.data)[0] = 2;
-    mlc_array_init(&pf, MLC_F64, 1, (int64_t[]){1}); ((double *)pf.data)[0] = 0;
-    mlc_status st = m2c_timeSynchronousAverage(sig, sp, nr, pf, &out1, &out2);
-    printf("status=%s\n", mlc_status_string(st));
-    if (st == MLC_OK) { dump("signalSync", &out1); dump("angleVecSync", &out2); }
-    return st == MLC_OK ? 0 : 1;
-}
-"""
+HARNESS_REL = 'mainline_harness/timeSynchronousAverage.c'
+GOLDEN_REL = 'mainline_harness/timeSynchronousAverage.golden.json'
 
 
 def _slice_parity(mir, gen, tmp):
-    """真实切片 timeSynchronousAverage：Python VM 语义原点 ⇄ 生成 C harness 对拍。"""
-    gold = {'signalTheta': [1, 2, 3, 4, 5, 6], 'samplesPerRev': [3],
-            'numRevs': [2], 'plotFlag': [0]}
+    """真实切片 timeSynchronousAverage：Python VM 语义原点 + 仓库 golden ⇄ 生成 C harness 对拍。"""
+    hrel = os.path.join(ROOT, FS_REL, HARNESS_REL)
+    grel = os.path.join(ROOT, FS_REL, GOLDEN_REL)
     res = {'slice': 'timeSynchronousAverage', 'compared': 0, 'mismatch': None,
-           'gate_ok': False, 'status': 'not_green', 'inputs': gold,
+           'gate_ok': False, 'status': 'not_green',
+           'harness': HARNESS_REL, 'golden': GOLDEN_REL,
+           'harness_sha256': _sha(hrel) if os.path.isfile(hrel) else '',
+           'golden_sha256': _sha(grel) if os.path.isfile(grel) else '',
            'expected_python_vm': {}, 'actual_c': {}, 'tolerance': 1e-12}
+    if not (os.path.isfile(hrel) and os.path.isfile(grel)):
+        res['reason'] = 'harness/golden missing'
+        return res
     if not os.path.isfile(mir) or not os.path.isfile(os.path.join(gen, 'src', 'gen.c')):
         res['reason'] = 'mir/gen missing'
         return res
-    hc = os.path.join(tmp, 'tsa_harness.c')
-    io.open(hc, 'w', encoding='utf-8', newline='\n').write(TSA_HARNESS)
+    gold = json.load(io.open(grel, encoding='utf-8'))
+    res['inputs'] = gold.get('inputs', {})
+    res['tolerance'] = gold.get('tolerance', 1e-12)
+    tol = float(res['tolerance'])
     exe = os.path.join(tmp, 'tsa_harness.exe')
     rt = os.path.join(ROOT, 'c_runtime')
-    cc = os.path.join(ROOT, 'translate') if False else None
     cmd = ['gcc', '-std=c99', '-O1', '-I', os.path.join(gen, 'include'),
            '-I', os.path.join(gen, 'src'), '-I', os.path.join(rt, 'include'),
-           os.path.join(gen, 'src', 'gen.c'), hc,
+           os.path.join(gen, 'src', 'gen.c'), hrel,
            os.path.join(rt, 'src', 'mlc_runtime.c'), os.path.join(rt, 'src', 'mlc_ops.c'),
            '-lm', '-o', exe]
     rc, out = _run(cmd)
@@ -114,6 +100,9 @@ def _slice_parity(mir, gen, tmp):
         res['reason'] = 'harness compile failed: ' + out[-200:]
         return res
     rc, out = _run([exe])
+    if rc != 0:
+        res['reason'] = 'harness run failed: ' + out[-200:]
+        return res
     cvals = {}
     for ln in out.splitlines():
         if '=' in ln:
@@ -124,7 +113,6 @@ def _slice_parity(mir, gen, tmp):
                 except ValueError:
                     cvals[k] = None
     res['actual_c'] = cvals
-    # Python VM oracle
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
     try:
@@ -132,8 +120,11 @@ def _slice_parity(mir, gen, tmp):
         funcs = ME.parse(io.open(mir, encoding='utf-8').read())
         f = [x for x in funcs if x.name == 'timeSynchronousAverage'][0]
         by = dict((x.name, x) for x in funcs)
-        args = [ME.Arr([1, 2, 3, 4, 5, 6], [6]), ME.Arr([3], [1]),
-                ME.Arr([2], [1]), ME.Arr([0], [1])]
+        ins = gold.get('inputs', {})
+        args = [ME.Arr([float(x) for x in ins['signalTheta']], [len(ins['signalTheta'])]),
+                ME.Arr([float(x) for x in ins['samplesPerRev']], [len(ins['samplesPerRev'])]),
+                ME.Arr([float(x) for x in ins['numRevs']], [len(ins['numRevs'])]),
+                ME.Arr([float(x) for x in ins['plotFlag']], [len(ins['plotFlag'])])]
         outs = ME.call(f, args, by)
     except Exception as exc:  # noqa: BLE001
         res['reason'] = 'python vm failed: %s' % exc
@@ -143,18 +134,22 @@ def _slice_parity(mir, gen, tmp):
         return res
     vm = {'signalSync': list(outs[0].data), 'angleVecSync': list(outs[1].data)}
     res['expected_python_vm'] = vm
+    exp = gold.get('expected', {})
     mismatch = 0
-    if set(cvals.keys()) != set(vm.keys()):
-        mismatch += 1
-    else:
-        for k in vm:
-            a, b = cvals[k], vm[k]
-            if len(a) != len(b) or any(abs(x - y) > 1e-12 for x, y in zip(a, b)):
+    for label, got in (('expected_python_vm', vm), ('actual_c', cvals)):
+        if set(got.keys()) != set(exp.keys()):
+            mismatch += 1
+            continue
+        for k, want in exp.items():
+            g = got.get(k)
+            if g is None or len(g) != len(want) or any(abs(float(x) - float(y)) > tol for x, y in zip(g, want)):
                 mismatch += 1
     res['mismatch'] = mismatch
     res['compared'] = 1
     res['gate_ok'] = (mismatch == 0)
     res['status'] = 'green' if mismatch == 0 else 'red'
+    if mismatch:
+        res['reason'] = 'golden/c harness/python vm mismatch'
     return res
 
 
@@ -319,6 +314,42 @@ def build(project=SIGNAL):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def gate(root=ROOT):
+    p = os.path.join(root, OUT_REL)
+    errs = []
+    if not os.path.isfile(p):
+        return False, {'errors': ['report missing']}
+    d = json.load(io.open(p, encoding='utf-8'))
+    body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
+    if _canon(body) != d.get('content_sha256'):
+        errs.append('content_sha256')
+    sp = d.get('slice_parity', {})
+    if sp.get('status') != 'green':
+        errs.append('slice_status:' + str(sp.get('status')))
+    if sp.get('gate_ok') is not True:
+        errs.append('slice_gate_ok')
+    if not (isinstance(sp.get('compared'), int) and sp.get('compared', 0) > 0):
+        errs.append('slice_compared')
+    if sp.get('mismatch') != 0:
+        errs.append('slice_mismatch')
+    for key, rel in (('harness_sha256', HARNESS_REL), ('golden_sha256', GOLDEN_REL)):
+        fp = os.path.join(root, FS_REL, rel)
+        if not os.path.isfile(fp):
+            errs.append('missing:' + rel)
+        elif _sha(fp) != sp.get(key):
+            errs.append('hash:' + rel)
+    ld, ldi = _ledger_digest()
+    if d.get('ledger_digest') != ld:
+        errs.append('ledger_digest')
+    if d.get('ledger_digest_inputs') != ldi:
+        errs.append('ledger_digest_inputs')
+    info = {'run_id': d.get('run_id'), 'slice_status': sp.get('status'),
+            'slice_compared': sp.get('compared'), 'slice_mismatch': sp.get('mismatch'),
+            'slice_gate_ok': sp.get('gate_ok'), 'ledger_digest_ok': d.get('ledger_digest') == ld,
+            'errors': errs}
+    return len(errs) == 0, info
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if '--write' in argv:
@@ -338,6 +369,10 @@ def main(argv=None):
                                   'slice_mismatch': rep.get('slice_parity', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         return 0
+    if '--gate' in argv:
+        ok, info = gate()
+        print('MAINLINE-SLICE-GATE:', dict(info, ok=ok))
+        return 0 if ok else 1
     p = os.path.join(ROOT, OUT_REL)
     if not os.path.isfile(p):
         print('MAINLINE-SLICE: missing report')
@@ -346,7 +381,8 @@ def main(argv=None):
     body = dict((k, v) for k, v in d.items() if k != 'content_sha256')
     ok = _canon(body) == d.get('content_sha256')
     print('MAINLINE-SLICE:', {'run_id': d.get('run_id'), 'ok': ok,
-                              'parity_status': d.get('python_vm_parity', {}).get('status')})
+                              'parity_status': d.get('python_vm_parity', {}).get('status'),
+                              'slice_parity': d.get('slice_parity', {}).get('status')})
     return 0 if ok else 1
 
 

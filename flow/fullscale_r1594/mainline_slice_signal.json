@@ -1,7 +1,7 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "9fa17fdb24d3cff40101408a4d2efeb2d35b80c4",
+  "commit": "334d31751c83416c48a4d6e27a77530b779b4142",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "ledger_digest": "db8dd48416548fae83e9271db31c635e6f1c4fd576c0fdaa3eda350172d80aa3",
@@ -224,25 +224,10 @@
     "mismatch": 0,
     "gate_ok": true,
     "status": "green",
-    "inputs": {
-      "signalTheta": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "samplesPerRev": [
-        3
-      ],
-      "numRevs": [
-        2
-      ],
-      "plotFlag": [
-        0
-      ]
-    },
+    "harness": "mainline_harness/timeSynchronousAverage.c",
+    "golden": "mainline_harness/timeSynchronousAverage.golden.json",
+    "harness_sha256": "906b60084e012f8dcea3645391d1325f1714ad22745e83e88df3e837665f7872",
+    "golden_sha256": "9af7f7cdf76b5583789766fbff8982195b378caf8bd8ba31387f6202d5c02b15",
     "expected_python_vm": {
       "signalSync": [
         1.5,
@@ -267,7 +252,26 @@
         4.1887902047863905
       ]
     },
-    "tolerance": 1e-12
+    "tolerance": 1e-12,
+    "inputs": {
+      "signalTheta": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "samplesPerRev": [
+        3
+      ],
+      "numRevs": [
+        2
+      ],
+      "plotFlag": [
+        0
+      ]
+    }
   },
   "python_vm_parity": {
     "compared": 0,
@@ -298,5 +302,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "f944e1f114f1185283475900da3fe60b5f134eec137cee37b399d8270695f8de"
+  "content_sha256": "8ad9503ae18d9543e05c651006d634450c2308bc36f82572d77877f38f2ca2f4"
 }

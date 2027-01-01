@@ -6080,6 +6080,17 @@
    "symptom": "check_all失败4项：except:pass计数+1、算子sample解析不到、MIR_SEMANTICS缺文档、RS3覆盖率下降、numeric golden缺新函数",
    "title": "新增C算子必须同步覆盖率与golden/文档门禁，不能只过单测",
    "witness": "docs/PLAN_TRACKER.md"
+  },
+  {
+   "commit": "334d3175",
+   "id": "F554",
+   "root_cause": "对拍资产临时生成，报告可能只是内容哈希自洽而未绑定当前ledger",
+   "rule": "沉淀mainline_harness/timeSynchronousAverage.c与.golden.json；mainline_slice.py直接编译仓库harness并以Python VM/golden双对照；--gate强制content_sha、slice_parity(compared>0,mismatch=0,gate_ok)、harness/golden摘要、ledger_digest与当前一致",
+   "since": "2027-01-01",
+   "status": "fixed",
+   "symptom": "C harness/golden仅存在于mainline_slice.py内部字符串，gate不校验slice_parity/ledger一致性",
+   "title": "切片harness和golden要固化进仓库，并由gate同时校验语义门与ledger绑定",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {
