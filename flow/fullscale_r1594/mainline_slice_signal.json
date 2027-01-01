@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "57e8b686ab5d42291084483b5b552ea02a5462e4",
+  "commit": "e87daa3238317758b887b15cce8ba2d1ea1e6733",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "97df471e20b4225b96831cf2c269e18716c7e7b418d15a44e7ad1d2cbb8987d5",
+  "ledger_digest": "f528133e056d9fe7179817baf64939214c45540670f9b6d30e03f6fa6a6ad664",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "971e1b2db468fababc8b4fd28b9215cdcd52e0f1c32191ce6f3a1eec1325d77b",
-    "mapping_pilot_ledger.json": "df282621663ef4dda1e72c6341bd16d8548cdb99098f5d45b4cfc5a7544fac08",
-    "corevm_parity_ledger.json": "8f64bf93f2717446d0e6fe532933ef709df0dcb52c7e007292b0db0759f5ea57",
-    "contracts_consistency_ledger.json": "7a284cd59432fddf5a2a158f567f98a864c68db4cad114043fc08a4e33705d81",
-    "verify_chain_ledger.json": "353b3f6b5ff069f22f150c1a4473e5f9897233977426a79b060bff4436c514c9",
+    "workspace_pilot_ledger.json": "696fb2543673c2a012a64dce014eeb96f80837151b86e665419491b2be54e53b",
+    "mapping_pilot_ledger.json": "8dde1fca3bb7dbf25f236be0c0f8a6e7c978e13bdd560eb9dbcf828152ca49ea",
+    "corevm_parity_ledger.json": "c132c1e55f3caf1d86cb6bdd9804bbfe915083a9d3735e7a296b0fc9e3a2160f",
+    "contracts_consistency_ledger.json": "d57fc99ed95d44f5f67665719df581563ee0af891492afb75978e3481009736b",
+    "verify_chain_ledger.json": "b2c24318f15b77c7b588d3166f508a2ce1db9635a1b9e0f0cdf13baa6b0ae3fb",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -547,5 +547,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "6b168d03b00194aa4eb915dc23cc2ca2b85ff318c50e792de01f141ecf85aedc"
+  "content_sha256": "f7f36e3a77640179782121c250b6dd4040987f3096447848644ecf6a6acc3e11"
 }

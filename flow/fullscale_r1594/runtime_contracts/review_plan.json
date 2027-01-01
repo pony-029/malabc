@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-review-plan/v1",
-  "generated_at": "2026-12-28 22:22:01",
+  "generated_at": "2027-01-01 19:21:10",
   "next_review_date": "2027-01-25",
   "policy": {
     "no_guessing_without_truth": true,
@@ -40,9 +40,11 @@
       "refs": [
         "U-SYN-STR-TRANSPOSE"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "' string literal / transpose"
+      "source_pattern": "' string literal / transpose",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "C-EXTERNAL-TOOLBOX-DEPS",
@@ -57,7 +59,9 @@
         "U-M2-BYTECODE",
         "docs/RUNTIME_CONTRACT.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "C-RANGE-STEP3",
@@ -72,7 +76,9 @@
         "U-M2-BYTECODE",
         "docs/RUNTIME_CONTRACT.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "C-VARARGIN-NARGOUT-SIGNATURE",
@@ -87,7 +93,9 @@
         "VARARG-01",
         "U-M2-BYTECODE"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "LEGACY-C-BASELINE",
@@ -101,7 +109,9 @@
       "refs": [
         "docs/RUNTIME_CONTRACT.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: known boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "COREVM-STRUCT-HANDLE",
@@ -120,7 +130,9 @@
         "CELLFUN-38",
         "U-M2-BYTECODE"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-M2-BYTECODE",
@@ -135,9 +147,11 @@
       "refs": [
         "U-M2-BYTECODE"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol"
+      "source_pattern": "opcode VM IR lowering; .mcbc source-backed container currently (not opcode bytecode); catch-binding MException; full cell/cs-list; interactive REPL protocol",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-OP-MATDIV",
@@ -148,13 +162,15 @@
       "bucket": "design_boundary",
       "owner": "M3",
       "re_eval_date": "2027-01-25",
-      "reason": "vertical slice supports scalar broadcast and 2-D matmul; extend M3",
+      "reason": "vertical slice supports scalar broadcast, 2-D matmul, full-row-rank mrdivide least squares, full-rank square mldivide and overdetermined full-column-rank mldivide least squares; rank-deficient/underdetermined/general matrix division remains boundary",
       "refs": [
         "U-OP-MATDIV"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedOperator",
-      "source_pattern": "matrix / or vector *"
+      "source_pattern": "matrix / or vector *",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "CELLFUN-ERROR-WRAP",
@@ -171,7 +187,9 @@
         "CELLFUN-47",
         "U-CELLFUN"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "CELLFUN-MULTI-EDGE",
@@ -186,7 +204,9 @@
         "CELLFUN-48",
         "CELLFUN-49"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "CELLFUN-RECURSION-MULTIARG",
@@ -203,7 +223,9 @@
         "CELLFUN-47",
         "U-CELLFUN"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "CLOSURE-NESTED-FUNCTION",
@@ -219,7 +241,9 @@
         "CELLFUN-33",
         "CELLFUN-34"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "STRUCT-ARRAY-OBJECT",
@@ -236,7 +260,9 @@
         "STRUCT-37",
         "docs/STRUCT_SEMANTICS_DECISIONS.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: capability_gap boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "STRUCT-BRACE-RANGE-ASSIGN",
@@ -251,7 +277,9 @@
         "STRUCT-30",
         "docs/STRUCT_SEMANTICS_DECISIONS.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "STRUCT-NESTED-REMAINING",
@@ -269,7 +297,9 @@
         "STRUCT-37",
         "U-STRUCT"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: capability_gap boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "STRUCT-SINGLE-CSLIST",
@@ -284,7 +314,9 @@
         "STRUCT-29",
         "docs/STRUCT_SEMANTICS_DECISIONS.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-CELL-PAREN-ASSIGN",
@@ -299,9 +331,11 @@
       "refs": [
         "U-CELL-PAREN-ASSIGN"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:TypeError",
-      "source_pattern": "cell () assignment non-cell RHS / count mismatch (valid scalar/range/colon + growth implemented)"
+      "source_pattern": "cell () assignment non-cell RHS / count mismatch (valid scalar/range/colon + growth implemented)",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-CELLFUN",
@@ -316,9 +350,11 @@
       "refs": [
         "U-CELLFUN"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "cellfun multi-output over-request / anonymous or builtin-handle multi-output / handler count mismatch / unknown handler / non-handle ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM"
+      "source_pattern": "cellfun multi-output over-request / anonymous or builtin-handle multi-output / handler count mismatch / unknown handler / non-handle ErrorHandler / builtin >2 cells / non-whitelist handle direct call / CoreVM",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: capability_gap boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-CORE-CELL",
@@ -333,9 +369,11 @@
       "refs": [
         "U-CORE-CELL"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "Cell literal/index in CoreVM"
+      "source_pattern": "Cell literal/index in CoreVM",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-CORE-STRARRAY",
@@ -350,9 +388,11 @@
       "refs": [
         "U-CORE-STRARRAY"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "StringArray/Cell string data in CoreVM (string(2D char)/Cell string ops)"
+      "source_pattern": "StringArray/Cell string data in CoreVM (string(2D char)/Cell string ops)",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-CORE-STRCELL",
@@ -367,9 +407,11 @@
       "refs": [
         "U-CORE-STRCELL"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "strsplit/strjoin/cellstr in CoreVM"
+      "source_pattern": "strsplit/strjoin/cellstr in CoreVM",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-NESTED-CELL",
@@ -384,9 +426,11 @@
       "refs": [
         "U-NESTED-CELL"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "nested CellTree index assignment / assigning cell into c{i}"
+      "source_pattern": "nested CellTree index assignment / assigning cell into c{i}",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-STR-ARRAY",
@@ -401,9 +445,11 @@
       "refs": [
         "U-STR-ARRAY"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:TypeError",
-      "source_pattern": "StringArray unsupported operators (e.g. s*2) / advanced array operations"
+      "source_pattern": "StringArray unsupported operators (e.g. s*2) / advanced array operations",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-STR-JOIN-INPUT",
@@ -418,9 +464,11 @@
       "refs": [
         "U-STR-JOIN-INPUT"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:TypeError",
-      "source_pattern": "strjoin non-cell or non-char/string elements"
+      "source_pattern": "strjoin non-cell or non-char/string elements",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-STR-OP",
@@ -435,9 +483,11 @@
       "refs": [
         "U-STR-OP"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:TypeError",
-      "source_pattern": "numeric operator on double-quoted string"
+      "source_pattern": "numeric operator on double-quoted string",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-STR-SPLIT-ARGS",
@@ -452,9 +502,11 @@
       "refs": [
         "U-STR-SPLIT-ARGS"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:TypeError",
-      "source_pattern": "strsplit empty delimiter"
+      "source_pattern": "strsplit empty delimiter",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-STRUCT",
@@ -469,9 +521,11 @@
       "refs": [
         "U-STRUCT"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "struct('a',{1,2}) struct array / single-output brace range {1:2} / brace range assign / CoreVM struct"
+      "source_pattern": "struct('a',{1,2}) struct array / single-output brace range {1:2} / brace range assign / CoreVM struct",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: capability_gap boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-SYN-CELL-STRUCT",
@@ -486,9 +540,11 @@
       "refs": [
         "U-SYN-CELL-STRUCT"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "{} / nested cs-list / struct object model"
+      "source_pattern": "{} / nested cs-list / struct object model",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-SYN-NESTED",
@@ -503,9 +559,11 @@
       "refs": [
         "U-SYN-NESTED"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "nested function / closure"
+      "source_pattern": "nested function / closure",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "UIR-VERILOOM-DRAFT",
@@ -519,7 +577,9 @@
       "refs": [
         "docs/UIR_VERILOOM_INTERFACE_DRAFT.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "UNKNOWN-UNSUPPORTED-TRIAGE",
@@ -535,7 +595,9 @@
         "U-SYN-CLASSDEF",
         "docs/RUNTIME_CONTRACT.md"
       ],
-      "review_status": "pending"
+      "review_status": "reviewed",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: deferred boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     },
     {
       "id": "U-SYN-CLASSDEF",
@@ -550,10 +612,12 @@
       "refs": [
         "U-SYN-CLASSDEF"
       ],
-      "review_status": "pending",
+      "review_status": "reviewed",
       "identifier": "matlabc:UnsupportedSyntax",
-      "source_pattern": "classdef/@class"
+      "source_pattern": "classdef/@class",
+      "reviewed_at": "2027-01-01 19:21:10",
+      "review_note": "2027-01-01 review: design_boundary boundary remains explicit; no silent approximation; re_eval 2027-01-25"
     }
   ],
-  "content_sha256": "c6f88c08bce1d11abbaee258059c65d9163542a2b09120bab220a46273d8ad31"
+  "content_sha256": "a1a24a924fc5e1da36b4c2a4574b427633249b9f95cc52814ecd23c4d38d0e7f"
 }

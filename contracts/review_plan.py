@@ -62,6 +62,8 @@ def build(root=ROOT, generated_at=None):
             by_review[bid]['sources'].append('registry')
             by_review[bid]['identifier'] = e.get('identifier')
             by_review[bid]['source_pattern'] = e.get('source_pattern')
+            if e.get('reason'):
+                by_review[bid]['reason'] = e.get('reason')
         else:
             b = by_id.get(bid, {})
             entries.append({
