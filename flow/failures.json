@@ -6311,6 +6311,17 @@
    "symptom": "split_functions 的块深度只计 for/while/if；任何 switch…end 或 try…end 的 end 被当成函数结尾，之后语句整段丢弃且不记 unmapped。computeFFT 只产出 switch 分支 39 ops/3 unmapped，后半段（窗应用/fft/freq/plot）消失；真实口径 53 ops/9 unmapped。修复后 signal 工程 265/28→318/66、YALMIP 6842/23739→7868/29381、jsonlab 1988/5767→2217/8557。",
    "title": "块深度漏计 switch/try 会把函数静默截断并伪装成已降级",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "50d088a0",
+   "id": "F575",
+   "root_cause": "切片工具最早按‘无块函数+1-D 输入’的窄样本写成；符号名约定没看生成头文件而是猜。",
+   "rule": "提取器按块深度配对 end；golden 允许显式 dims；harness 符号名以生成头文件为准；新增切片至少造一个带块函数用例与一个 2-D 输入用例。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "为 yalmip push 建第四切片：_extract_func_mir 遇第一个 end 即 break，带 if/for 的函数被截成残缺 MIR（m2c: 文件结束时仍有未收束的 func）；_slice_parity_one 把输入全构造成 1-D Arr(values,[len])，2-D 列向量用例无法表达；harness 把符号名写成 m2c_ypush（--name），实际生成符号跟 MIR 函数名 m2c_push，编译失败。",
+   "title": "切片工具盲区：函数 MIR 提取在第一个 end 截断 + 对拍输入被强行一维化",
+   "witness": "contracts/mainline_slice.py"
   }
  ],
  "groups": {
