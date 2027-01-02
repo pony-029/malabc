@@ -1,7 +1,7 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "faeda70fe714f35673d809034622fd29340ab16d",
+  "commit": "6b0bf3f7a92b7cf1ae8778d7f715321a0150141f",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
   "ledger_digest": "93f14a765f62d8c311c32032cf76551547db93a61c394ba47fb646cb992e7ae8",
@@ -626,6 +626,96 @@
     "source_file": "loadmsgpack.m",
     "source_function": "parsebytes"
   },
+  "slice_parity_yalmip": {
+    "slice": "push",
+    "cases_total": 3,
+    "compared": 3,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/push.c",
+    "golden": "mainline_harness/push.golden.json",
+    "harness_sha256": "47bdf1bb328e6b351863b96723542891a5a217ab581a41474cb8e54e7683525b",
+    "golden_sha256": "fc35f80b0d3cf5f190450a43634b5f4885fa938308bd3dc1e7ae704898454f12",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "stack": [
+            1.0,
+            2.0
+          ]
+        },
+        "python_vm": {
+          "stack": [
+            1.0,
+            2.0
+          ]
+        },
+        "actual_c": {
+          "stack": [
+            1.0,
+            2.0
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "stack": [
+            9.0,
+            4.0
+          ]
+        },
+        "python_vm": {
+          "stack": [
+            9.0,
+            4.0
+          ]
+        },
+        "actual_c": {
+          "stack": [
+            9.0,
+            4.0
+          ]
+        },
+        "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "stack": [
+            1.0,
+            2.0,
+            3.0
+          ]
+        },
+        "python_vm": {
+          "stack": [
+            1.0,
+            2.0,
+            3.0
+          ]
+        },
+        "actual_c": {
+          "stack": [
+            1.0,
+            2.0,
+            3.0
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-12,
+    "project": "yalmip",
+    "source_file": "modules/global/bmibnb_branch_and_bound.m",
+    "source_function": "push"
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
@@ -656,5 +746,5 @@
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "23dac5b8e0f0a2b3ff2be99e82a94026eb6d2a533f2b6eec5703c36411ef3ad7"
+  "content_sha256": "7a9a83896a6be46d0693caacdc4ce467a5d73706a75196a2a266a02b27c35ecf"
 }

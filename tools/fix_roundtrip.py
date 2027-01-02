@@ -1193,6 +1193,38 @@ def case_dual_track_loss_fields():
 
 
 
+def case_switch_tail_not_truncated():
+    """F574（2027-01-02）：switch/try 之后的语句不得被 split_functions 静默截断。"""
+    src = ("function y = f(x, k)\nswitch k\n  case 1\n    y = x;\n"
+           "  otherwise\n    y = x;\nend\ny = y + 1;\nend\n")
+    mir, st, _ok, _hs, _bad, mir2, _pt = _pipeline(src)
+    assert "set:y:x" in mir and "OP-ADD" in mir, \
+        "switch 之后的 y=y+1 被截断：%r" % (mir[:200],)
+    assert st.get("ops", 0) >= 1
+    src2 = ("function y = f(x)\ntry\n  y = x;\ncatch\n  y = 0;\nend\n"
+            "y = y + 2;\nend\n")
+    mir_t, _st2, _ok2, _hs2, _bad2, _m2, _p2 = _pipeline(src2)
+    assert ("OP-ADD" in mir_t or "setb:" in mir_t), \
+        "try/catch 之后的语句被截断：%r" % (mir_t[:200],)
+
+
+def case_nested_range_window_lowering():
+    """F573（2027-01-02）：(lo:hi)' 嵌在 cos() 实参/算术里也必须降级（hann 窗）。"""
+    src = ("function y = f(N)\n"
+           "y = 0.5 * (1 - cos(2 * pi * (0:N-1)' / (N - 1)));\nend\n")
+    mir, st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "OP-COS" in mir and "OP-RANGE" in mir and "OP-TRANSPOSE" in mir, \
+        "窗表达式应降成 COS/RANGE/TRANSPOSE：%r" % (mir[:200],)
+    assert "unmapped:" not in mir and "why:call2" not in mir, \
+        "窗表达式不得落 unmapped/call2：%r" % (mir[:200],)
+    assert st.get("ops", 0) >= 4
+    src2 = ("function y = f(N)\n"
+            "y = 0.54 - 0.46 * cos(2 * pi * (0:N-1)' / (N - 1));\nend\n")
+    mir2, _st2, _ok2, _hs2, _bad2, _m3, _p3 = _pipeline(src2)
+    assert "OP-COS" in mir2 and "unmapped:" not in mir2, \
+        "hamming 窗表达式不得落 unmapped：%r" % (mir2[:200],)
+
+
 def case_layered_reading_gate():
     """P0-1（2027-01-02）：mainline 口径字段必须等于账本现读；篡改字段必被 gate 抓住。
 
@@ -1522,6 +1554,8 @@ CASES = (
     ("C56", "R1386 Phase F 三模块的 --selftest 自己也要绿", case_phase_f_modules_selftest),
     ("C57", "R1389 A/D/N/R 四族判据在 --json 产物里可见", case_criteria_visible_in_product),
     ("C58", "P0-1 mainline layered_reading_policy 必须=账本现读（篡改必红）", case_layered_reading_gate),
+    ("C59", "F574 switch/try 之后的语句不得被块记账截断", case_switch_tail_not_truncated),
+    ("C60", "F573 (lo:hi)' 嵌在 cos()/算术中必须降级（hann/hamming 窗）", case_nested_range_window_lowering),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1584,6 +1618,8 @@ BEFORE = {
     "C57": "§8ter 的'产物里能看到吗'只是散文，没人核 —— 某条判据掉了也全绿",
     "C48": "sum(A,1) 打通后，sum(A,2)/mean(A,dim) 很容易被顺手放行 —— 那是静默算错（mean(A,2) 由 OP-MEAN2 显式放行；mean(A,1) 仍未实现必须拒绝）",
     "C58": "mainline_slice_signal.layered_reading_policy 写死 114/897（账本已是 118/gen123/EOL902）；报告与账本脱节而 gate 无一项检查它（F570）",
+    "C59": "split_functions 块深度漏计 switch/try ⇒ `switch…end` 之后所有语句被静默丢弃（无 op 也无 unmapped；computeFFT 只剩前半段，F574）",
+    "C60": "整句特判只管 `y=(0:N-1)'`；嵌进 cos()/算术 `win=0.5*(1-cos(2*pi*(0:N-1)'/(N-1)))` 落 call2（hann/hamming 窗全部降不了，F573）",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
