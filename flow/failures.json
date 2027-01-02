@@ -6344,6 +6344,17 @@
    "symptom": "实现字符串 switch lower(w) + case 时，第二个 case 的 const/OP-ISEQUAL 在 else 之前发射：MIR 被解析成 if(cond1){...;cond2}{...}；探针 HANN 命中首分支正常，Rect/abcd 在 Python VM 返回 None（C 侧同样错）。",
    "title": "多分支 if 链的辅助 op 发在 else 之前，后续 case 条件被并进第一个 then",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "9aafa665",
+   "id": "F578",
+   "root_cause": "裸条件正则把一层括号写死；条件实参字面量未归一化；错误统一落成 if:0:eq:1 + cond unmapped，像语义不支持，掩盖正则边界。",
+   "rule": "裸条件正则必须允许平衡嵌套括号（实参由 _cond_side 校验）；条件里的单元素括号字面量归一为标量；遇到\"整函数只差一条 cond\"先量条件形态再决定通用支持。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "yalmip negated_perspective_log 只因 if isequal(x(1),[0]) 一条条件整函数不可用：_IF_BARE/_WHILE_BARE 正则只允许一层括号，嵌套 x(1) 匹配不上；且 _cond_side 未把 [0] 当标量 0。修复后第五切片 4/4 green，YALMIP ops 8623→8846、unmapped 29281→29206。",
+   "title": "条件里的嵌套括号调用与单元素括号字面量是两个盲区（isequal(x(1),[0]) 落 cond unmapped）",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
