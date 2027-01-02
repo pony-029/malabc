@@ -6377,6 +6377,17 @@
    "symptom": "yaml_remove_comment_end 的 trim 循环（while valend>=valstart && (inputstr(valend)==32||9)）在 C 端少减 1：生成 C 的 OP-INDEX 索引读 (const double*)valend.data（旧入参=13）而非 valend_out->data（已更新为 4）；VM 用同一符号更新后的值得到正确 3。",
    "title": "m2c 同名入参+返回值：OP-INDEX 索引读用了旧入参而不是更新中的返回槽（C/VM 差 1）",
    "witness": "rust/m2c/src/emit.rs"
+  },
+  {
+   "commit": "73be43aa",
+   "id": "F581",
+   "root_cause": "谓词统一入口把\"需要读元素\"的前置条件加到了所有 code 上；空数组 data 常为 NULL。",
+   "rule": "不读元素的谓词（isnumeric/isreal）不得要求 data 非空；空数组语义要单测；切片 golden 应包含空数组边界以暴露 C/VM 分歧。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "isarray_json 空数组 case：VM 输出 isarr=1，C harness status=error；查因 mlc_pred_f64 首行守卫 a->data==NULL 即返回 MLC_ERR，而 code 3/4（isreal/isnumeric）不读元素，MATLAB 空数组也为真；导致第八切片 case3 C/VM 不一致。",
+   "title": "空数组谓词：C 运行时 mlc_pred_f64 要求 a->data!=NULL，isnumeric/isreal(empty) 报 MLC_ERR 而 VM 返回 1",
+   "witness": "c_runtime/src/mlc_ops.c"
   }
  ],
  "groups": {
