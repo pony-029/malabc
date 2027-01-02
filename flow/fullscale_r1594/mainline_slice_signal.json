@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "917aa53c3882641baa128a260174c233fc4dd6a9",
+  "commit": "ab6470e5fd21b6d08bbc3844442fe482fb5be271",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "0e30ac2c01ed427aac8734521f30f6b20976fb9568216d528a922ba6856d2bc7",
+  "ledger_digest": "d6c9cb887af3690db66ff24a095992655e29389a5793c9083b026394d3e1d6b8",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "8f9855caf35e1537efe241aa616287c4ca075907cedc920445d61baeacf403bb",
-    "mapping_pilot_ledger.json": "78ff11340277d84ec14bda06b1c845813c89e3a53231d56301dc98828a856e2f",
-    "corevm_parity_ledger.json": "788a6fceb45ee8fdec67295f0e573be1c6adc401c4ac838408125c99bea66e78",
-    "contracts_consistency_ledger.json": "dbfeed6140e2d0d17a00e7a9e6ef8ffffe05ad1efc1eec6839bfaaa0b3a4a2c9",
-    "verify_chain_ledger.json": "bcd7c88d292441dd6a1dc5d020db05c6a10e47f2147f7711fc63bf08c728db95",
+    "workspace_pilot_ledger.json": "82ac27683d56520f2df1d9ad4077963c11e7a8c423435b157c79d13c90684906",
+    "mapping_pilot_ledger.json": "eaaa49b57fd744d63a502f4fbc60793bbd3fd8ba14d6c2df1b0783f94f0f1161",
+    "corevm_parity_ledger.json": "f3a16fdee88f82390b9220d964fbcdd2decd604a2ba9f78ab4fc4b52a3b9fb13",
+    "contracts_consistency_ledger.json": "63a7f79fe22c11087374484b8744ff003c25c68483282b89ecc7376628b29a92",
+    "verify_chain_ledger.json": "891bac71798fc2b5f334aa776d5bbd232cd90d4cd225406aecab20e678784569",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -1110,6 +1110,84 @@
     "source_file": "loadyaml.m",
     "source_function": "yaml_remove_comment_end"
   },
+  "slice_parity_ia": {
+    "slice": "isarray_json",
+    "cases_total": 3,
+    "compared": 3,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/isarrayjson.c",
+    "golden": "mainline_harness/isarrayjson.golden.json",
+    "harness_sha256": "ed5805ef974f69e300cff725036a14ec0807708975c8bce69dec597d01bce7cf",
+    "golden_sha256": "2339d45c9cfe96c0015203d48d4f8bc4187a80ee9898715c928b3e73433060c5",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "python_vm": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "actual_c": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "isarr": [
+            0.0
+          ]
+        },
+        "python_vm": {
+          "isarr": [
+            0.0
+          ]
+        },
+        "actual_c": {
+          "isarr": [
+            0.0
+          ]
+        },
+        "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "python_vm": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "actual_c": {
+          "isarr": [
+            1.0
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-12,
+    "project": "jsonlab",
+    "source_file": "jsonschema.m",
+    "source_function": "isarray_json"
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
@@ -1134,11 +1212,11 @@
     "kernel": "15/15",
     "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 133,
+    "generation": 134,
     "eol_files": 907,
     "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "59dc1be1b95d8bc4e8365444725abfe77f2afc7d3c808c0356cbb416f84f2ded"
+  "content_sha256": "1286a989f5f44a365d4a19fcb15b6d9593dc412e07855966366dcefc45f0dfb7"
 }

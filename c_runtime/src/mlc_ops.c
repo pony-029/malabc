@@ -1209,7 +1209,7 @@ static mlc_status mlc_pred_f64(const mlc_array *a, mlc_array *out, int code)
 {
     int64_t i, n, cnt = 0, all_nz = 1;
 
-    if (a == NULL || out == NULL || out->data == NULL || a->data == NULL) {
+    if (a == NULL || out == NULL || out->data == NULL) {
         return MLC_ERR;
     }
     if (a->dtype != MLC_F64 || out->dtype != MLC_F64) {
@@ -1220,9 +1220,12 @@ static mlc_status mlc_pred_f64(const mlc_array *a, mlc_array *out, int code)
     }
     n = mlc_array_numel(a);
     if (code == 3 || code == 4) {
-        /* 本运行时的数据只有 f64 实数：isreal / isnumeric 恒真 */
+        /* 本运行时的数据只有 f64 实数：isreal / isnumeric 恒真（空数组也为真） */
         ((double *)out->data)[0] = 1.0;
         return MLC_OK;
+    }
+    if (a->data == NULL) {
+        return MLC_ERR;
     }
     for (i = 0; i < n; ++i) {
         double v = ((const double *)a->data)[i];

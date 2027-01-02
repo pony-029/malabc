@@ -1327,6 +1327,23 @@ def case_seventh_slice_yr_gate():
         "篡改 yr mismatch 未被 gate 抓住：%r" % (checks,)
 
 
+def case_eighth_slice_ia_gate():
+    """第八切片 isarray_json：ia gate 绿(3/3，含空数组) 且 selftest 能抓篡改。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    rep = json.load(io.open(os.path.join(ROOT, "flow", "fullscale_r1594",
+                                         "mainline_slice_signal.json"),
+                            encoding="utf-8"))
+    ia = rep.get("slice_parity_ia") or {}
+    assert ia.get("status") == "green" and ia.get("compared") == 3 \
+        and ia.get("mismatch") == 0, "第八切片 ia 不绿：%r" % (ia.get("status"),)
+    okg, info = MS.gate()
+    assert okg is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("ia_mismatch_caught") is True, \
+        "篡改 ia mismatch 未被 gate 抓住：%r" % (checks,)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1733,6 +1750,7 @@ CASES = (
     ("C68", "第六切片 yaml_find_colon：yc gate 绿(6/6) 且 selftest 抓篡改", case_sixth_slice_yc_gate),
     ("C69", "裸副作用语句(tic;/drawnow;)与 fclose 必须按策略丢弃并记 dropped", case_side_effect_bare_and_fclose),
     ("C70", "第七切片 yaml_remove_comment_end：yr gate 绿(7/7) 且 selftest 抓篡改", case_seventh_slice_yr_gate),
+    ("C71", "第八切片 isarray_json：ia gate 绿(3/3 含空数组) 且 selftest 抓篡改", case_eighth_slice_ia_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1807,6 +1825,7 @@ BEFORE = {
     "C68": "切片 gate/selftest 只覆盖五切片；第六切片 yc(yaml_find_colon 6 cases) 的 yc: 检查与篡改注入缺失",
     "C69": "裸副作用语句（tic;/drawnow;）与 fclose 不匹配 name( 正则 ⇒ 落 sideeffect/other unmapped（jsonlab 34 fclose + 13 tic 等）",
     "C70": "m2c 同名入参+返回值（function valend = f(...,valend)）：索引读取用了旧入参 valend.data 而非更新中的 valend_out（trim 循环 C/VM 差 1）；且 gate/selftest 缺第七切片 yr:",
+    "C71": "C 运行时 mlc_pred_f64 要求 a->data!=NULL ⇒ isnumeric/isreal(empty) 返回 MLC_ERR，而 VM 返回 1；isarray_json 空数组 case C 状态 error；且 gate/selftest 缺第八切片 ia:",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

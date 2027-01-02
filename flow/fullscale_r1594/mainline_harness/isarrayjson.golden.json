@@ -1,0 +1,47 @@
+{
+  "schema": "matlabc-mainline-golden/v2",
+  "slice": "isarray_json",
+  "source": "python_vm_mir_eval",
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "id": "case1",
+      "inputs": {
+        "data": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expected": {
+        "isarr": [
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "case2",
+      "inputs": {
+        "data": [
+          5
+        ]
+      },
+      "expected": {
+        "isarr": [
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "case3",
+      "inputs": {
+        "data": []
+      },
+      "expected": {
+        "isarr": [
+          1.0
+        ]
+      }
+    }
+  ]
+}
