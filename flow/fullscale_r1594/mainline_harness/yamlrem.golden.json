@@ -1,0 +1,183 @@
+{
+  "schema": "matlabc-mainline-golden/v2",
+  "slice": "yaml_remove_comment_end",
+  "source": "python_vm_mir_eval",
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "id": "case1",
+      "inputs": {
+        "inputstr": [
+          97,
+          98,
+          99,
+          32,
+          35,
+          32,
+          99,
+          111,
+          109,
+          109,
+          101,
+          110,
+          116
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          13
+        ]
+      },
+      "expected": {
+        "valend": [
+          3.0
+        ]
+      }
+    },
+    {
+      "id": "case2",
+      "inputs": {
+        "inputstr": [
+          97,
+          35,
+          98
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          3
+        ]
+      },
+      "expected": {
+        "valend": [
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "case3",
+      "inputs": {
+        "inputstr": [
+          34,
+          97,
+          35,
+          98,
+          34,
+          32,
+          35,
+          32,
+          99
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          9
+        ]
+      },
+      "expected": {
+        "valend": [
+          5.0
+        ]
+      }
+    },
+    {
+      "id": "case4",
+      "inputs": {
+        "inputstr": [
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          6
+        ]
+      },
+      "expected": {
+        "valend": [
+          6.0
+        ]
+      }
+    },
+    {
+      "id": "case5",
+      "inputs": {
+        "inputstr": [
+          97,
+          32,
+          32,
+          35,
+          32,
+          98
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          6
+        ]
+      },
+      "expected": {
+        "valend": [
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "case6",
+      "inputs": {
+        "inputstr": [
+          97,
+          92,
+          35,
+          98,
+          32,
+          35,
+          32,
+          99
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          8
+        ]
+      },
+      "expected": {
+        "valend": [
+          4.0
+        ]
+      }
+    },
+    {
+      "id": "case7",
+      "inputs": {
+        "inputstr": [
+          97,
+          98,
+          99,
+          35
+        ],
+        "valstart": [
+          1
+        ],
+        "valend": [
+          4
+        ]
+      },
+      "expected": {
+        "valend": [
+          3.0
+        ]
+      }
+    }
+  ]
+}

@@ -1223,7 +1223,15 @@ fn emit_op(f: &Func, op: &Op, out_is_ptr: bool, indent: &str) -> Vec<String> {
         } else if is_scalar_dt(&dt) || f.is_loop_var(idx) {
             ident(idx)
         } else if f.declared().iter().any(|d| d == idx) {
-            format!("(int64_t)((const double *){}.data)[0]", ident(idx))
+            // 同名入参+返回值（`function v = f(v)`）：体内读 v 必须读返回槽 `v_out`，
+            // 否则读到的是调用前的旧入参（yaml_remove_comment_end 的 trim 循环实测）。
+            let is_ret = f.rets.iter().any(|r| &r.name == idx);
+            let base = if is_ret {
+                format!("{}->data", ret_cname(f, idx))
+            } else {
+                format!("{}.data", ident(idx))
+            };
+            format!("(int64_t)((const double *){})[0]", base)
         } else {
             out.push(format!(
                 "{}/* TODO(OP-INDEX): 索引 {} 不是 i64 标量（mlc_op_index 要 int64_t）*/",

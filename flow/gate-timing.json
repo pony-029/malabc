@@ -1,31 +1,31 @@
 {
- "ts": "2027-01-02 15:50:37",
- "total_s": 205.8,
+ "ts": "2027-01-02 16:15:08",
+ "total_s": 212.1,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 79.5,
+   "s": 80.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_translate_port.py",
-   "s": 24.4,
+   "s": 27.9,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_flow_figures.py",
-   "s": 12.8,
+   "s": 13.1,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_numeric_adversarial.py",
-   "s": 12.2,
+   "s": 12.5,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,20 +39,20 @@
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 8.1,
+   "s": 8.4,
    "ok": true,
    "cached": true,
    "why": ""
   },
   {
-   "gate": "check_adversarial.py",
-   "s": 5.5,
+   "gate": "check_py36_clean.py",
+   "s": 5.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_py36_clean.py",
+   "gate": "check_adversarial.py",
    "s": 5.5,
    "ok": true,
    "cached": false,
@@ -67,35 +67,35 @@
   },
   {
    "gate": "check_dual_track.py",
-   "s": 4.1,
+   "s": 4.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_cerebellum.py",
-   "s": 3.7,
+   "s": 3.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_help_contract.py",
-   "s": 3.7,
+   "s": 3.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_runtime_static.py",
-   "s": 3.5,
+   "s": 3.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_subprocess_hygiene.py",
-   "s": 3.5,
+   "s": 3.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -109,14 +109,14 @@
   },
   {
    "gate": "check_boundary_reverse.py",
-   "s": 2.8,
+   "s": 2.7,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_import_graph.py",
-   "s": 2.2,
+   "s": 2.1,
    "ok": true,
    "cached": false,
    "why": ""
@@ -150,15 +150,15 @@
    "why": ""
   },
   {
-   "gate": "check_incremental_parity.py",
+   "gate": "check_figure_glyphs.py",
    "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_figure_glyphs.py",
-   "s": 0.7,
+   "gate": "check_incremental_parity.py",
+   "s": 0.8,
    "ok": true,
    "cached": false,
    "why": ""
@@ -185,6 +185,13 @@
    "why": ""
   },
   {
+   "gate": "check_symbol_ranges.py",
+   "s": 0.4,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
    "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
@@ -200,13 +207,6 @@
   },
   {
    "gate": "check_flow_diagrams.py",
-   "s": 0.3,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,

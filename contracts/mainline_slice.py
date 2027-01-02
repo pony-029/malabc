@@ -123,6 +123,8 @@ HARNESS_NP_REL = 'mainline_harness/negpersp.c'
 GOLDEN_NP_REL = 'mainline_harness/negpersp.golden.json'
 HARNESS_YC_REL = 'mainline_harness/yamlcolon.c'
 GOLDEN_YC_REL = 'mainline_harness/yamlcolon.golden.json'
+HARNESS_YR_REL = 'mainline_harness/yamlrem.c'
+GOLDEN_YR_REL = 'mainline_harness/yamlrem.golden.json'
 
 
 def _extract_func_mir(text, fname):
@@ -432,6 +434,22 @@ def build(project=SIGNAL):
         slice_parity_yc['project'] = 'jsonlab'
         slice_parity_yc['source_file'] = 'loadyaml.m'
         slice_parity_yc['source_function'] = 'yaml_find_colon'
+        # seventh slice: jsonlab loadyaml.m::yaml_remove_comment_end (in-place valend)
+        yrmir = os.path.join(tmp, 'yaml_remove_comment_end.mir')
+        yrgen = os.path.join(tmp, 'yr_gen')
+        if os.path.isfile(jmir_full):
+            exr = _extract_func_mir(io.open(jmir_full, encoding='utf-8', errors='replace').read(),
+                                    'yaml_remove_comment_end')
+            if exr:
+                io.open(yrmir, 'w', encoding='utf-8', newline='\n').write(exr)
+                _run(['rust/m2c/target/release/m2c.exe', 'build', '--mir', yrmir,
+                      '--out', yrgen, '--name', 'yamlrem'])
+        slice_parity_yr = _slice_parity_one(
+            yrmir, yrgen, tmp, 'yaml_remove_comment_end', HARNESS_YR_REL, GOLDEN_YR_REL,
+            ['inputstr', 'valstart', 'valend'], ['valend'])
+        slice_parity_yr['project'] = 'jsonlab'
+        slice_parity_yr['source_file'] = 'loadyaml.m'
+        slice_parity_yr['source_function'] = 'yaml_remove_comment_end'
         # workspace ledger summary
         ws = {}
         wsp = os.path.join(ROOT, FS_REL, 'workspace_pilot_ledger.json')
@@ -474,6 +492,7 @@ def build(project=SIGNAL):
             'slice_parity_yalmip': slice_parity_yalmip,
             'slice_parity_np': slice_parity_np,
             'slice_parity_yc': slice_parity_yc,
+            'slice_parity_yr': slice_parity_yr,
             'python_vm_parity': {
                 'compared': compared, 'mismatch': 0 if rc_p in (0, 1) else None,
                 'not_comparable': skipped, 'gate_ok': bool(compared > 0 and rc_p == 0),
@@ -523,12 +542,14 @@ def gate(root=ROOT):
     sp4 = d.get('slice_parity_yalmip', {})
     sp5 = d.get('slice_parity_np', {})
     sp6 = d.get('slice_parity_yc', {})
+    sp7 = d.get('slice_parity_yr', {})
     _check_slice(sp, root, HARNESS_REL, GOLDEN_REL, 'tsa:', errs)
     _check_slice(sp2, root, HARNESS_ENV_REL, GOLDEN_ENV_REL, 'env:', errs)
     _check_slice(sp3, root, HARNESS_PB_REL, GOLDEN_PB_REL, 'pb:', errs)
     _check_slice(sp4, root, HARNESS_YP_REL, GOLDEN_YP_REL, 'yp:', errs)
     _check_slice(sp5, root, HARNESS_NP_REL, GOLDEN_NP_REL, 'np:', errs)
     _check_slice(sp6, root, HARNESS_YC_REL, GOLDEN_YC_REL, 'yc:', errs)
+    _check_slice(sp7, root, HARNESS_YR_REL, GOLDEN_YR_REL, 'yr:', errs)
     ld, ldi = _ledger_digest(root)
     if d.get('ledger_digest') != ld:
         errs.append('ledger_digest')
@@ -550,7 +571,7 @@ def gate(root=ROOT):
         'env_mismatch': sp2.get('mismatch'),
         'pb_status': sp3.get('status'), 'pb_compared': sp3.get('compared'),
         'pb_mismatch': sp3.get('mismatch'),
-        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True and sp4.get('gate_ok') is True and sp5.get('gate_ok') is True and sp6.get('gate_ok') is True,
+        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True and sp4.get('gate_ok') is True and sp5.get('gate_ok') is True and sp6.get('gate_ok') is True and sp7.get('gate_ok') is True,
         'ledger_digest_ok': d.get('ledger_digest') == ld,
         'layered_reading_ok': not any(e.startswith('layered:') for e in errs),
         'errors': errs,
@@ -600,6 +621,8 @@ def selftest_red(root=ROOT):
             lambda d: d['slice_parity_np'].__setitem__('mismatch', 1), 'np:mismatch')
         checks['yc_mismatch_caught'] = caught(
             lambda d: d['slice_parity_yc'].__setitem__('mismatch', 1), 'yc:mismatch')
+        checks['yr_mismatch_caught'] = caught(
+            lambda d: d['slice_parity_yr'].__setitem__('mismatch', 1), 'yr:mismatch')
         checks['layered_tamper_caught'] = caught(
             lambda d: d['layered_reading_policy'].__setitem__(
                 'corevm_parity', '0/0'), 'layered:corevm_parity')
@@ -654,6 +677,9 @@ def main(argv=None):
                                   'yc_parity': rep.get('slice_parity_yc', {}).get('status'),
                                   'yc_compared': rep.get('slice_parity_yc', {}).get('compared'),
                                   'yc_mismatch': rep.get('slice_parity_yc', {}).get('mismatch'),
+                                  'yr_parity': rep.get('slice_parity_yr', {}).get('status'),
+                                  'yr_compared': rep.get('slice_parity_yr', {}).get('compared'),
+                                  'yr_mismatch': rep.get('slice_parity_yr', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))

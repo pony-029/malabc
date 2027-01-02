@@ -987,6 +987,7 @@ _SIDE_EFFECT_OK = frozenset((
     "disp", "display", "fprintf", "printf", "sprintf", "clc", "clear",
     "close", "close all", "more", "more on", "more off", "tic", "toc",
     "drawnow", "pause", "warning", "format", "echo", "beep",
+    "fclose", "frewind",
     # 显式绘图 side-effect 策略：嵌入数值切片不产生绘图语义，独立调用丢弃并记录 dropped
     "figure", "plot", "title", "xlabel", "ylabel", "subplot", "sgtitle",
     "axis", "grid", "hold", "legend", "xlim", "ylim", "semilogx", "semilogy",
@@ -3893,6 +3894,13 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             # 于是这条最该被丢弃的语句反而卡在 unmapped（实测 YALMIP 上百条）。
             _sm = re.match(r"^([A-Za-z_]\w*)\s*\(", code)
             if _sm and _sm.group(1) in _SIDE_EFFECT_OK and not _ASSIGN_SPLIT.match(code):
+                _snip = " ".join(code.strip().split())[:60].replace("*/", "*_/")
+                out.append("# dropped: %s" % _snip)
+                continue
+            # 无括号副作用语句：`tic;` / `drawnow` / `clc` 等（2027-01-02）
+            _bare = re.match(r"^([A-Za-z_]\w*(?:\s+(?:all|on|off))?)\s*;?\s*$",
+                             code.strip())
+            if _bare and _bare.group(1) in _SIDE_EFFECT_OK:
                 _snip = " ".join(code.strip().split())[:60].replace("*/", "*_/")
                 out.append("# dropped: %s" % _snip)
                 continue

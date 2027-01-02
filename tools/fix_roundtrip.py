@@ -1301,6 +1301,32 @@ def case_sixth_slice_yc_gate():
         "篡改 yc mismatch 未被 gate 抓住：%r" % (checks,)
 
 
+def case_side_effect_bare_and_fclose():
+    """裸副作用语句（tic;/drawnow;）与 fclose 应按策略丢弃并记 # dropped，不落 unmapped。"""
+    src = ("function y = f(x)\ntic;\ndrawnow;\nfclose(3);\ny = x + 1;\nend\n")
+    mir, st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "unmapped:" not in mir and "OP-ADD" in mir, \
+        "裸副作用/fclose 未被丢弃：%r" % (mir[:240],)
+    assert mir.count("# dropped:") >= 3, "丢弃记录不足：%r" % (mir[:240],)
+
+
+def case_seventh_slice_yr_gate():
+    """第七切片 yaml_remove_comment_end：yr gate 绿(7/7) 且 selftest 能抓篡改。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    rep = json.load(io.open(os.path.join(ROOT, "flow", "fullscale_r1594",
+                                         "mainline_slice_signal.json"),
+                            encoding="utf-8"))
+    yr = rep.get("slice_parity_yr") or {}
+    assert yr.get("status") == "green" and yr.get("compared") == 7 \
+        and yr.get("mismatch") == 0, "第七切片 yr 不绿：%r" % (yr.get("status"),)
+    okg, info = MS.gate()
+    assert okg is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("yr_mismatch_caught") is True, \
+        "篡改 yr mismatch 未被 gate 抓住：%r" % (checks,)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1705,6 +1731,8 @@ CASES = (
     ("C66", "第五切片 yalmip negated_perspective_log：np gate 绿且 selftest 抓篡改", case_fifth_slice_np_gate),
     ("C67", "elseif 复合条件(&&/||)必须降级成真分支（不得静默恒假占位）", case_elseif_compound_branches),
     ("C68", "第六切片 yaml_find_colon：yc gate 绿(6/6) 且 selftest 抓篡改", case_sixth_slice_yc_gate),
+    ("C69", "裸副作用语句(tic;/drawnow;)与 fclose 必须按策略丢弃并记 dropped", case_side_effect_bare_and_fclose),
+    ("C70", "第七切片 yaml_remove_comment_end：yr gate 绿(7/7) 且 selftest 抓篡改", case_seventh_slice_yr_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1777,6 +1805,8 @@ BEFORE = {
     "C66": "切片 gate/selftest 只覆盖四切片；新加的第五切片 np(negated_perspective_log) 的 np: 检查与篡改注入缺失",
     "C67": "elseif 走独立分支只试单比较/单括号：复合条件 (a && b) 落 if:0:eq:1 恒假占位且不记 unmapped（yaml 引号分支静默死掉）；VM/_m2c 也不认 false 字面量",
     "C68": "切片 gate/selftest 只覆盖五切片；第六切片 yc(yaml_find_colon 6 cases) 的 yc: 检查与篡改注入缺失",
+    "C69": "裸副作用语句（tic;/drawnow;）与 fclose 不匹配 name( 正则 ⇒ 落 sideeffect/other unmapped（jsonlab 34 fclose + 13 tic 等）",
+    "C70": "m2c 同名入参+返回值（function valend = f(...,valend)）：索引读取用了旧入参 valend.data 而非更新中的 valend_out（trim 循环 C/VM 差 1）；且 gate/selftest 缺第七切片 yr:",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
