@@ -48,6 +48,12 @@ def bcast(a_shape, b_shape):
     for i in range(n):
         da = a_shape[i + len(a_shape) - n] if i + len(a_shape) >= n else 1
         db = b_shape[i + len(b_shape) - n] if i + len(b_shape) >= n else 1
+        if da == 0 or db == 0:
+            # 空维与 0/1 广播 -> 0（[] + 标量 = []）；空维与 >1 不兼容
+            if (da in (0, 1)) and (db in (0, 1)):
+                out.append(0)
+                continue
+            return None
         if da != db and da != 1 and db != 1:
             return None
         out.append(max(da, db))

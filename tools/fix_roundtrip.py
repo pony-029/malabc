@@ -1376,6 +1376,23 @@ def case_empty_reduce_semantics():
         "C 端空数组归约语义标记缺失"
 
 
+def case_empty_broadcast_semantics():
+    """空维广播：[] + 标量 = []（shape [0]）、[] + [] = []、[] + 非标量向量不兼容。"""
+    from translate import mir_eval as ME
+    e = ME.Arr([], [0])
+    s = ME.Arr([2.0], [1])
+    v = ME.Arr([1.0, 2.0, 3.0], [3])
+    for op in ("OP-ADD", "OP-MUL", "OP-DIV", "OP-GT"):
+        r = ME.apply_op(op, [e, s])
+        assert r is not None and r.shape == [0] and r.data == [], \
+            "%s: [] 与标量应为空结果：%r" % (op, None if r is None else (r.shape, r.data))
+        assert ME.apply_op(op, [e, e]) is not None, "%s: [] 与 [] 应可广播" % op
+        assert ME.apply_op(op, [e, v]) is None, "%s: [] 与长度 3 向量不得静默兼容" % op
+    src = io.open(os.path.join(ROOT, "c_runtime", "src", "mlc_ops.c"),
+                  encoding="utf-8", errors="replace").read()
+    assert "空维与 0/1 广播 -> 0" in src, "C 端空维广播规则标记缺失"
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1785,6 +1802,7 @@ CASES = (
     ("C71", "第八切片 isarray_json：ia gate 绿(3/3 含空数组) 且 selftest 抓篡改", case_eighth_slice_ia_gate),
     ("C72", "空数组谓词：any([])=0 / all([])=1 / nnz([])=0（VM+C 双端）", case_empty_predicate_semantics),
     ("C73", "空数组归约：sum([])=0 / prod([])=1 / mean([])=NaN（max 保持边界）", case_empty_reduce_semantics),
+    ("C74", "空维广播：[] op 标量 = []、[] op [] = []、[] op 3 元向量不兼容", case_empty_broadcast_semantics),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1862,6 +1880,7 @@ BEFORE = {
     "C71": "C 运行时 mlc_pred_f64 要求 a->data!=NULL ⇒ isnumeric/isreal(empty) 返回 MLC_ERR，而 VM 返回 1；isarray_json 空数组 case C 状态 error；且 gate/selftest 缺第八切片 ia:",
     "C72": "空数组 any/all/nnz：C 端 a->data==NULL 直接 MLC_ERR；VM 端 all([]) 因 `d and all(...)` 得 0（MATLAB 应为 1）；双端都不一致",
     "C73": "空数组归约：VM _reduce 遇空 data 直接 None（sum([])/prod([])/mean([]) 全不可算）；C sum/mean 对空数组 MLC_ERR（prod 已为 1）；MATLAB sum([])=0/prod([])=1/mean([])=NaN",
+    "C74": "空维广播：bcast 规则 max(0,1)=1 使 [] + 标量 得 None/MLC_ERR（MATLAB 应为空结果）；C/VM 两端同一错误公式",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

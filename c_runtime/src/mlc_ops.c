@@ -45,6 +45,14 @@ static int mlc_bcast_shape(const mlc_array *a, const mlc_array *b,
         int32_t ia = na - n + i, ib = nb - n + i;
         int64_t da = (ia >= 0) ? a->shape[ia] : 1;
         int64_t db = (ib >= 0) ? b->shape[ib] : 1;
+        if (da == 0 || db == 0) {
+            /* 空维与 0/1 广播 -> 0（[] + 标量 = []）；空维与 >1 不兼容 */
+            if (!((da == 0 || da == 1) && (db == 0 || db == 1))) {
+                return 0;
+            }
+            shape[i] = 0;
+            continue;
+        }
         if (da != db && da != 1 && db != 1) {
             return 0;
         }
