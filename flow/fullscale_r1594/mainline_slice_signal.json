@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "f92438fb3f24a9109c67d970414f3c0c92e57785",
+  "commit": "08f26cc519002229a5d03d2507f9da26b867089e",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "433094f69d9cbc656ed118d1c49bc1b653a959f9ad0759c0f9c9cfc4b1a25ec5",
+  "ledger_digest": "d19685630c5d3d7ca8348f2fcf00b20cee5682d64a844b20d33df19c4ab2fbba",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "e04ca6fbb10f5569c90d94a3b6295e188d1329b9b6a9e1303db7d9f37a8ae4df",
-    "mapping_pilot_ledger.json": "1d0445fdef6183536e11057b130f07455b7784e723e97fb359238c9c17639d00",
-    "corevm_parity_ledger.json": "2f5d220d131957993b743765b4d5d4ba939383eb47299e20ee75f7ab097469b6",
-    "contracts_consistency_ledger.json": "a292ab622b2a8a4afeae9da25a507a799aa28a42a715c18c70f13b5ab0360f86",
-    "verify_chain_ledger.json": "f2061816798d17fa7836c0082cde1e14f9f971873dda72c4c90fbd1974b55517",
+    "workspace_pilot_ledger.json": "f06eff64f9fb6f34192c64412938161c1a565b1ac073f3afb8bc25f866e29c64",
+    "mapping_pilot_ledger.json": "7e7f95a0e7dbad00eaafce03cf71c7232c44359709471c08b7e8e8759058234c",
+    "corevm_parity_ledger.json": "b1e4db929aeb41a2326024551392f7a44d6f417c35d1a40c1971c81e02e7ef95",
+    "contracts_consistency_ledger.json": "3d14787661c8a6ead40606eef55134b37c4a25846de3e683861b25d1dda6c54e",
+    "verify_chain_ledger.json": "bec4d89bc2d3eb4a46e7100c1fba0877bd9632f226ba84c97d0d61a75a6f472f",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -29,8 +29,8 @@
     ],
     "file_count": 9,
     "functions": 8,
-    "ops": 419,
-    "unmapped": 22,
+    "ops": 428,
+    "unmapped": 21,
     "cross_file_call2_lines": [
       "call2:spectrum,freq:computeFFT:signal:fs:'single':'hann'",
       "call2:psd,freqPsd:computePSD:signal:fs:1:1024:512:'hann':true",
@@ -189,8 +189,8 @@
         "c_symbol": "m2c_filterSignalByFrequency",
         "args": 5,
         "rets": 2,
-        "ops": 20,
-        "unmapped": 4,
+        "ops": 29,
+        "unmapped": 3,
         "call2": 0
       },
       {
@@ -208,7 +208,7 @@
   },
   "build": {
     "mir_rc": 0,
-    "mir_sha256": "8c7af70e6ae7103c635f40988634c715e3746a8204bb739501fd302a54c90681",
+    "mir_sha256": "829631659bad30aa0a02ac8db4b9098b525e4b53464aa5ea6138ed2a258b0384",
     "m2c_rc": 0,
     "c_generated_sha256": "2b764c29d39f4b41d1fd8968a36e377449e5c771850bd03039f2f34a87dcf0f2",
     "header_sha256": "a8bfa7e2d5896b119cad6306115b7c67739e0ec603f26692599f0d48f05ca248",
@@ -1212,11 +1212,11 @@
     "kernel": "15/15",
     "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 138,
+    "generation": 139,
     "eol_files": 907,
     "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "43b2137875e4d03dd34ebf71e802e0507838b70527716a7fca736224fe66151c"
+  "content_sha256": "f8a014719651ec4ce46811bbd56bd63996474d0c713dd6b2fa4f904286bcd2e4"
 }

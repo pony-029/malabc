@@ -1426,6 +1426,26 @@ def case_plot_command_side_effects():
     assert mir.count("# dropped:") >= 5, "dropped 记录不足：%r" % (mir[:260],)
 
 
+def case_bool_expr_assignment():
+    """布尔/比较表达式赋值：mask = (x>=1 & x<=3) | (x>=5 & x<=6) 必须降级为 OP 链。"""
+    import translate.mir_eval as ME
+    src = ("function y = f(x)\n"
+           "y = (x >= 1 & x <= 3) | (x >= 5 & x <= 6);\nend\n")
+    mir, _st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "OP-OR" in mir and "OP-AND" in mir and "OP-GE" in mir \
+        and "OP-LE" in mir and "unmapped:" not in mir, \
+        "布尔表达式赋值未降级：%r" % (mir[:240],)
+    f = ME.parse(mir)[0]
+    outs = ME.call(f, [ME.Arr([0.0, 2.0, 4.0, 6.0], [4])], {f.name: f})
+    assert outs is not None and list(outs[0].data) == [0.0, 1.0, 0.0, 1.0], \
+        "mask 结果应为 [0 1 0 1]：%r" % (None if outs is None else list(outs[0].data),)
+    src2 = ("function y = f(x, k)\n"
+            "y = (x + 1 > k * 2) & (x ~= k);\nend\n")
+    mir2, _s2, _o2, _h2, _b2, _m3, _p3 = _pipeline(src2)
+    assert "OP-AND" in mir2 and "OP-GT" in mir2 and "OP-NE" in mir2 \
+        and "unmapped:" not in mir2, "算术比较复合布尔表达式未降级：%r" % (mir2[:240],)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1838,6 +1858,7 @@ CASES = (
     ("C74", "空维广播：[] op 标量 = []、[] op [] = []、[] op 3 元向量不兼容", case_empty_broadcast_semantics),
     ("C75", "表达式 .^ 与 (lo:hi) 操作数：sum(x.^2) / (0:k-1)*2 降级，三段 range 仍拒绝", case_pow_expr_and_range_operand),
     ("C76", "绘图命令副作用：surf/shading/colormap/view/zlabel 丢弃记 dropped", case_plot_command_side_effects),
+    ("C77", "布尔/比较表达式赋值：(x>=1 & x<=3)|(x>=5 & x<=6) → OR/AND/GE 链", case_bool_expr_assignment),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1918,6 +1939,7 @@ BEFORE = {
     "C74": "空维广播：bcast 规则 max(0,1)=1 使 [] + 标量 得 None/MLC_ERR（MATLAB 应为空结果）；C/VM 两端同一错误公式",
     "C75": "表达式层 .^ 不在 _split_top 运算符表（sum(x.^2)/x+x.^2 落 other）；括号范围 (0:k-1)*2 在 _strip_outer_parens 后被拆成 0:k-1 落 call2",
     "C76": "绘图命令侧效集合缺 surf/mesh/shading/view/colormap/colorbar/zlabel 与无括号绘图命令(shading interp/colormap hot) ⇒ signal STFT 等 20+ 条 unmapped",
+    "C77": "赋值右侧布尔/比较表达式（filterSignalByFrequency mask = (freq>=.. & ..) | (..)）不进 _lower_expr 也不被 parse_line 识别 ⇒ nested unmapped；YALMIP 同类 100+ 条",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

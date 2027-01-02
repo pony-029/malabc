@@ -1293,6 +1293,112 @@ def _lower_expr(lhs, expr, fnames, emit, counter, src_line, shapes=None):
     return False
 
 
+_BOOL_CMP_OP = {">=": "OP-GE", "<=": "OP-LE", "==": "OP-EQ",
+                 "~=": "OP-NE", ">": "OP-GT", "<": "OP-LT"}
+
+
+def _top_bool_op(expr):
+    """顶层布尔/比较运算符（按优先级 | < & < 比较 < 算术）。返回 (pos, op, width) 或 None。"""
+    d = 0
+    or_pos = and_pos = None
+    cmp = None
+    i, n = 0, len(expr)
+    while i < n:
+        ch = expr[i]
+        if ch in "([":
+            d += 1
+        elif ch in ")]":
+            d -= 1
+        elif d == 0:
+            two = expr[i:i + 2]
+            if ch == "|" and two != "||":
+                or_pos = i
+            elif ch == "&" and two != "&&":
+                and_pos = i
+            elif two in ("==", "~=", "<=", ">="):
+                if cmp is None:
+                    cmp = (i, two, 2)
+                i += 2
+                continue
+            elif ch in "<>":
+                if cmp is None:
+                    cmp = (i, ch, 1)
+            elif two in ("||", "&&"):
+                return None            # 顶层短路算子暂不走布尔表达式降级
+        i += 1
+    if or_pos is not None:
+        return (or_pos, "|", 1)
+    if and_pos is not None:
+        return (and_pos, "&", 1)
+    return cmp
+
+
+def _bool_operand(dst, s, fnames, emit, counter, src_line, shapes):
+    """布尔/比较表达式的操作数 → 可直接作算子实参的 token（字面量落 const）。"""
+    s = _strip_outer_parens((s or "").strip())
+    if not s:
+        return None
+    if _top_bool_op(s) is not None:
+        if _lower_bool_to(s, dst, fnames, emit, counter, src_line, shapes):
+            return dst
+        return None
+    if re.match(r"^-?\d+(?:\.\d+)?$", s):
+        counter[0] += 1
+        k = "m2c_k%d" % counter[0]
+        emit("const:%s:%s" % (k, s))
+        return k
+    if re.match(r"^[A-Za-z_]\w*$", s):
+        return s
+    # 算术表达式（含范围/调用）：物化成临时量
+    if _lower_expr(dst, s, fnames, emit, counter, src_line, shapes):
+        return dst
+    # 单层算子调用（abs(x)/sum(x)）
+    mc = re.match(r"^([A-Za-z_]\w*)\s*\(([^()]*)\)\s*$", s)
+    if mc:
+        use = operators.parse_line("%s = %s(%s);" % (dst, mc.group(1), mc.group(2)))
+        if use is not None and use["operator"] != "OP-INDEX":
+            emit("op:%s:%s:%s" % (use["operator"], dst, ":".join(use["args"])))
+            return dst
+    return None
+
+
+def _lower_bool_to(expr, dst, fnames, emit, counter, src_line, shapes):
+    """布尔/比较表达式赋值：`mask = (a >= 1 & a <= 2) | (a >= 5 & a <= 6)`。"""
+    expr = _strip_outer_parens((expr or "").strip())
+    top = _top_bool_op(expr)
+    if top is None:
+        return _lower_expr(dst, expr, fnames, emit, counter, src_line, shapes)
+    pos, op, w = top
+    left, right = expr[:pos].strip(), expr[pos + w:].strip()
+    if not left or not right:
+        return False
+    if op in ("|", "&"):
+        counter[0] += 1
+        ta = "__b%d" % counter[0]
+        a = _bool_operand(ta, left, fnames, emit, counter, src_line, shapes)
+        if a is None:
+            return False
+        counter[0] += 1
+        tb = "__b%d" % counter[0]
+        b = _bool_operand(tb, right, fnames, emit, counter, src_line, shapes)
+        if b is None:
+            return False
+        emit("op:%s:%s:%s:%s" % ("OP-OR" if op == "|" else "OP-AND", dst, a, b))
+        return True
+    counter[0] += 1
+    ta = "__b%d" % counter[0]
+    a = _bool_operand(ta, left, fnames, emit, counter, src_line, shapes)
+    if a is None:
+        return False
+    counter[0] += 1
+    tb = "__b%d" % counter[0]
+    b = _bool_operand(tb, right, fnames, emit, counter, src_line, shapes)
+    if b is None:
+        return False
+    emit("op:%s:%s:%s:%s" % (_BOOL_CMP_OP[op], dst, a, b))
+    return True
+
+
 def _lower_char_literal_assign(code, out, idx_counter):
     """`x = 'abc';` -> const + OP-HCAT 链（legacy C 切片用 ASCII 码向量物化）。
 
@@ -4324,6 +4430,17 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                                    % (lhs, _BIN_OP[bm.group(2)],
                                       bm.group(1), bm.group(3)))
                         continue
+                    # 布尔/比较表达式赋值：先于算术表达式降级
+                    _brhs = _strip_outer_parens(rhs)
+                    if _top_bool_op(_brhs) is not None:
+                        _m0 = len(out)
+                        _c0 = n_tmp[0]
+                        if _lower_bool_to(_brhs, lhs, fnames, out.append, n_tmp,
+                                          src_line, f.get("shapes") or {}):
+                            n_ops_delta[0] += 1
+                            continue
+                        del out[_m0:]
+                        n_tmp[0] = _c0
                     # 两侧带调用/下标的二元式：降级成多条语句
                     if _lower_expr(lhs, rhs, fnames, out.append, n_tmp,
                                    src_line, f.get("shapes") or {}):
@@ -4676,6 +4793,11 @@ def _selftest(argv=None):
         "(0:k-1) * 2 的括号范围操作数应降成 OP-RANGE/OP-MUL")
     _rng3, _ = to_mir("function y=f()\ny = 1:2:9;\nend\n")
     chk("unmapped:" in _rng3, "三段 range 1:2:9 必须保持显式 unmapped（不猜步长）")
+    _boolexpr, _ = to_mir("function y=f(x)\n"
+                          "y = (x >= 1 & x <= 3) | (x >= 5 & x <= 6);\nend\n")
+    chk("OP-OR" in _boolexpr and "OP-AND" in _boolexpr
+        and "OP-GE" in _boolexpr and "unmapped:" not in _boolexpr,
+        "布尔/比较表达式赋值应降成 OP-OR/OP-AND/OP-GE 链")
     _swa, _ = to_mir("function y=f(x,k)\nswitch k\ncase 1\n  y=x;\nend\n"
                      "y = y + 1;\nend\n")
     chk("OP-ADD" in _swa and "unmapped:" not in _swa,
