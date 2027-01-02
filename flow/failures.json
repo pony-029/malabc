@@ -6355,6 +6355,17 @@
    "symptom": "yalmip negated_perspective_log 只因 if isequal(x(1),[0]) 一条条件整函数不可用：_IF_BARE/_WHILE_BARE 正则只允许一层括号，嵌套 x(1) 匹配不上；且 _cond_side 未把 [0] 当标量 0。修复后第五切片 4/4 green，YALMIP ops 8623→8846、unmapped 29281→29206。",
    "title": "条件里的嵌套括号调用与单元素括号字面量是两个盲区（isequal(x(1),[0]) 落 cond unmapped）",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "799bb90b",
+   "id": "F579",
+   "root_cause": "elseif 单独实现只试单比较/单括号，没有复用 if 的复合条件降级，失败也不记 unmapped；true/false 字面量只在 frontend 发射层认识，VM 与 m2c 未同步。",
+   "rule": "分支形态（elseif/while）必须与 if 共用同一套条件降级，失败必须记 unmapped 不许静默死分支；新增字面量/语法要同步 VM+C 发射器，并坚持 C/VM 双端探针验收（只看 MIR 0 unmapped 不够）。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "实现一元逻辑非赋值并试 yaml_find_colon 切片时 C/VM 输出异常：elseif (c==39 && ~indouble) 被降成 if:0:eq:1 恒假占位且不记 unmapped（引号分支静默死掉）；VM _num 不认 false 使 set:indouble:false 返回 None；m2c scalar_expr 不认 false 生成 TODO(set)+MLC_UNIMPLEMENTED。修后 yaml_find_colon 6-case C/VM 逐值一致，第六切片落地。",
+   "title": "elseif 复合条件静默恒假 + VM/m2c 不认 true/false 字面量（三处断点一起伪装成降级）",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
