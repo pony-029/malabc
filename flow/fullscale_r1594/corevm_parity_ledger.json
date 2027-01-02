@@ -1,7 +1,7 @@
 {
   "schema": "corevm-parity-ledger/v1",
-  "run_id": "FS-R1594-COREVM-PARITY-20270102232619",
-  "ts": "2027-01-02 23:26:19",
+  "run_id": "FS-R1594-COREVM-PARITY-20270103000700",
+  "ts": "2027-01-03 00:07:00",
   "dirs": [
     "numeric",
     "edge",
@@ -11,8 +11,8 @@
     "nouns",
     "proj"
   ],
-  "commit": "08f26cc5",
-  "source_digest": "d85de37985e432bb3141ebc95a4013390aadc7820f1c3a74bb7360b8857b4ad9",
+  "commit": "76ef967f",
+  "source_digest": "4c33db7ae8421339cd8a96ca8d947c66508c14e7d49407f47308469fda3abaf3",
   "contracts_bundle_sha256": "40a2bba8735c325023e370edf62c3aa724e3b5871da7262e4e42579499de0f1c",
   "runtime_binary_sha256": "bc98f9d455b457c5bcdf17c8b9298b4dd2de0128bfeaa28e118a2c2f88aa0df0",
   "corpus_fp": "8a1289387318441d",

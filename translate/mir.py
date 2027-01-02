@@ -90,7 +90,7 @@ _LOCAL_RE = re.compile(r"^\s*%\s*@m2c\s+local\s+(?P<name>[A-Za-z_]\w*)\s+i64$")
 #: `lhs = rhs` 的通用形状（算子识别失败后才会走到这里）
 _ASSIGN_SPLIT = re.compile(r"^([A-Za-z_]\w*)\s*=\s*(.+)$")
 #: 纯整数或纯名字
-_ATOM = re.compile(r"^(\d+|[A-Za-z_]\w*)$")
+_ATOM = re.compile(r"^(-?\d+|[A-Za-z_]\w*)$")
 #: 浮点字面量（R1582）：`0.02` / `.5` / `1e-3` / `-2.5e4` 赋值此前全部 unmapped
 #: （`_ATOM` 只认整数与名字）。
 _FLOAT_LIT = re.compile(
@@ -1216,6 +1216,38 @@ def _materialize(side, emit, counter, src_line=None, shapes=None,
             emit("fill:%s:%s,%s:%s" % (t, mc.group(2), mc.group(3),
                                        "0" if mc.group(1) == "zeros" else "1"))
             return t
+        # 函数调用作为操作数（单/多参）：`size(A,2)-1`、`mod(a,b)+1`、`abs(x)` 等
+        mc2 = re.match(r"^([A-Za-z_]\w*)\s*\((.*)\)\s*$", side)
+        if mc2 and mc2.group(2).strip():
+            atxt = _split_args_top(mc2.group(2))
+            ams = []
+            for a in atxt:
+                am = _materialize(a, emit, counter, src_line, shapes, fnames)
+                if am is None:
+                    ams = None
+                    break
+                ams.append(am)
+            if ams is None:
+                return None
+            counter[0] += 1
+            t = "__t%d" % counter[0]
+            use = operators.parse_line(
+                "%s = %s(%s);" % (t, mc2.group(1), ",".join(ams)))
+            if use is not None and use["operator"] != "OP-INDEX":
+                emit("op:%s:%s:%s" % (use["operator"], t, ":".join(use["args"])))
+                return t
+            if len(ams) in (1, 2) and _is_known_var(_CUR_F or {}, mc2.group(1)):
+                # 统一下标入口：含 `A(i,2)` 的二维线性下标（此前这里只认 1 参，
+                # 把 colsum_loop 的 `y = y + A(i,2)` 整句打回 unmapped）
+                r_idx = _index_operand(mc2.group(1), ams, shapes or {},
+                                       counter, emit)
+                if r_idx is not None:
+                    return r_idx
+            if fnames and mc2.group(1) in fnames:
+                emit("call:%s:%s:%s" % (t, mc2.group(1), ":".join(ams)))
+                return t
+            counter[0] -= 1
+            return None
         return side
     counter[0] += 1
     tmp = "__e%d" % counter[0]
@@ -4798,6 +4830,14 @@ def _selftest(argv=None):
     chk("OP-OR" in _boolexpr and "OP-AND" in _boolexpr
         and "OP-GE" in _boolexpr and "unmapped:" not in _boolexpr,
         "布尔/比较表达式赋值应降成 OP-OR/OP-AND/OP-GE 链")
+    _negscalar, _ = to_mir("function y=f(x)\np = -1;\ny = p;\nend\n")
+    chk("set:p:-1" in _negscalar and "var:p:i64" in _negscalar
+        and "unmapped:" not in _negscalar,
+        "负整数标量赋值 p = -1 应降成 var:p:i64 + set:p:-1")
+    _callop, _ = to_mir("function y=f(x)\ny = size(x, 2) - 1;\nend\n")
+    chk("OP-SIZE" in _callop and "OP-SUB" in _callop
+        and "unmapped:" not in _callop,
+        "多参调用作为操作数 size(x,2)-1 应降成 OP-SIZE + OP-SUB")
     _swa, _ = to_mir("function y=f(x,k)\nswitch k\ncase 1\n  y=x;\nend\n"
                      "y = y + 1;\nend\n")
     chk("OP-ADD" in _swa and "unmapped:" not in _swa,

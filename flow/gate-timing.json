@@ -1,17 +1,17 @@
 {
- "ts": "2027-01-02 23:31:19",
- "total_s": 212.5,
+ "ts": "2027-01-03 00:12:08",
+ "total_s": 211.0,
  "gates": [
   {
    "gate": "check_generated_compiles.py",
-   "s": 81.3,
+   "s": 80.6,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_translate_port.py",
-   "s": 24.5,
+   "s": 24.2,
    "ok": true,
    "cached": false,
    "why": ""
@@ -39,14 +39,14 @@
   },
   {
    "gate": "check_tool_selftests.py",
-   "s": 11.0,
+   "s": 11.1,
    "ok": true,
    "cached": true,
    "why": ""
   },
   {
    "gate": "check_adversarial.py",
-   "s": 5.8,
+   "s": 5.6,
    "ok": true,
    "cached": false,
    "why": ""
@@ -67,14 +67,14 @@
   },
   {
    "gate": "check_dual_track.py",
-   "s": 4.1,
+   "s": 4.2,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
    "gate": "check_cerebellum.py",
-   "s": 4.0,
+   "s": 3.9,
    "ok": true,
    "cached": false,
    "why": ""
@@ -87,14 +87,14 @@
    "why": ""
   },
   {
-   "gate": "check_subprocess_hygiene.py",
-   "s": 3.7,
+   "gate": "check_runtime_static.py",
+   "s": 3.5,
    "ok": true,
    "cached": false,
    "why": ""
   },
   {
-   "gate": "check_runtime_static.py",
+   "gate": "check_subprocess_hygiene.py",
    "s": 3.5,
    "ok": true,
    "cached": false,
@@ -185,13 +185,6 @@
    "why": ""
   },
   {
-   "gate": "check_symbol_ranges.py",
-   "s": 0.4,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
    "gate": "check_baseline.py",
    "s": 0.3,
    "ok": true,
@@ -207,6 +200,13 @@
   },
   {
    "gate": "check_flow_diagrams.py",
+   "s": 0.3,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_symbol_ranges.py",
    "s": 0.3,
    "ok": true,
    "cached": false,
@@ -235,13 +235,6 @@
   },
   {
    "gate": "check_failures.py",
-   "s": 0.2,
-   "ok": true,
-   "cached": false,
-   "why": ""
-  },
-  {
-   "gate": "check_flag_coverage.py",
    "s": 0.2,
    "ok": true,
    "cached": false,
@@ -383,6 +376,13 @@
   {
    "gate": "check_version_scheme.py",
    "s": 0.2,
+   "ok": true,
+   "cached": false,
+   "why": ""
+  },
+  {
+   "gate": "check_flag_coverage.py",
+   "s": 0.1,
    "ok": true,
    "cached": false,
    "why": ""

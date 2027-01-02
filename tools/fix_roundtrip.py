@@ -1446,6 +1446,27 @@ def case_bool_expr_assignment():
         and "unmapped:" not in mir2, "算术比较复合布尔表达式未降级：%r" % (mir2[:240],)
 
 
+def case_neg_scalar_and_call_operand():
+    """负整数标量赋值与多参调用操作数：p=-1 与 size(x,2)-1 必须降级。"""
+    import translate.mir_eval as ME
+    mir, _st, _ok, _hs, _bad, _m2, _p2 = _pipeline(
+        "function y = f(x)\np = -1;\ny = p;\nend\n")
+    assert "set:p:-1" in mir and "var:p:i64" in mir and "unmapped:" not in mir, \
+        "p = -1 未降成 var:i64 + set:p:-1：%r" % (mir[:200],)
+    f = ME.parse(mir)[0]
+    outs = ME.call(f, [ME.Arr([5.0], [1])], {f.name: f})
+    assert outs is not None and list(outs[0].data) == [-1.0], \
+        "p=-1 返回应为 -1：%r" % (outs,)
+    mir2, _s2, _o2, _h2, _b2, _m3, _p3 = _pipeline(
+        "function y = f(x)\ny = size(x, 2) - 1;\nend\n")
+    assert "OP-SIZE" in mir2 and "OP-SUB" in mir2 and "unmapped:" not in mir2, \
+        "size(x,2)-1 未降级：%r" % (mir2[:200],)
+    f2 = ME.parse(mir2)[0]
+    outs2 = ME.call(f2, [ME.Arr([1.0, 2.0, 3.0, 4.0], [4])], {f2.name: f2})
+    assert outs2 is not None and list(outs2[0].data) == [3.0], \
+        "size([1 2 3 4],2)-1 应为 3：%r" % (outs2,)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1859,6 +1880,7 @@ CASES = (
     ("C75", "表达式 .^ 与 (lo:hi) 操作数：sum(x.^2) / (0:k-1)*2 降级，三段 range 仍拒绝", case_pow_expr_and_range_operand),
     ("C76", "绘图命令副作用：surf/shading/colormap/view/zlabel 丢弃记 dropped", case_plot_command_side_effects),
     ("C77", "布尔/比较表达式赋值：(x>=1 & x<=3)|(x>=5 & x<=6) → OR/AND/GE 链", case_bool_expr_assignment),
+    ("C78", "负整数标量 p=-1 与多参调用操作数 size(x,2)-1 降级", case_neg_scalar_and_call_operand),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1940,6 +1962,7 @@ BEFORE = {
     "C75": "表达式层 .^ 不在 _split_top 运算符表（sum(x.^2)/x+x.^2 落 other）；括号范围 (0:k-1)*2 在 _strip_outer_parens 后被拆成 0:k-1 落 call2",
     "C76": "绘图命令侧效集合缺 surf/mesh/shading/view/colormap/colorbar/zlabel 与无括号绘图命令(shading interp/colormap hot) ⇒ signal STFT 等 20+ 条 unmapped",
     "C77": "赋值右侧布尔/比较表达式（filterSignalByFrequency mask = (freq>=.. & ..) | (..)）不进 _lower_expr 也不被 parse_line 识别 ⇒ nested unmapped；YALMIP 同类 100+ 条",
+    "C78": "_ATOM 不认负整数字面量 ⇒ p = -1 落 other unmapped；函数调用多参（size(x,2)-1）作为表达式操作数不被 _materialize 降级 ⇒ call2",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
