@@ -6399,6 +6399,17 @@
    "symptom": "补完 isnumeric/isreal 空数组后测 any/all/nnz：VM apply_op(OP-ALL, Arr([], [0])) 返回 0（表达式 d and all(...) 要求非空）；C mlc_op_any/all/nnz 对空数组 data==NULL 返回 MLC_ERR；均与 MATLAB any([])=0/all([])=1/nnz([])=0 不符。",
    "title": "空数组谓词三方偏差：VM all([])=0、C any/all/nnz 报 MLC_ERR（MATLAB: any0/all1/nnz0）",
    "witness": "c_runtime/src/mlc_ops.c"
+  },
+  {
+   "commit": "3e2c88b9",
+   "id": "F583",
+   "root_cause": "_reduce 用 if not d 统一放弃，C 端把 data==NULL 当作未初始化；空数组是合法输入而非错误。",
+   "rule": "空数组是合法输入：归约/谓词按 MATLAB 空集语义显式实现（sum0/prod1/meanNaN/all1/any0/nnz0），不适用者(max/min空)必须显式边界；每算子补 empty 对拍。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "修完空数组谓词后测归约：VM apply_op(OP-SUM/PROD/MEAN, Arr([], [0])) 全 None（_reduce: if not d: return None）；C mlc_op_sum/mlc_reduce_run 空数组 MLC_ERR（prod 已为 1）；与 MATLAB sum([])=0/prod([])=1/mean([])=NaN 不符。",
+   "title": "空数组归约语义：VM _reduce 空 data 直接 None、C sum/mean 报 MLC_ERR（MATLAB sum0/prod1/meanNaN）",
+   "witness": "c_runtime/src/mlc_ops.c"
   }
  ],
  "groups": {
