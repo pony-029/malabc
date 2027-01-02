@@ -1225,6 +1225,35 @@ def case_nested_range_window_lowering():
         "hamming 窗表达式不得落 unmapped：%r" % (mir2[:200],)
 
 
+def case_extract_func_mir_block_depth():
+    """F575（2027-01-02）：切片提取器必须按块深度配对 end，不能见第一个 end 就停。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    text = ("func:foo\narg:x:f64\nret:y:f64\nif:c:eq:0\nset:y:x\nelse\n"
+            "set:y:0\nend\nset:y:y\nend\nfunc:bar\nret:z:f64\nset:z:1\nend\n")
+    ex = MS._extract_func_mir(text, "foo")
+    assert "set:y:y" in ex, "if...end 之后的语句被截断：%r" % (ex,)
+    assert "func:bar" not in ex and "set:z:1" not in ex, \
+        "提取越界进入了下一个函数：%r" % (ex,)
+
+
+def case_fourth_slice_push_gate():
+    """第四切片 yalmip push（2027-01-02）：gate 必须校验 yp 切片且 selftest 能抓篡改。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    rep = json.load(io.open(os.path.join(ROOT, "flow", "fullscale_r1594",
+                                         "mainline_slice_signal.json"),
+                            encoding="utf-8"))
+    yp = rep.get("slice_parity_yalmip") or {}
+    assert yp.get("status") == "green" and yp.get("compared") == 3 \
+        and yp.get("mismatch") == 0, "第四切片 yp 不绿：%r" % (yp.get("status"),)
+    okg, info = MS.gate()
+    assert okg is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("yp_mismatch_caught") is True, \
+        "篡改 yp mismatch 未被 gate 抓住：%r" % (checks,)
+
+
 def case_layered_reading_gate():
     """P0-1（2027-01-02）：mainline 口径字段必须等于账本现读；篡改字段必被 gate 抓住。
 
@@ -1556,6 +1585,8 @@ CASES = (
     ("C58", "P0-1 mainline layered_reading_policy 必须=账本现读（篡改必红）", case_layered_reading_gate),
     ("C59", "F574 switch/try 之后的语句不得被块记账截断", case_switch_tail_not_truncated),
     ("C60", "F573 (lo:hi)' 嵌在 cos()/算术中必须降级（hann/hamming 窗）", case_nested_range_window_lowering),
+    ("C61", "F575 切片提取器按块深度配对 end（if/else...end 之后不截断）", case_extract_func_mir_block_depth),
+    ("C62", "第四切片 yalmip push：yp gate 绿且 selftest 抓篡改", case_fourth_slice_push_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1620,6 +1651,8 @@ BEFORE = {
     "C58": "mainline_slice_signal.layered_reading_policy 写死 114/897（账本已是 118/gen123/EOL902）；报告与账本脱节而 gate 无一项检查它（F570）",
     "C59": "split_functions 块深度漏计 switch/try ⇒ `switch…end` 之后所有语句被静默丢弃（无 op 也无 unmapped；computeFFT 只剩前半段，F574）",
     "C60": "整句特判只管 `y=(0:N-1)'`；嵌进 cos()/算术 `win=0.5*(1-cos(2*pi*(0:N-1)'/(N-1)))` 落 call2（hann/hamming 窗全部降不了，F573）",
+    "C61": "_extract_func_mir 见到第一个 `end` 就 break：带 if/for 的函数被截成残缺 MIR，m2c 报未收束 func（F575）",
+    "C62": "切片 gate 只校验 tsa/env/pb，第四切片 yalmip push 的 yp: 切片不在 gate 与 selftest 里（漏检）",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

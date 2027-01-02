@@ -985,6 +985,7 @@ _SIDE_EFFECT_OK = frozenset((
     # 显式绘图 side-effect 策略：嵌入数值切片不产生绘图语义，独立调用丢弃并记录 dropped
     "figure", "plot", "title", "xlabel", "ylabel", "subplot", "sgtitle",
     "axis", "grid", "hold", "legend", "xlim", "ylim", "semilogx", "semilogy",
+    "stem", "bar", "scatter",
 ))
 
 
