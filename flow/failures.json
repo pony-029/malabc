@@ -6410,6 +6410,17 @@
    "symptom": "修完空数组谓词后测归约：VM apply_op(OP-SUM/PROD/MEAN, Arr([], [0])) 全 None（_reduce: if not d: return None）；C mlc_op_sum/mlc_reduce_run 空数组 MLC_ERR（prod 已为 1）；与 MATLAB sum([])=0/prod([])=1/mean([])=NaN 不符。",
    "title": "空数组归约语义：VM _reduce 空 data 直接 None、C sum/mean 报 MLC_ERR（MATLAB sum0/prod1/meanNaN）",
    "witness": "c_runtime/src/mlc_ops.c"
+  },
+  {
+   "commit": "b7f0741a",
+   "id": "F584",
+   "root_cause": "bcast 规则用 max(da,db) 处理不同维；空维 0 与 1 应广播为 0（空保留）而不是 max；VM/C 用了同一公式。",
+   "rule": "广播规则显式处理 0 维：0 与 0/1 兼容且结果 0，0 与 >1 不兼容；空维边界必须双端探针（VM+C）。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "空数组谓词/归约修完后测二元广播：VM bcast([0],[1]) 返回 None（[] + 标量 不可算）；C mlc_bcast_shape([0],[1]) 得 shape[1] 且二元算子 MLC_ERR；与 MATLAB [] + 2 = [] 不符。",
+   "title": "空维广播规则错用 max(0,1)=1：[] + 标量被拒（MATLAB 应得 []）",
+   "witness": "translate/mir_eval.py"
   }
  ],
  "groups": {
