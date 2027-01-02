@@ -6388,6 +6388,17 @@
    "symptom": "isarray_json 空数组 case：VM 输出 isarr=1，C harness status=error；查因 mlc_pred_f64 首行守卫 a->data==NULL 即返回 MLC_ERR，而 code 3/4（isreal/isnumeric）不读元素，MATLAB 空数组也为真；导致第八切片 case3 C/VM 不一致。",
    "title": "空数组谓词：C 运行时 mlc_pred_f64 要求 a->data!=NULL，isnumeric/isreal(empty) 报 MLC_ERR 而 VM 返回 1",
    "witness": "c_runtime/src/mlc_ops.c"
+  },
+  {
+   "commit": "f6669782",
+   "id": "F582",
+   "root_cause": "空数组边界未作为判据；VM/C 各自把\"非空前置\"写进逻辑；C 谓词统一入口对 data==NULL 一律报错（上轮只修了不读元素的 code3/4）。",
+   "rule": "空数组永远是边界：每个谓词都要有 empty 单测（VM+C 双端）；空集量词规则按 MATLAB 语义写死（all([])=1）并加复现守住。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "补完 isnumeric/isreal 空数组后测 any/all/nnz：VM apply_op(OP-ALL, Arr([], [0])) 返回 0（表达式 d and all(...) 要求非空）；C mlc_op_any/all/nnz 对空数组 data==NULL 返回 MLC_ERR；均与 MATLAB any([])=0/all([])=1/nnz([])=0 不符。",
+   "title": "空数组谓词三方偏差：VM all([])=0、C any/all/nnz 报 MLC_ERR（MATLAB: any0/all1/nnz0）",
+   "witness": "c_runtime/src/mlc_ops.c"
   }
  ],
  "groups": {
