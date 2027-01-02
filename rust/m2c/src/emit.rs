@@ -1672,6 +1672,12 @@ fn scalar_expr(f: &Func, tok: &str) -> Option<String> {
     if tok == "nargin" || tok == "nargout" {
         return Some(tok.to_string());
     }
+    if tok == "true" {
+        return Some("1".to_string());
+    }
+    if tok == "false" {
+        return Some("0".to_string());
+    }
     if is_int_literal(tok) {
         return Some(tok.to_string());
     }

@@ -1,0 +1,155 @@
+{
+  "schema": "matlabc-mainline-golden/v2",
+  "slice": "yaml_find_colon",
+  "source": "python_vm_mir_eval",
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "id": "case1",
+      "inputs": {
+        "inputstr": [
+          107,
+          101,
+          121,
+          58,
+          32,
+          118,
+          97,
+          108,
+          117,
+          101
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          10
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          4.0
+        ]
+      }
+    },
+    {
+      "id": "case2",
+      "inputs": {
+        "inputstr": [
+          34,
+          97,
+          58,
+          98,
+          34,
+          58,
+          32,
+          99
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          8
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          6.0
+        ]
+      }
+    },
+    {
+      "id": "case3",
+      "inputs": {
+        "inputstr": [
+          97,
+          98,
+          99
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          3
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "case4",
+      "inputs": {
+        "inputstr": [
+          39,
+          97,
+          58,
+          98,
+          39,
+          58,
+          32,
+          99
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          8
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          6.0
+        ]
+      }
+    },
+    {
+      "id": "case5",
+      "inputs": {
+        "inputstr": [
+          97,
+          92,
+          58,
+          98,
+          58,
+          32,
+          99
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          7
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          5.0
+        ]
+      }
+    },
+    {
+      "id": "case6",
+      "inputs": {
+        "inputstr": [
+          107,
+          58,
+          118
+        ],
+        "startpos": [
+          1
+        ],
+        "endpos": [
+          3
+        ]
+      },
+      "expected": {
+        "colonpos": [
+          0.0
+        ]
+      }
+    }
+  ]
+}

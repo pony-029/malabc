@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "214c089924d3e8c4784dc0991d30bcdd99ac89f5",
+  "commit": "4487562a9eebf2e3852c437197643619f1ce3307",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "9a571cf0d47f97e6d2808e2740a20a985a3dec68678c40b59856967d62541774",
+  "ledger_digest": "0e7089ececcb626d103e760b6ff7ce067076f0a9fe26c5cf4f6d2b69b4187f0b",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "86379a00991e74092ba488a75f77881b63dc02417d38905d80ee40483fd952f7",
-    "mapping_pilot_ledger.json": "a51e6d31d8d84aa7e4eedaa4aa437d8cd6c1bf6fee194dc037d7dde55eeaa007",
-    "corevm_parity_ledger.json": "839277d7851016dfcd394865d5ca09175370787cabc32851c041b5605302b5c0",
-    "contracts_consistency_ledger.json": "c6eb87249ee36a5e5c05fcfb5c3ba17e4529a94208403a26819c720cf7ee7cd3",
-    "verify_chain_ledger.json": "b990ae001379832ac2de64b87f4595faf71d7cb4f537a44dd0eaccaef7a75bb3",
+    "workspace_pilot_ledger.json": "8cb34157aff7d3b909103aab1bbce5a2798db2a3286e508bb19aa6bab73c2a17",
+    "mapping_pilot_ledger.json": "45d2016836cd580d24608c35324610498fa527473f74141f663dfa8ac01763e3",
+    "corevm_parity_ledger.json": "b9caedcf72b77821a2795c8ae68127f85f3dd502e1a036413587b96945f1d67d",
+    "contracts_consistency_ledger.json": "02c453e0b1ab681edad416d6617eece52df119db3885321bf6acf8ae70129524",
+    "verify_chain_ledger.json": "fa9d728387bfb0a83edaeb3211371b2e524d03d520937dda505a9e177836aca3",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -814,6 +814,144 @@
     "source_file": "operators/nnz_internal.m",
     "source_function": "negated_perspective_log"
   },
+  "slice_parity_yc": {
+    "slice": "yaml_find_colon",
+    "cases_total": 6,
+    "compared": 6,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/yamlcolon.c",
+    "golden": "mainline_harness/yamlcolon.golden.json",
+    "harness_sha256": "bd5c33a11854984b5af9bf99b1193232dcde30ffb5f99e77cf6e897d3fb2fed8",
+    "golden_sha256": "30b6ed62435b495736cf7ce39fa5b89a5557c822ca605cfa2141e683f6569384",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            4.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            4.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            4.0
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "status": "green"
+      },
+      "case4": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            6.0
+          ]
+        },
+        "status": "green"
+      },
+      "case5": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            5.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            5.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            5.0
+          ]
+        },
+        "status": "green"
+      },
+      "case6": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "python_vm": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "actual_c": {
+          "colonpos": [
+            0.0
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-12,
+    "project": "jsonlab",
+    "source_file": "loadyaml.m",
+    "source_function": "yaml_find_colon"
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
@@ -838,11 +976,11 @@
     "kernel": "15/15",
     "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 131,
+    "generation": 132,
     "eol_files": 907,
     "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "a6fa1ec169d544b8b6fb792dc063c98a2ee9f7fc6c67c1da04cb18413936f6b8"
+  "content_sha256": "924fe5b1ba311585902a03ff315165fbec49779d250505736200d325c8860f6b"
 }

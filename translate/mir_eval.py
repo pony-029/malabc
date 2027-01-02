@@ -768,6 +768,10 @@ def _num(s, env):
     if s in env:
         v = env[s]
         return v.data[0] if isinstance(v, Arr) else float(v)
+    if s == "true":
+        return 1.0
+    if s == "false":
+        return 0.0
     try:
         return float(s)
     except ValueError:

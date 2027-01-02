@@ -3667,19 +3667,26 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 _cond = _se[len("elseif "):].strip()
                 out.append("else")
                 _ok = False
-                _im2 = _IF_RE.match("if " + _cond)
-                if _im2:
-                    _ok = _emit_cond("if", _im2, f.get("shapes") or {},
-                                     idx_counter, out)
+                # 2027-01-02：elseif 也走复合条件 `&&/||` 的通用降级；否则它会被
+                # 降成恒假占位且**不记 unmapped**（yaml_find_colon 的引号分支全部死掉）。
+                if "&&" in _cond or "||" in _cond:
+                    _ok = _lower_if_logical("if " + _cond, f, idx_counter, out)
+                else:
+                    _condp = _strip_wrapping_parens(_cond)
+                    _im2 = _IF_RE.match("if " + _condp)
+                    if _im2:
+                        _ok = _emit_cond("if", _im2, f.get("shapes") or {},
+                                         idx_counter, out)
+                    if not _ok:
+                        _ib2 = _IF_BARE.match("if " + _condp)
+                        if _ib2:
+                            _ok = _emit_bare_cond("if", _ib2,
+                                                  f.get("shapes") or {},
+                                                  idx_counter, out)
                 if not _ok:
-                    _ib2 = _IF_BARE.match("if " + _cond)
-                    if _ib2:
-                        _ok = _emit_bare_cond("if", _ib2,
-                                              f.get("shapes") or {},
-                                              idx_counter, out)
-                if not _ok:
-                    # 条件推不出：占位恒假块，保住块平衡（错误会记在 unmapped 里）
+                    # 条件推不出：占位恒假块，保住块平衡；**必须记 unmapped**（不许静默变死分支）
                     out.append("if:0:eq:1")
+                    _emit_unmapped(out, unmapped_kinds, code)
                 blocks.append("if")
                 _d = len(blocks) - 1
                 extras[_d] = extras.get(_d, 0) + 1
@@ -4087,6 +4094,16 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 if am:
                     lhs = am.group(1)
                     rhs = am.group(2).strip().rstrip(";").strip()
+                    # 一元逻辑非赋值：`flag = ~flag;`（2027-01-02）
+                    # → OP-EQ(lhs, rhs, 0)：非零→0、零→1，逐元素成立且复用已有算子。
+                    _un = re.match(r"^~\s*([A-Za-z_]\w*|\d+(?:\.\d+)?)$", rhs)
+                    if _un is not None:
+                        idx_counter[0] += 1
+                        _k0 = "m2c_k%d" % idx_counter[0]
+                        out.append("const:%s:0" % _k0)
+                        out.append("op:OP-EQ:%s:%s:%s"
+                                   % (lhs, _un.group(1), _k0))
+                        continue
                     if _ATOM.match(rhs):
                         if (f.get("shapes") or {}).get(lhs) and \
                                 re.match(r"^-?\d+(\.\d+)?$", rhs):

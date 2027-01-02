@@ -1262,6 +1262,45 @@ def case_fifth_slice_np_gate():
         "篡改 np mismatch 未被 gate 抓住：%r" % (checks,)
 
 
+def case_elseif_compound_branches():
+    """elseif 的复合条件（&& / ||）必须降级成真条件，不得静默变恒假占位。"""
+    src = ("function y = f(x)\nif x < 0\n  y = -1;\n"
+           "elseif (x > 0 && x < 10)\n  y = 1;\n"
+           "elseif (x == 0)\n  y = 0;\nelse\n  y = 2;\nend\nend\n")
+    mir, st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "OP-AND" in mir and "unmapped:" not in mir, \
+        "elseif 复合条件未降级：%r" % (mir[:240],)
+    import translate.mir_eval as ME
+    funcs = ME.parse(mir)
+    f = [x for x in funcs if x.name == "f"][0]
+    by = {x.name: x for x in funcs}
+
+    def val(x):
+        outs = ME.call(f, [ME.Arr([float(x)], [1])], by)
+        return None if outs is None else list(outs[0].data)
+
+    got = [val(-3), val(0), val(5), val(20)]
+    assert got == [[-1.0], [0.0], [1.0], [2.0]], \
+        "elseif 复合条件分支结果不对（可能被恒假占位吃掉）：%r" % (got,)
+
+
+def case_sixth_slice_yc_gate():
+    """第六切片 yaml_find_colon：yc gate 绿(6/6) 且 selftest 能抓篡改。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    rep = json.load(io.open(os.path.join(ROOT, "flow", "fullscale_r1594",
+                                         "mainline_slice_signal.json"),
+                            encoding="utf-8"))
+    yc = rep.get("slice_parity_yc") or {}
+    assert yc.get("status") == "green" and yc.get("compared") == 6 \
+        and yc.get("mismatch") == 0, "第六切片 yc 不绿：%r" % (yc.get("status"),)
+    okg, info = MS.gate()
+    assert okg is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("yc_mismatch_caught") is True, \
+        "篡改 yc mismatch 未被 gate 抓住：%r" % (checks,)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1664,6 +1703,8 @@ CASES = (
     ("C64", "字符串 switch/lower 多分支：第二个 case 不得在第一个 then 内求值", case_string_switch_lower_multi),
     ("C65", "条件 isequal(x(1),[0])：嵌套调用+单元素方括号必须降级（OP-ISEQUALK）", case_isequal_index_bracket_cond),
     ("C66", "第五切片 yalmip negated_perspective_log：np gate 绿且 selftest 抓篡改", case_fifth_slice_np_gate),
+    ("C67", "elseif 复合条件(&&/||)必须降级成真分支（不得静默恒假占位）", case_elseif_compound_branches),
+    ("C68", "第六切片 yaml_find_colon：yc gate 绿(6/6) 且 selftest 抓篡改", case_sixth_slice_yc_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1734,6 +1775,8 @@ BEFORE = {
     "C64": "字符串 switch 的第二个 case：char const 与 ISEQUAL 发射在 else 之前，被并进第一个 then 分支（只有首分支可命中）",
     "C65": "if isequal(x(1),[0]) 落 cond unmapped：_IF_BARE 只允许一层括号 + 单元素方括号 [0] 未归一化为标量 0（negated_perspective_log 因 1 行条件整函数不可用）",
     "C66": "切片 gate/selftest 只覆盖四切片；新加的第五切片 np(negated_perspective_log) 的 np: 检查与篡改注入缺失",
+    "C67": "elseif 走独立分支只试单比较/单括号：复合条件 (a && b) 落 if:0:eq:1 恒假占位且不记 unmapped（yaml 引号分支静默死掉）；VM/_m2c 也不认 false 字面量",
+    "C68": "切片 gate/selftest 只覆盖五切片；第六切片 yc(yaml_find_colon 6 cases) 的 yc: 检查与篡改注入缺失",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
