@@ -1,20 +1,20 @@
 {
   "schema": "runtime-verify-chain/v1",
-  "generated_at": "2027-01-02 12:15:10",
-  "prev_chain_sha256": "e30606d820879845996dd3b8ab0b7fb28b3222042c5273652022d266f8d45fa1",
+  "generated_at": "2027-01-02 13:33:08",
+  "prev_chain_sha256": "a383cfb12d93ca196a03c7572b4edbed074d3d0d5880a71668956c9b6fc3df35",
   "inputs": {
     "content_binding": "5d76138ac14bfa207c49e1dd95cca852c7eae095e5c09529cb5dbe9a250b8607",
     "failure_samples": "fef76530bf79a50660cd33cbf22dfb69ae75d3153f778f187dad815284bbc567",
     "value_boundary": "f534f55725b9e566b76281a9d992700f5885d0bbf4dc807b1c3292e20b51f8b3",
     "unsupported_registry": "c518bab3d58c5524b054ae51e70176455b4ad7689834dc5b7839d6bcaed1c077",
-    "corevm_parity_ledger": "e06386aa655cd4ab51918c82765e573ca4641a1080ac54acff09a8baab18b3bd",
-    "contracts_consistency_ledger": "80c03fd968a39ed24c4715f30668bf3c071efa5bad5cc2e9310f88956e502e7b",
-    "workspace_pilot_ledger": "884f488deddc4b665361238a10eeb3ec8621260c085a474638f2e75809580aab",
-    "wiki_compile_pilot_ledger": "6a14d1842fa0d6b5a98a07afae4ad78cea95e44ae8697cf36b539217bda0d396",
+    "corevm_parity_ledger": "90b32e0ed8a0667b2b332344a7383d86b487226056e6a36bab888cc350dd6a25",
+    "contracts_consistency_ledger": "80e19d745148f86b3b4f49be68cc01ec3a18e3310344d409832b44ac439ee587",
+    "workspace_pilot_ledger": "d29ba1b8b85e0adb3645b2e14b205af5ecc21081c0bc68401a3fd8ff64a39b54",
+    "wiki_compile_pilot_ledger": "fc7b2d80535a146a740ac369fda00a93ca7b511df663d666c1c8c6cd960fbe17",
     "rust_language_runtime_ledger": "0580d427a3d545a3a052f437e5eb263f50a27b2b51d7d92569f6321f2c4093c7",
     "rust_language_runtime_plan": "803dc66e3477a97b2082c307c30aedee0aaa0083f0d772af746e154323bff35e",
     "bundle_self_sha256": "40a2bba8735c325023e370edf62c3aa724e3b5871da7262e4e42579499de0f1c"
   },
-  "chain_sha256": "a383cfb12d93ca196a03c7572b4edbed074d3d0d5880a71668956c9b6fc3df35",
+  "chain_sha256": "df22f12b6b0f6afc0947d1b346fa06cd33c5da6c524032563b6d180320b27f18",
   "all_green": true
 }

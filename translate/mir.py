@@ -1260,6 +1260,51 @@ def _lower_char_literal_assign(code, out, idx_counter):
     return True
 
 
+def _char_const_vec(text, emit, counter):
+    """字符字面量 -> const+OP-HCAT 临时量（1xN ASCII 数值向量），返回临时名。"""
+    codes = [ord(ch) for ch in text]
+    prev = None
+    for cp in codes:
+        counter[0] += 1
+        cn = "m2c_ch%d" % counter[0]
+        emit("const:%s:%d" % (cn, cp))
+        if prev is None:
+            prev = cn
+        else:
+            counter[0] += 1
+            tmp = "m2c_chs%d" % counter[0]
+            emit("op:OP-HCAT:%s:%s:%s" % (tmp, prev, cn))
+            prev = tmp
+    return prev
+
+
+def _lower_lower_var(name, emit, counter):
+    """ASCII `lower(name)` 展开：H = (name>=65)&(name<=90); out = name + 32*H。
+
+    用已有逐元素算子（GE/LE/AND/MUL/ADD）表达，不引入新算子；小写字母与数字/符号原样。
+    """
+    def _bin(oid, a, b):
+        counter[0] += 1
+        t = "__lo%d" % counter[0]
+        emit("op:%s:%s:%s:%s" % (oid, t, a, b))
+        return t
+
+    ks = []
+    for val in (65, 90, 32):
+        counter[0] += 1
+        k = "__lo%d" % counter[0]
+        emit("const:%s:%d" % (k, val))
+        ks.append(k)
+    ge = _bin("OP-GE", name, ks[0])
+    le = _bin("OP-LE", name, ks[1])
+    hit = _bin("OP-AND", ge, le)
+    addv = _bin("OP-MUL", hit, ks[2])
+    counter[0] += 1
+    outn = "__lo%d" % counter[0]
+    emit("op:OP-ADD:%s:%s:%s" % (outn, name, addv))
+    return outn
+
+
 def _lower_binary(lhs, left, op, right, fnames, emit, counter, src_line=0,
                   shapes=None):
     """把 `lhs = left op right` 降级；两侧都可以是 调用/下标。
@@ -3548,8 +3593,14 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             # `switch` 本身**不开块**（否则 `end` 会多弹一次），由第一个 `case` 开。
             _sw = re.match(r"^switch\s+(.+)$", code.strip())
             if _sw:
-                _sv = _cond_side(_sw.group(1).strip(), f.get("shapes") or {},
-                                 idx_counter, out)
+                _swx = _sw.group(1).strip()
+                _mlw = re.match(r"^lower\s*\(\s*([A-Za-z_]\w*)\s*\)$", _swx)
+                if _mlw:
+                    _sv = _lower_lower_var(_mlw.group(1), out.append,
+                                           idx_counter)
+                else:
+                    _sv = _cond_side(_swx, f.get("shapes") or {},
+                                     idx_counter, out)
                 # 记下"开关时的块深度"，`end` 时据此判断这条 switch 是否已闭合
                 switch_stack.append({"var": _sv, "n": 0,
                                      "depth": len(blocks)})
@@ -3558,6 +3609,29 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
             _ca = re.match(r"^case\s+(.+)$", code.strip())
             if _ca and switch_stack:
                 _top = switch_stack[-1]
+                # 字符串 case（2027-01-02）：`case 'rect'` → OP-ISEQUAL(switch变量, ASCII const 向量)
+                _cat = _ca.group(1).strip()
+                _mq = re.match(r"^'((?:[^']|'')*)'$", _cat)
+                if _mq is None:
+                    _mq = re.match(r'^"((?:[^"]|"")*)"$', _cat)
+                if _top.get("var") and _mq is not None and _mq.group(1) != "":
+                    if _top["n"] > 0:
+                        out.append("else")
+                    _txt = _mq.group(1)
+                    _txt = (_txt.replace("''", "'") if _cat[0] == "'"
+                            else _txt.replace('""', '"'))
+                    _cv_s = _char_const_vec(_txt, out.append, idx_counter)
+                    idx_counter[0] += 1
+                    _ceq = "__ceq%d" % idx_counter[0]
+                    out.append("op:OP-ISEQUAL:%s:%s:%s"
+                               % (_ceq, _top["var"], _cv_s))
+                    out.append("if:%s:ne:0" % _ceq)
+                    blocks.append("if")
+                    if _top["n"] > 0:
+                        _d = len(blocks) - 1
+                        extras[_d] = extras.get(_d, 0) + 1
+                    _top["n"] += 1
+                    continue
                 _cv = _cond_side(_ca.group(1).strip(), f.get("shapes") or {},
                                  idx_counter, out)
                 if _top.get("var") and _cv is not None:
@@ -4504,6 +4578,11 @@ def _selftest(argv=None):
                      "y = y + 1;\nend\n")
     chk(("OP-ADD" in _tra or "setb" in _tra),
         "try/catch...end 之后的语句不得被截断")
+    _sws, _ = to_mir("function y=f(w)\nswitch lower(w)\ncase 'hann'\n  y=1;\n"
+                     "case 'rect'\n  y=2;\notherwise\n  y=3;\nend\nend\n")
+    chk("OP-ISEQUAL" in _sws and "OP-GE" in _sws and "OP-LE" in _sws
+        and "unmapped:" not in _sws and "why:strlit" not in _sws,
+        "switch lower(w) + 字符串 case 应降成 ASCII lower(GE/LE/AND/MUL/ADD) + ISEQUAL")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")

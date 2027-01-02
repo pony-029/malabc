@@ -1225,6 +1225,42 @@ def case_nested_range_window_lowering():
         "hamming 窗表达式不得落 unmapped：%r" % (mir2[:200],)
 
 
+def case_brain_senses_fresh():
+    """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
+    p = os.path.join(ROOT, "tools", "brain.py")
+    r = subprocess.run([sys.executable, p, "senses"], cwd=ROOT,
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, timeout=60)
+    assert r.returncode == 0, "brain senses 退出码 %d：%s" % (
+        r.returncode, (r.stdout or b"").decode("utf-8", "replace")[-120:])
+    st_p = os.path.join(ROOT, "flow", "brain-state.json")
+    fa_p = os.path.join(ROOT, "flow", "failures.json")
+    assert os.path.getmtime(st_p) >= os.path.getmtime(fa_p), \
+        "brain-state.json 仍旧于 failures.json（BG6 会红）"
+
+
+def case_string_switch_lower_multi():
+    """字符串 switch/lower（2027-01-02）：多分支第二 case 不得在第一个 then 里求值。"""
+    src = ("function y = f(w)\nswitch lower(w)\ncase 'hann'\n  y = 0.5;\n"
+           "case 'rect'\n  y = 1;\notherwise\n  y = -1;\nend\nend\n")
+    mir, st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "OP-ISEQUAL" in mir and "unmapped:" not in mir, \
+        "字符串 switch 应降成 ISEQUAL 且无 unmapped：%r" % (mir[:200],)
+    import translate.mir_eval as ME
+    funcs = ME.parse(mir)
+    f = [x for x in funcs if x.name == "f"][0]
+    by = {x.name: x for x in funcs}
+
+    def val(txt):
+        a = ME.Arr([float(ord(c)) for c in txt], [len(txt)])
+        outs = ME.call(f, [a], by)
+        return None if outs is None else list(outs[0].data)
+
+    got = [val("HANN"), val("Rect"), val("abcd")]
+    assert got == [[0.5], [1.0], [-1.0]], \
+        "switch lower 多分支结果不对（第二 case 可能在 first then 里求值）：%r" % (got,)
+
+
 def case_extract_func_mir_block_depth():
     """F575（2027-01-02）：切片提取器必须按块深度配对 end，不能见第一个 end 就停。"""
     sys.path.insert(0, os.path.join(ROOT, "contracts"))
@@ -1587,6 +1623,8 @@ CASES = (
     ("C60", "F573 (lo:hi)' 嵌在 cos()/算术中必须降级（hann/hamming 窗）", case_nested_range_window_lowering),
     ("C61", "F575 切片提取器按块深度配对 end（if/else...end 之后不截断）", case_extract_func_mir_block_depth),
     ("C62", "第四切片 yalmip push：yp gate 绿且 selftest 抓篡改", case_fourth_slice_push_gate),
+    ("C63", "F576 改 failures.json 后 brain senses 必须把 state 刷到不旧于 registry", case_brain_senses_fresh),
+    ("C64", "字符串 switch/lower 多分支：第二个 case 不得在第一个 then 内求值", case_string_switch_lower_multi),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1653,6 +1691,8 @@ BEFORE = {
     "C60": "整句特判只管 `y=(0:N-1)'`；嵌进 cos()/算术 `win=0.5*(1-cos(2*pi*(0:N-1)'/(N-1)))` 落 call2（hann/hamming 窗全部降不了，F573）",
     "C61": "_extract_func_mir 见到第一个 `end` 就 break：带 if/for 的函数被截成残缺 MIR，m2c 报未收束 func（F575）",
     "C62": "切片 gate 只校验 tsa/env/pb，第四切片 yalmip push 的 yp: 切片不在 gate 与 selftest 里（漏检）",
+    "C63": "手工改过 flow/failures.json 后未重跑 brain senses ⇒ BG6 报「failures.json 比感知新」（F576）",
+    "C64": "字符串 switch 的第二个 case：char const 与 ISEQUAL 发射在 else 之前，被并进第一个 then 分支（只有首分支可命中）",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
