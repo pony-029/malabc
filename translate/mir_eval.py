@@ -546,7 +546,7 @@ def _apply_op(oid, args):
         if oid == "OP-ANY":
             return Arr([1.0 if any(v != 0 for v in d) else 0.0], [1])
         if oid == "OP-ALL":
-            return Arr([1.0 if (d and all(v != 0 for v in d)) else 0.0], [1])
+            return Arr([1.0 if all(v != 0 for v in d) else 0.0], [1])
         return Arr([float(sum(1 for v in d if v != 0))], [1])
     if oid == "OP-SIZE":
         # 维度实参是**装箱后的 Arr**（R1332：写 `int(Arr)` 会抛，被上层吞成 None，

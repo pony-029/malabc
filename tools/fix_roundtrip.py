@@ -1344,6 +1344,22 @@ def case_eighth_slice_ia_gate():
         "篡改 ia mismatch 未被 gate 抓住：%r" % (checks,)
 
 
+def case_empty_predicate_semantics():
+    """空数组谓词语义：any([])=0, all([])=1, nnz([])=0；非空语义不变。"""
+    from translate import mir_eval as ME
+    e = ME.Arr([], [0])
+    assert list(ME.apply_op("OP-ANY", [e]).data) == [0.0], "any([]) 应为 0"
+    assert list(ME.apply_op("OP-ALL", [e]).data) == [1.0], "all([]) 应为 1（MATLAB 空集全称真）"
+    assert list(ME.apply_op("OP-NNZ", [e]).data) == [0.0], "nnz([]) 应为 0"
+    a = ME.Arr([1.0, 0.0, 2.0], [3])
+    assert list(ME.apply_op("OP-ANY", [a]).data) == [1.0]
+    assert list(ME.apply_op("OP-ALL", [a]).data) == [0.0]
+    assert list(ME.apply_op("OP-NNZ", [a]).data) == [2.0]
+    src = io.open(os.path.join(ROOT, "c_runtime", "src", "mlc_ops.c"),
+                  encoding="utf-8", errors="replace").read()
+    assert "all_nz ? 1.0 : 0.0" in src, "C 端 all([]) 语义未修（应去掉 n > 0 前置）"
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1751,6 +1767,7 @@ CASES = (
     ("C69", "裸副作用语句(tic;/drawnow;)与 fclose 必须按策略丢弃并记 dropped", case_side_effect_bare_and_fclose),
     ("C70", "第七切片 yaml_remove_comment_end：yr gate 绿(7/7) 且 selftest 抓篡改", case_seventh_slice_yr_gate),
     ("C71", "第八切片 isarray_json：ia gate 绿(3/3 含空数组) 且 selftest 抓篡改", case_eighth_slice_ia_gate),
+    ("C72", "空数组谓词：any([])=0 / all([])=1 / nnz([])=0（VM+C 双端）", case_empty_predicate_semantics),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1826,6 +1843,7 @@ BEFORE = {
     "C69": "裸副作用语句（tic;/drawnow;）与 fclose 不匹配 name( 正则 ⇒ 落 sideeffect/other unmapped（jsonlab 34 fclose + 13 tic 等）",
     "C70": "m2c 同名入参+返回值（function valend = f(...,valend)）：索引读取用了旧入参 valend.data 而非更新中的 valend_out（trim 循环 C/VM 差 1）；且 gate/selftest 缺第七切片 yr:",
     "C71": "C 运行时 mlc_pred_f64 要求 a->data!=NULL ⇒ isnumeric/isreal(empty) 返回 MLC_ERR，而 VM 返回 1；isarray_json 空数组 case C 状态 error；且 gate/selftest 缺第八切片 ia:",
+    "C72": "空数组 any/all/nnz：C 端 a->data==NULL 直接 MLC_ERR；VM 端 all([]) 因 `d and all(...)` 得 0（MATLAB 应为 1）；双端都不一致",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

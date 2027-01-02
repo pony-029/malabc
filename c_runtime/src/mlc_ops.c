@@ -1224,7 +1224,7 @@ static mlc_status mlc_pred_f64(const mlc_array *a, mlc_array *out, int code)
         ((double *)out->data)[0] = 1.0;
         return MLC_OK;
     }
-    if (a->data == NULL) {
+    if (n > 0 && a->data == NULL) {
         return MLC_ERR;
     }
     for (i = 0; i < n; ++i) {
@@ -1238,7 +1238,8 @@ static mlc_status mlc_pred_f64(const mlc_array *a, mlc_array *out, int code)
     if (code == 0) {
         ((double *)out->data)[0] = (cnt > 0) ? 1.0 : 0.0;
     } else if (code == 1) {
-        ((double *)out->data)[0] = (n > 0 && all_nz) ? 1.0 : 0.0;
+        /* MATLAB: all([]) = true（空集上全称量词为真） */
+        ((double *)out->data)[0] = all_nz ? 1.0 : 0.0;
     } else {
         ((double *)out->data)[0] = (double)cnt;
     }
