@@ -6443,6 +6443,17 @@
    "symptom": "fix_roundtrip 全量 --record 在 C30 失败：vec_memory bench n=20000 实测 217–221ms（阈值 <200ms），输出无 OK(<200ms)；fast 档正常（C30 是慢档）。",
    "title": "向量基准退化 221ms 超 200ms 预算（每条重算 q/v 范数）",
    "witness": "tools/vec_memory.py"
+  },
+  {
+   "commit": "c041d3e8",
+   "id": "F587",
+   "root_cause": "新增的通用调用分支绕过了统一二维下标入口 _index_operand，且只覆盖 1 参形态；未对已有 2D 下标路径做回归自证。",
+   "rule": "表达式操作数新分支必须复用既有统一入口（_index_operand 等）；加新能力后立刻跑 C51 元数据/colsum_loop 回归和 golden 集，避免新分支吃掉旧语义。",
+   "since": "2027-01-03",
+   "status": "fixed",
+   "symptom": "在 _materialize 新增调用操作数降级后，C51 快档失败：colsum_loop 的 y = y + A(i,2) 变成 unmapped（此前 full）；定位新分支只对 len(ams)==1 且 known var 发 OP-INDEX，2 参 A(i,2) 落入 unknown 返回 None，截断了原本由 _lower_binary 处理的二维下标路径。",
+   "title": "调用操作数降级初版只认 1 参索引，2D 下标 A(i,2) 被吞成 unmapped（colsum_loop 回归）",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
