@@ -1,5 +1,5 @@
 {
- "ts": "2027-01-02 00:48:27",
+ "ts": "2027-01-02 09:57:15",
  "env": {
   "python": "3.10.10",
   "gcc": "gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r2) 16.2.0",
@@ -11,7 +11,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 3.46,
+   "ms": 3.81,
    "ok": true
   },
   {
@@ -51,7 +51,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2.66,
+   "ms": 2.69,
    "ok": true
   },
   {
@@ -59,7 +59,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.21,
+   "ms": 0.23,
    "ok": true
   },
   {
@@ -83,7 +83,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 2502.71,
+   "ms": 2545.97,
    "ok": true
   },
   {
@@ -91,7 +91,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 1292.74,
+   "ms": 1311.06,
    "ok": true
   },
   {
@@ -99,7 +99,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 16.08,
+   "ms": 16.1,
    "ok": true
   },
   {
@@ -107,7 +107,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 2.09,
+   "ms": 2.08,
    "ok": true
   },
   {
@@ -115,7 +115,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.25,
    "ok": true
   },
   {
@@ -123,7 +123,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.1,
+   "ms": 0.11,
    "ok": true
   },
   {
@@ -139,7 +139,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.21,
+   "ms": 0.2,
    "ok": true
   },
   {
@@ -147,7 +147,7 @@
    "expect": "ok",
    "grade": "full",
    "error": "",
-   "ms": 0.15,
+   "ms": 0.14,
    "ok": true
   },
   {
@@ -219,7 +219,7 @@
    "expect": "ok",
    "grade": "partial",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.16,
    "ok": true
   },
   {
@@ -243,7 +243,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.09,
+   "ms": 0.1,
    "ok": true
   },
   {
@@ -251,7 +251,7 @@
    "expect": "unmapped",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.4,
+   "ms": 0.31,
    "ok": true
   },
   {
@@ -259,7 +259,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.04,
+   "ms": 0.02,
    "ok": true
   },
   {
@@ -267,7 +267,7 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 658.61,
+   "ms": 661.55,
    "ok": true
   },
   {
@@ -275,14 +275,14 @@
    "expect": "ok",
    "grade": "unmapped",
    "error": "",
-   "ms": 0.17,
+   "ms": 0.2,
    "ok": true
   }
  ],
  "concurrency": {
   "threads": 4,
   "per_thread": 100,
-  "serial": "d8bebd414520e0ea93ca20573fe4fcc2cfc66887a9c024e4876dbf9fe38319b0",
+  "serial": "740242a4816022e45f18bf3cb3db01c6a27f8632b7d5b5ad6fa8260ca77ed972",
   "same": true,
   "errors": [],
   "seconds": 0.06
@@ -322,7 +322,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.78,
+   "gcc_s": 0.81,
    "lines": [
     "relu: 1 2 3 4 5 6"
    ],
@@ -351,7 +351,7 @@
    "compiled": true,
    "ran": true,
    "m2c_s": 0.03,
-   "gcc_s": 0.79,
+   "gcc_s": 0.81,
    "lines": [
     "while_acc: 10"
    ],
@@ -378,813 +378,821 @@
  ],
  "big": {
   "n": 1000000,
-  "front_s": 154.8,
-  "rate": 6459.0,
+  "front_s": 160.8,
+  "rate": 6220.0,
   "counts": {
-   "full": 978262,
+   "full": 978496,
    "partial": 0,
-   "unmapped": 21738
+   "unmapped": 21504
   },
   "hir": {
-   "same": 978262,
+   "same": 978496,
    "passthrough": 0,
    "mismatch": 0,
-   "n/a": 21738,
+   "n/a": 21504,
    "error": 0
   },
   "shapes": {
    "scalar_add": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "scalar_chain": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "scalar_mul": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "vec_scale": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "vec_add": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "reduce_sum": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "reduce_mean": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "reduce_max": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "reduce_min": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "reduce_prod": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_abs": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_sqrt": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_sin": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_cos": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_exp": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_log": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_floor": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_round": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_mod": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "shape_numel": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "shape_length": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "shape_size": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "shape_isempty": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "logic_all": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "logic_any": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "index_elem": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "slice_range": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "slice_col": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "transpose_v": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "flatten": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "mask": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "find": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "fill": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "hcat": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "vcat": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "setdiff": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "loop_acc": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "loop_if": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "while_acc": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "matmul": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_all": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_any": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_ceil": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_tan": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_log2": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_log10": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "math_mod_var": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "vec_div": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "sq_sum": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "if_chain": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "mask_sum": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "range_vec": {
-    "n": 10870,
-    "full": 10870,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10870,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "find_count": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "index2d": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "row_slice": {
-    "n": 21738,
-    "full": 21738,
+    "n": 21505,
+    "full": 21505,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 21738,
+    "hir_same": 21505,
     "hir_mismatch": 0
    },
    "col_range": {
-    "n": 21738,
-    "full": 21738,
+    "n": 21505,
+    "full": 21505,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 21738,
+    "hir_same": 21505,
     "hir_mismatch": 0
    },
    "setidx2d": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isequal": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isequalk": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isinf": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isnan": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isnumeric": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "isreal": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "nnz": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10753,
+    "full": 10753,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10753,
     "hir_mismatch": 0
    },
    "matmul2d": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "matmul_annot": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "matmul_rect": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "elemwise2d": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "switch_case": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "sum_dim1": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "transpose2d": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "while_nested": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_eq": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_ne": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_gt": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_ge": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_lt": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cmp_le": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "logic_and": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "logic_or": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "diff_v": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "pow_v": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "scalar_i64": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "reshape_v": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "hilbert_env": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "find_eq": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "sum_dim2": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "mean_dim2": {
-    "n": 10869,
-    "full": 10869,
+    "n": 10752,
+    "full": 10752,
     "partial": 0,
     "unmapped": 0,
-    "hir_same": 10869,
+    "hir_same": 10752,
+    "hir_mismatch": 0
+   },
+   "win_hann": {
+    "n": 10752,
+    "full": 10752,
+    "partial": 0,
+    "unmapped": 0,
+    "hir_same": 10752,
     "hir_mismatch": 0
    },
    "cell_lit": {
-    "n": 10869,
+    "n": 10752,
     "full": 0,
     "partial": 0,
-    "unmapped": 10869,
+    "unmapped": 10752,
     "hir_same": 0,
     "hir_mismatch": 0
    },
    "struct_lit": {
-    "n": 10869,
+    "n": 10752,
     "full": 0,
     "partial": 0,
-    "unmapped": 10869,
+    "unmapped": 10752,
     "hir_same": 0,
     "hir_mismatch": 0
    }
   },
   "ops": {
-   "OP-ADD": 97827,
-   "OP-MUL": 65219,
-   "OP-INDEX": 43480,
-   "OP-SUB": 32609,
-   "OP-SUM": 32609,
-   "OP-MATMUL": 32607,
-   "OP-MOD": 21740,
-   "OP-NUMEL": 21740,
-   "OP-ALL": 21740,
-   "OP-ANY": 21740,
-   "OP-FILLA": 21740,
-   "OP-SETIDX": 21740,
-   "OP-TRANSPOSE": 21739,
-   "OP-FIND3": 21739,
-   "OP-ROW": 21738,
-   "OP-COLRANGE": 21738,
-   "OP-MEAN": 10870,
-   "OP-MAX": 10870,
-   "OP-MIN": 10870,
-   "OP-PROD": 10870,
-   "OP-ABS": 10870,
-   "OP-SQRT": 10870,
-   "OP-SIN": 10870,
-   "OP-COS": 10870,
-   "OP-EXP": 10870,
-   "OP-LOG": 10870,
-   "OP-FLOOR": 10870,
-   "OP-ROUND": 10870,
-   "OP-LENGTH": 10870,
-   "OP-SIZE": 10870,
-   "OP-ISEMPTY": 10870,
-   "OP-SLICE": 10870,
-   "OP-COL": 10870,
-   "OP-FLATTEN": 10870,
-   "OP-MASK": 10870,
-   "OP-FIND": 10870,
-   "OP-HCAT": 10870,
-   "OP-VCAT": 10870,
-   "OP-SETDIFF": 10870,
-   "OP-CEIL": 10870,
-   "OP-TAN": 10870,
-   "OP-LOG2": 10870,
-   "OP-LOG10": 10870,
-   "OP-DIV": 10870,
-   "OP-RANGE": 10870,
-   "OP-IDX2": 10869,
-   "OP-SETIDX2": 10869,
-   "OP-ISEQUAL": 10869,
-   "OP-ISEQUALK": 10869,
-   "OP-ISINF": 10869,
-   "OP-ISNAN": 10869,
-   "OP-ISNUMERIC": 10869,
-   "OP-ISREAL": 10869,
-   "OP-NNZ": 10869,
-   "OP-EQ": 10869,
-   "OP-NE": 10869,
-   "OP-GT": 10869,
-   "OP-GE": 10869,
-   "OP-LT": 10869,
-   "OP-LE": 10869,
-   "OP-AND": 10869,
-   "OP-OR": 10869,
-   "OP-DIFF": 10869,
-   "OP-POW": 10869,
-   "OP-SCALAR": 10869,
-   "OP-RESHAPE": 10869,
-   "OP-HILBERTENV": 10869,
-   "OP-FIND2": 10869,
-   "OP-SUM2": 10869,
-   "OP-MEAN2": 10869
+   "OP-ADD": 96774,
+   "OP-MUL": 96773,
+   "OP-SUB": 64514,
+   "OP-INDEX": 43012,
+   "OP-SUM": 32258,
+   "OP-TRANSPOSE": 32257,
+   "OP-MATMUL": 32256,
+   "OP-MOD": 21506,
+   "OP-NUMEL": 21506,
+   "OP-ALL": 21506,
+   "OP-ANY": 21506,
+   "OP-FILLA": 21506,
+   "OP-SETIDX": 21506,
+   "OP-FIND3": 21506,
+   "OP-COS": 21505,
+   "OP-LENGTH": 21505,
+   "OP-DIV": 21505,
+   "OP-RANGE": 21505,
+   "OP-ROW": 21505,
+   "OP-COLRANGE": 21505,
+   "OP-MEAN": 10753,
+   "OP-MAX": 10753,
+   "OP-MIN": 10753,
+   "OP-PROD": 10753,
+   "OP-ABS": 10753,
+   "OP-SQRT": 10753,
+   "OP-SIN": 10753,
+   "OP-EXP": 10753,
+   "OP-LOG": 10753,
+   "OP-FLOOR": 10753,
+   "OP-ROUND": 10753,
+   "OP-SIZE": 10753,
+   "OP-ISEMPTY": 10753,
+   "OP-SLICE": 10753,
+   "OP-COL": 10753,
+   "OP-FLATTEN": 10753,
+   "OP-MASK": 10753,
+   "OP-FIND": 10753,
+   "OP-HCAT": 10753,
+   "OP-VCAT": 10753,
+   "OP-SETDIFF": 10753,
+   "OP-CEIL": 10753,
+   "OP-TAN": 10753,
+   "OP-LOG2": 10753,
+   "OP-LOG10": 10753,
+   "OP-IDX2": 10753,
+   "OP-SETIDX2": 10753,
+   "OP-ISEQUAL": 10753,
+   "OP-ISEQUALK": 10753,
+   "OP-ISINF": 10753,
+   "OP-ISNAN": 10753,
+   "OP-ISNUMERIC": 10753,
+   "OP-ISREAL": 10753,
+   "OP-NNZ": 10753,
+   "OP-EQ": 10752,
+   "OP-NE": 10752,
+   "OP-GT": 10752,
+   "OP-GE": 10752,
+   "OP-LT": 10752,
+   "OP-LE": 10752,
+   "OP-AND": 10752,
+   "OP-OR": 10752,
+   "OP-DIFF": 10752,
+   "OP-POW": 10752,
+   "OP-SCALAR": 10752,
+   "OP-RESHAPE": 10752,
+   "OP-HILBERTENV": 10752,
+   "OP-FIND2": 10752,
+   "OP-SUM2": 10752,
+   "OP-MEAN2": 10752
   },
   "op_kinds": 70,
   "ops_registered": 71,
@@ -1196,14 +1204,14 @@
   ],
   "ops_uncovered": [],
   "unmapped_kinds": {
-   "cell": 10869,
-   "strlit": 10869
+   "cell": 10752,
+   "strlit": 10752
   },
   "stage_s": {
-   "lower_s": 96.3,
-   "hir_s": 41.6,
+   "lower_s": 99.6,
+   "hir_s": 44.2,
    "emit_s": 0.0,
-   "total_s": 137.9
+   "total_s": 143.8
   },
   "stage_runs": {
    "normalize": 1000000,
@@ -1221,203 +1229,203 @@
   "memory": [
    {
     "i": 25000,
-    "rss_mb": 41.3,
-    "t": 3.9
+    "rss_mb": 41.8,
+    "t": 4.0
    },
    {
     "i": 50000,
-    "rss_mb": 54.6,
-    "t": 7.7
+    "rss_mb": 55.8,
+    "t": 8.0
    },
    {
     "i": 75000,
-    "rss_mb": 68.6,
-    "t": 11.6
+    "rss_mb": 69.9,
+    "t": 12.1
    },
    {
     "i": 100000,
-    "rss_mb": 81.6,
-    "t": 15.4
+    "rss_mb": 83.2,
+    "t": 16.1
    },
    {
     "i": 125000,
-    "rss_mb": 82.8,
-    "t": 19.3
+    "rss_mb": 84.2,
+    "t": 20.2
    },
    {
     "i": 150000,
-    "rss_mb": 82.8,
-    "t": 23.1
+    "rss_mb": 84.2,
+    "t": 24.2
    },
    {
     "i": 175000,
-    "rss_mb": 82.8,
-    "t": 27.0
+    "rss_mb": 84.2,
+    "t": 28.3
    },
    {
     "i": 200000,
-    "rss_mb": 82.8,
-    "t": 30.8
+    "rss_mb": 84.3,
+    "t": 32.4
    },
    {
     "i": 225000,
-    "rss_mb": 82.8,
-    "t": 34.6
+    "rss_mb": 84.3,
+    "t": 36.5
    },
    {
     "i": 250000,
-    "rss_mb": 82.8,
-    "t": 38.5
+    "rss_mb": 84.3,
+    "t": 40.6
    },
    {
     "i": 275000,
-    "rss_mb": 82.8,
-    "t": 42.3
+    "rss_mb": 84.3,
+    "t": 44.6
    },
    {
     "i": 300000,
-    "rss_mb": 82.8,
-    "t": 46.2
+    "rss_mb": 84.3,
+    "t": 48.6
    },
    {
     "i": 325000,
-    "rss_mb": 82.8,
-    "t": 50.0
+    "rss_mb": 84.3,
+    "t": 52.7
    },
    {
     "i": 350000,
-    "rss_mb": 82.8,
-    "t": 53.8
+    "rss_mb": 84.3,
+    "t": 56.6
    },
    {
     "i": 375000,
-    "rss_mb": 82.8,
-    "t": 57.6
+    "rss_mb": 84.3,
+    "t": 60.5
    },
    {
     "i": 400000,
-    "rss_mb": 82.8,
-    "t": 61.5
+    "rss_mb": 84.3,
+    "t": 64.5
    },
    {
     "i": 425000,
-    "rss_mb": 82.8,
-    "t": 65.3
+    "rss_mb": 84.3,
+    "t": 68.5
    },
    {
     "i": 450000,
-    "rss_mb": 82.8,
-    "t": 69.2
+    "rss_mb": 84.3,
+    "t": 72.5
    },
    {
     "i": 475000,
-    "rss_mb": 82.8,
-    "t": 73.0
+    "rss_mb": 84.3,
+    "t": 76.6
    },
    {
     "i": 500000,
-    "rss_mb": 82.8,
-    "t": 76.9
+    "rss_mb": 84.3,
+    "t": 80.7
    },
    {
     "i": 525000,
-    "rss_mb": 82.8,
-    "t": 80.8
-   },
-   {
-    "i": 550000,
-    "rss_mb": 82.8,
+    "rss_mb": 84.3,
     "t": 84.7
    },
    {
+    "i": 550000,
+    "rss_mb": 84.3,
+    "t": 88.8
+   },
+   {
     "i": 575000,
-    "rss_mb": 82.8,
-    "t": 88.5
+    "rss_mb": 84.3,
+    "t": 92.8
    },
    {
     "i": 600000,
-    "rss_mb": 82.8,
-    "t": 92.4
+    "rss_mb": 84.3,
+    "t": 96.7
    },
    {
     "i": 625000,
-    "rss_mb": 82.8,
-    "t": 96.3
+    "rss_mb": 84.3,
+    "t": 100.7
    },
    {
     "i": 650000,
-    "rss_mb": 82.8,
-    "t": 100.1
+    "rss_mb": 84.3,
+    "t": 104.7
    },
    {
     "i": 675000,
-    "rss_mb": 82.8,
-    "t": 104.1
+    "rss_mb": 84.3,
+    "t": 108.7
    },
    {
     "i": 700000,
-    "rss_mb": 82.8,
-    "t": 108.0
+    "rss_mb": 84.3,
+    "t": 112.7
    },
    {
     "i": 725000,
-    "rss_mb": 82.8,
-    "t": 111.9
+    "rss_mb": 84.3,
+    "t": 116.7
    },
    {
     "i": 750000,
-    "rss_mb": 82.8,
-    "t": 115.8
+    "rss_mb": 84.3,
+    "t": 120.7
    },
    {
     "i": 775000,
-    "rss_mb": 82.8,
-    "t": 119.8
+    "rss_mb": 84.3,
+    "t": 124.7
    },
    {
     "i": 800000,
-    "rss_mb": 82.8,
-    "t": 123.7
+    "rss_mb": 84.3,
+    "t": 128.7
    },
    {
     "i": 825000,
-    "rss_mb": 82.8,
-    "t": 127.5
+    "rss_mb": 84.3,
+    "t": 132.7
    },
    {
     "i": 850000,
-    "rss_mb": 82.8,
-    "t": 131.4
+    "rss_mb": 84.3,
+    "t": 136.7
    },
    {
     "i": 875000,
-    "rss_mb": 82.8,
-    "t": 135.3
+    "rss_mb": 84.3,
+    "t": 140.6
    },
    {
     "i": 900000,
-    "rss_mb": 82.8,
-    "t": 139.2
+    "rss_mb": 84.3,
+    "t": 144.6
    },
    {
     "i": 925000,
-    "rss_mb": 82.8,
-    "t": 143.1
+    "rss_mb": 84.3,
+    "t": 148.7
    },
    {
     "i": 950000,
-    "rss_mb": 82.8,
-    "t": 147.0
+    "rss_mb": 84.3,
+    "t": 152.8
    },
    {
     "i": 975000,
-    "rss_mb": 82.8,
-    "t": 150.9
+    "rss_mb": 84.3,
+    "t": 156.8
    },
    {
     "i": 1000000,
-    "rss_mb": 82.8,
-    "t": 154.8
+    "rss_mb": 84.3,
+    "t": 160.8
    }
   ],
   "c": {
@@ -1426,332 +1434,332 @@
    "compiled": 250,
    "ran": 250,
    "functions": 100000,
-   "numeric_checked": 83776,
-   "numeric_ok": 83776,
+   "numeric_checked": 82854,
+   "numeric_ok": 82854,
    "numeric_skipped": 0,
    "skip_reasons": {},
    "per_shape": {
     "scalar_add": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "scalar_chain": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "scalar_mul": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "vec_scale": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "vec_add": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "reduce_sum": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "reduce_mean": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "reduce_max": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "reduce_min": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "reduce_prod": {
-     "checked": 1112,
+     "checked": 1099,
      "skipped": 0
     },
     "math_abs": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_sqrt": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_sin": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_cos": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_exp": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_log": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_floor": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_round": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_mod": {
-     "checked": 666,
+     "checked": 663,
      "skipped": 0
     },
     "shape_numel": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "shape_length": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "shape_size": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "shape_isempty": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "logic_all": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "logic_any": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "index_elem": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "slice_range": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "slice_col": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "flatten": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "mask": {
-     "checked": 888,
+     "checked": 876,
      "skipped": 0
     },
     "find": {
-     "checked": 888,
+     "checked": 877,
      "skipped": 0
     },
     "hcat": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "vcat": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "loop_acc": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "while_acc": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "matmul": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_all": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_any": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_ceil": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_tan": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_log2": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_log10": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "math_mod_var": {
-     "checked": 666,
+     "checked": 659,
      "skipped": 0
     },
     "vec_div": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "sq_sum": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "if_chain": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "mask_sum": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "isequal": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "isequalk": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "isnumeric": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "isreal": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "nnz": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "matmul2d": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "matmul_annot": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "matmul_rect": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "col_range": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "row_slice": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "elemwise2d": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "switch_case": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "sum_dim1": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "transpose2d": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "while_nested": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_eq": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_ne": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_gt": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_ge": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_lt": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "cmp_le": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "logic_and": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "logic_or": {
-     "checked": 1111,
+     "checked": 1099,
      "skipped": 0
     },
     "diff_v": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "pow_v": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "scalar_i64": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "hilbert_env": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "sum_dim2": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "mean_dim2": {
-     "checked": 1111,
+     "checked": 1098,
      "skipped": 0
     },
     "fill": {
-     "checked": 222,
+     "checked": 218,
      "skipped": 0
     },
     "loop_if": {
-     "checked": 222,
+     "checked": 218,
      "skipped": 0
     },
     "range_vec": {
-     "checked": 222,
+     "checked": 221,
      "skipped": 0
     }
    },
    "shape_breadth": 79,
    "input_patterns": 5,
    "jobs": 8,
-   "wall_s": 170.0,
+   "wall_s": 170.3,
    "profile_count": {
     "2x-3": 20000,
     "1e-12x+0": 20000,
@@ -1760,8 +1768,8 @@
     "1x+1": 20000
    },
    "mismatch_samples": [],
-   "gcc_s": 1309.8,
-   "m2c_s": 13.0
+   "gcc_s": 1313.4,
+   "m2c_s": 12.8
   },
   "c_samples": [
    {
@@ -1780,14 +1788,14 @@
    {
     "batch": 1,
     "lines": [
-     "x: assumed shape [4]",
-     "k: assumed shape [4]",
      "f408: 0",
      "x: assumed shape [4]",
      "k: assumed shape [4]",
-     "f409: 1",
-     "f410: 0 1 1 1",
-     "f411: 0 9.9999999999999998e-13 2e-12 3.0000000000000001e-12"
+     "f409: error",
+     "f410: 0",
+     "x: assumed shape [4]",
+     "k: assumed shape [4]",
+     "f411: 0 9.9999999999999992e-25 3.9999999999999997e-24 9.000000000000001e-24"
     ]
    }
   ]

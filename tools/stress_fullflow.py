@@ -106,6 +106,7 @@ ELEMENTWISE = frozenset((
     # 2027-01-02：比较/逻辑/幂/形状/包络等已实现算子各加一条独立形状（补 op_kinds 覆盖）
     "cmp_eq", "cmp_ne", "cmp_gt", "cmp_ge", "cmp_lt", "cmp_le",
     "logic_and", "logic_or", "pow_v", "reshape_v", "hilbert_env",
+    "win_hann",
 ))
 
 
@@ -267,6 +268,9 @@ SHAPES = (
                             "y = sum(A, 2);")),
     ("mean_dim2", lambda r: ("% @m2c shape A 2,3\n% @m2c shape y 2,1\n"
                              "y = mean(A, 2);")),
+    # 真实函数里的窗表达式（computeFFT 的 hann 窗）：范围+转置嵌在 cos() 实参里
+    ("win_hann", lambda r: ("N = length(x);\n"
+                            "y = 0.5 * (1 - cos(2 * pi * (0:N-1)' / (N - 1)));")),
     # 以下两类**按设计**无法完全降级：用来验证「拒绝要如实说」
     ("cell_lit", lambda r: "y = {x, x};"),
     ("struct_lit", lambda r: "y = struct('a', x);"),

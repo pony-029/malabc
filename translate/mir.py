@@ -1123,6 +1123,24 @@ def _materialize(side, emit, counter, src_line=None, shapes=None,
     side = (side or "").strip()
     if not side:
         return None
+    # **`(lo:hi)'` 作为操作数**（2027-01-02）：`win = 0.5*(1 - cos(2*pi*(0:N-1)'/(N-1)))`
+    # 这类把"生成序列并转置"嵌在表达式里的写法。此前只有整句 `y = (lo:hi)'`
+    # 有专门分支（`_lower_paren_range_transpose`），一旦嵌进乘/除/函数实参就落
+    # call2。这里把它当成一个普通操作数先物化成临时量（OP-RANGE + OP-TRANSPOSE），
+    # 外层算术/调用照常降级。端点须无括号/冒号（与整句分支同一边界）。
+    mrt = re.match(r"^\(\s*([^():]+?)\s*:\s*([^():]+?)\s*\)'\s*$", side)
+    if mrt:
+        lo = _materialize(mrt.group(1), emit, counter, src_line, shapes, fnames)
+        hi = _materialize(mrt.group(2), emit, counter, src_line, shapes, fnames)
+        if lo is None or hi is None:
+            return None
+        counter[0] += 1
+        rng = "__rng%d" % counter[0]
+        emit("op:OP-RANGE:%s:%s:%s" % (rng, lo, hi))
+        counter[0] += 1
+        tr = "__tr%d" % counter[0]
+        emit("op:OP-TRANSPOSE:%s:%s" % (tr, rng))
+        return tr
     if not _split_top(side):
         mc = _CTOR_OPERAND_RE.match(side)
         if mc:
@@ -1161,6 +1179,28 @@ def _lower_expr(lhs, expr, fnames, emit, counter, src_line, shapes=None):
         spine.append((op, _strip_outer_parens(right)))
         cur = _strip_outer_parens(left)
     if not spine:
+        # 单个函数调用但实参不是裸名/数字：`y = cos(2*pi*(0:N-1)'/(N-1))`。
+        # 先把实参整体物化成临时量（支持嵌套括号/转置/范围），再按单参算子发射。
+        # 此前 _split_top 为空 ⇒ 直接 False ⇒ 整句落 call2 unmapped。
+        mc = re.match(r"^([A-Za-z_]\w*)\s*\((.*)\)\s*$", expr.strip())
+        if mc:
+            fname, arg = mc.group(1), mc.group(2).strip()
+            _pool = (fname in fnames) if fnames else False
+            if not _pool:
+                _probe = operators.parse_line("%s = %s(__p);" % (lhs, fname))
+                _pool = (_probe is not None and _probe["operator"] != "OP-INDEX")
+            if _pool and arg and not re.match(
+                    r"^(?:[A-Za-z_]\w*|-?\d+(?:\.\d+)?)$", arg):
+                tmp = _materialize(arg, emit, counter, src_line, shapes, fnames)
+                if tmp is not None:
+                    use = operators.parse_line("%s = %s(%s);" % (lhs, fname, tmp))
+                    if use is not None and use["operator"] != "OP-INDEX":
+                        emit("op:%s:%s:%s"
+                             % (use["operator"], lhs, ":".join(use["args"])))
+                        return True
+                    if fnames and fname in fnames:
+                        emit("call:%s:%s:%s" % (lhs, fname, tmp))
+                        return True
         return False
 
     acc = _materialize(cur, emit, counter, src_line, shapes, fnames)
@@ -4444,6 +4484,15 @@ def _selftest(argv=None):
     _rchain, _ = to_mir("function y=f(N,fs)\ny=(0:N-1)' * fs / N;\nend\n")
     chk(_rchain.count("OP-MUL") >= 1 and _rchain.count("OP-DIV") >= 1 and "unmapped:" not in _rchain,
         "range+转置后链式 */ 标量因子降级")
+    _win, _ = to_mir("function y=f(N)\n"
+                     "y=0.5 * (1 - cos(2 * pi * (0:N-1)' / (N - 1)));\nend\n")
+    chk("OP-COS" in _win and "OP-RANGE" in _win and "OP-TRANSPOSE" in _win
+        and "unmapped:" not in _win,
+        "嵌套范围转置在 cos() 实参里应降级（hann 窗表达式），不再落 call2")
+    _win2, _ = to_mir("function y=f(N)\n"
+                      "y=0.54 - 0.46 * cos(2 * pi * (0:N-1)' / (N - 1));\nend\n")
+    chk("OP-COS" in _win2 and "unmapped:" not in _win2,
+        "hamming 窗表达式应降级，不再落 call2")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")
