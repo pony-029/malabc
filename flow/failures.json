@@ -6421,6 +6421,17 @@
    "symptom": "空数组谓词/归约修完后测二元广播：VM bcast([0],[1]) 返回 None（[] + 标量 不可算）；C mlc_bcast_shape([0],[1]) 得 shape[1] 且二元算子 MLC_ERR；与 MATLAB [] + 2 = [] 不符。",
    "title": "空维广播规则错用 max(0,1)=1：[] + 标量被拒（MATLAB 应得 []）",
    "witness": "translate/mir_eval.py"
+  },
+  {
+   "commit": "e735241b",
+   "id": "F585",
+   "root_cause": "冒号（范围）优先级低于加减，但 _split_top 不看冒号；_materialize 的冒号处理只覆盖带括号形态；修正须在脊柱循环先判顶层冒号。",
+   "rule": "新运算符加入表达式层时必须同步优先级与括号处理，并加\"括号/嵌套/优先级\"自证；范围冒号低于加减(0:k-1=0:(k-1))，三段 range 保持显式拒绝。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "C75 探针 (0:k-1)*2（k=4）实际得到 5 个元素 [-2,0,2,4,6]：_lower_expr 脊柱先按 * 拆，左侧剥括号得 0:k-1，又被 _split_top 按 - 拆成 (0:k)-1，发出 OP-RANGE:0:k + OP-SUB 1；C/VM 一起算错。",
+   "title": "范围表达式冒号优先级：括号剥离后 0:k-1 被拆成 (0:k)-1（错义 MIR）",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
