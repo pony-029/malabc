@@ -6432,6 +6432,17 @@
    "symptom": "C75 探针 (0:k-1)*2（k=4）实际得到 5 个元素 [-2,0,2,4,6]：_lower_expr 脊柱先按 * 拆，左侧剥括号得 0:k-1，又被 _split_top 按 - 拆成 (0:k)-1，发出 OP-RANGE:0:k + OP-SUB 1；C/VM 一起算错。",
    "title": "范围表达式冒号优先级：括号剥离后 0:k-1 被拆成 (0:k)-1（错义 MIR）",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "6135637f",
+   "id": "F586",
+   "root_cause": "bench 扫描对每条记录调用 cosine(q,v)，重复计算 q 范数与每条 v 范数（2 次 sqrt+2 次平方和）；知识库增长/机器慢后越过 200ms。",
+   "rule": "性能基准必须由真实扫描计时守住；范数预计算/索引携带，扫描仅点积；慢档基准卡线时做算法级优化而不是调阈值。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "fix_roundtrip 全量 --record 在 C30 失败：vec_memory bench n=20000 实测 217–221ms（阈值 <200ms），输出无 OK(<200ms)；fast 档正常（C30 是慢档）。",
+   "title": "向量基准退化 221ms 超 200ms 预算（每条重算 q/v 范数）",
+   "witness": "tools/vec_memory.py"
   }
  ],
  "groups": {
