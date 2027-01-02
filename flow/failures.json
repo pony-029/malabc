@@ -6333,6 +6333,17 @@
    "symptom": "F575 登记后手工修订 flow/failures.json 中的文字（去掉被 shell 吞掉的空词），随后 check_all 中 check_brain_growth 红：BG6 flow\\failures.json 比感知新（registry 改过之后没重跑 brain senses）。",
    "title": "手工修订 failures.json 文案后没重跑 brain senses，BG6 判红",
    "witness": "flow/brain-state.json"
+  },
+  {
+   "commit": "fd124d8a",
+   "id": "F577",
+   "root_cause": "数值 case 的 _cond_side 对简单值不发射语句，所以旧路径没有暴露顺序问题；字符串 case 会发射多条 const/ISEQUAL，被当成纯参数先算了。",
+   "rule": "任何会发射多条语句的分支条件必须先发 else 再发条件 op；多分支探针必须至少选一次第二分支（首分支通过不代表分支链正确）。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "实现字符串 switch lower(w) + case 时，第二个 case 的 const/OP-ISEQUAL 在 else 之前发射：MIR 被解析成 if(cond1){...;cond2}{...}；探针 HANN 命中首分支正常，Rect/abcd 在 Python VM 返回 None（C 侧同样错）。",
+   "title": "多分支 if 链的辅助 op 发在 else 之前，后续 case 条件被并进第一个 then",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
