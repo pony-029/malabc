@@ -1360,6 +1360,22 @@ def case_empty_predicate_semantics():
     assert "all_nz ? 1.0 : 0.0" in src, "C 端 all([]) 语义未修（应去掉 n > 0 前置）"
 
 
+def case_empty_reduce_semantics():
+    """空数组归约：sum([])=0, prod([])=1, mean([])=NaN；max([]) 保持显式边界。"""
+    from translate import mir_eval as ME
+    e = ME.Arr([], [0])
+    assert list(ME.apply_op("OP-SUM", [e]).data) == [0.0], "sum([]) 应为 0"
+    assert list(ME.apply_op("OP-PROD", [e]).data) == [1.0], "prod([]) 应为 1"
+    m = ME.apply_op("OP-MEAN", [e])
+    assert m is not None and len(m.data) == 1 and m.data[0] != m.data[0], \
+        "mean([]) 应为 NaN"
+    assert ME.apply_op("OP-MAX", [e]) is None, "max([]) 保持显式 None 边界"
+    src = io.open(os.path.join(ROOT, "c_runtime", "src", "mlc_ops.c"),
+                  encoding="utf-8", errors="replace").read()
+    assert "空数组 sum([]) = 0" in src and "mean([]) = NaN" in src, \
+        "C 端空数组归约语义标记缺失"
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1768,6 +1784,7 @@ CASES = (
     ("C70", "第七切片 yaml_remove_comment_end：yr gate 绿(7/7) 且 selftest 抓篡改", case_seventh_slice_yr_gate),
     ("C71", "第八切片 isarray_json：ia gate 绿(3/3 含空数组) 且 selftest 抓篡改", case_eighth_slice_ia_gate),
     ("C72", "空数组谓词：any([])=0 / all([])=1 / nnz([])=0（VM+C 双端）", case_empty_predicate_semantics),
+    ("C73", "空数组归约：sum([])=0 / prod([])=1 / mean([])=NaN（max 保持边界）", case_empty_reduce_semantics),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1844,6 +1861,7 @@ BEFORE = {
     "C70": "m2c 同名入参+返回值（function valend = f(...,valend)）：索引读取用了旧入参 valend.data 而非更新中的 valend_out（trim 循环 C/VM 差 1）；且 gate/selftest 缺第七切片 yr:",
     "C71": "C 运行时 mlc_pred_f64 要求 a->data!=NULL ⇒ isnumeric/isreal(empty) 返回 MLC_ERR，而 VM 返回 1；isarray_json 空数组 case C 状态 error；且 gate/selftest 缺第八切片 ia:",
     "C72": "空数组 any/all/nnz：C 端 a->data==NULL 直接 MLC_ERR；VM 端 all([]) 因 `d and all(...)` 得 0（MATLAB 应为 1）；双端都不一致",
+    "C73": "空数组归约：VM _reduce 遇空 data 直接 None（sum([])/prod([])/mean([]) 全不可算）；C sum/mean 对空数组 MLC_ERR（prod 已为 1）；MATLAB sum([])=0/prod([])=1/mean([])=NaN",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

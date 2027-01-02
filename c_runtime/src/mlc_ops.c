@@ -946,20 +946,26 @@ mlc_status mlc_op_sum(const mlc_array *a, mlc_array *out)
     }
     pa = (const double *)a->data;
     po = (double *)out->data;
-    if (pa == NULL || po == NULL) {
+    if (po == NULL) {
         return MLC_ERR;
     }
     if (a->ndim == 1) {
         double acc = 0.0;
         n = mlc_array_numel(a);
-        if (n <= 0 || mlc_array_numel(out) != 1) {
+        if (n < 0 || mlc_array_numel(out) != 1) {
+            return MLC_ERR;
+        }
+        if (n > 0 && pa == NULL) {
             return MLC_ERR;
         }
         for (i = 0; i < n; ++i) {
             acc += pa[i];
         }
-        po[0] = acc;
+        po[0] = acc;               /* 空数组 sum([]) = 0（MATLAB 语义） */
         return MLC_OK;
+    }
+    if (pa == NULL) {
+        return MLC_ERR;
     }
     if (a->ndim == 2) {
         int64_t rows = a->shape[0], cols = a->shape[1];
@@ -1037,7 +1043,16 @@ static mlc_status mlc_reduce_run(const mlc_array *a, mlc_array *out, int kind)
     }
     n = mlc_array_numel(a);
     if (n <= 0) {
-        return MLC_ERR;             /* 空输入：诚实报错，不返回 0/NaN */
+        if (kind == 0 && a->ndim == 1) {
+            /* mean([]) = NaN（MATLAB 语义）；max/min 空仍显式报错 */
+            po = (double *)out->data;
+            if (po == NULL) {
+                return MLC_ERR;
+            }
+            po[0] = 0.0 / 0.0;
+            return MLC_OK;
+        }
+        return MLC_ERR;
     }
     pa = (const double *)a->data;
     po = (double *)out->data;

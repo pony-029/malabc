@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "860a5e777d8e332a618ebe15d724eded77ce9e41",
+  "commit": "71d198a0649806ca040148fe270b14bb6764863b",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "90f51c812c73ef1d2e673baf377db911f40dc4607a0a90068d9630ebfeeb898d",
+  "ledger_digest": "7095ae29a3ad968efdc7cfab179937a20c97f29fa6ae801ecfa2acfe9ae42e01",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "92db58a2acd6ce932e886d5347fcd080e37c69dec577b0e1969c23784045f811",
-    "mapping_pilot_ledger.json": "74aaeb3f42a5274c8e85f2ce8ab1ec8f3b310c8bf1123a92c7a62147ef6ff3c2",
-    "corevm_parity_ledger.json": "a373ad67aea51eb935fee5a81329f3368a9b0913b54774b5460c592a97f3f264",
-    "contracts_consistency_ledger.json": "a04d2d3e3c69468d9d0454e04ddb2ac63ac264bf6b37a93fbf578e3864f50064",
-    "verify_chain_ledger.json": "1c57a4125cf89551aa6eb8bd559537d377ddce9b3e815fad421b180bb438158a",
+    "workspace_pilot_ledger.json": "12364688540e60395680cdbb634a5a5e06be626fb273290b4fb83915a3841ee1",
+    "mapping_pilot_ledger.json": "03c5a95bbe8309a08ae6b75c2a13a0bad49cf44e9b492a95e84de900b6cb5292",
+    "corevm_parity_ledger.json": "9eacb6d4b6cc5afebb78c5753b5a970417f672c28190ab8205621701e3166b60",
+    "contracts_consistency_ledger.json": "99dbe8b300e11e2c045cadef6559033157dfdc19722becf69779223f3c6dee28",
+    "verify_chain_ledger.json": "e9c933846b847f981e80f40175a4cc6056a4aeba1d8f76f7b223233a7e270b8e",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -1212,11 +1212,11 @@
     "kernel": "15/15",
     "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 135,
+    "generation": 136,
     "eol_files": 907,
     "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "56d97ef27e0a32cd215cf4d3e92b8d13c4af76485c2d4c13afd6a56598872617"
+  "content_sha256": "6a16d860e23cc61122db69d3b58be8918a97fac08a1b65f833b31e3d3674ce01"
 }

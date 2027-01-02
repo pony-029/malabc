@@ -72,4 +72,4 @@ Capability（FsRead/FsWrite/Net/Process/Env/Time）显式授权与审计；每 S
 - **legacy C 字符实参边界**：f64-only C 切片不表达 MATLAB `char`/`string` 对象；`Call/Call2` 的字符字面量仅物化为 `1×N` ASCII/码点 `mlc_array` 临时实参（`tests/test_multi_return.py` 有 build+gcc+run 夹具），不得据此宣称完整 char/string 语义。
 - **能力矩阵**：`flow/fullscale_r1594/capability_matrix.json` 由 `python contracts/capability_matrix.py --write` 生成，覆盖值为 58 项（unsupported_registry 40 / matlab_core 17 / implementation_detail 1 / superset_extension 3）；`verify_all` 含 `VERIFY-ALL-CAPABILITY-MATRIX`，`--selftest-red` 对层篡改与覆盖缺口做双向红蓝自证。
 
-<!-- CHAIN-ANCHOR generation=135 sha=b76577f1a80ab4ac940e7f4e15fd7f9973e0e5e5ecc556e82efd5a254417fcb3 -->
+<!-- CHAIN-ANCHOR generation=136 sha=1b5a538f96cdf883a2e576212754d159e829e1feb633ec2c33eadaed4e37d65e -->

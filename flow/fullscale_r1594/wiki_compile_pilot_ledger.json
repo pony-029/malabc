@@ -1,10 +1,10 @@
 {
   "schema": "wiki-compile-pilot/v1",
   "run_id": "FS-R1594-WIKI-COMPILE-PILOT-20261220",
-  "ts": "2027-01-02 20:52:33",
+  "ts": "2027-01-02 22:17:43",
   "wiki": {
     "path": "contracts/wiki/index.md",
-    "sha256": "6d9f6386f0005b285596fdfa0d0789ab93d643d9f5f3d4a7c5822715e7261dfe",
+    "sha256": "cfbaba01143af8947812531671b5c6ddbeb7c0fa9292504c48c09c3ad1801aa4",
     "mappings": 6,
     "workspaces": 3,
     "allocations": 11,

@@ -147,6 +147,13 @@ def _reduce(a, oid):
     """
     d = a.data
     if not d:
+        # 空数组归约（MATLAB 语义）：sum([])=0、prod([])=1、mean([])=NaN；max/min 空保持边界。
+        if oid == "OP-SUM":
+            return Arr([0.0], [1])
+        if oid == "OP-PROD":
+            return Arr([1.0], [1])
+        if oid == "OP-MEAN":
+            return Arr([float("nan")], [1])
         return None
     if oid == "OP-SUM":
         f = lambda xs: sum(xs)              # noqa: E731
