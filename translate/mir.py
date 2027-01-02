@@ -991,7 +991,16 @@ _SIDE_EFFECT_OK = frozenset((
     # 显式绘图 side-effect 策略：嵌入数值切片不产生绘图语义，独立调用丢弃并记录 dropped
     "figure", "plot", "title", "xlabel", "ylabel", "subplot", "sgtitle",
     "axis", "grid", "hold", "legend", "xlim", "ylim", "semilogx", "semilogy",
-    "stem", "bar", "scatter",
+    "stem", "bar", "scatter", "surf", "mesh", "shading", "view",
+    "colormap", "colorbar", "zlabel", "lighting", "material",
+    "camlight", "rotate3d",
+))
+
+#: 无括号绘图命令（`shading interp` / `colormap hot` / `hold on` / `grid on`）：
+#: 只在语句以 `命令 + 非赋值参数` 形态出现时丢弃，避免误伤变量/赋值。
+_PLOT_CMD_OK = frozenset((
+    "shading", "colormap", "view", "hold", "grid", "axis",
+    "lighting", "material", "camlight", "rotate3d",
 ))
 
 
@@ -1079,23 +1088,48 @@ def _split_top(expr):
     if "." in expr and (".*" in expr or "./" in expr or ".\\" in expr):
         return None
     depth = 0
-    best = None          # (优先级, 位置, 运算符)
-    for i, ch in enumerate(expr):
+    best = None          # (优先级, 位置, 运算符, 宽度)
+    i = 0
+    n = len(expr)
+    while i < n:
+        ch = expr[i]
         if ch == "(":
             depth += 1
         elif ch == ")":
             depth -= 1
-        elif depth == 0 and ch in "+-*/" and i > 0:
-            prev = expr[i - 1]
-            if prev in "+-*/(":      # 一元 +/- 或紧跟左括号
+        elif depth == 0 and i > 0:
+            if expr.startswith(".^", i):
+                # 元素级幂 `.^`（R1568）：优先级高于 * /（MATLAB：.^ 先于乘除）
+                if best is None or 3 <= best[0]:
+                    best = (3, i, ".^", 2)
+                i += 2
                 continue
-            prec = 1 if ch in "+-" else 2
-            if best is None or prec <= best[0]:
-                best = (prec, i, ch)
+            if ch in "+-*/":
+                prev = expr[i - 1]
+                if prev in "+-*/(":      # 一元 +/- 或紧跟左括号
+                    i += 1
+                    continue
+                prec = 1 if ch in "+-" else 2
+                if best is None or prec <= best[0]:
+                    best = (prec, i, ch, 1)
+        i += 1
     if best is None:
         return None
-    _, i, ch = best
-    return expr[:i].strip(), ch, expr[i + 1:].strip()
+    _, i, ch, w = best
+    return expr[:i].strip(), ch, expr[i + w:].strip()
+
+
+def _top_colons(expr):
+    """顶层（括号外）冒号位置：范围表达式 `lo:hi` 的冒号优先级低于加减。"""
+    pos, d = [], 0
+    for i, ch in enumerate(expr):
+        if ch in "([":
+            d += 1
+        elif ch in ")]":
+            d -= 1
+        elif ch == ":" and d == 0:
+            pos.append(i)
+    return pos
 
 
 #: `zeros(2,3)` / `ones(2,3)` —— 只认字面量维度（变量维度要运行期才知道，另说）
@@ -1150,6 +1184,30 @@ def _materialize(side, emit, counter, src_line=None, shapes=None,
         tr = "__tr%d" % counter[0]
         emit("op:OP-TRANSPOSE:%s:%s" % (tr, rng))
         return tr
+    # `(lo:hi)` 作为操作数（非转置）：`tVec = ((0:N-1) * hopSize) / fs` 等。
+    mrg = re.match(r"^\(\s*([^():]+?)\s*:\s*([^():]+?)\s*\)\s*$", side)
+    if mrg and not side.rstrip().endswith("'"):
+        lo = _materialize(mrg.group(1), emit, counter, src_line, shapes, fnames)
+        hi = _materialize(mrg.group(2), emit, counter, src_line, shapes, fnames)
+        if lo is None or hi is None:
+            return None
+        counter[0] += 1
+        rng = "__rng%d" % counter[0]
+        emit("op:OP-RANGE:%s:%s:%s" % (rng, lo, hi))
+        return rng
+    # 顶层单冒号 `lo:hi`（括号已剥后）：`(0:k-1) * 2` 的操作数物化成 OP-RANGE。
+    # 多冒号（`a:step:b` 三段 range）保持显式边界：不在这里猜步长。
+    if ":" in side and not side.rstrip().endswith("'"):
+        _cp = _top_colons(side)
+        if len(_cp) == 1:
+            lo = _materialize(side[:_cp[0]], emit, counter, src_line, shapes, fnames)
+            hi = _materialize(side[_cp[0] + 1:], emit, counter, src_line, shapes, fnames)
+            if lo is None or hi is None or lo == "" or hi == "":
+                return None
+            counter[0] += 1
+            rng = "__rng%d" % counter[0]
+            emit("op:OP-RANGE:%s:%s:%s" % (rng, lo, hi))
+            return rng
     if not _split_top(side):
         mc = _CTOR_OPERAND_RE.match(side)
         if mc:
@@ -1181,6 +1239,9 @@ def _lower_expr(lhs, expr, fnames, emit, counter, src_line, shapes=None):
     """
     spine, cur = [], expr
     while True:
+        if _top_colons(cur):
+            # 冒号（范围）优先级低于加减：`0:k-1` 是 0:(k-1)，不能按减法拆
+            break
         sp = _split_top(cur)
         if not sp:
             break
@@ -3904,6 +3965,13 @@ def to_mir(source, extra_names=None, header=True, skip_names=None,
                 _snip = " ".join(code.strip().split())[:60].replace("*/", "*_/")
                 out.append("# dropped: %s" % _snip)
                 continue
+            # 带裸参数的绘图命令：`shading interp;` / `colormap hot;` / `axis tight;`
+            _bcmd = re.match(r"^([A-Za-z_]\w*)\s+[^=|&()]+\s*;?\s*$",
+                             code.strip())
+            if _bcmd and _bcmd.group(1) in _PLOT_CMD_OK:
+                _snip = " ".join(code.strip().split())[:60].replace("*/", "*_/")
+                out.append("# dropped: %s" % _snip)
+                continue
             # 丢弃返回值的调用：`foo(a,b);`（本工程函数）—— 造临时量走 call 通道
             _vm = re.match(r"^([A-Za-z_]\w*)\s*\(([^()]*)\)\s*;?$", code)
             if _vm and _vm.group(1) in fnames:
@@ -4600,6 +4668,14 @@ def _selftest(argv=None):
                       "y=0.54 - 0.46 * cos(2 * pi * (0:N-1)' / (N - 1));\nend\n")
     chk("OP-COS" in _win2 and "unmapped:" not in _win2,
         "hamming 窗表达式应降级，不再落 call2")
+    _powexpr, _ = to_mir("function y=f(x)\ny = sum(x .^ 2);\nend\n")
+    chk("OP-POW" in _powexpr and "OP-SUM" in _powexpr and "unmapped:" not in _powexpr,
+        "sum(x .^ 2) 应降成 OP-POW + OP-SUM")
+    _rngop, _ = to_mir("function y=f(k)\ny = (0:k-1) * 2;\nend\n")
+    chk("OP-RANGE" in _rngop and "OP-MUL" in _rngop and "unmapped:" not in _rngop,
+        "(0:k-1) * 2 的括号范围操作数应降成 OP-RANGE/OP-MUL")
+    _rng3, _ = to_mir("function y=f()\ny = 1:2:9;\nend\n")
+    chk("unmapped:" in _rng3, "三段 range 1:2:9 必须保持显式 unmapped（不猜步长）")
     _swa, _ = to_mir("function y=f(x,k)\nswitch k\ncase 1\n  y=x;\nend\n"
                      "y = y + 1;\nend\n")
     chk("OP-ADD" in _swa and "unmapped:" not in _swa,

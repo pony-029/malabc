@@ -1393,6 +1393,39 @@ def case_empty_broadcast_semantics():
     assert "空维与 0/1 广播 -> 0" in src, "C 端空维广播规则标记缺失"
 
 
+def case_pow_expr_and_range_operand():
+    """表达式里的 .^ 与 (lo:hi) 操作数：sum(x.^2) / (0:k-1)*2 必须降级；三段 range 仍拒绝。"""
+    import translate.mir_eval as ME
+    mir, _st, _ok, _hs, _bad, _m2, _p2 = _pipeline(
+        "function y = f(x)\ny = sum(x .^ 2);\nend\n")
+    assert "OP-POW" in mir and "OP-SUM" in mir and "unmapped:" not in mir, \
+        "sum(x .^ 2) 未降级：%r" % (mir[:200],)
+    f = ME.parse(mir)[0]
+    outs = ME.call(f, [ME.Arr([1.0, 2.0], [2])], {f.name: f})
+    assert outs is not None and list(outs[0].data) == [5.0], "sum([1 2].^2) 应为 5"
+    mir2, _st2, _ok2, _hs2, _bad2, _m3, _p3 = _pipeline(
+        "function y = f(k)\ny = (0:k-1) * 2;\nend\n")
+    assert "OP-RANGE" in mir2 and "OP-MUL" in mir2 and "unmapped:" not in mir2, \
+        "(0:k-1)*2 未降级：%r" % (mir2[:200],)
+    f2 = ME.parse(mir2)[0]
+    outs2 = ME.call(f2, [ME.Arr([4.0], [1])], {f2.name: f2})
+    assert outs2 is not None and list(outs2[0].data) == [0.0, 2.0, 4.0, 6.0], \
+        "(0:3)*2 应为 [0 2 4 6]：%r" % (outs2,)
+    mir3, _st3, _ok3, _hs3, _bad3, _m4, _p4 = _pipeline(
+        "function y = f()\ny = 1:2:9;\nend\n")
+    assert "unmapped:" in mir3, "三段 range 1:2:9 必须保持显式 unmapped"
+
+
+def case_plot_command_side_effects():
+    """绘图命令副作用（surf/shading/colormap/view/zlabel）必须丢弃并记 dropped，不落 unmapped。"""
+    src = ("function y = f(x)\nsurf(x);\nshading interp;\ncolormap hot;\n"
+           "view(0, 90);\nzlabel('A');\ny = x + 1;\nend\n")
+    mir, _st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "unmapped:" not in mir and "OP-ADD" in mir, \
+        "绘图命令副作用未丢弃：%r" % (mir[:260],)
+    assert mir.count("# dropped:") >= 5, "dropped 记录不足：%r" % (mir[:260],)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1803,6 +1836,8 @@ CASES = (
     ("C72", "空数组谓词：any([])=0 / all([])=1 / nnz([])=0（VM+C 双端）", case_empty_predicate_semantics),
     ("C73", "空数组归约：sum([])=0 / prod([])=1 / mean([])=NaN（max 保持边界）", case_empty_reduce_semantics),
     ("C74", "空维广播：[] op 标量 = []、[] op [] = []、[] op 3 元向量不兼容", case_empty_broadcast_semantics),
+    ("C75", "表达式 .^ 与 (lo:hi) 操作数：sum(x.^2) / (0:k-1)*2 降级，三段 range 仍拒绝", case_pow_expr_and_range_operand),
+    ("C76", "绘图命令副作用：surf/shading/colormap/view/zlabel 丢弃记 dropped", case_plot_command_side_effects),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1881,6 +1916,8 @@ BEFORE = {
     "C72": "空数组 any/all/nnz：C 端 a->data==NULL 直接 MLC_ERR；VM 端 all([]) 因 `d and all(...)` 得 0（MATLAB 应为 1）；双端都不一致",
     "C73": "空数组归约：VM _reduce 遇空 data 直接 None（sum([])/prod([])/mean([]) 全不可算）；C sum/mean 对空数组 MLC_ERR（prod 已为 1）；MATLAB sum([])=0/prod([])=1/mean([])=NaN",
     "C74": "空维广播：bcast 规则 max(0,1)=1 使 [] + 标量 得 None/MLC_ERR（MATLAB 应为空结果）；C/VM 两端同一错误公式",
+    "C75": "表达式层 .^ 不在 _split_top 运算符表（sum(x.^2)/x+x.^2 落 other）；括号范围 (0:k-1)*2 在 _strip_outer_parens 后被拆成 0:k-1 落 call2",
+    "C76": "绘图命令侧效集合缺 surf/mesh/shading/view/colormap/colorbar/zlabel 与无括号绘图命令(shading interp/colormap hot) ⇒ signal STFT 等 20+ 条 unmapped",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 
