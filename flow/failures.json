@@ -6322,6 +6322,17 @@
    "symptom": "为 yalmip push 建第四切片：_extract_func_mir 遇第一个 end 即 break，带 if/for 的函数被截成残缺 MIR（m2c: 文件结束时仍有未收束的 func）；_slice_parity_one 把输入全构造成 1-D Arr(values,[len])，2-D 列向量用例无法表达；harness 把符号名写成 m2c_ypush（--name），实际生成符号跟 MIR 函数名 m2c_push，编译失败。",
    "title": "切片工具盲区：函数 MIR 提取在第一个 end 截断 + 对拍输入被强行一维化",
    "witness": "contracts/mainline_slice.py"
+  },
+  {
+   "commit": "1928e4fd",
+   "id": "F576",
+   "root_cause": "brain 感知 brain-state.json 记录来源 mtime 与摘要；registry 被直接改写后未走 brain.py senses 刷新；并且当次 shell 双引号内含反引号导致 end 被当成命令吞掉。",
+   "rule": "直接改写 flow/failures.json 后必须立即跑 brain.py senses 再 check_brain_growth；shell 传文本时用单引号或避开反引号，防止命令替换吞字。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "F575 登记后手工修订 flow/failures.json 中的文字（去掉被 shell 吞掉的空词），随后 check_all 中 check_brain_growth 红：BG6 flow\\failures.json 比感知新（registry 改过之后没重跑 brain senses）。",
+   "title": "手工修订 failures.json 文案后没重跑 brain senses，BG6 判红",
+   "witness": "flow/brain-state.json"
   }
  ],
  "groups": {
