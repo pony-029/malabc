@@ -6300,6 +6300,17 @@
    "symptom": "computeFFT/PSD/STFT 的 hann/hamming 窗表达式 win = 0.5*(1 - cos(2*pi*(0:N-1)'/(N-1))) 全落 unmapped call2；但整句 y=(0:N-1)' 能降级（_PAREN_RANGE_TRANSPOSE_RE 只管整句赋值）。单调用 y=cos(<expr>) 在 _lower_expr 空脊直接 False。",
    "title": "整句特判的表达式规则不覆盖嵌入场景：(lo:hi)' 作操作数/实参落 call2",
    "witness": "translate/mir.py"
+  },
+  {
+   "commit": "3e29e2ec",
+   "id": "F574",
+   "root_cause": "函数切分的块记账关键字集合与 MATLAB 语法不一致；丢弃发生在 split_functions（MIR 生成之前），既不产 op 也不产 unmapped，因此所有读数都没有'少了'的信号。降级改善后真实工程 ops/unmapped 反而'变差'才暴露。",
+   "rule": "块开/闭记账必须覆盖全部块关键字（if/for/parfor/while/switch/try）与 if(/while( 形态；每个块关键字补一条'块后仍有语句'自证；真实工程读数突然变好要当可疑去复盘，而不是庆祝。",
+   "since": "2027-01-02",
+   "status": "fixed",
+   "symptom": "split_functions 的块深度只计 for/while/if；任何 switch…end 或 try…end 的 end 被当成函数结尾，之后语句整段丢弃且不记 unmapped。computeFFT 只产出 switch 分支 39 ops/3 unmapped，后半段（窗应用/fft/freq/plot）消失；真实口径 53 ops/9 unmapped。修复后 signal 工程 265/28→318/66、YALMIP 6842/23739→7868/29381、jsonlab 1988/5767→2217/8557。",
+   "title": "块深度漏计 switch/try 会把函数静默截断并伪装成已降级",
+   "witness": "translate/mir.py"
   }
  ],
  "groups": {
