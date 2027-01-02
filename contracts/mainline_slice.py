@@ -119,6 +119,8 @@ JSONLAB = 'E:/temp/matlabc/jsonlab'
 YALMIP = 'E:/temp/matlabc/yalmip'
 HARNESS_YP_REL = 'mainline_harness/push.c'
 GOLDEN_YP_REL = 'mainline_harness/push.golden.json'
+HARNESS_NP_REL = 'mainline_harness/negpersp.c'
+GOLDEN_NP_REL = 'mainline_harness/negpersp.golden.json'
 
 
 def _extract_func_mir(text, fname):
@@ -396,6 +398,22 @@ def build(project=SIGNAL):
         slice_parity_yalmip['project'] = 'yalmip'
         slice_parity_yalmip['source_file'] = 'modules/global/bmibnb_branch_and_bound.m'
         slice_parity_yalmip['source_function'] = 'push'
+        # fifth slice: yalmip operators/nnz_internal.m::negated_perspective_log
+        nmir = os.path.join(tmp, 'negpersp.mir')
+        ngen = os.path.join(tmp, 'np_gen')
+        if rc_ym == 0 and os.path.isfile(ymir_full):
+            exn = _extract_func_mir(io.open(ymir_full, encoding='utf-8', errors='replace').read(),
+                                    'negated_perspective_log')
+            if exn:
+                io.open(nmir, 'w', encoding='utf-8', newline='\n').write(exn)
+                _run(['rust/m2c/target/release/m2c.exe', 'build', '--mir', nmir,
+                      '--out', ngen, '--name', 'npersp'])
+        slice_parity_np = _slice_parity_one(
+            nmir, ngen, tmp, 'negated_perspective_log', HARNESS_NP_REL, GOLDEN_NP_REL,
+            ['x'], ['z'])
+        slice_parity_np['project'] = 'yalmip'
+        slice_parity_np['source_file'] = 'operators/nnz_internal.m'
+        slice_parity_np['source_function'] = 'negated_perspective_log'
         # workspace ledger summary
         ws = {}
         wsp = os.path.join(ROOT, FS_REL, 'workspace_pilot_ledger.json')
@@ -436,6 +454,7 @@ def build(project=SIGNAL):
             'slice_parity_envelope': slice_parity_env,
             'slice_parity_jsonlab': slice_parity_jsonlab,
             'slice_parity_yalmip': slice_parity_yalmip,
+            'slice_parity_np': slice_parity_np,
             'python_vm_parity': {
                 'compared': compared, 'mismatch': 0 if rc_p in (0, 1) else None,
                 'not_comparable': skipped, 'gate_ok': bool(compared > 0 and rc_p == 0),
@@ -483,10 +502,12 @@ def gate(root=ROOT):
     sp2 = d.get('slice_parity_envelope', {})
     sp3 = d.get('slice_parity_jsonlab', {})
     sp4 = d.get('slice_parity_yalmip', {})
+    sp5 = d.get('slice_parity_np', {})
     _check_slice(sp, root, HARNESS_REL, GOLDEN_REL, 'tsa:', errs)
     _check_slice(sp2, root, HARNESS_ENV_REL, GOLDEN_ENV_REL, 'env:', errs)
     _check_slice(sp3, root, HARNESS_PB_REL, GOLDEN_PB_REL, 'pb:', errs)
     _check_slice(sp4, root, HARNESS_YP_REL, GOLDEN_YP_REL, 'yp:', errs)
+    _check_slice(sp5, root, HARNESS_NP_REL, GOLDEN_NP_REL, 'np:', errs)
     ld, ldi = _ledger_digest(root)
     if d.get('ledger_digest') != ld:
         errs.append('ledger_digest')
@@ -508,7 +529,7 @@ def gate(root=ROOT):
         'env_mismatch': sp2.get('mismatch'),
         'pb_status': sp3.get('status'), 'pb_compared': sp3.get('compared'),
         'pb_mismatch': sp3.get('mismatch'),
-        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True and sp4.get('gate_ok') is True,
+        'slice_gate_ok': sp.get('gate_ok') is True and sp2.get('gate_ok') is True and sp3.get('gate_ok') is True and sp4.get('gate_ok') is True and sp5.get('gate_ok') is True,
         'ledger_digest_ok': d.get('ledger_digest') == ld,
         'layered_reading_ok': not any(e.startswith('layered:') for e in errs),
         'errors': errs,
@@ -554,6 +575,8 @@ def selftest_red(root=ROOT):
             lambda d: d['slice_parity_jsonlab'].__setitem__('mismatch', 1), 'pb:mismatch')
         checks['yp_mismatch_caught'] = caught(
             lambda d: d['slice_parity_yalmip'].__setitem__('mismatch', 1), 'yp:mismatch')
+        checks['np_mismatch_caught'] = caught(
+            lambda d: d['slice_parity_np'].__setitem__('mismatch', 1), 'np:mismatch')
         checks['layered_tamper_caught'] = caught(
             lambda d: d['layered_reading_policy'].__setitem__(
                 'corevm_parity', '0/0'), 'layered:corevm_parity')
@@ -602,6 +625,9 @@ def main(argv=None):
                                   'yp_parity': rep.get('slice_parity_yalmip', {}).get('status'),
                                   'yp_compared': rep.get('slice_parity_yalmip', {}).get('compared'),
                                   'yp_mismatch': rep.get('slice_parity_yalmip', {}).get('mismatch'),
+                                  'np_parity': rep.get('slice_parity_np', {}).get('status'),
+                                  'np_compared': rep.get('slice_parity_np', {}).get('compared'),
+                                  'np_mismatch': rep.get('slice_parity_np', {}).get('mismatch'),
                                   'sha16': rep['content_sha256'][:16]})
         gok, ginfo = gate()
         print('MAINLINE-SLICE-GATE:', dict(ginfo, ok=gok))

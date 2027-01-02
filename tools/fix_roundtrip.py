@@ -1225,6 +1225,43 @@ def case_nested_range_window_lowering():
         "hamming 窗表达式不得落 unmapped：%r" % (mir2[:200],)
 
 
+def case_isequal_index_bracket_cond():
+    """条件里的嵌套调用+单元素方括号：`if isequal(x(1), [0])` 必须降级（第五切片前置）。"""
+    src = ("function y = f(x)\nif isequal(x(1), [0])\n  y = 1;\nelse\n"
+           "  y = 2;\nend\nend\n")
+    mir, st, _ok, _hs, _bad, _m2, _p2 = _pipeline(src)
+    assert "OP-ISEQUALK" in mir and "unmapped:" not in mir, \
+        "isequal(x(1),[0]) 条件未降级：%r" % (mir[:200],)
+    import translate.mir_eval as ME
+    funcs = ME.parse(mir)
+    f = [x for x in funcs if x.name == "f"][0]
+    by = {x.name: x for x in funcs}
+
+    def val(x):
+        outs = ME.call(f, [ME.Arr(x, [len(x)])], by)
+        return None if outs is None else list(outs[0].data)
+
+    assert val([0, 1]) == [1.0] and val([2, 1]) == [2.0], \
+        "isequal(x(1),[0]) 两分支结果不对：%r" % ([val([0, 1]), val([2, 1])],)
+
+
+def case_fifth_slice_np_gate():
+    """第五切片 yalmip negated_perspective_log：np gate 绿且 selftest 能抓篡改。"""
+    sys.path.insert(0, os.path.join(ROOT, "contracts"))
+    import mainline_slice as MS
+    rep = json.load(io.open(os.path.join(ROOT, "flow", "fullscale_r1594",
+                                         "mainline_slice_signal.json"),
+                            encoding="utf-8"))
+    np = rep.get("slice_parity_np") or {}
+    assert np.get("status") == "green" and np.get("compared") == 4 \
+        and np.get("mismatch") == 0, "第五切片 np 不绿：%r" % (np.get("status"),)
+    okg, info = MS.gate()
+    assert okg is True, "mainline gate 当前不绿：%r" % (info.get("errors"),)
+    ok2, checks = MS.selftest_red()
+    assert ok2 is True and checks.get("np_mismatch_caught") is True, \
+        "篡改 np mismatch 未被 gate 抓住：%r" % (checks,)
+
+
 def case_brain_senses_fresh():
     """F576（2027-01-02）：改过 flow/failures.json 后重跑 brain senses，state 不得旧于 registry。"""
     p = os.path.join(ROOT, "tools", "brain.py")
@@ -1625,6 +1662,8 @@ CASES = (
     ("C62", "第四切片 yalmip push：yp gate 绿且 selftest 抓篡改", case_fourth_slice_push_gate),
     ("C63", "F576 改 failures.json 后 brain senses 必须把 state 刷到不旧于 registry", case_brain_senses_fresh),
     ("C64", "字符串 switch/lower 多分支：第二个 case 不得在第一个 then 内求值", case_string_switch_lower_multi),
+    ("C65", "条件 isequal(x(1),[0])：嵌套调用+单元素方括号必须降级（OP-ISEQUALK）", case_isequal_index_bracket_cond),
+    ("C66", "第五切片 yalmip negated_perspective_log：np gate 绿且 selftest 抓篡改", case_fifth_slice_np_gate),
 )
 
 #: 每条案例**当初红的样子**（修复前的真实报错）。写死在这里，
@@ -1693,6 +1732,8 @@ BEFORE = {
     "C62": "切片 gate 只校验 tsa/env/pb，第四切片 yalmip push 的 yp: 切片不在 gate 与 selftest 里（漏检）",
     "C63": "手工改过 flow/failures.json 后未重跑 brain senses ⇒ BG6 报「failures.json 比感知新」（F576）",
     "C64": "字符串 switch 的第二个 case：char const 与 ISEQUAL 发射在 else 之前，被并进第一个 then 分支（只有首分支可命中）",
+    "C65": "if isequal(x(1),[0]) 落 cond unmapped：_IF_BARE 只允许一层括号 + 单元素方括号 [0] 未归一化为标量 0（negated_perspective_log 因 1 行条件整函数不可用）",
+    "C66": "切片 gate/selftest 只覆盖四切片；新加的第五切片 np(negated_perspective_log) 的 np: 检查与篡改注入缺失",
     "C49": "定义域外曾被当成「拒绝」返回 None，整条函数只能记跳过（3,520 条）",
 }
 

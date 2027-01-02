@@ -377,6 +377,11 @@ def _cond_side(text, shapes, counter, out):
     raw = _split_args_top(m.group(2))
     lowered = []
     for a in raw:
+        # 单元素括号字面量：`isequal(x(1), [0])` 的 `[0]` 等价于标量 0（2027-01-02）
+        _lit = re.match(r"^\[\s*(-?\d+(?:\.\d+)?)\s*\]$", a.strip())
+        if _lit:
+            lowered.append(_lit.group(1))
+            continue
         if _CALL_ONLY.match(a):
             sub = _cond_side(a, shapes, counter, out)
             if sub is None:
@@ -462,8 +467,8 @@ def _while_with_expr(wm, shapes, counter, out):
 
 
 #: 裸条件：`if <expr>`（无比较运算符）
-_IF_BARE = re.compile(r"^if\s+(?P<expr>~?\s*[^()\s]+\s*(?:\([^()]*\))?)\s*$")
-_WHILE_BARE = re.compile(r"^while\s+(?P<expr>~?\s*[^()\s]+\s*(?:\([^()]*\))?)\s*$")
+_IF_BARE = re.compile(r"^if\s+(?P<expr>~?\s*[A-Za-z_]\w*\s*(?:\(.*\))?|[^()\s]+)\s*$")
+_WHILE_BARE = re.compile(r"^while\s+(?P<expr>~?\s*[A-Za-z_]\w*\s*(?:\(.*\))?|[^()\s]+)\s*$")
 
 
 def _emit_bare_cond(kw, m, shapes, counter, out):

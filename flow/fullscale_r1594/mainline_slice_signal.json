@@ -1,16 +1,16 @@
 {
   "schema": "matlabc-mainline-slice/v1",
   "run_id": "MAINLINE-SIGNAL-SLICE-20261229",
-  "commit": "76971bda5cbdf98ffd5313b16bd63e3326c1223e",
+  "commit": "214c089924d3e8c4784dc0991d30bcdd99ac89f5",
   "corpus_fp": "20404e540433b2a2b78df3008531c2f3457f8c2062222394f99f51d8803c0a62",
   "schema_hash": "14df3265dd5df6be386bdef6869d650790e0786f3026edddf9155b58c0337af8",
-  "ledger_digest": "c7ffbc4faf27cb4bee0b60fb97e1e6464a6a10012e1d964df3a487a21c425ca4",
+  "ledger_digest": "9a571cf0d47f97e6d2808e2740a20a985a3dec68678c40b59856967d62541774",
   "ledger_digest_inputs": {
-    "workspace_pilot_ledger.json": "d29ba1b8b85e0adb3645b2e14b205af5ecc21081c0bc68401a3fd8ff64a39b54",
-    "mapping_pilot_ledger.json": "aa992797198999c2ce1840bc800884ca5935f05d7a690ae16e58b84503eb0d21",
-    "corevm_parity_ledger.json": "90b32e0ed8a0667b2b332344a7383d86b487226056e6a36bab888cc350dd6a25",
-    "contracts_consistency_ledger.json": "80e19d745148f86b3b4f49be68cc01ec3a18e3310344d409832b44ac439ee587",
-    "verify_chain_ledger.json": "fdb518b96213c390fdc1e043fed07762bd6e60a2970d3996a024602fb6f30001",
+    "workspace_pilot_ledger.json": "86379a00991e74092ba488a75f77881b63dc02417d38905d80ee40483fd952f7",
+    "mapping_pilot_ledger.json": "a51e6d31d8d84aa7e4eedaa4aa437d8cd6c1bf6fee194dc037d7dde55eeaa007",
+    "corevm_parity_ledger.json": "839277d7851016dfcd394865d5ca09175370787cabc32851c041b5605302b5c0",
+    "contracts_consistency_ledger.json": "c6eb87249ee36a5e5c05fcfb5c3ba17e4529a94208403a26819c720cf7ee7cd3",
+    "verify_chain_ledger.json": "b990ae001379832ac2de64b87f4595faf71d7cb4f537a44dd0eaccaef7a75bb3",
     "boundary_buckets.json": "d5ba458472f0da9e6d194c1ff53d69cb4658d1538531e93ca23eb03e3738f6d8"
   },
   "project": {
@@ -716,6 +716,104 @@
     "source_file": "modules/global/bmibnb_branch_and_bound.m",
     "source_function": "push"
   },
+  "slice_parity_np": {
+    "slice": "negated_perspective_log",
+    "cases_total": 4,
+    "compared": 4,
+    "mismatch": 0,
+    "gate_ok": true,
+    "status": "green",
+    "harness": "mainline_harness/negpersp.c",
+    "golden": "mainline_harness/negpersp.golden.json",
+    "harness_sha256": "8b11b355871bc99ccdcb1a2cebcc4bb610578cf0f5fd71be9333d523da4675b6",
+    "golden_sha256": "efeb9ab56babf03a57c2fad3de580011fbf7156804d3c04eef9c08fbf61c350c",
+    "cases": {
+      "case1": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "z": [
+            1.3862943611198906
+          ]
+        },
+        "python_vm": {
+          "z": [
+            1.3862943611198906
+          ]
+        },
+        "actual_c": {
+          "z": [
+            1.3862943611198906
+          ]
+        },
+        "status": "green"
+      },
+      "case2": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "z": [
+            0.0
+          ]
+        },
+        "python_vm": {
+          "z": [
+            0.0
+          ]
+        },
+        "actual_c": {
+          "z": [
+            0.0
+          ]
+        },
+        "status": "green"
+      },
+      "case3": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "z": [
+            -0.6931471805599453
+          ]
+        },
+        "python_vm": {
+          "z": [
+            -0.6931471805599453
+          ]
+        },
+        "actual_c": {
+          "z": [
+            -0.6931471805599453
+          ]
+        },
+        "status": "green"
+      },
+      "case4": {
+        "compared": true,
+        "mismatch": 0,
+        "expected": {
+          "z": [
+            -0.8630462173553427
+          ]
+        },
+        "python_vm": {
+          "z": [
+            -0.8630462173553427
+          ]
+        },
+        "actual_c": {
+          "z": [
+            -0.8630462173553427
+          ]
+        },
+        "status": "green"
+      }
+    },
+    "tolerance": 1e-12,
+    "project": "yalmip",
+    "source_file": "operators/nnz_internal.m",
+    "source_function": "negated_perspective_log"
+  },
   "python_vm_parity": {
     "compared": 0,
     "mismatch": 0,
@@ -740,11 +838,11 @@
     "kernel": "15/15",
     "corevm_parity": "118/118",
     "rust_contracts": "7/7",
-    "generation": 130,
+    "generation": 131,
     "eol_files": 907,
     "source": "read from ledgers at report write time (runtime_ledger/corevm_parity_ledger/acceptance_report/eol-cache)",
     "note": "actual repo readings; user-supplied 76/76, gen110, EOL887 differ and are not used",
     "not_full_matlab_100pct": true
   },
-  "content_sha256": "9bc066e8ab9799c4b1ed6da53ed9ec7ecae0f894b24db573025bea149bbfc97a"
+  "content_sha256": "a6fa1ec169d544b8b6fb792dc063c98a2ee9f7fc6c67c1da04cb18413936f6b8"
 }
