@@ -222,8 +222,10 @@ def split_functions(source):
         cb = code.rstrip(";").strip()
         # 块开始/结束要按**深度**记账：第一版直接在第一处 `end` 就把函数收掉，
         # 于是 while/if/for 之后的语句被整段丢弃（生成的函数悄悄变短）。
-        if cb.startswith("for ") or cb.startswith("while ") or \
-                cb.startswith("if "):
+        # 2027-01-02：**switch / try / parfor 也是块**（此前漏计 ⇒ `switch…end`
+        # 的 `end` 被当成函数结尾，switch 之后的语句被**静默丢弃**；
+        # computeFFT 等真实函数因此只剩前半段）。
+        if re.match(r"^(?:for|parfor|while|if|switch|try)(?:\s|\(|$)", cb):
             depth += 1
             if depth > guard.MAX_BLOCK_DEPTH:
                 # 深层嵌套是"挂住"的常见来源（也常意味着源文件本身有语法问题）
@@ -4493,6 +4495,14 @@ def _selftest(argv=None):
                       "y=0.54 - 0.46 * cos(2 * pi * (0:N-1)' / (N - 1));\nend\n")
     chk("OP-COS" in _win2 and "unmapped:" not in _win2,
         "hamming 窗表达式应降级，不再落 call2")
+    _swa, _ = to_mir("function y=f(x,k)\nswitch k\ncase 1\n  y=x;\nend\n"
+                     "y = y + 1;\nend\n")
+    chk("OP-ADD" in _swa and "unmapped:" not in _swa,
+        "switch...end 之后的语句不得被截断（块深度必须计入 switch）")
+    _tra, _ = to_mir("function y=f(x)\ntry\n  y=x;\ncatch\n  y=0;\nend\n"
+                     "y = y + 1;\nend\n")
+    chk(("OP-ADD" in _tra or "setb" in _tra),
+        "try/catch...end 之后的语句不得被截断")
     _fm, _ = to_mir("function y=f(N)\ny=0;\nfor i=1:N-1\ny=y+i;\nend\nend\n")
     chk("for:i:" in _fm and "__fb" in _fm,
         "for 上界 N-1 算术表达式降为临时量后再发 for:")

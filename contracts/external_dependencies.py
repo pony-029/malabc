@@ -30,8 +30,8 @@ DEPS = [
     ('square', 1, 'square wave generator from signal toolbox'),
 ]
 PROJECT_SCANS = {
-    'signal_toolkit_matlab': {'fft': 1, 'ifft': 2, 'hilbert': 0, 'interp1': 1, 'randn': 1, 'cumsum': 1, 'square': 1},
-    'yalmip': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 6, 'randn': 36, 'cumsum': 13, 'square': 1},
+    'signal_toolkit_matlab': {'fft': 4, 'ifft': 2, 'hilbert': 0, 'interp1': 1, 'randn': 1, 'cumsum': 1, 'square': 1},
+    'yalmip': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 6, 'randn': 36, 'cumsum': 15, 'square': 1},
     'exportfig': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 3, 'randn': 0, 'cumsum': 0, 'square': 1},
     'jsonlab': {'fft': 0, 'ifft': 0, 'hilbert': 0, 'interp1': 0, 'randn': 2, 'cumsum': 5, 'square': 0},
 }

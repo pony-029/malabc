@@ -1,6 +1,6 @@
 {
   "schema": "matlabc-external-dependencies/v1",
-  "generated_at": "2027-01-01 18:36:50",
+  "generated_at": "2027-01-02 10:48:45",
   "policy": {
     "no_silent_stub": true,
     "count_in_numeric": false,
@@ -88,7 +88,7 @@
   ],
   "project_scans": {
     "signal_toolkit_matlab": {
-      "fft": 1,
+      "fft": 4,
       "ifft": 2,
       "hilbert": 0,
       "interp1": 1,
@@ -102,7 +102,7 @@
       "hilbert": 0,
       "interp1": 6,
       "randn": 36,
-      "cumsum": 13,
+      "cumsum": 15,
       "square": 1
     },
     "exportfig": {
@@ -132,5 +132,5 @@
       "signal_toolkit_matlab"
     ]
   },
-  "content_sha256": "09788517282c1ecd4056d6144fe161422d8a4fc3bf05894bb0d9ce10887c8b4a"
+  "content_sha256": "b3f5c2fa231f330dc03f6c9487980c7dccd0aa9fd62e622d239285a012bca5eb"
 }
